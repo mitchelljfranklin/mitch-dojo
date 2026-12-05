@@ -37,7 +37,7 @@ Seeding is idempotent in both modes (system roles, default settings, marker-file
 | No TCP access in lite mode | No pgAdmin/BI; backups are stop-copy-start of `DATABASE_DIR` ([Backups](../deployment/backups)) |
 | WASM assets in the standalone build | PGlite is externalised via `serverExternalPackages` so the Docker runtime resolves it |
 | Data directory is the whole database | Must be a mounted volume; single-process access enforced |
-| PGlite 0.4 changed the app database from `template1` (0.3) to `postgres`, and 0.5 ships PostgreSQL 18 | Runtime stays on the 0.3.x line. Both boundaries need a data migration (dump from the old engine, restore into a fresh directory), never a package bump; the migration runner also refuses to initialise an empty database on a seeded deployment |
+| PGlite 0.4 changed the app database from `template1` (0.3) to `postgres`, and 0.5 ships PostgreSQL 18 | Lite mode runs PostgreSQL 18 (PGlite 0.5). Legacy PostgreSQL 17 directories are migrated once with `PGLITE_AUTO_MIGRATE=pg18` ([guide](../deployment/pglite-pg18-migration)); the boot gate refuses a mismatched engine, and server mode stays on PostgreSQL 17 |
 
 ## Switching modes
 

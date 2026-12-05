@@ -25,7 +25,23 @@ const MESSAGE_LOADERS: Record<
 };
 
 export default getRequestConfig(async () => {
-  const [cookieStore, headerStore] = await Promise.all([cookies(), headers()]);
+  // `cookies()`/`headers()` throw outside a request scope (the scheduler,
+  // cron email, report jobs, scripts). next-intl still calls this config for
+  // `getTranslations({ locale })`, so a missing request must fall back to the
+  // school default instead of failing the job with
+  // "'cookies' was called outside a request scope".
+  let cookieLocale: string | undefined;
+  let acceptLanguage: string | null = null;
+  try {
+    cookieLocale = (await cookies()).get(LOCALE_COOKIE)?.value;
+  } catch {
+    // No request scope: resolve from the school default below.
+  }
+  try {
+    acceptLanguage = (await headers()).get("accept-language");
+  } catch {
+    // No request scope: no browser preference to read.
+  }
 
   // The school's default language lives in Settings; a database that is not
   // ready yet (first boot, setup screen) must not break locale resolution.
@@ -40,9 +56,9 @@ export default getRequestConfig(async () => {
   }
 
   const locale = resolveLocale({
-    cookieLocale: cookieStore.get(LOCALE_COOKIE)?.value,
+    cookieLocale,
     organizationDefault,
-    acceptLanguage: headerStore.get("accept-language"),
+    acceptLanguage,
   });
 
   return {

@@ -3,6 +3,7 @@ import { createRequire } from "node:module";
 
 import { PrismaClient } from "../prisma/generated/prisma/client";
 import { resolveDatabaseProvider } from "@/lib/env";
+import { assertPgliteEngine } from "@/lib/pglite-engine-guard";
 
 const require = createRequire(import.meta.url);
 
@@ -22,6 +23,7 @@ function createPrismaClient(): PrismaClient {
     const dataDir = process.env.DATABASE_DIR!;
     // PGlite does not create missing parent directories on first run.
     mkdirSync(dataDir, { recursive: true });
+    assertPgliteEngine(dataDir);
     const { PGlite } = require("@electric-sql/pglite");
     const { PrismaPGlite } = require("pglite-prisma-adapter");
     const client = new PGlite(dataDir);

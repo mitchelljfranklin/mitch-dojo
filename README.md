@@ -74,7 +74,7 @@ docker compose up -d --build
 
 ### Lite mode (single container, embedded database)
 
-No external database required — an embedded PostgreSQL (PGlite) lives in a volume:
+No external database required — an embedded PostgreSQL 18 (PGlite) lives in a volume:
 
 ```bash
 docker compose -f docker-compose.lite.yml up -d --build
@@ -82,7 +82,7 @@ docker compose -f docker-compose.lite.yml up -d --build
 docker compose -f docker-compose.lite-pull.yml up -d
 ```
 
-Ideal for a Raspberry Pi or a small VPS. Both modes share one schema and one migration set; switching is a single environment variable. See the [Lite Mode guide](docs/deployment/lite.md) for the full runbook including backups.
+Ideal for a Raspberry Pi or a small VPS. Both modes share one schema and one migration set; switching is a single environment variable. See the [Lite Mode guide](docs/deployment/lite.md) for the full runbook including backups. Lite installs created on PostgreSQL 17 need a one-time migration — see [Migrating to PostgreSQL 18](docs/deployment/pglite-pg18-migration.md).
 
 ---
 
@@ -236,7 +236,7 @@ Mitch‑Dojo is designed to run as **your school's platform**, not ours. Brandin
 |-------|-----------|
 | Runtime | Node.js 22.23.5+, 24.22.1+, or 26.12.1+ |
 | Framework | Next.js 16 (App Router) + TypeScript strict |
-| Database | PostgreSQL 17 + Prisma ^7 (or embedded PGlite) |
+| Database | PostgreSQL 17 (server) / PostgreSQL 18 embedded (lite) + Prisma ^7 |
 | UI | Tailwind CSS v4 + shadcn/ui (light/dark) |
 | Auth | Auth.js v5 (credentials + SSO) |
 | Email | Nodemailer SMTP + React Email templates |
