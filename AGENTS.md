@@ -164,10 +164,10 @@ proxy.ts             # Next.js 16 proxy (CSP nonce + security headers)
 - **`package.json` `overrides` pin patched transitive releases** (`effect`,
   `postcss-selector-parser`, and VitePress's `vite`) that their parents have
   not widened to yet. Keep each entry scoped and minimal, and drop it once the
-  parent ships the fix. A root-level `vite` override hoists one copy for
-  VitePress and Vitest at once and breaks `npm run test`; scope it under
-  `vitepress` and re-run `npm run docs:build` plus `npm run test` after any
-  Vite change.
+  parent ships the fix. Keep the `vite` pin scoped under `vitepress`: a
+  root-level override applies to every consumer, and it broke `npm run test`
+  when Vitest 4 required a newer Vite than VitePress allows. Re-run
+  `npm run docs:build` and `npm run test` after any Vite change.
 - **The Prisma client lives at `prisma/generated/prisma`** (`generator client`
   uses `provider = "prisma-client"` with a custom `output`; `lib/prisma.ts`
   imports from there, not `@prisma/client`). It is gitignored — run

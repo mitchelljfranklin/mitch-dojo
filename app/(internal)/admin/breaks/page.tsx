@@ -62,11 +62,15 @@ export default async function AdminBreaksPage() {
   });
 
   const today = utcMidnight(new Date());
+  // Stored break dates are already UTC midnights (see utcDate in the data
+  // layer). Compare them directly — re-deriving a UTC midnight from the local
+  // calendar date of a stored value shifts the day backwards in zones behind
+  // UTC, marking a break that ends today as past.
   const upcoming = breaks
-    .filter((entry) => utcMidnight(entry.endDate) >= today)
+    .filter((entry) => entry.endDate.getTime() >= today)
     .map(toView);
   const past = breaks
-    .filter((entry) => utcMidnight(entry.endDate) < today)
+    .filter((entry) => entry.endDate.getTime() < today)
     .reverse()
     .map(toView);
 
