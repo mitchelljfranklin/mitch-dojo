@@ -51,6 +51,18 @@ Mitch-Dojo therefore pins the PGlite runtime to the **0.3.x** line. Upgrading ac
 
 As a safety net, the container refuses to start when it finds an empty database on a deployment that has already been seeded (`ALLOW_EMPTY_DATABASE=1` overrides this if an empty database is genuinely intended). If that happens, stop the container, check that `DATABASE_DIR` points at the volume holding your database, and restore the newest pre-upgrade snapshot from `pglite_backups` if needed — see [Backups](./backups).
 
+### Stale lock after an unclean stop
+
+If the container is killed rather than stopped (power loss, `docker kill`, the OOM killer), PGlite leaves a `postmaster.pid` in the volume. The next start aborts with `RuntimeError: Aborted()` because the engine treats the file as another server owning the directory. It is a lock file, not data.
+
+Stop every container using the volume, confirm with `docker ps -a --filter volume=<volume>`, then remove it:
+
+```bash
+docker run --rm -v <volume>:/v alpine:3 rm -f /v/postmaster.pid
+```
+
+Never remove it while a container is running against the volume — PGlite is single-process, and a second opener can corrupt the directory.
+
 ## Operational notes
 
 - **PGlite is real PostgreSQL** — enums, JSON, and array columns behave exactly as in server mode. The schema never forks between modes; switching is a single environment variable.
