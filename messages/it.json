@@ -198,7 +198,8 @@
         "signIn": "Accesso e SSO",
         "audit": "Registro di controllo",
         "scheduling": "Pianificazione",
-        "health": "Stato"
+        "health": "Stato",
+        "breaks": "Pause del calendario"
       }
     }
   },
@@ -2574,6 +2575,53 @@
         "created": "Posizione creata.",
         "updated": "Posizione aggiornata.",
         "hasStudents": "Questa sede ha ancora studenti: disattivala invece."
+      }
+    },
+    "breaks": {
+      "metaTitle": "Admin — Pause del calendario",
+      "title": "Pause del calendario",
+      "subtitle": "Chiudi una sede, o tutte, per un intervallo di date. Nessuna lezione viene generata durante una pausa e le sessioni già pianificate vengono annullate.",
+      "cardTitle": "Pause",
+      "cardDescription": "Chiusure per vacanze, lavori o qualsiasi altro periodo senza lezioni.",
+      "manager": {
+        "new": "Nuova pausa",
+        "empty": "Nessuna pausa.",
+        "upcoming": "In arrivo",
+        "past": "Passate",
+        "allLocations": "Tutte le sedi",
+        "cancelledSessions": "{count, plural, one {# sessione annullata} other {# sessioni annullate}}",
+        "addTitle": "Aggiungi pausa",
+        "addDescription": "Nessuna lezione viene generata nell'intervallo e le sessioni già pianificate vengono annullate.",
+        "timezoneHint": "Le sessioni nell'intervallo vengono annullate automaticamente."
+      },
+      "form": {
+        "name": "Nome",
+        "namePlaceholder": "es. Vacanze di Natale",
+        "location": "Sede",
+        "allLocations": "Tutte le sedi",
+        "startDate": "Data di inizio",
+        "endDate": "Data di fine",
+        "notes": "Note",
+        "notesPlaceholder": "Facoltativo — solo staff",
+        "creating": "Creazione...",
+        "create": "Crea pausa",
+        "saving": "Salvataggio...",
+        "save": "Salva",
+        "cancel": "Annulla"
+      },
+      "danger": {
+        "title": "Zona di rischio",
+        "deleteTitle": "Eliminare la pausa?",
+        "deleteDescription": "{name} verrà rimossa e le sessioni annullate torneranno pianificate.",
+        "delete": "Elimina"
+      },
+      "errors": {
+        "invalid": "Controlla i dettagli della pausa e riprova.",
+        "invalidDate": "Inserisci date di inizio e fine valide.",
+        "endBeforeStart": "La data di fine deve essere uguale o successiva a quella di inizio.",
+        "unknownLocation": "Questa sede non esiste più.",
+        "created": "Pausa creata.",
+        "updated": "Pausa aggiornata."
       }
     }
   },

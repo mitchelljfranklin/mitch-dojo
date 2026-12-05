@@ -198,7 +198,8 @@
         "signIn": "로그인 및 SSO",
         "audit": "감사",
         "scheduling": "일정 관리",
-        "health": "상태"
+        "health": "상태",
+        "breaks": "캘린더 휴무"
       }
     }
   },
@@ -2574,6 +2575,53 @@
         "created": "위치가 생성되었습니다.",
         "updated": "위치가 업데이트되었습니다.",
         "hasStudents": "이 위치에는 아직 학생이 있습니다. 대신 비활성화하세요."
+      }
+    },
+    "breaks": {
+      "metaTitle": "관리 — 캘린더 휴무",
+      "title": "캘린더 휴무",
+      "subtitle": "지점(또는 모든 지점)을 기간으로 휴무합니다. 휴무 기간에는 수업이 생성되지 않으며 이미 예정된 세션은 취소됩니다.",
+      "cardTitle": "휴무",
+      "cardDescription": "휴일, 공사 등 수업을 진행하지 않는 기간을 등록합니다.",
+      "manager": {
+        "new": "새 휴무",
+        "empty": "아직 휴무가 없습니다.",
+        "upcoming": "예정",
+        "past": "지난",
+        "allLocations": "모든 지점",
+        "cancelledSessions": "{count, plural, one {세션 #개 취소됨} other {세션 #개 취소됨}}",
+        "addTitle": "휴무 추가",
+        "addDescription": "기간에는 수업이 생성되지 않으며 예정된 세션은 취소됩니다.",
+        "timezoneHint": "기간 내 세션은 자동으로 취소됩니다."
+      },
+      "form": {
+        "name": "이름",
+        "namePlaceholder": "예: 연말 휴무",
+        "location": "지점",
+        "allLocations": "모든 지점",
+        "startDate": "시작일",
+        "endDate": "종료일",
+        "notes": "메모",
+        "notesPlaceholder": "선택 — 직원 전용",
+        "creating": "생성 중...",
+        "create": "휴무 생성",
+        "saving": "저장 중...",
+        "save": "저장",
+        "cancel": "취소"
+      },
+      "danger": {
+        "title": "위험 구역",
+        "deleteTitle": "휴무를 삭제할까요?",
+        "deleteDescription": "{name}이(가) 삭제되고 취소된 세션이 다시 예정됩니다.",
+        "delete": "삭제"
+      },
+      "errors": {
+        "invalid": "휴무 내용을 확인하고 다시 시도하세요.",
+        "invalidDate": "유효한 시작일과 종료일을 입력하세요.",
+        "endBeforeStart": "종료일은 시작일과 같거나 이후여야 합니다.",
+        "unknownLocation": "해당 지점이 더 이상 없습니다.",
+        "created": "휴무가 생성되었습니다.",
+        "updated": "휴무가 업데이트되었습니다."
       }
     }
   },

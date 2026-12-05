@@ -17,6 +17,10 @@ Manage sites under **Admin → Locations** (requires `locations:edit`):
 2. Give it a name (and address details if you like).
 3. Assign students from their records.
 
+## Calendar breaks
+
+Holiday closures and one-off shutdowns are managed under **Admin → Calendar breaks** — per location, or school-wide for a full break. See [Classes & Schedule → Calendar breaks](./classes#calendar-breaks).
+
 ## Deleting vs deactivating
 
 A location with assigned students **cannot be hard-deleted** — deactivate it instead. This keeps attendance and belt history intact. Hard delete is only possible for unreferenced locations.

@@ -25,7 +25,7 @@ Toggle under [Admin → Scheduling](../configuration/scheduling). Both modes run
 | **Portal-token pruning** | Expired member-portal magic links (30-day lifetime) |
 | **Orphaned-file sweep** | Deletes storage files not referenced by any record (photos, attachments, logo) |
 
-Session generation for the timetable runs **on the clock and on view**: the scheduler generates the next 14 days every tick (so a kiosk-only dojo whose staff never open the schedule still has sessions), and the schedule/course pages generate on open for immediacy. Idempotent either way.
+Session generation for the timetable runs **on the clock and on view**: the scheduler generates the next 14 days every tick (so a kiosk-only dojo whose staff never open the schedule still has sessions), and the schedule/course pages generate on open for immediacy. Idempotent either way. Dates covered by a [calendar break](../user-guides/classes#calendar-breaks) are never generated — and any session already sitting inside one is cancelled when the break is saved.
 
 ## Deduplication contract
 

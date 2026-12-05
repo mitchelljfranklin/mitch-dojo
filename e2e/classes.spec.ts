@@ -53,4 +53,36 @@ test.describe("classes", () => {
     await page.goto("/classes");
     await expect(page.getByText("E2E Course").first()).toBeVisible();
   });
+
+  test("creates and removes a calendar break", async ({ page }) => {
+    await page.goto("/login");
+    await page.getByLabel("Email").fill(E2E_ADMIN_EMAIL);
+    await page.getByLabel("Password").fill(E2E_ADMIN_PASSWORD);
+    await page.getByRole("button", { name: "Sign in" }).click();
+    await page.waitForURL("**/dashboard");
+
+    // Far enough ahead that no generated session is affected by this spec.
+    const start = new Date();
+    start.setDate(start.getDate() + 300);
+    const isoDay = start.toISOString().slice(0, 10);
+
+    await page.goto("/admin/breaks");
+    await page.getByRole("button", { name: "New break" }).click();
+    await page.getByLabel("Name").fill("E2E Holiday Break");
+    await page.getByLabel("Start date").fill(isoDay);
+    await page.getByLabel("End date").fill(isoDay);
+    await page.getByRole("button", { name: "Create break" }).click();
+
+    await expect(page.getByText("E2E Holiday Break")).toBeVisible();
+    await expect(page.getByText("All locations").first()).toBeVisible();
+
+    await page.getByRole("button", { name: /E2E Holiday Break/ }).click();
+    await page.getByRole("button", { name: "Delete" }).click();
+    await page
+      .getByRole("alertdialog")
+      .getByRole("button", { name: "Delete" })
+      .click();
+
+    await expect(page.getByText("E2E Holiday Break")).toHaveCount(0);
+  });
 });

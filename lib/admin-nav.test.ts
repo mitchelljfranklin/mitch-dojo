@@ -29,6 +29,7 @@ describe("admin nav definition", () => {
       "/admin/campaigns",
       "/admin/email-log",
       "/admin/locations",
+      "/admin/breaks",
       "/admin/users",
       "/admin/roles",
       "/admin/sign-in",
@@ -65,12 +66,13 @@ describe("admin nav definition", () => {
     );
   });
 
-  it("shows a locations-manager only the locations section", () => {
+  it("shows a locations-manager only the locations sections", () => {
     const accessible = listAccessibleAdminSections([
       PERMISSIONS.LOCATIONS_EDIT,
     ]);
     expect(accessible.map((section) => section.href)).toEqual([
       "/admin/locations",
+      "/admin/breaks",
     ]);
   });
 

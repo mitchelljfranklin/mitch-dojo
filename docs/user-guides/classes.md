@@ -30,6 +30,19 @@ Sessions are auto-generated **14 days ahead** from the weekly times by the sched
 - **Cancel** a session (e.g. a public holiday) — it's kept with a `CANCELLED` status, never deleted, so history stays honest.
 - **Location changes** — a session keeps the location it was generated with, so past attendance never moves.
 
+## Calendar breaks
+
+Close a location — or every location — for a date range (holidays, renovations, a long weekend) under **Admin → Calendar breaks** (requires `locations:edit`):
+
+| Field | Notes |
+|---|---|
+| Name | e.g. "Christmas closure" |
+| Location | One site, or **All locations** for a school-wide closure |
+| Start / end dates | Inclusive. A single-day closure uses the same date twice. |
+| Notes | Optional, staff-only |
+
+Inside a break no new sessions are generated, so the timetable, check-in, member portal and trial booking simply skip those dates. Any session already scheduled in the range is **cancelled** (never deleted) and linked to the break — editing the range moves the cancellations, and deleting the break schedules those sessions again. Manual cancellations are left alone, and past attendance is never rewritten.
+
 ## Timetable
 
 The schedule page shows the week's timetable — courses as columns, weekdays as rows, per location. Open any session from it to take attendance.

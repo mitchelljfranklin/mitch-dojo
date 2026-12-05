@@ -1,0 +1,100 @@
+import type { Metadata } from "next";
+import { getFormatter, getTranslations } from "next-intl/server";
+
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { requirePermission } from "@/lib/auth";
+import { PERMISSIONS } from "@/lib/permissions";
+import { listCalendarBreaks } from "@/lib/db/location-breaks";
+import { listAssignableLocations } from "@/lib/db/locations";
+
+import {
+  CalendarBreaksManager,
+  type CalendarBreakView,
+} from "./breaks-manager";
+
+export const dynamic = "force-dynamic";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const translate = await getTranslations("Admin.breaks");
+  return { title: translate("metaTitle") };
+}
+
+function utcMidnight(date: Date): number {
+  return Date.UTC(date.getFullYear(), date.getMonth(), date.getDate());
+}
+
+export default async function AdminBreaksPage() {
+  await requirePermission(PERMISSIONS.LOCATIONS_EDIT);
+  const translate = await getTranslations("Admin.breaks");
+  const formatter = await getFormatter();
+  const [breaks, locations] = await Promise.all([
+    listCalendarBreaks(),
+    listAssignableLocations(),
+  ]);
+
+  const formatDay = (date: Date) =>
+    formatter.dateTime(date, {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+      timeZone: "UTC",
+    });
+
+  const toView = (entry: (typeof breaks)[number]): CalendarBreakView => ({
+    id: entry.id,
+    name: entry.name,
+    locationId: entry.locationId,
+    locationName: entry.locationName,
+    dateRange:
+      entry.startDate.getTime() === entry.endDate.getTime()
+        ? formatDay(entry.startDate)
+        : `${formatDay(entry.startDate)} – ${formatDay(entry.endDate)}`,
+    startDate: entry.startDate.toISOString().slice(0, 10),
+    endDate: entry.endDate.toISOString().slice(0, 10),
+    notes: entry.notes,
+    cancelledSessionCount: entry.cancelledSessionCount,
+  });
+
+  const today = utcMidnight(new Date());
+  const upcoming = breaks
+    .filter((entry) => utcMidnight(entry.endDate) >= today)
+    .map(toView);
+  const past = breaks
+    .filter((entry) => utcMidnight(entry.endDate) < today)
+    .reverse()
+    .map(toView);
+
+  return (
+    <div className="flex flex-col gap-6">
+      <div>
+        <h1 className="text-2xl font-semibold tracking-tight">
+          {translate("title")}
+        </h1>
+        <p className="text-muted-foreground text-sm">{translate("subtitle")}</p>
+      </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>{translate("cardTitle")}</CardTitle>
+          <CardDescription>{translate("cardDescription")}</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <CalendarBreaksManager
+            upcoming={upcoming}
+            past={past}
+            locations={locations.map((location) => ({
+              id: location.id,
+              name: location.name,
+            }))}
+          />
+        </CardContent>
+      </Card>
+    </div>
+  );
+}

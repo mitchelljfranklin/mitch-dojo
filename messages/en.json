@@ -198,7 +198,8 @@
         "signIn": "Sign-in & SSO",
         "audit": "Audit log",
         "scheduling": "Scheduling",
-        "health": "Health"
+        "health": "Health",
+        "breaks": "Calendar breaks"
       }
     }
   },
@@ -2574,6 +2575,53 @@
         "created": "Location created.",
         "updated": "Location updated.",
         "hasStudents": "This location still has students — deactivate it instead."
+      }
+    },
+    "breaks": {
+      "metaTitle": "Admin — Calendar breaks",
+      "title": "Calendar breaks",
+      "subtitle": "Close a location, or every location, for a date range. No classes are generated inside a break, and sessions already scheduled there are cancelled.",
+      "cardTitle": "Breaks",
+      "cardDescription": "Holiday closures, renovations, or any other date range when classes should not run.",
+      "manager": {
+        "new": "New break",
+        "empty": "No breaks yet.",
+        "upcoming": "Upcoming",
+        "past": "Past",
+        "allLocations": "All locations",
+        "cancelledSessions": "{count, plural, one {# session cancelled} other {# sessions cancelled}}",
+        "addTitle": "Add calendar break",
+        "addDescription": "Classes are not generated inside the date range, and sessions already scheduled there are cancelled.",
+        "timezoneHint": "Sessions inside the range are cancelled automatically."
+      },
+      "form": {
+        "name": "Name",
+        "namePlaceholder": "e.g. Christmas closure",
+        "location": "Location",
+        "allLocations": "All locations",
+        "startDate": "Start date",
+        "endDate": "End date",
+        "notes": "Notes",
+        "notesPlaceholder": "Optional — staff only",
+        "creating": "Creating...",
+        "create": "Create break",
+        "saving": "Saving...",
+        "save": "Save",
+        "cancel": "Cancel"
+      },
+      "danger": {
+        "title": "Danger zone",
+        "deleteTitle": "Delete break?",
+        "deleteDescription": "{name} will be removed and the sessions it cancelled are scheduled again.",
+        "delete": "Delete"
+      },
+      "errors": {
+        "invalid": "Check the break details and try again.",
+        "invalidDate": "Enter valid start and end dates.",
+        "endBeforeStart": "The end date must be on or after the start date.",
+        "unknownLocation": "That location no longer exists.",
+        "created": "Break created.",
+        "updated": "Break updated."
       }
     }
   },

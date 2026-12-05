@@ -198,7 +198,8 @@
         "signIn": "Inicio de sesión y SSO",
         "audit": "Registro de auditoría",
         "scheduling": "Programación",
-        "health": "Estado"
+        "health": "Estado",
+        "breaks": "Descansos del calendario"
       }
     }
   },
@@ -2574,6 +2575,53 @@
         "created": "Sede creada.",
         "updated": "Sede actualizada.",
         "hasStudents": "Esta sede todavía tiene alumnos — desactívala en su lugar."
+      }
+    },
+    "breaks": {
+      "metaTitle": "Administración — Descansos del calendario",
+      "title": "Descansos del calendario",
+      "subtitle": "Cierra una sede, o todas, para un rango de fechas. No se generan clases dentro de un descanso y las sesiones ya programadas se cancelan.",
+      "cardTitle": "Descansos",
+      "cardDescription": "Cierres por vacaciones, reformas o cualquier otro periodo en el que no haya clases.",
+      "manager": {
+        "new": "Nuevo descanso",
+        "empty": "Aún no hay descansos.",
+        "upcoming": "Próximos",
+        "past": "Pasados",
+        "allLocations": "Todas las sedes",
+        "cancelledSessions": "{count, plural, one {# sesión cancelada} other {# sesiones canceladas}}",
+        "addTitle": "Añadir descanso",
+        "addDescription": "No se generan clases dentro del rango y las sesiones ya programadas se cancelan.",
+        "timezoneHint": "Las sesiones dentro del rango se cancelan automáticamente."
+      },
+      "form": {
+        "name": "Nombre",
+        "namePlaceholder": "p. ej. Vacaciones de Navidad",
+        "location": "Sede",
+        "allLocations": "Todas las sedes",
+        "startDate": "Fecha de inicio",
+        "endDate": "Fecha de fin",
+        "notes": "Notas",
+        "notesPlaceholder": "Opcional — solo personal",
+        "creating": "Creando...",
+        "create": "Crear descanso",
+        "saving": "Guardando...",
+        "save": "Guardar",
+        "cancel": "Cancelar"
+      },
+      "danger": {
+        "title": "Zona de peligro",
+        "deleteTitle": "¿Eliminar descanso?",
+        "deleteDescription": "{name} se eliminará y las sesiones que canceló se volverán a programar.",
+        "delete": "Eliminar"
+      },
+      "errors": {
+        "invalid": "Revisa los datos del descanso e inténtalo de nuevo.",
+        "invalidDate": "Introduce fechas de inicio y fin válidas.",
+        "endBeforeStart": "La fecha de fin debe ser igual o posterior a la de inicio.",
+        "unknownLocation": "Esa sede ya no existe.",
+        "created": "Descanso creado.",
+        "updated": "Descanso actualizado."
       }
     }
   },

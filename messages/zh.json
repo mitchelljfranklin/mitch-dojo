@@ -198,7 +198,8 @@
         "signIn": "登录与 SSO",
         "audit": "审计",
         "scheduling": "调度",
-        "health": "状态"
+        "health": "状态",
+        "breaks": "日历停课"
       }
     }
   },
@@ -2574,6 +2575,53 @@
         "created": "位置已创建。",
         "updated": "位置已更新。",
         "hasStudents": "该位置仍然有学生 - 请停用它。"
+      }
+    },
+    "breaks": {
+      "metaTitle": "管理 — 日历停课",
+      "title": "日历停课",
+      "subtitle": "按日期范围关闭某个校区或全部校区。停课期间不会生成课程，已安排的课时会被取消。",
+      "cardTitle": "停课",
+      "cardDescription": "假期、装修或任何不排课的日期范围。",
+      "manager": {
+        "new": "新增停课",
+        "empty": "暂无停课。",
+        "upcoming": "即将到来",
+        "past": "已结束",
+        "allLocations": "全部校区",
+        "cancelledSessions": "{count, plural, one {已取消 # 节课} other {已取消 # 节课}}",
+        "addTitle": "添加停课",
+        "addDescription": "该日期范围内不会生成课程，已安排的课时会被取消。",
+        "timezoneHint": "范围内的课时会自动取消。"
+      },
+      "form": {
+        "name": "名称",
+        "namePlaceholder": "例如：圣诞停课",
+        "location": "校区",
+        "allLocations": "全部校区",
+        "startDate": "开始日期",
+        "endDate": "结束日期",
+        "notes": "备注",
+        "notesPlaceholder": "可选 — 仅员工可见",
+        "creating": "正在创建...",
+        "create": "创建停课",
+        "saving": "正在保存...",
+        "save": "保存",
+        "cancel": "取消"
+      },
+      "danger": {
+        "title": "危险操作",
+        "deleteTitle": "删除停课？",
+        "deleteDescription": "将删除 {name}，其取消的课时会重新安排。",
+        "delete": "删除"
+      },
+      "errors": {
+        "invalid": "请检查停课信息后重试。",
+        "invalidDate": "请输入有效的开始和结束日期。",
+        "endBeforeStart": "结束日期必须不早于开始日期。",
+        "unknownLocation": "该校区已不存在。",
+        "created": "停课已创建。",
+        "updated": "停课已更新。"
       }
     }
   },

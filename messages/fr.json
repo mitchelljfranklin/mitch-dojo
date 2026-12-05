@@ -198,7 +198,8 @@
         "signIn": "Connexion et SSO",
         "audit": "Audit",
         "scheduling": "Planification",
-        "health": "État"
+        "health": "État",
+        "breaks": "Pauses du calendrier"
       }
     }
   },
@@ -2574,6 +2575,53 @@
         "created": "Emplacement créé.",
         "updated": "Localisation mise à jour.",
         "hasStudents": "Cet emplacement a encore des étudiants – désactivez-le plutôt."
+      }
+    },
+    "breaks": {
+      "metaTitle": "Admin — Pauses du calendrier",
+      "title": "Pauses du calendrier",
+      "subtitle": "Fermez un site, ou tous les sites, pour une plage de dates. Aucun cours n'est généré pendant une pause et les séances déjà planifiées sont annulées.",
+      "cardTitle": "Pauses",
+      "cardDescription": "Fermetures pour vacances, travaux ou toute autre période sans cours.",
+      "manager": {
+        "new": "Nouvelle pause",
+        "empty": "Aucune pause pour l'instant.",
+        "upcoming": "À venir",
+        "past": "Passées",
+        "allLocations": "Tous les sites",
+        "cancelledSessions": "{count, plural, one {# séance annulée} other {# séances annulées}}",
+        "addTitle": "Ajouter une pause",
+        "addDescription": "Aucun cours n'est généré sur la plage et les séances déjà planifiées sont annulées.",
+        "timezoneHint": "Les séances comprises dans la plage sont annulées automatiquement."
+      },
+      "form": {
+        "name": "Nom",
+        "namePlaceholder": "ex. Vacances de Noël",
+        "location": "Site",
+        "allLocations": "Tous les sites",
+        "startDate": "Date de début",
+        "endDate": "Date de fin",
+        "notes": "Notes",
+        "notesPlaceholder": "Facultatif — personnel uniquement",
+        "creating": "Création...",
+        "create": "Créer la pause",
+        "saving": "Enregistrement...",
+        "save": "Enregistrer",
+        "cancel": "Annuler"
+      },
+      "danger": {
+        "title": "Zone sensible",
+        "deleteTitle": "Supprimer la pause ?",
+        "deleteDescription": "{name} sera supprimée et les séances qu'elle a annulées seront replanifiées.",
+        "delete": "Supprimer"
+      },
+      "errors": {
+        "invalid": "Vérifiez les détails de la pause et réessayez.",
+        "invalidDate": "Saisissez des dates de début et de fin valides.",
+        "endBeforeStart": "La date de fin doit être postérieure ou égale à la date de début.",
+        "unknownLocation": "Ce site n'existe plus.",
+        "created": "Pause créée.",
+        "updated": "Pause mise à jour."
       }
     }
   },

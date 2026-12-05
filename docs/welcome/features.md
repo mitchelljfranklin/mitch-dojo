@@ -13,6 +13,7 @@
 - **Trainer verifications** — school-defined credential types (working-with-children checks, first aid, insurance…) with numbers, expiry dates, scanned documents, status badges, and expiry reminders
 - Courses tied to exactly one location and one discipline, with recurring weekly training times
 - Sessions auto-generated two weeks ahead, idempotently; a weekly timetable view per location
+- **Calendar breaks**: close a location, or all locations, for a date range (holidays, renovations) — no sessions are generated inside the break and already-scheduled ones are cancelled
 - Location moves keep attendance history intact (the location is stamped on each session)
 
 ## Attendance & QR check-in

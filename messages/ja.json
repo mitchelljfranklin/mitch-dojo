@@ -198,7 +198,8 @@
         "signIn": "サインインとSSO",
         "audit": "監査",
         "scheduling": "スケジュール設定",
-        "health": "状態"
+        "health": "状態",
+        "breaks": "カレンダー休業"
       }
     }
   },
@@ -2574,6 +2575,53 @@
         "created": "場所が作成されました。",
         "updated": "位置情報が更新されました。",
         "hasStudents": "この場所にはまだ学生がいます。代わりに非アクティブ化してください。"
+      }
+    },
+    "breaks": {
+      "metaTitle": "管理 — カレンダー休業",
+      "title": "カレンダー休業",
+      "subtitle": "拠点（または全拠点）を期間指定で休業します。休業期間中はクラスが生成されず、すでに予定されているセッションはキャンセルされます。",
+      "cardTitle": "休業",
+      "cardDescription": "祝日・改装など、クラスを実施しない期間を登録します。",
+      "manager": {
+        "new": "新しい休業",
+        "empty": "休業はまだありません。",
+        "upcoming": "今後",
+        "past": "過去",
+        "allLocations": "すべての拠点",
+        "cancelledSessions": "{count, plural, one {# 件のセッションをキャンセル} other {# 件のセッションをキャンセル}}",
+        "addTitle": "休業を追加",
+        "addDescription": "期間中はクラスが生成されず、予定済みのセッションはキャンセルされます。",
+        "timezoneHint": "期間内のセッションは自動的にキャンセルされます。"
+      },
+      "form": {
+        "name": "名前",
+        "namePlaceholder": "例：年末年始休業",
+        "location": "拠点",
+        "allLocations": "すべての拠点",
+        "startDate": "開始日",
+        "endDate": "終了日",
+        "notes": "メモ",
+        "notesPlaceholder": "任意 — スタッフのみ",
+        "creating": "作成中...",
+        "create": "休業を作成",
+        "saving": "保存中...",
+        "save": "保存",
+        "cancel": "キャンセル"
+      },
+      "danger": {
+        "title": "危険な操作",
+        "deleteTitle": "休業を削除しますか？",
+        "deleteDescription": "{name} を削除すると、キャンセルされたセッションが再び予定されます。",
+        "delete": "削除"
+      },
+      "errors": {
+        "invalid": "休業の内容を確認して再試行してください。",
+        "invalidDate": "有効な開始日と終了日を入力してください。",
+        "endBeforeStart": "終了日は開始日以降にしてください。",
+        "unknownLocation": "その拠点は存在しません。",
+        "created": "休業を作成しました。",
+        "updated": "休業を更新しました。"
       }
     }
   },
