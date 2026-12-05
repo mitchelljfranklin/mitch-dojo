@@ -1,6 +1,7 @@
 import { type Prisma } from "../../prisma/generated/prisma/client";
 
 import { prisma } from "@/lib/prisma";
+import { parsePageParam, parsePageSizeParam } from "@/lib/query-params";
 import { getAttendanceCountsBySession } from "@/lib/db/attendance";
 
 // Sessions are generated this many days ahead so attendance/check-in always
@@ -189,24 +190,33 @@ export async function listSessions(
   if (courseName) {
     where.course = { name: { contains: courseName, mode: "insensitive" } };
   }
-  if (filters?.fromDate || filters?.toDate) {
+  const fromInput = filters?.fromDate;
+  const toInput = filters?.toDate;
+  const validFrom =
+    fromInput && Number.isFinite(fromInput.getTime()) ? fromInput : undefined;
+  const validTo =
+    toInput && Number.isFinite(toInput.getTime()) ? toInput : undefined;
+  if (validFrom || validTo) {
     where.date = {};
-    if (filters.fromDate) {
-      where.date.gte = filters.fromDate;
+    if (validFrom) {
+      where.date.gte = validFrom;
     }
-    if (filters?.toDate) {
-      const end = new Date(filters.toDate);
+    if (validTo) {
+      const end = new Date(validTo);
       end.setDate(end.getDate() + 1);
       where.date.lt = end;
     }
   }
 
+  const page = parsePageParam(filters?.page);
+  const pageSize = parsePageSizeParam(filters?.pageSize, 50);
+
   const [rows, counted] = await Promise.all([
     prisma.classSession.findMany({
       where,
       orderBy: [{ date: "asc" }, { startTime: "asc" }],
-      take: filters?.pageSize ?? 50,
-      skip: filters?.page ? (filters.page - 1) * (filters.pageSize ?? 50) : 0,
+      take: pageSize,
+      skip: (page - 1) * pageSize,
       include: {
         course: { include: { trainer: { select: { name: true } } } },
         location: { select: { name: true } },

@@ -27,6 +27,8 @@ import { Pagination } from "@/components/pagination";
 import { AutoSubmitSelect } from "@/components/auto-submit-select";
 import { requirePermission } from "@/lib/auth";
 import { PERMISSIONS } from "@/lib/permissions";
+import { parsePageParam } from "@/lib/query-params";
+import { isValidIsoDateString } from "@/lib/utils";
 import { listSessions } from "@/lib/db/sessions";
 import { listAssignableLocations } from "@/lib/db/locations";
 import { listDisciplines } from "@/lib/db/belts";
@@ -62,15 +64,21 @@ export default async function AttendancePage({
   const formatter = await getFormatter();
 
   const query = await searchParams;
-  const from = query.from || isoDaysFromToday(DEFAULT_FROM_DAYS);
-  const to = query.to || isoDaysFromToday(DEFAULT_TO_DAYS);
+  const fromParam = query.from?.trim() ?? "";
+  const toParam = query.to?.trim() ?? "";
+  const from = isValidIsoDateString(fromParam)
+    ? fromParam
+    : isoDaysFromToday(DEFAULT_FROM_DAYS);
+  const to = isValidIsoDateString(toParam)
+    ? toParam
+    : isoDaysFromToday(DEFAULT_TO_DAYS);
   const location = query.location || "";
   const statusInput =
     query.status === "SCHEDULED" || query.status === "CANCELLED"
       ? query.status
       : "";
   const statusFilter = statusInput || undefined;
-  const page = Math.max(1, parseInt(query.page ?? "1", 10) || 1);
+  const page = parsePageParam(query.page);
 
   // The course filter matches the discipline select on the booking page in
   // spirit — here we list courses directly (they are few in a single dojo).

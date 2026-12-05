@@ -120,6 +120,19 @@ describe.skipIf(!hasTestDatabase)("listSessions", () => {
     expect(lastPage.sessions).toHaveLength(2);
   });
 
+  it("ignores invalid dates and page numbers instead of failing the query", async () => {
+    const result = await listSessions({
+      courseId,
+      fromDate: new Date("not-a-date"),
+      toDate: new Date(Number.NaN),
+      page: Number.NaN,
+      pageSize: Number.POSITIVE_INFINITY,
+    });
+
+    expect(result.totalCount).toBeGreaterThan(0);
+    expect(result.sessions.length).toBeGreaterThan(0);
+  });
+
   it("reports marked and trained counts per session", async () => {
     const session = await prisma.classSession.create({
       data: {

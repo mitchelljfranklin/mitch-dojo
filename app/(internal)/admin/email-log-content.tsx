@@ -1,4 +1,5 @@
 import { listEmailLogs } from "@/lib/db/email-log";
+import { parsePageParam, parsePageSizeParam } from "@/lib/query-params";
 
 import { EmailLogForm } from "./email-log-form";
 
@@ -11,12 +12,8 @@ export async function EmailLogContent({
   query: Record<string, string | undefined>;
   canRetry: boolean;
 }) {
-  const page = query.emailLogPage ? parseInt(query.emailLogPage) : 1;
-  const pageSize = query.emailLogPageSize
-    ? parseInt(query.emailLogPageSize)
-    : 10;
-  const safePage = Number.isNaN(page) ? 1 : page;
-  const safePageSize = Number.isNaN(pageSize) ? 10 : pageSize;
+  const page = parsePageParam(query.emailLogPage);
+  const pageSize = parsePageSizeParam(query.emailLogPageSize, 10);
 
   const result = await listEmailLogs(
     {
@@ -26,8 +23,8 @@ export async function EmailLogContent({
       fromDate: query.emailFrom,
       toDate: query.emailTo,
     },
-    safePage,
-    safePageSize,
+    page,
+    pageSize,
   );
 
   return (
@@ -40,8 +37,8 @@ export async function EmailLogContent({
         emailFrom: query.emailFrom ?? "",
         emailTo: query.emailTo ?? "",
       }}
-      page={safePage}
-      pageSize={safePageSize}
+      page={page}
+      pageSize={pageSize}
       canRetry={canRetry}
     />
   );

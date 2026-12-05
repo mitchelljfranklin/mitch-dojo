@@ -14,7 +14,8 @@ import { listStudents, type StudentSort } from "@/lib/db/students";
 import { listDisciplines } from "@/lib/db/belts";
 import { listAssignableLocations } from "@/lib/db/locations";
 import { listActivePlansForSelection } from "@/lib/db/memberships";
-import { STUDENT_STATUSES, parseStudentStatus } from "@/lib/schemas/student";
+import { parseStudentStatus, STUDENT_STATUSES } from "@/lib/schemas/student";
+import { parsePageParam } from "@/lib/query-params";
 
 export const dynamic = "force-dynamic";
 
@@ -46,7 +47,7 @@ export default async function StudentsPage({
 
   const query = await searchParams;
   const sort = (query.sort as StudentSort) || "name";
-  const page = Math.max(1, parseInt(query.page ?? "1", 10) || 1);
+  const page = parsePageParam(query.page);
   const locations = await listAssignableLocations();
   const statusFilter = parseStudentStatus(query.status);
   const locationFilter = locations.some(

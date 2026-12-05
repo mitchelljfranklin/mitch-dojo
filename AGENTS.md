@@ -309,6 +309,13 @@ proxy.ts             # Next.js 16 proxy (CSP nonce + security headers)
 
 - TypeScript `strict`; zod-validate all external input (shared client/server
   schemas in `lib/schemas/`).
+- **List filters are untrusted input.** Parse `searchParams` before it reaches
+  Prisma: `parsePageParam` / `parsePageSizeParam` / `parseDateParam` in
+  `lib/query-params.ts`, and narrow enum filters (never cast them). A raw
+  value becomes a 500 the user cannot escape without editing the URL —
+  `Invalid value for argument status`, `NaN` skip, or an `Invalid Date` in a
+  `gte`/`lt`. UI sentinels (`AutoSubmitSelect`'s `__all__`, an `ALL` option)
+  are display-only and must never be forwarded as filter values.
 - **Documentation.** All `.md` files and the VitePress site (`docs/`) are
   part of the product and must never go stale. In the same change that
   alters behaviour, update every affected doc:
