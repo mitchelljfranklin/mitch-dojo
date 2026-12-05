@@ -45,9 +45,11 @@ docker compose -f docker-compose.lite.yml up -d
 
 ### PostgreSQL major versions
 
-A PGlite release that changes the embedded PostgreSQL major version (for example PostgreSQL 17 → 18) **cannot open the previous data directory** — the engine reports `PGlite failed to initialize properly` and the snapshot restore above does not help, because the snapshot is in the old format. The data is intact; it has to be exported with the old engine and imported into a fresh database.
+A PGlite release that changes the embedded PostgreSQL major version (for example PostgreSQL 17 → 18) **cannot open the previous data directory** — the engine reports `PGlite failed to initialize properly` and the snapshot restore above does not help, because the snapshot is in the old format. PGlite 0.4 also changed which database the app uses (0.3 stored it in `template1`, 0.4 opens `postgres`), so an engine bump can show an **empty** app even though the data is still there.
 
-Mitch-Dojo therefore pins the PGlite runtime to the PostgreSQL 17 line. Upgrading across that boundary is a deliberate data migration, never a routine image update — export first, then move the data into a clean database.
+Mitch-Dojo therefore pins the PGlite runtime to the **0.3.x** line. Upgrading across either boundary is a deliberate data migration, never a routine image update — export first, then move the data into a clean database.
+
+As a safety net, the container refuses to start when it finds an empty database on a deployment that has already been seeded (`ALLOW_EMPTY_DATABASE=1` overrides this if an empty database is genuinely intended). If that happens, stop the container, check that `DATABASE_DIR` points at the volume holding your database, and restore the newest pre-upgrade snapshot from `pglite_backups` if needed — see [Backups](./backups).
 
 ## Operational notes
 

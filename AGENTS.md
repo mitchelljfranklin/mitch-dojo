@@ -207,18 +207,25 @@ proxy.ts             # Next.js 16 proxy (CSP nonce + security headers)
 
 ### PGlite-mode gotchas
 
-- **Stay on PGlite 0.4.x (PostgreSQL 17).** 0.5.x ships PostgreSQL 18, whose
-  on-disk format cannot read a PG17 data directory. In-place, an existing lite
-  install dies with `PGlite failed to initialize properly`; the data is not
-  corrupt, but it is unreadable until it is dumped from the old engine and
-  restored into a fresh instance (PGlite's documented minor-version upgrade
-  path). A **fresh** directory works fine on 0.5, so a green unit suite after
-  `rm -rf .pglite-test` proves nothing about the upgrade — that stale test
-  directory is exactly what made 0.5 look broken. After any PGlite runtime
-  change, in either direction, delete `.pglite-test`; the bare-test suite
-  opens it at import time and fails with the same opaque error. Dependabot
-  ignores PGlite minor bumps; treat 0.5 adoption as a data-migration project
-  with a tested dump/restore step, not a version bump.
+- **Stay on PGlite 0.3.x.** This is a data-compatibility pin, not just a
+  version preference. PGlite 0.3 stores the app's database in **`template1`**;
+  0.4 opens **`postgres`** instead. Upgrading the engine therefore points the
+  app at an empty database without any error — the migration runner sees no
+  ledger, applies all migrations, serves an empty app, and the cron orphan
+  sweep starts deleting stored files (this happened in v0.2.0, see the guard
+  in `scripts/migrate-pglite.mjs`). The old data is not overwritten and
+  downgrading restores it, but a v0.2.0 lite boot must not be treated as a
+  normal upgrade. 0.5 additionally ships PostgreSQL 18 with an incompatible
+  on-disk format. Any minor bump is a data-migration project: dump/restore,
+  a tested upgrade path, and an engine-version marker in the data directory —
+  never a package bump. Dependabot ignores PGlite minor upgrades for this
+  reason. After any local runtime experiment, delete `.pglite-test` (a stale
+  directory outlives engine changes and makes the bare test suite fail).
+- **The empty-database guard.** `migrate-pglite.mjs` refuses to initialise a
+  directory with no ledger when `/app/.storage/.seeded` exists
+  (`ALLOW_EMPTY_DATABASE=1` overrides). Keep it: without it, a wrong volume
+  mount or engine change silently starts over and the scheduler deletes
+  unreferenced files.
 - **PGlite is single-process.** Before any command that opens the data
   directory (`npm run db:deploy:lite`, `db:seed`, or a manual PGlite script),
   verify no dev server is running on :3000 — a second process opening the

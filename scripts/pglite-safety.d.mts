@@ -10,3 +10,8 @@ export function findModifiedMigrations(
   appliedEntries: Map<string, string>,
   currentChecksums: Map<string, string>,
 ): string[];
+export function shouldRefuseEmptyDatabase(options: {
+  seedMarkerExists: boolean;
+  ledgerCount: number;
+  allowEmpty?: boolean;
+}): boolean;

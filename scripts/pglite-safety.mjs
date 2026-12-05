@@ -67,3 +67,15 @@ export function findModifiedMigrations(appliedEntries, currentChecksums) {
   }
   return modified;
 }
+
+// Guards the silent-data-loss failure mode: an existing deployment (seed
+// marker present) whose data directory has no migration ledger. That happens
+// when DATABASE_DIR points at the wrong volume, or when a PGlite upgrade
+// changes its default database — 0.3 stored the app in "template1" while 0.4
+// opens "postgres" — so the engine sees an empty database and the runner
+// would apply every migration and serve an empty app.
+export function shouldRefuseEmptyDatabase(options) {
+  const { seedMarkerExists, ledgerCount, allowEmpty = false } = options;
+  if (allowEmpty) return false;
+  return seedMarkerExists && ledgerCount === 0;
+}
