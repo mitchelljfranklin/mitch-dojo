@@ -57,9 +57,9 @@ describe("parseAgreementMarkdown", () => {
       ordered: true,
       start: 3,
       items: [
-        { content: [{ text: "three" }], depth: 0 },
-        { content: [{ text: "four" }], depth: 0 },
-        { content: [{ text: "nested" }], depth: 1 },
+        { content: [{ text: "three" }], depth: 0, marker: "3." },
+        { content: [{ text: "four" }], depth: 0, marker: "4." },
+        { content: [{ text: "nested" }], depth: 1, marker: "•" },
       ],
     });
     expect(blocks[1]).toEqual({
@@ -67,8 +67,34 @@ describe("parseAgreementMarkdown", () => {
       ordered: false,
       start: 1,
       items: [
-        { content: [{ text: "☑ " }, { text: "done" }], depth: 0 },
-        { content: [{ text: "☐ " }, { text: "todo" }], depth: 0 },
+        {
+          content: [{ text: "☑ " }, { text: "done" }],
+          depth: 0,
+          marker: "",
+        },
+        {
+          content: [{ text: "☐ " }, { text: "todo" }],
+          depth: 0,
+          marker: "",
+        },
+      ],
+    });
+  });
+
+  it("keeps each nested list's own numbering and style", () => {
+    const blocks = parseAgreementMarkdown(
+      "- bullet\n\n  3. three\n  4. four\n\n- last",
+    );
+
+    expect(blocks[0]).toEqual({
+      type: "list",
+      ordered: false,
+      start: 1,
+      items: [
+        { content: [{ text: "bullet" }], depth: 0, marker: "•" },
+        { content: [{ text: "three" }], depth: 1, marker: "3." },
+        { content: [{ text: "four" }], depth: 1, marker: "4." },
+        { content: [{ text: "last" }], depth: 0, marker: "•" },
       ],
     });
   });

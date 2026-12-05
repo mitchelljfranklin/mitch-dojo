@@ -206,6 +206,14 @@ export async function getAgreementPdfSource(
     select: { title: true, bodyMarkdown: true },
   });
 
+  // Legacy documents seeded before version history have no v0 snapshot. If the
+  // signed version is still current, the current content is what they signed;
+  // once it has moved on, the signed text is unrecoverable. Do not label the
+  // newer text with that signature — show it as an unsigned copy instead.
+  if (!signedVersion && signature.version !== document.version) {
+    return { ...document, signature: null };
+  }
+
   return {
     title: signedVersion?.title ?? document.title,
     bodyMarkdown: signedVersion?.bodyMarkdown ?? document.bodyMarkdown,

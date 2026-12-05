@@ -22,6 +22,7 @@ export type AgreementInline = {
 export type AgreementListItem = {
   content: AgreementInline[];
   depth: number;
+  marker: string;
 };
 
 export type AgreementBlock =
@@ -137,7 +138,9 @@ function collectListItems(
   depth: number,
   items: AgreementListItem[],
 ): void {
-  for (const item of token.items) {
+  const start = typeof token.start === "number" ? token.start : 1;
+
+  for (const [index, item] of token.items.entries()) {
     const content: AgreementInline[] = [];
     const children = item.tokens as MarkedToken[];
 
@@ -151,7 +154,11 @@ function collectListItems(
       }
     }
 
-    items.push({ content, depth });
+    items.push({
+      content,
+      depth,
+      marker: item.task ? "" : token.ordered ? `${start + index}.` : "•",
+    });
 
     for (const child of children) {
       if (child.type === "list") {
@@ -299,36 +306,26 @@ function AgreementBlockView({
           {inlineNodes(block.content, `p-${index}`)}
         </Text>
       );
-    case "list": {
-      const counters = new Map<number, number>();
+    case "list":
       return (
         <View style={{ gap: 3 }}>
-          {block.items.map((item, itemIndex) => {
-            let marker = "•";
-            if (block.ordered) {
-              const next = (counters.get(item.depth) ?? block.start - 1) + 1;
-              counters.set(item.depth, next);
-              marker = `${next}.`;
-            }
-            return (
-              <View
-                key={itemIndex}
-                style={{
-                  flexDirection: "row",
-                  gap: 4,
-                  marginLeft: item.depth * 12,
-                }}
-              >
-                <Text style={{ fontSize: 10, width: 16 }}>{marker}</Text>
-                <Text style={{ fontSize: 10, lineHeight: 1.5, flex: 1 }}>
-                  {inlineNodes(item.content, `li-${index}-${itemIndex}`)}
-                </Text>
-              </View>
-            );
-          })}
+          {block.items.map((item, itemIndex) => (
+            <View
+              key={itemIndex}
+              style={{
+                flexDirection: "row",
+                gap: 4,
+                marginLeft: item.depth * 12,
+              }}
+            >
+              <Text style={{ fontSize: 10, width: 16 }}>{item.marker}</Text>
+              <Text style={{ fontSize: 10, lineHeight: 1.5, flex: 1 }}>
+                {inlineNodes(item.content, `li-${index}-${itemIndex}`)}
+              </Text>
+            </View>
+          ))}
         </View>
       );
-    }
     case "quote":
       return (
         <View

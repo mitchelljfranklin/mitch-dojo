@@ -248,6 +248,47 @@ describe.skipIf(!hasTestDatabase)("agreements", () => {
       await getAgreementPdfSource(studentId, "missing-document"),
     ).toBeNull();
   });
+
+  it("does not attach a legacy signature to text it did not cover", async () => {
+    // Seeded documents predate version snapshots; this reproduces one.
+    const legacy = await prisma.agreementDocument.create({
+      data: {
+        title: `Legacy PDF ${suffix}`,
+        bodyMarkdown: "Legacy signed body.",
+        version: 0,
+        sortOrder: 999,
+      },
+      select: { id: true },
+    });
+
+    try {
+      await recordStudentSignature({
+        studentId,
+        documentId: legacy.id,
+        signedAt: new Date("2026-10-21T10:30:00Z"),
+        signedByName: "Legacy Signer",
+        recordedById: null,
+      });
+
+      const signedCurrent = await getAgreementPdfSource(studentId, legacy.id);
+      expect(signedCurrent!.bodyMarkdown).toBe("Legacy signed body.");
+      expect(signedCurrent!.signature?.signedByName).toBe("Legacy Signer");
+
+      await createDocumentVersion({
+        documentId: legacy.id,
+        title: `Legacy PDF ${suffix}`,
+        bodyMarkdown: "Legacy edited body.",
+        createdById: null,
+      });
+
+      const afterEdit = await getAgreementPdfSource(studentId, legacy.id);
+      expect(afterEdit!.version).toBe(1);
+      expect(afterEdit!.bodyMarkdown).toBe("Legacy edited body.");
+      expect(afterEdit!.signature).toBeNull();
+    } finally {
+      await prisma.agreementDocument.delete({ where: { id: legacy.id } });
+    }
+  });
 });
 
 describe.skipIf(!hasTestDatabase)("outstanding agreements", () => {
