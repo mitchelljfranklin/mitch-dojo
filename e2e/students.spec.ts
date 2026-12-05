@@ -124,6 +124,28 @@ test.describe("students", () => {
     ).toBeVisible();
   });
 
+  test("searching after a filter reset never submits the placeholder value", async ({
+    page,
+  }) => {
+    await page.goto("/login");
+    await page.getByLabel("Email").fill(E2E_ADMIN_EMAIL);
+    await page.getByLabel("Password").fill(E2E_ADMIN_PASSWORD);
+    await page.getByRole("button", { name: "Sign in" }).click();
+    await page.waitForURL("**/dashboard");
+
+    // Typing a search term and submitting the form must not send the select's
+    // "__all__" display sentinel as a filter value: Prisma rejects it and the
+    // whole page 500s.
+    await page.goto("/students");
+    await page.getByLabel("Search").fill("E2E");
+    await page.getByRole("button", { name: "Filter" }).click();
+
+    // The global setup always seeds this student, so the assertion also holds
+    // when this spec runs on its own with --grep.
+    await expect(page.getByText("E2E Attend Kid").first()).toBeVisible();
+    await expect(page).not.toHaveURL(/__all__/);
+  });
+
   test("edit form saves and returns to the student record with the change", async ({
     page,
   }) => {

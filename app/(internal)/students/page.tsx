@@ -14,7 +14,7 @@ import { listStudents, type StudentSort } from "@/lib/db/students";
 import { listDisciplines } from "@/lib/db/belts";
 import { listAssignableLocations } from "@/lib/db/locations";
 import { listActivePlansForSelection } from "@/lib/db/memberships";
-import { STUDENT_STATUSES } from "@/lib/schemas/student";
+import { STUDENT_STATUSES, parseStudentStatus } from "@/lib/schemas/student";
 
 export const dynamic = "force-dynamic";
 
@@ -47,14 +47,20 @@ export default async function StudentsPage({
   const query = await searchParams;
   const sort = (query.sort as StudentSort) || "name";
   const page = Math.max(1, parseInt(query.page ?? "1", 10) || 1);
+  const locations = await listAssignableLocations();
+  const statusFilter = parseStudentStatus(query.status);
+  const locationFilter = locations.some(
+    (location) => location.id === query.locationId,
+  )
+    ? query.locationId
+    : undefined;
   const { students, totalCount, pageSize } = await listStudents({
     query: query.query,
-    status: query.status || undefined,
-    locationId: query.locationId || undefined,
+    status: statusFilter,
+    locationId: locationFilter,
     sort,
     page,
   });
-  const locations = await listAssignableLocations();
   const canEdit = hasPermission(user.permissions, PERMISSIONS.STUDENTS_EDIT);
   const canBill = hasPermission(user.permissions, PERMISSIONS.MEMBERSHIPS_EDIT);
   const [disciplines, plans] = await Promise.all([
@@ -62,7 +68,7 @@ export default async function StudentsPage({
     canBill ? listActivePlansForSelection() : Promise.resolve([]),
   ]);
   const hasFilters =
-    Boolean(query.query) || Boolean(query.status) || Boolean(query.locationId);
+    Boolean(query.query) || Boolean(statusFilter) || Boolean(locationFilter);
 
   return (
     <div className="flex flex-col gap-6">
@@ -117,8 +123,8 @@ export default async function StudentsPage({
             </label>
             <AutoSubmitSelect
               name="status"
-              defaultValue={query.status ?? ""}
-              key={`status-${query.status ?? ""}`}
+              defaultValue={statusFilter ?? ""}
+              key={`status-${statusFilter ?? ""}`}
               emptyOptionLabel={translate("filters.anyStatus")}
               id="status"
               className="w-36"
@@ -138,8 +144,8 @@ export default async function StudentsPage({
             </label>
             <AutoSubmitSelect
               name="locationId"
-              defaultValue={query.locationId ?? ""}
-              key={`location-${query.locationId ?? ""}`}
+              defaultValue={locationFilter ?? ""}
+              key={`location-${locationFilter ?? ""}`}
               emptyOptionLabel={translate("filters.allLocations")}
               id="locationId"
               className="w-44"

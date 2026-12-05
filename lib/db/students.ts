@@ -44,7 +44,7 @@ function studentOrderBy(
 
 export type StudentListFilters = {
   query?: string;
-  status?: string;
+  status?: StudentStatus;
   locationId?: string;
   sort?: StudentSort;
   page?: number;
@@ -86,7 +86,7 @@ export async function listStudents(
   }
 
   if (filters?.status) {
-    where.status = filters.status as StudentStatus;
+    where.status = filters.status;
   }
 
   if (filters?.locationId) {
