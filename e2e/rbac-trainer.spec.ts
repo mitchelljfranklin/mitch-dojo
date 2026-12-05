@@ -56,6 +56,8 @@ test.describe("rbac trainer", () => {
     await page.waitForURL("**/dashboard");
     await page.goto("/admin/users");
     await page.waitForURL("**/dashboard");
+    await page.goto("/admin/breaks");
+    await page.waitForURL("**/dashboard");
 
     // No "New plan" on memberships (read-only view only)
     await page.goto("/memberships");

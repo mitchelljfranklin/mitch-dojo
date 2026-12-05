@@ -26,10 +26,25 @@ function utcMidnightOf(date: Date): Date {
 export async function ensureUpcomingSessions(
   now: Date = new Date(),
 ): Promise<number> {
-  const courses = await prisma.course.findMany({
-    where: { isActive: true },
-    include: { trainingTimes: true },
-  });
+  const [courses, breaks] = await Promise.all([
+    prisma.course.findMany({
+      where: { isActive: true },
+      include: { trainingTimes: true },
+    }),
+    prisma.calendarBreak.findMany({
+      select: { locationId: true, startDate: true, endDate: true },
+    }),
+  ]);
+
+  // A break cancels a location's classes (or every location's when
+  // locationId is null) for its inclusive date window.
+  const isClosed = (locationId: string, date: Date): boolean =>
+    breaks.some(
+      (entry) =>
+        (entry.locationId === null || entry.locationId === locationId) &&
+        date.getTime() >= entry.startDate.getTime() &&
+        date.getTime() <= entry.endDate.getTime(),
+    );
 
   const rows: {
     courseId: string;
@@ -54,6 +69,7 @@ export async function ensureUpcomingSessions(
     for (const course of courses) {
       for (const slot of course.trainingTimes) {
         if (slot.weekday !== weekday) continue;
+        if (isClosed(course.locationId, date)) continue;
         rows.push({
           courseId: course.id,
           locationId: course.locationId,
@@ -254,6 +270,9 @@ export async function setSessionStatus(
     data: {
       status,
       cancelledAt: status === "CANCELLED" ? new Date() : null,
+      // A manual change overrides the break that cancelled this session, so a
+      // later break edit or delete cannot flip it back.
+      cancelledByBreakId: null,
     },
   });
 }

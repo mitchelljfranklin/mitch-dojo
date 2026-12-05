@@ -198,7 +198,8 @@
         "signIn": "Login e SSO",
         "audit": "Auditoria",
         "scheduling": "Agendamento",
-        "health": "Estado"
+        "health": "Estado",
+        "breaks": "Pausas do calendário"
       }
     }
   },
@@ -2574,6 +2575,53 @@
         "created": "Local criado.",
         "updated": "Localização atualizada.",
         "hasStudents": "Este local ainda tem alunos. Em vez disso, desative-o."
+      }
+    },
+    "breaks": {
+      "metaTitle": "Admin — Pausas do calendário",
+      "title": "Pausas do calendário",
+      "subtitle": "Encerra uma unidade, ou todas, para um intervalo de datas. Nenhuma aula é gerada dentro de uma pausa e as sessões já agendadas são canceladas.",
+      "cardTitle": "Pausas",
+      "cardDescription": "Fechos por férias, obras ou qualquer outro período sem aulas.",
+      "manager": {
+        "new": "Nova pausa",
+        "empty": "Ainda não há pausas.",
+        "upcoming": "Próximas",
+        "past": "Passadas",
+        "allLocations": "Todas as unidades",
+        "cancelledSessions": "{count, plural, one {# sessão cancelada} other {# sessões canceladas}}",
+        "addTitle": "Adicionar pausa",
+        "addDescription": "Nenhuma aula é gerada no intervalo e as sessões já agendadas são canceladas.",
+        "timezoneHint": "As sessões dentro do intervalo são canceladas automaticamente."
+      },
+      "form": {
+        "name": "Nome",
+        "namePlaceholder": "ex.: Férias de Natal",
+        "location": "Unidade",
+        "allLocations": "Todas as unidades",
+        "startDate": "Data de início",
+        "endDate": "Data de fim",
+        "notes": "Notas",
+        "notesPlaceholder": "Opcional — apenas equipa",
+        "creating": "A criar...",
+        "create": "Criar pausa",
+        "saving": "A guardar...",
+        "save": "Guardar",
+        "cancel": "Cancelar"
+      },
+      "danger": {
+        "title": "Zona de perigo",
+        "deleteTitle": "Eliminar pausa?",
+        "deleteDescription": "{name} será removida e as sessões que cancelou voltam a ser agendadas.",
+        "delete": "Eliminar"
+      },
+      "errors": {
+        "invalid": "Verifique os dados da pausa e tente novamente.",
+        "invalidDate": "Introduza datas de início e fim válidas.",
+        "endBeforeStart": "A data de fim deve ser igual ou posterior à de início.",
+        "unknownLocation": "Essa unidade já não existe.",
+        "created": "Pausa criada.",
+        "updated": "Pausa atualizada."
       }
     }
   },

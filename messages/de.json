@@ -198,7 +198,8 @@
         "signIn": "Anmeldung & SSO",
         "audit": "Audit-Protokoll",
         "scheduling": "Zeitplanung",
-        "health": "Status"
+        "health": "Status",
+        "breaks": "Kalenderpausen"
       }
     }
   },
@@ -2574,6 +2575,53 @@
         "created": "Standort erstellt.",
         "updated": "Standort aktualisiert.",
         "hasStudents": "Dieser Standort hat noch Studenten – deaktivieren Sie ihn stattdessen."
+      }
+    },
+    "breaks": {
+      "metaTitle": "Admin — Kalenderpausen",
+      "title": "Kalenderpausen",
+      "subtitle": "Schließt einen Standort oder alle Standorte für einen Zeitraum. Innerhalb einer Pause werden keine Kurse erzeugt und bereits geplante Termine abgesagt.",
+      "cardTitle": "Pausen",
+      "cardDescription": "Schließungen wegen Feiertagen, Umbau oder anderen Zeiträumen ohne Unterricht.",
+      "manager": {
+        "new": "Neue Pause",
+        "empty": "Noch keine Pausen.",
+        "upcoming": "Bevorstehend",
+        "past": "Vergangen",
+        "allLocations": "Alle Standorte",
+        "cancelledSessions": "{count, plural, one {# Termin abgesagt} other {# Termine abgesagt}}",
+        "addTitle": "Kalenderpause hinzufügen",
+        "addDescription": "Im Zeitraum werden keine Kurse erzeugt und bereits geplante Termine abgesagt.",
+        "timezoneHint": "Termine im Zeitraum werden automatisch abgesagt."
+      },
+      "form": {
+        "name": "Name",
+        "namePlaceholder": "z. B. Weihnachtspause",
+        "location": "Standort",
+        "allLocations": "Alle Standorte",
+        "startDate": "Startdatum",
+        "endDate": "Enddatum",
+        "notes": "Notizen",
+        "notesPlaceholder": "Optional — nur für Mitarbeitende",
+        "creating": "Wird erstellt...",
+        "create": "Pause erstellen",
+        "saving": "Wird gespeichert...",
+        "save": "Speichern",
+        "cancel": "Abbrechen"
+      },
+      "danger": {
+        "title": "Gefahrenbereich",
+        "deleteTitle": "Pause löschen?",
+        "deleteDescription": "{name} wird entfernt und die abgesagten Termine werden wieder geplant.",
+        "delete": "Löschen"
+      },
+      "errors": {
+        "invalid": "Prüfe die Angaben zur Pause und versuche es erneut.",
+        "invalidDate": "Gib gültige Start- und Enddaten ein.",
+        "endBeforeStart": "Das Enddatum muss am oder nach dem Startdatum liegen.",
+        "unknownLocation": "Dieser Standort existiert nicht mehr.",
+        "created": "Pause erstellt.",
+        "updated": "Pause aktualisiert."
       }
     }
   },

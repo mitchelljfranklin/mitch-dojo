@@ -104,6 +104,11 @@ export const ADMIN_SECTION_GROUPS: readonly AdminSectionGroup[] = [
         href: "/admin/locations",
         permission: PERMISSIONS.LOCATIONS_EDIT,
       },
+      {
+        labelKey: "breaks",
+        href: "/admin/breaks",
+        permission: PERMISSIONS.LOCATIONS_EDIT,
+      },
     ],
   },
   {

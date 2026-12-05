@@ -101,6 +101,7 @@ Ideal for a Raspberry Pi or a small VPS. Both modes share one schema and one mig
 - Courses tied to exactly one location and one discipline, with recurring weekly times
 - Per-slot **trial capacity** limiting public bookings onto a weekly class
 - Sessions auto-generated two weeks ahead, idempotently; weekly timetable view per location
+- **Calendar breaks** — close a location, or all locations, for a date range; sessions inside the break are not generated and already-scheduled ones are cancelled
 - Location moves keep attendance history intact
 
 ### Attendance & QR Check-in

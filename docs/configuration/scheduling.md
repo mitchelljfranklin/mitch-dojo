@@ -13,7 +13,7 @@ Every **5 minutes** (Node runtime only — never on edge):
 | **Retention pruning** | Audit log and email log per their retention settings |
 | **Token pruning** | Expired password-reset and portal-link tokens |
 | **Orphan-file sweep** | Deletes storage files no longer referenced by any record |
-| **Session generation** | Keeps the next 14 days of class sessions present, so check-in and attendance always have rows even if nobody opens the schedule |
+| **Session generation** | Keeps the next 14 days of class sessions present, so check-in and attendance always have rows even if nobody opens the schedule. Dates covered by a [calendar break](../user-guides/classes#calendar-breaks) are skipped |
 
 Session generation also runs on view (opening the schedule or a course page) for immediacy — both paths are idempotent.
 

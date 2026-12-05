@@ -226,8 +226,31 @@ model Location {
   invoices         Invoice[]
   gradingEvents    GradingEvent[]
   incidents        Incident[]
+  calendarBreaks   CalendarBreak[]
 
   @@map("locations")
+}
+
+// A closure window (holidays, renovations, ...). Dates are date-only values at
+// UTC midnight, matching ClassSession.date. A null locationId means the break
+// applies to every location (school-wide holiday); otherwise it is scoped to
+// one site.
+model CalendarBreak {
+  id         String    @id @default(cuid())
+  locationId String?
+  location   Location? @relation(fields: [locationId], references: [id], onDelete: Cascade)
+  name       String
+  startDate  DateTime
+  endDate    DateTime
+  notes      String?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  cancelledSessions ClassSession[]
+
+  @@index([startDate, endDate])
+  @@index([locationId])
+  @@map("calendar_breaks")
 }
 
 model Student {
@@ -615,6 +638,11 @@ model ClassSession {
   endTime     String
   status      SessionStatus @default(SCHEDULED)
   cancelledAt DateTime?
+  // Set when a calendar break cancelled this session, so the break can be
+  // edited or removed and the session restored without touching manual
+  // cancellations.
+  cancelledByBreakId String?
+  cancelledByBreak   CalendarBreak? @relation(fields: [cancelledByBreakId], references: [id], onDelete: SetNull)
   createdAt   DateTime      @default(now())
   updatedAt   DateTime      @updatedAt
 
@@ -623,6 +651,7 @@ model ClassSession {
   @@unique([courseId, date, startTime])
   @@index([date])
   @@index([status])
+  @@index([cancelledByBreakId])
   @@map("class_sessions")
 }
 
