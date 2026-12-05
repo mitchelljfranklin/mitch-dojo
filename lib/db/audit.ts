@@ -210,6 +210,12 @@ async function resolveEntityNames(
             select: { id: true, name: true },
           });
           for (const course of courses) map.set(course.id, course.name);
+        } else if (type === "CalendarBreak") {
+          const breaks = await prisma.calendarBreak.findMany({
+            where: { id: { in: uniqueIds } },
+            select: { id: true, name: true },
+          });
+          for (const entry of breaks) map.set(entry.id, entry.name);
         } else if (type === "ClassSession") {
           const sessions = await prisma.classSession.findMany({
             where: { id: { in: uniqueIds } },
