@@ -348,6 +348,12 @@ proxy.ts             # Next.js 16 proxy (CSP nonce + security headers)
   `Invalid value for argument status`, `NaN` skip, or an `Invalid Date` in a
   `gte`/`lt`. UI sentinels (`AutoSubmitSelect`'s `__all__`, an `ALL` option)
   are display-only and must never be forwarded as filter values.
+- **i18n must work outside a request.** `lib/i18n/request.ts` is invoked by
+  `getTranslations({ locale })` from cron jobs, PDF generation and scripts,
+  where `cookies()`/`headers()` throw. Guard those reads and fall back to the
+  school default; a scheduler job must never fail with
+  `'cookies' was called outside a request scope`. The request config has a
+  unit test covering the no-request, cookie and Accept-Language paths.
 - **Documentation.** All `.md` files and the VitePress site (`docs/`) are
   part of the product and must never go stale. In the same change that
   alters behaviour, update every affected doc:
