@@ -1,6 +1,6 @@
 {
   "name": "mitch-dojo",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "private": true,
   "type": "module",
   "engines": {
@@ -31,7 +31,7 @@
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1183.0",
     "@azure/storage-blob": "^12.34.0",
-    "@electric-sql/pglite": "^0.4.6",
+    "@electric-sql/pglite": "^0.3.16",
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",
     "@radix-ui/react-alert-dialog": "^1.2.1",

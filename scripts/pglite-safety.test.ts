@@ -13,6 +13,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
   backupDataDir,
   findModifiedMigrations,
+  shouldRefuseEmptyDatabase,
 } from "../scripts/pglite-safety.mjs";
 
 let workDir: string;
@@ -103,5 +104,35 @@ describe("findModifiedMigrations", () => {
     ]);
 
     expect(findModifiedMigrations(applied, current)).toEqual([]);
+  });
+});
+
+describe("shouldRefuseEmptyDatabase", () => {
+  it("refuses an empty database on a seeded deployment", () => {
+    expect(
+      shouldRefuseEmptyDatabase({ seedMarkerExists: true, ledgerCount: 0 }),
+    ).toBe(true);
+  });
+
+  it("allows a first run (no seed marker yet)", () => {
+    expect(
+      shouldRefuseEmptyDatabase({ seedMarkerExists: false, ledgerCount: 0 }),
+    ).toBe(false);
+  });
+
+  it("allows a database that already has a ledger", () => {
+    expect(
+      shouldRefuseEmptyDatabase({ seedMarkerExists: true, ledgerCount: 37 }),
+    ).toBe(false);
+  });
+
+  it("honours the explicit escape hatch", () => {
+    expect(
+      shouldRefuseEmptyDatabase({
+        seedMarkerExists: true,
+        ledgerCount: 0,
+        allowEmpty: true,
+      }),
+    ).toBe(false);
   });
 });

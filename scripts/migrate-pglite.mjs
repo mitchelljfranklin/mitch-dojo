@@ -4,7 +4,11 @@ import { mkdirSync, readdirSync, readFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
 
 import { assertNoDevServer } from "./pglite-guard.mjs";
-import { backupDataDir, findModifiedMigrations } from "./pglite-safety.mjs";
+import {
+  backupDataDir,
+  findModifiedMigrations,
+  shouldRefuseEmptyDatabase,
+} from "./pglite-safety.mjs";
 
 // Applies prisma/migrations/*.sql to an embedded PGlite database.
 // Prisma Migrate cannot drive PGlite directly (no TCP server and the
@@ -66,6 +70,29 @@ async function main() {
       )
     ).rows;
     const applied = new Set(ledgerRows.map((row) => row.migration_name));
+
+    // Refuse to initialise an empty database on a deployment that has already
+    // been seeded: the container would come up with no data and the cron
+    // orphan sweep would start deleting stored files. See the 0.4 engine
+    // default-database change that motivated this guard.
+    const seedMarkerPath =
+      process.env.SEED_MARKER_PATH ?? "/app/.storage/.seeded";
+    if (
+      shouldRefuseEmptyDatabase({
+        seedMarkerExists: existsSync(seedMarkerPath),
+        ledgerCount: ledgerRows.length,
+        allowEmpty: process.env.ALLOW_EMPTY_DATABASE === "1",
+      })
+    ) {
+      throw new Error(
+        `Refusing to initialise an empty database: ${dataDir} has no migration ledger, ` +
+          `but this deployment has already been seeded (${seedMarkerPath}). ` +
+          "Check that DATABASE_DIR is mounted at the volume holding the existing database, " +
+          "or restore a pre-upgrade backup from PGLITE_BACKUP_DIR. " +
+          "If an empty database is genuinely intended, set ALLOW_EMPTY_DATABASE=1.",
+      );
+    }
+
     const recordedChecksums = new Map(
       ledgerRows.map((row) => [row.migration_name, row.checksum]),
     );
