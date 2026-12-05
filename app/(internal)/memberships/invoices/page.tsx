@@ -11,6 +11,7 @@ import { NewInvoiceSheet } from "./new-invoice-sheet";
 import { InvoicesTable, type InvoiceRowView } from "./invoices-table";
 import { requirePermission } from "@/lib/auth";
 import { PERMISSIONS, hasPermission } from "@/lib/permissions";
+import { parsePageParam } from "@/lib/query-params";
 import {
   listInvoices,
   listActivePlansForSelection,
@@ -50,7 +51,7 @@ export default async function InvoicesPage({
   const search = query.q?.trim() ?? "";
   const locationFilter =
     query.location && query.location !== "ALL" ? query.location : undefined;
-  const page = Math.max(1, Number(query.page ?? "1") || 1);
+  const page = parsePageParam(query.page);
 
   const { rows, total } = await listInvoices(
     {

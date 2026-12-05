@@ -10,6 +10,7 @@ import { AutoSubmitSelect } from "@/components/auto-submit-select";
 import { Pagination } from "@/components/pagination";
 import { requirePermission } from "@/lib/auth";
 import { PERMISSIONS, hasPermission } from "@/lib/permissions";
+import { parsePageParam } from "@/lib/query-params";
 import { listCourses, type CourseSort } from "@/lib/db/courses";
 import { listAssignableLocations } from "@/lib/db/locations";
 import { listTrainers } from "@/lib/db/trainers";
@@ -42,7 +43,7 @@ export default async function ClassesPage({ searchParams }: ClassesPageProps) {
 
   const query = await searchParams;
   const sort = (query.sort as CourseSort) || "name";
-  const page = Math.max(1, parseInt(query.page ?? "1", 10) || 1);
+  const page = parsePageParam(query.page);
   const { courses, totalCount, pageSize } = await listCourses({
     query: query.query,
     locationId: query.locationId || undefined,

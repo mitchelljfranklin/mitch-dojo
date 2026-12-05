@@ -111,6 +111,23 @@ describe.skipIf(!hasTestDatabase)("email log listing", () => {
     expect(rows[0]!.sentTo).toBe(`alice-${suffix}@example.com`);
   });
 
+  it("clamps a page size and drops a NaN page instead of failing", async () => {
+    const { rows } = await listEmailLogs(
+      { recipient: suffix },
+      Number.NaN,
+      100_000,
+    );
+    expect(rows.length).toBeGreaterThan(0);
+    expect(rows.length).toBeLessThanOrEqual(100);
+
+    const { rows: invalidDates } = await listEmailLogs(
+      { recipient: suffix, fromDate: "not-a-date", toDate: "2026-02-31" },
+      1,
+      10,
+    );
+    expect(invalidDates.length).toBeGreaterThan(0);
+  });
+
   it("filters by date range", async () => {
     const yesterday = new Date(Date.now() - 86_400_000);
     // en-CA yields the LOCAL YYYY-MM-DD calendar date (toISOString would

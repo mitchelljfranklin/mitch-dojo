@@ -1,0 +1,77 @@
+import { describe, expect, it } from "vitest";
+
+import {
+  parseDateParam,
+  parsePageParam,
+  parsePageSizeParam,
+} from "@/lib/query-params";
+
+describe("parsePageParam", () => {
+  it("keeps a positive integer", () => {
+    expect(parsePageParam("3")).toBe(3);
+    expect(parsePageParam(7)).toBe(7);
+  });
+
+  it("falls back for anything Prisma would reject", () => {
+    expect(parsePageParam(undefined)).toBe(1);
+    expect(parsePageParam("")).toBe(1);
+    expect(parsePageParam("abc")).toBe(1);
+    expect(parsePageParam("0")).toBe(1);
+    expect(parsePageParam("-2")).toBe(1);
+    expect(parsePageParam(Number.NaN)).toBe(1);
+    expect(parsePageParam(2.5)).toBe(1);
+  });
+
+  it("honours a custom fallback", () => {
+    expect(parsePageParam("nope", 4)).toBe(4);
+  });
+});
+
+describe("parsePageSizeParam", () => {
+  it("keeps a positive integer within the cap", () => {
+    expect(parsePageSizeParam("25", 10)).toBe(25);
+    expect(parsePageSizeParam(50, 10)).toBe(50);
+  });
+
+  it("falls back for zero, negatives and non-numbers", () => {
+    expect(parsePageSizeParam(undefined, 10)).toBe(10);
+    expect(parsePageSizeParam("", 10)).toBe(10);
+    expect(parsePageSizeParam("abc", 10)).toBe(10);
+    expect(parsePageSizeParam("0", 10)).toBe(10);
+    expect(parsePageSizeParam("-5", 10)).toBe(10);
+  });
+
+  it("clamps a request that would pull the whole table", () => {
+    expect(parsePageSizeParam("100000", 10)).toBe(100);
+    expect(parsePageSizeParam("100000", 10, 25)).toBe(25);
+  });
+});
+
+describe("parseDateParam", () => {
+  it("builds a local calendar date at the start of the day", () => {
+    const date = parseDateParam("2026-02-03");
+    expect(date).not.toBeNull();
+    expect(date?.getFullYear()).toBe(2026);
+    expect(date?.getMonth()).toBe(1);
+    expect(date?.getDate()).toBe(3);
+    expect(date?.getHours()).toBe(0);
+  });
+
+  it("snaps to the end of the day when asked", () => {
+    const date = parseDateParam("2026-02-03", true);
+    expect(date?.getHours()).toBe(23);
+    expect(date?.getMinutes()).toBe(59);
+    expect(date?.getSeconds()).toBe(59);
+    expect(date?.getMilliseconds()).toBe(999);
+  });
+
+  it("rejects anything that is not a real calendar date", () => {
+    expect(parseDateParam(undefined)).toBeNull();
+    expect(parseDateParam("")).toBeNull();
+    expect(parseDateParam("   ")).toBeNull();
+    expect(parseDateParam("nonsense")).toBeNull();
+    expect(parseDateParam("2026-13-01")).toBeNull();
+    expect(parseDateParam("2026-02-31")).toBeNull();
+    expect(parseDateParam("2026-02-03T10:00")).toBeNull();
+  });
+});

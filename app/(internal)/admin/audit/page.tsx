@@ -12,6 +12,7 @@ import {
 import { PageSkeleton } from "@/components/page-skeleton";
 import { requirePermission } from "@/lib/auth";
 import { PERMISSIONS, hasPermission } from "@/lib/permissions";
+import { parsePageParam, parsePageSizeParam } from "@/lib/query-params";
 import { getAuditRetention } from "@/lib/settings";
 import { listStaffAccounts } from "@/lib/db/users";
 
@@ -108,8 +109,10 @@ async function AuditContent({
     userId: query.userId,
     fromDate: query.fromDate,
     toDate: query.toDate,
-    page: query.auditPage ? parseInt(query.auditPage) : 1,
-    pageSize: query.auditPageSize ? parseInt(query.auditPageSize) : undefined,
+    page: parsePageParam(query.auditPage),
+    pageSize: query.auditPageSize
+      ? parsePageSizeParam(query.auditPageSize, 10)
+      : undefined,
   });
 
   const filterEntries = Object.entries(query).filter(

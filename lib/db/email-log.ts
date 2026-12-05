@@ -2,6 +2,11 @@ import { type Prisma } from "../../prisma/generated/prisma/client";
 
 import { prisma } from "@/lib/prisma";
 import {
+  parseDateParam,
+  parsePageParam,
+  parsePageSizeParam,
+} from "@/lib/query-params";
+import {
   EMAIL_LOG_STATUSES,
   EMAIL_LOG_TYPES,
   type EmailLogEntry,
@@ -27,22 +32,6 @@ export type EmailLogFilters = {
   toDate?: string;
 };
 
-// Parses a "YYYY-MM-DD" date-input value as a LOCAL calendar date (the
-// browser's date input means the user's local day — parsing it as UTC
-// midnight and shifting again moves the boundary a full day off).
-function parseDateInput(
-  value: string | undefined,
-  endOfDay: boolean,
-): Date | null {
-  if (!value) return null;
-  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value.trim());
-  if (!match) return null;
-  const [, y, m, d] = match;
-  return endOfDay
-    ? new Date(Number(y), Number(m) - 1, Number(d), 23, 59, 59, 999)
-    : new Date(Number(y), Number(m) - 1, Number(d), 0, 0, 0, 0);
-}
-
 export async function listEmailLogs(
   filters: EmailLogFilters,
   page = 1,
@@ -67,18 +56,21 @@ export async function listEmailLogs(
       mode: "insensitive",
     };
   }
-  const from = parseDateInput(filters.fromDate, false);
+  const from = parseDateParam(filters.fromDate);
   if (from) where.sentAt = { ...(where.sentAt as object), gte: from };
-  const to = parseDateInput(filters.toDate, true);
+  const to = parseDateParam(filters.toDate, true);
   if (to) where.sentAt = { ...(where.sentAt as object), lte: to };
+
+  const safePage = parsePageParam(page);
+  const safePageSize = parsePageSizeParam(pageSize, 10);
 
   const [rows, total] = await Promise.all([
     prisma.notificationLog.findMany({
       where,
       include: { sentBy: { select: { name: true } } },
       orderBy: { sentAt: "desc" },
-      skip: (page - 1) * pageSize,
-      take: pageSize,
+      skip: (safePage - 1) * safePageSize,
+      take: safePageSize,
     }),
     prisma.notificationLog.count({ where }),
   ]);

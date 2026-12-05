@@ -1,6 +1,11 @@
 import { type Prisma } from "../../prisma/generated/prisma/client";
 
 import { prisma } from "@/lib/prisma";
+import {
+  parseDateParam,
+  parsePageParam,
+  parsePageSizeParam,
+} from "@/lib/query-params";
 
 import {
   type AuditLogFilters,
@@ -58,22 +63,6 @@ export function logAuditSafe(
 
 const DEFAULT_AUDIT_PAGE_SIZE = 10;
 
-// Parses a "YYYY-MM-DD" date-input value as a LOCAL calendar date — the
-// browser date input means the user's local day, and parsing it as UTC
-// midnight shifts the boundary for anyone ahead of UTC.
-function parseDateInput(
-  value: string | undefined,
-  endOfDay: boolean,
-): Date | null {
-  if (!value) return null;
-  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value.trim());
-  if (!match) return null;
-  const [, y, m, d] = match;
-  return endOfDay
-    ? new Date(Number(y), Number(m) - 1, Number(d), 23, 59, 59, 999)
-    : new Date(Number(y), Number(m) - 1, Number(d), 0, 0, 0, 0);
-}
-
 export async function listAuditLogs(
   filters?: AuditLogFilters,
 ): Promise<AuditLogResult> {
@@ -88,7 +77,7 @@ export async function listAuditLogs(
   }
 
   if (filters?.fromDate) {
-    const fromDate = parseDateInput(filters.fromDate, false);
+    const fromDate = parseDateParam(filters.fromDate);
     if (fromDate) {
       where.createdAt = {
         ...((where.createdAt as Prisma.DateTimeFilter) ?? {}),
@@ -98,7 +87,7 @@ export async function listAuditLogs(
   }
 
   if (filters?.toDate) {
-    const toDate = parseDateInput(filters.toDate, true);
+    const toDate = parseDateParam(filters.toDate, true);
     if (toDate) {
       if (!where.createdAt) {
         where.createdAt = { lte: toDate };
@@ -108,8 +97,11 @@ export async function listAuditLogs(
     }
   }
 
-  const page = filters?.page ?? 1;
-  const pageSize = filters?.pageSize ?? DEFAULT_AUDIT_PAGE_SIZE;
+  const page = parsePageParam(filters?.page);
+  const pageSize = parsePageSizeParam(
+    filters?.pageSize,
+    DEFAULT_AUDIT_PAGE_SIZE,
+  );
 
   const [rows, totalCount] = await Promise.all([
     prisma.auditLog.findMany({

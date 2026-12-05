@@ -1,0 +1,50 @@
+// Parsing for values that arrive through the URL. List filters are ordinary
+// links, so every one of these can be hand-edited, stale from an older build,
+// or simply mistyped. None of them may reach Prisma unvalidated: a NaN skip or
+// an Invalid Date surfaces as a 500 on a page the user can only escape by
+// editing the address bar.
+
+import { isValidIsoDateString } from "@/lib/utils";
+
+const DEFAULT_MAX_PAGE_SIZE = 100;
+
+export function parsePageParam(
+  value: string | number | undefined,
+  fallback = 1,
+): number {
+  const parsed =
+    typeof value === "number" ? value : Number.parseInt(value ?? "", 10);
+  return Number.isInteger(parsed) && parsed > 0 ? parsed : fallback;
+}
+
+export function parsePageSizeParam(
+  value: string | number | undefined,
+  fallback: number,
+  max = DEFAULT_MAX_PAGE_SIZE,
+): number {
+  const parsed =
+    typeof value === "number" ? value : Number.parseInt(value ?? "", 10);
+  if (!Number.isInteger(parsed) || parsed < 1) return fallback;
+  return Math.min(parsed, max);
+}
+
+// A "YYYY-MM-DD" filter is a LOCAL calendar date — the browser date input
+// means the user's day, and parsing it as UTC midnight moves the boundary for
+// anyone ahead of UTC. Returns null for anything that is not a real date, so
+// impossible values like 2026-02-31 are dropped rather than normalised.
+export function parseDateParam(
+  value: string | undefined,
+  endOfDay = false,
+): Date | null {
+  const trimmed = value?.trim() ?? "";
+  if (!isValidIsoDateString(trimmed)) return null;
+
+  const [yearPart, monthPart, dayPart] = trimmed.split("-");
+  const year = Number(yearPart);
+  const month = Number(monthPart) - 1;
+  const day = Number(dayPart);
+
+  return endOfDay
+    ? new Date(year, month, day, 23, 59, 59, 999)
+    : new Date(year, month, day, 0, 0, 0, 0);
+}
