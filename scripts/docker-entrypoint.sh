@@ -18,6 +18,8 @@ echo "Entrypoint: starting (DATABASE_PROVIDER=${DATABASE_PROVIDER})..."
 
 # --- migrate ---
 if [ "${DATABASE_PROVIDER}" = "pglite" ]; then
+  echo "Entrypoint: checking the embedded database engine..."
+  node scripts/pglite-engine.mjs --gate || fail "embedded database needs the one-time engine migration (see the instructions above)"
   echo "Entrypoint: applying migrations to the embedded database..."
   node scripts/migrate-pglite.mjs || fail "embedded migration failed"
 else

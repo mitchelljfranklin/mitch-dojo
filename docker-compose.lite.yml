@@ -27,6 +27,10 @@ services:
       # Pre-migration database backups (kept: last 3) land here so they
       # survive container rebuilds. See docs/deployment for the restore steps.
       PGLITE_BACKUP_DIR: /app/.data/backups
+      # Legacy PostgreSQL 17 databases: authorise the one-time migration to
+      # PostgreSQL 18 (docs/deployment/pglite-pg18-migration.md). Ignored once
+      # the database has been migrated.
+      # PGLITE_AUTO_MIGRATE: pg18
     ports:
       - "3000:3000"
     volumes:

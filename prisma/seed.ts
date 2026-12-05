@@ -7,6 +7,7 @@ import { PrismaPGlite } from "pglite-prisma-adapter";
 import { PGlite } from "@electric-sql/pglite";
 
 import { SYSTEM_ROLE_DEFINITIONS } from "../lib/permissions";
+import { assertPgliteEngine } from "../lib/pglite-engine-guard";
 
 // Mirrors the adapter selection in lib/prisma.ts. Deliberately does not
 // import lib/env: the seed runs from the Prisma CLI (and CI) where only the
@@ -93,6 +94,7 @@ async function createClient(provider: DatabaseProvider): Promise<PrismaClient> {
     const dataDir = resolveDataDir();
     // PGlite does not create missing parent directories on first run.
     mkdirSync(dataDir, { recursive: true });
+    assertPgliteEngine(dataDir);
     const client = new PGlite(dataDir);
     pgliteClient = client;
     const adapter = new PrismaPGlite(client);

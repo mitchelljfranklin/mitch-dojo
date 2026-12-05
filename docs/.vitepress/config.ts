@@ -61,6 +61,10 @@ const sidebar = [
     items: [
       { text: "Docker Compose", link: "/deployment/docker" },
       { text: "Lite Mode (Embedded)", link: "/deployment/lite" },
+      {
+        text: "PostgreSQL 18 Migration",
+        link: "/deployment/pglite-pg18-migration",
+      },
       { text: "Reverse Proxy", link: "/deployment/reverse-proxy" },
       { text: "Backups", link: "/deployment/backups" },
     ],

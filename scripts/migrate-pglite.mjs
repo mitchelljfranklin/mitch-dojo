@@ -1,9 +1,15 @@
-import "dotenv/config";
+﻿import "dotenv/config";
 import { createHash } from "node:crypto";
 import { mkdirSync, readdirSync, readFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
 
 import { assertNoDevServer } from "./pglite-guard.mjs";
+import {
+  TARGET_POSTGRES_MAJOR,
+  readMarker,
+  readPgVersion,
+  writeMarker,
+} from "./pglite-engine-helpers.mjs";
 import {
   backupDataDir,
   findModifiedMigrations,
@@ -37,6 +43,17 @@ async function main() {
   await assertNoDevServer();
 
   const dataDir = resolveDataDir();
+
+  // Defence in depth: the boot gate (scripts/pglite-engine.mjs) runs first,
+  // but never let the PostgreSQL 18 engine open a PostgreSQL 17 directory —
+  // it would initialise a fresh database and serve an empty app.
+  const pgVersion = readPgVersion(dataDir);
+  if (pgVersion && pgVersion !== String(TARGET_POSTGRES_MAJOR)) {
+    throw new Error(
+      `This image ships PostgreSQL ${TARGET_POSTGRES_MAJOR}, but ${dataDir} is a PostgreSQL ${pgVersion} database. ` +
+        "Run the one-time engine migration (PGLITE_AUTO_MIGRATE=pg18 or node scripts/pglite-engine.mjs --migrate) first.",
+    );
+  }
 
   // Safety net before touching the database: snapshot the current state so a
   // failed update is recoverable by restoring a folder. No-op on first run.
@@ -152,6 +169,46 @@ async function main() {
         ? "Database is up to date — no pending migrations."
         : `Applied ${appliedCount} migration(s).`,
     );
+
+    // Record which engine owns this directory, so the boot gate can refuse a
+    // wrong-engine image instead of initialising an empty database.
+    const engineInfo = await client.query(
+      "select current_setting('server_version_num')::int as num",
+    );
+    const currentDatabase = await client.query(
+      "select current_database() as d",
+    );
+    const installedEngine = JSON.parse(
+      readFileSync(
+        join(
+          process.cwd(),
+          "node_modules",
+          "@electric-sql",
+          "pglite",
+          "package.json",
+        ),
+        "utf8",
+      ),
+    ).version;
+    const existingMarker = readMarker(dataDir);
+    const postgresMajor = Math.floor(engineInfo.rows[0].num / 10000);
+    const database = currentDatabase.rows[0].d;
+
+    if (
+      !existingMarker ||
+      existingMarker.engine !== installedEngine ||
+      existingMarker.postgresMajor !== postgresMajor ||
+      existingMarker.database !== database
+    ) {
+      writeMarker(dataDir, {
+        ...(existingMarker ?? {}),
+        schemaVersion: 1,
+        engine: installedEngine,
+        postgresMajor,
+        database,
+        updatedAt: new Date().toISOString(),
+      });
+    }
   } finally {
     await client.close();
   }

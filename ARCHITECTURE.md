@@ -99,7 +99,7 @@ its own belt ladder and grading criteria.
 | Runtime | Node.js | 22.23.5+ / 24.22.1+ / 26.12.1+ | Application runtime |
 | Framework | Next.js | 16 (App Router) | Full-stack server + client |
 | Language | TypeScript | ^6 (strict) | Type safety |
-| Database | PostgreSQL | 17 (or embedded via PGlite) | Relational persistence |
+| Database | PostgreSQL | 17 server / 18 embedded (PGlite 0.5) | Relational persistence |
 | ORM | Prisma | ^7 | Typed DB access + migrations |
 | Auth | Auth.js (NextAuth v5) | ^5 | JWT sessions, credentials provider |
 | UI | Tailwind CSS 4 + shadcn/ui | — | Design tokens, accessible primitives |
@@ -120,7 +120,7 @@ DATABASE_PROVIDER=postgres
                           prisma migrate deploy manages schema
 
 DATABASE_PROVIDER=pglite
-  └─ @electric-sql/pglite (embedded Postgres WASM) at DATABASE_DIR
+  └─ @electric-sql/pglite (embedded PostgreSQL 18) at DATABASE_DIR
      via pglite-prisma-adapter
      scripts/migrate-pglite.mjs applies the same prisma/migrations/*.sql
      with a checksum ledger table (_mitch_dojo_migrations)
@@ -138,6 +138,7 @@ single environment variable. Constraints and mitigations:
 | Community adapter maturity | Pin versions; CI runs the lite path twice to prove idempotency |
 | WASM asset resolution in the standalone build | `serverExternalPackages` externalises PGlite in `next.config.ts` |
 | PGlite does not create missing directories | `lib/prisma.ts` and seed call `mkdirSync(recursive)` before opening |
+| PGlite major upgrades cannot open the previous data directory (0.4 also moved the app DB from `template1` to `postgres`; 0.5 ships PostgreSQL 18) | The boot gate (`scripts/pglite-engine.mjs`) refuses a mismatched engine; `PGLITE_AUTO_MIGRATE=pg18` runs a guarded dump/restore (legacy 0.4.6 reader → PG18) with verification, backup and a stay-down failure marker. Runtime is PostgreSQL 18 for lite; server mode remains 17, so migrations stay 17-compatible. |
 
 ## 5. Data Model
 

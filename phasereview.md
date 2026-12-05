@@ -137,13 +137,14 @@ Approved plan (owner sign-off): all items, in the batch order below.
       (book, portal, check-in) before go-live is cheap insurance.
 - [ ] **Dependency audit + upgrade pass** — `npm audit` and minor-version
       bumps at the milestone (Next 16.x, Prisma 7.x move quickly).
-- [ ] **PGlite engine migration (0.3 → 0.4/0.5)** — 0.3.16 is the runtime now:
-      0.4 moved the app database from `template1` to `postgres` (an engine bump
-      silently opens an empty database; v0.2.0 exposed this) and 0.5 ships
-      PostgreSQL 18 with an incompatible directory. Adoption needs a shipped,
-      tested data migration (dump with the old engine, restore into a fresh
-      database), a runbook for existing lite installs, and an engine-version
-      marker in the data directory. Never take either as a package bump.
+- [x] **PGlite engine migration (0.3/0.4 → 0.5, PostgreSQL 18)** — delivered
+      on the `feat/pglite-pg18-migration` branch (runtime 0.5.17; legacy reader
+      0.4.6 + dump tools; boot gate; `PGLITE_AUTO_MIGRATE=pg18`; engine marker;
+      stay-down failure marker; fixture + real-backup verification; runbook at
+      `docs/deployment/pglite-pg18-migration.md`). Pending release.
+- [ ] **PGlite 0.6 (PostgreSQL 19) migration** — the same tooling with a new
+      target engine and the 0.5 build as the legacy reader. Validate after the
+      0.6 line has matured; never a package bump.
 
 ### Explicitly out of scope (unchanged)
 

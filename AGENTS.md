@@ -207,20 +207,40 @@ proxy.ts             # Next.js 16 proxy (CSP nonce + security headers)
 
 ### PGlite-mode gotchas
 
-- **Stay on PGlite 0.3.x.** This is a data-compatibility pin, not just a
-  version preference. PGlite 0.3 stores the app's database in **`template1`**;
-  0.4 opens **`postgres`** instead. Upgrading the engine therefore points the
-  app at an empty database without any error — the migration runner sees no
-  ledger, applies all migrations, serves an empty app, and the cron orphan
-  sweep starts deleting stored files (this happened in v0.2.0, see the guard
-  in `scripts/migrate-pglite.mjs`). The old data is not overwritten and
-  downgrading restores it, but a v0.2.0 lite boot must not be treated as a
-  normal upgrade. 0.5 additionally ships PostgreSQL 18 with an incompatible
-  on-disk format. Any minor bump is a data-migration project: dump/restore,
-  a tested upgrade path, and an engine-version marker in the data directory —
-  never a package bump. Dependabot ignores PGlite minor upgrades for this
-  reason. After any local runtime experiment, delete `.pglite-test` (a stale
-  directory outlives engine changes and makes the bare test suite fail).
+- **Engine compatibility is a hard boundary.** Lite mode runs PGlite **0.5.x
+  (PostgreSQL 18)**; server mode stays on **PostgreSQL 17**. PGlite 0.4 moved
+  the app database from `template1` (0.3) to `postgres`, and 0.5 moved the
+  embedded engine to PostgreSQL 18. A 0.5 engine opening a legacy directory
+  sees an **empty database** rather than failing — v0.2.0 did exactly that and
+  served a fresh app. Never bump the PGlite major without the migration, the
+  boot gate and the fixture tests. Migrations must remain PostgreSQL 17
+  compatible while server mode is on 17 (no PG18-only DDL).
+- **Boot gate, engine marker, one-time migration.** The entrypoint runs
+  `node scripts/pglite-engine.mjs --gate` before `scripts/migrate-pglite.mjs`.
+  The gate compares `PG_VERSION` and the engine marker
+  (`.mitch-dojo-db.json`) with the installed engine and refuses a mismatched
+  boot. A legacy database is migrated only when `PGLITE_AUTO_MIGRATE=pg18`
+  (or `--migrate`) is set: snapshot → staged copy → dump with the legacy
+  engine → restore into PostgreSQL 18 → verify every table/sequence/ledger →
+  marker → swap. A failure writes a marker to `PGLITE_STATE_DIR` (default
+  `/app/.storage`) and the container **stays down** until
+  `PGLITE_MIGRATE_RETRY=1`; it never retries by itself. `migrate-pglite.mjs`
+  independently refuses a `PG_VERSION` other than 18, and the empty-database /
+  seeded guard still applies.
+- **Migration internals.** `pglite-legacy` (0.4.6) reads both legacy layouts
+  (`template1` for 0.3, `postgres` for 0.4); `pglite-legacy-tools` (0.3.5)
+  provides `pgDump`. Both are **production** dependencies because the runtime
+  image prunes dev dependencies. Each engine step runs in its own child
+  process (`scripts/pglite-migration-worker.mjs`); loading the 0.4 and 0.5
+  builds in one process produced inconsistent reads. `lib/prisma.ts` and
+  `prisma/seed.ts` call `assertPgliteEngine` (PG_VERSION must be 18 or absent),
+  so `next dev` and direct seeds are protected too. The legacy dump tool has a
+  Windows-only WASM path bug, so the migration integration test is skipped on
+  win32 and runs in Linux CI; for manual checks use a **copy** of a real data
+  directory, never the live one. After any engine change, delete
+  `.pglite-test` — the bare test suite opens it at import and a stale
+  directory from the previous engine makes it fail. See
+  `docs/deployment/pglite-pg18-migration.md`.
 - **The empty-database guard.** `migrate-pglite.mjs` refuses to initialise a
   directory with no ledger when `/app/.storage/.seeded` exists
   (`ALLOW_EMPTY_DATABASE=1` overrides). Keep it: without it, a wrong volume
