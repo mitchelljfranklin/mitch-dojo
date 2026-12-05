@@ -11,6 +11,15 @@ export const STUDENT_STATUSES = [
 
 export type StudentStatus = (typeof STUDENT_STATUSES)[number];
 
+// List filters arrive as free-form search params. Only exact status codes are
+// forwarded to the database; anything else — including the select's display
+// sentinel or a hand-edited URL — means "no status filter".
+export function parseStudentStatus(
+  value: string | undefined,
+): StudentStatus | undefined {
+  return STUDENT_STATUSES.find((status) => status === value);
+}
+
 export const STUDENT_STATUS_LABELS: Record<
   (typeof STUDENT_STATUSES)[number],
   string

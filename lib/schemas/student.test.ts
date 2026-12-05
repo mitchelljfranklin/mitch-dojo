@@ -5,10 +5,28 @@ import {
   studentImportSchema,
   studentCsvRowSchema,
   STUDENT_STATUSES,
+  parseStudentStatus,
   applyMedicalPermission,
   type StudentInput,
 } from "@/lib/schemas/student";
 import { locationSchema } from "@/lib/schemas/location";
+
+describe("parseStudentStatus", () => {
+  it("keeps a valid status code", () => {
+    expect(parseStudentStatus("ACTIVE")).toBe("ACTIVE");
+  });
+
+  it("drops the select's display sentinel", () => {
+    expect(parseStudentStatus("__all__")).toBeUndefined();
+  });
+
+  it("drops unknown values, empty strings and missing params", () => {
+    expect(parseStudentStatus("active")).toBeUndefined();
+    expect(parseStudentStatus("nonsense")).toBeUndefined();
+    expect(parseStudentStatus("")).toBeUndefined();
+    expect(parseStudentStatus(undefined)).toBeUndefined();
+  });
+});
 
 describe("studentImportSchema", () => {
   it("accepts a CSV row with no discipline links", () => {

@@ -245,6 +245,69 @@ describe.skipIf(!hasTestDatabase)("students data layer", () => {
     expect(primaryNames).toContain("North Dojo");
   });
 
+  it("filters by status", async () => {
+    const trialStudent = await createStudent({
+      firstName: "Tess",
+      lastName: "Trial",
+      email: null,
+      phone: null,
+      dateOfBirth: null,
+      emergencyContactName: null,
+      emergencyContactPhone: null,
+      guardianName: null,
+      guardianEmail: null,
+      guardianPhone: null,
+      guardianRelationship: null,
+      medicalMedications: null,
+      medicalConditions: null,
+      medicalInjuries: null,
+      addressLine: null,
+      city: null,
+      state: null,
+      postcode: null,
+      country: null,
+      status: "TRIAL",
+      notes: null,
+      locationIds: [mainDojoId],
+      primaryLocationId: mainDojoId,
+      disciplineIds: [],
+    });
+    const activeStudent = await createStudent({
+      firstName: "Adam",
+      lastName: "Active",
+      email: null,
+      phone: null,
+      dateOfBirth: null,
+      emergencyContactName: null,
+      emergencyContactPhone: null,
+      guardianName: null,
+      guardianEmail: null,
+      guardianPhone: null,
+      guardianRelationship: null,
+      medicalMedications: null,
+      medicalConditions: null,
+      medicalInjuries: null,
+      addressLine: null,
+      city: null,
+      state: null,
+      postcode: null,
+      country: null,
+      status: "ACTIVE",
+      notes: null,
+      locationIds: [mainDojoId],
+      primaryLocationId: mainDojoId,
+      disciplineIds: [],
+    });
+
+    const trials = await listStudents({ status: "TRIAL" });
+    const trialIds = trials.students.map((student) => student.id);
+    expect(trialIds).toContain(trialStudent);
+    expect(trialIds).not.toContain(activeStudent);
+    expect(trials.students.every((student) => student.status === "TRIAL")).toBe(
+      true,
+    );
+  });
+
   it("deletes a student and cascades location links", async () => {
     const studentId = await createStudent({
       firstName: "Temp",

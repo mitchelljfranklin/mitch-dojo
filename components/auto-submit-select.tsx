@@ -17,8 +17,8 @@ type AutoSubmitSelectProps = {
   /**
    * When provided, an extra first item is rendered so the selection can be
    * cleared back to "no filter" after picking a value. Radix Select cannot use
-   * an empty string as an item value, so a sentinel is used and translated
-   * back to "" when the form submits.
+   * an empty string as an item value, so a sentinel is used for display only:
+   * the submitted field always carries "" for "no filter", never the sentinel.
    */
   emptyOptionLabel?: string;
   id?: string;
@@ -42,7 +42,7 @@ export function AutoSubmitSelect({
   className,
   ariaLabel,
 }: AutoSubmitSelectProps) {
-  const selectValue =
+  const displayValue =
     emptyOptionLabel && defaultValue === "" ? EMPTY_OPTION_VALUE : defaultValue;
 
   return (
@@ -51,10 +51,10 @@ export function AutoSubmitSelect({
         type="hidden"
         id={`${name}-proxy`}
         name={name}
-        defaultValue={selectValue}
+        defaultValue={defaultValue}
       />
       <Select
-        defaultValue={selectValue}
+        defaultValue={displayValue}
         onValueChange={(value) => {
           const input = document.getElementById(
             `${name}-proxy`,
