@@ -226,6 +226,11 @@ proxy.ts             # Next.js 16 proxy (CSP nonce + security headers)
   (`ALLOW_EMPTY_DATABASE=1` overrides). Keep it: without it, a wrong volume
   mount or engine change silently starts over and the scheduler deletes
   unreferenced files.
+- **A stale `postmaster.pid` aborts startup.** After an unclean stop (power
+  loss, `docker kill`, OOM) the next boot dies with `RuntimeError: Aborted()`;
+  the runner now prints the recovery command. Remove the file only after
+  confirming no container mounts the volume:
+  `docker run --rm -v <volume>:/v alpine:3 rm -f /v/postmaster.pid`.
 - **PGlite is single-process.** Before any command that opens the data
   directory (`npm run db:deploy:lite`, `db:seed`, or a manual PGlite script),
   verify no dev server is running on :3000 — a second process opening the

@@ -158,6 +158,32 @@ async function main() {
 }
 
 main().catch((error) => {
+  let dataDir = "";
+  try {
+    dataDir = resolveDataDir();
+  } catch {
+    // No data dir configured: nothing to diagnose, fall through.
+  }
+  const pidPath = dataDir ? join(dataDir, "postmaster.pid") : "";
+
+  // A pid file still present after a failed startup means PGlite never opened
+  // the directory: it is a stale lock from an unclean stop, or another process
+  // owns the volume. The engine reports this as an opaque WASM abort
+  // ("Aborted()" / "unreachable"), so name the fix instead.
+  if (pidPath && existsSync(pidPath)) {
+    console.error(
+      [
+        "",
+        `PGlite could not start: ${pidPath} is present.`,
+        "It is left behind after an unclean stop (power loss, docker kill, OOM) or when",
+        "another process still has this volume mounted. Stop every container using the",
+        "volume (docker ps -a --filter volume=<volume>), then remove the file:",
+        "  docker run --rm -v <volume>:/v alpine:3 rm -f /v/postmaster.pid",
+        "",
+      ].join("\n"),
+    );
+  }
+
   console.error("PGlite migration failed:", error);
   process.exit(1);
 });
