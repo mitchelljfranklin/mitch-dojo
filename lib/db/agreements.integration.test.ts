@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import {
   createDocument,
   createDocumentVersion,
+  getAgreementPdfSource,
   getStudentAgreementStatuses,
   getStudentAgreementSummary,
   hasOutstandingAgreements,
@@ -199,6 +200,53 @@ describe.skipIf(!hasTestDatabase)("agreements", () => {
 
     const summary = await getStudentAgreementSummary(studentId);
     expect(summary.reSignRequired).toBe(true);
+  });
+
+  it("renders a signed PDF from the version the member signed", async () => {
+    const originalTitle = `Signed PDF ${suffix}`;
+    const scratch = await createDocument({
+      title: originalTitle,
+      bodyMarkdown: "Signed body.",
+      createdById: null,
+    });
+    await recordStudentSignature({
+      studentId,
+      documentId: scratch.id,
+      signedAt: new Date("2026-10-21T10:30:00Z"),
+      signedByName: "Tutor Legal",
+      recordedById: null,
+    });
+    await createDocumentVersion({
+      documentId: scratch.id,
+      title: `Signed PDF updated ${suffix}`,
+      bodyMarkdown: "Body after the signature.",
+      createdById: null,
+    });
+
+    const signed = await getAgreementPdfSource(studentId, scratch.id);
+    expect(signed).not.toBeNull();
+    expect(signed!.title).toBe(originalTitle);
+    expect(signed!.bodyMarkdown).toBe("Signed body.");
+    expect(signed!.version).toBe(0);
+    expect(signed!.signature).toEqual({
+      signedByName: "Tutor Legal",
+      signedAt: new Date("2026-10-21T10:30:00Z"),
+      method: "STAFF",
+    });
+
+    const unsigned = await createDocument({
+      title: `Unsigned PDF ${suffix}`,
+      bodyMarkdown: "Current body.",
+      createdById: null,
+    });
+    const draft = await getAgreementPdfSource(studentId, unsigned.id);
+    expect(draft!.bodyMarkdown).toBe("Current body.");
+    expect(draft!.version).toBe(0);
+    expect(draft!.signature).toBeNull();
+
+    expect(
+      await getAgreementPdfSource(studentId, "missing-document"),
+    ).toBeNull();
   });
 });
 

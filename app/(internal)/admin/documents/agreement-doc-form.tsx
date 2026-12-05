@@ -6,9 +6,9 @@ import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
 import { saveAgreementDocumentAction } from "../actions";
 import { useActionFeedback } from "@/hooks/use-action-feedback";
+import { MarkdownBodyField } from "./markdown-body-field";
 
 type SettingsActionState = { ok: boolean; message: string } | undefined;
 
@@ -53,22 +53,21 @@ function AgreementDocFormInner({
           {translate("titleHint")}
         </p>
       </div>
-      <div className="grid gap-2">
-        <Label htmlFor={`body-${documentId}`}>{translate("body")}</Label>
-        <Textarea
-          id={`body-${documentId}`}
-          name="bodyMarkdown"
-          rows={10}
-          defaultValue={bodyMarkdown}
-          className="font-mono text-xs"
-        />
-        <p className="text-muted-foreground text-xs">
-          {translate.rich("bodyHint", {
-            version: version + 1,
-            strong: (chunks) => <strong>{chunks}</strong>,
-          })}
-        </p>
-      </div>
+      <MarkdownBodyField
+        id={`body-${documentId}`}
+        name="bodyMarkdown"
+        label={translate("body")}
+        defaultValue={bodyMarkdown}
+        rows={10}
+        hint={
+          <p className="text-muted-foreground text-xs">
+            {translate.rich("bodyHint", {
+              version: version + 1,
+              strong: (chunks) => <strong>{chunks}</strong>,
+            })}
+          </p>
+        }
+      />
       {state && !state.ok ? (
         <p className="text-destructive text-sm" role="alert">
           {state.message}
@@ -106,16 +105,12 @@ export function AddDocumentForm() {
           className="max-w-md"
         />
       </div>
-      <div className="grid gap-2">
-        <Label htmlFor="new-document-body">{translate("body")}</Label>
-        <Textarea
-          id="new-document-body"
-          name="bodyMarkdown"
-          rows={6}
-          required
-          className="font-mono text-xs"
-        />
-      </div>
+      <MarkdownBodyField
+        id="new-document-body"
+        name="bodyMarkdown"
+        label={translate("body")}
+        rows={6}
+      />
       {state && !state.ok ? (
         <p className="text-destructive text-sm" role="alert">
           {state.message}

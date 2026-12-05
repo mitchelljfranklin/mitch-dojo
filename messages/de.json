@@ -1,5 +1,7 @@
 {
   "Common": {
+    "preview": "Vorschau",
+    "edit": "Bearbeiten",
     "changeLanguage": "Sprache ändern",
     "toggleSidebar": "Seitenleiste umschalten",
     "profile": "Profil",

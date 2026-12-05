@@ -46,7 +46,7 @@ placeholder text — replace it before go-live.
 Two paths, both recorded against the document version:
 
 - **Digital (portal)** — the member's [portal link](./member-portal) shows a **Documents & consent** section with each document rendered in full; the reader ticks a confirmation, types their name, and signs. The signature (name, date, method `portal`) appears instantly on the staff-side record. The guardian fallback covers minors.
-- **Paper (staff-recorded)** — print the form (**Print form** on the student's compliance card): branded PDF with the document text plus the member's name and signature/date lines. After signing in person, staff use **Record signature** (date + who signed) — audit-logged.
+- **Paper (staff-recorded)** - print the form (**Print form** on the student's compliance card): branded PDF with the document text plus the member's name and signature/date lines. After signing in person, staff use **Record signature** (date + who signed) - audit-logged. Once a member has signed, the download reproduces the exact version they signed, with their name and signing date filled in, even if the document has since moved to a newer version.
 
 The student record's **Agreements & consent** card shows, per document: the active version, signed state ("Signed \<date\> by \<name\>"), "Not signed", or **"Re-sign required"** when a signature exists against an older version.
 

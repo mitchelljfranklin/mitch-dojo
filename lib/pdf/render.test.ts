@@ -227,6 +227,30 @@ describe("PDF documents", () => {
     expect(startsWithPdf(buffer)).toBe(true);
   });
 
+  it("renders a signed agreement with the signer and markdown content", async () => {
+    const data = shapeAgreementPdf({
+      documentTitle: "Código de conducta",
+      version: 1,
+      bodyMarkdown:
+        "# Normas\n\nSé **respetuoso**.\n\n- Llega a tiempo\n- Avisa si faltas",
+      studentName: "Alumno Pdf",
+      orgName: "Northside Dojo",
+      signature: {
+        signedByName: "Tutor Legal",
+        signedAt: new Date("2026-10-21T10:30:00Z"),
+        method: "PORTAL",
+      },
+    });
+    const buffer = await renderToBuffer(
+      createElement(AgreementPdfDocument, {
+        brand: BRAND,
+        data,
+        labels: AGREEMENT_LABELS,
+      }) as ReactElement<DocumentProps>,
+    );
+    expect(startsWithPdf(buffer)).toBe(true);
+  });
+
   it("renders Arabic, Devanagari, and Japanese text with bundled fonts", async () => {
     const samples = [
       {

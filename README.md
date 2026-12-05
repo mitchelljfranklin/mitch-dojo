@@ -148,7 +148,7 @@ Ideal for a Raspberry Pi or a small VPS. Both modes share one schema and one mig
 - Progress and belts, upcoming classes, recent attendance, invoices and balance
 - Documents & consent — members read and digitally sign the school's agreements
 - **Self-service**: update their own contact details and email preferences (audit-logged)
-- **Downloads**: their own invoice and agreement PDFs, plus an `.ics` calendar of upcoming classes
+- **Downloads**: their own invoice and agreement PDFs (signed agreements download as the signed copy), plus an `.ics` calendar of upcoming classes
 - Student → guardian recipient fallback for links and all communications
 
 ### Analytics & Reports

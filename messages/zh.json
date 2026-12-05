@@ -1,5 +1,7 @@
 {
   "Common": {
+    "preview": "预览",
+    "edit": "编辑",
     "changeLanguage": "更改语言",
     "toggleSidebar": "切换侧边栏",
     "profile": "轮廓",

@@ -2,7 +2,7 @@ import { cookies } from "next/headers";
 import { renderToBuffer } from "@react-pdf/renderer";
 
 import { getStudent } from "@/lib/db/students";
-import { getAgreementDocumentById } from "@/lib/db/agreements";
+import { getAgreementPdfSource } from "@/lib/db/agreements";
 import { portalHasStudent } from "@/lib/db/portal";
 import { resolvePdfBrand } from "@/lib/pdf/brand";
 import { AgreementPdfDocument, shapeAgreementPdf } from "@/lib/pdf/agreement";
@@ -27,29 +27,32 @@ export async function GET(
     return new Response("Not found", { status: 404 });
   }
 
-  const [document, student, brand, labels] = await Promise.all([
-    getAgreementDocumentById(documentId),
+  const [source, student, brand, labels] = await Promise.all([
+    getAgreementPdfSource(studentId, documentId),
     getStudent(studentId),
     resolvePdfBrand(),
     getAgreementPdfLabels(),
   ]);
-  if (!document || !student) {
+  if (!source || !student) {
     return new Response("Not found", { status: 404 });
   }
 
   const data = shapeAgreementPdf({
-    documentTitle: document.title,
-    version: document.version,
-    bodyMarkdown: document.bodyMarkdown,
+    documentTitle: source.title,
+    version: source.version,
+    bodyMarkdown: source.bodyMarkdown,
     studentName: `${student.firstName} ${student.lastName}`,
     orgName: brand.orgName,
+    signature: source.signature,
   });
 
   const buffer = await renderToBuffer(
     <AgreementPdfDocument brand={brand} data={data} labels={labels} />,
   );
 
-  const fileName = `${document.title}-${student.firstName}-${student.lastName}`
+  const fileName = `${source.title}-${student.firstName}-${student.lastName}${
+    source.signature ? "-signed" : ""
+  }`
     .toLowerCase()
     .replace(/[^a-z0-9-]+/g, "-");
 

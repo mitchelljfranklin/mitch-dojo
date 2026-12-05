@@ -1,5 +1,7 @@
 {
   "Common": {
+    "preview": "Preview",
+    "edit": "Edit",
     "changeLanguage": "Change language",
     "toggleSidebar": "Toggle sidebar",
     "profile": "Profile",
