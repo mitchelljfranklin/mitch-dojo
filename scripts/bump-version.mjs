@@ -8,7 +8,13 @@ const repoRoot = path.resolve(
   "..",
 );
 
-const VERSION_PATTERN = /^\d+\.\d+\.\d+$/;
+// Stable releases are X.Y.Z; release candidates are X.Y.Z-rc.N. The tag flow
+// publishes prereleases under their exact tag without moving `latest`.
+const VERSION_PATTERN = /^\d+\.\d+\.\d+(?:-rc\.\d+)?$/;
+
+export function isValidVersion(value) {
+  return VERSION_PATTERN.test(value);
+}
 
 // Pure content-in/content-out transforms, exported for the unit tests. Each
 // asserts the expected old version is present — a file that doesn't contain
@@ -102,9 +108,9 @@ function writeUtf8NoBom(filePath, content) {
 
 function main() {
   const target = process.argv[2];
-  if (!target || !VERSION_PATTERN.test(target)) {
+  if (!target || !isValidVersion(target)) {
     console.error(
-      `Usage: npm run bump -- X.Y.Z   (got: ${target ?? "<none>"})`,
+      `Usage: npm run bump -- X.Y.Z or X.Y.Z-rc.N   (got: ${target ?? "<none>"})`,
     );
     process.exit(1);
   }

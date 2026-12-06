@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  isValidVersion,
   transformArchitectureMd,
   transformBuildInfoTs,
   transformDockerfile,
@@ -9,6 +10,20 @@ import {
 
 const FROM = "0.1.0";
 const TO = "1.0.0";
+
+describe("isValidVersion", () => {
+  it("accepts stable and release-candidate versions", () => {
+    expect(isValidVersion("1.2.3")).toBe(true);
+    expect(isValidVersion("0.3.0-rc.1")).toBe(true);
+  });
+
+  it("rejects malformed or unsupported versions", () => {
+    expect(isValidVersion("1.2")).toBe(false);
+    expect(isValidVersion("v1.2.3")).toBe(false);
+    expect(isValidVersion("1.2.3-beta.1")).toBe(false);
+    expect(isValidVersion("1.2.3-rc")).toBe(false);
+  });
+});
 
 describe("version bump transforms", () => {
   it("updates the package.json version field", () => {
