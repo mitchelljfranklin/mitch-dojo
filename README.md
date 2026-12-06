@@ -145,6 +145,7 @@ Ideal for a Raspberry Pi or a small VPS. Both modes share one schema and one mig
 
 ### Member Portal
 - Staff-emailed magic links (hashed tokens, 30-day expiry); single-student or whole-household links
+- Invite-only learner accounts with local passwords, SSO, and one-time email sign-in links; guardian household accounts; separate learner sessions
 - Progress and belts, upcoming classes, recent attendance, invoices and balance
 - Documents & consent — members read and digitally sign the school's agreements
 - **Self-service**: update their own contact details and email preferences (audit-logged)

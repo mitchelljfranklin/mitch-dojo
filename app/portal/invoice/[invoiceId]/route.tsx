@@ -1,16 +1,13 @@
-import { cookies } from "next/headers";
 import { renderToBuffer } from "@react-pdf/renderer";
 
 import { getMembershipsSettings } from "@/lib/settings";
 import { getInvoiceDetail } from "@/lib/db/memberships";
-import { portalHasStudent } from "@/lib/db/portal";
+import { getPortalAccess, portalAccessHasStudent } from "@/lib/portal-access";
 import { resolvePdfBrand } from "@/lib/pdf/brand";
 import { InvoicePdfDocument, shapeInvoiceForPdf } from "@/lib/pdf/invoice";
 import { getInvoicePdfLabels } from "@/lib/pdf/labels";
 
 export const dynamic = "force-dynamic";
-
-const PORTAL_COOKIE = "portal_token";
 
 // Token-authorized invoice PDF for the member portal — a member can download
 // only an invoice belonging to a student their portal token grants.
@@ -19,11 +16,10 @@ export async function GET(
   { params }: { params: Promise<{ invoiceId: string }> },
 ) {
   const { invoiceId } = await params;
-  const cookieStore = await cookies();
-  const rawToken = cookieStore.get(PORTAL_COOKIE)?.value ?? "";
+  const access = await getPortalAccess();
 
   const detail = await getInvoiceDetail(invoiceId);
-  if (!detail || !(await portalHasStudent(rawToken, detail.studentId))) {
+  if (!access || !detail || !portalAccessHasStudent(access, detail.studentId)) {
     return new Response("Not found", { status: 404 });
   }
 

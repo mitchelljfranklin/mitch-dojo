@@ -1,16 +1,16 @@
 "use server";
 
-import { cookies, headers } from "next/headers";
+import { headers } from "next/headers";
 import { getTranslations } from "next-intl/server";
 
 import { getClientIp } from "@/lib/client-ip";
 import { rateLimit } from "@/lib/rate-limit";
 import { logSystemAudit, AUDIT_ACTIONS } from "@/lib/db/audit";
 import {
-  portalHasStudent,
   updatePortalContact,
   updatePortalEmailPreference,
 } from "@/lib/db/portal";
+import { getPortalAccess, portalAccessHasStudent } from "@/lib/portal-access";
 import {
   portalContactSchema,
   portalPreferencesSchema,
@@ -19,7 +19,6 @@ import { getField } from "@/lib/utils";
 
 export type PortalContactState = { ok: boolean; message: string } | undefined;
 
-const PORTAL_COOKIE = "portal_token";
 const PORTAL_WRITES_PER_MIN = 10;
 
 // Shared guard: rate limit, then resolve the token and confirm it grants the
@@ -39,10 +38,9 @@ async function authorizeStudent(
     };
   }
 
-  const cookieStore = await cookies();
-  const rawToken = cookieStore.get(PORTAL_COOKIE)?.value ?? "";
+  const access = await getPortalAccess();
   const studentId = getField(formData, "studentId");
-  if (!studentId || !(await portalHasStudent(rawToken, studentId))) {
+  if (!access || !studentId || !portalAccessHasStudent(access, studentId)) {
     return {
       error: {
         ok: false,

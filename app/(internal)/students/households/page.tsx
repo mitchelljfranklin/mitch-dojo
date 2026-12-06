@@ -19,6 +19,8 @@ import { listHouseholds } from "@/lib/db/households";
 
 import { CreateHouseholdSheet } from "./create-household-form";
 import { EditHouseholdSheet } from "./edit-household-sheet";
+import { LearnerInviteButton } from "@/components/learner-invite-button";
+
 import { SendPortalLinkButton } from "./send-portal-link-button";
 
 export const dynamic = "force-dynamic";
@@ -33,6 +35,10 @@ export default async function HouseholdsPage() {
   const translate = await getTranslations("Students.households");
   const translateStudents = await getTranslations("Students");
   const canEdit = hasPermission(user.permissions, PERMISSIONS.STUDENTS_EDIT);
+  const canInviteToLearning = hasPermission(
+    user.permissions,
+    PERMISSIONS.LEARNING_INVITE,
+  );
   const households = await listHouseholds();
 
   return (
@@ -101,6 +107,9 @@ export default async function HouseholdsPage() {
                       }}
                     />
                     <SendPortalLinkButton householdId={household.id} />
+                    {canInviteToLearning ? (
+                      <LearnerInviteButton householdId={household.id} />
+                    ) : null}
                     <form
                       id={`delete-household-${household.id}`}
                       action={deleteHouseholdAction}

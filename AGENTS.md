@@ -90,6 +90,8 @@ app/                 # Next.js App Router
   book/              # public trial-booking page (for-yourself or child)
   checkin/[token]/   # public QR check-in (kiosk mode)
   portal/            # read-only member portal + document signing
+  learn/             # learner auth: sign-in, invite accept, magic link,
+                     #   password reset, account (separate Auth.js session)
   api/               # auth, health, cron trigger, csp-report, brand logo,
                      #   student photo/export, invoice/report-card/attendance/
                      #   agreement PDFs, session check-in QR, report CSVs,
@@ -107,6 +109,8 @@ lib/                 # cross-cutting logic
                      #   attendance sheet, agreement) + branded shell
   schemas/           # shared zod schemas + inferred types
   settings/          # DB-backed operational config (schema, accessor)
+  learner-auth.ts    # learner Auth.js instance (separate basePath + cookies)
+  portal-access.ts   # shared portal context (learner session or legacy token)
   storage/           # file storage interface (local, s3, azure, orphan-sweep)
                      # plus permissions.ts, auth.ts, env.ts, prisma.ts,
                      #   scheduler.ts, nav.ts, admin-nav.ts, break-glass.ts,
@@ -424,6 +428,10 @@ proxy.ts             # Next.js 16 proxy (CSP nonce + security headers)
   rewrite headers on Server-Action POST/RSC requests; no
   `upgrade-insecure-requests`; new external origins must be added to the
   relevant directive.
+- **Learner auth is a separate Auth.js instance** (`lib/learner-auth.ts`,
+  `/api/learner-auth`, its own cookie names). Never merge learner and staff
+  sessions or let a learner JWT satisfy a staff guard. Learner SSO is
+  invite-only (no auto-provisioning) and needs its own IdP callback URLs.
 - **Compare secrets in constant time** (`lib/timing-safe.ts`, e.g.
   `CRON_SECRET`). Rate limiting is in-memory/per-process — correct for the
   single-container deployment.

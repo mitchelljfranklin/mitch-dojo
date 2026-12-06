@@ -1,0 +1,682 @@
+import bcrypt from "bcryptjs";
+
+import { prisma } from "@/lib/prisma";
+import { expiryFromNow, generateAccessToken, hashToken } from "@/lib/tokens";
+import type { SsoProviderKey } from "@/lib/db/sso";
+
+// Learner identities for the learning portal. Accounts are invite-only and
+// deliberately separate from staff Users: a learner never receives an admin
+// role, and staff SSO identities can never collide with learner identities.
+
+export const LEARNER_PASSWORD_MIN_LENGTH = 12;
+export const LEARNER_INVITE_TTL_DAYS = 14;
+export const LEARNER_MAGIC_LINK_TTL_MINUTES = 15;
+export const LEARNER_PASSWORD_RESET_TTL_MINUTES = 60;
+
+const PASSWORD_SALT_ROUNDS = 12;
+
+// Same approach as staff credentials: compare against a fixed hash when the
+// email is unknown or the account has no local password, so timing does not
+// reveal which accounts exist.
+const DUMMY_PASSWORD_HASH =
+  "$2b$12$iIIOOjp9GGWAgglEGtVJBOhQmPdNs1ftN248IlXiiyu6rIU979Owq";
+
+export function normalizeLearnerEmail(email: string): string {
+  return email.trim().toLowerCase();
+}
+
+export type LearnerAccountRecord = {
+  id: string;
+  email: string;
+  name: string | null;
+  passwordHash: string | null;
+  disabled: boolean;
+  lastLoginAt: Date | null;
+};
+
+export async function findLearnerAccountByEmail(
+  email: string,
+): Promise<LearnerAccountRecord | null> {
+  return prisma.learnerAccount.findUnique({
+    where: { email: normalizeLearnerEmail(email) },
+    select: {
+      id: true,
+      email: true,
+      name: true,
+      passwordHash: true,
+      disabled: true,
+      lastLoginAt: true,
+    },
+  });
+}
+
+export async function getLearnerAccountById(
+  accountId: string,
+): Promise<LearnerAccountRecord | null> {
+  return prisma.learnerAccount.findUnique({
+    where: { id: accountId },
+    select: {
+      id: true,
+      email: true,
+      name: true,
+      passwordHash: true,
+      disabled: true,
+      lastLoginAt: true,
+    },
+  });
+}
+
+export async function verifyLearnerCredentials(
+  email: string,
+  password: string,
+): Promise<LearnerAccountRecord | null> {
+  const account = await findLearnerAccountByEmail(email);
+  if (!account) {
+    await bcrypt.compare(password, DUMMY_PASSWORD_HASH);
+    return null;
+  }
+  if (account.disabled || !account.passwordHash) {
+    await bcrypt.compare(password, DUMMY_PASSWORD_HASH);
+    return null;
+  }
+  const valid = await bcrypt.compare(password, account.passwordHash);
+  return valid ? account : null;
+}
+
+export async function createLearnerAccount(input: {
+  email: string;
+  name?: string | null;
+  password?: string;
+}): Promise<LearnerAccountRecord> {
+  const passwordHash = input.password
+    ? await bcrypt.hash(input.password, PASSWORD_SALT_ROUNDS)
+    : null;
+  return prisma.learnerAccount.create({
+    data: {
+      email: normalizeLearnerEmail(input.email),
+      name: input.name?.trim() || null,
+      passwordHash,
+    },
+    select: {
+      id: true,
+      email: true,
+      name: true,
+      passwordHash: true,
+      disabled: true,
+      lastLoginAt: true,
+    },
+  });
+}
+
+export async function setLearnerPassword(
+  accountId: string,
+  password: string,
+): Promise<void> {
+  const passwordHash = await bcrypt.hash(password, PASSWORD_SALT_ROUNDS);
+  await prisma.learnerAccount.update({
+    where: { id: accountId },
+    data: { passwordHash },
+  });
+}
+
+export async function recordLearnerLogin(accountId: string): Promise<void> {
+  await prisma.learnerAccount
+    .update({
+      where: { id: accountId },
+      data: { lastLoginAt: new Date() },
+    })
+    .catch(() => undefined);
+}
+
+// --------------- account access ---------------
+
+export type LearnerStudent = {
+  id: string;
+  firstName: string;
+  lastName: string;
+};
+
+export async function listAccessibleStudents(
+  accountId: string,
+): Promise<LearnerStudent[]> {
+  const [directLinks, householdLinks] = await Promise.all([
+    prisma.learnerAccountStudent.findMany({
+      where: { accountId },
+      select: { studentId: true },
+    }),
+    prisma.learnerAccountHousehold.findMany({
+      where: { accountId },
+      select: { householdId: true },
+    }),
+  ]);
+
+  const [directStudents, householdStudents] = await Promise.all([
+    directLinks.length > 0
+      ? prisma.student.findMany({
+          where: { id: { in: directLinks.map((link) => link.studentId) } },
+          select: { id: true, firstName: true, lastName: true },
+        })
+      : Promise.resolve([]),
+    householdLinks.length > 0
+      ? prisma.student.findMany({
+          where: {
+            householdId: { in: householdLinks.map((link) => link.householdId) },
+          },
+          select: { id: true, firstName: true, lastName: true },
+        })
+      : Promise.resolve([]),
+  ]);
+
+  const byId = new Map<string, LearnerStudent>();
+  for (const student of [...directStudents, ...householdStudents]) {
+    byId.set(student.id, student);
+  }
+  return [...byId.values()].sort((a, b) =>
+    `${a.lastName} ${a.firstName}`.localeCompare(
+      `${b.lastName} ${b.firstName}`,
+    ),
+  );
+}
+
+export async function accountCanAccessStudent(
+  accountId: string,
+  studentId: string,
+): Promise<boolean> {
+  const [direct, household] = await Promise.all([
+    prisma.learnerAccountStudent.findUnique({
+      where: { accountId_studentId: { accountId, studentId } },
+      select: { accountId: true },
+    }),
+    prisma.student.findFirst({
+      where: {
+        id: studentId,
+        householdId: { not: null },
+        household: {
+          learnerAccounts: { some: { accountId } },
+        },
+      },
+      select: { id: true },
+    }),
+  ]);
+  return Boolean(direct || household);
+}
+
+async function linkInviteScope(
+  accountId: string,
+  invite: {
+    email: string;
+    studentId: string | null;
+    householdId: string | null;
+  },
+): Promise<void> {
+  const normalizedEmail = normalizeLearnerEmail(invite.email);
+
+  if (invite.studentId) {
+    const student = await prisma.student.findUnique({
+      where: { id: invite.studentId },
+      select: { email: true },
+    });
+    const relationship =
+      student?.email && normalizeLearnerEmail(student.email) === normalizedEmail
+        ? "SELF"
+        : "GUARDIAN";
+    await prisma.learnerAccountStudent.upsert({
+      where: {
+        accountId_studentId: { accountId, studentId: invite.studentId },
+      },
+      update: {},
+      create: { accountId, studentId: invite.studentId, relationship },
+    });
+  }
+
+  if (invite.householdId) {
+    await prisma.learnerAccountHousehold.upsert({
+      where: {
+        accountId_householdId: { accountId, householdId: invite.householdId },
+      },
+      update: {},
+      create: { accountId, householdId: invite.householdId },
+    });
+  }
+}
+
+async function acceptPendingInvitesForEmail(
+  email: string,
+  accountId: string,
+): Promise<void> {
+  const now = new Date();
+  const invites = await prisma.learnerInvite.findMany({
+    where: {
+      email: normalizeLearnerEmail(email),
+      acceptedAt: null,
+      expiresAt: { gt: now },
+    },
+    select: { id: true, email: true, studentId: true, householdId: true },
+  });
+
+  for (const invite of invites) {
+    await linkInviteScope(accountId, invite);
+    await prisma.learnerInvite.update({
+      where: { id: invite.id },
+      data: { acceptedAt: now, acceptedAccountId: accountId },
+    });
+  }
+}
+
+// --------------- invites ---------------
+
+export type LearnerInviteDetails = {
+  id: string;
+  email: string;
+  name: string | null;
+  expiresAt: Date;
+  acceptedAt: Date | null;
+  studentId: string | null;
+  householdId: string | null;
+  studentName: string | null;
+  householdName: string | null;
+};
+
+export async function createLearnerInvite(input: {
+  email: string;
+  name?: string | null;
+  studentId?: string | null;
+  householdId?: string | null;
+  createdById: string | null;
+}): Promise<{ rawToken: string; expiresAt: Date; inviteId: string }> {
+  if (Boolean(input.studentId) === Boolean(input.householdId)) {
+    throw new Error("An invite must target exactly one student or household.");
+  }
+
+  const email = normalizeLearnerEmail(input.email);
+
+  // A resend replaces any pending invite for the same scope, so an old email
+  // link cannot outlive the new one.
+  await prisma.learnerInvite.deleteMany({
+    where: {
+      email,
+      studentId: input.studentId ?? null,
+      householdId: input.householdId ?? null,
+      acceptedAt: null,
+    },
+  });
+
+  const rawToken = generateAccessToken();
+  const expiresAt = expiryFromNow(LEARNER_INVITE_TTL_DAYS);
+  const invite = await prisma.learnerInvite.create({
+    data: {
+      email,
+      name: input.name?.trim() || null,
+      studentId: input.studentId ?? null,
+      householdId: input.householdId ?? null,
+      tokenHash: hashToken(rawToken),
+      expiresAt,
+      createdById: input.createdById,
+    },
+    select: { id: true },
+  });
+
+  return { rawToken, expiresAt, inviteId: invite.id };
+}
+
+export async function findLearnerInviteByToken(
+  rawToken: string,
+): Promise<LearnerInviteDetails | null> {
+  if (!rawToken) return null;
+  const invite = await prisma.learnerInvite.findUnique({
+    where: { tokenHash: hashToken(rawToken) },
+    select: {
+      id: true,
+      email: true,
+      name: true,
+      expiresAt: true,
+      acceptedAt: true,
+      studentId: true,
+      householdId: true,
+      student: { select: { firstName: true, lastName: true } },
+      household: { select: { name: true } },
+    },
+  });
+  if (!invite) return null;
+  return {
+    id: invite.id,
+    email: invite.email,
+    name: invite.name,
+    expiresAt: invite.expiresAt,
+    acceptedAt: invite.acceptedAt,
+    studentId: invite.studentId,
+    householdId: invite.householdId,
+    studentName: invite.student
+      ? `${invite.student.firstName} ${invite.student.lastName}`
+      : null,
+    householdName: invite.household?.name ?? null,
+  };
+}
+
+export async function acceptLearnerInvite(
+  rawToken: string,
+  accountId: string,
+): Promise<boolean> {
+  const invite = await prisma.learnerInvite.findUnique({
+    where: { tokenHash: hashToken(rawToken) },
+    select: {
+      id: true,
+      email: true,
+      studentId: true,
+      householdId: true,
+      expiresAt: true,
+      acceptedAt: true,
+    },
+  });
+  if (!invite || invite.acceptedAt || invite.expiresAt < new Date()) {
+    return false;
+  }
+
+  const account = await prisma.learnerAccount.findUnique({
+    where: { id: accountId },
+    select: { email: true, disabled: true },
+  });
+  if (
+    !account ||
+    account.disabled ||
+    normalizeLearnerEmail(account.email) !== normalizeLearnerEmail(invite.email)
+  ) {
+    return false;
+  }
+
+  await linkInviteScope(accountId, invite);
+  await prisma.learnerInvite.update({
+    where: { id: invite.id },
+    data: { acceptedAt: new Date(), acceptedAccountId: accountId },
+  });
+  return true;
+}
+
+export async function revokeLearnerInvite(inviteId: string): Promise<boolean> {
+  const result = await prisma.learnerInvite.deleteMany({
+    where: { id: inviteId, acceptedAt: null },
+  });
+  return result.count === 1;
+}
+
+export type LearnerAccessSummary = {
+  accounts: {
+    id: string;
+    email: string;
+    name: string | null;
+    disabled: boolean;
+    relationship: "SELF" | "GUARDIAN" | null;
+  }[];
+  pendingInvite: {
+    id: string;
+    email: string;
+    expiresAt: Date;
+  } | null;
+};
+
+export async function getStudentLearnerAccess(
+  studentId: string,
+): Promise<LearnerAccessSummary> {
+  const student = await prisma.student.findUnique({
+    where: { id: studentId },
+    select: { householdId: true, email: true },
+  });
+  if (!student) return { accounts: [], pendingInvite: null };
+
+  const [directAccounts, householdAccounts, invites] = await Promise.all([
+    prisma.learnerAccountStudent.findMany({
+      where: { studentId },
+      select: {
+        relationship: true,
+        account: {
+          select: { id: true, email: true, name: true, disabled: true },
+        },
+      },
+    }),
+    student.householdId
+      ? prisma.learnerAccountHousehold.findMany({
+          where: { householdId: student.householdId },
+          select: {
+            account: {
+              select: { id: true, email: true, name: true, disabled: true },
+            },
+          },
+        })
+      : Promise.resolve([]),
+    prisma.learnerInvite.findMany({
+      where: {
+        acceptedAt: null,
+        expiresAt: { gt: new Date() },
+        OR: [
+          { studentId },
+          ...(student.householdId
+            ? [{ householdId: student.householdId }]
+            : []),
+        ],
+      },
+      orderBy: { createdAt: "desc" },
+      select: { id: true, email: true, expiresAt: true },
+    }),
+  ]);
+
+  const accountsById = new Map<
+    string,
+    LearnerAccessSummary["accounts"][number]
+  >();
+  for (const link of directAccounts) {
+    accountsById.set(link.account.id, {
+      ...link.account,
+      relationship: link.relationship,
+    });
+  }
+  for (const link of householdAccounts) {
+    if (!accountsById.has(link.account.id)) {
+      accountsById.set(link.account.id, {
+        ...link.account,
+        relationship: "GUARDIAN",
+      });
+    }
+  }
+
+  return {
+    accounts: [...accountsById.values()],
+    pendingInvite: invites[0] ?? null,
+  };
+}
+
+export async function getHouseholdLearnerAccess(
+  householdId: string,
+): Promise<LearnerAccessSummary> {
+  const [links, invites] = await Promise.all([
+    prisma.learnerAccountHousehold.findMany({
+      where: { householdId },
+      select: {
+        account: {
+          select: { id: true, email: true, name: true, disabled: true },
+        },
+      },
+    }),
+    prisma.learnerInvite.findMany({
+      where: {
+        householdId,
+        acceptedAt: null,
+        expiresAt: { gt: new Date() },
+      },
+      orderBy: { createdAt: "desc" },
+      select: { id: true, email: true, expiresAt: true },
+    }),
+  ]);
+
+  return {
+    accounts: links.map((link) => ({
+      ...link.account,
+      relationship: "GUARDIAN" as const,
+    })),
+    pendingInvite: invites[0] ?? null,
+  };
+}
+
+// --------------- one-time tokens ---------------
+
+export async function createLearnerMagicToken(
+  accountId: string,
+): Promise<{ rawToken: string; expiresAt: Date }> {
+  const rawToken = generateAccessToken();
+  const expiresAt = new Date(
+    Date.now() + LEARNER_MAGIC_LINK_TTL_MINUTES * 60 * 1000,
+  );
+  await prisma.learnerSignInToken.create({
+    data: { accountId, tokenHash: hashToken(rawToken), expiresAt },
+  });
+  return { rawToken, expiresAt };
+}
+
+export async function consumeLearnerMagicToken(
+  rawToken: string,
+): Promise<LearnerAccountRecord | null> {
+  if (!rawToken) return null;
+  const now = new Date();
+  const token = await prisma.learnerSignInToken.findUnique({
+    where: { tokenHash: hashToken(rawToken) },
+    select: { id: true, accountId: true, usedAt: true, expiresAt: true },
+  });
+  if (!token || token.usedAt || token.expiresAt < now) return null;
+
+  const consumed = await prisma.learnerSignInToken.updateMany({
+    where: { id: token.id, usedAt: null, expiresAt: { gt: now } },
+    data: { usedAt: now },
+  });
+  if (consumed.count !== 1) return null;
+
+  return getLearnerAccountById(token.accountId);
+}
+
+export async function createLearnerResetToken(
+  accountId: string,
+): Promise<{ rawToken: string; expiresAt: Date }> {
+  const rawToken = generateAccessToken();
+  const expiresAt = new Date(
+    Date.now() + LEARNER_PASSWORD_RESET_TTL_MINUTES * 60 * 1000,
+  );
+  await prisma.learnerPasswordResetToken.create({
+    data: { accountId, tokenHash: hashToken(rawToken), expiresAt },
+  });
+  return { rawToken, expiresAt };
+}
+
+export async function consumeLearnerResetToken(
+  rawToken: string,
+): Promise<LearnerAccountRecord | null> {
+  if (!rawToken) return null;
+  const now = new Date();
+  const token = await prisma.learnerPasswordResetToken.findUnique({
+    where: { tokenHash: hashToken(rawToken) },
+    select: { id: true, accountId: true, usedAt: true, expiresAt: true },
+  });
+  if (!token || token.usedAt || token.expiresAt < now) return null;
+
+  const consumed = await prisma.learnerPasswordResetToken.updateMany({
+    where: { id: token.id, usedAt: null, expiresAt: { gt: now } },
+    data: { usedAt: now },
+  });
+  if (consumed.count !== 1) return null;
+
+  return getLearnerAccountById(token.accountId);
+}
+
+// --------------- SSO ---------------
+
+export type LearnerSsoSignIn = {
+  provider: SsoProviderKey;
+  providerId: string;
+  email: string | null | undefined;
+  name: string | null | undefined;
+  emailVerified?: boolean;
+};
+
+// Resolve an SSO sign-in to a learner account. Existing identity → existing
+// email → pending invite. Unknown emails are denied: unlike staff SSO there is
+// no just-in-time provisioning, because an account grants access to a
+// student's records.
+export async function resolveSsoLearner({
+  provider,
+  providerId,
+  email,
+  name,
+  emailVerified,
+}: LearnerSsoSignIn): Promise<LearnerAccountRecord | null> {
+  if (emailVerified === false) return null;
+
+  const existing = await prisma.learnerSsoIdentity.findUnique({
+    where: { provider_providerId: { provider, providerId } },
+    select: {
+      account: {
+        select: {
+          id: true,
+          email: true,
+          name: true,
+          passwordHash: true,
+          disabled: true,
+          lastLoginAt: true,
+        },
+      },
+    },
+  });
+  if (existing) {
+    return existing.account.disabled ? null : existing.account;
+  }
+
+  const normalizedEmail = email ? normalizeLearnerEmail(email) : "";
+  if (!normalizedEmail) return null;
+
+  const byEmail = await findLearnerAccountByEmail(normalizedEmail);
+  if (byEmail) {
+    if (byEmail.disabled) return null;
+    if (!(await linkLearnerSsoIdentity(byEmail.id, provider, providerId))) {
+      return null;
+    }
+    await acceptPendingInvitesForEmail(normalizedEmail, byEmail.id);
+    return byEmail;
+  }
+
+  const invite = await prisma.learnerInvite.findFirst({
+    where: {
+      email: normalizedEmail,
+      acceptedAt: null,
+      expiresAt: { gt: new Date() },
+    },
+    select: { id: true },
+  });
+  if (!invite) return null;
+
+  const account = await createLearnerAccount({
+    email: normalizedEmail,
+    name: name ?? null,
+  });
+  if (!(await linkLearnerSsoIdentity(account.id, provider, providerId))) {
+    return null;
+  }
+  await acceptPendingInvitesForEmail(normalizedEmail, account.id);
+  return account;
+}
+
+async function linkLearnerSsoIdentity(
+  accountId: string,
+  provider: SsoProviderKey,
+  providerId: string,
+): Promise<boolean> {
+  try {
+    await prisma.learnerSsoIdentity.create({
+      data: { accountId, provider, providerId },
+    });
+    return true;
+  } catch {
+    // A concurrent first sign-in may have linked the same identity already.
+    // If it belongs to a different account, the sign-in is denied.
+    const existing = await prisma.learnerSsoIdentity.findUnique({
+      where: { provider_providerId: { provider, providerId } },
+      select: { accountId: true },
+    });
+    return existing?.accountId === accountId;
+  }
+}

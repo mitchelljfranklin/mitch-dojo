@@ -50,6 +50,16 @@ Ticking **Disable email/password sign-in (SSO only)** does two things: it hides 
   - Only a bcrypt hash is stored — the URL is **shown once**, so copy it somewhere safe (password manager, sealed envelope). Generating a new one revokes the old.
   - Using it restores the local form and mints a short-lived (15-minute) local sign-in grant; the resulting login is a normal credentials sign-in (rate-limited, audited).
 
+## Learner portal SSO
+
+Learner accounts reuse the same provider configuration, but they are a second Auth.js instance with its own base path. Register the learner callback URLs in each IdP **in addition to** the staff URLs:
+
+- Entra ID: `https://your-dojo.example.com/api/learner-auth/callback/microsoft-entra-id`
+- Google: `https://your-dojo.example.com/api/learner-auth/callback/google`
+- Custom OIDC: `https://your-dojo.example.com/api/learner-auth/callback/oidc`
+
+Unlike staff SSO, learner SSO is **invite-only**: an unknown email is never auto-provisioned. A verified email must match an existing learner account or a pending invitation. Disable a learner account to revoke access; the IdP account itself remains untouched.
+
 ## Troubleshooting
 
 | Symptom | Likely cause |

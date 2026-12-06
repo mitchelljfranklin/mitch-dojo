@@ -44,6 +44,10 @@ import { prisma } from "@/lib/prisma";
 
 import { EnrollStudentSheet } from "./enroll-student-sheet";
 import { PauseEnrollmentSheet } from "./pause-enrollment-sheet";
+import { LearnerAccessCard } from "@/components/learner-access-card";
+import { LearnerInviteButton } from "@/components/learner-invite-button";
+import { getStudentLearnerAccess } from "@/lib/db/learners";
+
 import { PortalLinkButton } from "./portal-link-button";
 
 export const dynamic = "force-dynamic";
@@ -73,6 +77,14 @@ export default async function StudentDetailPage({
   const formatter = await getFormatter();
   const locale = await getLocale();
   const canEdit = hasPermission(user.permissions, PERMISSIONS.STUDENTS_EDIT);
+  const canInviteToLearning = hasPermission(
+    user.permissions,
+    PERMISSIONS.LEARNING_INVITE,
+  );
+  const canManageLearning = hasPermission(
+    user.permissions,
+    PERMISSIONS.LEARNING_MANAGE,
+  );
   const canViewMedical = hasPermission(
     user.permissions,
     PERMISSIONS.STUDENTS_MEDICAL,
@@ -114,6 +126,7 @@ export default async function StudentDetailPage({
     household,
     incidents,
     attendanceRate,
+    learnerAccess,
   ] = await Promise.all([
     getStudent(studentId),
     prisma.attachment.findMany({
@@ -128,6 +141,9 @@ export default async function StudentDetailPage({
     canViewIncidents ? listStudentIncidents(studentId) : Promise.resolve([]),
     canViewAnalytics
       ? getStudentAttendanceRate(studentId, 90)
+      : Promise.resolve(null),
+    canInviteToLearning
+      ? getStudentLearnerAccess(studentId)
       : Promise.resolve(null),
   ]);
   if (!student) {
@@ -257,6 +273,9 @@ export default async function StudentDetailPage({
           {canEdit ? (
             <PortalLinkButton studentId={student.id} studentName={fullName} />
           ) : null}
+          {canInviteToLearning ? (
+            <LearnerInviteButton studentId={student.id} />
+          ) : null}
           <Button asChild variant="outline">
             <a href={`/api/students/${student.id}/report-card`} download>
               {translateDetail("reportCard")}
@@ -291,6 +310,13 @@ export default async function StudentDetailPage({
           ) : null}
         </div>
       </div>
+
+      {learnerAccess ? (
+        <LearnerAccessCard
+          access={learnerAccess}
+          canManage={canManageLearning}
+        />
+      ) : null}
 
       <div className="grid gap-4 lg:grid-cols-2">
         <Card>

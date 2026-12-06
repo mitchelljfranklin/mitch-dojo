@@ -32,6 +32,8 @@ export type ScheduledJobsResult = {
   agreementRemindersSent?: number;
   verificationRemindersSent?: number;
   prunedPortalTokens?: number;
+  prunedLearnerTokens?: number;
+  prunedLearnerInvites?: number;
 };
 
 // Runs every scheduled job once: log pruning, the orphaned-file sweep,
@@ -73,6 +75,29 @@ export async function runScheduledJobs(
   });
   if (prunedPortalTokens > 0) {
     result.prunedPortalTokens = prunedPortalTokens;
+  }
+
+  // --- expired learner invites and one-time tokens ---
+  const { count: prunedLearnerInvites } = await prisma.learnerInvite.deleteMany(
+    {
+      where: { acceptedAt: null, expiresAt: { lt: now } },
+    },
+  );
+  if (prunedLearnerInvites > 0) {
+    result.prunedLearnerInvites = prunedLearnerInvites;
+  }
+
+  const [signInTokens, resetTokens] = await Promise.all([
+    prisma.learnerSignInToken.deleteMany({
+      where: { OR: [{ usedAt: { not: null } }, { expiresAt: { lt: now } }] },
+    }),
+    prisma.learnerPasswordResetToken.deleteMany({
+      where: { OR: [{ usedAt: { not: null } }, { expiresAt: { lt: now } }] },
+    }),
+  ]);
+  const prunedLearnerTokens = signInTokens.count + resetTokens.count;
+  if (prunedLearnerTokens > 0) {
+    result.prunedLearnerTokens = prunedLearnerTokens;
   }
 
   // --- email log pruning ---
