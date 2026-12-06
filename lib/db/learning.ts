@@ -424,11 +424,21 @@ export async function getLearningPageBySlug(
   studentId: string,
   slug: string,
 ): Promise<LearningPageRow | null> {
+  const summary = await getLearningPageSummaryBySlug(studentId, slug);
+  return summary ? withBody(summary) : null;
+}
+
+// Summary-only lookup for metadata and access decisions; avoids loading the
+// page body when it will not be rendered.
+export async function getLearningPageSummaryBySlug(
+  studentId: string,
+  slug: string,
+): Promise<LearningPageSummaryRow | null> {
   const snapshot = await getLearningAccessSnapshot(studentId);
   const page = snapshot.pages.find(
     (candidate) => candidate.slug === slug && candidate.status === "PUBLISHED",
   );
-  return page ? withBody(toPageRow(snapshot, page)) : null;
+  return page ? toPageRow(snapshot, page) : null;
 }
 
 // The single system page for a kind (currently only SCHEDULE). Draft and

@@ -178,6 +178,27 @@
   color: hsl(var(--foreground)) !important;
   box-shadow: none !important;
 }
+/* MDXEditor keeps its own page-background variable (white). Map the editable
+   content to the app tokens so dark mode matches the learner view. */
+.learning-editor [contenteditable="true"],
+.learning-editor .mdxeditor {
+  background-color: var(--background) !important;
+  color: var(--foreground) !important;
+}
+.learning-editor .mdxeditor-toolbar {
+  background-color: var(--muted);
+  border-color: var(--border);
+}
+
+/* Flatten the toolbar buttons onto the app tokens as well. */
+.learning-editor .mdxeditor-toolbar button {
+  color: var(--muted-foreground);
+}
+.learning-editor .mdxeditor-toolbar button:hover {
+  background-color: var(--accent);
+  color: var(--accent-foreground);
+}
+
 .w-md-editor-toolbar {
   background-color: hsl(var(--muted)) !important;
   border-bottom: 1px solid hsl(var(--border)) !important;

@@ -74,13 +74,12 @@ export default function MarkdownEditorInner({
     <div
       className={
         dark
-          ? "dark-theme dark-editor bg-background text-foreground rounded-md border"
-          : "rounded-md border"
+          ? "learning-editor dark-theme dark-editor rounded-md border"
+          : "learning-editor rounded-md border"
       }
     >
       <MDXEditor
-        className="bg-background text-foreground"
-        contentEditableClassName="min-h-64 bg-background text-foreground"
+        contentEditableClassName="min-h-64"
         markdown={markdown}
         onChange={onChange}
         plugins={plugins}
