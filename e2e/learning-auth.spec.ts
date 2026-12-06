@@ -115,7 +115,8 @@ test.describe("learner authentication", () => {
       await page.getByLabel("Password", { exact: true }).fill(password);
       await page.getByLabel("Confirm password").fill(password);
       await page.getByRole("button", { name: "Join learning portal" }).click();
-      await page.waitForURL("**/portal");
+      await page.waitForURL("**/learn");
+      await page.goto("/portal");
       await expect(
         page.getByRole("heading", { name: `E2E Learning Kid ${suffix}` }),
       ).toBeVisible();
@@ -141,7 +142,8 @@ test.describe("learner authentication", () => {
       await page.locator("#learner-email").fill(email);
       await page.locator("#learner-password").fill(password);
       await page.getByRole("button", { name: "Sign in" }).click();
-      await page.waitForURL("**/portal");
+      await page.waitForURL("**/learn");
+      await page.goto("/portal");
       await expect(
         page.getByRole("heading", { name: `E2E Learning Kid ${suffix}` }),
       ).toBeVisible();
@@ -154,8 +156,9 @@ test.describe("learner authentication", () => {
 
       await context.clearCookies();
       await page.goto(`/learn/auth/magic?token=${magic.rawToken}`);
-      await page.getByRole("button", { name: "Continue to portal" }).click();
-      await page.waitForURL("**/portal");
+      await page.getByRole("button", { name: "Continue", exact: true }).click();
+      await page.waitForURL("**/learn");
+      await page.goto("/portal");
       await expect(
         page.getByRole("heading", { name: `E2E Learning Kid ${suffix}` }),
       ).toBeVisible();
@@ -174,7 +177,7 @@ test.describe("learner authentication", () => {
       await page.locator("#learner-email").fill(email);
       await page.locator("#learner-password").fill(newPassword);
       await page.getByRole("button", { name: "Sign in" }).click();
-      await page.waitForURL("**/portal");
+      await page.waitForURL("**/learn");
 
       // Disabling the account invalidates the existing session immediately.
       await prisma.learnerAccount.update({

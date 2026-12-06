@@ -270,6 +270,29 @@ describe.skipIf(!hasTestDatabase)("learning content access", () => {
     );
     // Published groups with no visible children are pruned from the menu.
     expect(menu.some((node) => node.id === emptyGroupId)).toBe(false);
+    // The home page is reached via the fixed Home link, not the tree.
+    expect(menu.some((node) => node.id === homePageId)).toBe(false);
+  });
+
+  it("lets an explicit student grant override the rank rules", async () => {
+    await prisma.learningPageStudentAccess.create({
+      data: { pageId: redPageId, studentId },
+    });
+
+    try {
+      const red = await getLearningPageBySlug(studentId, `red-${suffix}`);
+      expect(red?.access.state).toBe("VISIBLE");
+
+      const menu = await getLearningMenu(studentId);
+      const group = menu.find((node) => node.id === groupPageId);
+      expect(group?.children.some((child) => child.id === redPageId)).toBe(
+        true,
+      );
+    } finally {
+      await prisma.learningPageStudentAccess.deleteMany({
+        where: { pageId: redPageId, studentId },
+      });
+    }
   });
 
   it("returns the page access state and home page", async () => {

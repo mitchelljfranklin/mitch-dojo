@@ -311,7 +311,7 @@ test.describe("learning content", () => {
     await page.getByRole("link", { name: `Your Journey ${suffix}` }).click();
     await page.waitForURL(/\/admin\/learning\/[a-z0-9]+$/);
     await page.locator("#page-menu-label").fill(`Journey ${suffix}`);
-    await page.getByRole("button", { name: "Save page" }).click();
+    await page.getByRole("button", { name: "Save page" }).first().click();
     await expect(page.getByText("Page saved.").first()).toBeVisible();
     await page.goto("/admin/learning");
 
@@ -323,28 +323,52 @@ test.describe("learning content", () => {
 
     // System routes cannot be shadowed by a content slug.
     await page.locator("#page-slug").fill("schedule");
-    await page.getByRole("button", { name: "Save page" }).click();
+    await page.getByRole("button", { name: "Save page" }).first().click();
     await expect(
       page.getByText(/reserved by the learning portal/).first(),
     ).toBeVisible();
     await page.locator("#page-slug").fill(`admin-e2e-${suffix}`);
-    await page.getByRole("button", { name: "Save page" }).click();
+    await page.getByRole("button", { name: "Save page" }).first().click();
     await expect(page.getByText("Page saved.").first()).toBeVisible();
     // Wait for the post-save remount so the next edits are not lost.
     await page.reload();
 
     // Only unlisted YouTube links are accepted.
     await page.locator("#page-video").fill("https://vimeo.com/123456789");
-    await page.getByRole("button", { name: "Save page" }).click();
+    await page.getByRole("button", { name: "Save page" }).first().click();
     await expect(
       page.getByText(/self-hosted video is not supported/).first(),
     ).toBeVisible();
     await page.locator("#page-video").fill("https://youtu.be/dQw4w9WgXcQ");
-    await page.getByRole("button", { name: "Save page" }).click();
+    await page.getByRole("button", { name: "Save page" }).first().click();
     await expect(page.getByText("Page saved.").first()).toBeVisible();
+    // Let the post-save remount settle before editing the grants list.
+    await page.reload();
 
     // Image upload and authenticated delivery.
     const pageId = page.url().split("/").pop()!;
+
+    // Grant the page to a specific student ahead of rank.
+    const grantCheckbox = page.getByRole("checkbox", {
+      name: `Content Kid${suffix}`,
+    });
+    await grantCheckbox.check();
+    await expect(grantCheckbox).toBeChecked();
+    await expect(page.locator('input[name="studentIds"]')).toHaveValue(
+      new RegExp(studentId),
+    );
+    await page.getByRole("button", { name: "Save page" }).first().click();
+    await expect(page.getByText("Page saved.").first()).toBeVisible();
+    await expect
+      .poll(async () => {
+        const grant = await prisma.learningPageStudentAccess.findFirst({
+          where: { pageId, studentId },
+          select: { studentId: true },
+        });
+        return grant?.studentId ?? null;
+      })
+      .toBe(studentId);
+
     const upload = await page.request.post("/api/learning/uploads", {
       multipart: {
         pageId,

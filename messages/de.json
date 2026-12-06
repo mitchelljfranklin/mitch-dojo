@@ -2938,7 +2938,7 @@
       "scheduleNote": "Lernende sehen hier ihren aktuellen Wochenstundenplan und kommende Kurse, abgeleitet aus den Disziplinen und Standorten ihres Eintrags. Fügen Sie diese Seite einmal hinzu; Titel und Zusammenfassung erscheinen über dem Stundenplan.",
       "video": "Video",
       "videoPlaceholder": "https://youtu.be/… (nicht gelistetes YouTube)",
-      "videoHint": "Fügen Sie einen nicht gelisteten YouTube-Link oder die 11-stellige Video-ID ein. Sie erscheint über dem Seiteninhalt.",
+      "videoHint": "Optionales Video über dem Seiteninhalt. Um Videos im Inhalt zu platzieren, fügen Sie einen YouTube-Link in einer eigenen Zeile im Seiteninhalt ein.",
       "videoWarning": "Nicht gelistete Videos sind nur über den Link privat: Jeder, der die URL hat, kann sie ansehen. Verwenden Sie keine Videos mit vertraulichen Inhalten.",
       "save": "Seite speichern",
       "saving": "Wird gespeichert...",
@@ -2993,7 +2993,13 @@
     "previewLocked": "Für diesen Lernenden gesperrt",
     "previewHidden": "Für diesen Lernenden ausgeblendet",
     "previewNoStudent": "Keine aktiven Schüler für die Vorschau",
-    "previewHiddenNote": "Diese Seite ist für diesen Lernenden ausgeblendet, weil er die erforderliche Disziplin nicht trainiert."
+    "previewHiddenNote": "Diese Seite ist für diesen Lernenden ausgeblendet, weil er die erforderliche Disziplin nicht trainiert.",
+    "grantsTitle": "Bestimmte Schüler",
+    "grantsDescription": "Diese Schüler können die Seite öffnen, auch wenn ihr Rang sie sperren oder ausblenden würde. Die Rangregeln gelten weiterhin für alle anderen, und Regeln übergeordneter Seiten gelten ebenfalls.",
+    "grantsFilter": "Schüler filtern",
+    "grantsEmpty": "Keine Schüler ausgewählt.",
+    "grantsNoMatch": "Keine Schüler entsprechen dem Filter.",
+    "grantsCount": "{count, plural, one {# Schüler ausgewählt} other {# Schüler ausgewählt}}"
   },
   "LearningUI": {
     "nav": {
@@ -3001,7 +3007,8 @@
       "home": "Start",
       "empty": "Noch keine Seiten im Menü.",
       "lockedAt": "Verfügbar ab {belt} ({discipline})",
-      "locked": "Gesperrt"
+      "locked": "Gesperrt",
+      "openMenu": "Menü"
     },
     "page": {
       "metaTitle": "Lernportal",
@@ -3088,11 +3095,11 @@
     },
     "magic": {
       "title": "Anmeldelink",
-      "subtitle": "Weiter zu Ihrem Mitgliederportal.",
+      "subtitle": "Schließen Sie die Anmeldung im Lernportal ab.",
       "invalid": "Dieser Anmeldelink ist ungültig oder abgelaufen.",
       "back": "Zurück zur Anmeldung",
       "hint": "Klicken Sie unten, um die Anmeldung abzuschließen.",
-      "continue": "Weiter zum Portal"
+      "continue": "Weiter"
     },
     "forgot": {
       "title": "Passwort vergessen",
@@ -3282,6 +3289,7 @@
       "incomplete": "Kreuzen Sie die Bestätigung an und geben Sie Ihren Namen ein, um dieses Dokument zu unterzeichnen.",
       "unavailable": "Dieses Dokument ist nicht mehr verfügbar.",
       "signed": "Unterzeichnet – vielen Dank, {name}."
-    }
+    },
+    "openLearning": "Lernportal"
   }
 }

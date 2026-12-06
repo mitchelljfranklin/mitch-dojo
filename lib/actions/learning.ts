@@ -22,6 +22,7 @@ import {
   learningPageCreateSchema,
   learningPageUpdateSchema,
   learningRulesInputSchema,
+  learningStudentGrantInputSchema,
   type LearningRuleInput,
 } from "@/lib/schemas/learning";
 
@@ -165,12 +166,17 @@ export async function createLearningPageAction(
     parsed.data.kind === "CONTENT"
       ? await uniqueLearningSlug(parsed.data.title)
       : null;
+  const siblingMax = await prisma.learningPage.aggregate({
+    where: { parentId: parsed.data.parentId },
+    _max: { sortOrder: true },
+  });
   const page = await prisma.learningPage.create({
     data: {
       kind: parsed.data.kind,
       title: parsed.data.title,
       slug,
       parentId: parsed.data.parentId,
+      sortOrder: (siblingMax._max.sortOrder ?? -10) + 10,
       createdById: user.id,
       updatedById: user.id,
       status: "DRAFT",
@@ -233,6 +239,7 @@ export async function updateLearningPageAction(
     sortOrder: formData.get("sortOrder"),
     showInMenu: formData.get("showInMenu") === "on",
     rules: formData.get("rules"),
+    studentIds: formData.get("studentIds"),
   });
   if (!parsed.success) {
     return { error: translate("errors.invalid") };
@@ -287,6 +294,28 @@ export async function updateLearningPageAction(
     }
   }
 
+  let grantedStudentIds: string[] = [];
+  try {
+    const parsedGrants = learningStudentGrantInputSchema.safeParse(
+      JSON.parse(parsed.data.studentIds || "[]"),
+    );
+    if (!parsedGrants.success) {
+      return { error: translate("errors.invalid") };
+    }
+    grantedStudentIds = [...new Set(parsedGrants.data)];
+  } catch {
+    return { error: translate("errors.invalid") };
+  }
+  if (grantedStudentIds.length > 0) {
+    const existingStudents = await prisma.student.findMany({
+      where: { id: { in: grantedStudentIds } },
+      select: { id: true },
+    });
+    if (existingStudents.length !== grantedStudentIds.length) {
+      return { error: translate("errors.invalid") };
+    }
+  }
+
   await prisma.$transaction(async (tx) => {
     await tx.learningPage.update({
       where: { id: pageId },
@@ -315,6 +344,12 @@ export async function updateLearningPageAction(
         })),
       });
     }
+    await tx.learningPageStudentAccess.deleteMany({ where: { pageId } });
+    if (grantedStudentIds.length > 0) {
+      await tx.learningPageStudentAccess.createMany({
+        data: grantedStudentIds.map((studentId) => ({ pageId, studentId })),
+      });
+    }
   });
 
   await logAudit(
@@ -322,7 +357,10 @@ export async function updateLearningPageAction(
     AUDIT_ACTIONS.UPDATE_LEARNING_PAGE,
     "LearningPage",
     pageId,
-    { title: parsed.data.title },
+    {
+      title: parsed.data.title,
+      grantedStudents: grantedStudentIds.length,
+    },
   );
 
   return { ok: true, message: translate("saved") };

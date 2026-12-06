@@ -199,6 +199,79 @@
   color: var(--accent-foreground);
 }
 
+/* Tailwind's preflight resets headings/lists, and MDXEditor's content area does
+   not restore them strongly enough. Keep the editor visually close to the
+   rendered page so authors can see the format they selected. */
+.learning-editor [contenteditable="true"] h1 {
+  font-size: 1.875rem;
+  font-weight: 700;
+  line-height: 1.2;
+  margin: 1rem 0 0.5rem;
+}
+.learning-editor [contenteditable="true"] h2 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.3;
+  margin: 1rem 0 0.5rem;
+}
+.learning-editor [contenteditable="true"] h3 {
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.4;
+  margin: 0.75rem 0 0.5rem;
+}
+.learning-editor [contenteditable="true"] p {
+  margin: 0.5rem 0;
+}
+.learning-editor [contenteditable="true"] strong {
+  font-weight: 700;
+}
+.learning-editor [contenteditable="true"] em {
+  font-style: italic;
+}
+.learning-editor [contenteditable="true"] ul {
+  list-style: disc;
+  padding-inline-start: 1.5rem;
+  margin: 0.5rem 0;
+}
+.learning-editor [contenteditable="true"] ol {
+  list-style: decimal;
+  padding-inline-start: 1.5rem;
+  margin: 0.5rem 0;
+}
+.learning-editor [contenteditable="true"] blockquote {
+  border-inline-start: 3px solid var(--border);
+  color: var(--muted-foreground);
+  margin: 0.75rem 0;
+  padding-inline-start: 1rem;
+}
+.learning-editor [contenteditable="true"] a {
+  color: var(--primary);
+  text-decoration: underline;
+}
+.learning-editor [contenteditable="true"] code {
+  background-color: var(--muted);
+  border-radius: 0.25rem;
+  padding: 0.1rem 0.3rem;
+  font-family: ui-monospace, monospace;
+  font-size: 0.9em;
+}
+.learning-editor [contenteditable="true"] table {
+  border-collapse: collapse;
+  margin: 0.75rem 0;
+  width: 100%;
+}
+.learning-editor [contenteditable="true"] th,
+.learning-editor [contenteditable="true"] td {
+  border: 1px solid var(--border);
+  padding: 0.4rem 0.6rem;
+  text-align: start;
+}
+.learning-editor [contenteditable="true"] th {
+  background-color: var(--muted);
+  font-weight: 600;
+}
+
 .w-md-editor-toolbar {
   background-color: hsl(var(--muted)) !important;
   border-bottom: 1px solid hsl(var(--border)) !important;

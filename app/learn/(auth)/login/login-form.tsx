@@ -59,7 +59,7 @@ export function LearnerLoginForm({
             </Button>
           </form>
           <Button asChild size="sm">
-            <Link href={next || "/portal"}>{translate("continue")}</Link>
+            <Link href={next || "/learn"}>{translate("continue")}</Link>
           </Button>
         </div>
       </div>

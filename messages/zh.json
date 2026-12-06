@@ -2938,7 +2938,7 @@
       "scheduleNote": "学员在此看到实时每周时间表和即将开始的课程，内容根据其记录关联的学科和地点生成。此页面只需添加一次；标题和摘要会显示在时间表上方。",
       "video": "视频",
       "videoPlaceholder": "https://youtu.be/…（不公开的 YouTube）",
-      "videoHint": "粘贴不公开的 YouTube 链接或 11 位视频 ID。视频会显示在页面正文上方。",
+      "videoHint": "页面正文上方的可选视频。要在正文中放置视频，请在页面正文的单独一行粘贴 YouTube 链接。",
       "videoWarning": "不公开视频仅以链接作为保护：任何拿到 URL 的人都能观看。请勿使用含有保密内容的视频。",
       "save": "保存页面",
       "saving": "正在保存...",
@@ -2993,7 +2993,13 @@
     "previewLocked": "对该学员锁定",
     "previewHidden": "对该学员隐藏",
     "previewNoStudent": "没有可预览的在读学生",
-    "previewHiddenNote": "该学员不学习所需学科，因此此页面对其隐藏。"
+    "previewHiddenNote": "该学员不学习所需学科，因此此页面对其隐藏。",
+    "grantsTitle": "指定学生",
+    "grantsDescription": "即使等级规则会锁定或隐藏此页面，这些学生仍可打开。等级规则仍适用于其他人，上级页面的规则也仍然适用。",
+    "grantsFilter": "筛选学生",
+    "grantsEmpty": "未选择学生。",
+    "grantsNoMatch": "没有匹配的学生。",
+    "grantsCount": "{count, plural, one {已选择 # 名学生} other {已选择 # 名学生}}"
   },
   "LearningUI": {
     "nav": {
@@ -3001,7 +3007,8 @@
       "home": "首页",
       "empty": "菜单中还没有页面。",
       "lockedAt": "达到 {belt}（{discipline}）后可用",
-      "locked": "已锁定"
+      "locked": "已锁定",
+      "openMenu": "菜单"
     },
     "page": {
       "metaTitle": "学习",
@@ -3088,11 +3095,11 @@
     },
     "magic": {
       "title": "登录链接",
-      "subtitle": "继续前往您的会员门户。",
+      "subtitle": "完成学习门户的登录。",
       "invalid": "该登录链接无效或已过期。",
       "back": "返回登录",
       "hint": "点击下方按钮完成登录。",
-      "continue": "继续前往门户"
+      "continue": "继续"
     },
     "forgot": {
       "title": "忘记密码",
@@ -3282,6 +3289,7 @@
       "incomplete": "勾选确认并输入您的姓名以签署此文档。",
       "unavailable": "该文档不再可用。",
       "signed": "签名——谢谢， {name}."
-    }
+    },
+    "openLearning": "学习门户"
   }
 }

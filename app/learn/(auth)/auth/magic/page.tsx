@@ -56,11 +56,7 @@ export default async function LearnerMagicLinkPage({
               className="flex flex-col gap-3"
             >
               <input type="hidden" name="token" value={token} />
-              <input
-                type="hidden"
-                name="next"
-                value={query.next ?? "/portal"}
-              />
+              <input type="hidden" name="next" value={query.next ?? "/learn"} />
               <p className="text-muted-foreground text-sm">
                 {translate("hint")}
               </p>

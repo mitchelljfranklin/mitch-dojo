@@ -2938,7 +2938,7 @@
       "scheduleNote": "Gli allievi qui vedono il proprio orario settimanale aggiornato e le prossime lezioni, ricavati dalle discipline e dalle sedi collegate alla loro scheda. Aggiungi questa pagina una sola volta; il titolo e il riepilogo compaiono sopra l'orario.",
       "video": "Video",
       "videoPlaceholder": "https://youtu.be/… (YouTube non elencato)",
-      "videoHint": "Incolla un link YouTube non elencato o l'ID video di 11 caratteri. Compare sopra il corpo della pagina.",
+      "videoHint": "Video facoltativo sopra il corpo della pagina. Per inserire video nel contenuto, incolla un link YouTube su una riga separata nel corpo della pagina.",
       "videoWarning": "I video non elencati sono privati solo tramite link: chiunque abbia l'URL può guardarli. Non usare video con materiale riservato.",
       "save": "Salva pagina",
       "saving": "Salvataggio...",
@@ -2993,7 +2993,13 @@
     "previewLocked": "Bloccata per questo allievo",
     "previewHidden": "Nascosta per questo allievo",
     "previewNoStudent": "Nessuno studente attivo da visualizzare in anteprima",
-    "previewHiddenNote": "Questa pagina è nascosta per questo allievo perché non pratica la disciplina richiesta."
+    "previewHiddenNote": "Questa pagina è nascosta per questo allievo perché non pratica la disciplina richiesta.",
+    "grantsTitle": "Studenti specifici",
+    "grantsDescription": "Questi studenti possono aprire la pagina anche se il loro grado la bloccherebbe o la nasconderebbe. Le regole di grado valgono per tutti gli altri e si applicano anche le regole della pagina superiore.",
+    "grantsFilter": "Filtra studenti",
+    "grantsEmpty": "Nessuno studente selezionato.",
+    "grantsNoMatch": "Nessuno studente corrisponde.",
+    "grantsCount": "{count, plural, one {# studente selezionato} other {# studenti selezionati}}"
   },
   "LearningUI": {
     "nav": {
@@ -3001,7 +3007,8 @@
       "home": "Home",
       "empty": "Nessuna pagina nel menu.",
       "lockedAt": "Disponibile da {belt} ({discipline})",
-      "locked": "Bloccata"
+      "locked": "Bloccata",
+      "openMenu": "Menu"
     },
     "page": {
       "metaTitle": "Didattica",
@@ -3088,11 +3095,11 @@
     },
     "magic": {
       "title": "Link di accesso",
-      "subtitle": "Prosegui verso il tuo portale membri.",
+      "subtitle": "Completa l'accesso al portale didattico.",
       "invalid": "Quel link di accesso non è valido o è scaduto.",
       "back": "Torna all'accesso",
       "hint": "Fai clic qui sotto per completare l'accesso.",
-      "continue": "Continua verso il portale"
+      "continue": "Continua"
     },
     "forgot": {
       "title": "Password dimenticata",
@@ -3282,6 +3289,7 @@
       "incomplete": "Spunta la conferma e digita il tuo nome per firmare questo documento.",
       "unavailable": "Quel documento non è più disponibile.",
       "signed": "Firmato: grazie, {name}."
-    }
+    },
+    "openLearning": "Portale didattico"
   }
 }

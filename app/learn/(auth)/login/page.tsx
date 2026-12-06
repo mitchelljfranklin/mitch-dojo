@@ -66,7 +66,7 @@ export default async function LearnerLoginPage({
   const next = query.next ?? "";
 
   if (session && !next) {
-    redirect("/portal");
+    redirect("/learn");
   }
 
   const translate = await getTranslations("Learner.login");

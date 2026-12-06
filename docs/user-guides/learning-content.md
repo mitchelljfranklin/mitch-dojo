@@ -7,9 +7,9 @@ Staff build the learning portal from **Admin → Learning**. The page tree is th
 - **Page** — a real content page at `/learn/<slug>`.
 - **Group heading** — a dropdown label with no page of its own (for example "Your Journey" or "Curriculum").
 - Pages can contain other pages. The tree supports three levels.
-- Use **Order** or the **Up / Down** controls to arrange siblings.
+- New pages are appended to the bottom of their level; use **Order** or the **Up / Down** controls to arrange siblings.
 - **Show in menu** off keeps a page reachable by link without listing it.
-- The school's **Home page** is set from a published page ("Set as home"); it becomes `/learn` for learners.
+- The school's **Home page** is set from a published page ("Set as home"); it becomes `/learn` for learners and is not repeated as a separate tree entry.
 
 ## Drafts, authors and publishing
 
@@ -42,6 +42,15 @@ A page can list one or more **discipline + minimum rank** rules:
 - Rules on a parent apply to its children; a locked parent locks the subtree.
 - A learner with no belt yet in an enrolled discipline is treated as below any minimum.
 
+## Specific students
+
+Below the rules, **Specific students** grants the page to named students regardless of their rank. This is for material a student should see ahead of their next grading, or for a one-off briefing:
+
+- A granted student opens the page even when a rule would lock or hide it.
+- Rank rules still apply to every other learner, and rules on parent pages still apply.
+- The student must already have (or later receive) a learner account; grants without an account are harmless.
+- Use the filter box to find a student quickly. Selection is saved with the page.
+
 ## Preview
 
 **Preview** on the editor opens the page as a selected active student and shows whether it is visible, locked, or hidden. Drafts render with a draft badge.
@@ -52,7 +61,9 @@ Images uploaded in the editor are stored privately and served through an authent
 
 ## Video
 
-A content page can carry one **unlisted YouTube** video. Paste a `youtube.com/watch`, `youtu.be`, `shorts` or `embed` link (or the 11-character video id) in the editor; it appears above the page body. Self-hosted video is not supported, so the deployment stays lightweight. The embed uses `youtube-nocookie.com`.
+A content page can carry one **unlisted YouTube** video above the body: paste a `youtube.com/watch`, `youtu.be`, `shorts` or `embed` link (or the 11-character video id) in the **Video** field. Self-hosted video is not supported, so the deployment stays lightweight. The embed uses `youtube-nocookie.com`.
+
+To place videos **inside** the page (and add more than one), paste a YouTube link on its own line in the page body. A paragraph containing only a YouTube link is rendered as an embedded player; ordinary links elsewhere stay links.
 
 Unlisted means *private only by link*: anyone who has the URL can watch it. Do not put confidential member information in an unlisted video.
 
