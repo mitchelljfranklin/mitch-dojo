@@ -42,7 +42,7 @@ export default function MarkdownEditorInner({
   const dark = resolvedTheme === "dark";
   const editorRef = useRef<MDXEditorMethods>(null);
   // Diff mode compares against the page as it was when the editor opened.
-  const [initialMarkdown] = useState(markdown);
+  const [initialMarkdown] = useState(markdown.trim());
 
   const plugins = useMemo(
     () => [

@@ -7,6 +7,7 @@
 
 :root {
   --radius: 0.625rem;
+  --app-header-height: 3.5rem;
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
   --card: oklch(1 0 0);
@@ -46,6 +47,8 @@
   --success-foreground: oklch(0.985 0 0);
   --warning: oklch(0.769 0.16 70);
   --warning-foreground: oklch(0.279 0.047 65);
+  --highlight: oklch(0.95 0.13 95);
+  --highlight-foreground: oklch(0.27 0.07 60);
 }
 
 .dark {
@@ -88,6 +91,8 @@
   --success-foreground: oklch(0.985 0 0);
   --warning: oklch(0.666 0.179 58);
   --warning-foreground: oklch(0.985 0 0);
+  --highlight: oklch(0.88 0.16 100);
+  --highlight-foreground: oklch(0.27 0.07 60);
 }
 
 @theme inline {
@@ -189,8 +194,10 @@
    clears the sticky staff header; lower z-index keeps it underneath. */
 .learning-editor .mdxeditor-toolbar {
   position: sticky;
-  top: calc(var(--spacing, 0.25rem) * 14);
+  top: var(--app-header-height);
   z-index: 5;
+  flex-wrap: wrap;
+  overflow-x: visible;
   background-color: var(--muted);
   border-color: var(--border);
 }

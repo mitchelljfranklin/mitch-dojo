@@ -20,6 +20,38 @@ export function readDirectiveColor(
   return normalizeHexColor(attributes.color ?? attributes.id);
 }
 
+export type ColorSelectionProblem = "blocks" | "brackets";
+
+function hasUnbalancedBrackets(markdown: string): boolean {
+  let depth = 0;
+  for (let index = 0; index < markdown.length; index += 1) {
+    const character = markdown[index];
+    if (character === "\\") {
+      index += 1;
+      continue;
+    }
+    if (character === "[") depth += 1;
+    if (character === "]") {
+      depth -= 1;
+      if (depth < 0) return true;
+    }
+  }
+  return depth !== 0;
+}
+
+// A text directive is inline, so a selection spanning two blocks cannot be
+// wrapped without corrupting one of them. A stray bracket would also close the
+// directive label early. Callers should ask for a narrower selection instead of
+// inserting a broken directive.
+export function colorSelectionProblem(
+  selectionMarkdown: string,
+): ColorSelectionProblem | null {
+  const trimmed = selectionMarkdown.trim();
+  if (/\n\s*\n/.test(trimmed)) return "blocks";
+  if (hasUnbalancedBrackets(trimmed)) return "brackets";
+  return null;
+}
+
 // The editor inserts a directive in place of the selection, so any selected
 // Markdown becomes the directive's content instead of being discarded.
 export function buildColorDirective(
@@ -29,6 +61,7 @@ export function buildColorDirective(
 ): string | null {
   const normalized = normalizeHexColor(color);
   if (!normalized) return null;
+  if (colorSelectionProblem(selectionMarkdown)) return null;
   const content = selectionMarkdown.trim() || fallback;
   return `:color[${content}]{color="${normalized}"}`;
 }

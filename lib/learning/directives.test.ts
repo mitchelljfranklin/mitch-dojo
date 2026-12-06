@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   buildCenterDirective,
   buildColorDirective,
+  colorSelectionProblem,
   normalizeHexColor,
   readDirectiveColor,
 } from "./directives";
@@ -45,6 +46,29 @@ describe("buildColorDirective", () => {
 
   it("refuses an invalid colour", () => {
     expect(buildColorDirective("hikite", "url(evil)", "text")).toBeNull();
+  });
+
+  it("refuses a selection that spans multiple blocks", () => {
+    expect(
+      buildColorDirective("first\n\nsecond", "#c81e1e", "text"),
+    ).toBeNull();
+  });
+
+  it("refuses a selection with an unmatched bracket", () => {
+    expect(buildColorDirective("a ] b", "#c81e1e", "text")).toBeNull();
+    expect(buildColorDirective("a [ b", "#c81e1e", "text")).toBeNull();
+  });
+});
+
+describe("colorSelectionProblem", () => {
+  it("detects blank lines and unbalanced brackets", () => {
+    expect(colorSelectionProblem("first\n\nsecond")).toBe("blocks");
+    expect(colorSelectionProblem("a ] b")).toBe("brackets");
+    expect(colorSelectionProblem("a [ b")).toBe("brackets");
+    expect(colorSelectionProblem("first\nsecond")).toBeNull();
+    expect(colorSelectionProblem("single paragraph")).toBeNull();
+    expect(colorSelectionProblem("[link](https://example.com)")).toBeNull();
+    expect(colorSelectionProblem("\\[escaped\\]")).toBeNull();
   });
 });
 

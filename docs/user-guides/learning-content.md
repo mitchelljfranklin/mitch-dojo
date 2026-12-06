@@ -91,13 +91,16 @@ edit. Both are ordinary Markdown directives, so they stay readable in the
 source and render as a centered block or a colored `<span>` for learners. A
 `:::center` block also centers block media inside it (images, tables, video
 embeds). Only 3- or 6-digit hex colours are accepted; anything else is ignored
-rather than written into a style.
+rather than written into a style. Text color is inline, so it applies within
+one paragraph - selections spanning paragraphs or containing unmatched
+brackets show a reminder instead of inserting a broken directive.
 
-The **Highlight** button is a single, fixed yellow style - the editor library
+The **Highlight** button is a single, fixed yellow style — the editor library
 does not offer a highlight palette. Use **Text color** when you need a
-different colour. Highlighted text renders as marked text on the learner page.
+different colour. Highlighted text renders as marked text on the learner page;
+in Source mode it appears as `==text==`.
 
-Use colour sparingly and check contrast in both light and dark mode - the rest
+Use colour sparingly and check contrast in both light and dark mode — the rest
 of the page uses theme tokens.
 
 ## Editing modes and shortcuts

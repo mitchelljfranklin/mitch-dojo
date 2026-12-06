@@ -38,6 +38,8 @@ function remarkCallouts() {
 // the markers.
 function remarkHighlightMark(this: Processor) {
   const data = this.data() as Record<string, unknown>;
+  if (data.mitchDojoHighlightMark) return;
+  data.mitchDojoHighlightMark = true;
   const micromarkExtensions =
     (data.micromarkExtensions as unknown[] | undefined) ?? [];
   micromarkExtensions.push(highlightMark());
@@ -106,7 +108,7 @@ function remarkLayoutDirectives() {
 // additionally drops any source that is not an authenticated learning asset.
 const sanitizeSchema = {
   ...defaultSchema,
-  tagNames: [...(defaultSchema.tagNames ?? []), "aside", "mark"],
+  tagNames: [...(defaultSchema.tagNames ?? []), "aside", "mark", "u"],
   attributes: {
     ...defaultSchema.attributes,
     aside: [...(defaultSchema.attributes?.aside ?? []), "data*"],
@@ -162,7 +164,13 @@ const components: Components = {
     return <div {...props}>{children}</div>;
   },
   mark: ({ children }) => (
-    <mark className="rounded-sm bg-yellow-200 px-0.5 text-yellow-950 dark:bg-yellow-300 dark:text-yellow-950">
+    <mark
+      className="rounded-sm px-0.5"
+      style={{
+        backgroundColor: "var(--highlight)",
+        color: "var(--highlight-foreground)",
+      }}
+    >
       {children}
     </mark>
   ),

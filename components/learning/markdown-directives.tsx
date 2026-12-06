@@ -5,10 +5,14 @@ import {
   BlockTypeSelect,
   BoldItalicUnderlineToggles,
   ButtonWithTooltip,
+  ChangeAdmonitionType,
   CodeToggle,
+  ConditionalContents,
   CreateLink,
   DialogButton,
   DiffSourceToggleWrapper,
+  editorInFocus$,
+  editorInTable$,
   GenericDirectiveEditor,
   HighlightToggle,
   InsertAdmonition,
@@ -21,17 +25,21 @@ import {
   Separator,
   StrikeThroughSupSubToggles,
   UndoRedo,
+  useCellValue,
   type DirectiveDescriptor,
   type DirectiveEditorProps,
+  type EditorInFocus,
   type MDXEditorMethods,
 } from "@mdxeditor/editor";
 import type { TextDirective } from "mdast-util-directive";
 import { AlignCenter, Baseline } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { toast } from "sonner";
 
 import {
   buildCenterDirective,
   buildColorDirective,
+  colorSelectionProblem,
   readDirectiveColor,
 } from "@/lib/learning/directives";
 
@@ -81,8 +89,19 @@ const COLOR_SUGGESTIONS = [
   "#334155",
 ];
 
+const ADMONITION_NAMES = ["note", "tip", "danger", "info", "caution"];
+
+function whenInAdmonition(editorInFocus: EditorInFocus | null): boolean {
+  const node = editorInFocus?.rootNode;
+  if (!node || node.getType() !== "directive") return false;
+  const mdastNode = (
+    node as unknown as { getMdastNode: () => { name?: string } }
+  ).getMdastNode();
+  return ADMONITION_NAMES.includes(mdastNode.name ?? "");
+}
+
 // Selection is captured before the toolbar steals focus, then inserted in place
-// so highlighting existing text wraps it instead of replacing it.
+// so colouring existing text wraps it instead of replacing it.
 export function LearningToolbar({
   editorRef,
 }: {
@@ -90,6 +109,10 @@ export function LearningToolbar({
 }) {
   const translate = useTranslations("AdminLearning");
   const selectionRef = useRef("");
+  const editorInTable = useCellValue(editorInTable$);
+  const editorInFocus = useCellValue(editorInFocus$);
+  const canUseLayoutDirectives =
+    !editorInTable && editorInFocus?.editorType !== "codeblock";
 
   const captureSelection = () => {
     selectionRef.current = editorRef.current?.getSelectionMarkdown() ?? "";
@@ -106,13 +129,26 @@ export function LearningToolbar({
   };
 
   const insertColor = (value: string) => {
+    const selection = selectionRef.current;
+    selectionRef.current = "";
+    const problem = colorSelectionProblem(selection);
+    if (problem === "blocks") {
+      toast.error(translate("form.colorSelectionBlock"));
+      return;
+    }
+    if (problem === "brackets") {
+      toast.error(translate("form.colorSelectionBrackets"));
+      return;
+    }
     const directive = buildColorDirective(
-      selectionRef.current,
+      selection,
       value,
       translate("form.colorPlaceholder"),
     );
-    selectionRef.current = "";
-    if (!directive) return;
+    if (!directive) {
+      toast.error(translate("form.colorInvalid"));
+      return;
+    }
     editorRef.current?.focus(() => {
       editorRef.current?.insertMarkdown(directive);
     });
@@ -125,32 +161,49 @@ export function LearningToolbar({
       <BoldItalicUnderlineToggles />
       <CodeToggle />
       <HighlightToggle />
-      <ButtonWithTooltip
-        title={translate("form.centerBlock")}
-        onMouseDownCapture={captureSelection}
-        onClick={(event) => {
-          event.preventDefault();
-          insertCenter();
-        }}
-      >
-        <AlignCenter aria-hidden="true" />
-      </ButtonWithTooltip>
-      <span className="contents" onMouseDownCapture={captureSelection}>
-        <DialogButton
-          tooltipTitle={translate("form.textColor")}
-          buttonContent={<Baseline aria-hidden="true" />}
-          dialogInputPlaceholder="#c81e1e"
-          submitButtonTitle={translate("form.applyColor")}
-          autocompleteSuggestions={COLOR_SUGGESTIONS}
-          onSubmit={insertColor}
-        />
-      </span>
+      {canUseLayoutDirectives ? (
+        <>
+          <ButtonWithTooltip
+            title={translate("form.centerBlock")}
+            onPointerDownCapture={captureSelection}
+            onFocusCapture={captureSelection}
+            onClick={(event) => {
+              event.preventDefault();
+              insertCenter();
+            }}
+          >
+            <AlignCenter aria-hidden="true" />
+          </ButtonWithTooltip>
+          <span
+            className="contents"
+            onPointerDownCapture={captureSelection}
+            onFocusCapture={captureSelection}
+          >
+            <DialogButton
+              tooltipTitle={translate("form.textColor")}
+              buttonContent={<Baseline aria-hidden="true" />}
+              dialogInputPlaceholder="#c81e1e"
+              submitButtonTitle={translate("form.applyColor")}
+              autocompleteSuggestions={COLOR_SUGGESTIONS}
+              onSubmit={insertColor}
+            />
+          </span>
+        </>
+      ) : null}
       <Separator />
       <StrikeThroughSupSubToggles />
       <Separator />
       <ListsToggle />
       <Separator />
-      <BlockTypeSelect />
+      <ConditionalContents
+        options={[
+          {
+            when: whenInAdmonition,
+            contents: () => <ChangeAdmonitionType />,
+          },
+          { fallback: () => <BlockTypeSelect /> },
+        ]}
+      />
       <Separator />
       <CreateLink />
       <InsertImage />
@@ -159,7 +212,14 @@ export function LearningToolbar({
       <InsertThematicBreak />
       <Separator />
       <InsertCodeBlock />
-      <InsertAdmonition />
+      <ConditionalContents
+        options={[
+          {
+            when: (editorInFocus) => !whenInAdmonition(editorInFocus),
+            contents: () => <InsertAdmonition />,
+          },
+        ]}
+      />
     </DiffSourceToggleWrapper>
   );
 }

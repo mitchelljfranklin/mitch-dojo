@@ -2947,7 +2947,10 @@
       "textColor": "Colore del testo",
       "applyColor": "Applica colore",
       "centerPlaceholder": "Inserisci gli elementi da centrare",
-      "colorPlaceholder": "Inserisci il testo da colorare"
+      "colorPlaceholder": "Inserisci il testo da colorare",
+      "colorSelectionBlock": "Il colore del testo si applica a un solo paragrafo.",
+      "colorSelectionBrackets": "Il colore del testo non può racchiudere una selezione con parentesi quadre non abbinate.",
+      "colorInvalid": "Inserisci un colore esadecimale di 3 o 6 cifre, ad esempio #c81e1e."
     },
     "rulesTitle": "Chi può aprire questa pagina",
     "rulesDescription": "Una qualsiasi regola disciplina/grado presente concede l'accesso. Senza regole la pagina è aperta a tutti gli allievi connessi. Gli allievi che praticano la disciplina ma hanno un grado inferiore vedono un link bloccato.",

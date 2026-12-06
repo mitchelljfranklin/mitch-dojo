@@ -2947,7 +2947,10 @@
       "textColor": "Color del texto",
       "applyColor": "Aplicar color",
       "centerPlaceholder": "Introduce los elementos que quieres centrar",
-      "colorPlaceholder": "Introduce el texto que quieres colorear"
+      "colorPlaceholder": "Introduce el texto que quieres colorear",
+      "colorSelectionBlock": "El color del texto se aplica dentro de un párrafo.",
+      "colorSelectionBrackets": "El color del texto no puede envolver una selección con corchetes sin cerrar.",
+      "colorInvalid": "Introduce un color hexadecimal de 3 o 6 dígitos, por ejemplo #c81e1e."
     },
     "rulesTitle": "Quién puede abrir esta página",
     "rulesDescription": "Cualquier regla de disciplina/rango de la lista concede acceso. Sin reglas, accede cualquier alumno con sesión iniciada. Los alumnos que practican la disciplina pero están por debajo del rango ven un enlace bloqueado.",

@@ -471,6 +471,22 @@ test.describe("learning content", () => {
     await page.keyboard.press("Control+B");
     await expect(body).toHaveValue(/(\*\*|__)Bold me(\*\*|__)/);
 
+    // Text color is inline; a block selection is rejected without losing it.
+    await createPage(`Editor Blocks E2E ${suffix}`);
+    await page.locator('[contenteditable="true"]').click();
+    await page.keyboard.type("First paragraph");
+    await page.keyboard.press("Enter");
+    await page.keyboard.type("Second paragraph");
+    await page.keyboard.press("Control+A");
+    await page.getByRole("button", { name: "Text color" }).click();
+    await page.getByPlaceholder("#c81e1e").fill("#1d4ed8");
+    await page.getByRole("button", { name: "Apply color" }).click();
+    await expect(
+      page.getByText("Text color applies within one paragraph."),
+    ).toBeVisible();
+    await expect(body).toHaveValue(/First paragraph/);
+    await expect(body).toHaveValue(/Second paragraph/);
+
     await createPage(`Editor Color E2E ${suffix}`);
     await expect(
       page.getByRole("button", { name: "Center block" }).locator("svg"),
@@ -482,19 +498,28 @@ test.describe("learning content", () => {
       "position",
       "sticky",
     );
+    await expect(page.locator(".mdxeditor-toolbar")).toHaveCSS("top", "56px");
 
     await page.locator('[contenteditable="true"]').click();
-    await page.keyboard.type("Color me");
-    await page.keyboard.press("Control+A");
+    await page.keyboard.type("alpha bravo charlie");
+    await page.keyboard.press("Control+Home");
+    for (let index = 0; index < 6; index += 1) {
+      await page.keyboard.press("ArrowRight");
+    }
+    for (let index = 0; index < 5; index += 1) {
+      await page.keyboard.press("Shift+ArrowRight");
+    }
     await page.getByRole("button", { name: "Text color" }).click();
     await page.getByPlaceholder("#c81e1e").fill("#c81e1e");
     await page.getByRole("button", { name: "Apply color" }).click();
-    await expect(body).toHaveValue(/:color\[Color me\]\{color="#c81e1e"\}/);
+    await expect(body).toHaveValue(
+      /alpha :color\[bravo\]\{color="#c81e1e"\} charlie/,
+    );
 
     // The source toggle swaps the editing surface for raw Markdown.
     await page.getByRole("radio", { name: "Source mode" }).click();
     await expect(page.locator(".cm-content")).toContainText(
-      ':color[Color me]{color="#c81e1e"}',
+      ':color[bravo]{color="#c81e1e"}',
     );
   });
 });
