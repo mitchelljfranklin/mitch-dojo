@@ -81,6 +81,22 @@ describe("MarkdownContent", () => {
     expect(html).not.toContain("==important==");
   });
 
+  it("keeps highlight syntax literal inside code and renders nested formats", () => {
+    const code = render("`==not a mark==`");
+    expect(code).toContain("==not a mark==");
+    expect(code).not.toContain("<mark");
+
+    const nested = render("==**graded**==");
+    expect(nested).toContain("<mark");
+    expect(nested).toContain("<strong>graded</strong>");
+  });
+
+  it("renders underline markup from the editor", () => {
+    const html = render("This is <u>underlined</u>.");
+
+    expect(html).toContain("<u>underlined</u>");
+  });
+
   it("renders a validated inline colour directive", () => {
     const html = render(
       "Focus on your :color[hikite]{#c81e1e} on every punch.",

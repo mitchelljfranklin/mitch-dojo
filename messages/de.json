@@ -2947,7 +2947,10 @@
       "textColor": "Textfarbe",
       "applyColor": "Farbe anwenden",
       "centerPlaceholder": "Elemente zum Zentrieren eingeben",
-      "colorPlaceholder": "Text zum Einfärben eingeben"
+      "colorPlaceholder": "Text zum Einfärben eingeben",
+      "colorSelectionBlock": "Die Textfarbe gilt nur innerhalb eines Absatzes.",
+      "colorSelectionBrackets": "Die Textfarbe kann keine Auswahl mit unpaarigen Klammern umfassen.",
+      "colorInvalid": "Geben Sie eine 3- oder 6-stellige Hex-Farbe ein, zum Beispiel #c81e1e."
     },
     "rulesTitle": "Wer diese Seite öffnen darf",
     "rulesDescription": "Jede aufgeführte Disziplin-/Rang-Regel gewährt Zugriff. Ohne Regeln ist die Seite für alle angemeldeten Lernenden sichtbar. Lernende, die die Disziplin trainieren, aber unter dem Rang liegen, sehen einen gesperrten Link.",
