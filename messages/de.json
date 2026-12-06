@@ -2942,7 +2942,12 @@
       "videoWarning": "Nicht gelistete Videos sind nur über den Link privat: Jeder, der die URL hat, kann sie ansehen. Verwenden Sie keine Videos mit vertraulichen Inhalten.",
       "save": "Seite speichern",
       "saving": "Wird gespeichert...",
-      "creating": "Wird erstellt..."
+      "creating": "Wird erstellt...",
+      "centerBlock": "Zentrierter Block",
+      "textColor": "Textfarbe",
+      "applyColor": "Farbe anwenden",
+      "centerPlaceholder": "Zentrierter Text",
+      "colorPlaceholder": "Text"
     },
     "rulesTitle": "Wer diese Seite öffnen darf",
     "rulesDescription": "Jede aufgeführte Disziplin-/Rang-Regel gewährt Zugriff. Ohne Regeln ist die Seite für alle angemeldeten Lernenden sichtbar. Lernende, die die Disziplin trainieren, aber unter dem Rang liegen, sehen einen gesperrten Link.",

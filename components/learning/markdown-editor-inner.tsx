@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useRef } from "react";
 import { useTheme } from "next-themes";
 import {
   AdmonitionDirectiveDescriptor,
@@ -9,7 +9,6 @@ import {
   directivesPlugin,
   headingsPlugin,
   imagePlugin,
-  KitchenSinkToolbar,
   linkDialogPlugin,
   linkPlugin,
   listsPlugin,
@@ -18,7 +17,14 @@ import {
   tablePlugin,
   thematicBreakPlugin,
   toolbarPlugin,
+  type MDXEditorMethods,
 } from "@mdxeditor/editor";
+
+import {
+  CenterDirectiveDescriptor,
+  ColorDirectiveDescriptor,
+  LearningToolbar,
+} from "@/components/learning/markdown-directives";
 
 import "@mdxeditor/editor/style.css";
 
@@ -33,10 +39,13 @@ export default function MarkdownEditorInner({
 }) {
   const { resolvedTheme } = useTheme();
   const dark = resolvedTheme === "dark";
+  const editorRef = useRef<MDXEditorMethods>(null);
 
   const plugins = useMemo(
     () => [
-      toolbarPlugin({ toolbarContents: () => <KitchenSinkToolbar /> }),
+      toolbarPlugin({
+        toolbarContents: () => <LearningToolbar editorRef={editorRef} />,
+      }),
       headingsPlugin({ allowedHeadingLevels: [1, 2, 3] }),
       listsPlugin(),
       quotePlugin(),
@@ -63,7 +72,11 @@ export default function MarkdownEditorInner({
       tablePlugin(),
       codeBlockPlugin({ defaultCodeBlockLanguage: "txt" }),
       directivesPlugin({
-        directiveDescriptors: [AdmonitionDirectiveDescriptor],
+        directiveDescriptors: [
+          AdmonitionDirectiveDescriptor,
+          CenterDirectiveDescriptor,
+          ColorDirectiveDescriptor,
+        ],
       }),
       markdownShortcutPlugin(),
     ],
@@ -79,6 +92,7 @@ export default function MarkdownEditorInner({
       }
     >
       <MDXEditor
+        ref={editorRef}
         contentEditableClassName="min-h-64"
         markdown={markdown}
         onChange={onChange}

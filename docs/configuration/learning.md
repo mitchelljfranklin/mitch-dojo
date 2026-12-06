@@ -32,7 +32,7 @@ Content pages can embed one **unlisted YouTube** video above the body (the priva
 
 ## Health and media
 
-Admin → Learning shows structural warnings for the tree (draft parents, empty groups, over-deep nesting, duplicate schedule pages, a missing home page, broken rules). The page editor can remove uploaded images that the saved body no longer references, and page deletion removes its images automatically.
+Admin → Learning shows structural warnings for the tree (draft parents, empty groups, over-deep nesting, duplicate schedule pages, a missing home page, broken rules). The page editor can remove uploaded images that the saved body no longer references, and page deletion removes its images automatically. The editor toolbar also adds **center block** and **text color** directives (hex colours only) for occasional layout emphasis.
 
 ## Permissions
 

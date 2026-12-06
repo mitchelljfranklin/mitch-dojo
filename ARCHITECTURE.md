@@ -225,7 +225,9 @@ their storage keys as live. Content may embed unlisted YouTube videos
 privacy-enhanced `youtube-nocookie.com`; self-hosted media is unsupported) and
 CSP allows only that frame origin. The admin tree reports structural health
 warnings (draft parents, empty groups, over-deep nesting, duplicate schedule
-pages, a missing home page, broken rules).
+pages, a missing home page, broken rules). Layout directives (`:::center` and
+inline `:color[text]{color="#..."}`) round-trip through MDXEditor and render
+without raw HTML; colours are validated hex values.
 
 The schedule is derived, not enrolled: active courses in the learner's
 disciplines at their locations, plus generated sessions for the next 14 days,

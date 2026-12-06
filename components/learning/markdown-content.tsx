@@ -4,10 +4,14 @@ import rehypeSanitize, { defaultSchema } from "rehype-sanitize";
 import remarkDirective from "remark-directive";
 import remarkGfm from "remark-gfm";
 import type { Link, Paragraph, Root } from "mdast";
-import type { ContainerDirective } from "mdast-util-directive";
+import type { ContainerDirective, TextDirective } from "mdast-util-directive";
 import { visit } from "unist-util-visit";
 
 import { LearningVideo } from "@/components/learning/learning-video";
+import {
+  normalizeHexColor,
+  readDirectiveColor,
+} from "@/lib/learning/directives";
 import { parseYouTubeVideoId } from "@/lib/learning/video";
 
 const CALLOUTS = new Set(["note", "tip", "info", "caution", "danger"]);
@@ -46,6 +50,34 @@ function remarkYouTubeEmbeds() {
   };
 }
 
+// :::center blocks and :color[text]{#hex} inline spans. The colour is read from
+// either the id shorthand or an explicit color attribute and validated before
+// it reaches a style attribute.
+function remarkLayoutDirectives() {
+  return (tree: Root) => {
+    visit(tree, "containerDirective", (node) => {
+      const directive = node as ContainerDirective;
+      if (directive.name !== "center") return;
+      directive.data = {
+        hName: "div",
+        hProperties: { "data-align": "center" },
+      };
+    });
+    visit(tree, "textDirective", (node) => {
+      const directive = node as TextDirective;
+      if (directive.name !== "color") return;
+      const color = readDirectiveColor(
+        directive.attributes as Record<string, unknown> | undefined,
+      );
+      if (!color) return;
+      directive.data = {
+        hName: "span",
+        hProperties: { "data-color": color },
+      };
+    });
+  };
+}
+
 // Raw HTML is only needed for the image markup MDXEditor emits (it stores
 // width/height as HTML). Sanitize every tag/attribute; the custom img mapping
 // additionally drops any source that is not an authenticated learning asset.
@@ -56,6 +88,7 @@ const sanitizeSchema = {
     ...defaultSchema.attributes,
     aside: [...(defaultSchema.attributes?.aside ?? []), "data*"],
     div: [...(defaultSchema.attributes?.div ?? []), "data*"],
+    span: [...(defaultSchema.attributes?.span ?? []), "data*"],
     img: ["src", "alt", "title", "width", "height"],
   },
 };
@@ -94,7 +127,29 @@ const components: Components = {
     if (typeof videoId === "string" && videoId) {
       return <LearningVideo videoId={videoId} title="Video" />;
     }
+    const align =
+      node?.properties?.["data-align"] ?? node?.properties?.["dataAlign"];
+    if (align === "center") {
+      return (
+        <div className="text-center" {...props}>
+          {children}
+        </div>
+      );
+    }
     return <div {...props}>{children}</div>;
+  },
+  span: ({ node, children, ...props }) => {
+    const rawColor =
+      node?.properties?.["data-color"] ?? node?.properties?.["dataColor"];
+    const color = normalizeHexColor(rawColor);
+    if (!color) {
+      return <span {...props}>{children}</span>;
+    }
+    return (
+      <span {...props} style={{ color }}>
+        {children}
+      </span>
+    );
   },
   img: ({ src, alt, width, height }) => {
     // Only page-scoped, authenticated assets render. External image URLs are
@@ -135,6 +190,7 @@ export function MarkdownContent({ markdown }: { markdown: string }) {
           remarkGfm,
           remarkDirective,
           remarkCallouts,
+          remarkLayoutDirectives,
           remarkYouTubeEmbeds,
         ]}
         rehypePlugins={[rehypeRaw, [rehypeSanitize, sanitizeSchema]]}
