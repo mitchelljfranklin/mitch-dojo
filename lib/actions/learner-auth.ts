@@ -9,6 +9,7 @@ import { signIn, signOut, getLearnerSession } from "@/lib/learner-auth";
 import { getClientIp } from "@/lib/client-ip";
 import { rateLimit } from "@/lib/rate-limit";
 import { getSsoSettings } from "@/lib/settings";
+import { logSystemAudit, AUDIT_ACTIONS } from "@/lib/db/audit";
 import {
   acceptLearnerInvite,
   createLearnerMagicToken,
@@ -181,6 +182,12 @@ export async function acceptLearnerInviteAction(
     }
     const accepted = await acceptLearnerInvite(rawToken, session.accountId);
     if (!accepted) return { error: translate("failed") };
+    await logSystemAudit(
+      AUDIT_ACTIONS.ACCEPT_LEARNER_INVITE,
+      "LearnerInvite",
+      invite.id,
+      { accountId: session.accountId },
+    ).catch(() => undefined);
     redirect("/portal");
   }
 
@@ -207,6 +214,12 @@ export async function acceptLearnerInviteAction(
   if (!accepted) {
     return { error: translate("failed") };
   }
+  await logSystemAudit(
+    AUDIT_ACTIONS.ACCEPT_LEARNER_INVITE,
+    "LearnerInvite",
+    invite.id,
+    { accountId: account.id },
+  ).catch(() => undefined);
 
   try {
     await signIn("credentials", {
@@ -278,6 +291,11 @@ export async function resetLearnerPasswordAction(
   }
 
   await setLearnerPassword(account.id, parsed.data.password);
+  await logSystemAudit(
+    AUDIT_ACTIONS.RESET_LEARNER_PASSWORD,
+    "LearnerAccount",
+    account.id,
+  ).catch(() => undefined);
   redirect("/learn/login?reset=1");
 }
 
@@ -320,6 +338,11 @@ export async function changeLearnerPasswordAction(
   }
 
   await setLearnerPassword(account.id, parsed.data.newPassword);
+  await logSystemAudit(
+    AUDIT_ACTIONS.CHANGE_LEARNER_PASSWORD,
+    "LearnerAccount",
+    account.id,
+  ).catch(() => undefined);
   return { ok: true, message: translate("passwordSaved") };
 }
 

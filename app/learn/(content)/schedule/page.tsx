@@ -1,4 +1,6 @@
+import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 
 import { LearningScheduleView } from "@/components/learning/learning-schedule";
 import { LockedPage } from "@/components/learning/locked-page";
@@ -8,9 +10,23 @@ import { getLearningContext } from "@/lib/learning/context";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = {
-  robots: { index: false, follow: false },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const translate = await getTranslations("LearningUI.page");
+  const robots = { index: false, follow: false };
+  const context = await getLearningContext();
+  if (!context?.activeStudentId) {
+    return { title: translate("metaTitle"), robots };
+  }
+
+  const page = await getPublishedLearningPageByKind(
+    context.activeStudentId,
+    "SCHEDULE",
+  );
+  if (!page || page.access.state === "HIDDEN") {
+    return { title: translate("metaTitle"), robots };
+  }
+  return { title: page.title, robots };
+}
 
 // System route for the single SCHEDULE page in the tree. Rules on that page
 // decide whether the learner sees the timetable, a gate, or a 404.
@@ -35,6 +51,9 @@ export default async function LearningSchedulePage() {
       title={page.title}
       summary={page.summary}
       schedule={schedule}
+      calendarHref={`/api/learn/calendar?child=${encodeURIComponent(
+        context.activeStudentId,
+      )}`}
     />
   );
 }

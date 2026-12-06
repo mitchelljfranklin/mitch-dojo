@@ -190,7 +190,7 @@ test.describe("learning schedule", () => {
     await page.locator("#learner-email").fill(learnerEmail);
     await page.locator("#learner-password").fill(password);
     await page.getByRole("button", { name: "Sign in" }).click();
-    await page.waitForURL("**/learn");
+    await page.waitForURL((url) => url.pathname === "/learn");
 
     await page.getByRole("link", { name: scheduleTitle }).click();
     await page.waitForURL("**/learn/schedule");
@@ -209,11 +209,18 @@ test.describe("learning schedule", () => {
     await expect(
       page.getByRole("link", { name: "Download calendar" }),
     ).toBeVisible();
-
-    const calendar = await page.request.get("/api/learn/calendar");
+    const download = page.getByRole("link", { name: "Download calendar" });
+    const href = await download.getAttribute("href");
+    expect(href).toContain(`child=${studentId}`);
+    const calendar = await page.request.get(href!);
     expect(calendar.status()).toBe(200);
     expect(calendar.headers()["content-type"]).toContain("text/calendar");
     expect(await calendar.text()).toContain(courseName);
+
+    const unknownChild = await page.request.get(
+      "/api/learn/calendar?child=not-a-real-student",
+    );
+    expect(unknownChild.status()).toBe(404);
   });
 
   test("the schedule page honours rank rules and publishing", async ({
@@ -245,7 +252,7 @@ test.describe("learning schedule", () => {
     await page.locator("#learner-email").fill(learnerEmail);
     await page.locator("#learner-password").fill(password);
     await page.getByRole("button", { name: "Sign in" }).click();
-    await page.waitForURL("**/learn");
+    await page.waitForURL((url) => url.pathname === "/learn");
 
     await expect(page.getByText(scheduleTitle)).toBeVisible();
     await expect(page.getByRole("link", { name: scheduleTitle })).toHaveCount(

@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { createDiscipline, deleteDiscipline } from "@/lib/db/belts";
 import { createStudent, deleteStudent } from "@/lib/db/students";
 import { createLearnerAccount, setLearnerPassword } from "@/lib/db/learners";
+import { getStorage } from "@/lib/storage";
 import { E2E_ADMIN_EMAIL, E2E_ADMIN_PASSWORD } from "./global-setup";
 
 const suffix = Date.now().toString(36);
@@ -15,6 +16,10 @@ let jujitsuId: string;
 let studentId: string;
 let accountId: string;
 let redBeltId: string;
+let whitePageId: string;
+let redPageId: string;
+let whiteAssetUrl: string;
+let redAssetUrl: string;
 
 test.describe("learning content", () => {
   test.beforeAll(async () => {
@@ -128,7 +133,7 @@ test.describe("learning content", () => {
       },
     });
 
-    await prisma.learningPage.create({
+    const whitePage = await prisma.learningPage.create({
       data: {
         kind: "CONTENT",
         title: "White Belt",
@@ -141,8 +146,9 @@ test.describe("learning content", () => {
         rules: { create: { disciplineId: karateId, minimumBeltId: white.id } },
       },
     });
+    whitePageId = whitePage.id;
 
-    await prisma.learningPage.create({
+    const redPage = await prisma.learningPage.create({
       data: {
         kind: "CONTENT",
         title: "Red Belt",
@@ -155,6 +161,30 @@ test.describe("learning content", () => {
         rules: { create: { disciplineId: karateId, minimumBeltId: red.id } },
       },
     });
+    redPageId = redPage.id;
+
+    // Page-scoped assets used by the access e2e below.
+    const png = Buffer.from(
+      "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=",
+      "base64",
+    );
+    const storage = await getStorage();
+    const assetForPage = async (pageId: string): Promise<string> => {
+      const storageKey = `learning/${pageId}/e2e-${suffix}.png`;
+      await storage.save(storageKey, png);
+      const asset = await prisma.learningAsset.create({
+        data: {
+          pageId,
+          storageKey,
+          fileName: "dot.png",
+          mimeType: "image/png",
+          sizeBytes: png.length,
+        },
+      });
+      return `/api/learning/assets/${asset.id}`;
+    };
+    whiteAssetUrl = await assetForPage(whitePageId);
+    redAssetUrl = await assetForPage(redPageId);
 
     await prisma.learningPage.create({
       data: {
@@ -172,6 +202,10 @@ test.describe("learning content", () => {
   });
 
   test.afterAll(async () => {
+    const assets = await prisma.learningAsset.findMany({
+      where: { page: { title: { contains: suffix } } },
+      select: { storageKey: true },
+    });
     const parents = await prisma.learningPage.findMany({
       where: { title: { contains: suffix } },
       select: { id: true },
@@ -184,6 +218,10 @@ test.describe("learning content", () => {
     await prisma.learningPage
       .deleteMany({ where: { title: { contains: suffix } } })
       .catch(() => undefined);
+    const storage = await getStorage();
+    for (const asset of assets) {
+      await storage.delete(asset.storageKey).catch(() => undefined);
+    }
     await prisma.studentBelt
       .deleteMany({ where: { studentId } })
       .catch(() => undefined);
@@ -197,13 +235,25 @@ test.describe("learning content", () => {
 
   test("learner menu hides, locks and reveals pages by rank", async ({
     page,
+    request,
   }) => {
+    const anonymousAsset = await request.get(whiteAssetUrl);
+    expect(anonymousAsset.status()).toBe(404);
+
     await page.goto("/learn/login?next=/learn");
     await page.locator("#learner-email").fill(learnerEmail);
     await page.locator("#learner-password").fill(password);
     await page.getByRole("button", { name: "Sign in" }).click();
-    await page.waitForURL("**/learn");
+    await page.waitForURL((url) => url.pathname === "/learn");
 
+    // Page-scoped images follow the same access rules as the page.
+    const visibleAsset = await page.goto(whiteAssetUrl);
+    expect(visibleAsset?.status()).toBe(200);
+    expect(visibleAsset?.headers()["content-type"]).toContain("image/png");
+    const lockedAsset = await page.goto(redAssetUrl);
+    expect(lockedAsset?.status()).toBe(404);
+
+    await page.goto("/learn");
     await page.getByText(`Your Journey ${suffix}`).click();
     await expect(page.getByRole("link", { name: "White Belt" })).toBeVisible();
     await expect(page.getByText("Red Belt")).toBeVisible();
@@ -223,6 +273,7 @@ test.describe("learning content", () => {
 
     const hiddenResponse = await page.goto(`/learn/jujitsu-${suffix}`);
     expect(hiddenResponse?.status()).toBe(404);
+    expect(await page.title()).not.toContain("Jujitsu Basics");
 
     await prisma.studentBelt.create({
       data: {
@@ -240,6 +291,10 @@ test.describe("learning content", () => {
     await page.goto("/learn");
     await page.getByText(`Your Journey ${suffix}`).click();
     await expect(page.getByRole("link", { name: "Red Belt" })).toBeVisible();
+
+    const robots = await page.request.get("/robots.txt");
+    expect(robots.status()).toBe(200);
+    expect(await robots.text()).toContain("Disallow: /learn");
   });
 
   test("staff can create, save and publish a page", async ({ page }) => {
@@ -250,12 +305,31 @@ test.describe("learning content", () => {
     await page.waitForURL("**/dashboard");
 
     await page.goto("/admin/learning");
+    // Group pages have no slug input (disabled), so saving one exercises the
+    // null-field path in the update schema.
+    await page.getByRole("link", { name: `Your Journey ${suffix}` }).click();
+    await page.waitForURL(/\/admin\/learning\/[a-z0-9]+$/);
+    await page.locator("#page-menu-label").fill(`Journey ${suffix}`);
+    await page.getByRole("button", { name: "Save page" }).click();
+    await expect(page.getByText("Page saved.").first()).toBeVisible();
+    await page.goto("/admin/learning");
+
     await page.locator("#new-page-title").fill(`Admin E2E Page ${suffix}`);
     await page.getByRole("button", { name: "Add page" }).click();
     await page.waitForURL(/\/admin\/learning\/[a-z0-9]+$/);
 
     await page.getByLabel("Summary").fill("Created by the e2e suite.");
+
+    // System routes cannot be shadowed by a content slug.
+    await page.locator("#page-slug").fill("schedule");
     await page.getByRole("button", { name: "Save page" }).click();
+    await expect(
+      page.getByText(/reserved by the learning portal/).first(),
+    ).toBeVisible();
+    await page.locator("#page-slug").fill(`admin-e2e-${suffix}`);
+    await page.getByRole("button", { name: "Save page" }).click();
+    await expect(page.getByText("Page saved.").first()).toBeVisible();
+
     // Image upload and authenticated delivery.
     const pageId = page.url().split("/").pop()!;
     const upload = await page.request.post("/api/learning/uploads", {

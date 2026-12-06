@@ -29,6 +29,7 @@ let jujitsuPageId: string;
 let whitePageId: string;
 let groupPageId: string;
 let schedulePageId: string;
+let emptyGroupId: string;
 
 beforeAll(async () => {
   const location = await createLocation({
@@ -211,6 +212,17 @@ beforeAll(async () => {
     },
   });
   schedulePageId = schedule.id;
+
+  const emptyGroup = await prisma.learningPage.create({
+    data: {
+      kind: "GROUP",
+      title: `Empty Group ${suffix}`,
+      status: "PUBLISHED",
+      sortOrder: 5,
+      publishedAt: new Date(),
+    },
+  });
+  emptyGroupId = emptyGroup.id;
 });
 
 afterAll(async () => {
@@ -256,6 +268,8 @@ describe.skipIf(!hasTestDatabase)("learning content access", () => {
     expect(group?.children.some((child) => child.id === jujitsuPageId)).toBe(
       false,
     );
+    // Published groups with no visible children are pruned from the menu.
+    expect(menu.some((node) => node.id === emptyGroupId)).toBe(false);
   });
 
   it("returns the page access state and home page", async () => {

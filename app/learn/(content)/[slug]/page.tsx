@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 
 import { LearningPageView } from "@/components/learning/learning-page-view";
 import { LockedPage } from "@/components/learning/locked-page";
-import { prisma } from "@/lib/prisma";
 import { getLearningPageBySlug } from "@/lib/db/learning";
 import { getLearningContext } from "@/lib/learning/context";
 
@@ -13,18 +13,24 @@ type LearningPageProps = {
   params: Promise<{ slug: string }>;
 };
 
+// Only expose a title the learner is allowed to know about: a hidden page
+// (wrong discipline, draft, or hidden ancestor) must 404 with a generic title.
 export async function generateMetadata({
   params,
 }: LearningPageProps): Promise<Metadata> {
   const { slug } = await params;
-  const page = await prisma.learningPage.findUnique({
-    where: { slug },
-    select: { title: true, status: true },
-  });
-  return {
-    title: page?.status === "PUBLISHED" ? page.title : "Learning",
-    robots: { index: false, follow: false },
-  };
+  const translate = await getTranslations("LearningUI.page");
+  const robots = { index: false, follow: false };
+  const context = await getLearningContext();
+  if (!context?.activeStudentId) {
+    return { title: translate("metaTitle"), robots };
+  }
+
+  const page = await getLearningPageBySlug(context.activeStudentId, slug);
+  if (!page || page.access.state === "HIDDEN") {
+    return { title: translate("metaTitle"), robots };
+  }
+  return { title: page.title, robots };
 }
 
 export default async function LearningContentPage({

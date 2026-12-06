@@ -6,46 +6,52 @@ export const learningPageCreateSchema = z.object({
   title: z.string().trim().min(1, "Title is required").max(160),
   kind: learningPageKindSchema.default("CONTENT"),
   parentId: z
-    .string()
-    .optional()
-    .default("")
+    .preprocess((value) => value ?? "", z.string())
     .transform((value) => (value.length > 0 ? value : null)),
 });
 
-const optionalText = (max: number) =>
+// Disabled inputs (e.g. the slug on a group/schedule page) are absent from
+// FormData, so optional fields must treat null as an empty string rather than
+// failing validation.
+const formText = (max: number) =>
   z
-    .string()
-    .trim()
-    .max(max)
-    .optional()
-    .default("")
+    .preprocess(
+      (value) => (value === null || value === undefined ? "" : value),
+      z.string().trim().max(max),
+    )
     .transform((value) => (value.length > 0 ? value : null));
 
 export const learningPageUpdateSchema = z.object({
   title: z.string().trim().min(1, "Title is required").max(160),
-  menuLabel: optionalText(80),
+  menuLabel: formText(80),
   slug: z
-    .string()
-    .trim()
-    .toLowerCase()
-    .max(120)
-    .optional()
-    .default("")
+    .preprocess(
+      (value) => (value === null || value === undefined ? "" : value),
+      z.string().trim().toLowerCase().max(120),
+    )
     .refine(
       (value) => value.length === 0 || /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value),
       "Use lowercase letters, numbers and hyphens",
     ),
-  summary: optionalText(300),
-  bodyMarkdown: z.string().max(200_000).default(""),
+  summary: formText(300),
+  bodyMarkdown: z
+    .preprocess(
+      (value) => (value === null || value === undefined ? "" : value),
+      z.string().max(200_000),
+    )
+    .default(""),
   kind: learningPageKindSchema,
   parentId: z
-    .string()
-    .optional()
-    .default("")
+    .preprocess((value) => value ?? "", z.string())
     .transform((value) => (value.length > 0 ? value : null)),
   sortOrder: z.coerce.number().int().min(0).max(10_000).default(0),
   showInMenu: z.boolean().default(true),
-  rules: z.string().optional().default("[]"),
+  rules: z
+    .preprocess(
+      (value) => (value === null || value === undefined ? "[]" : value),
+      z.string(),
+    )
+    .default("[]"),
 });
 
 export const learningRuleInputSchema = z.object({

@@ -13,11 +13,13 @@ export async function LearningScheduleView({
   summary,
   schedule,
   showDownload = true,
+  calendarHref = "/api/learn/calendar",
 }: {
   title: string;
   summary: string | null;
   schedule: LearnerSchedule;
   showDownload?: boolean;
+  calendarHref?: string;
 }) {
   const translate = await getTranslations("LearningUI.schedule");
   const formatter = await getFormatter();
@@ -38,7 +40,7 @@ export async function LearningScheduleView({
         </div>
         {showDownload ? (
           <Button asChild size="sm" variant="outline">
-            <a href="/api/learn/calendar" download>
+            <a href={calendarHref} download>
               <Download className="size-4" aria-hidden />
               {translate("download")}
             </a>

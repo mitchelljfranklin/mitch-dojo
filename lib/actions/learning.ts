@@ -12,7 +12,8 @@ import { logAudit, AUDIT_ACTIONS } from "@/lib/db/audit";
 import { getStorage } from "@/lib/storage";
 import { getLearnerSession } from "@/lib/learner-auth";
 import { listAccessibleStudents } from "@/lib/db/learners";
-import { uniqueLearningSlug } from "@/lib/learning/slug";
+import { uniqueLearningSlug } from "@/lib/db/learning";
+import { isReservedLearningSlug } from "@/lib/learning/slug";
 import {
   learningPageCreateSchema,
   learningPageUpdateSchema,
@@ -107,6 +108,9 @@ async function resolveSlug(
 ): Promise<string | null> {
   if (kind !== "CONTENT") return null;
   if (!requested) return uniqueLearningSlug(title, pageId);
+  if (isReservedLearningSlug(requested)) {
+    throw new Error("SLUG_RESERVED");
+  }
 
   const existing = await prisma.learningPage.findUnique({
     where: { slug: requested },
@@ -255,8 +259,14 @@ export async function updateLearningPageAction(
       parsed.data.slug,
       pageId,
     );
-  } catch {
-    return { error: translate("errors.slugTaken") };
+  } catch (error) {
+    return {
+      error: translate(
+        error instanceof Error && error.message === "SLUG_RESERVED"
+          ? "errors.slugReserved"
+          : "errors.slugTaken",
+      ),
+    };
   }
 
   const resolvedRules = await resolveRules(parsed.data.rules);
@@ -490,6 +500,7 @@ export async function setLearningChildAction(
   cookieStore.set("learning_child", studentId, {
     httpOnly: true,
     sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
     path: "/learn",
     maxAge: 60 * 60 * 24 * 365,
   });

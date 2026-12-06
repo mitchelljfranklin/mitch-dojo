@@ -17,7 +17,7 @@ Staff build the learning portal from **Admin → Learning**. The page tree is th
 - `learning:author` (Trainers by default) can create and edit draft pages.
 - `learning:manage` (Admin, or a custom role) publishes, unpublishes, reorders, deletes, and can edit published pages.
 - A published page cannot sit under a draft parent; publish the parent first.
-- URLs are stable when a page moves. Slugs are generated from the title on creation and can be edited.
+- URLs are stable when a page moves. Slugs are generated from the title on creation and can be edited. Route names used by the portal (`login`, `account`, `invite`, `auth`, `schedule`) are reserved; an auto-generated slug adds `-page` (for example "Schedule" becomes `schedule-page`) and a manually entered reserved slug is refused.
 
 ## Schedule page
 

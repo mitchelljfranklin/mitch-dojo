@@ -45,7 +45,17 @@ export function LearningPageEditor({
     FormData
   >(updateLearningPageAction, undefined);
   useActionFeedback(state);
+  // React resets an uncontrolled form after a server-action submission, even
+  // when the action returns a validation error. Controlled fields keep the
+  // author's input on failure instead of reverting to the last saved values.
   const [kind, setKind] = useState(page.kind);
+  const [title, setTitle] = useState(page.title);
+  const [menuLabel, setMenuLabel] = useState(page.menuLabel ?? "");
+  const [parentId, setParentId] = useState(page.parentId ?? "");
+  const [slug, setSlug] = useState(page.slug ?? "");
+  const [sortOrder, setSortOrder] = useState(String(page.sortOrder));
+  const [summary, setSummary] = useState(page.summary ?? "");
+  const [showInMenu, setShowInMenu] = useState(page.showInMenu);
 
   if (!canEdit) {
     return (
@@ -81,7 +91,8 @@ export function LearningPageEditor({
           <Input
             id="page-title"
             name="title"
-            defaultValue={page.title}
+            value={title}
+            onChange={(event) => setTitle(event.target.value)}
             required
             maxLength={160}
           />
@@ -91,7 +102,8 @@ export function LearningPageEditor({
           <Input
             id="page-menu-label"
             name="menuLabel"
-            defaultValue={page.menuLabel ?? ""}
+            value={menuLabel}
+            onChange={(event) => setMenuLabel(event.target.value)}
             maxLength={80}
           />
           <p className="text-muted-foreground text-xs">
@@ -120,7 +132,8 @@ export function LearningPageEditor({
             id="page-parent"
             name="parentId"
             className="border-input bg-background h-9 rounded-md border px-2 text-sm"
-            defaultValue={page.parentId ?? ""}
+            value={parentId}
+            onChange={(event) => setParentId(event.target.value)}
           >
             <option value="">{translate("form.parentNone")}</option>
             {parents.map((parent) => (
@@ -135,7 +148,8 @@ export function LearningPageEditor({
           <Input
             id="page-slug"
             name="slug"
-            defaultValue={page.slug ?? ""}
+            value={slug}
+            onChange={(event) => setSlug(event.target.value)}
             disabled={kind !== "CONTENT"}
             maxLength={120}
             placeholder={translate("form.slugPlaceholder")}
@@ -152,7 +166,8 @@ export function LearningPageEditor({
             type="number"
             min={0}
             max={10_000}
-            defaultValue={page.sortOrder}
+            value={sortOrder}
+            onChange={(event) => setSortOrder(event.target.value)}
           />
         </div>
       </div>
@@ -162,7 +177,8 @@ export function LearningPageEditor({
         <Input
           id="page-summary"
           name="summary"
-          defaultValue={page.summary ?? ""}
+          value={summary}
+          onChange={(event) => setSummary(event.target.value)}
           maxLength={300}
         />
       </div>
@@ -171,7 +187,8 @@ export function LearningPageEditor({
         <input
           type="checkbox"
           name="showInMenu"
-          defaultChecked={page.showInMenu}
+          checked={showInMenu}
+          onChange={(event) => setShowInMenu(event.target.checked)}
         />
         {translate("form.showInMenu")}
       </label>

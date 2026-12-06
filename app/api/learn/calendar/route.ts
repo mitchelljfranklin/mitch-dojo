@@ -1,28 +1,34 @@
 import { getPublishedLearningPageByKind } from "@/lib/db/learning";
 import { getLearnerUpcomingSessions } from "@/lib/db/schedule";
+import { listAccessibleStudents } from "@/lib/db/learners";
 import { buildIcs, combineDateAndTime, type IcsEvent } from "@/lib/ics";
-import { getLearningContext } from "@/lib/learning/context";
+import { getLearnerSession } from "@/lib/learner-auth";
 
 export const dynamic = "force-dynamic";
 
-// Learner-session .ics of the active child's upcoming classes. The schedule
-// page must be published and visible to that learner, so a locked or hidden
-// schedule cannot be exported.
-export async function GET() {
-  const context = await getLearningContext();
-  if (!context || !context.activeStudentId) {
+// Learner-session .ics of the selected child's upcoming classes. The child is
+// passed explicitly (?child=) because the learner layout's selection cookie is
+// scoped to /learn and is not sent to /api. The schedule page must be published
+// and visible to that child, so a locked or hidden schedule cannot be exported.
+export async function GET(request: Request) {
+  const session = await getLearnerSession();
+  if (!session) return new Response("Not found", { status: 404 });
+
+  const students = await listAccessibleStudents(session.accountId);
+  const requested = new URL(request.url).searchParams.get("child");
+  if (requested && !students.some((student) => student.id === requested)) {
     return new Response("Not found", { status: 404 });
   }
+  const active =
+    students.find((student) => student.id === requested) ?? students[0];
+  if (!active) return new Response("Not found", { status: 404 });
 
-  const page = await getPublishedLearningPageByKind(
-    context.activeStudentId,
-    "SCHEDULE",
-  );
+  const page = await getPublishedLearningPageByKind(active.id, "SCHEDULE");
   if (!page || page.access.state !== "VISIBLE") {
     return new Response("Not found", { status: 404 });
   }
 
-  const sessions = await getLearnerUpcomingSessions(context.activeStudentId);
+  const sessions = await getLearnerUpcomingSessions(active.id);
   const events: IcsEvent[] = sessions.map((session) => ({
     uid: `${session.id}@mitch-dojo`,
     start: combineDateAndTime(session.date, session.startTime),

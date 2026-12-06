@@ -1,4 +1,17 @@
-import { prisma } from "@/lib/prisma";
+// Route segments under /learn that a content slug must never shadow. A content
+// page with slug "schedule" or "account" would be unreachable behind the
+// system route at the same path.
+export const RESERVED_LEARNING_SLUGS: readonly string[] = [
+  "login",
+  "account",
+  "invite",
+  "auth",
+  "schedule",
+];
+
+export function isReservedLearningSlug(slug: string): boolean {
+  return RESERVED_LEARNING_SLUGS.includes(slug);
+}
 
 export function slugifyLearningTitle(title: string): string {
   const base = title
@@ -6,26 +19,8 @@ export function slugifyLearningTitle(title: string): string {
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 80);
-  return base || "page";
-}
-
-export async function uniqueLearningSlug(
-  title: string,
-  excludePageId?: string,
-): Promise<string> {
-  const base = slugifyLearningTitle(title);
-  let candidate = base;
-  let suffix = 2;
-
-  while (true) {
-    const existing = await prisma.learningPage.findUnique({
-      where: { slug: candidate },
-      select: { id: true },
-    });
-    if (!existing || existing.id === excludePageId) return candidate;
-    candidate = `${base}-${suffix}`;
-    suffix += 1;
-  }
+    .slice(0, 80)
+    .replace(/^-+|-+$/g, "");
+  if (!base) return "page";
+  return isReservedLearningSlug(base) ? `${base}-page` : base;
 }
