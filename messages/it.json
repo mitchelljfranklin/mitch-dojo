@@ -3003,7 +3003,13 @@
     "revoking": "Revoking...",
     "relationshipSelf": "Student",
     "relationshipGuardian": "Guardian",
-    "disabled": "Disabled"
+    "disabled": "Disabled",
+    "disableAccount": "Disable access",
+    "enableAccount": "Enable access",
+    "saving": "Saving...",
+    "missingAccount": "Account not found.",
+    "accountDisabled": "Learning access disabled for {email}.",
+    "accountEnabled": "Learning access enabled for {email}."
   },
   "Portal": {
     "metaTitle": "Portale membri",

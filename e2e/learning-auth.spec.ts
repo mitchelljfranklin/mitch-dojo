@@ -3,6 +3,7 @@ import { expect, test } from "@playwright/test";
 import { prisma } from "@/lib/prisma";
 import { E2E_ADMIN_EMAIL, E2E_ADMIN_PASSWORD } from "./global-setup";
 import {
+  createLearnerAccount,
   createLearnerInvite,
   createLearnerMagicToken,
   createLearnerResetToken,
@@ -48,7 +49,30 @@ test.describe("learner authentication", () => {
       await expect(
         page.getByText(`Invite pending for ${staffEmail}`),
       ).toHaveCount(0);
+
+      // An accepted account can be disabled and re-enabled from the record.
+      const account = await createLearnerAccount({
+        email: staffEmail,
+        name: "Invite Kid",
+      });
+      await prisma.learnerAccountStudent.create({
+        data: {
+          accountId: account.id,
+          studentId: student.id,
+          relationship: "SELF",
+        },
+      });
+      await page.reload();
+      await page.getByRole("button", { name: "Disable access" }).click();
+      await expect(page.getByText("Disabled")).toBeVisible();
+      await page.getByRole("button", { name: "Enable access" }).click();
+      await expect(
+        page.getByRole("button", { name: "Disable access" }),
+      ).toBeVisible();
     } finally {
+      await prisma.learnerAccount
+        .deleteMany({ where: { email: staffEmail } })
+        .catch(() => undefined);
       await prisma.learnerInvite
         .deleteMany({ where: { email: staffEmail } })
         .catch(() => undefined);

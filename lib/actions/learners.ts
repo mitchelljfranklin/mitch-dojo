@@ -137,6 +137,42 @@ export async function sendLearnerInviteAction(
     : { error: translate("failed") };
 }
 
+export async function setLearnerAccountDisabledAction(
+  _previousState: LearnerInviteState,
+  formData: FormData,
+): Promise<LearnerInviteState> {
+  const user = await requirePermission(PERMISSIONS.LEARNING_MANAGE);
+  const translate = await getTranslations("LearningInvite");
+  const accountId = String(formData.get("accountId") ?? "");
+  const disabled = formData.get("disabled") === "true";
+  if (!accountId) {
+    return { error: translate("missingAccount") };
+  }
+
+  const account = await prisma.learnerAccount.update({
+    where: { id: accountId },
+    data: { disabled },
+    select: { email: true },
+  });
+
+  await logAudit(
+    user.id,
+    disabled
+      ? AUDIT_ACTIONS.DISABLE_LEARNER_ACCOUNT
+      : AUDIT_ACTIONS.ENABLE_LEARNER_ACCOUNT,
+    "LearnerAccount",
+    accountId,
+    { email: account.email },
+  );
+
+  return {
+    ok: true,
+    message: disabled
+      ? translate("accountDisabled", { email: account.email })
+      : translate("accountEnabled", { email: account.email }),
+  };
+}
+
 export async function revokeLearnerInviteAction(
   _previousState: LearnerInviteState,
   formData: FormData,

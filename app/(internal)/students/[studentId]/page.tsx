@@ -81,6 +81,10 @@ export default async function StudentDetailPage({
     user.permissions,
     PERMISSIONS.LEARNING_INVITE,
   );
+  const canManageLearning = hasPermission(
+    user.permissions,
+    PERMISSIONS.LEARNING_MANAGE,
+  );
   const canViewMedical = hasPermission(
     user.permissions,
     PERMISSIONS.STUDENTS_MEDICAL,
@@ -307,7 +311,12 @@ export default async function StudentDetailPage({
         </div>
       </div>
 
-      {learnerAccess ? <LearnerAccessCard access={learnerAccess} /> : null}
+      {learnerAccess ? (
+        <LearnerAccessCard
+          access={learnerAccess}
+          canManage={canManageLearning}
+        />
+      ) : null}
 
       <div className="grid gap-4 lg:grid-cols-2">
         <Card>

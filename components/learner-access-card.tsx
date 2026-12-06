@@ -8,13 +8,16 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { LearnerAccountToggleButton } from "@/components/learner-account-toggle-button";
 import { RevokeLearnerInviteButton } from "@/components/revoke-learner-invite-button";
 import type { LearnerAccessSummary } from "@/lib/db/learners";
 
 export async function LearnerAccessCard({
   access,
+  canManage,
 }: {
   access: LearnerAccessSummary;
+  canManage: boolean;
 }) {
   const translate = await getTranslations("LearningInvite");
   const formatter = await getFormatter();
@@ -42,6 +45,12 @@ export async function LearnerAccessCard({
                   ? translate("relationshipGuardian")
                   : translate("relationshipSelf")}
               </Badge>
+              {canManage ? (
+                <LearnerAccountToggleButton
+                  accountId={account.id}
+                  disabled={account.disabled}
+                />
+              ) : null}
             </div>
           </div>
         ))}
