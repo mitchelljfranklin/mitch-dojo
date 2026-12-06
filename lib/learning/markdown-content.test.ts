@@ -64,10 +64,13 @@ describe("MarkdownContent", () => {
   });
 
   it("centers a :::center block", () => {
-    const html = render(":::center\nWelcome to the dojo\n:::");
+    const html = render(
+      ':::center\nWelcome to the dojo\n\n<img src="/api/learning/assets/abc" width="10" height="20" alt="Crest">\n:::',
+    );
 
-    expect(html).toContain("text-center");
+    expect(html).toContain("learning-center");
     expect(html).toContain("Welcome to the dojo");
+    expect(html).toContain('src="/api/learning/assets/abc"');
   });
 
   it("renders a validated inline colour directive", () => {

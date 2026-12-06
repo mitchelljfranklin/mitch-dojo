@@ -194,6 +194,17 @@
 .learning-editor .mdxeditor-toolbar button {
   color: var(--muted-foreground);
 }
+/* Centred blocks: prose makes images block-level, so text-align alone does not
+   move them. Auto inline margins centre block media as well as text. */
+.learning-center img,
+.learning-center table,
+.learning-center iframe {
+  margin-inline: auto;
+}
+.learning-center img {
+  display: block;
+}
+
 /* Only the group's own chevron rotates; nested groups keep their own state. */
 .learning-menu-chevron {
   transition: transform 150ms ease;

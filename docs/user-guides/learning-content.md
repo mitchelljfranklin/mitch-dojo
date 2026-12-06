@@ -6,7 +6,7 @@ Staff build the learning portal from **Admin → Learning**. The page tree is th
 
 - **Page** — a real content page at `/learn/<slug>`.
 - **Group heading** — a dropdown label with no page of its own (for example "Your Journey" or "Curriculum").
-- Pages can contain other pages. The tree supports three levels. Use **Add child** on a row to create a child with that page already selected as the parent.
+- Pages can contain other pages. The tree supports three levels. Use **Add child** on a row to create a child with that page already selected as the parent. Parent selectors follow the same depth-first order as the tree.
 - New pages are appended to the bottom of their level; use **Order** or the **Up / Down** controls to arrange siblings.
 - **Show in menu** off keeps a page reachable by link without listing it.
 - The school's **Home page** is set from a published page ("Set as home"); it becomes `/learn` for learners and is not repeated as a separate tree entry.
@@ -86,10 +86,11 @@ The editor toolbar adds two layout buttons:
   ```
 
 Both are ordinary Markdown directives, so they stay readable in the source and
-render as a centered block or a colored `<span>` for learners. Only 3- or
-6-digit hex colours are accepted; anything else is ignored rather than written
-into a style. Replace the placeholder words (`Centered text`, `text`) with your
-copy.
+render as a centered block or a colored `<span>` for learners. A `:::center`
+block also centers block media inside it (images, tables, video embeds). Only
+3- or 6-digit hex colours are accepted; anything else is ignored rather than
+written into a style. Replace the placeholder words (`Centered text`, `text`)
+with your copy.
 
 Use colour sparingly and check contrast in both light and dark mode — the rest
 of the page uses theme tokens.

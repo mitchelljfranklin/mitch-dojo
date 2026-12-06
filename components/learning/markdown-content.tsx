@@ -131,7 +131,7 @@ const components: Components = {
       node?.properties?.["data-align"] ?? node?.properties?.["dataAlign"];
     if (align === "center") {
       return (
-        <div className="text-center" {...props}>
+        <div className="learning-center text-center" {...props}>
           {children}
         </div>
       );
