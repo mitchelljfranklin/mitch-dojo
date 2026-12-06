@@ -32,6 +32,7 @@ const sidebar = [
       { text: "Trials & Leads", link: "/user-guides/trials" },
       { text: "Member Portal", link: "/user-guides/member-portal" },
       { text: "Learning Portal Access", link: "/user-guides/learning-portal" },
+      { text: "Learning Content & Menus", link: "/user-guides/learning-content" },
       { text: "RBAC & Roles", link: "/user-guides/rbac" },
     ],
   },

@@ -1,0 +1,67 @@
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { getTranslations } from "next-intl/server";
+
+import { BrandMark } from "@/components/brand-mark";
+import { LocaleSwitcher } from "@/components/locale-switcher";
+import { LearningChildSwitcher } from "@/components/learning/learning-child-switcher";
+import { LearningNav } from "@/components/learning/learning-nav";
+import { Button } from "@/components/ui/button";
+import { learnerSignOutAction } from "@/lib/actions/learner-auth";
+import { getLearningMenu } from "@/lib/db/learning";
+import { getLearningContext } from "@/lib/learning/context";
+
+export const dynamic = "force-dynamic";
+
+export const metadata = {
+  robots: { index: false, follow: false },
+};
+
+export default async function LearningContentLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  const context = await getLearningContext();
+  if (!context) redirect("/learn/login");
+  if (!context.activeStudentId) redirect("/learn/account");
+
+  const [menu, translateAccount] = await Promise.all([
+    getLearningMenu(context.activeStudentId),
+    getTranslations("Learner.account"),
+  ]);
+
+  return (
+    <div className="min-h-screen">
+      <header className="border-b">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 p-4">
+          <Link href="/learn" className="shrink-0">
+            <BrandMark />
+          </Link>
+          <div className="flex flex-wrap items-center gap-2">
+            <LearningChildSwitcher
+              students={context.students}
+              activeStudentId={context.activeStudentId}
+            />
+            <LocaleSwitcher />
+            <Button asChild size="sm" variant="outline">
+              <Link href="/learn/account">{translateAccount("title")}</Link>
+            </Button>
+            <form action={learnerSignOutAction}>
+              <Button type="submit" size="sm" variant="outline">
+                {translateAccount("signOut")}
+              </Button>
+            </form>
+          </div>
+        </div>
+      </header>
+
+      <div className="mx-auto grid max-w-6xl gap-6 p-4 md:grid-cols-[220px_minmax(0,1fr)]">
+        <aside className="md:border-r md:pr-4">
+          <LearningNav nodes={menu} />
+        </aside>
+        <main className="min-w-0">{children}</main>
+      </div>
+    </div>
+  );
+}

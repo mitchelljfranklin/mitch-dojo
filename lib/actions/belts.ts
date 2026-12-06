@@ -90,6 +90,16 @@ export async function deleteDisciplineAction(formData: FormData) {
         )}`,
       );
     }
+    if (
+      error instanceof Error &&
+      error.message.startsWith("This discipline is used by learning pages")
+    ) {
+      redirect(
+        `/belts?disciplineError=${encodeURIComponent(
+          translate("errors.disciplineHasLearningRules"),
+        )}`,
+      );
+    }
     throw error;
   }
 
@@ -203,6 +213,16 @@ export async function deleteBeltLevelAction(formData: FormData) {
       redirect(
         `/belts/${disciplineId}?beltError=${encodeURIComponent(
           translate("errors.beltAwarded"),
+        )}`,
+      );
+    }
+    if (
+      error instanceof Error &&
+      error.message.startsWith("This belt is used by learning pages")
+    ) {
+      redirect(
+        `/belts/${disciplineId}?beltError=${encodeURIComponent(
+          translate("errors.beltHasLearningRules"),
         )}`,
       );
     }

@@ -23,6 +23,7 @@ describe("admin nav definition", () => {
       "/admin/memberships",
       "/admin/communications",
       "/admin/documents",
+      "/admin/learning",
       "/admin/verifications",
       "/admin/email",
       "/admin/templates",

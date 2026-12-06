@@ -16,6 +16,15 @@ Accounts are invite-only. Staff invite a student or a household from the record;
 
 Invite expiry is 14 days and sign-in links are valid for 15 minutes. Pending invites can be revoked from the student's **Learning portal** card.
 
+## Content and menus
+
+Pages, group headings, ordering, draft/publish and rank rules are managed in **Admin → Learning**. The page tree is the learner menu; the full authoring guide is [Learning Content & Menus](../user-guides/learning-content).
+
+- A page can require one or more `(discipline, minimum rank)` pairs. Any passing rule grants access.
+- A learner who trains the discipline but is below the rank sees a locked menu link and a gate; a learner who trains none of the listed disciplines does not see the page at all.
+- Images are stored privately and served through an authenticated route.
+- Two learners in one guardian account can have different menus; the active child controls the page tree.
+
 ## Permissions
 
 | Permission | Purpose |

@@ -64,7 +64,7 @@ test.describe("learner authentication", () => {
       });
       await page.reload();
       await page.getByRole("button", { name: "Disable access" }).click();
-      await expect(page.getByText("Disabled")).toBeVisible();
+      await expect(page.getByText("Disabled", { exact: true })).toBeVisible();
       await page.getByRole("button", { name: "Enable access" }).click();
       await expect(
         page.getByRole("button", { name: "Disable access" }),
