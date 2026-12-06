@@ -15,6 +15,7 @@ type ParentOption = {
   id: string;
   title: string;
   parentId: string | null;
+  depth: number;
 };
 
 export function NewLearningPageForm({
@@ -79,6 +80,7 @@ export function NewLearningPageForm({
           <option value="">{translate("form.parentNone")}</option>
           {parents.map((parent) => (
             <option key={parent.id} value={parent.id}>
+              {"— ".repeat(parent.depth)}
               {parent.title}
             </option>
           ))}

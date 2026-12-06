@@ -6,6 +6,7 @@ import {
   evaluateLearningHealth,
   type LearningHealthIssue,
 } from "@/lib/learning/health";
+import { orderLearningPageOptions } from "@/lib/learning/tree";
 import {
   HIDDEN,
   VISIBLE,
@@ -231,13 +232,17 @@ export async function listUnusedLearningAssets(pageId: string) {
   );
 }
 
-export async function listLearningParentOptions(): Promise<
-  { id: string; title: string; parentId: string | null; kind: string }[]
-> {
-  return prisma.learningPage.findMany({
-    select: { id: true, title: true, parentId: true, kind: true },
-    orderBy: [{ sortOrder: "asc" }, { title: "asc" }],
+export async function listLearningParentOptions() {
+  const pages = await prisma.learningPage.findMany({
+    select: {
+      id: true,
+      title: true,
+      parentId: true,
+      kind: true,
+      sortOrder: true,
+    },
   });
+  return orderLearningPageOptions(pages);
 }
 
 export async function listDisciplinesWithBelts() {
