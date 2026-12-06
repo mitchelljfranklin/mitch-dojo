@@ -185,7 +185,12 @@
   background-color: var(--background) !important;
   color: var(--foreground) !important;
 }
+/* Keep the formatting controls in reach while editing a long page. The offset
+   clears the sticky staff header; lower z-index keeps it underneath. */
 .learning-editor .mdxeditor-toolbar {
+  position: sticky;
+  top: calc(var(--spacing, 0.25rem) * 14);
+  z-index: 5;
   background-color: var(--muted);
   border-color: var(--border);
 }

@@ -2946,8 +2946,8 @@
       "centerBlock": "居中对齐块",
       "textColor": "文字颜色",
       "applyColor": "应用颜色",
-      "centerPlaceholder": "居中文本",
-      "colorPlaceholder": "文本"
+      "centerPlaceholder": "输入要居中的内容",
+      "colorPlaceholder": "输入要着色的文本"
     },
     "rulesTitle": "谁可以打开此页面",
     "rulesDescription": "只要符合任一列出的学科/级别规则即可访问。没有规则表示所有已登录学员都可访问。学习该学科但级别不足的学员会看到锁定的链接。",

@@ -3,8 +3,11 @@ import rehypeRaw from "rehype-raw";
 import rehypeSanitize, { defaultSchema } from "rehype-sanitize";
 import remarkDirective from "remark-directive";
 import remarkGfm from "remark-gfm";
+import { highlightMarkFromMarkdown } from "mdast-util-highlight-mark";
+import { highlightMark } from "micromark-extension-highlight-mark";
 import type { Link, Paragraph, Root } from "mdast";
 import type { ContainerDirective, TextDirective } from "mdast-util-directive";
+import type { Processor } from "unified";
 import { visit } from "unist-util-visit";
 
 import { LearningVideo } from "@/components/learning/learning-video";
@@ -28,6 +31,22 @@ function remarkCallouts() {
       data.hProperties = { "data-callout": directive.name };
     });
   };
+}
+
+// MDXEditor stores the highlight button as `==text==`; wire the same syntax
+// into the read-only renderer so published pages show the highlight instead of
+// the markers.
+function remarkHighlightMark(this: Processor) {
+  const data = this.data() as Record<string, unknown>;
+  const micromarkExtensions =
+    (data.micromarkExtensions as unknown[] | undefined) ?? [];
+  micromarkExtensions.push(highlightMark());
+  data.micromarkExtensions = micromarkExtensions;
+
+  const fromMarkdownExtensions =
+    (data.fromMarkdownExtensions as unknown[] | undefined) ?? [];
+  fromMarkdownExtensions.push(highlightMarkFromMarkdown);
+  data.fromMarkdownExtensions = fromMarkdownExtensions;
 }
 
 // A paragraph containing only a YouTube link becomes an embed, so staff can
@@ -55,6 +74,10 @@ function remarkYouTubeEmbeds() {
 // it reaches a style attribute.
 function remarkLayoutDirectives() {
   return (tree: Root) => {
+    visit(tree, (node) => {
+      if (node.type !== "highlight") return;
+      node.data = { ...node.data, hName: "mark" };
+    });
     visit(tree, "containerDirective", (node) => {
       const directive = node as ContainerDirective;
       if (directive.name !== "center") return;
@@ -83,7 +106,7 @@ function remarkLayoutDirectives() {
 // additionally drops any source that is not an authenticated learning asset.
 const sanitizeSchema = {
   ...defaultSchema,
-  tagNames: [...(defaultSchema.tagNames ?? []), "aside"],
+  tagNames: [...(defaultSchema.tagNames ?? []), "aside", "mark"],
   attributes: {
     ...defaultSchema.attributes,
     aside: [...(defaultSchema.attributes?.aside ?? []), "data*"],
@@ -138,6 +161,11 @@ const components: Components = {
     }
     return <div {...props}>{children}</div>;
   },
+  mark: ({ children }) => (
+    <mark className="rounded-sm bg-yellow-200 px-0.5 text-yellow-950 dark:bg-yellow-300 dark:text-yellow-950">
+      {children}
+    </mark>
+  ),
   span: ({ node, children, ...props }) => {
     const rawColor =
       node?.properties?.["data-color"] ?? node?.properties?.["dataColor"];
@@ -187,6 +215,7 @@ export function MarkdownContent({ markdown }: { markdown: string }) {
     <div className="prose prose-sm dark:prose-invert max-w-none">
       <ReactMarkdown
         remarkPlugins={[
+          remarkHighlightMark,
           remarkGfm,
           remarkDirective,
           remarkCallouts,

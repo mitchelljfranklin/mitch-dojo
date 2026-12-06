@@ -73,6 +73,14 @@ describe("MarkdownContent", () => {
     expect(html).toContain('src="/api/learning/assets/abc"');
   });
 
+  it("renders MDXEditor highlight marks without showing the markers", () => {
+    const html = render("This is ==important== for grading.");
+
+    expect(html).toContain("<mark");
+    expect(html).toContain("important");
+    expect(html).not.toContain("==important==");
+  });
+
   it("renders a validated inline colour directive", () => {
     const html = render(
       "Focus on your :color[hikite]{#c81e1e} on every punch.",

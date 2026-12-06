@@ -19,3 +19,24 @@ export function readDirectiveColor(
   if (!attributes) return null;
   return normalizeHexColor(attributes.color ?? attributes.id);
 }
+
+// The editor inserts a directive in place of the selection, so any selected
+// Markdown becomes the directive's content instead of being discarded.
+export function buildColorDirective(
+  selectionMarkdown: string,
+  color: string,
+  fallback: string,
+): string | null {
+  const normalized = normalizeHexColor(color);
+  if (!normalized) return null;
+  const content = selectionMarkdown.trim() || fallback;
+  return `:color[${content}]{color="${normalized}"}`;
+}
+
+export function buildCenterDirective(
+  selectionMarkdown: string,
+  fallback: string,
+): string {
+  const content = selectionMarkdown.trim() || fallback;
+  return `\n:::center\n${content}\n:::\n`;
+}

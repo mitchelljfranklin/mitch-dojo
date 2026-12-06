@@ -1,21 +1,37 @@
 "use client";
 
-import type { RefObject } from "react";
+import { useRef, type RefObject } from "react";
 import {
+  BlockTypeSelect,
+  BoldItalicUnderlineToggles,
   ButtonWithTooltip,
+  CodeToggle,
+  CreateLink,
   DialogButton,
+  DiffSourceToggleWrapper,
   GenericDirectiveEditor,
-  KitchenSinkToolbar,
+  HighlightToggle,
+  InsertAdmonition,
+  InsertCodeBlock,
+  InsertImage,
+  InsertTable,
+  InsertThematicBreak,
+  ListsToggle,
   NestedLexicalEditor,
+  Separator,
+  StrikeThroughSupSubToggles,
+  UndoRedo,
   type DirectiveDescriptor,
   type DirectiveEditorProps,
   type MDXEditorMethods,
 } from "@mdxeditor/editor";
 import type { TextDirective } from "mdast-util-directive";
+import { AlignCenter, Baseline } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import {
-  normalizeHexColor,
+  buildCenterDirective,
+  buildColorDirective,
   readDirectiveColor,
 } from "@/lib/learning/directives";
 
@@ -65,46 +81,85 @@ const COLOR_SUGGESTIONS = [
   "#334155",
 ];
 
-// KitchenSinkToolbar plus the layout directives. The buttons insert a small
-// template at the cursor; authors replace the placeholder text in place.
+// Selection is captured before the toolbar steals focus, then inserted in place
+// so highlighting existing text wraps it instead of replacing it.
 export function LearningToolbar({
   editorRef,
 }: {
   editorRef: RefObject<MDXEditorMethods | null>;
 }) {
   const translate = useTranslations("AdminLearning");
+  const selectionRef = useRef("");
+
+  const captureSelection = () => {
+    selectionRef.current = editorRef.current?.getSelectionMarkdown() ?? "";
+  };
+
+  const insertCenter = () => {
+    const selection = selectionRef.current;
+    selectionRef.current = "";
+    editorRef.current?.focus(() => {
+      editorRef.current?.insertMarkdown(
+        buildCenterDirective(selection, translate("form.centerPlaceholder")),
+      );
+    });
+  };
+
+  const insertColor = (value: string) => {
+    const directive = buildColorDirective(
+      selectionRef.current,
+      value,
+      translate("form.colorPlaceholder"),
+    );
+    selectionRef.current = "";
+    if (!directive) return;
+    editorRef.current?.focus(() => {
+      editorRef.current?.insertMarkdown(directive);
+    });
+  };
+
   return (
-    <>
-      <KitchenSinkToolbar />
+    <DiffSourceToggleWrapper>
+      <UndoRedo />
+      <Separator />
+      <BoldItalicUnderlineToggles />
+      <CodeToggle />
+      <HighlightToggle />
       <ButtonWithTooltip
         title={translate("form.centerBlock")}
+        onMouseDownCapture={captureSelection}
         onClick={(event) => {
           event.preventDefault();
-          editorRef.current?.focus(() => {
-            editorRef.current?.insertMarkdown(
-              `\n:::center\n${translate("form.centerPlaceholder")}\n:::\n`,
-            );
-          });
+          insertCenter();
         }}
       >
-        C
+        <AlignCenter aria-hidden="true" />
       </ButtonWithTooltip>
-      <DialogButton
-        tooltipTitle={translate("form.textColor")}
-        buttonContent="A"
-        dialogInputPlaceholder="#c81e1e"
-        submitButtonTitle={translate("form.applyColor")}
-        autocompleteSuggestions={COLOR_SUGGESTIONS}
-        onSubmit={(value) => {
-          const color = normalizeHexColor(value);
-          if (!color) return;
-          editorRef.current?.focus(() => {
-            editorRef.current?.insertMarkdown(
-              `:color[${translate("form.colorPlaceholder")}]{color="${color}"}`,
-            );
-          });
-        }}
-      />
-    </>
+      <span className="contents" onMouseDownCapture={captureSelection}>
+        <DialogButton
+          tooltipTitle={translate("form.textColor")}
+          buttonContent={<Baseline aria-hidden="true" />}
+          dialogInputPlaceholder="#c81e1e"
+          submitButtonTitle={translate("form.applyColor")}
+          autocompleteSuggestions={COLOR_SUGGESTIONS}
+          onSubmit={insertColor}
+        />
+      </span>
+      <Separator />
+      <StrikeThroughSupSubToggles />
+      <Separator />
+      <ListsToggle />
+      <Separator />
+      <BlockTypeSelect />
+      <Separator />
+      <CreateLink />
+      <InsertImage />
+      <Separator />
+      <InsertTable />
+      <InsertThematicBreak />
+      <Separator />
+      <InsertCodeBlock />
+      <InsertAdmonition />
+    </DiffSourceToggleWrapper>
   );
 }

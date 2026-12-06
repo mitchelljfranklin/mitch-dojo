@@ -2946,8 +2946,8 @@
       "centerBlock": "中央揃えブロック",
       "textColor": "文字色",
       "applyColor": "色を適用",
-      "centerPlaceholder": "中央揃えのテキスト",
-      "colorPlaceholder": "テキスト"
+      "centerPlaceholder": "中央揃えする内容を入力",
+      "colorPlaceholder": "色を付けるテキストを入力"
     },
     "rulesTitle": "このページを開ける人",
     "rulesDescription": "一覧のいずれかの分野・階級ルールに当てはまればアクセスできます。ルールがない場合は、サインインしているすべての学習者が対象です。分野を稽古していても階級が満たない学習者には、ロックされたリンクが表示されます。",
