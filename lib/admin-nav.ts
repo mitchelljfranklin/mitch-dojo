@@ -65,6 +65,11 @@ export const ADMIN_SECTION_GROUPS: readonly AdminSectionGroup[] = [
         permission: PERMISSIONS.SETTINGS_MANAGE,
       },
       {
+        labelKey: "learning",
+        href: "/admin/learning",
+        permission: PERMISSIONS.LEARNING_VIEW,
+      },
+      {
         labelKey: "verifications",
         href: "/admin/verifications",
         permission: PERMISSIONS.SETTINGS_MANAGE,

@@ -1,0 +1,152 @@
+"use client";
+
+import { useState } from "react";
+import { useTranslations } from "next-intl";
+
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+
+type DisciplineOption = {
+  id: string;
+  name: string;
+  beltRangeEntries: { id: string; name: string; order: number }[];
+};
+
+type RuleRow = {
+  disciplineId: string;
+  minimumBeltId: string;
+};
+
+export function LearningRulesEditor({
+  disciplines,
+  initialRules,
+}: {
+  disciplines: DisciplineOption[];
+  initialRules: { disciplineId: string; minimumBeltId: string | null }[];
+}) {
+  const translate = useTranslations("AdminLearning");
+  const [rows, setRows] = useState<RuleRow[]>(
+    initialRules.map((rule) => ({
+      disciplineId: rule.disciplineId,
+      minimumBeltId: rule.minimumBeltId ?? "",
+    })),
+  );
+
+  const serialized = JSON.stringify(
+    rows
+      .filter((row) => row.disciplineId.length > 0)
+      .map((row) => ({
+        disciplineId: row.disciplineId,
+        minimumBeltId: row.minimumBeltId || null,
+      })),
+  );
+
+  function updateRow(index: number, update: Partial<RuleRow>) {
+    setRows((current) =>
+      current.map((row, rowIndex) =>
+        rowIndex === index ? { ...row, ...update } : row,
+      ),
+    );
+  }
+
+  return (
+    <div className="flex flex-col gap-3">
+      <input type="hidden" name="rules" value={serialized} />
+      <div className="flex flex-col gap-1">
+        <Label>{translate("rulesTitle")}</Label>
+        <p className="text-muted-foreground text-xs">
+          {translate("rulesDescription")}
+        </p>
+      </div>
+
+      {rows.length === 0 ? (
+        <p className="text-muted-foreground text-sm">{translate("noRules")}</p>
+      ) : null}
+
+      {rows.map((row, index) => {
+        const discipline = disciplines.find(
+          (candidate) => candidate.id === row.disciplineId,
+        );
+        return (
+          <div
+            key={index}
+            className="grid gap-2 rounded-md border p-2 sm:grid-cols-[1fr_1fr_auto] sm:items-end"
+          >
+            <div className="grid gap-1">
+              <Label htmlFor={`rule-discipline-${index}`}>
+                {translate("discipline")}
+              </Label>
+              <select
+                id={`rule-discipline-${index}`}
+                className="border-input bg-background h-9 rounded-md border px-2 text-sm"
+                value={row.disciplineId}
+                onChange={(event) =>
+                  updateRow(index, {
+                    disciplineId: event.target.value,
+                    minimumBeltId: "",
+                  })
+                }
+              >
+                <option value="">{translate("chooseDiscipline")}</option>
+                {disciplines.map((candidate) => (
+                  <option key={candidate.id} value={candidate.id}>
+                    {candidate.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="grid gap-1">
+              <Label htmlFor={`rule-belt-${index}`}>
+                {translate("minimumBelt")}
+              </Label>
+              <select
+                id={`rule-belt-${index}`}
+                className="border-input bg-background h-9 rounded-md border px-2 text-sm"
+                value={row.minimumBeltId}
+                disabled={!discipline}
+                onChange={(event) =>
+                  updateRow(index, { minimumBeltId: event.target.value })
+                }
+              >
+                <option value="">{translate("anyRank")}</option>
+                {(discipline?.beltRangeEntries ?? []).map((belt) => (
+                  <option key={belt.id} value={belt.id}>
+                    {belt.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() =>
+                setRows((current) =>
+                  current.filter((_, rowIndex) => rowIndex !== index),
+                )
+              }
+            >
+              {translate("removeRule")}
+            </Button>
+          </div>
+        );
+      })}
+
+      <div>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={() =>
+            setRows((current) => [
+              ...current,
+              { disciplineId: "", minimumBeltId: "" },
+            ])
+          }
+        >
+          {translate("addRule")}
+        </Button>
+      </div>
+    </div>
+  );
+}

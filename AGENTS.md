@@ -91,7 +91,8 @@ app/                 # Next.js App Router
   checkin/[token]/   # public QR check-in (kiosk mode)
   portal/            # read-only member portal + document signing
   learn/             # learner auth: sign-in, invite accept, magic link,
-                     #   password reset, account (separate Auth.js session)
+                     #   password reset, account (separate Auth.js session);
+                     #   (content) route group: rank-gated pages and menu
   api/               # auth, health, cron trigger, csp-report, brand logo,
                      #   student photo/export, invoice/report-card/attendance/
                      #   agreement PDFs, session check-in QR, report CSVs,
@@ -111,6 +112,7 @@ lib/                 # cross-cutting logic
   settings/          # DB-backed operational config (schema, accessor)
   learner-auth.ts    # learner Auth.js instance (separate basePath + cookies)
   portal-access.ts   # shared portal context (learner session or legacy token)
+  learning/          # pure access evaluator, slugs, learner context
   storage/           # file storage interface (local, s3, azure, orphan-sweep)
                      # plus permissions.ts, auth.ts, env.ts, prisma.ts,
                      #   scheduler.ts, nav.ts, admin-nav.ts, break-glass.ts,

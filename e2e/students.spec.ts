@@ -163,7 +163,7 @@ test.describe("students", () => {
     await page.getByRole("link", { name: "Edit" }).click();
     await page.waitForURL("**/students/*/edit");
 
-    await page.getByRole("checkbox", { name: "Jujitsu" }).check();
+    await page.getByRole("checkbox", { name: "Jujitsu", exact: true }).check();
     await page.getByLabel("Street address").fill("12 Dojo Lane");
     await page.getByLabel("City", { exact: true }).fill("Testville");
     await page.getByLabel("State / Region / Province").fill("Test Region");

@@ -45,6 +45,9 @@ model User {
   createdCampaigns         EmailCampaign[]       @relation("CampaignCreatedBy")
   createdGradingEvents     GradingEvent[]        @relation("GradingEventCreatedBy")
   createdLearnerInvites    LearnerInvite[]       @relation("LearnerInviteCreatedBy")
+  createdLearningPages     LearningPage[]        @relation("LearningPageCreatedBy")
+  updatedLearningPages     LearningPage[]        @relation("LearningPageUpdatedBy")
+  createdLearningAssets    LearningAsset[]       @relation("LearningAssetCreatedBy")
   createdAgreementVersions AgreementVersion[]    @relation("AgreementVersionCreatedBy")
   recordedAgreements       StudentAgreement[]    @relation("AgreementRecordedBy")
   reportedIncidents        Incident[]            @relation("IncidentReportedBy")
@@ -251,6 +254,85 @@ model LearnerPasswordResetToken {
   @@index([accountId])
   @@index([expiresAt])
   @@map("learner_password_reset_tokens")
+}
+
+// Learning portal content. The page tree is the menu; GROUP entries are
+// non-clickable dropdown headings, CONTENT entries are pages. Rank rules are
+// any-of: a learner sees the page when they hold one of the listed
+// discipline/rank pairs (or any rank when minimumBeltId is null).
+enum LearningPageKind {
+  CONTENT
+  GROUP
+  SCHEDULE
+}
+
+enum LearningPageStatus {
+  DRAFT
+  PUBLISHED
+}
+
+model LearningPage {
+  id           String              @id @default(cuid())
+  kind         LearningPageKind    @default(CONTENT)
+  title        String
+  menuLabel    String?
+  slug         String?             @unique
+  summary      String?
+  bodyMarkdown String              @default("")
+  parentId     String?
+  parent       LearningPage?       @relation("LearningTree", fields: [parentId], references: [id], onDelete: Restrict)
+  children     LearningPage[]      @relation("LearningTree")
+  sortOrder    Int                 @default(0)
+  showInMenu   Boolean             @default(true)
+  status       LearningPageStatus  @default(DRAFT)
+  isHome       Boolean             @default(false)
+  publishedAt  DateTime?
+  createdById  String?
+  createdBy    User?               @relation("LearningPageCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  updatedById  String?
+  updatedBy    User?               @relation("LearningPageUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
+  createdAt    DateTime            @default(now())
+  updatedAt    DateTime            @updatedAt
+
+  rules  LearningPageRule[]
+  assets LearningAsset[]
+
+  @@index([parentId, sortOrder])
+  @@index([status])
+  @@map("learning_pages")
+}
+
+model LearningPageRule {
+  id            String          @id @default(cuid())
+  pageId        String
+  page          LearningPage    @relation(fields: [pageId], references: [id], onDelete: Cascade)
+  disciplineId  String
+  // Rules must never vanish or become "any rank" because a ladder entry was
+  // deleted. Restrict those deletes so the admin removes the rule explicitly.
+  discipline    Discipline      @relation(fields: [disciplineId], references: [id], onDelete: Restrict)
+  minimumBeltId String?
+  minimumBelt   BeltRangeEntry? @relation(fields: [minimumBeltId], references: [id], onDelete: Restrict)
+
+  @@unique([pageId, disciplineId, minimumBeltId])
+  @@index([disciplineId])
+  @@index([minimumBeltId])
+  @@map("learning_page_rules")
+}
+
+model LearningAsset {
+  id          String       @id @default(cuid())
+  pageId      String
+  page        LearningPage @relation(fields: [pageId], references: [id], onDelete: Cascade)
+  storageKey  String       @unique
+  fileName    String
+  mimeType    String
+  sizeBytes   Int
+  createdById String?
+  createdBy   User?        @relation("LearningAssetCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt   DateTime     @default(now())
+
+  @@index([pageId])
+  @@map("learning_assets")
 }
 
 model NotificationLog {
@@ -675,6 +757,7 @@ model Discipline {
   courses          Course[]
   students         StudentDiscipline[]
   gradingEvents    GradingEvent[]
+  learningRules    LearningPageRule[]
 
   @@map("disciplines")
 }
@@ -696,6 +779,7 @@ model BeltRangeEntry {
 
   studentBelts   StudentBelt[]
   gradingTargets GradingEventStudent[]
+  learningRules  LearningPageRule[]
 
   @@unique([disciplineId, name])
   @@index([disciplineId, order])

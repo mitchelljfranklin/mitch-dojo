@@ -39,7 +39,7 @@ export async function createDiscipline(name: string): Promise<Discipline> {
 export async function deleteDiscipline(id: string): Promise<void> {
   const discipline = await prisma.discipline.findUnique({
     where: { id },
-    include: { _count: { select: { courses: true } } },
+    include: { _count: { select: { courses: true, learningRules: true } } },
   });
   if (!discipline) {
     throw new Error("Discipline not found.");
@@ -47,6 +47,11 @@ export async function deleteDiscipline(id: string): Promise<void> {
   if (discipline._count.courses > 0) {
     throw new Error(
       "This discipline has courses assigned. Reassign or delete them first.",
+    );
+  }
+  if (discipline._count.learningRules > 0) {
+    throw new Error(
+      "This discipline is used by learning pages. Remove those rules first.",
     );
   }
   await prisma.discipline.delete({ where: { id } });
@@ -82,7 +87,9 @@ export async function updateBeltRangeEntry(
 export async function deleteBeltRangeEntry(id: string): Promise<void> {
   const entry = await prisma.beltRangeEntry.findUnique({
     where: { id },
-    include: { _count: { select: { studentBelts: true } } },
+    include: {
+      _count: { select: { studentBelts: true, learningRules: true } },
+    },
   });
   if (!entry) {
     throw new Error("Belt not found.");
@@ -90,6 +97,11 @@ export async function deleteBeltRangeEntry(id: string): Promise<void> {
   if (entry._count.studentBelts > 0) {
     throw new Error(
       "This belt has been awarded to students and cannot be removed.",
+    );
+  }
+  if (entry._count.learningRules > 0) {
+    throw new Error(
+      "This belt is used by learning pages. Remove those rules first.",
     );
   }
   await prisma.beltRangeEntry.delete({ where: { id } });

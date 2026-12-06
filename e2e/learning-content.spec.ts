@@ -1,0 +1,286 @@
+import { expect, test } from "@playwright/test";
+
+import { prisma } from "@/lib/prisma";
+import { createDiscipline, deleteDiscipline } from "@/lib/db/belts";
+import { createStudent, deleteStudent } from "@/lib/db/students";
+import { createLearnerAccount, setLearnerPassword } from "@/lib/db/learners";
+import { E2E_ADMIN_EMAIL, E2E_ADMIN_PASSWORD } from "./global-setup";
+
+const suffix = Date.now().toString(36);
+const learnerEmail = `e2e-content-${suffix}@example.test`;
+const password = "content-password-1234";
+
+let karateId: string;
+let jujitsuId: string;
+let studentId: string;
+let accountId: string;
+let redBeltId: string;
+
+test.describe("learning content", () => {
+  test.beforeAll(async () => {
+    const karate = await createDiscipline(`Content Karate ${suffix}`);
+    karateId = karate.id;
+    const jujitsu = await createDiscipline(`Content Jujitsu ${suffix}`);
+    jujitsuId = jujitsu.id;
+
+    const [white, yellow, red] = await Promise.all([
+      prisma.beltRangeEntry.create({
+        data: {
+          disciplineId: karateId,
+          name: "White",
+          colorHex: "#fff",
+          order: 0,
+        },
+      }),
+      prisma.beltRangeEntry.create({
+        data: {
+          disciplineId: karateId,
+          name: "Yellow",
+          colorHex: "#facc15",
+          order: 1,
+        },
+      }),
+      prisma.beltRangeEntry.create({
+        data: {
+          disciplineId: karateId,
+          name: "Red",
+          colorHex: "#dc2626",
+          order: 2,
+        },
+      }),
+    ]);
+    await prisma.beltRangeEntry.create({
+      data: {
+        disciplineId: jujitsuId,
+        name: "White",
+        colorHex: "#fff",
+        order: 0,
+      },
+    });
+    redBeltId = red.id;
+
+    studentId = await createStudent({
+      firstName: "Content",
+      lastName: `Kid${suffix}`,
+      email: learnerEmail,
+      phone: null,
+      dateOfBirth: null,
+      emergencyContactName: null,
+      emergencyContactPhone: null,
+      guardianName: null,
+      guardianEmail: null,
+      guardianPhone: null,
+      guardianRelationship: null,
+      medicalMedications: null,
+      medicalConditions: null,
+      medicalInjuries: null,
+      addressLine: null,
+      city: null,
+      state: null,
+      postcode: null,
+      country: null,
+      notes: null,
+      status: "ACTIVE",
+      locationIds: [],
+      primaryLocationId: "",
+      disciplineIds: [karateId],
+    });
+    await prisma.studentBelt.create({
+      data: {
+        studentId,
+        beltRangeEntryId: yellow.id,
+        beltName: "Yellow",
+        colorHex: "#facc15",
+        awardedAt: new Date(),
+      },
+    });
+
+    const account = await createLearnerAccount({
+      email: learnerEmail,
+      name: "Content Kid",
+      password,
+    });
+    accountId = account.id;
+    await setLearnerPassword(account.id, password);
+    await prisma.learnerAccountStudent.create({
+      data: { accountId: account.id, studentId, relationship: "SELF" },
+    });
+
+    await prisma.learningPage.create({
+      data: {
+        kind: "CONTENT",
+        title: `Welcome ${suffix}`,
+        slug: `welcome-${suffix}`,
+        bodyMarkdown: "# Welcome to the dojo",
+        status: "PUBLISHED",
+        isHome: true,
+        publishedAt: new Date(),
+      },
+    });
+
+    const group = await prisma.learningPage.create({
+      data: {
+        kind: "GROUP",
+        title: `Your Journey ${suffix}`,
+        status: "PUBLISHED",
+        sortOrder: 1,
+        publishedAt: new Date(),
+      },
+    });
+
+    await prisma.learningPage.create({
+      data: {
+        kind: "CONTENT",
+        title: "White Belt",
+        slug: `white-${suffix}`,
+        bodyMarkdown: "White belt body",
+        parentId: group.id,
+        status: "PUBLISHED",
+        sortOrder: 1,
+        publishedAt: new Date(),
+        rules: { create: { disciplineId: karateId, minimumBeltId: white.id } },
+      },
+    });
+
+    await prisma.learningPage.create({
+      data: {
+        kind: "CONTENT",
+        title: "Red Belt",
+        slug: `red-${suffix}`,
+        bodyMarkdown: "Red belt body",
+        parentId: group.id,
+        status: "PUBLISHED",
+        sortOrder: 2,
+        publishedAt: new Date(),
+        rules: { create: { disciplineId: karateId, minimumBeltId: red.id } },
+      },
+    });
+
+    await prisma.learningPage.create({
+      data: {
+        kind: "CONTENT",
+        title: "Jujitsu Basics",
+        slug: `jujitsu-${suffix}`,
+        bodyMarkdown: "Jujitsu body",
+        parentId: group.id,
+        status: "PUBLISHED",
+        sortOrder: 3,
+        publishedAt: new Date(),
+        rules: { create: { disciplineId: jujitsuId, minimumBeltId: null } },
+      },
+    });
+  });
+
+  test.afterAll(async () => {
+    const parents = await prisma.learningPage.findMany({
+      where: { title: { contains: suffix } },
+      select: { id: true },
+    });
+    await prisma.learningPage
+      .deleteMany({
+        where: { parentId: { in: parents.map((page) => page.id) } },
+      })
+      .catch(() => undefined);
+    await prisma.learningPage
+      .deleteMany({ where: { title: { contains: suffix } } })
+      .catch(() => undefined);
+    await prisma.studentBelt
+      .deleteMany({ where: { studentId } })
+      .catch(() => undefined);
+    if (studentId) await deleteStudent(studentId).catch(() => undefined);
+    await prisma.learnerAccount
+      .deleteMany({ where: { id: accountId } })
+      .catch(() => undefined);
+    await deleteDiscipline(karateId).catch(() => undefined);
+    await deleteDiscipline(jujitsuId).catch(() => undefined);
+  });
+
+  test("learner menu hides, locks and reveals pages by rank", async ({
+    page,
+  }) => {
+    await page.goto("/learn/login?next=/learn");
+    await page.locator("#learner-email").fill(learnerEmail);
+    await page.locator("#learner-password").fill(password);
+    await page.getByRole("button", { name: "Sign in" }).click();
+    await page.waitForURL("**/learn");
+
+    await page.getByText(`Your Journey ${suffix}`).click();
+    await expect(page.getByRole("link", { name: "White Belt" })).toBeVisible();
+    await expect(page.getByText("Red Belt")).toBeVisible();
+    await expect(page.getByRole("link", { name: "Red Belt" })).toHaveCount(0);
+    await expect(page.getByText("Jujitsu Basics")).toHaveCount(0);
+
+    await page.getByRole("link", { name: "White Belt" }).click();
+    await page.waitForURL(`**/learn/white-${suffix}`);
+    await expect(
+      page.getByRole("heading", { name: "White Belt" }),
+    ).toBeVisible();
+    await expect(page.getByText("White belt body")).toBeVisible();
+
+    await page.goto(`/learn/red-${suffix}`);
+    await expect(page.getByText(/unlocks at Red/)).toBeVisible();
+    await expect(page.getByText("Red belt body")).toHaveCount(0);
+
+    const hiddenResponse = await page.goto(`/learn/jujitsu-${suffix}`);
+    expect(hiddenResponse?.status()).toBe(404);
+
+    await prisma.studentBelt.create({
+      data: {
+        studentId,
+        beltRangeEntryId: redBeltId,
+        beltName: "Red",
+        colorHex: "#dc2626",
+        awardedAt: new Date(Date.now() + 1000),
+      },
+    });
+    await page.goto(`/learn/red-${suffix}`);
+    await expect(page.getByRole("heading", { name: "Red Belt" })).toBeVisible();
+    await expect(page.getByText("Red belt body")).toBeVisible();
+
+    await page.goto("/learn");
+    await page.getByText(`Your Journey ${suffix}`).click();
+    await expect(page.getByRole("link", { name: "Red Belt" })).toBeVisible();
+  });
+
+  test("staff can create, save and publish a page", async ({ page }) => {
+    await page.goto("/login");
+    await page.getByLabel("Email").fill(E2E_ADMIN_EMAIL);
+    await page.getByLabel("Password").fill(E2E_ADMIN_PASSWORD);
+    await page.getByRole("button", { name: "Sign in" }).click();
+    await page.waitForURL("**/dashboard");
+
+    await page.goto("/admin/learning");
+    await page.locator("#new-page-title").fill(`Admin E2E Page ${suffix}`);
+    await page.getByRole("button", { name: "Add page" }).click();
+    await page.waitForURL(/\/admin\/learning\/[a-z0-9]+$/);
+
+    await page.getByLabel("Summary").fill("Created by the e2e suite.");
+    await page.getByRole("button", { name: "Save page" }).click();
+    // Image upload and authenticated delivery.
+    const pageId = page.url().split("/").pop()!;
+    const upload = await page.request.post("/api/learning/uploads", {
+      multipart: {
+        pageId,
+        file: {
+          name: "dot.png",
+          mimeType: "image/png",
+          buffer: Buffer.from(
+            "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=",
+            "base64",
+          ),
+        },
+      },
+    });
+    expect(upload.ok()).toBe(true);
+    const uploaded = (await upload.json()) as { url: string };
+    const asset = await page.request.get(uploaded.url);
+    expect(asset.status()).toBe(200);
+
+    await page.getByRole("button", { name: "Publish" }).click();
+    await expect(page.getByText("Published").first()).toBeVisible();
+
+    await page.getByRole("link", { name: "Preview" }).click();
+    await page.waitForURL(/\/admin\/learning\/preview\//);
+    await expect(page.getByText("Created by the e2e suite.")).toBeVisible();
+  });
+});

@@ -1,0 +1,409 @@
+import { cache } from "react";
+
+import { prisma } from "@/lib/prisma";
+import {
+  HIDDEN,
+  evaluateLearningRules,
+  resolveEffectiveAccess,
+  type LearnerRank,
+  type LearningAccess,
+  type LearningRule,
+} from "@/lib/learning/access";
+
+// Learning content data access. The page tree is the menu; access is evaluated
+// from the learner's current belt per discipline plus the page's rule rows.
+
+const rulesInclude = {
+  rules: {
+    include: {
+      discipline: { select: { id: true, name: true } },
+      minimumBelt: { select: { id: true, name: true, order: true } },
+    },
+  },
+} as const;
+
+function mapRules(
+  rules: {
+    discipline: { name: string };
+    disciplineId: string;
+    minimumBeltId: string | null;
+    minimumBelt: { name: string; order: number } | null;
+  }[],
+): LearningRule[] {
+  return rules.map((rule) => ({
+    disciplineId: rule.disciplineId,
+    disciplineName: rule.discipline.name,
+    minimumBeltId: rule.minimumBeltId,
+    minimumBeltName: rule.minimumBelt?.name ?? null,
+    minimumOrder: rule.minimumBelt?.order ?? null,
+  }));
+}
+
+export type LearningRuleView = LearningRule & { id: string };
+
+export type AdminLearningPage = {
+  id: string;
+  kind: "CONTENT" | "GROUP" | "SCHEDULE";
+  title: string;
+  menuLabel: string | null;
+  slug: string | null;
+  summary: string | null;
+  bodyMarkdown: string;
+  parentId: string | null;
+  sortOrder: number;
+  showInMenu: boolean;
+  status: "DRAFT" | "PUBLISHED";
+  isHome: boolean;
+  publishedAt: Date | null;
+  updatedAt: Date;
+  rules: LearningRuleView[];
+  childCount: number;
+  assetCount: number;
+  createdByName: string | null;
+  updatedByName: string | null;
+};
+
+function mapAdminPage(row: {
+  id: string;
+  kind: "CONTENT" | "GROUP" | "SCHEDULE";
+  title: string;
+  menuLabel: string | null;
+  slug: string | null;
+  summary: string | null;
+  bodyMarkdown: string;
+  parentId: string | null;
+  sortOrder: number;
+  showInMenu: boolean;
+  status: "DRAFT" | "PUBLISHED";
+  isHome: boolean;
+  publishedAt: Date | null;
+  updatedAt: Date;
+  rules: {
+    id: string;
+    disciplineId: string;
+    discipline: { name: string };
+    minimumBeltId: string | null;
+    minimumBelt: { name: string; order: number } | null;
+  }[];
+  _count: { children: number; assets: number };
+  createdBy: { name: string } | null;
+  updatedBy: { name: string } | null;
+}): AdminLearningPage {
+  return {
+    id: row.id,
+    kind: row.kind,
+    title: row.title,
+    menuLabel: row.menuLabel,
+    slug: row.slug,
+    summary: row.summary,
+    bodyMarkdown: row.bodyMarkdown,
+    parentId: row.parentId,
+    sortOrder: row.sortOrder,
+    showInMenu: row.showInMenu,
+    status: row.status,
+    isHome: row.isHome,
+    publishedAt: row.publishedAt,
+    updatedAt: row.updatedAt,
+    rules: row.rules.map((rule) => ({
+      id: rule.id,
+      disciplineId: rule.disciplineId,
+      disciplineName: rule.discipline.name,
+      minimumBeltId: rule.minimumBeltId,
+      minimumBeltName: rule.minimumBelt?.name ?? null,
+      minimumOrder: rule.minimumBelt?.order ?? null,
+    })),
+    childCount: row._count.children,
+    assetCount: row._count.assets,
+    createdByName: row.createdBy?.name ?? null,
+    updatedByName: row.updatedBy?.name ?? null,
+  };
+}
+
+const adminInclude = {
+  ...rulesInclude,
+  createdBy: { select: { name: true } },
+  updatedBy: { select: { name: true } },
+  _count: { select: { children: true, assets: true } },
+} as const;
+
+export async function listAdminLearningPages(): Promise<AdminLearningPage[]> {
+  const rows = await prisma.learningPage.findMany({
+    include: adminInclude,
+    orderBy: [{ sortOrder: "asc" }, { title: "asc" }],
+  });
+  return rows.map(mapAdminPage);
+}
+
+export async function getAdminLearningPage(
+  pageId: string,
+): Promise<AdminLearningPage | null> {
+  const row = await prisma.learningPage.findUnique({
+    where: { id: pageId },
+    include: adminInclude,
+  });
+  return row ? mapAdminPage(row) : null;
+}
+
+export async function listLearningParentOptions(): Promise<
+  { id: string; title: string; parentId: string | null; kind: string }[]
+> {
+  return prisma.learningPage.findMany({
+    select: { id: true, title: true, parentId: true, kind: true },
+    orderBy: [{ sortOrder: "asc" }, { title: "asc" }],
+  });
+}
+
+export async function listDisciplinesWithBelts() {
+  return prisma.discipline.findMany({
+    orderBy: { name: "asc" },
+    select: {
+      id: true,
+      name: true,
+      beltRangeEntries: {
+        orderBy: { order: "asc" },
+        select: { id: true, name: true, order: true },
+      },
+    },
+  });
+}
+
+export async function listPreviewStudents() {
+  return prisma.student.findMany({
+    where: { status: { in: ["ACTIVE", "TRIAL"] } },
+    orderBy: [{ lastName: "asc" }, { firstName: "asc" }],
+    take: 100,
+    select: { id: true, firstName: true, lastName: true },
+  });
+}
+
+// --------------- learner access ---------------
+
+export const getLearnerRanks = cache(
+  async (studentId: string): Promise<Map<string, LearnerRank>> => {
+    const [disciplineLinks, belts] = await Promise.all([
+      prisma.studentDiscipline.findMany({
+        where: { studentId },
+        select: { disciplineId: true },
+      }),
+      prisma.studentBelt.findMany({
+        where: { studentId },
+        orderBy: [{ awardedAt: "desc" }, { beltRangeEntry: { order: "desc" } }],
+        select: {
+          beltName: true,
+          beltRangeEntry: {
+            select: { disciplineId: true, name: true, order: true },
+          },
+        },
+      }),
+    ]);
+
+    const ranks = new Map<string, LearnerRank>();
+    for (const link of disciplineLinks) {
+      ranks.set(link.disciplineId, {
+        disciplineId: link.disciplineId,
+        enrolled: true,
+        currentOrder: null,
+        currentBeltName: null,
+      });
+    }
+
+    for (const belt of belts) {
+      const entry = belt.beltRangeEntry;
+      if (!entry) continue;
+      const existing = ranks.get(entry.disciplineId);
+      if (!existing) {
+        ranks.set(entry.disciplineId, {
+          disciplineId: entry.disciplineId,
+          enrolled: true,
+          currentOrder: entry.order,
+          currentBeltName: entry.name,
+        });
+        continue;
+      }
+      if (existing.currentOrder === null) {
+        existing.currentOrder = entry.order;
+        existing.currentBeltName = entry.name;
+      }
+    }
+
+    return ranks;
+  },
+);
+
+type AccessPageRow = {
+  id: string;
+  parentId: string | null;
+  status: "DRAFT" | "PUBLISHED";
+  kind: "CONTENT" | "GROUP" | "SCHEDULE";
+  title: string;
+  menuLabel: string | null;
+  slug: string | null;
+  summary: string | null;
+  bodyMarkdown: string;
+  sortOrder: number;
+  showInMenu: boolean;
+  isHome: boolean;
+  rules: {
+    disciplineId: string;
+    discipline: { name: string };
+    minimumBeltId: string | null;
+    minimumBelt: { name: string; order: number } | null;
+  }[];
+};
+
+export type LearningPageRow = AccessPageRow & {
+  access: LearningAccess;
+};
+
+type AccessSnapshot = {
+  pages: AccessPageRow[];
+  effective: Map<string, LearningAccess>;
+};
+
+export const getLearningAccessSnapshot = cache(
+  async (studentId: string): Promise<AccessSnapshot> => {
+    const [pages, ranks] = await Promise.all([
+      prisma.learningPage.findMany({
+        include: rulesInclude,
+        orderBy: [{ sortOrder: "asc" }, { title: "asc" }],
+      }),
+      getLearnerRanks(studentId),
+    ]);
+
+    const pageMap = new Map(
+      pages.map((page) => [
+        page.id,
+        {
+          id: page.id,
+          parentId: page.parentId,
+          status: page.status,
+        },
+      ]),
+    );
+    const own = new Map<string, LearningAccess>();
+    for (const page of pages) {
+      own.set(
+        page.id,
+        page.status === "PUBLISHED"
+          ? evaluateLearningRules(mapRules(page.rules), ranks)
+          : HIDDEN,
+      );
+    }
+
+    const effective = new Map<string, LearningAccess>();
+    for (const page of pages) {
+      effective.set(page.id, resolveEffectiveAccess(page.id, pageMap, own));
+    }
+
+    return { pages, effective };
+  },
+);
+
+function toPageRow(
+  snapshot: AccessSnapshot,
+  page: AccessPageRow,
+): LearningPageRow {
+  const access = snapshot.effective.get(page.id) ?? HIDDEN;
+  return {
+    ...page,
+    rules: page.rules,
+    access,
+  };
+}
+
+export async function getLearningPageBySlug(
+  studentId: string,
+  slug: string,
+): Promise<LearningPageRow | null> {
+  const snapshot = await getLearningAccessSnapshot(studentId);
+  const page = snapshot.pages.find(
+    (candidate) => candidate.slug === slug && candidate.status === "PUBLISHED",
+  );
+  return page ? toPageRow(snapshot, page) : null;
+}
+
+export async function getHomeLearningPage(
+  studentId: string,
+): Promise<LearningPageRow | null> {
+  const snapshot = await getLearningAccessSnapshot(studentId);
+  const published = snapshot.pages.filter(
+    (page) =>
+      page.status === "PUBLISHED" && page.kind === "CONTENT" && page.slug,
+  );
+  const home = published.find((page) => {
+    if (!page.isHome) return false;
+    const access = snapshot.effective.get(page.id);
+    return access?.state === "VISIBLE" || access?.state === "LOCKED";
+  });
+  if (home) return toPageRow(snapshot, home);
+
+  const firstVisible = published.find((page) => {
+    const access = snapshot.effective.get(page.id);
+    return access?.state === "VISIBLE";
+  });
+  return firstVisible ? toPageRow(snapshot, firstVisible) : null;
+}
+
+export async function getLearningPageAccess(
+  studentId: string,
+  pageId: string,
+): Promise<LearningAccess> {
+  const snapshot = await getLearningAccessSnapshot(studentId);
+  return snapshot.effective.get(pageId) ?? HIDDEN;
+}
+
+export type LearningMenuNode = {
+  id: string;
+  kind: "CONTENT" | "GROUP" | "SCHEDULE";
+  title: string;
+  label: string;
+  slug: string | null;
+  state: "VISIBLE" | "LOCKED";
+  required: LearningAccess["required"];
+  children: LearningMenuNode[];
+};
+
+export async function getLearningMenu(
+  studentId: string,
+): Promise<LearningMenuNode[]> {
+  const snapshot = await getLearningAccessSnapshot(studentId);
+  const included = snapshot.pages.filter((page) => {
+    if (page.status !== "PUBLISHED" || !page.showInMenu) return false;
+    const access = snapshot.effective.get(page.id);
+    return access?.state === "VISIBLE" || access?.state === "LOCKED";
+  });
+  function build(parentId: string | null): LearningMenuNode[] {
+    return included
+      .filter((page) => page.parentId === parentId)
+      .sort((a, b) =>
+        a.sortOrder === b.sortOrder
+          ? a.title.localeCompare(b.title)
+          : a.sortOrder - b.sortOrder,
+      )
+      .map((page) => {
+        const access = snapshot.effective.get(page.id) ?? HIDDEN;
+        const state: "VISIBLE" | "LOCKED" =
+          access.state === "LOCKED" ? "LOCKED" : "VISIBLE";
+        return {
+          id: page.id,
+          kind: page.kind,
+          title: page.title,
+          label: page.menuLabel ?? page.title,
+          slug: page.slug,
+          state,
+          required: access.required,
+          children: state === "LOCKED" ? [] : build(page.id),
+        };
+      })
+      .filter(
+        (node) =>
+          node.kind !== "GROUP" ||
+          node.children.length > 0 ||
+          node.state === "LOCKED",
+      );
+  }
+
+  // A page whose parent is not included (hidden or unpublished) is not shown
+  // even if its own rules pass; the builder starts from the roots.
+  return build(null);
+}

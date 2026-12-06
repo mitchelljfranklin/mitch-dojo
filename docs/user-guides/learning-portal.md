@@ -2,9 +2,7 @@
 
 Learner accounts give students and guardians a durable sign-in for the learning portal, while keeping staff authentication completely separate.
 
-::: tip This is the access layer
-The learning pages, menus, rank gating and schedule arrive with the Learning module. This guide covers the accounts, invitations and portal access that sit underneath them.
-:::
+The learning pages and rank-gated menus are covered in [Learning Content & Menus](./learning-content). This guide covers the accounts, invitations and portal access underneath them.
 
 ## Who can sign in
 

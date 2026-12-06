@@ -46,14 +46,16 @@ test.describe("rbac trainer", () => {
     ).toBeVisible();
   });
 
-  test("administration is hidden, not greyed", async ({ page }) => {
-    // No admin gear in the header (no admin-area permissions at all)
-    await expect(page.getByRole("button", { name: "Admin" })).toHaveCount(0);
-    await expect(page.getByRole("link", { name: "Admin" })).toHaveCount(0);
-
-    // Direct navigation bounces
+  test("administrative settings are hidden, learning is available", async ({
+    page,
+  }) => {
+    // Trainers can author learning drafts, so the admin area is reachable via
+    // Admin -> Learning; users, roles, settings and locations remain hidden.
+    await expect(
+      page.getByRole("link", { name: "Admin" }).first(),
+    ).toBeVisible();
     await page.goto("/admin");
-    await page.waitForURL("**/dashboard");
+    await page.waitForURL("**/admin/learning");
     await page.goto("/admin/users");
     await page.waitForURL("**/dashboard");
     await page.goto("/admin/breaks");

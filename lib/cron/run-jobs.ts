@@ -115,8 +115,8 @@ export async function runScheduledJobs(
 
   // --- orphaned file sweep ---
   // Every storage writer must be reflected here (AGENTS.md storage-writer
-  // rule): brand logos (primary + dark variant), student photos, and student
-  // attachments.
+  // rule): brand logos (primary + dark variant), student photos, student
+  // attachments, trainer-verification documents, and learning images.
   const [
     storedFiles,
     appearance,
@@ -124,6 +124,7 @@ export async function runScheduledJobs(
     students,
     attachments,
     trainerVerifications,
+    learningAssets,
   ] = await Promise.all([
     storage.list(),
     prisma.appSetting.findUnique({ where: { key: "appearance.logoKey" } }),
@@ -133,6 +134,7 @@ export async function runScheduledJobs(
     prisma.student.findMany({ select: { photoKey: true } }),
     prisma.attachment.findMany({ select: { storageKey: true } }),
     prisma.trainerVerification.findMany({ select: { documentKey: true } }),
+    prisma.learningAsset.findMany({ select: { storageKey: true } }),
   ]);
   const referencedKeys = new Set<string>();
   const logoKey = appearance?.value;
@@ -151,6 +153,9 @@ export async function runScheduledJobs(
   }
   for (const verification of trainerVerifications) {
     if (verification.documentKey) referencedKeys.add(verification.documentKey);
+  }
+  for (const asset of learningAssets) {
+    referencedKeys.add(asset.storageKey);
   }
   const orphanKeys = findOrphanFileKeys({ storedFiles, referencedKeys, now });
   const deletedFileKeys: string[] = [];

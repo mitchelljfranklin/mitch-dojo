@@ -1,0 +1,272 @@
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+
+import { prisma } from "@/lib/prisma";
+import { createLocation, deleteLocation } from "@/lib/db/locations";
+import { createDiscipline, deleteDiscipline } from "@/lib/db/belts";
+import { createStudent, deleteStudent } from "@/lib/db/students";
+import {
+  getHomeLearningPage,
+  getLearningMenu,
+  getLearningPageAccess,
+  getLearningPageBySlug,
+  listAdminLearningPages,
+} from "@/lib/db/learning";
+
+const hasTestDatabase = Boolean(process.env.TEST_DATABASE_URL);
+const suffix = Date.now().toString(36);
+
+let locationId: string;
+let karateId: string;
+let jujitsuId: string;
+let whiteBeltId: string;
+let yellowBeltId: string;
+let redBeltId: string;
+let studentId: string;
+let homePageId: string;
+let redPageId: string;
+let jujitsuPageId: string;
+let whitePageId: string;
+let groupPageId: string;
+
+beforeAll(async () => {
+  const location = await createLocation({
+    name: `Learning Content Dojo ${suffix}`,
+    address: null,
+    phone: null,
+    email: null,
+    isActive: true,
+    sortOrder: 95,
+  });
+  locationId = location.id;
+
+  const karate = await createDiscipline(`Learning Karate ${suffix}`);
+  karateId = karate.id;
+  const jujitsu = await createDiscipline(`Learning Jujitsu ${suffix}`);
+  jujitsuId = jujitsu.id;
+
+  const [white, yellow, red] = await Promise.all([
+    prisma.beltRangeEntry.create({
+      data: {
+        disciplineId: karateId,
+        name: "White",
+        colorHex: "#fff",
+        order: 0,
+      },
+    }),
+    prisma.beltRangeEntry.create({
+      data: {
+        disciplineId: karateId,
+        name: "Yellow",
+        colorHex: "#facc15",
+        order: 1,
+      },
+    }),
+    prisma.beltRangeEntry.create({
+      data: {
+        disciplineId: karateId,
+        name: "Red",
+        colorHex: "#dc2626",
+        order: 2,
+      },
+    }),
+  ]);
+  whiteBeltId = white.id;
+  yellowBeltId = yellow.id;
+  redBeltId = red.id;
+  await prisma.beltRangeEntry.create({
+    data: {
+      disciplineId: jujitsuId,
+      name: "White",
+      colorHex: "#fff",
+      order: 0,
+    },
+  });
+
+  studentId = await createStudent({
+    firstName: "Learning",
+    lastName: `Kid${suffix}`,
+    email: null,
+    phone: null,
+    dateOfBirth: null,
+    emergencyContactName: null,
+    emergencyContactPhone: null,
+    guardianName: null,
+    guardianEmail: null,
+    guardianPhone: null,
+    guardianRelationship: null,
+    medicalMedications: null,
+    medicalConditions: null,
+    medicalInjuries: null,
+    addressLine: null,
+    city: null,
+    state: null,
+    postcode: null,
+    country: null,
+    notes: null,
+    status: "ACTIVE",
+    locationIds: [locationId],
+    primaryLocationId: locationId,
+    disciplineIds: [karateId],
+  });
+  await prisma.studentBelt.create({
+    data: {
+      studentId,
+      beltRangeEntryId: yellowBeltId,
+      beltName: "Yellow",
+      colorHex: "#facc15",
+      awardedAt: new Date(),
+    },
+  });
+
+  const home = await prisma.learningPage.create({
+    data: {
+      kind: "CONTENT",
+      title: `Welcome ${suffix}`,
+      slug: `welcome-${suffix}`,
+      bodyMarkdown: "# Welcome",
+      status: "PUBLISHED",
+      isHome: true,
+      publishedAt: new Date(),
+    },
+  });
+  homePageId = home.id;
+  const group = await prisma.learningPage.create({
+    data: {
+      kind: "GROUP",
+      title: `Your Journey ${suffix}`,
+      status: "PUBLISHED",
+      sortOrder: 1,
+      publishedAt: new Date(),
+    },
+  });
+  groupPageId = group.id;
+  const whitePage = await prisma.learningPage.create({
+    data: {
+      kind: "CONTENT",
+      title: "White Belt",
+      slug: `white-${suffix}`,
+      bodyMarkdown: "White belt body",
+      parentId: group.id,
+      status: "PUBLISHED",
+      sortOrder: 1,
+      publishedAt: new Date(),
+      rules: {
+        create: {
+          disciplineId: karateId,
+          minimumBeltId: whiteBeltId,
+        },
+      },
+    },
+  });
+  whitePageId = whitePage.id;
+  const redPage = await prisma.learningPage.create({
+    data: {
+      kind: "CONTENT",
+      title: "Red Belt",
+      slug: `red-${suffix}`,
+      bodyMarkdown: "Red belt body",
+      parentId: group.id,
+      status: "PUBLISHED",
+      sortOrder: 2,
+      publishedAt: new Date(),
+      rules: {
+        create: {
+          disciplineId: karateId,
+          minimumBeltId: redBeltId,
+        },
+      },
+    },
+  });
+  redPageId = redPage.id;
+  const jujitsuPage = await prisma.learningPage.create({
+    data: {
+      kind: "CONTENT",
+      title: "Jujitsu Basics",
+      slug: `jujitsu-${suffix}`,
+      bodyMarkdown: "Jujitsu body",
+      parentId: group.id,
+      status: "PUBLISHED",
+      sortOrder: 3,
+      publishedAt: new Date(),
+      rules: {
+        create: {
+          disciplineId: jujitsuId,
+          minimumBeltId: null,
+        },
+      },
+    },
+  });
+  jujitsuPageId = jujitsuPage.id;
+});
+
+afterAll(async () => {
+  const parents = await prisma.learningPage.findMany({
+    where: { title: { contains: suffix } },
+    select: { id: true },
+  });
+  await prisma.learningPage
+    .deleteMany({
+      where: { parentId: { in: parents.map((page) => page.id) } },
+    })
+    .catch(() => undefined);
+  await prisma.learningPage
+    .deleteMany({ where: { title: { contains: suffix } } })
+    .catch(() => undefined);
+  await prisma.studentBelt
+    .deleteMany({ where: { studentId } })
+    .catch(() => undefined);
+  if (studentId) await deleteStudent(studentId).catch(() => undefined);
+  await deleteDiscipline(karateId).catch(() => undefined);
+  await deleteDiscipline(jujitsuId).catch(() => undefined);
+  await deleteLocation(locationId).catch(() => undefined);
+  await prisma.$disconnect();
+});
+
+describe.skipIf(!hasTestDatabase)("learning content access", () => {
+  it("builds the menu with visible and locked pages, hiding other disciplines", async () => {
+    const menu = await getLearningMenu(studentId);
+    const group = menu.find((node) => node.id === groupPageId);
+    expect(group).toBeDefined();
+    expect(group?.state).toBe("VISIBLE");
+    expect(group?.children.map((child) => child.title)).toEqual([
+      "White Belt",
+      "Red Belt",
+    ]);
+
+    const red = group?.children.find((child) => child.title === "Red Belt");
+    expect(red?.state).toBe("LOCKED");
+    expect(red?.required).toEqual({
+      disciplineName: `Learning Karate ${suffix}`,
+      beltName: "Red",
+    });
+    expect(group?.children.some((child) => child.id === jujitsuPageId)).toBe(
+      false,
+    );
+  });
+
+  it("returns the page access state and home page", async () => {
+    const red = await getLearningPageBySlug(studentId, `red-${suffix}`);
+    expect(red?.access.state).toBe("LOCKED");
+    const jujitsu = await getLearningPageBySlug(studentId, `jujitsu-${suffix}`);
+    expect(jujitsu?.access.state).toBe("HIDDEN");
+    const white = await getLearningPageBySlug(studentId, `white-${suffix}`);
+    expect(white?.access.state).toBe("VISIBLE");
+    expect(await getLearningPageAccess(studentId, jujitsuPageId)).toEqual({
+      state: "HIDDEN",
+      required: null,
+    });
+
+    const home = await getHomeLearningPage(studentId);
+    expect(home?.id).toBe(homePageId);
+    expect(home?.access.state).toBe("VISIBLE");
+  });
+
+  it("lists pages for the admin tree with rule counts", async () => {
+    const pages = await listAdminLearningPages();
+    const red = pages.find((page) => page.id === redPageId);
+    expect(red?.rules).toHaveLength(1);
+    expect(red?.rules[0]?.minimumBeltName).toBe("Red");
+    expect(red?.status).toBe("PUBLISHED");
+    expect(whitePageId).toBeTruthy();
+  });
+});
