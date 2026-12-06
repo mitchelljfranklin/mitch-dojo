@@ -14,6 +14,7 @@ import {
   createLearnerInvite,
   createLearnerMagicToken,
   createLearnerResetToken,
+  deleteLearnerAccount,
   findLearnerAccountByEmail,
   findLearnerInviteByToken,
   getHouseholdLearnerAccess,
@@ -213,6 +214,31 @@ describe.skipIf(!hasTestDatabase)("learner accounts", () => {
     await setLearnerPassword(account!.id, "another-password-1234");
     expect(await consumeLearnerMagicToken(pendingMagic.rawToken)).toBeNull();
     expect(await consumeLearnerResetToken(pendingReset.rawToken)).toBeNull();
+  });
+
+  it("deletes a learner account with its links and tokens", async () => {
+    const email = `delete-${suffix}@example.com`;
+    const account = await createLearnerAccount({
+      email,
+      name: "Delete me",
+    });
+    await prisma.learnerAccountStudent.create({
+      data: { accountId: account.id, studentId: studentAId },
+    });
+    await createLearnerMagicToken(account.id);
+
+    expect(await deleteLearnerAccount(account.id)).toBe(email);
+    expect(await findLearnerAccountByEmail(email)).toBeNull();
+    expect(
+      await prisma.learnerAccountStudent.count({
+        where: { accountId: account.id },
+      }),
+    ).toBe(0);
+    expect(
+      await prisma.learnerSignInToken.count({
+        where: { accountId: account.id },
+      }),
+    ).toBe(0);
   });
 
   it("replaces an older pending invite when resending", async () => {

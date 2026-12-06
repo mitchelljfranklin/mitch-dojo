@@ -5,7 +5,11 @@ import { getTranslations } from "next-intl/server";
 import { requirePermission } from "@/lib/auth";
 import { PERMISSIONS } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
-import { createLearnerInvite, revokeLearnerInvite } from "@/lib/db/learners";
+import {
+  createLearnerInvite,
+  deleteLearnerAccount,
+  revokeLearnerInvite,
+} from "@/lib/db/learners";
 import { logAudit, AUDIT_ACTIONS } from "@/lib/db/audit";
 import { sendLearnerInviteEmail } from "@/lib/email/learner";
 import { getEmailSettings } from "@/lib/settings";
@@ -171,6 +175,33 @@ export async function setLearnerAccountDisabledAction(
       ? translate("accountDisabled", { email: account.email })
       : translate("accountEnabled", { email: account.email }),
   };
+}
+
+export async function deleteLearnerAccountAction(
+  _previousState: LearnerInviteState,
+  formData: FormData,
+): Promise<LearnerInviteState> {
+  const user = await requirePermission(PERMISSIONS.LEARNING_MANAGE);
+  const translate = await getTranslations("LearningInvite");
+  const accountId = String(formData.get("accountId") ?? "");
+  if (!accountId) {
+    return { error: translate("missingAccount") };
+  }
+
+  const email = await deleteLearnerAccount(accountId);
+  if (!email) {
+    return { error: translate("missingAccount") };
+  }
+
+  await logAudit(
+    user.id,
+    AUDIT_ACTIONS.DELETE_LEARNER_ACCOUNT,
+    "LearnerAccount",
+    accountId,
+    { email },
+  );
+
+  return { ok: true, message: translate("accountDeleted", { email }) };
 }
 
 export async function revokeLearnerInviteAction(

@@ -3182,7 +3182,11 @@
     "saving": "저장 중...",
     "missingAccount": "계정을 찾을 수 없습니다.",
     "accountDisabled": "{email}의 학습 접근 권한을 비활성화했습니다.",
-    "accountEnabled": "{email}의 학습 접근 권한을 활성화했습니다."
+    "accountEnabled": "{email}의 학습 접근 권한을 활성화했습니다.",
+    "deleteAccount": "계정 삭제",
+    "deleteAccountTitle": "학습 계정을 삭제할까요?",
+    "deleteAccountDescription": "{email}의 학습 계정과 연결 및 로그인 링크를 영구적으로 삭제합니다. 되돌릴 수 없습니다.",
+    "accountDeleted": "{email}의 학습 계정을 삭제했습니다."
   },
   "Portal": {
     "metaTitle": "회원 포털",

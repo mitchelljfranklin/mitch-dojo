@@ -3182,7 +3182,11 @@
     "saving": "Wird gespeichert...",
     "missingAccount": "Konto nicht gefunden.",
     "accountDisabled": "Lernzugriff für {email} deaktiviert.",
-    "accountEnabled": "Lernzugriff für {email} aktiviert."
+    "accountEnabled": "Lernzugriff für {email} aktiviert.",
+    "deleteAccount": "Konto löschen",
+    "deleteAccountTitle": "Lernkonto löschen?",
+    "deleteAccountDescription": "Dadurch wird das Lernkonto von {email} dauerhaft gelöscht, einschließlich Verknüpfungen und Anmeldelinks. Dies kann nicht rückgängig gemacht werden.",
+    "accountDeleted": "Lernkonto von {email} gelöscht."
   },
   "Portal": {
     "metaTitle": "Mitgliederportal",

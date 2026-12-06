@@ -59,13 +59,14 @@ export default async function AdminLearningPage({
       <LearningHealthPanel issues={healthIssues} />
 
       {canAuthor ? (
-        <Card>
+        <Card id="new-page" className="scroll-mt-4">
           <CardHeader>
             <CardTitle>{translate("newTitle")}</CardTitle>
             <CardDescription>{translate("newDescription")}</CardDescription>
           </CardHeader>
           <CardContent>
             <NewLearningPageForm
+              key={query.parentId ?? "root"}
               parents={parentOptions.filter(
                 (page) => page.kind === "GROUP" || page.kind === "CONTENT",
               )}

@@ -3182,7 +3182,11 @@
     "saving": "Сохранение...",
     "missingAccount": "Учётная запись не найдена.",
     "accountDisabled": "Доступ к учебному порталу для {email} отключён.",
-    "accountEnabled": "Доступ к учебному порталу для {email} включён."
+    "accountEnabled": "Доступ к учебному порталу для {email} включён.",
+    "deleteAccount": "Удалить аккаунт",
+    "deleteAccountTitle": "Удалить учебный аккаунт?",
+    "deleteAccountDescription": "Учебный аккаунт {email} будет удалён навсегда вместе со связями и ссылками для входа. Отменить это нельзя.",
+    "accountDeleted": "Учебный аккаунт {email} удалён."
   },
   "Portal": {
     "metaTitle": "Портал для участников",

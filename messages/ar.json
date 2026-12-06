@@ -3182,7 +3182,11 @@
     "saving": "جارٍ الحفظ...",
     "missingAccount": "لم يتم العثور على الحساب.",
     "accountDisabled": "تم تعطيل الوصول إلى التعلّم لـ {email}.",
-    "accountEnabled": "تم تفعيل الوصول إلى التعلّم لـ {email}."
+    "accountEnabled": "تم تفعيل الوصول إلى التعلّم لـ {email}.",
+    "deleteAccount": "حذف الحساب",
+    "deleteAccountTitle": "حذف حساب التعلّم؟",
+    "deleteAccountDescription": "سيؤدي هذا إلى حذف حساب التعلّم الخاص بـ {email} نهائيًا، بما في ذلك الارتباطات وروابط تسجيل الدخول. لا يمكن التراجع عن ذلك.",
+    "accountDeleted": "تم حذف حساب التعلّم الخاص بـ {email}."
   },
   "Portal": {
     "metaTitle": "بوابة الأعضاء",

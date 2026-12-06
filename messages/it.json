@@ -3182,7 +3182,11 @@
     "saving": "Salvataggio...",
     "missingAccount": "Account non trovato.",
     "accountDisabled": "Accesso alla didattica disattivato per {email}.",
-    "accountEnabled": "Accesso alla didattica attivato per {email}."
+    "accountEnabled": "Accesso alla didattica attivato per {email}.",
+    "deleteAccount": "Elimina account",
+    "deleteAccountTitle": "Eliminare l'account didattico?",
+    "deleteAccountDescription": "Elimina definitivamente l'account didattico di {email}, inclusi collegamenti e link di accesso. L'operazione non può essere annullata.",
+    "accountDeleted": "Account didattico di {email} eliminato."
   },
   "Portal": {
     "metaTitle": "Portale membri",

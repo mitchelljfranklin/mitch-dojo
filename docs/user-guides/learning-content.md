@@ -6,7 +6,7 @@ Staff build the learning portal from **Admin → Learning**. The page tree is th
 
 - **Page** — a real content page at `/learn/<slug>`.
 - **Group heading** — a dropdown label with no page of its own (for example "Your Journey" or "Curriculum").
-- Pages can contain other pages. The tree supports three levels.
+- Pages can contain other pages. The tree supports three levels. Use **Add child** on a row to create a child with that page already selected as the parent.
 - New pages are appended to the bottom of their level; use **Order** or the **Up / Down** controls to arrange siblings.
 - **Show in menu** off keeps a page reachable by link without listing it.
 - The school's **Home page** is set from a published page ("Set as home"); it becomes `/learn` for learners and is not repeated as a separate tree entry.

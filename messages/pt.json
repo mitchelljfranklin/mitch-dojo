@@ -3182,7 +3182,11 @@
     "saving": "Salvando...",
     "missingAccount": "Conta não encontrada.",
     "accountDisabled": "Acesso ao aprendizado desativado para {email}.",
-    "accountEnabled": "Acesso ao aprendizado ativado para {email}."
+    "accountEnabled": "Acesso ao aprendizado ativado para {email}.",
+    "deleteAccount": "Excluir conta",
+    "deleteAccountTitle": "Excluir conta de aprendizado?",
+    "deleteAccountDescription": "Isso exclui permanentemente a conta de aprendizado de {email}, incluindo vínculos e links de acesso. Não pode ser desfeito.",
+    "accountDeleted": "Conta de aprendizado de {email} excluída."
   },
   "Portal": {
     "metaTitle": "Portal de membros",

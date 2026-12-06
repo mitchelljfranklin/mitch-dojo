@@ -306,9 +306,23 @@ test.describe("learning content", () => {
 
     await page.goto("/admin/learning");
     await expect(page.getByText("No structural issues found.")).toBeVisible();
+
+    // "Add child" focuses the new-page form with that parent preselected.
+    await page
+      .getByRole("link", { name: `Add child: Your Journey ${suffix}` })
+      .click();
+    await page.waitForURL(/parentId=/);
+    const addChildParentId = new URL(page.url()).searchParams.get("parentId");
+    await expect(page.locator("#new-page-parent")).toHaveValue(
+      addChildParentId!,
+    );
+    await page.goto("/admin/learning");
+
     // Group pages have no slug input (disabled), so saving one exercises the
     // null-field path in the update schema.
-    await page.getByRole("link", { name: `Your Journey ${suffix}` }).click();
+    await page
+      .getByRole("link", { name: `Your Journey ${suffix}`, exact: true })
+      .click();
     await page.waitForURL(/\/admin\/learning\/[a-z0-9]+$/);
     await page.locator("#page-menu-label").fill(`Journey ${suffix}`);
     await page.getByRole("button", { name: "Save page" }).first().click();
