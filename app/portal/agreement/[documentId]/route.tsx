@@ -1,16 +1,13 @@
-import { cookies } from "next/headers";
 import { renderToBuffer } from "@react-pdf/renderer";
 
 import { getStudent } from "@/lib/db/students";
 import { getAgreementPdfSource } from "@/lib/db/agreements";
-import { portalHasStudent } from "@/lib/db/portal";
+import { getPortalAccess, portalAccessHasStudent } from "@/lib/portal-access";
 import { resolvePdfBrand } from "@/lib/pdf/brand";
 import { AgreementPdfDocument, shapeAgreementPdf } from "@/lib/pdf/agreement";
 import { getAgreementPdfLabels } from "@/lib/pdf/labels";
 
 export const dynamic = "force-dynamic";
-
-const PORTAL_COOKIE = "portal_token";
 
 // Token-authorized agreement PDF for the member portal — the token must grant
 // the student named in the query string.
@@ -19,11 +16,10 @@ export async function GET(
   { params }: { params: Promise<{ documentId: string }> },
 ) {
   const { documentId } = await params;
-  const cookieStore = await cookies();
-  const rawToken = cookieStore.get(PORTAL_COOKIE)?.value ?? "";
+  const access = await getPortalAccess();
   const studentId = new URL(request.url).searchParams.get("studentId") ?? "";
 
-  if (!studentId || !(await portalHasStudent(rawToken, studentId))) {
+  if (!access || !studentId || !portalAccessHasStudent(access, studentId)) {
     return new Response("Not found", { status: 404 });
   }
 

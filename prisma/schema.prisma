@@ -44,6 +44,7 @@ model User {
   createdAgreementDocs     AgreementDocument[]   @relation("AgreementDocumentCreatedBy")
   createdCampaigns         EmailCampaign[]       @relation("CampaignCreatedBy")
   createdGradingEvents     GradingEvent[]        @relation("GradingEventCreatedBy")
+  createdLearnerInvites    LearnerInvite[]       @relation("LearnerInviteCreatedBy")
   createdAgreementVersions AgreementVersion[]    @relation("AgreementVersionCreatedBy")
   recordedAgreements       StudentAgreement[]    @relation("AgreementRecordedBy")
   reportedIncidents        Incident[]            @relation("IncidentReportedBy")
@@ -128,6 +129,128 @@ model PortalToken {
   @@index([householdId])
   @@index([expiresAt])
   @@map("portal_tokens")
+}
+
+// Learner identities for the learning portal. Accounts are invite-only;
+// a student account is linked to itself, a guardian account to a household
+// (which grants every current and future sibling in that household).
+enum LearnerRelationship {
+  SELF
+  GUARDIAN
+}
+
+model LearnerAccount {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  name         String?
+  passwordHash String?
+  disabled     Boolean   @default(false)
+  lastLoginAt  DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  students        LearnerAccountStudent[]
+  households      LearnerAccountHousehold[]
+  ssoIdentities   LearnerSsoIdentity[]
+  signInTokens    LearnerSignInToken[]
+  resetTokens     LearnerPasswordResetToken[]
+  acceptedInvites LearnerInvite[]           @relation("LearnerInviteAcceptedBy")
+
+  @@map("learner_accounts")
+}
+
+model LearnerAccountStudent {
+  accountId    String
+  account      LearnerAccount       @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  studentId    String
+  student      Student              @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  relationship LearnerRelationship  @default(SELF)
+  createdAt    DateTime             @default(now())
+
+  @@id([accountId, studentId])
+  @@index([studentId])
+  @@map("learner_account_students")
+}
+
+model LearnerAccountHousehold {
+  accountId   String
+  account     LearnerAccount @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  householdId String
+  household   Household      @relation(fields: [householdId], references: [id], onDelete: Cascade)
+  createdAt   DateTime       @default(now())
+
+  @@id([accountId, householdId])
+  @@index([householdId])
+  @@map("learner_account_households")
+}
+
+// External identity linked to a learner account. Same shape as SsoIdentity,
+// deliberately separate so staff and learner identities can never collide.
+model LearnerSsoIdentity {
+  id         String         @id @default(cuid())
+  accountId  String
+  account    LearnerAccount @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  provider   String
+  providerId String
+  createdAt  DateTime       @default(now())
+
+  @@unique([provider, providerId])
+  @@index([accountId])
+  @@map("learner_sso_identities")
+}
+
+// Single-use invite. Exactly one of studentId/householdId is set (app-level
+// validation). The raw token travels in the email; only the hash is stored.
+model LearnerInvite {
+  id                String          @id @default(cuid())
+  email             String
+  name              String?
+  studentId         String?
+  student           Student?        @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  householdId       String?
+  household         Household?      @relation(fields: [householdId], references: [id], onDelete: Cascade)
+  tokenHash         String          @unique
+  expiresAt         DateTime
+  acceptedAt        DateTime?
+  acceptedAccountId String?
+  acceptedAccount   LearnerAccount? @relation("LearnerInviteAcceptedBy", fields: [acceptedAccountId], references: [id], onDelete: SetNull)
+  createdById       String?
+  createdBy         User?           @relation("LearnerInviteCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt         DateTime        @default(now())
+
+  @@index([email])
+  @@index([studentId])
+  @@index([householdId])
+  @@index([expiresAt])
+  @@map("learner_invites")
+}
+
+model LearnerSignInToken {
+  id        String         @id @default(cuid())
+  accountId String
+  account   LearnerAccount @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  tokenHash String         @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime       @default(now())
+
+  @@index([accountId])
+  @@index([expiresAt])
+  @@map("learner_sign_in_tokens")
+}
+
+model LearnerPasswordResetToken {
+  id        String         @id @default(cuid())
+  accountId String
+  account   LearnerAccount @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  tokenHash String         @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime       @default(now())
+
+  @@index([accountId])
+  @@index([expiresAt])
+  @@map("learner_password_reset_tokens")
 }
 
 model NotificationLog {
@@ -310,6 +433,8 @@ model Student {
   enrollments         Enrollment[]
   invoices            Invoice[]
   portalTokens        PortalToken[]
+  learnerAccounts     LearnerAccountStudent[]
+  learnerInvites      LearnerInvite[]
   agreements          StudentAgreement[]
   gradingEvents       GradingEventStudent[]
   incidents           Incident[]
@@ -909,6 +1034,8 @@ model Household {
 
   students     Student[]
   portalTokens PortalToken[]
+  learnerAccounts LearnerAccountHousehold[]
+  learnerInvites  LearnerInvite[]
 
   @@map("households")
 }

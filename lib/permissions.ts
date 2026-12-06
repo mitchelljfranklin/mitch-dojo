@@ -17,6 +17,10 @@ export const PERMISSIONS = {
   MEMBERSHIPS_EDIT: "memberships:edit",
   ANALYTICS_VIEW: "analytics:view",
   COMMUNICATIONS_EDIT: "communications:edit",
+  LEARNING_VIEW: "learning:view",
+  LEARNING_AUTHOR: "learning:author",
+  LEARNING_MANAGE: "learning:manage",
+  LEARNING_INVITE: "learning:invite",
   AUDIT_VIEW: "audit:view",
   USERS_MANAGE: "users:manage",
   ROLES_MANAGE: "roles:manage",
@@ -128,6 +132,28 @@ export const PERMISSION_GROUPS: readonly PermissionGroup[] = [
     ],
   },
   {
+    resource: "learning",
+    label: "Learning portal",
+    permissions: [
+      {
+        key: PERMISSIONS.LEARNING_VIEW,
+        label: "View learning pages & preview",
+      },
+      {
+        key: PERMISSIONS.LEARNING_AUTHOR,
+        label: "Create & edit draft learning pages",
+      },
+      {
+        key: PERMISSIONS.LEARNING_MANAGE,
+        label: "Publish & manage learning pages",
+      },
+      {
+        key: PERMISSIONS.LEARNING_INVITE,
+        label: "Invite members to the learning portal",
+      },
+    ],
+  },
+  {
     resource: "administration",
     label: "Administration",
     permissions: [
@@ -167,6 +193,9 @@ const TRAINER_PERMISSIONS: readonly Permission[] = [
   PERMISSIONS.BELTS_EDIT,
   PERMISSIONS.MEMBERSHIPS_VIEW,
   PERMISSIONS.ANALYTICS_VIEW,
+  PERMISSIONS.LEARNING_VIEW,
+  PERMISSIONS.LEARNING_AUTHOR,
+  PERMISSIONS.LEARNING_INVITE,
   PERMISSIONS.PROFILE_VIEW,
 ];
 
@@ -178,6 +207,7 @@ const VIEWER_PERMISSIONS: readonly Permission[] = [
   PERMISSIONS.BELTS_VIEW,
   PERMISSIONS.MEMBERSHIPS_VIEW,
   PERMISSIONS.ANALYTICS_VIEW,
+  PERMISSIONS.LEARNING_VIEW,
   PERMISSIONS.PROFILE_VIEW,
 ];
 

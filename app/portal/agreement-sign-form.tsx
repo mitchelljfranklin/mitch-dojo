@@ -13,6 +13,7 @@ import { signPortalAgreementAction } from "./sign-action";
 type PortalAgreementSignFormProps = {
   documentId: string;
   documentLabel: string;
+  studentId: string;
 };
 
 type PortalSignState = { ok: boolean; message: string } | undefined;
@@ -24,6 +25,7 @@ type PortalSignState = { ok: boolean; message: string } | undefined;
 export function PortalAgreementSignForm({
   documentId,
   documentLabel,
+  studentId,
 }: PortalAgreementSignFormProps) {
   const router = useRouter();
   const translate = useTranslations("Portal.sign");
@@ -41,6 +43,7 @@ export function PortalAgreementSignForm({
   return (
     <form action={formAction} className="mt-3 flex flex-col gap-3">
       <input type="hidden" name="documentId" value={documentId} />
+      <input type="hidden" name="studentId" value={studentId} />
       <label className="flex items-start gap-2 text-sm">
         <Checkbox name="confirmed" required />
         <span>{translate("confirmation")}</span>

@@ -1,6 +1,6 @@
 "use server";
 
-import { cookies, headers } from "next/headers";
+import { headers } from "next/headers";
 import { getTranslations } from "next-intl/server";
 
 import { getClientIp } from "@/lib/client-ip";
@@ -9,12 +9,11 @@ import {
   signAgreementViaPortal,
   getAgreementDocumentById,
 } from "@/lib/db/agreements";
-import { verifyPortalToken } from "@/lib/db/portal";
+import { getPortalAccess, portalAccessHasStudent } from "@/lib/portal-access";
 import { logSystemAudit, AUDIT_ACTIONS } from "@/lib/db/audit";
 
 export type PortalSignState = { ok: boolean; message: string } | undefined;
 
-const PORTAL_COOKIE = "portal_token";
 const PORTAL_SIGNS_PER_MIN = 10;
 
 // Portal digital signing. The portal token (cookie, set by the portal page)
@@ -33,11 +32,9 @@ export async function signPortalAgreementAction(
     };
   }
 
-  const cookieStore = await cookies();
-  const studentId = await verifyPortalToken(
-    cookieStore.get(PORTAL_COOKIE)?.value ?? "",
-  );
-  if (!studentId) {
+  const access = await getPortalAccess();
+  const studentId = String(formData.get("studentId") ?? "");
+  if (!access || !studentId || !portalAccessHasStudent(access, studentId)) {
     return {
       ok: false,
       message: translate("expired"),

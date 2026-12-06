@@ -1,0 +1,46 @@
+# Learning
+
+The Learning module is the school's private learning portal: curriculum pages, rank-gated material, and the class schedule. Everything sits behind a learner sign-in — there are no public learning pages and no search-engine indexing.
+
+::: info Access layer available first
+Phase 1 ships learner accounts, invitations, SSO and the shared member-portal session. The page editor, menu and rank rules follow in the Learning module.
+:::
+
+## Learner accounts
+
+Accounts are invite-only. Staff invite a student or a household from the record; the student or guardian sets a password, continues with SSO, or signs in later with an emailed one-time link.
+
+- A student account is linked to that student.
+- A household account is linked to the household and can switch between its children.
+- Staff accounts are separate; learner sessions cannot reach the staff dashboard.
+
+Invite expiry is 14 days and sign-in links are valid for 15 minutes. Pending invites can be revoked from the student's **Learning portal** card.
+
+## Permissions
+
+| Permission | Purpose |
+|---|---|
+| `learning:view` | View learning pages and use **Preview as learner** |
+| `learning:author` | Create and edit drafts; cannot publish |
+| `learning:manage` | Publish, reorder, and delete pages |
+| `learning:invite` | Send and revoke learner invites |
+
+Trainers receive view, author and invite by default. Admin has all permissions; custom roles can grant any subset.
+
+## SSO
+
+Learner SSO reuses the providers configured under **Admin → Sign-in & SSO**. The IdP applications need the learner callback URLs in addition to the staff ones:
+
+- `https://your-dojo.example.com/api/learner-auth/callback/microsoft-entra-id`
+- `https://your-dojo.example.com/api/learner-auth/callback/google`
+- `https://your-dojo.example.com/api/learner-auth/callback/oidc`
+
+Unknown emails are not auto-provisioned. A verified IdP email must match an existing learner account or a pending invite.
+
+## Session model
+
+The learner portal has its own Auth.js instance at `/api/learner-auth` with its own cookie names. The member portal (`/portal`) accepts either a learner session or the legacy emailed portal token, so existing links keep working while accounts are introduced.
+
+## Email
+
+Invite, sign-in-link and password-reset emails use the school's default language and branding, and are recorded in the email log. SMTP must be configured before invitations can be sent.

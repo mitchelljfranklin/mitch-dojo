@@ -1,0 +1,275 @@
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+
+import { prisma } from "@/lib/prisma";
+import { createStudent, deleteStudent } from "@/lib/db/students";
+import { createHousehold, deleteHousehold } from "@/lib/db/households";
+import { createLocation, deleteLocation } from "@/lib/db/locations";
+import { createDiscipline, deleteDiscipline } from "@/lib/db/belts";
+import {
+  acceptLearnerInvite,
+  accountCanAccessStudent,
+  consumeLearnerMagicToken,
+  consumeLearnerResetToken,
+  createLearnerAccount,
+  createLearnerInvite,
+  createLearnerMagicToken,
+  createLearnerResetToken,
+  findLearnerAccountByEmail,
+  findLearnerInviteByToken,
+  getHouseholdLearnerAccess,
+  getStudentLearnerAccess,
+  listAccessibleStudents,
+  resolveSsoLearner,
+  setLearnerPassword,
+  verifyLearnerCredentials,
+} from "@/lib/db/learners";
+
+const hasTestDatabase = Boolean(process.env.TEST_DATABASE_URL);
+const suffix = Date.now().toString(36);
+
+let locationId: string;
+let disciplineId: string;
+let householdId: string;
+let studentAId: string;
+let studentBId: string;
+
+const familyEmail = `family-${suffix}@example.com`;
+const studentAEmail = `alice-${suffix}@example.com`;
+
+beforeAll(async () => {
+  const location = await createLocation({
+    name: `Learners Dojo ${suffix}`,
+    address: null,
+    phone: null,
+    email: null,
+    isActive: true,
+    sortOrder: 90,
+  });
+  locationId = location.id;
+  const discipline = await createDiscipline(`Learners Karate ${suffix}`);
+  disciplineId = discipline.id;
+  householdId = await createHousehold({
+    name: `Learner Family ${suffix}`,
+    contactName: "Family Contact",
+    contactEmail: familyEmail,
+    contactPhone: null,
+    notes: null,
+  });
+
+  studentAId = await createStudent({
+    firstName: "Alice",
+    lastName: `Learner${suffix}`,
+    email: studentAEmail,
+    phone: null,
+    dateOfBirth: null,
+    emergencyContactName: null,
+    emergencyContactPhone: null,
+    guardianName: null,
+    guardianEmail: null,
+    guardianPhone: null,
+    guardianRelationship: null,
+    medicalMedications: null,
+    medicalConditions: null,
+    medicalInjuries: null,
+    addressLine: null,
+    city: null,
+    state: null,
+    postcode: null,
+    country: null,
+    notes: null,
+    status: "ACTIVE",
+    householdId,
+    locationIds: [locationId],
+    primaryLocationId: locationId,
+    disciplineIds: [disciplineId],
+  });
+
+  studentBId = await createStudent({
+    firstName: "Bobby",
+    lastName: `Learner${suffix}`,
+    email: `bobby-${suffix}@example.com`,
+    phone: null,
+    dateOfBirth: null,
+    emergencyContactName: null,
+    emergencyContactPhone: null,
+    guardianName: null,
+    guardianEmail: null,
+    guardianPhone: null,
+    guardianRelationship: null,
+    medicalMedications: null,
+    medicalConditions: null,
+    medicalInjuries: null,
+    addressLine: null,
+    city: null,
+    state: null,
+    postcode: null,
+    country: null,
+    notes: null,
+    status: "ACTIVE",
+    householdId,
+    locationIds: [locationId],
+    primaryLocationId: locationId,
+    disciplineIds: [disciplineId],
+  });
+});
+
+afterAll(async () => {
+  await prisma.learnerInvite
+    .deleteMany({ where: { email: { contains: suffix } } })
+    .catch(() => undefined);
+  await prisma.learnerAccount
+    .deleteMany({ where: { email: { contains: suffix } } })
+    .catch(() => undefined);
+  if (studentAId) await deleteStudent(studentAId).catch(() => undefined);
+  if (studentBId) await deleteStudent(studentBId).catch(() => undefined);
+  if (householdId) await deleteHousehold(householdId).catch(() => undefined);
+  await deleteDiscipline(disciplineId).catch(() => undefined);
+  await deleteLocation(locationId).catch(() => undefined);
+  await prisma.$disconnect();
+});
+
+describe.skipIf(!hasTestDatabase)("learner accounts", () => {
+  it("invites a student, links the account, and grants access", async () => {
+    const invite = await createLearnerInvite({
+      email: studentAEmail,
+      name: "Alice Learner",
+      studentId: studentAId,
+      createdById: null,
+    });
+    const details = await findLearnerInviteByToken(invite.rawToken);
+    expect(details?.studentName).toContain("Alice");
+
+    const account = await createLearnerAccount({
+      email: studentAEmail,
+      name: "Alice Learner",
+      password: "correct-horse-battery",
+    });
+    expect(await acceptLearnerInvite(invite.rawToken, account.id)).toBe(true);
+    expect(await accountCanAccessStudent(account.id, studentAId)).toBe(true);
+    expect(await accountCanAccessStudent(account.id, studentBId)).toBe(false);
+
+    const students = await listAccessibleStudents(account.id);
+    expect(students.map((student) => student.id)).toEqual([studentAId]);
+
+    const summary = await getStudentLearnerAccess(studentAId);
+    expect(summary.accounts.map((row) => row.email)).toContain(studentAEmail);
+
+    expect(
+      await verifyLearnerCredentials(studentAEmail, "correct-horse-battery"),
+    ).not.toBeNull();
+    expect(
+      await verifyLearnerCredentials(studentAEmail, "wrong-password"),
+    ).toBeNull();
+  });
+
+  it("links a household account to every sibling", async () => {
+    const invite = await createLearnerInvite({
+      email: familyEmail,
+      name: "Family Contact",
+      householdId,
+      createdById: null,
+    });
+    const account = await createLearnerAccount({
+      email: familyEmail,
+      name: "Family Contact",
+      password: "correct-horse-battery",
+    });
+    expect(await acceptLearnerInvite(invite.rawToken, account.id)).toBe(true);
+
+    const students = await listAccessibleStudents(account.id);
+    expect(students.map((student) => student.id).sort()).toEqual(
+      [studentAId, studentBId].sort(),
+    );
+    expect(await accountCanAccessStudent(account.id, studentBId)).toBe(true);
+
+    const summary = await getHouseholdLearnerAccess(householdId);
+    expect(summary.accounts.map((row) => row.email)).toContain(familyEmail);
+  });
+
+  it("consumes magic-link and reset tokens exactly once", async () => {
+    const account = await findLearnerAccountByEmail(studentAEmail);
+    expect(account).not.toBeNull();
+
+    const magic = await createLearnerMagicToken(account!.id);
+    expect((await consumeLearnerMagicToken(magic.rawToken))?.id).toBe(
+      account!.id,
+    );
+    expect(await consumeLearnerMagicToken(magic.rawToken)).toBeNull();
+
+    const reset = await createLearnerResetToken(account!.id);
+    expect((await consumeLearnerResetToken(reset.rawToken))?.id).toBe(
+      account!.id,
+    );
+    expect(await consumeLearnerResetToken(reset.rawToken)).toBeNull();
+
+    await setLearnerPassword(account!.id, "new-password-1234");
+    expect(
+      await verifyLearnerCredentials(studentAEmail, "new-password-1234"),
+    ).not.toBeNull();
+  });
+
+  it("replaces an older pending invite when resending", async () => {
+    const first = await createLearnerInvite({
+      email: `resend-${suffix}@example.com`,
+      studentId: studentAId,
+      createdById: null,
+    });
+    const second = await createLearnerInvite({
+      email: `resend-${suffix}@example.com`,
+      studentId: studentAId,
+      createdById: null,
+    });
+
+    expect(await findLearnerInviteByToken(first.rawToken)).toBeNull();
+    expect(await findLearnerInviteByToken(second.rawToken)).not.toBeNull();
+  });
+
+  it("resolves SSO only for an existing account or a pending invite", async () => {
+    expect(
+      await resolveSsoLearner({
+        provider: "google",
+        providerId: `unknown-${suffix}`,
+        email: `nobody-${suffix}@example.com`,
+        name: "Nobody",
+        emailVerified: true,
+      }),
+    ).toBeNull();
+
+    const ssoEmail = `sso-${suffix}@example.com`;
+    const invite = await createLearnerInvite({
+      email: ssoEmail,
+      studentId: studentBId,
+      createdById: null,
+    });
+
+    const account = await resolveSsoLearner({
+      provider: "google",
+      providerId: `google-${suffix}`,
+      email: ssoEmail,
+      name: "SSO Learner",
+      emailVerified: true,
+    });
+    expect(account?.email).toBe(ssoEmail);
+    expect(await accountCanAccessStudent(account!.id, studentBId)).toBe(true);
+    expect(await findLearnerInviteByToken(invite.rawToken)).not.toBeNull();
+
+    const again = await resolveSsoLearner({
+      provider: "google",
+      providerId: `google-${suffix}`,
+      email: ssoEmail,
+      name: "SSO Learner",
+      emailVerified: true,
+    });
+    expect(again?.id).toBe(account!.id);
+
+    expect(
+      await resolveSsoLearner({
+        provider: "google",
+        providerId: `unverified-${suffix}`,
+        email: ssoEmail,
+        name: "SSO Learner",
+        emailVerified: false,
+      }),
+    ).toBeNull();
+  });
+});

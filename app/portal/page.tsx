@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { cookies, headers } from "next/headers";
+import { headers } from "next/headers";
 import type { Metadata } from "next";
 import { getFormatter, getTranslations } from "next-intl/server";
 
@@ -17,14 +17,13 @@ import {
 import { getClientIp } from "@/lib/client-ip";
 import { rateLimit } from "@/lib/rate-limit";
 import {
-  getHouseholdPortalChildren,
   getPortalAttendance,
   getPortalContact,
   getPortalInvoices,
   getPortalStudent,
   getPortalUpcomingSessions,
-  resolvePortalToken,
 } from "@/lib/db/portal";
+import { getPortalAccess } from "@/lib/portal-access";
 import { getStudentAgreementStatuses } from "@/lib/db/agreements";
 import ReactMarkdown from "react-markdown";
 import { PortalAgreementSignForm } from "./agreement-sign-form";
@@ -42,7 +41,6 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-const PORTAL_COOKIE = "portal_token";
 const PORTAL_LOADS_PER_MIN = 30;
 
 type PortalPageProps = {
@@ -52,6 +50,8 @@ type PortalPageProps = {
 export default async function PortalPage({ searchParams }: PortalPageProps) {
   const query = await searchParams;
   const translate = await getTranslations("Portal");
+  const translateLearner = await getTranslations("Learner.login");
+  const translateAccount = await getTranslations("Learner.account");
   const formatter = await getFormatter();
 
   const requestHeaders = await headers();
@@ -71,9 +71,7 @@ export default async function PortalPage({ searchParams }: PortalPageProps) {
     );
   }
 
-  const cookieStore = await cookies();
-  const rawToken = cookieStore.get(PORTAL_COOKIE)?.value ?? "";
-  const access = await resolvePortalToken(rawToken);
+  const access = await getPortalAccess();
 
   if (!access) {
     return (
@@ -87,17 +85,20 @@ export default async function PortalPage({ searchParams }: PortalPageProps) {
                 : translate("accessExpired")}
             </CardDescription>
           </CardHeader>
+          <CardContent>
+            <Button asChild size="sm">
+              <Link href="/learn/login">{translateLearner("signIn")}</Link>
+            </Button>
+          </CardContent>
         </Card>
       </PortalShell>
     );
   }
 
-  // A household token shows all of a family's children; one child is selected
-  // at a time via ?child=. A student token has a single child.
-  const children = access.householdId
-    ? await getHouseholdPortalChildren(access.householdId)
-    : [];
-  const studentId = access.studentId ?? children[0]?.id ?? null;
+  // A household account/token shows all of a family's children; one child is
+  // selected at a time via ?child=. A student account/token has one child.
+  const children = access.students;
+  const studentId = children[0]?.id ?? null;
 
   if (!studentId) {
     return (
@@ -115,9 +116,7 @@ export default async function PortalPage({ searchParams }: PortalPageProps) {
   }
 
   const activeChildId =
-    access.householdId &&
-    query.child &&
-    children.some((child) => child.id === query.child)
+    query.child && children.some((child) => child.id === query.child)
       ? query.child
       : studentId;
 
@@ -216,6 +215,11 @@ export default async function PortalPage({ searchParams }: PortalPageProps) {
               {translate("addToCalendar")}
             </a>
           </Button>
+          {access.source === "learner" ? (
+            <Button asChild variant="outline" size="sm">
+              <Link href="/learn/account">{translateAccount("title")}</Link>
+            </Button>
+          ) : null}
           <form action={portalSignOutAction}>
             <Button type="submit" variant="outline" size="sm">
               {translate("signOut")}
@@ -480,6 +484,7 @@ export default async function PortalPage({ searchParams }: PortalPageProps) {
                     <PortalAgreementSignForm
                       documentId={status.documentId}
                       documentLabel={status.title}
+                      studentId={activeChildId}
                     />
                   )}
                   <a

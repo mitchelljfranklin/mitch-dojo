@@ -305,12 +305,13 @@ export async function sendEmail(
   }
 }
 
-// One-off group email (announcements/campaigns): the branded shell and
-// delivery logging of the template path, but the subject/body are composed
-// directly (no template/token layer). Deduped per recipient by the caller's
-// assessmentId so a batch retry never double-sends.
-export async function sendBulkEmail(
+// System/bulk email: the branded shell and delivery logging of the template
+// path, but the subject/body are composed directly (no admin template). Used
+// by campaigns and by transactional learner-auth emails. Deduped per recipient
+// by the caller's assessmentId when provided.
+export async function sendSystemEmail(
   to: string,
+  type: string,
   subject: string,
   body: string,
   options?: { assessmentId?: string; sentById?: string },
@@ -338,7 +339,7 @@ export async function sendBulkEmail(
 
   const notificationLogId = await createNotificationLog({
     assessmentId: options?.assessmentId,
-    type: "CAMPAIGN",
+    type,
     sentTo: to,
     subject,
     status: "FAILED",
@@ -387,7 +388,7 @@ export async function sendBulkEmail(
       sendError instanceof Error
         ? sendError.message
         : translate("unknownError");
-    console.error("Failed to send campaign email:", errorMessage);
+    console.error("Failed to send email:", errorMessage);
     await updateNotificationLogStatus(
       notificationLogId,
       "FAILED",
@@ -395,6 +396,15 @@ export async function sendBulkEmail(
     );
     return { ok: false, subject, notificationLogId };
   }
+}
+
+export async function sendBulkEmail(
+  to: string,
+  subject: string,
+  body: string,
+  options?: { assessmentId?: string; sentById?: string },
+): Promise<SendEmailResult> {
+  return sendSystemEmail(to, "CAMPAIGN", subject, body, options);
 }
 
 export async function sendTestEmail(
