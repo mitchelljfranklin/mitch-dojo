@@ -3182,7 +3182,11 @@
     "saving": "सहेजा जा रहा है...",
     "missingAccount": "खाता नहीं मिला।",
     "accountDisabled": "{email} के लिए लर्निंग पहुँच अक्षम कर दी गई।",
-    "accountEnabled": "{email} के लिए लर्निंग पहुँच सक्षम कर दी गई।"
+    "accountEnabled": "{email} के लिए लर्निंग पहुँच सक्षम कर दी गई।",
+    "deleteAccount": "खाता हटाएँ",
+    "deleteAccountTitle": "क्या लर्निंग खाता हटाएँ?",
+    "deleteAccountDescription": "इससे {email} का लर्निंग खाता, उसके लिंक और साइन-इन लिंक स्थायी रूप से हट जाएँगे। इसे पूर्ववत नहीं किया जा सकता।",
+    "accountDeleted": "{email} का लर्निंग खाता हटा दिया गया।"
   },
   "Portal": {
     "metaTitle": "सदस्य पोर्टल",

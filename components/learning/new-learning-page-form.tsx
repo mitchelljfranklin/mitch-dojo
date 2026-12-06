@@ -49,6 +49,7 @@ export function NewLearningPageForm({
           maxLength={160}
           value={title}
           onChange={(event) => setTitle(event.target.value)}
+          autoFocus={Boolean(defaultParentId)}
           placeholder={translate("form.titlePlaceholder")}
         />
       </div>

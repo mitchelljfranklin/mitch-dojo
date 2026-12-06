@@ -142,7 +142,10 @@ function TreeRows({
                   variant="ghost"
                   className="h-7 px-2 text-xs"
                 >
-                  <Link href={`/admin/learning?parentId=${page.id}`}>
+                  <Link
+                    href={`/admin/learning?parentId=${page.id}#new-page`}
+                    aria-label={`${labels.addChild}: ${page.title}`}
+                  >
                     {labels.addChild}
                   </Link>
                 </Button>

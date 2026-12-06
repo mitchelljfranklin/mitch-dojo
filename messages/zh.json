@@ -3182,7 +3182,11 @@
     "saving": "正在保存...",
     "missingAccount": "未找到账户。",
     "accountDisabled": "已停用 {email} 的学习访问权限。",
-    "accountEnabled": "已启用 {email} 的学习访问权限。"
+    "accountEnabled": "已启用 {email} 的学习访问权限。",
+    "deleteAccount": "删除账户",
+    "deleteAccountTitle": "删除学习账户？",
+    "deleteAccountDescription": "这将永久删除 {email} 的学习账户，包括关联和登录链接。此操作无法撤销。",
+    "accountDeleted": "已删除 {email} 的学习账户。"
   },
   "Portal": {
     "metaTitle": "会员门户",

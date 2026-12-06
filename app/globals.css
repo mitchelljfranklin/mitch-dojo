@@ -194,6 +194,14 @@
 .learning-editor .mdxeditor-toolbar button {
   color: var(--muted-foreground);
 }
+/* Only the group's own chevron rotates; nested groups keep their own state. */
+.learning-menu-chevron {
+  transition: transform 150ms ease;
+}
+.learning-menu-group[open] > summary .learning-menu-chevron {
+  transform: rotate(90deg);
+}
+
 .learning-editor .mdxeditor-toolbar button:hover {
   background-color: var(--accent);
   color: var(--accent-foreground);

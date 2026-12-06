@@ -3182,7 +3182,11 @@
     "saving": "Enregistrement...",
     "missingAccount": "Compte introuvable.",
     "accountDisabled": "Accès à l'apprentissage désactivé pour {email}.",
-    "accountEnabled": "Accès à l'apprentissage activé pour {email}."
+    "accountEnabled": "Accès à l'apprentissage activé pour {email}.",
+    "deleteAccount": "Supprimer le compte",
+    "deleteAccountTitle": "Supprimer le compte d'apprentissage ?",
+    "deleteAccountDescription": "Cela supprime définitivement le compte d'apprentissage de {email}, y compris ses liens et liens de connexion. Action irréversible.",
+    "accountDeleted": "Compte d'apprentissage de {email} supprimé."
   },
   "Portal": {
     "metaTitle": "Portail des membres",

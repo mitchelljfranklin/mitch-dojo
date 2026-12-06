@@ -164,7 +164,7 @@ const components: Components = {
         alt={alt ?? ""}
         width={typeof width === "number" ? width : undefined}
         height={typeof height === "number" ? height : undefined}
-        className="my-3 h-auto max-w-full rounded-md border"
+        className="my-3 h-auto max-w-full"
       />
     );
   },

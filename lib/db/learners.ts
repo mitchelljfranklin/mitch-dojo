@@ -125,6 +125,20 @@ export async function setLearnerPassword(
   ]);
 }
 
+// Permanently removes a learner account and every link/token that belongs to
+// it. Accepted invites keep their row but lose the account reference (SetNull).
+export async function deleteLearnerAccount(
+  accountId: string,
+): Promise<string | null> {
+  const account = await prisma.learnerAccount.findUnique({
+    where: { id: accountId },
+    select: { email: true },
+  });
+  if (!account) return null;
+  await prisma.learnerAccount.delete({ where: { id: accountId } });
+  return account.email;
+}
+
 export async function recordLearnerLogin(accountId: string): Promise<void> {
   await prisma.learnerAccount
     .update({

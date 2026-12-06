@@ -33,6 +33,13 @@ The learner sign-in page supports all three paths at once:
 
 SSO is invite-only too: an unknown email is never auto-provisioned. Signing in with an IdP only works when the verified email matches an existing learner account or a pending invite.
 
+## Disabling or deleting an account
+
+The **Learning portal** card on a student (or household) record lists linked accounts:
+
+- **Disable access** blocks sign-in immediately and can be reversed; the account and its links stay in place.
+- **Delete account** permanently removes the account, its student/household links and any outstanding one-time sign-in or reset links, and writes an audit entry. Use it when a learner should be fully cleared rather than paused. A deleted account can be recreated by sending a new invite.
+
 ## Member portal
 
 Once signed in, the member portal behaves exactly as before — progress, upcoming classes, invoices, agreements, contact details, and the calendar download. A guardian account can switch between the children in the household with the child selector.

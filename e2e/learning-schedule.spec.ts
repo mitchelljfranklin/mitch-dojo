@@ -164,7 +164,7 @@ test.describe("learning schedule", () => {
     ).toBeVisible();
     await expect(page).toHaveURL(/\/admin\/learning$/);
 
-    await page.getByRole("link", { name: scheduleTitle }).click();
+    await page.getByRole("link", { name: scheduleTitle, exact: true }).click();
     await page.waitForURL(/\/admin\/learning\/[a-z0-9]+$/);
     await page.getByRole("link", { name: "Preview" }).click();
     await page.waitForURL(/\/admin\/learning\/preview\//);

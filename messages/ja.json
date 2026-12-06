@@ -3182,7 +3182,11 @@
     "saving": "保存中...",
     "missingAccount": "アカウントが見つかりません。",
     "accountDisabled": "{email} の学習アクセスを無効にしました。",
-    "accountEnabled": "{email} の学習アクセスを有効にしました。"
+    "accountEnabled": "{email} の学習アクセスを有効にしました。",
+    "deleteAccount": "アカウントを削除",
+    "deleteAccountTitle": "学習アカウントを削除しますか？",
+    "deleteAccountDescription": "{email} の学習アカウント（リンクとサインインリンクを含む）を完全に削除します。元に戻せません。",
+    "accountDeleted": "{email} の学習アカウントを削除しました。"
   },
   "Portal": {
     "metaTitle": "メンバーポータル",
