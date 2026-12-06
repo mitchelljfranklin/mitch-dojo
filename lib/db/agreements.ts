@@ -160,7 +160,6 @@ export type AgreementPdfSource = {
   signature: {
     signedByName: string;
     signedAt: Date;
-    method: "PORTAL" | "STAFF";
   } | null;
 };
 
@@ -186,7 +185,6 @@ export async function getAgreementPdfSource(
         version: true,
         signedByName: true,
         signedAt: true,
-        method: true,
       },
     }),
   ]);
@@ -221,7 +219,6 @@ export async function getAgreementPdfSource(
     signature: {
       signedByName: signature.signedByName,
       signedAt: signature.signedAt,
-      method: signature.method,
     },
   };
 }

@@ -7,7 +7,6 @@ import type { AgreementPdfLabels } from "./labels";
 export type AgreementSignature = {
   signedByName: string;
   signedAt: Date;
-  method: "PORTAL" | "STAFF";
 };
 
 export type AgreementInline = {
@@ -107,14 +106,12 @@ function toInline(
       case "codespan":
         parts.push({ text: token.text, ...style, code: true });
         break;
-      case "link":
-        parts.push(
-          ...toInline(token.tokens, {
-            ...style,
-            href: decodeEntities(token.href),
-          }),
-        );
+      case "link": {
+        const href = decodeEntities(token.href);
+        const safeHref = /^(?:https?:|mailto:)/i.test(href) ? href : undefined;
+        parts.push(...toInline(token.tokens, { ...style, href: safeHref }));
         break;
+      }
       case "br":
         parts.push({ text: "\n", ...style });
         break;
@@ -151,6 +148,12 @@ function collectListItems(
     for (const child of children) {
       if (child.type === "text" || child.type === "paragraph") {
         content.push(...toInline(child.tokens));
+      } else if (
+        child.type !== "list" &&
+        "text" in child &&
+        typeof child.text === "string"
+      ) {
+        content.push({ text: decodeEntities(child.text) });
       }
     }
 
@@ -163,6 +166,20 @@ function collectListItems(
     for (const child of children) {
       if (child.type === "list") {
         collectListItems(child, depth + 1, items);
+      }
+    }
+  }
+}
+
+function appendQuoteList(list: Tokens.List, content: AgreementInline[]): void {
+  for (const item of list.items) {
+    content.push(
+      { text: "\n" },
+      { text: item.task ? (item.checked ? "☑ " : "☐ ") : "• " },
+    );
+    for (const child of item.tokens as MarkedToken[]) {
+      if (child.type === "text" || child.type === "paragraph") {
+        content.push(...toInline(child.tokens));
       }
     }
   }
@@ -204,9 +221,12 @@ export function parseAgreementMarkdown(markdown: string): AgreementBlock[] {
       }
       case "blockquote": {
         const content: AgreementInline[] = [];
-        for (const child of token.tokens) {
+        for (const child of token.tokens as MarkedToken[]) {
           if (child.type === "paragraph" || child.type === "text") {
+            if (content.length > 0) content.push({ text: "\n" });
             content.push(...toInline(child.tokens));
+          } else if (child.type === "list") {
+            appendQuoteList(child, content);
           }
         }
         blocks.push({ type: "quote", content });

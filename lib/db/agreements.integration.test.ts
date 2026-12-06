@@ -231,7 +231,6 @@ describe.skipIf(!hasTestDatabase)("agreements", () => {
     expect(signed!.signature).toEqual({
       signedByName: "Tutor Legal",
       signedAt: new Date("2026-10-21T10:30:00Z"),
-      method: "STAFF",
     });
 
     const unsigned = await createDocument({

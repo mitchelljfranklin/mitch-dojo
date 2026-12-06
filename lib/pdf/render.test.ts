@@ -238,7 +238,6 @@ describe("PDF documents", () => {
       signature: {
         signedByName: "Tutor Legal",
         signedAt: new Date("2026-10-21T10:30:00Z"),
-        method: "PORTAL",
       },
     });
     const buffer = await renderToBuffer(

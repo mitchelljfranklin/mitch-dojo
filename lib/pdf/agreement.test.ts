@@ -117,6 +117,32 @@ describe("parseAgreementMarkdown", () => {
     });
   });
 
+  it("drops unsafe link schemes but keeps their text", () => {
+    const blocks = parseAgreementMarkdown("[click](javascript:alert(1))");
+
+    expect(blocks[0]).toEqual({
+      type: "paragraph",
+      content: [{ text: "click" }],
+    });
+  });
+
+  it("keeps list content inside a blockquote", () => {
+    const blocks = parseAgreementMarkdown("> Before\n>\n> - one\n> - two");
+
+    expect(blocks[0]).toEqual({
+      type: "quote",
+      content: [
+        { text: "Before" },
+        { text: "\n" },
+        { text: "• " },
+        { text: "one" },
+        { text: "\n" },
+        { text: "• " },
+        { text: "two" },
+      ],
+    });
+  });
+
   it("keeps raw HTML as readable text instead of dropping it", () => {
     const blocks = parseAgreementMarkdown("<strong>Raw</strong> text");
 
