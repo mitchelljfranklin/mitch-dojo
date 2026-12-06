@@ -5,6 +5,7 @@ import { getTranslations } from "next-intl/server";
 import { BrandMark } from "@/components/brand-mark";
 import { LocaleSwitcher } from "@/components/locale-switcher";
 import { LearningChildSwitcher } from "@/components/learning/learning-child-switcher";
+import { LearningMobileNav } from "@/components/learning/learning-mobile-nav";
 import { LearningNav } from "@/components/learning/learning-nav";
 import { Button } from "@/components/ui/button";
 import { learnerSignOutAction } from "@/lib/actions/learner-auth";
@@ -39,11 +40,19 @@ export default async function LearningContentLayout({
             <BrandMark />
           </Link>
           <div className="flex flex-wrap items-center gap-2">
+            <div className="md:hidden">
+              <LearningMobileNav>
+                <LearningNav nodes={menu} />
+              </LearningMobileNav>
+            </div>
             <LearningChildSwitcher
               students={context.students}
               activeStudentId={context.activeStudentId}
             />
             <LocaleSwitcher />
+            <Button asChild size="sm" variant="outline">
+              <Link href="/portal">{translateAccount("openPortal")}</Link>
+            </Button>
             <Button asChild size="sm" variant="outline">
               <Link href="/learn/account">{translateAccount("title")}</Link>
             </Button>
@@ -57,7 +66,7 @@ export default async function LearningContentLayout({
       </header>
 
       <div className="mx-auto grid max-w-6xl gap-6 p-4 md:grid-cols-[220px_minmax(0,1fr)]">
-        <aside className="md:border-r md:pr-4">
+        <aside className="hidden md:block md:border-r md:pr-4">
           <LearningNav nodes={menu} />
         </aside>
         <main className="min-w-0">{children}</main>

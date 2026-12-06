@@ -41,7 +41,7 @@ principles:
 | — | **Admin area**: sidebar regrouping (Overview/Operations/People/Management) and the settings area restructured into 18 sections across 7 groups (Workspace, Storage, Programs, Email, Locations, Access & security, Platform) at `/admin/*` with a `/settings` compatibility shim | Done |
 | 11c | **SSO + break glass** (ported from mitch-risk): Microsoft Entra ID / Google / generic OIDC sign-in with DB-backed encrypted client secrets, email-match linking, JIT provisioning with a default role, allowed-domain restriction, SSO-only mode with anti-lock-out, and single-use break-glass URLs (24h, bcrypt-hashed, rate-limited) | Done |
 | 11d | **Compliance**: permission-gated health & medical PHI, school-managed versioned agreements (add/rename/disable/delete, versioned from v0), Markdown-rendered printable agreement PDF (signed downloads reproduce the signed version), member-portal digital signing (confirm + typed name) and staff-recorded paper fallback | Done |
-| 11e | **Learning portal**: invite-only learner accounts (password, SSO, magic-link sign-in), student and guardian/household links, a separate learner Auth.js session, portal access for accounts and legacy links, `learning:*` permissions and invitations from student/household records; a managed page tree/menu with draft/publish, Markdown images, unlisted YouTube video, unused-image cleanup and menu-health checks, and any-of discipline/rank gating (locked links + hidden pages); a derived class schedule page (weekly timetable, upcoming sessions, `.ics` download) filtered by the learner's disciplines and locations | Done |
+| 11e | **Learning portal**: invite-only learner accounts (password, SSO, magic-link sign-in), student and guardian/household links, a separate learner Auth.js session, portal access for accounts and legacy links, `learning:*` permissions and invitations from student/household records; a managed page tree/menu with draft/publish, Markdown images, unlisted YouTube video (page-level or inline), per-student access grants, unused-image cleanup and menu-health checks, and any-of discipline/rank gating (locked links + hidden pages); a derived class schedule page (weekly timetable, upcoming sessions, `.ics` download) filtered by the learner's disciplines and locations | Done |
 | 12 | Stripe/SEPA/PayPal gateways, REST API + Swagger | Planned |
 
 Out of scope (explicitly): SMS/WhatsApp marketing, funnel/landing-page
@@ -192,6 +192,7 @@ LearningPage (self-referencing tree; optional unlisted `videoId`)
   ──< LearningPageRule >── Discipline
                        └──> BeltRangeEntry
 LearningPage ──< LearningAsset (private storage key)
+LearningPage ──< LearningPageStudentAccess >── Student
 ```
 
 ### Learning portal (Phases 1–3)
@@ -214,13 +215,17 @@ a learner who trains a listed discipline but lacks the rank sees a locked menu
 entry and a gate; a learner who trains none of the disciplines (or whose page
 or ancestor is a draft) gets a generic 404 with no title or body leak. Rule
 foreign keys are restrictive so deleting a ladder entry cannot silently widen
-access. Images live in `LearningAsset`, are page-scoped and served only through
-an authenticated route; unused uploads can be cleaned from the editor and the
-orphan sweep treats their storage keys as live. A content page may embed one
-unlisted YouTube video (`videoId`, privacy-enhanced `youtube-nocookie.com`;
-self-hosted media is unsupported) and CSP allows only that frame origin. The
-admin tree reports structural health warnings (draft parents, empty groups,
-over-deep nesting, duplicate schedule pages, a missing home page, broken rules).
+access. A page can also grant access to named students ahead of their rank
+(`LearningPageStudentAccess`), while parent-page and draft rules still apply.
+Images live in `LearningAsset`, are page-scoped and served only through an
+authenticated route; MDXEditor's HTML image markup is sanitized and rendered,
+unused uploads can be cleaned from the editor, and the orphan sweep treats
+their storage keys as live. Content may embed unlisted YouTube videos
+(`videoId` above the body, or a standalone YouTube link anywhere in the body;
+privacy-enhanced `youtube-nocookie.com`; self-hosted media is unsupported) and
+CSP allows only that frame origin. The admin tree reports structural health
+warnings (draft parents, empty groups, over-deep nesting, duplicate schedule
+pages, a missing home page, broken rules).
 
 The schedule is derived, not enrolled: active courses in the learner's
 disciplines at their locations, plus generated sessions for the next 14 days,

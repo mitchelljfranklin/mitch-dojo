@@ -18,6 +18,7 @@ Pages, group headings, ordering, draft/publish and rank rules are managed in **A
 
 - A page can require one or more `(discipline, minimum rank)` pairs. Any passing rule grants access.
 - A learner who trains the discipline but is below the rank sees a locked menu link and a gate; a learner who trains none of the listed disciplines does not see the page at all.
+- **Specific students** can be granted any page directly, ahead of their rank (useful for briefing selected students about upcoming gradings). Rank and parent-page rules still apply to everyone else.
 - Images are stored privately and served through an authenticated route.
 - Two learners in one guardian account can have different menus; the active child controls the page tree.
 
@@ -27,7 +28,7 @@ Add one **Schedule page** in **Admin → Learning** to give learners a `/learn/s
 
 ## Video
 
-Content pages can embed one **unlisted YouTube** video above the body (the privacy-enhanced `youtube-nocookie.com` host is used). Self-hosted video is deliberately unsupported. Unlisted videos are private only by link, so keep confidential material out of them.
+Content pages can embed one **unlisted YouTube** video above the body (the privacy-enhanced `youtube-nocookie.com` host is used). Paste a YouTube link on its own line in the body to place additional videos exactly where they belong. Self-hosted video is deliberately unsupported. Unlisted videos are private only by link, so keep confidential material out of them.
 
 ## Health and media
 

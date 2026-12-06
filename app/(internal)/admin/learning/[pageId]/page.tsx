@@ -15,6 +15,7 @@ import { requirePermission } from "@/lib/auth";
 import {
   getAdminLearningPage,
   listDisciplinesWithBelts,
+  listLearningGrantStudents,
   listLearningParentOptions,
   listUnusedLearningAssets,
 } from "@/lib/db/learning";
@@ -51,10 +52,11 @@ export default async function AdminLearningEditorPage({ params }: PageProps) {
     canManage || hasPermission(user.permissions, PERMISSIONS.LEARNING_AUTHOR);
   const canEdit = canManage || (canAuthor && page.status === "DRAFT");
 
-  const [disciplines, parents, unusedAssets] = await Promise.all([
+  const [disciplines, parents, unusedAssets, students] = await Promise.all([
     listDisciplinesWithBelts(),
     listLearningParentOptions(),
     listUnusedLearningAssets(page.id),
+    listLearningGrantStudents(),
   ]);
 
   return (
@@ -137,6 +139,7 @@ export default async function AdminLearningEditorPage({ params }: PageProps) {
         parents={parents.filter(
           (parent) => parent.id !== page.id && parent.kind !== "SCHEDULE",
         )}
+        students={students}
         canEdit={canEdit}
       />
     </div>

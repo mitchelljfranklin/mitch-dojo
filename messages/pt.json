@@ -2938,7 +2938,7 @@
       "scheduleNote": "Os alunos veem aqui sua grade semanal atualizada e as próximas aulas, geradas a partir das disciplinas e locais vinculados ao seu cadastro. Adicione esta página uma única vez; o título e o resumo aparecem acima dos horários.",
       "video": "Vídeo",
       "videoPlaceholder": "https://youtu.be/… (YouTube não listado)",
-      "videoHint": "Cole um link não listado do YouTube ou o id de 11 caracteres do vídeo. Ele aparece acima do corpo da página.",
+      "videoHint": "Vídeo opcional acima do corpo da página. Para colocar vídeos dentro do conteúdo, cole um link do YouTube em uma linha própria no corpo da página.",
       "videoWarning": "Vídeos não listados são privados apenas por link: qualquer pessoa que tenha a URL pode assisti-los. Não use vídeos com material confidencial.",
       "save": "Salvar página",
       "saving": "Salvando...",
@@ -2993,7 +2993,13 @@
     "previewLocked": "Bloqueada para este aluno",
     "previewHidden": "Oculta para este aluno",
     "previewNoStudent": "Nenhum aluno ativo para pré-visualizar",
-    "previewHiddenNote": "Esta página está oculta para este aluno porque ele não treina a disciplina necessária."
+    "previewHiddenNote": "Esta página está oculta para este aluno porque ele não treina a disciplina necessária.",
+    "grantsTitle": "Alunos específicos",
+    "grantsDescription": "Estes alunos podem abrir a página mesmo que a graduação a bloqueasse ou ocultasse. As regras de graduação continuam valendo para os demais, e as regras da página superior também se aplicam.",
+    "grantsFilter": "Filtrar alunos",
+    "grantsEmpty": "Nenhum aluno selecionado.",
+    "grantsNoMatch": "Nenhum aluno corresponde.",
+    "grantsCount": "{count, plural, one {# aluno selecionado} other {# alunos selecionados}}"
   },
   "LearningUI": {
     "nav": {
@@ -3001,7 +3007,8 @@
       "home": "Início",
       "empty": "Ainda não há páginas no menu.",
       "lockedAt": "Disponível em {belt} ({discipline})",
-      "locked": "Bloqueado"
+      "locked": "Bloqueado",
+      "openMenu": "Menu"
     },
     "page": {
       "metaTitle": "Aprendizado",
@@ -3088,11 +3095,11 @@
     },
     "magic": {
       "title": "Link de acesso",
-      "subtitle": "Continue para o seu portal do membro.",
+      "subtitle": "Conclua o login no portal de aprendizado.",
       "invalid": "Esse link de acesso é inválido ou expirou.",
       "back": "Voltar para o acesso",
       "hint": "Clique abaixo para concluir o acesso.",
-      "continue": "Continuar para o portal"
+      "continue": "Continuar"
     },
     "forgot": {
       "title": "Esqueci a senha",
@@ -3282,6 +3289,7 @@
       "incomplete": "Marque a confirmação e digite seu nome para assinar este documento.",
       "unavailable": "Esse documento não está mais disponível.",
       "signed": "Assinado - obrigado, {name}."
-    }
+    },
+    "openLearning": "Portal de aprendizado"
   }
 }

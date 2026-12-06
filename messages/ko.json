@@ -2938,7 +2938,7 @@
       "scheduleNote": "학습자는 자신의 기록에 연결된 종목과 지점을 기준으로 이곳에서 실시간 주간 시간표와 예정된 수업을 볼 수 있습니다. 이 페이지는 한 번만 추가하면 되며, 제목과 요약이 일정 위에 표시됩니다.",
       "video": "동영상",
       "videoPlaceholder": "https://youtu.be/… (비공개 YouTube)",
-      "videoHint": "비공개(목록 미등록) YouTube 링크 또는 11자리 동영상 ID를 붙여넣으세요. 페이지 본문 위에 표시됩니다.",
+      "videoHint": "페이지 본문 위에 표시할 선택 동영상입니다. 본문 안에 동영상을 배치하려면 페이지 본문의 별도 줄에 YouTube 링크를 붙여넣으세요.",
       "videoWarning": "비공개(목록 미등록) 동영상은 링크를 아는 사람이면 누구나 시청할 수 있습니다. 기밀 자료가 담긴 동영상은 사용하지 마세요.",
       "save": "페이지 저장",
       "saving": "저장 중...",
@@ -2993,7 +2993,13 @@
     "previewLocked": "이 학습자에게 잠김",
     "previewHidden": "이 학습자에게 숨김",
     "previewNoStudent": "미리볼 활성 수련생이 없습니다",
-    "previewHiddenNote": "이 학습자는 필요한 종목을 수련하지 않아 이 페이지가 숨겨집니다."
+    "previewHiddenNote": "이 학습자는 필요한 종목을 수련하지 않아 이 페이지가 숨겨집니다.",
+    "grantsTitle": "특정 수련생",
+    "grantsDescription": "등급 때문에 잠기거나 숨겨져도 이 수련생은 페이지를 열 수 있습니다. 등급 규칙은 다른 수련생에게 계속 적용되며 상위 페이지 규칙도 적용됩니다.",
+    "grantsFilter": "수련생 필터",
+    "grantsEmpty": "선택된 수련생이 없습니다.",
+    "grantsNoMatch": "일치하는 수련생이 없습니다.",
+    "grantsCount": "{count, plural, one {#명 선택됨} other {#명 선택됨}}"
   },
   "LearningUI": {
     "nav": {
@@ -3001,7 +3007,8 @@
       "home": "홈",
       "empty": "아직 메뉴에 페이지가 없습니다.",
       "lockedAt": "{belt} ({discipline})에서 이용 가능",
-      "locked": "잠김"
+      "locked": "잠김",
+      "openMenu": "메뉴"
     },
     "page": {
       "metaTitle": "학습",
@@ -3088,11 +3095,11 @@
     },
     "magic": {
       "title": "로그인 링크",
-      "subtitle": "회원 포털로 계속합니다.",
+      "subtitle": "학습 포털 로그인을 완료하세요.",
       "invalid": "로그인 링크가 유효하지 않거나 만료되었습니다.",
       "back": "로그인으로 돌아가기",
       "hint": "아래를 클릭하여 로그인을 완료하세요.",
-      "continue": "포털로 계속"
+      "continue": "계속"
     },
     "forgot": {
       "title": "비밀번호 찾기",
@@ -3282,6 +3289,7 @@
       "incomplete": "확인을 선택하고 이름을 입력하여 이 문서에 서명하세요.",
       "unavailable": "해당 문서는 더 이상 사용할 수 없습니다.",
       "signed": "서명됨 — 감사합니다. {name}."
-    }
+    },
+    "openLearning": "학습 포털"
   }
 }

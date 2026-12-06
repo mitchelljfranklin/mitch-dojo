@@ -2938,7 +2938,7 @@
       "scheduleNote": "Les apprenants voient ici leur emploi du temps hebdomadaire en direct et leurs prochains cours, calculés à partir des disciplines et des lieux associés à leur fiche. Ajoutez cette page une seule fois ; le titre et le résumé s'affichent au-dessus du planning.",
       "video": "Vidéo",
       "videoPlaceholder": "https://youtu.be/… (YouTube non répertorié)",
-      "videoHint": "Collez un lien YouTube non répertorié ou l'identifiant de vidéo à 11 caractères. Il s'affiche au-dessus du corps de la page.",
+      "videoHint": "Vidéo facultative au-dessus du corps de la page. Pour placer des vidéos dans le contenu, collez un lien YouTube sur sa propre ligne dans le corps de la page.",
       "videoWarning": "Les vidéos non répertoriées ne sont privées que par le lien : toute personne qui possède l'URL peut les regarder. N'utilisez pas de vidéos contenant des informations confidentielles.",
       "save": "Enregistrer la page",
       "saving": "Enregistrement...",
@@ -2993,7 +2993,13 @@
     "previewLocked": "Verrouillée pour cet apprenant",
     "previewHidden": "Masquée pour cet apprenant",
     "previewNoStudent": "Aucun élève actif pour l'aperçu",
-    "previewHiddenNote": "Cette page est masquée pour cet apprenant car il ne pratique pas la discipline requise."
+    "previewHiddenNote": "Cette page est masquée pour cet apprenant car il ne pratique pas la discipline requise.",
+    "grantsTitle": "Élèves spécifiques",
+    "grantsDescription": "Ces élèves peuvent ouvrir la page même si leur rang la verrouillerait ou la masquerait. Les règles de rang s'appliquent toujours aux autres, et les règles de la page parente s'appliquent aussi.",
+    "grantsFilter": "Filtrer les élèves",
+    "grantsEmpty": "Aucun élève sélectionné.",
+    "grantsNoMatch": "Aucun élève ne correspond.",
+    "grantsCount": "{count, plural, one {# élève sélectionné} other {# élèves sélectionnés}}"
   },
   "LearningUI": {
     "nav": {
@@ -3001,7 +3007,8 @@
       "home": "Accueil",
       "empty": "Aucune page dans le menu pour l'instant.",
       "lockedAt": "Disponible au rang {belt} ({discipline})",
-      "locked": "Verrouillée"
+      "locked": "Verrouillée",
+      "openMenu": "Menu"
     },
     "page": {
       "metaTitle": "Apprentissage",
@@ -3088,11 +3095,11 @@
     },
     "magic": {
       "title": "Lien de connexion",
-      "subtitle": "Continuez vers votre portail membre.",
+      "subtitle": "Terminez la connexion au portail d'apprentissage.",
       "invalid": "Ce lien de connexion est invalide ou a expiré.",
       "back": "Retour à la connexion",
       "hint": "Cliquez ci-dessous pour terminer la connexion.",
-      "continue": "Continuer vers le portail"
+      "continue": "Continuer"
     },
     "forgot": {
       "title": "Mot de passe oublié",
@@ -3282,6 +3289,7 @@
       "incomplete": "Cochez la confirmation et tapez votre nom pour signer ce document.",
       "unavailable": "Ce document n'est plus disponible.",
       "signed": "Signé — merci, {name}."
-    }
+    },
+    "openLearning": "Portail d'apprentissage"
   }
 }

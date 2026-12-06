@@ -58,7 +58,18 @@ export const learningPageUpdateSchema = z.object({
       z.string(),
     )
     .default("[]"),
+  studentIds: z
+    .preprocess(
+      (value) => (value === null || value === undefined ? "[]" : value),
+      z.string(),
+    )
+    .default("[]"),
 });
+
+export const learningStudentGrantInputSchema = z
+  .array(z.string().min(1))
+  .max(500)
+  .default([]);
 
 export const learningRuleInputSchema = z.object({
   disciplineId: z.string().min(1),

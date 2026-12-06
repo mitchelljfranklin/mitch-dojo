@@ -44,7 +44,7 @@ function safeNext(value: FormDataEntryValue | null): string {
   const next = typeof value === "string" ? value : "";
   return next.startsWith("/learn") || next.startsWith("/portal")
     ? next
-    : "/portal";
+    : "/learn";
 }
 
 export async function learnerLoginAction(
@@ -188,7 +188,7 @@ export async function acceptLearnerInviteAction(
       invite.id,
       { accountId: session.accountId },
     ).catch(() => undefined);
-    redirect("/portal");
+    redirect("/learn");
   }
 
   const existing = await findLearnerAccountByEmail(invite.email);
@@ -225,7 +225,7 @@ export async function acceptLearnerInviteAction(
     await signIn("credentials", {
       email: account.email,
       password: parsed.data.password,
-      redirectTo: "/portal",
+      redirectTo: "/learn",
     });
     return undefined;
   } catch (error) {

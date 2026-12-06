@@ -1,9 +1,14 @@
 import ReactMarkdown, { type Components } from "react-markdown";
+import rehypeRaw from "rehype-raw";
+import rehypeSanitize, { defaultSchema } from "rehype-sanitize";
 import remarkDirective from "remark-directive";
 import remarkGfm from "remark-gfm";
-import type { Root } from "mdast";
+import type { Link, Paragraph, Root } from "mdast";
 import type { ContainerDirective } from "mdast-util-directive";
 import { visit } from "unist-util-visit";
+
+import { LearningVideo } from "@/components/learning/learning-video";
+import { parseYouTubeVideoId } from "@/lib/learning/video";
 
 const CALLOUTS = new Set(["note", "tip", "info", "caution", "danger"]);
 
@@ -21,6 +26,40 @@ function remarkCallouts() {
   };
 }
 
+// A paragraph containing only a YouTube link becomes an embed, so staff can
+// place videos anywhere in the body (and add more than one). The link itself
+// is not rendered.
+function remarkYouTubeEmbeds() {
+  return (tree: Root) => {
+    visit(tree, "paragraph", (node: Paragraph) => {
+      if (node.children.length !== 1) return;
+      const child = node.children[0] as Link;
+      if (child.type !== "link") return;
+      const videoId = parseYouTubeVideoId(child.url);
+      if (!videoId) return;
+      node.data = {
+        hName: "div",
+        hProperties: { "data-learning-video": videoId },
+      } as Paragraph["data"];
+      node.children = [];
+    });
+  };
+}
+
+// Raw HTML is only needed for the image markup MDXEditor emits (it stores
+// width/height as HTML). Sanitize every tag/attribute; the custom img mapping
+// additionally drops any source that is not an authenticated learning asset.
+const sanitizeSchema = {
+  ...defaultSchema,
+  tagNames: [...(defaultSchema.tagNames ?? []), "aside"],
+  attributes: {
+    ...defaultSchema.attributes,
+    aside: [...(defaultSchema.attributes?.aside ?? []), "data*"],
+    div: [...(defaultSchema.attributes?.div ?? []), "data*"],
+    img: ["src", "alt", "title", "width", "height"],
+  },
+};
+
 const CALLOUT_CLASSES: Record<string, string> = {
   note: "border-sky-200 bg-sky-50 text-sky-950 dark:border-sky-900 dark:bg-sky-950/40 dark:text-sky-100",
   tip: "border-emerald-200 bg-emerald-50 text-emerald-950 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-100",
@@ -33,7 +72,11 @@ const CALLOUT_CLASSES: Record<string, string> = {
 
 const components: Components = {
   aside: ({ node, children, ...props }) => {
-    const callout = String(node?.properties?.["data-callout"] ?? "note");
+    const callout = String(
+      node?.properties?.["data-callout"] ??
+        node?.properties?.["dataCallout"] ??
+        "note",
+    );
     return (
       <aside
         role="note"
@@ -44,7 +87,16 @@ const components: Components = {
       </aside>
     );
   },
-  img: ({ src, alt }) => {
+  div: ({ node, children, ...props }) => {
+    const videoId =
+      node?.properties?.["data-learning-video"] ??
+      node?.properties?.["dataLearningVideo"];
+    if (typeof videoId === "string" && videoId) {
+      return <LearningVideo videoId={videoId} title="Video" />;
+    }
+    return <div {...props}>{children}</div>;
+  },
+  img: ({ src, alt, width, height }) => {
     // Only page-scoped, authenticated assets render. External image URLs are
     // dropped so a page cannot leak a learner's IP to a third party.
     const url = typeof src === "string" ? src : "";
@@ -55,7 +107,9 @@ const components: Components = {
       <img
         src={url}
         alt={alt ?? ""}
-        className="my-3 max-w-full rounded-md border"
+        width={typeof width === "number" ? width : undefined}
+        height={typeof height === "number" ? height : undefined}
+        className="my-3 h-auto max-w-full rounded-md border"
       />
     );
   },
@@ -77,7 +131,13 @@ export function MarkdownContent({ markdown }: { markdown: string }) {
   return (
     <div className="prose prose-sm dark:prose-invert max-w-none">
       <ReactMarkdown
-        remarkPlugins={[remarkGfm, remarkDirective, remarkCallouts]}
+        remarkPlugins={[
+          remarkGfm,
+          remarkDirective,
+          remarkCallouts,
+          remarkYouTubeEmbeds,
+        ]}
+        rehypePlugins={[rehypeRaw, [rehypeSanitize, sanitizeSchema]]}
         components={components}
       >
         {markdown}

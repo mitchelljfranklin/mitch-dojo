@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { MarkdownContent } from "@/components/learning/markdown-content";
 import { MarkdownEditor } from "@/components/learning/markdown-editor";
 import { LearningRulesEditor } from "@/components/learning/learning-rules-editor";
+import { LearningStudentGrantsEditor } from "@/components/learning/learning-student-grants-editor";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -28,15 +29,23 @@ type ParentOption = {
   parentId: string | null;
 };
 
+type StudentOption = {
+  id: string;
+  firstName: string;
+  lastName: string;
+};
+
 export function LearningPageEditor({
   page,
   disciplines,
   parents,
+  students,
   canEdit,
 }: {
   page: AdminLearningPage;
   disciplines: DisciplineOption[];
   parents: ParentOption[];
+  students: StudentOption[];
   canEdit: boolean;
 }) {
   const translate = useTranslations("AdminLearning");
@@ -85,6 +94,12 @@ export function LearningPageEditor({
   return (
     <form action={formAction} className="flex flex-col gap-6">
       <input type="hidden" name="pageId" value={page.id} />
+
+      <div className="flex justify-end">
+        <Button type="submit" disabled={isPending}>
+          {isPending ? translate("form.saving") : translate("form.save")}
+        </Button>
+      </div>
 
       <div className="grid gap-3 md:grid-cols-2">
         <div className="grid gap-1">
@@ -245,6 +260,11 @@ export function LearningPageEditor({
           disciplineId: rule.disciplineId,
           minimumBeltId: rule.minimumBeltId,
         }))}
+      />
+
+      <LearningStudentGrantsEditor
+        students={students}
+        initialStudentIds={page.grantedStudentIds}
       />
 
       {state && "error" in state ? (

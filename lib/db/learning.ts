@@ -8,6 +8,7 @@ import {
 } from "@/lib/learning/health";
 import {
   HIDDEN,
+  VISIBLE,
   evaluateLearningRules,
   resolveEffectiveAccess,
   type LearnerRank,
@@ -82,6 +83,7 @@ export type AdminLearningPage = {
   publishedAt: Date | null;
   updatedAt: Date;
   rules: LearningRuleView[];
+  grantedStudentIds: string[];
   childCount: number;
   assetCount: number;
   createdByName: string | null;
@@ -111,6 +113,7 @@ function mapAdminPage(row: {
     minimumBeltId: string | null;
     minimumBelt: { name: string; order: number } | null;
   }[];
+  studentGrants: { studentId: string }[];
   _count: { children: number; assets: number };
   createdBy: { name: string } | null;
   updatedBy: { name: string } | null;
@@ -139,6 +142,7 @@ function mapAdminPage(row: {
       minimumBeltName: rule.minimumBelt?.name ?? null,
       minimumOrder: rule.minimumBelt?.order ?? null,
     })),
+    grantedStudentIds: row.studentGrants.map((grant) => grant.studentId),
     childCount: row._count.children,
     assetCount: row._count.assets,
     createdByName: row.createdBy?.name ?? null,
@@ -148,6 +152,7 @@ function mapAdminPage(row: {
 
 const adminInclude = {
   ...rulesInclude,
+  studentGrants: { select: { studentId: true } },
   createdBy: { select: { name: true } },
   updatedBy: { select: { name: true } },
   _count: { select: { children: true, assets: true } },
@@ -258,6 +263,17 @@ export async function listPreviewStudents() {
   });
 }
 
+// Student picker for explicit per-page grants. Larger cap than the preview
+// list so a whole dojo can be represented; the client filters by name.
+export async function listLearningGrantStudents() {
+  return prisma.student.findMany({
+    where: { status: { in: ["ACTIVE", "TRIAL"] } },
+    orderBy: [{ lastName: "asc" }, { firstName: "asc" }],
+    take: 500,
+    select: { id: true, firstName: true, lastName: true },
+  });
+}
+
 // --------------- learner access ---------------
 
 export const getLearnerRanks = cache(
@@ -350,7 +366,7 @@ type AccessSnapshot = {
 
 export const getLearningAccessSnapshot = cache(
   async (studentId: string): Promise<AccessSnapshot> => {
-    const [pages, ranks] = await Promise.all([
+    const [pages, ranks, grants] = await Promise.all([
       prisma.learningPage.findMany({
         select: {
           id: true,
@@ -370,7 +386,12 @@ export const getLearningAccessSnapshot = cache(
         orderBy: [{ sortOrder: "asc" }, { title: "asc" }],
       }),
       getLearnerRanks(studentId),
+      prisma.learningPageStudentAccess.findMany({
+        where: { studentId },
+        select: { pageId: true },
+      }),
     ]);
+    const grantedPageIds = new Set(grants.map((grant) => grant.pageId));
 
     const pageMap = new Map(
       pages.map((page) => [
@@ -384,11 +405,15 @@ export const getLearningAccessSnapshot = cache(
     );
     const own = new Map<string, LearningAccess>();
     for (const page of pages) {
+      if (page.status !== "PUBLISHED") {
+        own.set(page.id, HIDDEN);
+        continue;
+      }
       own.set(
         page.id,
-        page.status === "PUBLISHED"
-          ? evaluateLearningRules(mapRules(page.rules), ranks)
-          : HIDDEN,
+        grantedPageIds.has(page.id)
+          ? VISIBLE
+          : evaluateLearningRules(mapRules(page.rules), ranks),
       );
     }
 
@@ -501,7 +526,11 @@ export async function getLearningMenu(
 ): Promise<LearningMenuNode[]> {
   const snapshot = await getLearningAccessSnapshot(studentId);
   const included = snapshot.pages.filter((page) => {
-    if (page.status !== "PUBLISHED" || !page.showInMenu) return false;
+    // The home page is reachable through the fixed "Home" link; listing it in
+    // the tree as well would show two entries pointing at the same content.
+    if (page.status !== "PUBLISHED" || !page.showInMenu || page.isHome) {
+      return false;
+    }
     const access = snapshot.effective.get(page.id);
     return access?.state === "VISIBLE" || access?.state === "LOCKED";
   });

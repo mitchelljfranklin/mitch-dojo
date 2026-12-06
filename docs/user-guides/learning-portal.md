@@ -17,7 +17,7 @@ Invites are sent from the student or household record:
 1. Open a student (or **Students → Households** for a family).
 2. Select **Invite to learning**.
 3. The invite goes to the student's email, or the guardian email when one is recorded. For a household it goes to the household contact.
-4. The recipient opens the link, sets a password, and lands in the member portal.
+4. The recipient opens the link, sets a password, and lands in the learning portal. The member portal is one click away in the header.
 
 The button only appears with the `learning:invite` permission. If the record has no email address, add one first. Sending a new invite replaces the previous pending link for the same member.
 

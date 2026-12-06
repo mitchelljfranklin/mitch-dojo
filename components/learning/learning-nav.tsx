@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Lock } from "lucide-react";
+import { ChevronRight, Lock } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 
 import type { LearningMenuNode } from "@/lib/db/learning";
@@ -27,8 +27,12 @@ async function MenuNode({ node }: { node: LearningMenuNode }) {
     return (
       <li>
         <details className="group">
-          <summary className="hover:bg-muted cursor-pointer list-none rounded-md px-2 py-1 text-sm font-medium [&::-webkit-details-marker]:hidden">
-            {node.label}
+          <summary className="hover:bg-muted flex cursor-pointer list-none items-center justify-between gap-2 rounded-md px-2 py-1 text-sm font-medium [&::-webkit-details-marker]:hidden">
+            <span>{node.label}</span>
+            <ChevronRight
+              className="text-muted-foreground size-3.5 shrink-0 transition-transform group-open:rotate-90"
+              aria-hidden
+            />
           </summary>
           <ul className="mt-1 flex flex-col gap-0.5 border-s ps-2">
             {node.children.map((child) => (

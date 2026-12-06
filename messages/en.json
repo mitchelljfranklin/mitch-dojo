@@ -2938,7 +2938,7 @@
       "scheduleNote": "Learners see their live weekly timetable and upcoming classes here, derived from the disciplines and locations linked to their record. Add this page once; the title and summary appear above the schedule.",
       "video": "Video",
       "videoPlaceholder": "https://youtu.be/… (unlisted YouTube)",
-      "videoHint": "Paste an unlisted YouTube link or the 11-character video id. It appears above the page body.",
+      "videoHint": "Optional video above the page body. To place videos inside the content, paste a YouTube link on its own line in the page body.",
       "videoWarning": "Unlisted videos are private only by link: anyone who has the URL can watch them. Do not use videos with confidential material.",
       "save": "Save page",
       "saving": "Saving...",
@@ -2993,7 +2993,13 @@
     "previewLocked": "Locked for this learner",
     "previewHidden": "Hidden for this learner",
     "previewNoStudent": "No active students to preview",
-    "previewHiddenNote": "This page is hidden for this learner because they do not train the required discipline."
+    "previewHiddenNote": "This page is hidden for this learner because they do not train the required discipline.",
+    "grantsTitle": "Specific students",
+    "grantsDescription": "These students can open the page even if their rank would otherwise lock or hide it. Rank rules still apply to everyone else, and parent-page rules still apply.",
+    "grantsFilter": "Filter students",
+    "grantsEmpty": "No students selected.",
+    "grantsNoMatch": "No students match.",
+    "grantsCount": "{count, plural, one {# student selected} other {# students selected}}"
   },
   "LearningUI": {
     "nav": {
@@ -3001,7 +3007,8 @@
       "home": "Home",
       "empty": "No pages in the menu yet.",
       "lockedAt": "Available at {belt} ({discipline})",
-      "locked": "Locked"
+      "locked": "Locked",
+      "openMenu": "Menu"
     },
     "page": {
       "metaTitle": "Learning",
@@ -3088,11 +3095,11 @@
     },
     "magic": {
       "title": "Sign-in link",
-      "subtitle": "Continue to your member portal.",
+      "subtitle": "Finish signing in to the learning portal.",
       "invalid": "That sign-in link is invalid or has expired.",
       "back": "Back to sign in",
       "hint": "Click below to finish signing in.",
-      "continue": "Continue to portal"
+      "continue": "Continue"
     },
     "forgot": {
       "title": "Forgot password",
@@ -3282,6 +3289,7 @@
       "incomplete": "Tick the confirmation and type your name to sign this document.",
       "unavailable": "That document is no longer available.",
       "signed": "Signed — thank you, {name}."
-    }
+    },
+    "openLearning": "Learning portal"
   }
 }

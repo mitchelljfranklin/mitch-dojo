@@ -299,10 +299,26 @@ model LearningPage {
 
   rules  LearningPageRule[]
   assets LearningAsset[]
+  studentGrants LearningPageStudentAccess[]
 
   @@index([parentId, sortOrder])
   @@index([status])
   @@map("learning_pages")
+}
+
+// Explicit per-student access grant. A granted learner sees the page even when
+// the rank rules would lock or hide it (ancestor rules still apply), which lets
+// staff show material to selected students ahead of a promotion.
+model LearningPageStudentAccess {
+  pageId    String
+  page      LearningPage @relation(fields: [pageId], references: [id], onDelete: Cascade)
+  studentId String
+  student   Student      @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  createdAt DateTime     @default(now())
+
+  @@id([pageId, studentId])
+  @@index([studentId])
+  @@map("learning_page_students")
 }
 
 model LearningPageRule {
@@ -522,6 +538,7 @@ model Student {
   learnerInvites      LearnerInvite[]
   agreements          StudentAgreement[]
   gradingEvents       GradingEventStudent[]
+  learningPageGrants  LearningPageStudentAccess[]
   incidents           Incident[]
   // Trial slot this lead booked (null unless they came from the public
   // booking page); powers the per-slot trial capacity cap.

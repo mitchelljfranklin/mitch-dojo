@@ -504,12 +504,18 @@ export default async function PortalPage({ searchParams }: PortalPageProps) {
   );
 }
 
-function PortalShell({ children }: { children: React.ReactNode }) {
+async function PortalShell({ children }: { children: React.ReactNode }) {
+  const translate = await getTranslations("Portal");
   return (
     <div className="mx-auto max-w-3xl p-6">
-      <div className="mb-6 flex items-center justify-between gap-3">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <BrandMark />
-        <LocaleSwitcher />
+        <div className="flex items-center gap-2">
+          <Button asChild size="sm" variant="outline">
+            <Link href="/learn">{translate("openLearning")}</Link>
+          </Button>
+          <LocaleSwitcher />
+        </div>
       </div>
       {children}
     </div>
