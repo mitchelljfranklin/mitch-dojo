@@ -37,7 +37,9 @@ const cookieOptions = {
 
 export const { handlers, auth, signIn, signOut } = NextAuth(async () => ({
   basePath: "/api/learner-auth",
-  trustHost: true,
+  // Match the staff instance: AUTH_URL is derived from APP_URL, so trusting
+  // the host is safe by default and can be disabled explicitly.
+  trustHost: process.env.AUTH_TRUST_HOST !== "false",
   session: { strategy: "jwt", maxAge: 30 * 24 * 60 * 60 },
   pages: { signIn: "/learn/login" },
   cookies: {

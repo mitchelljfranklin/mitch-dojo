@@ -41,7 +41,7 @@ principles:
 | — | **Admin area**: sidebar regrouping (Overview/Operations/People/Management) and the settings area restructured into 18 sections across 7 groups (Workspace, Storage, Programs, Email, Locations, Access & security, Platform) at `/admin/*` with a `/settings` compatibility shim | Done |
 | 11c | **SSO + break glass** (ported from mitch-risk): Microsoft Entra ID / Google / generic OIDC sign-in with DB-backed encrypted client secrets, email-match linking, JIT provisioning with a default role, allowed-domain restriction, SSO-only mode with anti-lock-out, and single-use break-glass URLs (24h, bcrypt-hashed, rate-limited) | Done |
 | 11d | **Compliance**: permission-gated health & medical PHI, school-managed versioned agreements (add/rename/disable/delete, versioned from v0), Markdown-rendered printable agreement PDF (signed downloads reproduce the signed version), member-portal digital signing (confirm + typed name) and staff-recorded paper fallback | Done |
-| 11e | **Learning portal foundation**: invite-only learner accounts (password, SSO, magic-link sign-in), student and guardian/household links, a separate learner Auth.js session, portal access for accounts and legacy links, `learning:*` permissions and invitations from student/household records; a managed page tree/menu with draft/publish, Markdown images, and any-of discipline/rank gating (locked links + hidden pages) | In progress |
+| 11e | **Learning portal foundation**: invite-only learner accounts (password, SSO, magic-link sign-in), student and guardian/household links, a separate learner Auth.js session, portal access for accounts and legacy links, `learning:*` permissions and invitations from student/household records; a managed page tree/menu with draft/publish, Markdown images, and any-of discipline/rank gating (locked links + hidden pages); a derived class schedule page (weekly timetable, upcoming sessions, `.ics` download) filtered by the learner's disciplines and locations | In progress |
 | 12 | Stripe/SEPA/PayPal gateways, REST API + Swagger | Planned |
 
 Out of scope (explicitly): SMS/WhatsApp marketing, funnel/landing-page
@@ -182,7 +182,44 @@ AgreementDocument ──< StudentAgreement >── Student
    method PORTAL/STAFF)
 Student carries free-text PHI (medicalMedications/Conditions/Injuries)
   gated by the students:medical permission
+
+LearnerAccount ──< LearnerAccountStudent >── Student
+LearnerAccount ──< LearnerAccountHousehold >── Household
+LearnerAccount ──< LearnerSsoIdentity
+LearnerAccount ──< LearnerSignInToken / LearnerPasswordResetToken
+LearnerInvite (hashed, single-use; student or household scope)
+LearningPage (self-referencing tree) ──< LearningPageRule >── Discipline
+                                                        └──> BeltRangeEntry
+LearningPage ──< LearningAsset (private storage key)
 ```
+
+### Learning portal (Phases 1–3)
+
+Learner identities are a separate auth domain from staff: `LearnerAccount`
+rows hold an optional `passwordHash` (SSO-only accounts have none), link to
+one or more students directly or through a household, and authenticate through
+a second Auth.js instance at `/api/learner-auth` with its own cookie names.
+Accounts are invite-only (hashed, single-use invites with 14-day expiry);
+SSO links only when the verified IdP email matches an existing account or a
+pending invite, and never auto-provisions unknown emails. Magic-link (15 min)
+and password-reset (60 min) tokens are hashed at rest and consumed atomically.
+Disabling an account is re-checked on every request.
+
+The learning page tree is the menu. Each `LearningPage` is a group heading, a
+content page (flat `/learn/<slug>`) or the single system schedule page
+(`/learn/schedule`). Rules are any-of `(discipline, minimum belt)` pairs and
+inherit down the tree: a page with no rules is open to every signed-in learner;
+a learner who trains a listed discipline but lacks the rank sees a locked menu
+entry and a gate; a learner who trains none of the disciplines (or whose page
+or ancestor is a draft) gets a generic 404 with no title or body leak. Rule
+foreign keys are restrictive so deleting a ladder entry cannot silently widen
+access. Images live in `LearningAsset`, are page-scoped and served only through
+an authenticated route; the orphan sweep treats their storage keys as live.
+
+The schedule is derived, not enrolled: active courses in the learner's
+disciplines at their locations, plus generated sessions for the next 14 days,
+with an authenticated `.ics` export scoped to the selected child. Real
+per-course enrollment (`StudentCourse`) remains a later feature.
 
 ### Belt eligibility (cumulative, per discipline)
 

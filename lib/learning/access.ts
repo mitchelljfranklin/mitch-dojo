@@ -58,10 +58,13 @@ export function evaluateLearningRules(
         rank.currentOrder >= rule.minimumOrder);
     if (meetsRank) return VISIBLE;
 
+    // No belt yet counts as below every minimum, so the pending rank is still
+    // reported to the learner instead of a generic message.
+    const currentOrder = rank.currentOrder ?? -1;
     const gap =
-      rule.minimumOrder === null || rank.currentOrder === null
+      rule.minimumOrder === null
         ? Number.POSITIVE_INFINITY
-        : rule.minimumOrder - rank.currentOrder;
+        : rule.minimumOrder - currentOrder;
     if (gap < bestGap) {
       bestGap = gap;
       bestRequired = {

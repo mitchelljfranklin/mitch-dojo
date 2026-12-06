@@ -1,19 +1,8 @@
 import { getPortalUpcomingSessions } from "@/lib/db/portal";
 import { getPortalAccess } from "@/lib/portal-access";
-import { buildIcs, type IcsEvent } from "@/lib/ics";
+import { buildIcs, combineDateAndTime, type IcsEvent } from "@/lib/ics";
 
 export const dynamic = "force-dynamic";
-
-function toLocalDateTime(date: Date, time: string): Date {
-  const [hours, minutes] = time.split(":").map(Number);
-  return new Date(
-    date.getUTCFullYear(),
-    date.getUTCMonth(),
-    date.getUTCDate(),
-    hours ?? 0,
-    minutes ?? 0,
-  );
-}
 
 // Token-authorized .ics of the member's (or household's) upcoming classes.
 export async function GET() {
@@ -33,8 +22,8 @@ export async function GET() {
       seen.add(session.id);
       events.push({
         uid: `${session.id}@mitch-dojo`,
-        start: toLocalDateTime(session.date, session.startTime),
-        end: toLocalDateTime(session.date, session.endTime),
+        start: combineDateAndTime(session.date, session.startTime),
+        end: combineDateAndTime(session.date, session.endTime),
         summary: session.courseName,
         location: session.locationName,
         description: session.trainerName

@@ -206,6 +206,13 @@ describe.skipIf(!hasTestDatabase)("learner accounts", () => {
     expect(
       await verifyLearnerCredentials(studentAEmail, "new-password-1234"),
     ).not.toBeNull();
+
+    // A password change invalidates any outstanding one-time links.
+    const pendingMagic = await createLearnerMagicToken(account!.id);
+    const pendingReset = await createLearnerResetToken(account!.id);
+    await setLearnerPassword(account!.id, "another-password-1234");
+    expect(await consumeLearnerMagicToken(pendingMagic.rawToken)).toBeNull();
+    expect(await consumeLearnerResetToken(pendingReset.rawToken)).toBeNull();
   });
 
   it("replaces an older pending invite when resending", async () => {

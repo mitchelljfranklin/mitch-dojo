@@ -12,7 +12,8 @@ import { logAudit, AUDIT_ACTIONS } from "@/lib/db/audit";
 import { getStorage } from "@/lib/storage";
 import { getLearnerSession } from "@/lib/learner-auth";
 import { listAccessibleStudents } from "@/lib/db/learners";
-import { uniqueLearningSlug } from "@/lib/learning/slug";
+import { uniqueLearningSlug } from "@/lib/db/learning";
+import { isReservedLearningSlug } from "@/lib/learning/slug";
 import {
   learningPageCreateSchema,
   learningPageUpdateSchema,
@@ -28,28 +29,32 @@ const MAX_TREE_DEPTH = 3;
 async function validateParent(
   pageId: string | null,
   parentId: string | null,
-): Promise<"cycle" | "depth" | null> {
+): Promise<"cycle" | "depth" | "scheduleParent" | null> {
   if (!parentId) return null;
   if (pageId && parentId === pageId) return "cycle";
 
-  let current: { id: string; parentId: string | null } | null =
-    await prisma.learningPage.findUnique({
-      where: { id: parentId },
-      select: { id: true, parentId: true },
-    });
-  if (!current) return "cycle";
+  let current: {
+    id: string;
+    parentId: string | null;
+    kind: "CONTENT" | "GROUP" | "SCHEDULE";
+  } | null = await prisma.learningPage.findUnique({
+    where: { id: parentId },
+    select: { id: true, parentId: true, kind: true },
+  });
 
   let depth = 1;
-  while (current && current.parentId) {
-    const nextParentId: string = current.parentId;
-    if (pageId && nextParentId === pageId) return "cycle";
-    const parent: { id: string; parentId: string | null } | null =
-      await prisma.learningPage.findUnique({
-        where: { id: nextParentId },
-        select: { id: true, parentId: true },
-      });
-    if (!parent) return "cycle";
-    current = parent;
+  while (current) {
+    if (current.kind === "SCHEDULE") return "scheduleParent";
+    if (!current.parentId) break;
+    if (pageId && current.parentId === pageId) return "cycle";
+
+    const nextParentId = current.parentId;
+    current = await prisma.learningPage.findUnique({
+      where: { id: nextParentId },
+      select: { id: true, parentId: true, kind: true },
+    });
+    if (!current) return "cycle";
+
     depth += 1;
     if (depth > MAX_TREE_DEPTH) return "depth";
   }
@@ -96,13 +101,16 @@ async function resolveRules(
 }
 
 async function resolveSlug(
-  kind: "CONTENT" | "GROUP",
+  kind: "CONTENT" | "GROUP" | "SCHEDULE",
   title: string,
   requested: string,
   pageId?: string,
 ): Promise<string | null> {
-  if (kind === "GROUP") return null;
+  if (kind !== "CONTENT") return null;
   if (!requested) return uniqueLearningSlug(title, pageId);
+  if (isReservedLearningSlug(requested)) {
+    throw new Error("SLUG_RESERVED");
+  }
 
   const existing = await prisma.learningPage.findUnique({
     where: { slug: requested },
@@ -139,12 +147,25 @@ export async function createLearningPageAction(
     return { error: translate(`errors.${parentError}`) };
   }
 
-  const slug = await uniqueLearningSlug(parsed.data.title);
+  if (parsed.data.kind === "SCHEDULE") {
+    const existing = await prisma.learningPage.findFirst({
+      where: { kind: "SCHEDULE" },
+      select: { id: true },
+    });
+    if (existing) {
+      return { error: translate("errors.scheduleExists") };
+    }
+  }
+
+  const slug =
+    parsed.data.kind === "CONTENT"
+      ? await uniqueLearningSlug(parsed.data.title)
+      : null;
   const page = await prisma.learningPage.create({
     data: {
       kind: parsed.data.kind,
       title: parsed.data.title,
-      slug: parsed.data.kind === "CONTENT" ? slug : null,
+      slug,
       parentId: parsed.data.parentId,
       createdById: user.id,
       updatedById: user.id,
@@ -181,7 +202,13 @@ export async function updateLearningPageAction(
   const pageId = String(formData.get("pageId") ?? "");
   const page = await prisma.learningPage.findUnique({
     where: { id: pageId },
-    select: { id: true, status: true, kind: true, title: true },
+    select: {
+      id: true,
+      status: true,
+      kind: true,
+      title: true,
+      _count: { select: { children: true } },
+    },
   });
   if (!page) {
     return { error: translate("errors.notFound") };
@@ -211,6 +238,19 @@ export async function updateLearningPageAction(
     return { error: translate(`errors.${parentError}`) };
   }
 
+  if (parsed.data.kind === "SCHEDULE") {
+    if (page._count.children > 0) {
+      return { error: translate("errors.hasChildren") };
+    }
+    const existingSchedule = await prisma.learningPage.findFirst({
+      where: { kind: "SCHEDULE", id: { not: pageId } },
+      select: { id: true },
+    });
+    if (existingSchedule) {
+      return { error: translate("errors.scheduleExists") };
+    }
+  }
+
   let slug: string | null;
   try {
     slug = await resolveSlug(
@@ -219,8 +259,14 @@ export async function updateLearningPageAction(
       parsed.data.slug,
       pageId,
     );
-  } catch {
-    return { error: translate("errors.slugTaken") };
+  } catch (error) {
+    return {
+      error: translate(
+        error instanceof Error && error.message === "SLUG_RESERVED"
+          ? "errors.slugReserved"
+          : "errors.slugTaken",
+      ),
+    };
   }
 
   const resolvedRules = await resolveRules(parsed.data.rules);
@@ -241,6 +287,7 @@ export async function updateLearningPageAction(
         parentId: parsed.data.parentId,
         sortOrder: parsed.data.sortOrder,
         showInMenu: parsed.data.showInMenu,
+        ...(parsed.data.kind === "CONTENT" ? {} : { isHome: false }),
         updatedById: user.id,
       },
     });
@@ -453,6 +500,7 @@ export async function setLearningChildAction(
   cookieStore.set("learning_child", studentId, {
     httpOnly: true,
     sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
     path: "/learn",
     maxAge: 60 * 60 * 24 * 365,
   });

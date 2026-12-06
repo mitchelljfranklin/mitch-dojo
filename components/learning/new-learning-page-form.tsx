@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
@@ -29,6 +29,11 @@ export function NewLearningPageForm({
     LearningActionState,
     FormData
   >(createLearningPageAction, undefined);
+  // Controlled so a refused submit (e.g. a second schedule page) does not wipe
+  // the title the author just typed.
+  const [title, setTitle] = useState("");
+  const [kind, setKind] = useState("CONTENT");
+  const [parentId, setParentId] = useState(defaultParentId);
 
   return (
     <form
@@ -42,6 +47,8 @@ export function NewLearningPageForm({
           name="title"
           required
           maxLength={160}
+          value={title}
+          onChange={(event) => setTitle(event.target.value)}
           placeholder={translate("form.titlePlaceholder")}
         />
       </div>
@@ -51,10 +58,12 @@ export function NewLearningPageForm({
           id="new-page-kind"
           name="kind"
           className="border-input bg-background h-9 rounded-md border px-2 text-sm"
-          defaultValue="CONTENT"
+          value={kind}
+          onChange={(event) => setKind(event.target.value)}
         >
           <option value="CONTENT">{translate("form.kindContent")}</option>
           <option value="GROUP">{translate("form.kindGroup")}</option>
+          <option value="SCHEDULE">{translate("form.kindSchedule")}</option>
         </select>
       </div>
       <div className="grid gap-1">
@@ -63,7 +72,8 @@ export function NewLearningPageForm({
           id="new-page-parent"
           name="parentId"
           className="border-input bg-background h-9 rounded-md border px-2 text-sm"
-          defaultValue={defaultParentId}
+          value={parentId}
+          onChange={(event) => setParentId(event.target.value)}
         >
           <option value="">{translate("form.parentNone")}</option>
           {parents.map((parent) => (

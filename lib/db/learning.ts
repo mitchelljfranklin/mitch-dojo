@@ -1,6 +1,7 @@
 import { cache } from "react";
 
 import { prisma } from "@/lib/prisma";
+import { slugifyLearningTitle } from "@/lib/learning/slug";
 import {
   HIDDEN,
   evaluateLearningRules,
@@ -12,6 +13,25 @@ import {
 
 // Learning content data access. The page tree is the menu; access is evaluated
 // from the learner's current belt per discipline plus the page's rule rows.
+
+export async function uniqueLearningSlug(
+  title: string,
+  excludePageId?: string,
+): Promise<string> {
+  const base = slugifyLearningTitle(title);
+  let candidate = base;
+  let suffix = 2;
+
+  while (true) {
+    const existing = await prisma.learningPage.findUnique({
+      where: { slug: candidate },
+      select: { id: true },
+    });
+    if (!existing || existing.id === excludePageId) return candidate;
+    candidate = `${base}-${suffix}`;
+    suffix += 1;
+  }
+}
 
 const rulesInclude = {
   rules: {
@@ -318,6 +338,20 @@ export async function getLearningPageBySlug(
   const snapshot = await getLearningAccessSnapshot(studentId);
   const page = snapshot.pages.find(
     (candidate) => candidate.slug === slug && candidate.status === "PUBLISHED",
+  );
+  return page ? toPageRow(snapshot, page) : null;
+}
+
+// The single system page for a kind (currently only SCHEDULE). Draft and
+// missing pages return null; callers still check the access state so a hidden
+// page 404s and a locked page shows the gate.
+export async function getPublishedLearningPageByKind(
+  studentId: string,
+  kind: "SCHEDULE",
+): Promise<LearningPageRow | null> {
+  const snapshot = await getLearningAccessSnapshot(studentId);
+  const page = snapshot.pages.find(
+    (candidate) => candidate.kind === kind && candidate.status === "PUBLISHED",
   );
   return page ? toPageRow(snapshot, page) : null;
 }

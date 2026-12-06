@@ -113,10 +113,16 @@ export async function setLearnerPassword(
   password: string,
 ): Promise<void> {
   const passwordHash = await bcrypt.hash(password, PASSWORD_SALT_ROUNDS);
-  await prisma.learnerAccount.update({
-    where: { id: accountId },
-    data: { passwordHash },
-  });
+  // A password change invalidates any outstanding one-time sign-in/reset
+  // tokens so a pre-existing link cannot be replayed against the account.
+  await prisma.$transaction([
+    prisma.learnerAccount.update({
+      where: { id: accountId },
+      data: { passwordHash },
+    }),
+    prisma.learnerSignInToken.deleteMany({ where: { accountId } }),
+    prisma.learnerPasswordResetToken.deleteMany({ where: { accountId } }),
+  ]);
 }
 
 export async function recordLearnerLogin(accountId: string): Promise<void> {

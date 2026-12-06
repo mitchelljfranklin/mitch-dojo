@@ -6,6 +6,7 @@ import { getTranslations } from "next-intl/server";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { LockedPage } from "@/components/learning/locked-page";
+import { LearningScheduleView } from "@/components/learning/learning-schedule";
 import { MarkdownContent } from "@/components/learning/markdown-content";
 import { requirePermission } from "@/lib/auth";
 import { PERMISSIONS } from "@/lib/permissions";
@@ -14,6 +15,7 @@ import {
   getLearningPageAccess,
   listPreviewStudents,
 } from "@/lib/db/learning";
+import { getLearnerSchedule } from "@/lib/db/schedule";
 
 export const dynamic = "force-dynamic";
 
@@ -52,6 +54,10 @@ export default async function LearningPreviewPage({
   const access = selected
     ? await getLearningPageAccess(selected.id, page.id)
     : null;
+  const schedule =
+    page.kind === "SCHEDULE" && selected
+      ? await getLearnerSchedule(selected.id)
+      : null;
 
   return (
     <div className="flex flex-col gap-6">
@@ -114,17 +120,28 @@ export default async function LearningPreviewPage({
               {translate("previewHiddenNote")}
             </p>
           ) : null}
-          <div>
-            <h2 className="text-xl font-semibold tracking-tight">
-              {page.title}
-            </h2>
-            {page.summary ? (
-              <p className="text-muted-foreground mt-1 text-sm">
-                {page.summary}
-              </p>
-            ) : null}
-          </div>
-          <MarkdownContent markdown={page.bodyMarkdown} />
+          {page.kind === "SCHEDULE" && schedule ? (
+            <LearningScheduleView
+              title={page.title}
+              summary={page.summary}
+              schedule={schedule}
+              showDownload={false}
+            />
+          ) : (
+            <>
+              <div>
+                <h2 className="text-xl font-semibold tracking-tight">
+                  {page.title}
+                </h2>
+                {page.summary ? (
+                  <p className="text-muted-foreground mt-1 text-sm">
+                    {page.summary}
+                  </p>
+                ) : null}
+              </div>
+              <MarkdownContent markdown={page.bodyMarkdown} />
+            </>
+          )}
         </div>
       )}
     </div>

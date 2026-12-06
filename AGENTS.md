@@ -92,7 +92,8 @@ app/                 # Next.js App Router
   portal/            # read-only member portal + document signing
   learn/             # learner auth: sign-in, invite accept, magic link,
                      #   password reset, account (separate Auth.js session);
-                     #   (content) route group: rank-gated pages and menu
+                     #   (content) route group: rank-gated pages and menu,
+                     #   derived class schedule + .ics download
   api/               # auth, health, cron trigger, csp-report, brand logo,
                      #   student photo/export, invoice/report-card/attendance/
                      #   agreement PDFs, session check-in QR, report CSVs,

@@ -1,0 +1,52 @@
+import { getPublishedLearningPageByKind } from "@/lib/db/learning";
+import { getLearnerUpcomingSessions } from "@/lib/db/schedule";
+import { listAccessibleStudents } from "@/lib/db/learners";
+import { buildIcs, combineDateAndTime, type IcsEvent } from "@/lib/ics";
+import { getLearnerSession } from "@/lib/learner-auth";
+
+export const dynamic = "force-dynamic";
+
+// Learner-session .ics of the selected child's upcoming classes. The child is
+// passed explicitly (?child=) because the learner layout's selection cookie is
+// scoped to /learn and is not sent to /api. The schedule page must be published
+// and visible to that child, so a locked or hidden schedule cannot be exported.
+export async function GET(request: Request) {
+  const session = await getLearnerSession();
+  if (!session) return new Response("Not found", { status: 404 });
+
+  const students = await listAccessibleStudents(session.accountId);
+  const requested = new URL(request.url).searchParams.get("child");
+  if (requested && !students.some((student) => student.id === requested)) {
+    return new Response("Not found", { status: 404 });
+  }
+  const active =
+    students.find((student) => student.id === requested) ?? students[0];
+  if (!active) return new Response("Not found", { status: 404 });
+
+  const page = await getPublishedLearningPageByKind(active.id, "SCHEDULE");
+  if (!page || page.access.state !== "VISIBLE") {
+    return new Response("Not found", { status: 404 });
+  }
+
+  const sessions = await getLearnerUpcomingSessions(active.id);
+  const events: IcsEvent[] = sessions.map((session) => ({
+    uid: `${session.id}@mitch-dojo`,
+    start: combineDateAndTime(session.date, session.startTime),
+    end: combineDateAndTime(session.date, session.endTime),
+    summary: session.courseName,
+    location: session.locationName,
+    description: session.trainerName ? `Trainer: ${session.trainerName}` : null,
+  }));
+
+  const ics = buildIcs(
+    events.sort((a, b) => a.start.getTime() - b.start.getTime()),
+  );
+
+  return new Response(ics, {
+    headers: {
+      "Content-Type": "text/calendar; charset=utf-8",
+      "Content-Disposition": 'attachment; filename="classes.ics"',
+      "Cache-Control": "no-store",
+    },
+  });
+}

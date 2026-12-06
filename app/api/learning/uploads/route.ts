@@ -35,6 +35,13 @@ export async function POST(request: Request) {
     return new Response("Too many uploads", { status: 429 });
   }
 
+  // Reject an oversized request before buffering the whole multipart body.
+  // The field-level size check below stays as the authoritative limit.
+  const contentLength = Number(request.headers.get("content-length") ?? "0");
+  if (contentLength > MAX_BYTES + 512 * 1024) {
+    return new Response("Image is too large", { status: 413 });
+  }
+
   const formData = await request.formData();
   const pageId = String(formData.get("pageId") ?? "");
   const file = formData.get("file");

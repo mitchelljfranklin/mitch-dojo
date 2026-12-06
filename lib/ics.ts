@@ -23,6 +23,19 @@ export function formatIcsDateTime(date: Date): string {
   );
 }
 
+// Combine a session's UTC-midnight date with its local wall-clock HH:MM time.
+// The timetable is local, so the export keeps the clock time as stored.
+export function combineDateAndTime(date: Date, time: string): Date {
+  const [hours, minutes] = time.split(":").map(Number);
+  return new Date(
+    date.getUTCFullYear(),
+    date.getUTCMonth(),
+    date.getUTCDate(),
+    hours ?? 0,
+    minutes ?? 0,
+  );
+}
+
 function escapeText(value: string): string {
   return value
     .replace(/\\/g, "\\\\")

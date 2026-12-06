@@ -1,12 +1,32 @@
 import { describe, expect, it } from "vitest";
 
-import { buildIcs, formatIcsDateTime } from "./ics";
+import { buildIcs, combineDateAndTime, formatIcsDateTime } from "./ics";
 
 describe("formatIcsDateTime", () => {
   it("formats a local wall-clock timestamp", () => {
     expect(formatIcsDateTime(new Date(2026, 8, 15, 18, 30, 0))).toBe(
       "20260915T183000",
     );
+  });
+});
+
+describe("combineDateAndTime", () => {
+  it("combines a UTC-midnight session date with its clock time", () => {
+    const date = new Date(Date.UTC(2026, 8, 15));
+    const combined = combineDateAndTime(date, "18:30");
+
+    expect(combined.getFullYear()).toBe(2026);
+    expect(combined.getMonth()).toBe(8);
+    expect(combined.getDate()).toBe(15);
+    expect(combined.getHours()).toBe(18);
+    expect(combined.getMinutes()).toBe(30);
+  });
+
+  it("defaults a malformed time to midnight", () => {
+    const combined = combineDateAndTime(new Date(Date.UTC(2026, 8, 15)), "");
+
+    expect(combined.getHours()).toBe(0);
+    expect(combined.getMinutes()).toBe(0);
   });
 });
 

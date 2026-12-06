@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
@@ -41,6 +41,10 @@ export function LearnerLoginForm({
     LearnerAuthState,
     FormData
   >(requestLearnerMagicLinkAction, undefined);
+  // A server-action submission resets uncontrolled fields; keep the typed
+  // email so a failed sign-in does not force the learner to retype it.
+  const [email, setEmail] = useState("");
+  const [magicEmail, setMagicEmail] = useState("");
 
   if (signedInEmail) {
     return (
@@ -73,6 +77,8 @@ export function LearnerLoginForm({
             name="email"
             type="email"
             autoComplete="email"
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
             required
           />
         </div>
@@ -119,6 +125,8 @@ export function LearnerLoginForm({
               name="email"
               type="email"
               autoComplete="email"
+              value={magicEmail}
+              onChange={(event) => setMagicEmail(event.target.value)}
               required
             />
           </div>

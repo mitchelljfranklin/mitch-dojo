@@ -95,6 +95,11 @@ export default async function LearnerLoginPage({
               {translate("magicInvalid")}
             </p>
           ) : null}
+          {query.error && query.error !== "magic" ? (
+            <p className="text-destructive mb-4 text-sm" role="alert">
+              {translate("ssoFailed")}
+            </p>
+          ) : null}
 
           <LearnerLoginForm
             next={next}

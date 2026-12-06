@@ -9,6 +9,7 @@ import {
   getLearningMenu,
   getLearningPageAccess,
   getLearningPageBySlug,
+  getPublishedLearningPageByKind,
   listAdminLearningPages,
 } from "@/lib/db/learning";
 
@@ -27,6 +28,8 @@ let redPageId: string;
 let jujitsuPageId: string;
 let whitePageId: string;
 let groupPageId: string;
+let schedulePageId: string;
+let emptyGroupId: string;
 
 beforeAll(async () => {
   const location = await createLocation({
@@ -197,6 +200,29 @@ beforeAll(async () => {
     },
   });
   jujitsuPageId = jujitsuPage.id;
+
+  const schedule = await prisma.learningPage.create({
+    data: {
+      kind: "SCHEDULE",
+      title: `Schedule ${suffix}`,
+      summary: "Your classes.",
+      status: "PUBLISHED",
+      sortOrder: 4,
+      publishedAt: new Date(),
+    },
+  });
+  schedulePageId = schedule.id;
+
+  const emptyGroup = await prisma.learningPage.create({
+    data: {
+      kind: "GROUP",
+      title: `Empty Group ${suffix}`,
+      status: "PUBLISHED",
+      sortOrder: 5,
+      publishedAt: new Date(),
+    },
+  });
+  emptyGroupId = emptyGroup.id;
 });
 
 afterAll(async () => {
@@ -242,6 +268,8 @@ describe.skipIf(!hasTestDatabase)("learning content access", () => {
     expect(group?.children.some((child) => child.id === jujitsuPageId)).toBe(
       false,
     );
+    // Published groups with no visible children are pruned from the menu.
+    expect(menu.some((node) => node.id === emptyGroupId)).toBe(false);
   });
 
   it("returns the page access state and home page", async () => {
@@ -259,6 +287,36 @@ describe.skipIf(!hasTestDatabase)("learning content access", () => {
     const home = await getHomeLearningPage(studentId);
     expect(home?.id).toBe(homePageId);
     expect(home?.access.state).toBe("VISIBLE");
+  });
+
+  it("returns the published schedule page by kind and excludes drafts", async () => {
+    const schedule = await getPublishedLearningPageByKind(
+      studentId,
+      "SCHEDULE",
+    );
+    expect(schedule?.id).toBe(schedulePageId);
+    expect(schedule?.slug).toBeNull();
+    expect(schedule?.access.state).toBe("VISIBLE");
+
+    const menu = await getLearningMenu(studentId);
+    const node = menu.find((entry) => entry.id === schedulePageId);
+    expect(node?.kind).toBe("SCHEDULE");
+    expect(node?.slug).toBeNull();
+
+    await prisma.learningPage.update({
+      where: { id: schedulePageId },
+      data: { status: "DRAFT" },
+    });
+    try {
+      expect(
+        await getPublishedLearningPageByKind(studentId, "SCHEDULE"),
+      ).toBeNull();
+    } finally {
+      await prisma.learningPage.update({
+        where: { id: schedulePageId },
+        data: { status: "PUBLISHED" },
+      });
+    }
   });
 
   it("lists pages for the admin tree with rule counts", async () => {
