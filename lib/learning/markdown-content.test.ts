@@ -62,4 +62,27 @@ describe("MarkdownContent", () => {
     expect(html).toContain('data-callout="tip"');
     expect(html).toContain("Remember to bow.");
   });
+
+  it("centers a :::center block", () => {
+    const html = render(":::center\nWelcome to the dojo\n:::");
+
+    expect(html).toContain("text-center");
+    expect(html).toContain("Welcome to the dojo");
+  });
+
+  it("renders a validated inline colour directive", () => {
+    const html = render(
+      "Focus on your :color[hikite]{#c81e1e} on every punch.",
+    );
+
+    expect(html).toContain("color:#c81e1e");
+    expect(html).toContain("hikite");
+  });
+
+  it("drops an invalid colour value instead of emitting CSS", () => {
+    const html = render(':color[text]{color="red; background:url(evil)"}');
+
+    expect(html).toContain("text");
+    expect(html).not.toContain("background");
+  });
 });

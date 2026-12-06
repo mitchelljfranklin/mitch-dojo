@@ -67,6 +67,33 @@ To place videos **inside** the page (and add more than one), paste a YouTube lin
 
 Unlisted means *private only by link*: anyone who has the URL can watch it. Do not put confidential member information in an unlisted video.
 
+## Centering and text color
+
+The editor toolbar adds two layout buttons:
+
+- **Center block** inserts:
+
+  ```markdown
+  :::center
+  Centered text
+  :::
+  ```
+
+- **Text color** asks for a hex colour and inserts:
+
+  ```markdown
+  :color[text]{color="#c81e1e"}
+  ```
+
+Both are ordinary Markdown directives, so they stay readable in the source and
+render as a centered block or a colored `<span>` for learners. Only 3- or
+6-digit hex colours are accepted; anything else is ignored rather than written
+into a style. Replace the placeholder words (`Centered text`, `text`) with your
+copy.
+
+Use colour sparingly and check contrast in both light and dark mode — the rest
+of the page uses theme tokens.
+
 ## Unused images
 
 If an uploaded image is never inserted, or is later removed from the body, it stays in storage. The editor shows **Remove N unused images** when the saved body no longer references an upload; confirm to delete those files. Deleting a page removes all of its images automatically, and the scheduled orphan sweep is the backstop.

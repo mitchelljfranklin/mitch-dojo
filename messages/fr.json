@@ -2942,7 +2942,12 @@
       "videoWarning": "Les vidéos non répertoriées ne sont privées que par le lien : toute personne qui possède l'URL peut les regarder. N'utilisez pas de vidéos contenant des informations confidentielles.",
       "save": "Enregistrer la page",
       "saving": "Enregistrement...",
-      "creating": "Création..."
+      "creating": "Création...",
+      "centerBlock": "Bloc centré",
+      "textColor": "Couleur du texte",
+      "applyColor": "Appliquer la couleur",
+      "centerPlaceholder": "Texte centré",
+      "colorPlaceholder": "texte"
     },
     "rulesTitle": "Qui peut ouvrir cette page",
     "rulesDescription": "Toute règle discipline/rang listée accorde l'accès. Sans règle, la page est ouverte à tous les apprenants connectés. Les apprenants qui pratiquent la discipline mais sont en dessous du rang requis voient un lien verrouillé.",

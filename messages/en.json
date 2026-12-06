@@ -2942,7 +2942,12 @@
       "videoWarning": "Unlisted videos are private only by link: anyone who has the URL can watch them. Do not use videos with confidential material.",
       "save": "Save page",
       "saving": "Saving...",
-      "creating": "Creating..."
+      "creating": "Creating...",
+      "centerBlock": "Center block",
+      "textColor": "Text color",
+      "applyColor": "Apply color",
+      "centerPlaceholder": "Centered text",
+      "colorPlaceholder": "text"
     },
     "rulesTitle": "Who can open this page",
     "rulesDescription": "Any listed discipline/rank rule grants access. No rules means every signed-in learner. Learners who train the discipline but are below the rank see a locked link.",

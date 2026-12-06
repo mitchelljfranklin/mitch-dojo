@@ -319,6 +319,19 @@ test.describe("learning content", () => {
     await page.getByRole("button", { name: "Add page" }).click();
     await page.waitForURL(/\/admin\/learning\/[a-z0-9]+$/);
 
+    // Layout directives inserted from the editor toolbar.
+    await page.locator('[contenteditable="true"]').click();
+    await page.getByRole("button", { name: "Center block" }).click();
+    await expect(page.locator('input[name="bodyMarkdown"]')).toHaveValue(
+      /:::center/,
+    );
+    await page.getByRole("button", { name: "Text color" }).click();
+    await page.getByPlaceholder("#c81e1e").fill("#c81e1e");
+    await page.getByRole("button", { name: "Apply color" }).click();
+    await expect(page.locator('input[name="bodyMarkdown"]')).toHaveValue(
+      /:color\[/,
+    );
+
     await page.getByLabel("Summary").fill("Created by the e2e suite.");
 
     // System routes cannot be shadowed by a content slug.
@@ -402,6 +415,8 @@ test.describe("learning content", () => {
     await page.getByRole("link", { name: "Preview" }).click();
     await page.waitForURL(/\/admin\/learning\/preview\//);
     await expect(page.getByText("Created by the e2e suite.")).toBeVisible();
+    await expect(page.locator(".text-center")).toContainText("Centered text");
+    await expect(page.locator('span[style*="color"]')).toContainText("text");
     const preview = page.locator(
       'iframe[src*="youtube-nocookie.com/embed/dQw4w9WgXcQ"]',
     );

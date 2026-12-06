@@ -2942,7 +2942,12 @@
       "videoWarning": "Vídeos não listados são privados apenas por link: qualquer pessoa que tenha a URL pode assisti-los. Não use vídeos com material confidencial.",
       "save": "Salvar página",
       "saving": "Salvando...",
-      "creating": "Criando..."
+      "creating": "Criando...",
+      "centerBlock": "Bloco centralizado",
+      "textColor": "Cor do texto",
+      "applyColor": "Aplicar cor",
+      "centerPlaceholder": "Texto centralizado",
+      "colorPlaceholder": "texto"
     },
     "rulesTitle": "Quem pode abrir esta página",
     "rulesDescription": "Qualquer regra de disciplina/graduação listada concede acesso. Sem regras, todos os alunos conectados têm acesso. Alunos que treinam a disciplina mas estão abaixo da graduação veem um link bloqueado.",

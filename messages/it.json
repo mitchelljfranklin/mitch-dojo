@@ -2942,7 +2942,12 @@
       "videoWarning": "I video non elencati sono privati solo tramite link: chiunque abbia l'URL può guardarli. Non usare video con materiale riservato.",
       "save": "Salva pagina",
       "saving": "Salvataggio...",
-      "creating": "Creazione..."
+      "creating": "Creazione...",
+      "centerBlock": "Blocco centrato",
+      "textColor": "Colore del testo",
+      "applyColor": "Applica colore",
+      "centerPlaceholder": "Testo centrato",
+      "colorPlaceholder": "testo"
     },
     "rulesTitle": "Chi può aprire questa pagina",
     "rulesDescription": "Una qualsiasi regola disciplina/grado presente concede l'accesso. Senza regole la pagina è aperta a tutti gli allievi connessi. Gli allievi che praticano la disciplina ma hanno un grado inferiore vedono un link bloccato.",
