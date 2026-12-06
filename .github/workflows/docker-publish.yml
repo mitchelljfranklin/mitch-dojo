@@ -46,7 +46,13 @@ jobs:
           IMAGE="${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}"
           if [ "${{ github.event_name }}" = "push" ]; then
             TAG="${GITHUB_REF#refs/tags/}"
-            echo "tags=${IMAGE}:${TAG},${IMAGE}:latest" >> "$GITHUB_OUTPUT"
+            # Prereleases (vX.Y.Z-rc.N) are published under their exact tag
+            # only; `latest` stays on the last stable release.
+            if [[ "$TAG" == *-* ]]; then
+              echo "tags=${IMAGE}:${TAG}" >> "$GITHUB_OUTPUT"
+            else
+              echo "tags=${IMAGE}:${TAG},${IMAGE}:latest" >> "$GITHUB_OUTPUT"
+            fi
             exit 0
           fi
           # Accept comma/space/newline separated entries; every entry is

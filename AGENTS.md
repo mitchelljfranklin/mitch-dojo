@@ -201,6 +201,9 @@ proxy.ts             # Next.js 16 proxy (CSP nonce + security headers)
 - **Release flow:** CI (`.github/workflows/ci.yml`) runs on pushes/PRs to
   `master`. Pushing a `v*` tag publishes the GHCR image
   (`docker-publish.yml`); `docs.yml` is manual-only until the repo is public.
+  Prerelease tags (`vX.Y.Z-rc.N`) publish only their exact image tag and never
+  move `latest`; mark the GitHub release as a prerelease for end-user
+  validation. `npm run bump -- X.Y.Z-rc.N` is supported.
 - **Server Actions that feed `useActionState` must NOT call `revalidatePath`**
   (Node >= 23 aborts the response streaming). Let the client refresh via
   `useActionFeedback`. Actions also called from API/cron contexts may
