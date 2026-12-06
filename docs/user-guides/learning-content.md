@@ -50,6 +50,20 @@ A page can list one or more **discipline + minimum rank** rules:
 
 Images uploaded in the editor are stored privately and served through an authenticated route. They only load for staff previewing the page or for a learner whose linked student can view the page. Copying an image URL does not make it public.
 
+## Video
+
+A content page can carry one **unlisted YouTube** video. Paste a `youtube.com/watch`, `youtu.be`, `shorts` or `embed` link (or the 11-character video id) in the editor; it appears above the page body. Self-hosted video is not supported, so the deployment stays lightweight. The embed uses `youtube-nocookie.com`.
+
+Unlisted means *private only by link*: anyone who has the URL can watch it. Do not put confidential member information in an unlisted video.
+
+## Unused images
+
+If an uploaded image is never inserted, or is later removed from the body, it stays in storage. The editor shows **Remove N unused images** when the saved body no longer references an upload; confirm to delete those files. Deleting a page removes all of its images automatically, and the scheduled orphan sweep is the backstop.
+
+## Menu health
+
+Admin → Learning shows structural warnings above the tree: a published page under a draft parent, an empty published group, a tree deeper than three levels, more than one schedule page, a missing or unpublished home page, or a rule whose rank no longer exists. Each warning links to the page to fix; warnings do not block publishing.
+
 ## Permissions
 
 | Permission | What it allows |

@@ -3,6 +3,10 @@ import { cache } from "react";
 import { prisma } from "@/lib/prisma";
 import { slugifyLearningTitle } from "@/lib/learning/slug";
 import {
+  evaluateLearningHealth,
+  type LearningHealthIssue,
+} from "@/lib/learning/health";
+import {
   HIDDEN,
   evaluateLearningRules,
   resolveEffectiveAccess,
@@ -69,6 +73,7 @@ export type AdminLearningPage = {
   slug: string | null;
   summary: string | null;
   bodyMarkdown: string;
+  videoId: string | null;
   parentId: string | null;
   sortOrder: number;
   showInMenu: boolean;
@@ -91,6 +96,7 @@ function mapAdminPage(row: {
   slug: string | null;
   summary: string | null;
   bodyMarkdown: string;
+  videoId: string | null;
   parentId: string | null;
   sortOrder: number;
   showInMenu: boolean;
@@ -117,6 +123,7 @@ function mapAdminPage(row: {
     slug: row.slug,
     summary: row.summary,
     bodyMarkdown: row.bodyMarkdown,
+    videoId: row.videoId,
     parentId: row.parentId,
     sortOrder: row.sortOrder,
     showInMenu: row.showInMenu,
@@ -154,6 +161,42 @@ export async function listAdminLearningPages(): Promise<AdminLearningPage[]> {
   return rows.map(mapAdminPage);
 }
 
+// Structural menu problems for the admin health panel. Rule belts are checked
+// defensively even though restrictive FKs make a missing target unreachable.
+export async function getLearningHealth(): Promise<LearningHealthIssue[]> {
+  const pages = await prisma.learningPage.findMany({
+    select: {
+      id: true,
+      title: true,
+      kind: true,
+      status: true,
+      parentId: true,
+      isHome: true,
+      rules: {
+        select: {
+          minimumBeltId: true,
+          minimumBelt: { select: { id: true } },
+        },
+      },
+    },
+    orderBy: [{ sortOrder: "asc" }, { title: "asc" }],
+  });
+
+  return evaluateLearningHealth(
+    pages.map((page) => ({
+      id: page.id,
+      title: page.title,
+      kind: page.kind,
+      status: page.status,
+      parentId: page.parentId,
+      isHome: page.isHome,
+      ruleHasMissingBelt: page.rules.some(
+        (rule) => rule.minimumBeltId !== null && rule.minimumBelt === null,
+      ),
+    })),
+  );
+}
+
 export async function getAdminLearningPage(
   pageId: string,
 ): Promise<AdminLearningPage | null> {
@@ -162,6 +205,25 @@ export async function getAdminLearningPage(
     include: adminInclude,
   });
   return row ? mapAdminPage(row) : null;
+}
+
+// Uploaded images that are no longer referenced by the page's Markdown. The
+// editor offers an explicit cleanup so an abandoned upload does not linger.
+export async function listUnusedLearningAssets(pageId: string) {
+  const page = await prisma.learningPage.findUnique({
+    where: { id: pageId },
+    select: { bodyMarkdown: true },
+  });
+  if (!page) return [];
+
+  const assets = await prisma.learningAsset.findMany({
+    where: { pageId },
+    select: { id: true, storageKey: true, fileName: true },
+    orderBy: { createdAt: "asc" },
+  });
+  return assets.filter(
+    (asset) => !page.bodyMarkdown.includes(`/api/learning/assets/${asset.id}`),
+  );
 }
 
 export async function listLearningParentOptions(): Promise<
@@ -259,7 +321,7 @@ type AccessPageRow = {
   menuLabel: string | null;
   slug: string | null;
   summary: string | null;
-  bodyMarkdown: string;
+  videoId: string | null;
   sortOrder: number;
   showInMenu: boolean;
   isHome: boolean;
@@ -271,8 +333,14 @@ type AccessPageRow = {
   }[];
 };
 
-export type LearningPageRow = AccessPageRow & {
+// The menu, access checks and asset authorization only need these fields; the
+// Markdown body is fetched separately for the page that is actually rendered.
+export type LearningPageSummaryRow = AccessPageRow & {
   access: LearningAccess;
+};
+
+export type LearningPageRow = LearningPageSummaryRow & {
+  bodyMarkdown: string;
 };
 
 type AccessSnapshot = {
@@ -284,7 +352,21 @@ export const getLearningAccessSnapshot = cache(
   async (studentId: string): Promise<AccessSnapshot> => {
     const [pages, ranks] = await Promise.all([
       prisma.learningPage.findMany({
-        include: rulesInclude,
+        select: {
+          id: true,
+          parentId: true,
+          status: true,
+          kind: true,
+          title: true,
+          menuLabel: true,
+          slug: true,
+          summary: true,
+          videoId: true,
+          sortOrder: true,
+          showInMenu: true,
+          isHome: true,
+          ...rulesInclude,
+        },
         orderBy: [{ sortOrder: "asc" }, { title: "asc" }],
       }),
       getLearnerRanks(studentId),
@@ -322,19 +404,36 @@ export const getLearningAccessSnapshot = cache(
 function toPageRow(
   snapshot: AccessSnapshot,
   page: AccessPageRow,
-): LearningPageRow {
+): LearningPageSummaryRow {
   const access = snapshot.effective.get(page.id) ?? HIDDEN;
   return {
     ...page,
-    rules: page.rules,
     access,
   };
+}
+
+async function withBody(row: LearningPageSummaryRow): Promise<LearningPageRow> {
+  const page = await prisma.learningPage.findUnique({
+    where: { id: row.id },
+    select: { bodyMarkdown: true },
+  });
+  return { ...row, bodyMarkdown: page?.bodyMarkdown ?? "" };
 }
 
 export async function getLearningPageBySlug(
   studentId: string,
   slug: string,
 ): Promise<LearningPageRow | null> {
+  const summary = await getLearningPageSummaryBySlug(studentId, slug);
+  return summary ? withBody(summary) : null;
+}
+
+// Summary-only lookup for metadata and access decisions; avoids loading the
+// page body when it will not be rendered.
+export async function getLearningPageSummaryBySlug(
+  studentId: string,
+  slug: string,
+): Promise<LearningPageSummaryRow | null> {
   const snapshot = await getLearningAccessSnapshot(studentId);
   const page = snapshot.pages.find(
     (candidate) => candidate.slug === slug && candidate.status === "PUBLISHED",
@@ -348,7 +447,7 @@ export async function getLearningPageBySlug(
 export async function getPublishedLearningPageByKind(
   studentId: string,
   kind: "SCHEDULE",
-): Promise<LearningPageRow | null> {
+): Promise<LearningPageSummaryRow | null> {
   const snapshot = await getLearningAccessSnapshot(studentId);
   const page = snapshot.pages.find(
     (candidate) => candidate.kind === kind && candidate.status === "PUBLISHED",
@@ -369,13 +468,13 @@ export async function getHomeLearningPage(
     const access = snapshot.effective.get(page.id);
     return access?.state === "VISIBLE" || access?.state === "LOCKED";
   });
-  if (home) return toPageRow(snapshot, home);
+  if (home) return withBody(toPageRow(snapshot, home));
 
   const firstVisible = published.find((page) => {
     const access = snapshot.effective.get(page.id);
     return access?.state === "VISIBLE";
   });
-  return firstVisible ? toPageRow(snapshot, firstVisible) : null;
+  return firstVisible ? withBody(toPageRow(snapshot, firstVisible)) : null;
 }
 
 export async function getLearningPageAccess(

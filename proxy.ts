@@ -20,6 +20,8 @@ function buildContentSecurityPolicy(
     `img-src 'self' data: blob:`,
     `font-src 'self' data:`,
     `connect-src 'self'`,
+    // Unlisted YouTube embeds only; no other third-party frame is allowed.
+    `frame-src https://www.youtube-nocookie.com`,
     `object-src 'none'`,
     `base-uri 'self'`,
     `form-action 'self'`,

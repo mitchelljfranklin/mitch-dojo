@@ -36,7 +36,8 @@ const components: Components = {
     const callout = String(node?.properties?.["data-callout"] ?? "note");
     return (
       <aside
-        className={`my-4 rounded-md border p-3 text-sm ${CALLOUT_CLASSES[callout] ?? CALLOUT_CLASSES.note}`}
+        role="note"
+        className={`my-4 rounded-md border border-s-4 p-3 ps-4 text-sm ${CALLOUT_CLASSES[callout] ?? CALLOUT_CLASSES.note}`}
         {...props}
       >
         {children}

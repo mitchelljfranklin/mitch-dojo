@@ -2909,6 +2909,12 @@
     "delete": "Delete",
     "deleteTitle": "Delete this page?",
     "deleteDescription": "Delete \"{title}\" and its images permanently. Pages with children must be cleared first.",
+    "cleanup": "Remove unused images",
+    "cleanupCount": "{count, plural, one {Remove # unused image} other {Remove # unused images}}",
+    "cleanupTitle": "Remove unused images?",
+    "cleanupDescription": "Delete {count, plural, one {# uploaded image} other {# uploaded images}} that the page body no longer references. This cannot be undone.",
+    "cleanupDone": "{count, plural, one {Removed # unused image} other {Removed # unused images}}.",
+    "cleanupNone": "No unused images to remove.",
     "readOnlyPublished": "Published pages are managed by an administrator. You can preview the live content here.",
     "form": {
       "title": "Title",
@@ -2930,6 +2936,10 @@
       "body": "Page body",
       "bodyHint": "Markdown with images, tables and callouts.",
       "scheduleNote": "Learners see their live weekly timetable and upcoming classes here, derived from the disciplines and locations linked to their record. Add this page once; the title and summary appear above the schedule.",
+      "video": "Video",
+      "videoPlaceholder": "https://youtu.be/… (unlisted YouTube)",
+      "videoHint": "Paste an unlisted YouTube link or the 11-character video id. It appears above the page body.",
+      "videoWarning": "Unlisted videos are private only by link: anyone who has the URL can watch them. Do not use videos with confidential material.",
       "save": "Save page",
       "saving": "Saving...",
       "creating": "Creating..."
@@ -2957,7 +2967,22 @@
       "scheduleParent": "A schedule page cannot contain other pages.",
       "slugRequired": "A page needs a URL slug before it can be published.",
       "scheduleExists": "A schedule page already exists. Edit the existing one instead.",
+      "video": "Use an unlisted YouTube link or video id (self-hosted video is not supported).",
       "hasChildren": "Move or delete the child pages first."
+    },
+    "health": {
+      "title": "Menu health",
+      "description": "Structural checks on the page tree and its rules.",
+      "ok": "No structural issues found.",
+      "issues": {
+        "publishedUnderDraft": "Published under a draft parent",
+        "emptyGroup": "Empty published group",
+        "depth": "Deeper than three levels",
+        "duplicateSchedule": "More than one schedule page",
+        "homeMissing": "No home page selected",
+        "homeUnpublished": "Home page is not published",
+        "missingRuleBelt": "A rule references a deleted rank"
+      }
     },
     "backToEditor": "Back to editor",
     "previewTitle": "Preview: {title}",

@@ -4,7 +4,10 @@ import { getTranslations } from "next-intl/server";
 
 import { LearningPageView } from "@/components/learning/learning-page-view";
 import { LockedPage } from "@/components/learning/locked-page";
-import { getLearningPageBySlug } from "@/lib/db/learning";
+import {
+  getLearningPageBySlug,
+  getLearningPageSummaryBySlug,
+} from "@/lib/db/learning";
 import { getLearningContext } from "@/lib/learning/context";
 
 export const dynamic = "force-dynamic";
@@ -26,7 +29,10 @@ export async function generateMetadata({
     return { title: translate("metaTitle"), robots };
   }
 
-  const page = await getLearningPageBySlug(context.activeStudentId, slug);
+  const page = await getLearningPageSummaryBySlug(
+    context.activeStudentId,
+    slug,
+  );
   if (!page || page.access.state === "HIDDEN") {
     return { title: translate("metaTitle"), robots };
   }

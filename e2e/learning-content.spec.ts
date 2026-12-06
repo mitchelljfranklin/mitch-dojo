@@ -305,6 +305,7 @@ test.describe("learning content", () => {
     await page.waitForURL("**/dashboard");
 
     await page.goto("/admin/learning");
+    await expect(page.getByText("No structural issues found.")).toBeVisible();
     // Group pages have no slug input (disabled), so saving one exercises the
     // null-field path in the update schema.
     await page.getByRole("link", { name: `Your Journey ${suffix}` }).click();
@@ -329,6 +330,18 @@ test.describe("learning content", () => {
     await page.locator("#page-slug").fill(`admin-e2e-${suffix}`);
     await page.getByRole("button", { name: "Save page" }).click();
     await expect(page.getByText("Page saved.").first()).toBeVisible();
+    // Wait for the post-save remount so the next edits are not lost.
+    await page.reload();
+
+    // Only unlisted YouTube links are accepted.
+    await page.locator("#page-video").fill("https://vimeo.com/123456789");
+    await page.getByRole("button", { name: "Save page" }).click();
+    await expect(
+      page.getByText(/self-hosted video is not supported/).first(),
+    ).toBeVisible();
+    await page.locator("#page-video").fill("https://youtu.be/dQw4w9WgXcQ");
+    await page.getByRole("button", { name: "Save page" }).click();
+    await expect(page.getByText("Page saved.").first()).toBeVisible();
 
     // Image upload and authenticated delivery.
     const pageId = page.url().split("/").pop()!;
@@ -350,11 +363,29 @@ test.describe("learning content", () => {
     const asset = await page.request.get(uploaded.url);
     expect(asset.status()).toBe(200);
 
+    // An image that was uploaded but never inserted is offered for cleanup.
+    await page.goto(`/admin/learning/${pageId}`);
+    await page.getByRole("button", { name: /Remove 1 unused image/ }).click();
+    await page.getByRole("button", { name: "Remove unused images" }).click();
+    await expect(
+      page.getByText(/Removed 1 unused image/).first(),
+    ).toBeVisible();
+    expect((await page.request.get(uploaded.url)).status()).toBe(404);
+
     await page.getByRole("button", { name: "Publish" }).click();
     await expect(page.getByText("Published").first()).toBeVisible();
 
     await page.getByRole("link", { name: "Preview" }).click();
     await page.waitForURL(/\/admin\/learning\/preview\//);
     await expect(page.getByText("Created by the e2e suite.")).toBeVisible();
+    const preview = page.locator(
+      'iframe[src*="youtube-nocookie.com/embed/dQw4w9WgXcQ"]',
+    );
+    await expect(preview).toBeVisible();
+    // A full document load carries the CSP header (client nav does not).
+    const previewResponse = await page.goto(page.url());
+    expect(previewResponse?.headers()["content-security-policy"]).toContain(
+      "frame-src https://www.youtube-nocookie.com",
+    );
   });
 });

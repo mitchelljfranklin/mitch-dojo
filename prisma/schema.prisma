@@ -279,6 +279,9 @@ model LearningPage {
   slug         String?             @unique
   summary      String?
   bodyMarkdown String              @default("")
+  // Optional unlisted YouTube video for the page (stored as the 11-character
+  // video id, never a self-hosted file: the deployment stays resource-light).
+  videoId      String?
   parentId     String?
   parent       LearningPage?       @relation("LearningTree", fields: [parentId], references: [id], onDelete: Restrict)
   children     LearningPage[]      @relation("LearningTree")
