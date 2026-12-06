@@ -1,6 +1,6 @@
 # Mitch‑Dojo — Architecture Solution Design Document
 
-> **Version:** 0.3.0-rc.2 (Phase 11b)
+> **Version:** 0.3.0-rc.3 (Phase 11b)
 > **Last Updated:** November 2026
 > **Audience:** Engineering, Security, Operations
 > **Status:** Approved
