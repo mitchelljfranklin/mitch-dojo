@@ -1,5 +1,7 @@
 {
   "Common": {
+    "preview": "معاينة",
+    "edit": "تحرير",
     "changeLanguage": "تغيير اللغة",
     "toggleSidebar": "تبديل الشريط الجانبي",
     "profile": "حساب تعريفي",

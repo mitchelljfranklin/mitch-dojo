@@ -1,5 +1,7 @@
 {
   "Common": {
+    "preview": "Предпросмотр",
+    "edit": "Изменить",
     "changeLanguage": "Изменить язык",
     "toggleSidebar": "Переключить боковую панель",
     "profile": "Профиль",

@@ -1,5 +1,7 @@
 {
   "Common": {
+    "preview": "पूर्वावलोकन",
+    "edit": "संपादित करें",
     "changeLanguage": "भाषा बदलें",
     "toggleSidebar": "साइडबार टॉगल करें",
     "profile": "प्रोफ़ाइल",

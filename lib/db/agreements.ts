@@ -153,6 +153,76 @@ export async function createDocumentVersion(input: {
   return version;
 }
 
+export type AgreementPdfSource = {
+  title: string;
+  bodyMarkdown: string;
+  version: number;
+  signature: {
+    signedByName: string;
+    signedAt: Date;
+  } | null;
+};
+
+// Resolves the content a PDF download should show. When the student has
+// signed, that is the immutable version they signed (even if the document has
+// moved on since, which is surfaced separately as "re-sign required"), plus
+// the signature details. Unsigned documents fall back to the current version
+// with a blank signature block.
+export async function getAgreementPdfSource(
+  studentId: string,
+  documentId: string,
+): Promise<AgreementPdfSource | null> {
+  const [document, signature] = await Promise.all([
+    prisma.agreementDocument.findUnique({
+      where: { id: documentId },
+      select: { title: true, bodyMarkdown: true, version: true },
+    }),
+    prisma.studentAgreement.findUnique({
+      where: {
+        studentId_documentId: { studentId, documentId },
+      },
+      select: {
+        version: true,
+        signedByName: true,
+        signedAt: true,
+      },
+    }),
+  ]);
+
+  if (!document) return null;
+  if (!signature) {
+    return { ...document, signature: null };
+  }
+
+  const signedVersion = await prisma.agreementVersion.findUnique({
+    where: {
+      documentId_version: {
+        documentId,
+        version: signature.version,
+      },
+    },
+    select: { title: true, bodyMarkdown: true },
+  });
+
+  // Legacy documents seeded before version history have no v0 snapshot. If the
+  // signed version is still current, the current content is what they signed;
+  // once it has moved on, the signed text is unrecoverable. Do not label the
+  // newer text with that signature — show it as an unsigned copy instead.
+  if (!signedVersion && signature.version !== document.version) {
+    return { ...document, signature: null };
+  }
+
+  return {
+    title: signedVersion?.title ?? document.title,
+    bodyMarkdown: signedVersion?.bodyMarkdown ?? document.bodyMarkdown,
+    version: signature.version,
+    signature: {
+      signedByName: signature.signedByName,
+      signedAt: signature.signedAt,
+    },
+  };
+}
+
 export async function setDocumentEnabled(
   documentId: string,
   enabled: boolean,

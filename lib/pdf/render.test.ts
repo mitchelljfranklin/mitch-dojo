@@ -227,6 +227,51 @@ describe("PDF documents", () => {
     expect(startsWithPdf(buffer)).toBe(true);
   });
 
+  it("renders a signed agreement with the signer and markdown content", async () => {
+    const data = shapeAgreementPdf({
+      documentTitle: "Código de conducta",
+      version: 1,
+      bodyMarkdown:
+        "# Normas\n\nSé **respetuoso**, *puntual*, ***muy importante*** y ~~seguro~~. Lee [la política](https://example.com).\n\n1. Llega a tiempo\n   - Con equipo\n2. Avisa si faltas\n\n| Tema | Regla |\n| --- | --- |\n| Respeto | Siempre |",
+      studentName: "Alumno Pdf",
+      orgName: "Northside Dojo",
+      signature: {
+        signedByName: "Tutor Legal",
+        signedAt: new Date("2026-10-21T10:30:00Z"),
+      },
+    });
+    const buffer = await renderToBuffer(
+      createElement(AgreementPdfDocument, {
+        brand: BRAND,
+        data,
+        labels: AGREEMENT_LABELS,
+      }) as ReactElement<DocumentProps>,
+    );
+    expect(startsWithPdf(buffer)).toBe(true);
+  });
+
+  it("renders italic text in locales whose fonts have no italic face", async () => {
+    const data = shapeAgreementPdf({
+      documentTitle: "同意書",
+      version: 1,
+      bodyMarkdown: "*強調* と **太字** と ***両方***",
+      studentName: "山田 太郎",
+      orgName: "Northside Dojo",
+    });
+    const buffer = await renderToBuffer(
+      createElement(AgreementPdfDocument, {
+        brand: BRAND,
+        data,
+        labels: {
+          ...AGREEMENT_LABELS,
+          locale: "ja",
+          fontFamily: "NotoSansJP",
+        },
+      }) as ReactElement<DocumentProps>,
+    );
+    expect(startsWithPdf(buffer)).toBe(true);
+  });
+
   it("renders Arabic, Devanagari, and Japanese text with bundled fonts", async () => {
     const samples = [
       {

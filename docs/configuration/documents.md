@@ -12,8 +12,9 @@ five. Each document is:
 - **Titled** — the title IS the document's name everywhere: the member
   portal's Documents & consent card, the student record's compliance card,
   and the printed form's header
-- **Markdown-bodied** — headings, paragraphs, lists; rendered on the portal
-  and in the printable PDF
+- **Markdown-bodied** — headings, paragraphs, bold/italic, links, lists,
+  quotes, code, and tables; rendered on the portal and in the printable PDF.
+  The editor's **Preview** tab shows the formatted document before you save
 - **Versioned** — every save creates a new version (seeded/new documents
   start at version 0, so your first edit reads as version 1). Saving means
   every member must re-sign the new version; prior versions and signatures

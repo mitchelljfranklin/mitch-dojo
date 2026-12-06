@@ -1,5 +1,7 @@
 {
   "Common": {
+    "preview": "Vista previa",
+    "edit": "Editar",
     "changeLanguage": "Cambiar idioma",
     "toggleSidebar": "Alternar barra lateral",
     "profile": "Perfil",

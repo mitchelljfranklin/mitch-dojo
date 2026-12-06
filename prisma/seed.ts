@@ -255,6 +255,13 @@ async function run(): Promise<void> {
             bodyMarkdown: template.body,
             version: 0,
             sortOrder: template.sortOrder,
+            versions: {
+              create: {
+                version: 0,
+                title: template.title,
+                bodyMarkdown: template.body,
+              },
+            },
           },
         });
       }

@@ -1,5 +1,7 @@
 {
   "Common": {
+    "preview": "미리보기",
+    "edit": "편집",
     "changeLanguage": "언어 변경",
     "toggleSidebar": "사이드바 전환",
     "profile": "윤곽",

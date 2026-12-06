@@ -3,7 +3,7 @@ import path from "node:path";
 import { Font } from "@react-pdf/renderer";
 
 // Bundled OFL fonts. @react-pdf has no per-glyph fallback, so each PDF picks
-// one family for its locale; all weights are registered on that family.
+// one family for its locale; every weight and style is registered on it.
 export type PdfFontFamily =
   | "NotoSans"
   | "NotoSansArabic"
@@ -18,53 +18,62 @@ function fontPath(filename: string): string {
   return path.join(FONT_DIR, filename);
 }
 
+type ItalicFaces = {
+  regular: string;
+  bold: string;
+};
+
+// Only Latin Noto Sans ships true italics. The Arabic, Devanagari and CJK
+// families have no italic face, so their upright files are registered a second
+// time under `fontStyle: italic`: italic Markdown then renders upright instead
+// of failing to resolve the font.
+function registerFamily(
+  family: PdfFontFamily,
+  regular: string,
+  bold: string,
+  italic?: ItalicFaces,
+): void {
+  Font.register({
+    family,
+    fonts: [
+      { src: fontPath(regular), fontWeight: "normal" },
+      { src: fontPath(bold), fontWeight: "bold" },
+      {
+        src: fontPath(italic?.regular ?? regular),
+        fontWeight: "normal",
+        fontStyle: "italic",
+      },
+      {
+        src: fontPath(italic?.bold ?? bold),
+        fontWeight: "bold",
+        fontStyle: "italic",
+      },
+    ],
+  });
+}
+
 let registered = false;
 
 export function registerPdfFonts(): void {
   if (registered) return;
 
-  Font.register({
-    family: "NotoSans",
-    fonts: [
-      { src: fontPath("NotoSans-Regular.ttf"), fontWeight: "normal" },
-      { src: fontPath("NotoSans-Bold.ttf"), fontWeight: "bold" },
-    ],
+  registerFamily("NotoSans", "NotoSans-Regular.ttf", "NotoSans-Bold.ttf", {
+    regular: "NotoSans-Italic.ttf",
+    bold: "NotoSans-BoldItalic.ttf",
   });
-  Font.register({
-    family: "NotoSansArabic",
-    fonts: [
-      { src: fontPath("NotoSansArabic-Regular.ttf"), fontWeight: "normal" },
-      { src: fontPath("NotoSansArabic-Bold.ttf"), fontWeight: "bold" },
-    ],
-  });
-  Font.register({
-    family: "NotoSansDevanagari",
-    fonts: [
-      { src: fontPath("NotoSansDevanagari-Regular.ttf"), fontWeight: "normal" },
-      { src: fontPath("NotoSansDevanagari-Bold.ttf"), fontWeight: "bold" },
-    ],
-  });
-  Font.register({
-    family: "NotoSansJP",
-    fonts: [
-      { src: fontPath("NotoSansJP-Regular.otf"), fontWeight: "normal" },
-      { src: fontPath("NotoSansJP-Bold.otf"), fontWeight: "bold" },
-    ],
-  });
-  Font.register({
-    family: "NotoSansKR",
-    fonts: [
-      { src: fontPath("NotoSansKR-Regular.otf"), fontWeight: "normal" },
-      { src: fontPath("NotoSansKR-Bold.otf"), fontWeight: "bold" },
-    ],
-  });
-  Font.register({
-    family: "NotoSansSC",
-    fonts: [
-      { src: fontPath("NotoSansSC-Regular.otf"), fontWeight: "normal" },
-      { src: fontPath("NotoSansSC-Bold.otf"), fontWeight: "bold" },
-    ],
-  });
+  registerFamily(
+    "NotoSansArabic",
+    "NotoSansArabic-Regular.ttf",
+    "NotoSansArabic-Bold.ttf",
+  );
+  registerFamily(
+    "NotoSansDevanagari",
+    "NotoSansDevanagari-Regular.ttf",
+    "NotoSansDevanagari-Bold.ttf",
+  );
+  registerFamily("NotoSansJP", "NotoSansJP-Regular.otf", "NotoSansJP-Bold.otf");
+  registerFamily("NotoSansKR", "NotoSansKR-Regular.otf", "NotoSansKR-Bold.otf");
+  registerFamily("NotoSansSC", "NotoSansSC-Regular.otf", "NotoSansSC-Bold.otf");
 
   registered = true;
 }

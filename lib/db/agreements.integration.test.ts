@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import {
   createDocument,
   createDocumentVersion,
+  getAgreementPdfSource,
   getStudentAgreementStatuses,
   getStudentAgreementSummary,
   hasOutstandingAgreements,
@@ -199,6 +200,93 @@ describe.skipIf(!hasTestDatabase)("agreements", () => {
 
     const summary = await getStudentAgreementSummary(studentId);
     expect(summary.reSignRequired).toBe(true);
+  });
+
+  it("renders a signed PDF from the version the member signed", async () => {
+    const originalTitle = `Signed PDF ${suffix}`;
+    const scratch = await createDocument({
+      title: originalTitle,
+      bodyMarkdown: "Signed body.",
+      createdById: null,
+    });
+    await recordStudentSignature({
+      studentId,
+      documentId: scratch.id,
+      signedAt: new Date("2026-10-21T10:30:00Z"),
+      signedByName: "Tutor Legal",
+      recordedById: null,
+    });
+    await createDocumentVersion({
+      documentId: scratch.id,
+      title: `Signed PDF updated ${suffix}`,
+      bodyMarkdown: "Body after the signature.",
+      createdById: null,
+    });
+
+    const signed = await getAgreementPdfSource(studentId, scratch.id);
+    expect(signed).not.toBeNull();
+    expect(signed!.title).toBe(originalTitle);
+    expect(signed!.bodyMarkdown).toBe("Signed body.");
+    expect(signed!.version).toBe(0);
+    expect(signed!.signature).toEqual({
+      signedByName: "Tutor Legal",
+      signedAt: new Date("2026-10-21T10:30:00Z"),
+    });
+
+    const unsigned = await createDocument({
+      title: `Unsigned PDF ${suffix}`,
+      bodyMarkdown: "Current body.",
+      createdById: null,
+    });
+    const draft = await getAgreementPdfSource(studentId, unsigned.id);
+    expect(draft!.bodyMarkdown).toBe("Current body.");
+    expect(draft!.version).toBe(0);
+    expect(draft!.signature).toBeNull();
+
+    expect(
+      await getAgreementPdfSource(studentId, "missing-document"),
+    ).toBeNull();
+  });
+
+  it("does not attach a legacy signature to text it did not cover", async () => {
+    // Seeded documents predate version snapshots; this reproduces one.
+    const legacy = await prisma.agreementDocument.create({
+      data: {
+        title: `Legacy PDF ${suffix}`,
+        bodyMarkdown: "Legacy signed body.",
+        version: 0,
+        sortOrder: 999,
+      },
+      select: { id: true },
+    });
+
+    try {
+      await recordStudentSignature({
+        studentId,
+        documentId: legacy.id,
+        signedAt: new Date("2026-10-21T10:30:00Z"),
+        signedByName: "Legacy Signer",
+        recordedById: null,
+      });
+
+      const signedCurrent = await getAgreementPdfSource(studentId, legacy.id);
+      expect(signedCurrent!.bodyMarkdown).toBe("Legacy signed body.");
+      expect(signedCurrent!.signature?.signedByName).toBe("Legacy Signer");
+
+      await createDocumentVersion({
+        documentId: legacy.id,
+        title: `Legacy PDF ${suffix}`,
+        bodyMarkdown: "Legacy edited body.",
+        createdById: null,
+      });
+
+      const afterEdit = await getAgreementPdfSource(studentId, legacy.id);
+      expect(afterEdit!.version).toBe(1);
+      expect(afterEdit!.bodyMarkdown).toBe("Legacy edited body.");
+      expect(afterEdit!.signature).toBeNull();
+    } finally {
+      await prisma.agreementDocument.delete({ where: { id: legacy.id } });
+    }
   });
 });
 
