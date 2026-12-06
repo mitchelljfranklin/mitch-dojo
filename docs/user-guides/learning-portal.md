@@ -50,7 +50,7 @@ Invitation links and the existing emailed portal links both continue to work, so
 | `learning:manage` | Publish and manage learning pages |
 | `learning:invite` | Send and revoke learner invitations |
 
-Admin has every permission. Trainers get view, author and invite by default. Create a custom role in **Admin → Users & Roles** for anyone else who should invite learners.
+Admin has every permission. Trainers get view and author by default; invitations are an admin responsibility unless a custom role is granted `learning:invite` in **Admin → Users & Roles** (for example, a front-desk role).
 
 ## SSO callback URLs
 

@@ -25,7 +25,7 @@ Invite expiry is 14 days and sign-in links are valid for 15 minutes. Pending inv
 | `learning:manage` | Publish, reorder, and delete pages |
 | `learning:invite` | Send and revoke learner invites |
 
-Trainers receive view, author and invite by default. Admin has all permissions; custom roles can grant any subset.
+Trainers receive view and author by default. Admin has all permissions; custom roles can grant any subset (for example, `learning:invite` to a front-desk role).
 
 ## SSO
 
