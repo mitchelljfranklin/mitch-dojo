@@ -28,28 +28,32 @@ const MAX_TREE_DEPTH = 3;
 async function validateParent(
   pageId: string | null,
   parentId: string | null,
-): Promise<"cycle" | "depth" | null> {
+): Promise<"cycle" | "depth" | "scheduleParent" | null> {
   if (!parentId) return null;
   if (pageId && parentId === pageId) return "cycle";
 
-  let current: { id: string; parentId: string | null } | null =
-    await prisma.learningPage.findUnique({
-      where: { id: parentId },
-      select: { id: true, parentId: true },
-    });
-  if (!current) return "cycle";
+  let current: {
+    id: string;
+    parentId: string | null;
+    kind: "CONTENT" | "GROUP" | "SCHEDULE";
+  } | null = await prisma.learningPage.findUnique({
+    where: { id: parentId },
+    select: { id: true, parentId: true, kind: true },
+  });
 
   let depth = 1;
-  while (current && current.parentId) {
-    const nextParentId: string = current.parentId;
-    if (pageId && nextParentId === pageId) return "cycle";
-    const parent: { id: string; parentId: string | null } | null =
-      await prisma.learningPage.findUnique({
-        where: { id: nextParentId },
-        select: { id: true, parentId: true },
-      });
-    if (!parent) return "cycle";
-    current = parent;
+  while (current) {
+    if (current.kind === "SCHEDULE") return "scheduleParent";
+    if (!current.parentId) break;
+    if (pageId && current.parentId === pageId) return "cycle";
+
+    const nextParentId = current.parentId;
+    current = await prisma.learningPage.findUnique({
+      where: { id: nextParentId },
+      select: { id: true, parentId: true, kind: true },
+    });
+    if (!current) return "cycle";
+
     depth += 1;
     if (depth > MAX_TREE_DEPTH) return "depth";
   }
@@ -194,7 +198,13 @@ export async function updateLearningPageAction(
   const pageId = String(formData.get("pageId") ?? "");
   const page = await prisma.learningPage.findUnique({
     where: { id: pageId },
-    select: { id: true, status: true, kind: true, title: true },
+    select: {
+      id: true,
+      status: true,
+      kind: true,
+      title: true,
+      _count: { select: { children: true } },
+    },
   });
   if (!page) {
     return { error: translate("errors.notFound") };
@@ -225,6 +235,9 @@ export async function updateLearningPageAction(
   }
 
   if (parsed.data.kind === "SCHEDULE") {
+    if (page._count.children > 0) {
+      return { error: translate("errors.hasChildren") };
+    }
     const existingSchedule = await prisma.learningPage.findFirst({
       where: { kind: "SCHEDULE", id: { not: pageId } },
       select: { id: true },

@@ -163,6 +163,24 @@ test.describe("learning schedule", () => {
       page.getByText("A schedule page already exists."),
     ).toBeVisible();
     await expect(page).toHaveURL(/\/admin\/learning$/);
+
+    await page.getByRole("link", { name: scheduleTitle }).click();
+    await page.waitForURL(/\/admin\/learning\/[a-z0-9]+$/);
+    await page.getByRole("link", { name: "Preview" }).click();
+    await page.waitForURL(/\/admin\/learning\/preview\//);
+    await page
+      .getByLabel("Preview as")
+      .selectOption({ label: `Schedule Kid${suffix}` });
+    await page.getByRole("button", { name: "Update preview" }).click();
+    await expect(
+      page.getByRole("heading", { name: "Weekly timetable" }),
+    ).toBeVisible();
+    await expect(page.getByText(courseName).first()).toBeVisible();
+    // The learner calendar endpoint needs a learner session, so staff preview
+    // must not offer a download that would 404.
+    await expect(
+      page.getByRole("link", { name: "Download calendar" }),
+    ).toHaveCount(0);
   });
 
   test("a learner sees the derived timetable and can download the calendar", async ({
@@ -187,6 +205,9 @@ test.describe("learning schedule", () => {
     await expect(page.getByText(/06:30/).first()).toBeVisible();
     await expect(
       page.getByText(`Schedule E2E Dojo ${suffix}`).first(),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: "Download calendar" }),
     ).toBeVisible();
 
     const calendar = await page.request.get("/api/learn/calendar");

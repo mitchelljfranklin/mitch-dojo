@@ -24,7 +24,6 @@ export type LearnerUpcomingSession = {
   id: string;
   courseId: string;
   courseName: string;
-  disciplineName: string;
   locationName: string;
   date: Date;
   startTime: string;
@@ -67,12 +66,9 @@ function hasScope(scope: LearnerScope | null): scope is LearnerScope {
 }
 
 // Weekly timetable: the recurring training slots of the matching courses.
-export async function getLearnerWeeklySchedule(
-  studentId: string,
+async function loadWeeklySlots(
+  scope: LearnerScope,
 ): Promise<LearnerWeeklySlot[]> {
-  const scope = await getLearnerScope(studentId);
-  if (!hasScope(scope)) return [];
-
   const courses = await prisma.course.findMany({
     where: {
       isActive: true,
@@ -116,14 +112,12 @@ export async function getLearnerWeeklySchedule(
 // Upcoming generated sessions for the same audience rule. Session dates are
 // stored as UTC midnight, so the horizon is calculated in UTC as the member
 // portal already does.
-export async function getLearnerUpcomingSessions(
-  studentId: string,
-  options: { days?: number; limit?: number; now?: Date } = {},
+async function loadUpcomingSessions(
+  scope: LearnerScope,
+  options: { days?: number; limit?: number; now?: Date },
 ): Promise<LearnerUpcomingSession[]> {
   const days = options.days ?? DEFAULT_UPCOMING_DAYS;
   const limit = options.limit ?? DEFAULT_UPCOMING_LIMIT;
-  const scope = await getLearnerScope(studentId);
-  if (!hasScope(scope)) return [];
 
   const now = options.now ?? new Date();
   const today = new Date(now);
@@ -150,7 +144,6 @@ export async function getLearnerUpcomingSessions(
         select: {
           id: true,
           name: true,
-          discipline: { select: { name: true } },
           trainer: { select: { name: true } },
         },
       },
@@ -164,7 +157,6 @@ export async function getLearnerUpcomingSessions(
     id: session.id,
     courseId: session.course.id,
     courseName: session.course.name,
-    disciplineName: session.course.discipline.name,
     locationName: session.location.name,
     date: session.date,
     startTime: session.startTime,
@@ -173,14 +165,35 @@ export async function getLearnerUpcomingSessions(
   }));
 }
 
+export async function getLearnerWeeklySchedule(
+  studentId: string,
+): Promise<LearnerWeeklySlot[]> {
+  const scope = await getLearnerScope(studentId);
+  if (!hasScope(scope)) return [];
+  return loadWeeklySlots(scope);
+}
+
+export async function getLearnerUpcomingSessions(
+  studentId: string,
+  options: { days?: number; limit?: number; now?: Date } = {},
+): Promise<LearnerUpcomingSession[]> {
+  const scope = await getLearnerScope(studentId);
+  if (!hasScope(scope)) return [];
+  return loadUpcomingSessions(scope, options);
+}
+
 export async function getLearnerSchedule(
   studentId: string,
   options: { days?: number; now?: Date } = {},
 ): Promise<LearnerSchedule> {
-  const [weekly, upcoming, scope] = await Promise.all([
-    getLearnerWeeklySchedule(studentId),
-    getLearnerUpcomingSessions(studentId, options),
-    getLearnerScope(studentId),
+  const scope = await getLearnerScope(studentId);
+  if (!hasScope(scope)) {
+    return { weekly: [], upcoming: [], hasClassScope: false };
+  }
+
+  const [weekly, upcoming] = await Promise.all([
+    loadWeeklySlots(scope),
+    loadUpcomingSessions(scope, options),
   ]);
-  return { weekly, upcoming, hasClassScope: hasScope(scope) };
+  return { weekly, upcoming, hasClassScope: true };
 }

@@ -125,7 +125,9 @@ export default async function AdminLearningEditorPage({ params }: PageProps) {
         key={page.updatedAt.toISOString()}
         page={page}
         disciplines={disciplines}
-        parents={parents.filter((parent) => parent.id !== page.id)}
+        parents={parents.filter(
+          (parent) => parent.id !== page.id && parent.kind !== "SCHEDULE",
+        )}
         canEdit={canEdit}
       />
     </div>

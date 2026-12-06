@@ -12,10 +12,12 @@ export async function LearningScheduleView({
   title,
   summary,
   schedule,
+  showDownload = true,
 }: {
   title: string;
   summary: string | null;
   schedule: LearnerSchedule;
+  showDownload?: boolean;
 }) {
   const translate = await getTranslations("LearningUI.schedule");
   const formatter = await getFormatter();
@@ -34,12 +36,14 @@ export async function LearningScheduleView({
             <p className="text-muted-foreground text-sm">{summary}</p>
           ) : null}
         </div>
-        <Button asChild size="sm" variant="outline">
-          <a href="/api/learn/calendar" download>
-            <Download className="size-4" aria-hidden />
-            {translate("download")}
-          </a>
-        </Button>
+        {showDownload ? (
+          <Button asChild size="sm" variant="outline">
+            <a href="/api/learn/calendar" download>
+              <Download className="size-4" aria-hidden />
+              {translate("download")}
+            </a>
+          </Button>
+        ) : null}
       </header>
 
       <section className="flex flex-col gap-3">

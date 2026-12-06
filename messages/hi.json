@@ -2953,6 +2953,7 @@
       "slugTaken": "That URL slug is already in use.",
       "belt": "Choose a rank from the selected discipline.",
       "parentDraft": "Publish the parent page first.",
+      "scheduleParent": "A schedule page cannot contain other pages.",
       "slugRequired": "A page needs a URL slug before it can be published.",
       "scheduleExists": "A schedule page already exists. Edit the existing one instead.",
       "hasChildren": "Move or delete the child pages first."

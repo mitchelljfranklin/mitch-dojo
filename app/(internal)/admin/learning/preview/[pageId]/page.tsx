@@ -125,6 +125,7 @@ export default async function LearningPreviewPage({
               title={page.title}
               summary={page.summary}
               schedule={schedule}
+              showDownload={false}
             />
           ) : (
             <>
