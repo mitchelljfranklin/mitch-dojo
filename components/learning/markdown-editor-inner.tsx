@@ -1,11 +1,12 @@
 "use client";
 
-import { useMemo, useRef } from "react";
+import { useMemo, useRef, useState } from "react";
 import { useTheme } from "next-themes";
 import {
   AdmonitionDirectiveDescriptor,
   MDXEditor,
   codeBlockPlugin,
+  diffSourcePlugin,
   directivesPlugin,
   headingsPlugin,
   imagePlugin,
@@ -40,6 +41,8 @@ export default function MarkdownEditorInner({
   const { resolvedTheme } = useTheme();
   const dark = resolvedTheme === "dark";
   const editorRef = useRef<MDXEditorMethods>(null);
+  // Diff mode compares against the page as it was when the editor opened.
+  const [initialMarkdown] = useState(markdown);
 
   const plugins = useMemo(
     () => [
@@ -79,8 +82,9 @@ export default function MarkdownEditorInner({
         ],
       }),
       markdownShortcutPlugin(),
+      diffSourcePlugin({ diffMarkdown: initialMarkdown }),
     ],
-    [pageId],
+    [pageId, initialMarkdown],
   );
 
   return (

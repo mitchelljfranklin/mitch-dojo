@@ -69,31 +69,46 @@ Unlisted means *private only by link*: anyone who has the URL can watch it. Do n
 
 ## Centering and text color
 
-The editor toolbar adds two layout buttons:
+The editor toolbar adds two layout buttons, next to the formatting controls:
 
 - **Center block** inserts:
 
   ```markdown
   :::center
-  Centered text
+  Enter items to be centered
   :::
   ```
 
 - **Text color** asks for a hex colour and inserts:
 
   ```markdown
-  :color[text]{color="#c81e1e"}
+  :color[Enter text to color]{color="#c81e1e"}
   ```
 
-Both are ordinary Markdown directives, so they stay readable in the source and
-render as a centered block or a colored `<span>` for learners. A `:::center`
-block also centers block media inside it (images, tables, video embeds). Only
-3- or 6-digit hex colours are accepted; anything else is ignored rather than
-written into a style. Replace the placeholder words (`Centered text`, `text`)
-with your copy.
+Select text before clicking either button and the selection is wrapped instead
+of replaced. With no selection, the placeholder text is inserted for you to
+edit. Both are ordinary Markdown directives, so they stay readable in the
+source and render as a centered block or a colored `<span>` for learners. A
+`:::center` block also centers block media inside it (images, tables, video
+embeds). Only 3- or 6-digit hex colours are accepted; anything else is ignored
+rather than written into a style.
 
-Use colour sparingly and check contrast in both light and dark mode — the rest
+The **Highlight** button is a single, fixed yellow style - the editor library
+does not offer a highlight palette. Use **Text color** when you need a
+different colour. Highlighted text renders as marked text on the learner page.
+
+Use colour sparingly and check contrast in both light and dark mode - the rest
 of the page uses theme tokens.
+
+## Editing modes and shortcuts
+
+- **Rich text / Diff / Source** switch the editing surface. Diff compares the
+  current draft with the page as it was when you opened it; Source shows the
+  raw Markdown, which is useful for pasting prepared content.
+- **Ctrl+B**, **Ctrl+I**, and **Ctrl+U** (Cmd on macOS) bold, italicise, and
+  underline the selected text.
+- The formatting toolbar stays at the top of the editor while you scroll
+  through a long page.
 
 ## Unused images
 

@@ -2946,8 +2946,8 @@
       "centerBlock": "Blocco centrato",
       "textColor": "Colore del testo",
       "applyColor": "Applica colore",
-      "centerPlaceholder": "Testo centrato",
-      "colorPlaceholder": "testo"
+      "centerPlaceholder": "Inserisci gli elementi da centrare",
+      "colorPlaceholder": "Inserisci il testo da colorare"
     },
     "rulesTitle": "Chi può aprire questa pagina",
     "rulesDescription": "Una qualsiasi regola disciplina/grado presente concede l'accesso. Senza regole la pagina è aperta a tutti gli allievi connessi. Gli allievi che praticano la disciplina ma hanno un grado inferiore vedono un link bloccato.",

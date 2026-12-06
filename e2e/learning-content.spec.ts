@@ -138,7 +138,7 @@ test.describe("learning content", () => {
         kind: "CONTENT",
         title: "White Belt",
         slug: `white-${suffix}`,
-        bodyMarkdown: "White belt body",
+        bodyMarkdown: "White belt body with ==focus==.",
         parentId: group.id,
         status: "PUBLISHED",
         sortOrder: 1,
@@ -266,6 +266,7 @@ test.describe("learning content", () => {
       page.getByRole("heading", { name: "White Belt" }),
     ).toBeVisible();
     await expect(page.getByText("White belt body")).toBeVisible();
+    await expect(page.locator("mark")).toContainText("focus");
 
     await page.goto(`/learn/red-${suffix}`);
     await expect(page.getByText(/unlocks at Red/)).toBeVisible();
@@ -429,8 +430,12 @@ test.describe("learning content", () => {
     await page.getByRole("link", { name: "Preview" }).click();
     await page.waitForURL(/\/admin\/learning\/preview\//);
     await expect(page.getByText("Created by the e2e suite.")).toBeVisible();
-    await expect(page.locator(".text-center")).toContainText("Centered text");
-    await expect(page.locator('span[style*="color"]')).toContainText("text");
+    await expect(page.locator(".text-center")).toContainText(
+      "Enter items to be centered",
+    );
+    await expect(page.locator('span[style*="color"]')).toContainText(
+      "Enter text to color",
+    );
     const preview = page.locator(
       'iframe[src*="youtube-nocookie.com/embed/dQw4w9WgXcQ"]',
     );
@@ -439,6 +444,57 @@ test.describe("learning content", () => {
     const previewResponse = await page.goto(page.url());
     expect(previewResponse?.headers()["content-security-policy"]).toContain(
       "frame-src https://www.youtube-nocookie.com",
+    );
+  });
+
+  test("editor wraps selections and maps formatting shortcuts", async ({
+    page,
+  }) => {
+    await page.goto("/login");
+    await page.getByLabel("Email").fill(E2E_ADMIN_EMAIL);
+    await page.getByLabel("Password").fill(E2E_ADMIN_PASSWORD);
+    await page.getByRole("button", { name: "Sign in" }).click();
+    await page.waitForURL("**/dashboard");
+
+    const createPage = async (title: string) => {
+      await page.goto("/admin/learning");
+      await page.locator("#new-page-title").fill(title);
+      await page.getByRole("button", { name: "Add page" }).click();
+      await page.waitForURL(/\/admin\/learning\/[a-z0-9]+$/);
+    };
+    const body = page.locator('input[name="bodyMarkdown"]');
+
+    await createPage(`Editor Bold E2E ${suffix}`);
+    await page.locator('[contenteditable="true"]').click();
+    await page.keyboard.type("Bold me");
+    await page.keyboard.press("Control+A");
+    await page.keyboard.press("Control+B");
+    await expect(body).toHaveValue(/(\*\*|__)Bold me(\*\*|__)/);
+
+    await createPage(`Editor Color E2E ${suffix}`);
+    await expect(
+      page.getByRole("button", { name: "Center block" }).locator("svg"),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Text color" }).locator("svg"),
+    ).toBeVisible();
+    await expect(page.locator(".mdxeditor-toolbar")).toHaveCSS(
+      "position",
+      "sticky",
+    );
+
+    await page.locator('[contenteditable="true"]').click();
+    await page.keyboard.type("Color me");
+    await page.keyboard.press("Control+A");
+    await page.getByRole("button", { name: "Text color" }).click();
+    await page.getByPlaceholder("#c81e1e").fill("#c81e1e");
+    await page.getByRole("button", { name: "Apply color" }).click();
+    await expect(body).toHaveValue(/:color\[Color me\]\{color="#c81e1e"\}/);
+
+    // The source toggle swaps the editing surface for raw Markdown.
+    await page.getByRole("radio", { name: "Source mode" }).click();
+    await expect(page.locator(".cm-content")).toContainText(
+      ':color[Color me]{color="#c81e1e"}',
     );
   });
 });

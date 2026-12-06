@@ -2946,8 +2946,8 @@
       "centerBlock": "Bloc centré",
       "textColor": "Couleur du texte",
       "applyColor": "Appliquer la couleur",
-      "centerPlaceholder": "Texte centré",
-      "colorPlaceholder": "texte"
+      "centerPlaceholder": "Saisissez les éléments à centrer",
+      "colorPlaceholder": "Saisissez le texte à colorer"
     },
     "rulesTitle": "Qui peut ouvrir cette page",
     "rulesDescription": "Toute règle discipline/rang listée accorde l'accès. Sans règle, la page est ouverte à tous les apprenants connectés. Les apprenants qui pratiquent la discipline mais sont en dessous du rang requis voient un lien verrouillé.",

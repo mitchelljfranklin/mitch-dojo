@@ -2946,8 +2946,8 @@
       "centerBlock": "Bloco centralizado",
       "textColor": "Cor do texto",
       "applyColor": "Aplicar cor",
-      "centerPlaceholder": "Texto centralizado",
-      "colorPlaceholder": "texto"
+      "centerPlaceholder": "Insira os itens que deseja centralizar",
+      "colorPlaceholder": "Insira o texto que deseja colorir"
     },
     "rulesTitle": "Quem pode abrir esta página",
     "rulesDescription": "Qualquer regra de disciplina/graduação listada concede acesso. Sem regras, todos os alunos conectados têm acesso. Alunos que treinam a disciplina mas estão abaixo da graduação veem um link bloqueado.",

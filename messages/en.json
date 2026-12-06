@@ -2946,8 +2946,8 @@
       "centerBlock": "Center block",
       "textColor": "Text color",
       "applyColor": "Apply color",
-      "centerPlaceholder": "Centered text",
-      "colorPlaceholder": "text"
+      "centerPlaceholder": "Enter items to be centered",
+      "colorPlaceholder": "Enter text to color"
     },
     "rulesTitle": "Who can open this page",
     "rulesDescription": "Any listed discipline/rank rule grants access. No rules means every signed-in learner. Learners who train the discipline but are below the rank see a locked link.",

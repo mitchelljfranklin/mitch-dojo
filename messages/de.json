@@ -2946,8 +2946,8 @@
       "centerBlock": "Zentrierter Block",
       "textColor": "Textfarbe",
       "applyColor": "Farbe anwenden",
-      "centerPlaceholder": "Zentrierter Text",
-      "colorPlaceholder": "Text"
+      "centerPlaceholder": "Elemente zum Zentrieren eingeben",
+      "colorPlaceholder": "Text zum Einfärben eingeben"
     },
     "rulesTitle": "Wer diese Seite öffnen darf",
     "rulesDescription": "Jede aufgeführte Disziplin-/Rang-Regel gewährt Zugriff. Ohne Regeln ist die Seite für alle angemeldeten Lernenden sichtbar. Lernende, die die Disziplin trainieren, aber unter dem Rang liegen, sehen einen gesperrten Link.",
