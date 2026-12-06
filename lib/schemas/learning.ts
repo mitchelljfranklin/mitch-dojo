@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const learningPageKindSchema = z.enum(["CONTENT", "GROUP"]);
+export const learningPageKindSchema = z.enum(["CONTENT", "GROUP", "SCHEDULE"]);
 
 export const learningPageCreateSchema = z.object({
   title: z.string().trim().min(1, "Title is required").max(160),

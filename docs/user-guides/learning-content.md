@@ -19,6 +19,17 @@ Staff build the learning portal from **Admin → Learning**. The page tree is th
 - A published page cannot sit under a draft parent; publish the parent first.
 - URLs are stable when a page moves. Slugs are generated from the title on creation and can be edited.
 
+## Schedule page
+
+Add a **Schedule page** once (Type: *Schedule page*). It takes the fixed route `/learn/schedule` and needs no URL slug or body. Learners see their weekly timetable and the classes coming up over the next two weeks, with a **Download calendar** button for an `.ics` file.
+
+The timetable is derived from the learner's record, not from a separate enrollment: every active course in the **disciplines** they train at the **locations** they attend appears. To add a learner to a class, assign the discipline and location on the student record. Adding a discipline or location is how a learner "joins" a class; a future per-course enrollment feature can tighten this.
+
+- Only one schedule page can exist; the form refuses a second one.
+- Rank rules, drafts, publishing and "show in menu" work exactly as for content pages.
+- The schedule page title and summary appear above the timetable; add the explanation to the summary rather than the body.
+- A learner with no disciplines or locations yet sees a "not linked" message instead of an empty table.
+
 ## Rank rules
 
 A page can list one or more **discipline + minimum rank** rules:

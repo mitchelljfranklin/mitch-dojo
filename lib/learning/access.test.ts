@@ -132,7 +132,10 @@ describe("evaluateLearningRules", () => {
         },
       ],
     ]);
-    expect(evaluateLearningRules([rule()], noBelt).state).toBe("LOCKED");
+    expect(evaluateLearningRules([rule()], noBelt)).toEqual({
+      state: "LOCKED",
+      required: { disciplineName: "Karate", beltName: "Red" },
+    });
   });
 });
 

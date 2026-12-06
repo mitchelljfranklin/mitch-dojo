@@ -322,6 +322,20 @@ export async function getLearningPageBySlug(
   return page ? toPageRow(snapshot, page) : null;
 }
 
+// The single system page for a kind (currently only SCHEDULE). Draft and
+// missing pages return null; callers still check the access state so a hidden
+// page 404s and a locked page shows the gate.
+export async function getPublishedLearningPageByKind(
+  studentId: string,
+  kind: "SCHEDULE",
+): Promise<LearningPageRow | null> {
+  const snapshot = await getLearningAccessSnapshot(studentId);
+  const page = snapshot.pages.find(
+    (candidate) => candidate.kind === kind && candidate.status === "PUBLISHED",
+  );
+  return page ? toPageRow(snapshot, page) : null;
+}
+
 export async function getHomeLearningPage(
   studentId: string,
 ): Promise<LearningPageRow | null> {

@@ -55,6 +55,7 @@ export function NewLearningPageForm({
         >
           <option value="CONTENT">{translate("form.kindContent")}</option>
           <option value="GROUP">{translate("form.kindGroup")}</option>
+          <option value="SCHEDULE">{translate("form.kindSchedule")}</option>
         </select>
       </div>
       <div className="grid gap-1">

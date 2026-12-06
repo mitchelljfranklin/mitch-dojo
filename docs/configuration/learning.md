@@ -2,10 +2,6 @@
 
 The Learning module is the school's private learning portal: curriculum pages, rank-gated material, and the class schedule. Everything sits behind a learner sign-in — there are no public learning pages and no search-engine indexing.
 
-::: info Access layer available first
-Phase 1 ships learner accounts, invitations, SSO and the shared member-portal session. The page editor, menu and rank rules follow in the Learning module.
-:::
-
 ## Learner accounts
 
 Accounts are invite-only. Staff invite a student or a household from the record; the student or guardian sets a password, continues with SSO, or signs in later with an emailed one-time link.
@@ -24,6 +20,10 @@ Pages, group headings, ordering, draft/publish and rank rules are managed in **A
 - A learner who trains the discipline but is below the rank sees a locked menu link and a gate; a learner who trains none of the listed disciplines does not see the page at all.
 - Images are stored privately and served through an authenticated route.
 - Two learners in one guardian account can have different menus; the active child controls the page tree.
+
+## Schedule
+
+Add one **Schedule page** in **Admin → Learning** to give learners a `/learn/schedule` page with their weekly timetable, the next two weeks of classes, and an `.ics` download. The timetable is derived from the learner's disciplines and locations — there is no per-course enrollment yet — so keeping those links current on the student record keeps the schedule correct. The page is private, honours draft/publish and rank rules like any other page, and is never included in the public site or search indexes.
 
 ## Permissions
 

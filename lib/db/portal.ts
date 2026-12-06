@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { getLearnerUpcomingSessions } from "@/lib/db/schedule";
 import { expiryFromNow, generateAccessToken, hashToken } from "@/lib/tokens";
 import {
   TRAINED_STATUSES,
@@ -299,52 +300,21 @@ export type PortalUpcomingSession = {
 };
 
 // Upcoming scheduled sessions at the member's locations for their
-// disciplines — the same audience rule the class reminders use.
+// disciplines — the same audience rule the class reminders use. Shared with
+// the learning portal schedule.
 export async function getPortalUpcomingSessions(
   studentId: string,
   now: Date = new Date(),
 ): Promise<PortalUpcomingSession[]> {
-  const student = await prisma.student.findUnique({
-    where: { id: studentId },
-    select: {
-      locations: { select: { locationId: true } },
-      disciplines: { select: { disciplineId: true } },
-    },
-  });
-  if (!student) return [];
-
-  const locationIds = student.locations.map((link) => link.locationId);
-  const disciplineIds = student.disciplines.map((link) => link.disciplineId);
-  if (locationIds.length === 0 || disciplineIds.length === 0) return [];
-
-  const today = new Date();
-  today.setUTCHours(0, 0, 0, 0);
-  const horizon = new Date(today);
-  horizon.setUTCDate(horizon.getUTCDate() + 14);
-
-  const sessions = await prisma.classSession.findMany({
-    where: {
-      status: "SCHEDULED",
-      date: { gte: today, lte: horizon },
-      locationId: { in: locationIds },
-      course: { isActive: true, disciplineId: { in: disciplineIds } },
-    },
-    include: {
-      course: { select: { name: true, trainer: { select: { name: true } } } },
-      location: { select: { name: true } },
-    },
-    orderBy: [{ date: "asc" }, { startTime: "asc" }],
-    take: 50,
-  });
-
+  const sessions = await getLearnerUpcomingSessions(studentId, { now });
   return sessions.map((session) => ({
     id: session.id,
-    courseName: session.course.name,
-    locationName: session.location.name,
+    courseName: session.courseName,
+    locationName: session.locationName,
     date: session.date,
     startTime: session.startTime,
     endTime: session.endTime,
-    trainerName: session.course.trainer?.name ?? null,
+    trainerName: session.trainerName,
   }));
 }
 

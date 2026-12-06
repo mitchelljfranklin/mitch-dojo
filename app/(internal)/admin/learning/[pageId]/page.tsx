@@ -78,7 +78,9 @@ export default async function AdminLearningEditorPage({ params }: PageProps) {
             <Badge variant="outline">
               {page.kind === "GROUP"
                 ? translate("groupBadge")
-                : translate("pageBadge")}
+                : page.kind === "SCHEDULE"
+                  ? translate("scheduleBadge")
+                  : translate("pageBadge")}
             </Badge>
             {page.isHome ? <Badge>{translate("homeBadge")}</Badge> : null}
             {page.updatedByName ? (

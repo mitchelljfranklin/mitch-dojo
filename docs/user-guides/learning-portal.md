@@ -37,6 +37,8 @@ SSO is invite-only too: an unknown email is never auto-provisioned. Signing in w
 
 Once signed in, the member portal behaves exactly as before — progress, upcoming classes, invoices, agreements, contact details, and the calendar download. A guardian account can switch between the children in the household with the child selector.
 
+The learning portal adds its own schedule page (`/learn/schedule`) once staff publish a **Schedule page** in Admin → Learning: the active child's weekly timetable, the next two weeks of classes, and an `.ics` download. The timetable follows the student's disciplines and locations, so no separate enrollment is needed.
+
 Invitation links and the existing emailed portal links both continue to work, so a school can introduce accounts gradually.
 
 ## Permissions

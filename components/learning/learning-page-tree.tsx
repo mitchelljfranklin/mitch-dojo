@@ -39,6 +39,7 @@ type TreeLabels = {
   draft: string;
   group: string;
   page: string;
+  schedule: string;
   home: string;
   hiddenMenu: string;
   rules: (count: number) => string;
@@ -96,7 +97,11 @@ function TreeRows({
                     : labels.draft}
                 </Badge>
                 <Badge variant="outline">
-                  {page.kind === "GROUP" ? labels.group : labels.page}
+                  {page.kind === "GROUP"
+                    ? labels.group
+                    : page.kind === "SCHEDULE"
+                      ? labels.schedule
+                      : labels.page}
                 </Badge>
                 {page.isHome ? <Badge>{labels.home}</Badge> : null}
                 {!page.showInMenu ? (
@@ -175,6 +180,7 @@ export async function LearningPageTree({
     draft: translate("draftBadge"),
     group: translate("groupBadge"),
     page: translate("pageBadge"),
+    schedule: translate("scheduleBadge"),
     home: translate("homeBadge"),
     hiddenMenu: translate("hiddenMenu"),
     rules: (count) =>

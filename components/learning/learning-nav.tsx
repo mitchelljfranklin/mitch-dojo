@@ -6,6 +6,12 @@ import type { LearningMenuNode } from "@/lib/db/learning";
 
 async function MenuNode({ node }: { node: LearningMenuNode }) {
   const translate = await getTranslations("LearningUI.nav");
+  const href =
+    node.kind === "SCHEDULE"
+      ? "/learn/schedule"
+      : node.slug
+        ? `/learn/${node.slug}`
+        : "/learn";
 
   if (node.kind === "GROUP") {
     if (node.state === "LOCKED") {
@@ -58,7 +64,7 @@ async function MenuNode({ node }: { node: LearningMenuNode }) {
   return (
     <li>
       <Link
-        href={node.slug ? `/learn/${node.slug}` : "/learn"}
+        href={href}
         className="hover:bg-muted block rounded-md px-2 py-1 text-sm"
       >
         {node.label}

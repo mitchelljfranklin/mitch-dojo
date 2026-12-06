@@ -1,0 +1,186 @@
+import { prisma } from "@/lib/prisma";
+
+// Learner schedule derivation (Phase 3). There is no per-course enrollment:
+// a learner follows every active course in the disciplines they train at the
+// locations they attend. Adding a discipline or location is how a learner
+// "joins" a class. A future StudentCourse feature can tighten this.
+
+const DEFAULT_UPCOMING_DAYS = 14;
+const DEFAULT_UPCOMING_LIMIT = 50;
+
+export type LearnerWeeklySlot = {
+  id: string;
+  weekday: number;
+  startTime: string;
+  endTime: string;
+  courseId: string;
+  courseName: string;
+  disciplineName: string;
+  locationName: string;
+  trainerName: string | null;
+};
+
+export type LearnerUpcomingSession = {
+  id: string;
+  courseId: string;
+  courseName: string;
+  disciplineName: string;
+  locationName: string;
+  date: Date;
+  startTime: string;
+  endTime: string;
+  trainerName: string | null;
+};
+
+export type LearnerSchedule = {
+  weekly: LearnerWeeklySlot[];
+  upcoming: LearnerUpcomingSession[];
+  hasClassScope: boolean;
+};
+
+type LearnerScope = {
+  locationIds: string[];
+  disciplineIds: string[];
+};
+
+async function getLearnerScope(
+  studentId: string,
+): Promise<LearnerScope | null> {
+  const student = await prisma.student.findUnique({
+    where: { id: studentId },
+    select: {
+      locations: { select: { locationId: true } },
+      disciplines: { select: { disciplineId: true } },
+    },
+  });
+  if (!student) return null;
+  return {
+    locationIds: student.locations.map((link) => link.locationId),
+    disciplineIds: student.disciplines.map((link) => link.disciplineId),
+  };
+}
+
+function hasScope(scope: LearnerScope | null): scope is LearnerScope {
+  return Boolean(
+    scope && scope.locationIds.length > 0 && scope.disciplineIds.length > 0,
+  );
+}
+
+// Weekly timetable: the recurring training slots of the matching courses.
+export async function getLearnerWeeklySchedule(
+  studentId: string,
+): Promise<LearnerWeeklySlot[]> {
+  const scope = await getLearnerScope(studentId);
+  if (!hasScope(scope)) return [];
+
+  const courses = await prisma.course.findMany({
+    where: {
+      isActive: true,
+      locationId: { in: scope.locationIds },
+      disciplineId: { in: scope.disciplineIds },
+    },
+    select: {
+      id: true,
+      name: true,
+      discipline: { select: { name: true } },
+      location: { select: { name: true } },
+      trainer: { select: { name: true } },
+      trainingTimes: {
+        select: { id: true, weekday: true, startTime: true, endTime: true },
+      },
+    },
+  });
+
+  const slots: LearnerWeeklySlot[] = [];
+  for (const course of courses) {
+    for (const slot of course.trainingTimes) {
+      slots.push({
+        id: slot.id,
+        weekday: slot.weekday,
+        startTime: slot.startTime,
+        endTime: slot.endTime,
+        courseId: course.id,
+        courseName: course.name,
+        disciplineName: course.discipline.name,
+        locationName: course.location.name,
+        trainerName: course.trainer?.name ?? null,
+      });
+    }
+  }
+
+  return slots.sort(
+    (a, b) => a.weekday - b.weekday || a.startTime.localeCompare(b.startTime),
+  );
+}
+
+// Upcoming generated sessions for the same audience rule. Session dates are
+// stored as UTC midnight, so the horizon is calculated in UTC as the member
+// portal already does.
+export async function getLearnerUpcomingSessions(
+  studentId: string,
+  options: { days?: number; limit?: number; now?: Date } = {},
+): Promise<LearnerUpcomingSession[]> {
+  const days = options.days ?? DEFAULT_UPCOMING_DAYS;
+  const limit = options.limit ?? DEFAULT_UPCOMING_LIMIT;
+  const scope = await getLearnerScope(studentId);
+  if (!hasScope(scope)) return [];
+
+  const now = options.now ?? new Date();
+  const today = new Date(now);
+  today.setUTCHours(0, 0, 0, 0);
+  const horizon = new Date(today);
+  horizon.setUTCDate(horizon.getUTCDate() + days);
+
+  const sessions = await prisma.classSession.findMany({
+    where: {
+      status: "SCHEDULED",
+      date: { gte: today, lte: horizon },
+      locationId: { in: scope.locationIds },
+      course: {
+        isActive: true,
+        disciplineId: { in: scope.disciplineIds },
+      },
+    },
+    select: {
+      id: true,
+      date: true,
+      startTime: true,
+      endTime: true,
+      course: {
+        select: {
+          id: true,
+          name: true,
+          discipline: { select: { name: true } },
+          trainer: { select: { name: true } },
+        },
+      },
+      location: { select: { name: true } },
+    },
+    orderBy: [{ date: "asc" }, { startTime: "asc" }],
+    take: limit,
+  });
+
+  return sessions.map((session) => ({
+    id: session.id,
+    courseId: session.course.id,
+    courseName: session.course.name,
+    disciplineName: session.course.discipline.name,
+    locationName: session.location.name,
+    date: session.date,
+    startTime: session.startTime,
+    endTime: session.endTime,
+    trainerName: session.course.trainer?.name ?? null,
+  }));
+}
+
+export async function getLearnerSchedule(
+  studentId: string,
+  options: { days?: number; now?: Date } = {},
+): Promise<LearnerSchedule> {
+  const [weekly, upcoming, scope] = await Promise.all([
+    getLearnerWeeklySchedule(studentId),
+    getLearnerUpcomingSessions(studentId, options),
+    getLearnerScope(studentId),
+  ]);
+  return { weekly, upcoming, hasClassScope: hasScope(scope) };
+}

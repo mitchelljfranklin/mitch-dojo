@@ -61,11 +61,16 @@ export function LearningPageEditor({
             <p className="text-muted-foreground mt-1 text-sm">{page.summary}</p>
           ) : null}
         </div>
-        <MarkdownContent markdown={page.bodyMarkdown} />
+        {page.kind === "SCHEDULE" ? (
+          <p className="text-muted-foreground rounded-md border p-3 text-sm">
+            {translate("form.scheduleNote")}
+          </p>
+        ) : (
+          <MarkdownContent markdown={page.bodyMarkdown} />
+        )}
       </div>
     );
   }
-
   return (
     <form action={formAction} className="flex flex-col gap-6">
       <input type="hidden" name="pageId" value={page.id} />
@@ -101,11 +106,12 @@ export function LearningPageEditor({
             className="border-input bg-background h-9 rounded-md border px-2 text-sm"
             value={kind}
             onChange={(event) =>
-              setKind(event.target.value as "CONTENT" | "GROUP")
+              setKind(event.target.value as "CONTENT" | "GROUP" | "SCHEDULE")
             }
           >
             <option value="CONTENT">{translate("form.kindContent")}</option>
             <option value="GROUP">{translate("form.kindGroup")}</option>
+            <option value="SCHEDULE">{translate("form.kindSchedule")}</option>
           </select>
         </div>
         <div className="grid gap-1">
@@ -130,7 +136,7 @@ export function LearningPageEditor({
             id="page-slug"
             name="slug"
             defaultValue={page.slug ?? ""}
-            disabled={kind === "GROUP"}
+            disabled={kind !== "CONTENT"}
             maxLength={120}
             placeholder={translate("form.slugPlaceholder")}
           />
@@ -181,6 +187,13 @@ export function LearningPageEditor({
           <p className="text-muted-foreground text-xs">
             {translate("form.bodyHint")}
           </p>
+        </div>
+      ) : kind === "SCHEDULE" ? (
+        <div className="grid gap-1">
+          <p className="text-muted-foreground rounded-md border p-3 text-sm">
+            {translate("form.scheduleNote")}
+          </p>
+          <input type="hidden" name="bodyMarkdown" value="" />
         </div>
       ) : (
         <input type="hidden" name="bodyMarkdown" value="" />

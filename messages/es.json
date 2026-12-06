@@ -2892,6 +2892,7 @@
     "draftBadge": "Draft",
     "groupBadge": "Group",
     "pageBadge": "Page",
+    "scheduleBadge": "Schedule",
     "homeBadge": "Home",
     "lastUpdatedBy": "Last updated by {name}",
     "hiddenMenu": "Hidden from menu",
@@ -2917,6 +2918,7 @@
       "kind": "Type",
       "kindContent": "Page",
       "kindGroup": "Group heading",
+      "kindSchedule": "Schedule page",
       "parent": "Parent",
       "parentNone": "Top level",
       "slug": "URL slug",
@@ -2927,6 +2929,7 @@
       "showInMenu": "Show in the menu",
       "body": "Page body",
       "bodyHint": "Markdown with images, tables and callouts.",
+      "scheduleNote": "Learners see their live weekly timetable and upcoming classes here, derived from the disciplines and locations linked to their record. Add this page once; the title and summary appear above the schedule.",
       "save": "Save page",
       "saving": "Saving...",
       "creating": "Creating..."
@@ -2951,6 +2954,7 @@
       "belt": "Choose a rank from the selected discipline.",
       "parentDraft": "Publish the parent page first.",
       "slugRequired": "A page needs a URL slug before it can be published.",
+      "scheduleExists": "A schedule page already exists. Edit the existing one instead.",
       "hasChildren": "Move or delete the child pages first."
     },
     "backToEditor": "Back to editor",
@@ -2978,6 +2982,26 @@
       "back": "Back to learning",
       "emptyTitle": "No learning pages yet",
       "emptyBody": "Your dojo has not published learning content yet."
+    },
+    "schedule": {
+      "weeklyTitle": "Weekly timetable",
+      "weeklyHint": "Classes in the disciplines and at the locations linked to this student.",
+      "upcomingTitle": "Upcoming classes",
+      "upcomingHint": "Scheduled classes over the next two weeks.",
+      "download": "Download calendar",
+      "emptyWeekly": "No weekly classes are scheduled for your disciplines yet.",
+      "emptyUpcoming": "No classes are scheduled in the next two weeks.",
+      "notLinked": "Ask the dojo to link your disciplines and locations so your timetable can appear here.",
+      "withTrainer": "with {name}",
+      "weekdays": {
+        "0": "Sunday",
+        "1": "Monday",
+        "2": "Tuesday",
+        "3": "Wednesday",
+        "4": "Thursday",
+        "5": "Friday",
+        "6": "Saturday"
+      }
     }
   },
   "Learner": {

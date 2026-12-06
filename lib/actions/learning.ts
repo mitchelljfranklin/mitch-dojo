@@ -96,12 +96,12 @@ async function resolveRules(
 }
 
 async function resolveSlug(
-  kind: "CONTENT" | "GROUP",
+  kind: "CONTENT" | "GROUP" | "SCHEDULE",
   title: string,
   requested: string,
   pageId?: string,
 ): Promise<string | null> {
-  if (kind === "GROUP") return null;
+  if (kind !== "CONTENT") return null;
   if (!requested) return uniqueLearningSlug(title, pageId);
 
   const existing = await prisma.learningPage.findUnique({
@@ -139,12 +139,25 @@ export async function createLearningPageAction(
     return { error: translate(`errors.${parentError}`) };
   }
 
-  const slug = await uniqueLearningSlug(parsed.data.title);
+  if (parsed.data.kind === "SCHEDULE") {
+    const existing = await prisma.learningPage.findFirst({
+      where: { kind: "SCHEDULE" },
+      select: { id: true },
+    });
+    if (existing) {
+      return { error: translate("errors.scheduleExists") };
+    }
+  }
+
+  const slug =
+    parsed.data.kind === "CONTENT"
+      ? await uniqueLearningSlug(parsed.data.title)
+      : null;
   const page = await prisma.learningPage.create({
     data: {
       kind: parsed.data.kind,
       title: parsed.data.title,
-      slug: parsed.data.kind === "CONTENT" ? slug : null,
+      slug,
       parentId: parsed.data.parentId,
       createdById: user.id,
       updatedById: user.id,
@@ -211,6 +224,16 @@ export async function updateLearningPageAction(
     return { error: translate(`errors.${parentError}`) };
   }
 
+  if (parsed.data.kind === "SCHEDULE") {
+    const existingSchedule = await prisma.learningPage.findFirst({
+      where: { kind: "SCHEDULE", id: { not: pageId } },
+      select: { id: true },
+    });
+    if (existingSchedule) {
+      return { error: translate("errors.scheduleExists") };
+    }
+  }
+
   let slug: string | null;
   try {
     slug = await resolveSlug(
@@ -241,6 +264,7 @@ export async function updateLearningPageAction(
         parentId: parsed.data.parentId,
         sortOrder: parsed.data.sortOrder,
         showInMenu: parsed.data.showInMenu,
+        ...(parsed.data.kind === "CONTENT" ? {} : { isHome: false }),
         updatedById: user.id,
       },
     });
