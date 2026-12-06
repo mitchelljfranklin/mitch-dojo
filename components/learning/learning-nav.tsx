@@ -30,7 +30,7 @@ async function MenuNode({ node }: { node: LearningMenuNode }) {
           <summary className="hover:bg-muted cursor-pointer list-none rounded-md px-2 py-1 text-sm font-medium [&::-webkit-details-marker]:hidden">
             {node.label}
           </summary>
-          <ul className="mt-1 flex flex-col gap-0.5 border-l pl-2">
+          <ul className="mt-1 flex flex-col gap-0.5 border-s ps-2">
             {node.children.map((child) => (
               <MenuNode key={child.id} node={child} />
             ))}
@@ -70,7 +70,7 @@ async function MenuNode({ node }: { node: LearningMenuNode }) {
         {node.label}
       </Link>
       {node.children.length > 0 ? (
-        <ul className="mt-0.5 flex flex-col gap-0.5 border-l pl-2">
+        <ul className="mt-0.5 flex flex-col gap-0.5 border-s ps-2">
           {node.children.map((child) => (
             <MenuNode key={child.id} node={child} />
           ))}

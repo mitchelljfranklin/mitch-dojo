@@ -12,8 +12,12 @@ import { logAudit, AUDIT_ACTIONS } from "@/lib/db/audit";
 import { getStorage } from "@/lib/storage";
 import { getLearnerSession } from "@/lib/learner-auth";
 import { listAccessibleStudents } from "@/lib/db/learners";
-import { uniqueLearningSlug } from "@/lib/db/learning";
+import {
+  uniqueLearningSlug,
+  listUnusedLearningAssets,
+} from "@/lib/db/learning";
 import { isReservedLearningSlug } from "@/lib/learning/slug";
+import { parseYouTubeVideoId } from "@/lib/learning/video";
 import {
   learningPageCreateSchema,
   learningPageUpdateSchema,
@@ -223,6 +227,7 @@ export async function updateLearningPageAction(
     slug: formData.get("slug"),
     summary: formData.get("summary"),
     bodyMarkdown: formData.get("bodyMarkdown"),
+    videoUrl: formData.get("videoUrl"),
     kind: formData.get("kind"),
     parentId: formData.get("parentId"),
     sortOrder: formData.get("sortOrder"),
@@ -274,6 +279,14 @@ export async function updateLearningPageAction(
     return { error: translate(`errors.${resolvedRules.error}`) };
   }
 
+  let videoId: string | null = null;
+  if (parsed.data.kind === "CONTENT" && parsed.data.videoUrl) {
+    videoId = parseYouTubeVideoId(parsed.data.videoUrl);
+    if (!videoId) {
+      return { error: translate("errors.video") };
+    }
+  }
+
   await prisma.$transaction(async (tx) => {
     await tx.learningPage.update({
       where: { id: pageId },
@@ -283,6 +296,7 @@ export async function updateLearningPageAction(
         slug,
         summary: parsed.data.summary,
         bodyMarkdown: parsed.data.bodyMarkdown,
+        videoId,
         kind: parsed.data.kind,
         parentId: parsed.data.parentId,
         sortOrder: parsed.data.sortOrder,
@@ -373,6 +387,56 @@ export async function unpublishLearningPageAction(
     pageId,
   );
   return { ok: true, message: translate("unpublished") };
+}
+
+export async function cleanupLearningAssetsAction(
+  _previousState: LearningActionState,
+  formData: FormData,
+): Promise<LearningActionState> {
+  const user = await requireAnyPermission([
+    PERMISSIONS.LEARNING_AUTHOR,
+    PERMISSIONS.LEARNING_MANAGE,
+  ]);
+  const translate = await getTranslations("AdminLearning");
+  const canManage = hasPermission(
+    user.permissions,
+    PERMISSIONS.LEARNING_MANAGE,
+  );
+  const pageId = String(formData.get("pageId") ?? "");
+
+  const page = await prisma.learningPage.findUnique({
+    where: { id: pageId },
+    select: { status: true },
+  });
+  if (!page) return { error: translate("errors.notFound") };
+  if (page.status === "PUBLISHED" && !canManage) {
+    return { error: translate("errors.publishedLocked") };
+  }
+
+  const assets = await listUnusedLearningAssets(pageId);
+  if (assets.length === 0) {
+    return { ok: true, message: translate("cleanupNone") };
+  }
+
+  const storage = await getStorage();
+  for (const asset of assets) {
+    await storage.delete(asset.storageKey).catch(() => undefined);
+  }
+  await prisma.learningAsset.deleteMany({
+    where: { id: { in: assets.map((asset) => asset.id) } },
+  });
+  await logAudit(
+    user.id,
+    AUDIT_ACTIONS.CLEANUP_LEARNING_ASSETS,
+    "LearningPage",
+    pageId,
+    { count: assets.length },
+  );
+
+  return {
+    ok: true,
+    message: translate("cleanupDone", { count: assets.length }),
+  };
 }
 
 export async function deleteLearningPageAction(

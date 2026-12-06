@@ -56,6 +56,7 @@ export function LearningPageEditor({
   const [sortOrder, setSortOrder] = useState(String(page.sortOrder));
   const [summary, setSummary] = useState(page.summary ?? "");
   const [showInMenu, setShowInMenu] = useState(page.showInMenu);
+  const [videoUrl, setVideoUrl] = useState(page.videoId ?? "");
 
   if (!canEdit) {
     return (
@@ -214,6 +215,28 @@ export function LearningPageEditor({
         </div>
       ) : (
         <input type="hidden" name="bodyMarkdown" value="" />
+      )}
+
+      {kind === "CONTENT" ? (
+        <div className="grid gap-1">
+          <Label htmlFor="page-video">{translate("form.video")}</Label>
+          <Input
+            id="page-video"
+            name="videoUrl"
+            value={videoUrl}
+            onChange={(event) => setVideoUrl(event.target.value)}
+            maxLength={300}
+            placeholder={translate("form.videoPlaceholder")}
+          />
+          <p className="text-muted-foreground text-xs">
+            {translate("form.videoHint")}
+          </p>
+          <p className="rounded-md border border-amber-300 bg-amber-50 p-2 text-xs text-amber-950 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-100">
+            {translate("form.videoWarning")}
+          </p>
+        </div>
+      ) : (
+        <input type="hidden" name="videoUrl" value="" />
       )}
 
       <LearningRulesEditor

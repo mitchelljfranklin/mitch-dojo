@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { LockedPage } from "@/components/learning/locked-page";
 import { LearningScheduleView } from "@/components/learning/learning-schedule";
+import { LearningVideo } from "@/components/learning/learning-video";
 import { MarkdownContent } from "@/components/learning/markdown-content";
 import { requirePermission } from "@/lib/auth";
 import { PERMISSIONS } from "@/lib/permissions";
@@ -139,6 +140,9 @@ export default async function LearningPreviewPage({
                   </p>
                 ) : null}
               </div>
+              {page.videoId ? (
+                <LearningVideo videoId={page.videoId} title={page.title} />
+              ) : null}
               <MarkdownContent markdown={page.bodyMarkdown} />
             </>
           )}

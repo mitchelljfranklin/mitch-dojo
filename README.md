@@ -147,6 +147,7 @@ Ideal for a Raspberry Pi or a small VPS. Both modes share one schema and one mig
 - Staff-emailed magic links (hashed tokens, 30-day expiry); single-student or whole-household links
 - Invite-only learner accounts with local passwords, SSO, and one-time email sign-in links; guardian household accounts; separate learner sessions
 - Rank-gated curriculum pages with a managed menu; locked and hidden pages; private images
+- Optional unlisted YouTube video per page (privacy-enhanced embed; no self-hosted media), menu-health checks, and unused-image cleanup
 - **Class schedule** page with the learner's weekly timetable, upcoming classes, and an `.ics` download, derived from their disciplines and locations
 - Progress and belts, upcoming classes, recent attendance, invoices and balance
 - Documents & consent — members read and digitally sign the school's agreements

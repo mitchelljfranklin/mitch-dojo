@@ -40,6 +40,12 @@ export const learningPageUpdateSchema = z.object({
       z.string().max(200_000),
     )
     .default(""),
+  videoUrl: z
+    .preprocess(
+      (value) => (value === null || value === undefined ? "" : value),
+      z.string().trim().max(300),
+    )
+    .default(""),
   kind: learningPageKindSchema,
   parentId: z
     .preprocess((value) => value ?? "", z.string())

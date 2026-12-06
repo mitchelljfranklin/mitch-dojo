@@ -11,9 +11,11 @@ import {
 import { hasPermission, PERMISSIONS } from "@/lib/permissions";
 import { requirePermission } from "@/lib/auth";
 import {
+  getLearningHealth,
   listAdminLearningPages,
   listLearningParentOptions,
 } from "@/lib/db/learning";
+import { LearningHealthPanel } from "@/components/learning/learning-health-panel";
 import { LearningPageTree } from "@/components/learning/learning-page-tree";
 import { NewLearningPageForm } from "@/components/learning/new-learning-page-form";
 
@@ -39,9 +41,10 @@ export default async function AdminLearningPage({
   const canAuthor =
     canManage || hasPermission(user.permissions, PERMISSIONS.LEARNING_AUTHOR);
 
-  const [pages, parentOptions] = await Promise.all([
+  const [pages, parentOptions, healthIssues] = await Promise.all([
     listAdminLearningPages(),
     listLearningParentOptions(),
+    getLearningHealth(),
   ]);
 
   return (
@@ -52,6 +55,8 @@ export default async function AdminLearningPage({
         </h1>
         <p className="text-muted-foreground text-sm">{translate("subtitle")}</p>
       </div>
+
+      <LearningHealthPanel issues={healthIssues} />
 
       {canAuthor ? (
         <Card>

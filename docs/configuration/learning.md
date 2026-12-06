@@ -25,6 +25,14 @@ Pages, group headings, ordering, draft/publish and rank rules are managed in **A
 
 Add one **Schedule page** in **Admin → Learning** to give learners a `/learn/schedule` page with their weekly timetable, the next two weeks of classes, and an `.ics` download. The timetable is derived from the learner's disciplines and locations — there is no per-course enrollment yet — so keeping those links current on the student record keeps the schedule correct. The page is private, honours draft/publish and rank rules like any other page, and is never included in the public site or search indexes.
 
+## Video
+
+Content pages can embed one **unlisted YouTube** video above the body (the privacy-enhanced `youtube-nocookie.com` host is used). Self-hosted video is deliberately unsupported. Unlisted videos are private only by link, so keep confidential material out of them.
+
+## Health and media
+
+Admin → Learning shows structural warnings for the tree (draft parents, empty groups, over-deep nesting, duplicate schedule pages, a missing home page, broken rules). The page editor can remove uploaded images that the saved body no longer references, and page deletion removes its images automatically.
+
 ## Permissions
 
 | Permission | Purpose |

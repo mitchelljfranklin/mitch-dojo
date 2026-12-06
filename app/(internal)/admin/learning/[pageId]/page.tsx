@@ -5,6 +5,7 @@ import { getTranslations } from "next-intl/server";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { CleanupLearningAssetsButton } from "@/components/learning/cleanup-learning-assets-button";
 import { DeleteLearningPageButton } from "@/components/learning/delete-learning-page-button";
 import { LearningPageEditor } from "@/components/learning/learning-page-editor";
 import { LearningPageStatusButton } from "@/components/learning/learning-page-status-button";
@@ -15,6 +16,7 @@ import {
   getAdminLearningPage,
   listDisciplinesWithBelts,
   listLearningParentOptions,
+  listUnusedLearningAssets,
 } from "@/lib/db/learning";
 
 export const dynamic = "force-dynamic";
@@ -49,9 +51,10 @@ export default async function AdminLearningEditorPage({ params }: PageProps) {
     canManage || hasPermission(user.permissions, PERMISSIONS.LEARNING_AUTHOR);
   const canEdit = canManage || (canAuthor && page.status === "DRAFT");
 
-  const [disciplines, parents] = await Promise.all([
+  const [disciplines, parents, unusedAssets] = await Promise.all([
     listDisciplinesWithBelts(),
     listLearningParentOptions(),
+    listUnusedLearningAssets(page.id),
   ]);
 
   return (
@@ -96,6 +99,12 @@ export default async function AdminLearningEditorPage({ params }: PageProps) {
               {translate("preview")}
             </Link>
           </Button>
+          {canEdit && unusedAssets.length > 0 ? (
+            <CleanupLearningAssetsButton
+              pageId={page.id}
+              count={unusedAssets.length}
+            />
+          ) : null}
           {canManage ? (
             <>
               <LearningPageStatusButton
