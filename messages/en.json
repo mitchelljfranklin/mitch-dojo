@@ -2947,10 +2947,10 @@
       "textColor": "Text color",
       "applyColor": "Apply color",
       "centerPlaceholder": "Enter items to be centered",
-      "colorPlaceholder": "Enter text to color",
       "colorSelectionBlock": "Text color applies within one paragraph.",
       "colorSelectionBrackets": "Text color cannot wrap a selection with unmatched brackets.",
-      "colorInvalid": "Enter a 3- or 6-digit hex colour, for example #c81e1e."
+      "colorInvalid": "Enter a 3- or 6-digit hex colour, for example #c81e1e.",
+      "colorSelectionEmpty": "Select the text you want to color first."
     },
     "rulesTitle": "Who can open this page",
     "rulesDescription": "Any listed discipline/rank rule grants access. No rules means every signed-in learner. Learners who train the discipline but are below the rank see a locked link.",

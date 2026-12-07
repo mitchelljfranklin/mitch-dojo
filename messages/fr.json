@@ -2947,10 +2947,10 @@
       "textColor": "Couleur du texte",
       "applyColor": "Appliquer la couleur",
       "centerPlaceholder": "Saisissez les éléments à centrer",
-      "colorPlaceholder": "Saisissez le texte à colorer",
       "colorSelectionBlock": "La couleur du texte s'applique à un seul paragraphe.",
       "colorSelectionBrackets": "La couleur du texte ne peut pas englober une sélection contenant des crochets non appariés.",
-      "colorInvalid": "Saisissez une couleur hexadécimale de 3 ou 6 chiffres, par exemple #c81e1e."
+      "colorInvalid": "Saisissez une couleur hexadécimale de 3 ou 6 chiffres, par exemple #c81e1e.",
+      "colorSelectionEmpty": "Sélectionnez d'abord le texte à colorer."
     },
     "rulesTitle": "Qui peut ouvrir cette page",
     "rulesDescription": "Toute règle discipline/rang listée accorde l'accès. Sans règle, la page est ouverte à tous les apprenants connectés. Les apprenants qui pratiquent la discipline mais sont en dessous du rang requis voient un lien verrouillé.",

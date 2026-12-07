@@ -1,15 +1,15 @@
 "use client";
 
-import { useRef, type RefObject } from "react";
+import { useRef, useState, type RefObject } from "react";
 import {
   BlockTypeSelect,
   BoldItalicUnderlineToggles,
+  Button as EditorToolbarButton,
   ButtonWithTooltip,
   ChangeAdmonitionType,
   CodeToggle,
   ConditionalContents,
   CreateLink,
-  DialogButton,
   DiffSourceToggleWrapper,
   editorInFocus$,
   editorInTable$,
@@ -36,6 +36,13 @@ import { AlignCenter, Baseline } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 import {
   buildCenterDirective,
   buildColorDirective,
@@ -81,12 +88,18 @@ export const ColorDirectiveDescriptor: DirectiveDescriptor<TextDirective> = {
 };
 
 const COLOR_SUGGESTIONS = [
-  "#c81e1e",
-  "#1d4ed8",
-  "#15803d",
-  "#b45309",
-  "#7e22ce",
+  "#000000",
   "#334155",
+  "#71717a",
+  "#ffffff",
+  "#c81e1e",
+  "#ea580c",
+  "#b45309",
+  "#15803d",
+  "#0f766e",
+  "#1d4ed8",
+  "#6d28d9",
+  "#be185d",
 ];
 
 const ADMONITION_NAMES = ["note", "tip", "danger", "info", "caution"];
@@ -109,6 +122,8 @@ export function LearningToolbar({
 }) {
   const translate = useTranslations("AdminLearning");
   const selectionRef = useRef("");
+  const [colorOpen, setColorOpen] = useState(false);
+  const [customColor, setCustomColor] = useState("");
   const editorInTable = useCellValue(editorInTable$);
   const editorInFocus = useCellValue(editorInFocus$);
   const canUseLayoutDirectives =
@@ -128,30 +143,37 @@ export function LearningToolbar({
     });
   };
 
-  const insertColor = (value: string) => {
+  const insertColor = (value: string): boolean => {
     const selection = selectionRef.current;
-    selectionRef.current = "";
+    if (!selection.trim()) {
+      toast.error(translate("form.colorSelectionEmpty"));
+      return false;
+    }
     const problem = colorSelectionProblem(selection);
     if (problem === "blocks") {
       toast.error(translate("form.colorSelectionBlock"));
-      return;
+      return false;
     }
     if (problem === "brackets") {
       toast.error(translate("form.colorSelectionBrackets"));
-      return;
+      return false;
     }
-    const directive = buildColorDirective(
-      selection,
-      value,
-      translate("form.colorPlaceholder"),
-    );
+    const directive = buildColorDirective(selection, value);
     if (!directive) {
       toast.error(translate("form.colorInvalid"));
-      return;
+      return false;
     }
+    selectionRef.current = "";
     editorRef.current?.focus(() => {
       editorRef.current?.insertMarkdown(directive);
     });
+    return true;
+  };
+
+  const applyColor = (value: string) => {
+    if (!insertColor(value)) return;
+    setColorOpen(false);
+    setCustomColor("");
   };
 
   return (
@@ -174,20 +196,59 @@ export function LearningToolbar({
           >
             <AlignCenter aria-hidden="true" />
           </ButtonWithTooltip>
-          <span
-            className="contents"
-            onPointerDownCapture={captureSelection}
-            onFocusCapture={captureSelection}
+          <Popover
+            open={colorOpen}
+            onOpenChange={(open) => {
+              setColorOpen(open);
+              if (!open) setCustomColor("");
+            }}
           >
-            <DialogButton
-              tooltipTitle={translate("form.textColor")}
-              buttonContent={<Baseline aria-hidden="true" />}
-              dialogInputPlaceholder="#c81e1e"
-              submitButtonTitle={translate("form.applyColor")}
-              autocompleteSuggestions={COLOR_SUGGESTIONS}
-              onSubmit={insertColor}
-            />
-          </span>
+            <PopoverTrigger asChild>
+              <EditorToolbarButton
+                type="button"
+                aria-label={translate("form.textColor")}
+                title={translate("form.textColor")}
+                onPointerDownCapture={captureSelection}
+                onFocusCapture={captureSelection}
+              >
+                <Baseline aria-hidden="true" />
+              </EditorToolbarButton>
+            </PopoverTrigger>
+            <PopoverContent align="start" className="w-64 space-y-3 p-3">
+              <div className="grid grid-cols-6 gap-2">
+                {COLOR_SUGGESTIONS.map((color) => (
+                  <button
+                    key={color}
+                    type="button"
+                    aria-label={color}
+                    title={color}
+                    className="border-border focus-visible:ring-ring size-7 rounded-md border transition hover:scale-110 focus-visible:ring-2 focus-visible:outline-none"
+                    style={{ backgroundColor: color }}
+                    onClick={() => applyColor(color)}
+                  />
+                ))}
+              </div>
+              <form
+                className="flex items-center gap-2"
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  applyColor(customColor);
+                }}
+              >
+                <Input
+                  aria-label={translate("form.textColor")}
+                  value={customColor}
+                  onChange={(event) => setCustomColor(event.target.value)}
+                  placeholder="#c81e1e"
+                  maxLength={7}
+                  className="h-8"
+                />
+                <Button type="submit" size="sm">
+                  {translate("form.applyColor")}
+                </Button>
+              </form>
+            </PopoverContent>
+          </Popover>
         </>
       ) : null}
       <Separator />

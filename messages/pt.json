@@ -2947,10 +2947,10 @@
       "textColor": "Cor do texto",
       "applyColor": "Aplicar cor",
       "centerPlaceholder": "Insira os itens que deseja centralizar",
-      "colorPlaceholder": "Insira o texto que deseja colorir",
       "colorSelectionBlock": "A cor do texto aplica-se dentro de um parágrafo.",
       "colorSelectionBrackets": "A cor do texto não pode envolver uma seleção com parênteses retos não emparelhados.",
-      "colorInvalid": "Introduza uma cor hexadecimal de 3 ou 6 dígitos, por exemplo #c81e1e."
+      "colorInvalid": "Introduza uma cor hexadecimal de 3 ou 6 dígitos, por exemplo #c81e1e.",
+      "colorSelectionEmpty": "Selecione primeiro o texto que deseja colorir."
     },
     "rulesTitle": "Quem pode abrir esta página",
     "rulesDescription": "Qualquer regra de disciplina/graduação listada concede acesso. Sem regras, todos os alunos conectados têm acesso. Alunos que treinam a disciplina mas estão abaixo da graduação veem um link bloqueado.",
