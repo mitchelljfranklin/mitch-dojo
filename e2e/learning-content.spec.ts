@@ -334,17 +334,14 @@ test.describe("learning content", () => {
     await page.getByRole("button", { name: "Add page" }).click();
     await page.waitForURL(/\/admin\/learning\/[a-z0-9]+$/);
 
-    // Layout directives inserted from the editor toolbar.
+    // Text color from the palette wraps the selection.
     await page.locator('[contenteditable="true"]').click();
-    await page.getByRole("button", { name: "Center block" }).click();
-    await expect(page.locator('input[name="bodyMarkdown"]')).toHaveValue(
-      /:::center/,
-    );
+    await page.keyboard.type("Color me");
+    await page.keyboard.press("Control+A");
     await page.getByRole("button", { name: "Text color" }).click();
-    await page.getByPlaceholder("#c81e1e").fill("#c81e1e");
-    await page.getByRole("button", { name: "Apply color" }).click();
+    await page.getByRole("button", { name: "#c81e1e" }).click();
     await expect(page.locator('input[name="bodyMarkdown"]')).toHaveValue(
-      /:color\[/,
+      /:color\[Color me\]\{color="#c81e1e"\}/,
     );
 
     await page.getByLabel("Summary").fill("Created by the e2e suite.");
@@ -430,11 +427,8 @@ test.describe("learning content", () => {
     await page.getByRole("link", { name: "Preview" }).click();
     await page.waitForURL(/\/admin\/learning\/preview\//);
     await expect(page.getByText("Created by the e2e suite.")).toBeVisible();
-    await expect(page.locator(".text-center")).toContainText(
-      "Enter items to be centered",
-    );
     await expect(page.locator('span[style*="color"]')).toContainText(
-      "Enter text to color",
+      "Color me",
     );
     const preview = page.locator(
       'iframe[src*="youtube-nocookie.com/embed/dQw4w9WgXcQ"]',
@@ -479,13 +473,20 @@ test.describe("learning content", () => {
     await page.keyboard.type("Second paragraph");
     await page.keyboard.press("Control+A");
     await page.getByRole("button", { name: "Text color" }).click();
-    await page.getByPlaceholder("#c81e1e").fill("#1d4ed8");
-    await page.getByRole("button", { name: "Apply color" }).click();
+    await page.getByRole("button", { name: "#1d4ed8" }).click();
     await expect(
       page.getByText("Text color applies within one paragraph."),
     ).toBeVisible();
     await expect(body).toHaveValue(/First paragraph/);
     await expect(body).toHaveValue(/Second paragraph/);
+    await page.keyboard.press("Escape");
+
+    await createPage(`Editor Center E2E ${suffix}`);
+    await page.locator('[contenteditable="true"]').click();
+    await page.keyboard.type("Centered block");
+    await page.keyboard.press("Control+A");
+    await page.getByRole("button", { name: "Center block" }).click();
+    await expect(body).toHaveValue(/:::center\nCentered block/);
 
     await createPage(`Editor Color E2E ${suffix}`);
     await expect(
@@ -500,6 +501,15 @@ test.describe("learning content", () => {
     );
     await expect(page.locator(".mdxeditor-toolbar")).toHaveCSS("top", "56px");
 
+    // With a bare cursor, text color asks for a selection instead of inserting
+    // an unexplained block.
+    await page.getByRole("button", { name: "Text color" }).click();
+    await page.getByRole("button", { name: "#c81e1e" }).click();
+    await expect(
+      page.getByText("Select the text you want to color first."),
+    ).toBeVisible();
+    await page.keyboard.press("Escape");
+
     await page.locator('[contenteditable="true"]').click();
     await page.keyboard.type("alpha bravo charlie");
     await page.keyboard.press("Control+Home");
@@ -510,11 +520,21 @@ test.describe("learning content", () => {
       await page.keyboard.press("Shift+ArrowRight");
     }
     await page.getByRole("button", { name: "Text color" }).click();
-    await page.getByPlaceholder("#c81e1e").fill("#c81e1e");
-    await page.getByRole("button", { name: "Apply color" }).click();
+    await page.getByRole("button", { name: "#c81e1e" }).click();
     await expect(body).toHaveValue(
       /alpha :color\[bravo\]\{color="#c81e1e"\} charlie/,
     );
+
+    // The image dialog's native file picker uses the themed button styling.
+    await page.getByRole("button", { name: "Insert image" }).click();
+    const fileInput = page.locator('input[type="file"]');
+    await expect(fileInput).toBeVisible();
+    const pickerBackground = await fileInput.evaluate(
+      (element) =>
+        getComputedStyle(element, "::file-selector-button").backgroundColor,
+    );
+    expect(pickerBackground).not.toBe("rgba(0, 0, 0, 0)");
+    await page.getByRole("button", { name: "Cancel" }).click();
 
     // The source toggle swaps the editing surface for raw Markdown.
     await page.getByRole("radio", { name: "Source mode" }).click();

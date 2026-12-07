@@ -53,16 +53,18 @@ export function colorSelectionProblem(
 }
 
 // The editor inserts a directive in place of the selection, so any selected
-// Markdown becomes the directive's content instead of being discarded.
+// Markdown becomes the directive's content instead of being discarded. Text
+// colour always needs an existing selection; inserting a placeholder at a bare
+// caret looks like an unexplained new block.
 export function buildColorDirective(
   selectionMarkdown: string,
   color: string,
-  fallback: string,
 ): string | null {
   const normalized = normalizeHexColor(color);
   if (!normalized) return null;
-  if (colorSelectionProblem(selectionMarkdown)) return null;
-  const content = selectionMarkdown.trim() || fallback;
+  const content = selectionMarkdown.trim();
+  if (!content) return null;
+  if (colorSelectionProblem(content)) return null;
   return `:color[${content}]{color="${normalized}"}`;
 }
 

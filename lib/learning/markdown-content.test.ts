@@ -106,6 +106,13 @@ describe("MarkdownContent", () => {
     expect(html).toContain("hikite");
   });
 
+  it("keeps bold formatting inside a coloured span", () => {
+    const html = render(':color[**hikite**]{color="#c81e1e"}');
+
+    expect(html).toContain("color:#c81e1e");
+    expect(html).toContain("<strong>hikite</strong>");
+  });
+
   it("drops an invalid colour value instead of emitting CSS", () => {
     const html = render(':color[text]{color="red; background:url(evil)"}');
 

@@ -33,30 +33,32 @@ describe("readDirectiveColor", () => {
 
 describe("buildColorDirective", () => {
   it("wraps the selected markdown and normalizes the colour", () => {
-    expect(buildColorDirective("hikite", "#C81E1E", "text")).toBe(
+    expect(buildColorDirective("hikite", "#C81E1E")).toBe(
       ':color[hikite]{color="#c81e1e"}',
     );
   });
 
-  it("falls back to the placeholder when nothing is selected", () => {
-    expect(buildColorDirective("  ", "#c81e1e", "text")).toBe(
-      ':color[text]{color="#c81e1e"}',
+  it("preserves bold markdown inside the colour span", () => {
+    expect(buildColorDirective("**hikite**", "#c81e1e")).toBe(
+      ':color[**hikite**]{color="#c81e1e"}',
     );
   });
 
+  it("refuses an empty selection", () => {
+    expect(buildColorDirective("  ", "#c81e1e")).toBeNull();
+  });
+
   it("refuses an invalid colour", () => {
-    expect(buildColorDirective("hikite", "url(evil)", "text")).toBeNull();
+    expect(buildColorDirective("hikite", "url(evil)")).toBeNull();
   });
 
   it("refuses a selection that spans multiple blocks", () => {
-    expect(
-      buildColorDirective("first\n\nsecond", "#c81e1e", "text"),
-    ).toBeNull();
+    expect(buildColorDirective("first\n\nsecond", "#c81e1e")).toBeNull();
   });
 
   it("refuses a selection with an unmatched bracket", () => {
-    expect(buildColorDirective("a ] b", "#c81e1e", "text")).toBeNull();
-    expect(buildColorDirective("a [ b", "#c81e1e", "text")).toBeNull();
+    expect(buildColorDirective("a ] b", "#c81e1e")).toBeNull();
+    expect(buildColorDirective("a [ b", "#c81e1e")).toBeNull();
   });
 });
 

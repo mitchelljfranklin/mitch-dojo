@@ -79,21 +79,26 @@ The editor toolbar adds two layout buttons, next to the formatting controls:
   :::
   ```
 
-- **Text color** asks for a hex colour and inserts:
+- **Text color** opens a palette. Pick a swatch, or enter a hex colour in the
+  custom field, and the selected text is wrapped:
 
   ```markdown
-  :color[Enter text to color]{color="#c81e1e"}
+  :color[your text]{color="#c81e1e"}
   ```
 
-Select text before clicking either button and the selection is wrapped instead
-of replaced. With no selection, the placeholder text is inserted for you to
-edit. Both are ordinary Markdown directives, so they stay readable in the
-source and render as a centered block or a colored `<span>` for learners. A
-`:::center` block also centers block media inside it (images, tables, video
-embeds). Only 3- or 6-digit hex colours are accepted; anything else is ignored
-rather than written into a style. Text color is inline, so it applies within
-one paragraph - selections spanning paragraphs or containing unmatched
-brackets show a reminder instead of inserting a broken directive.
+Select the text before using **Text color**; it only wraps existing text, so
+clicking it with a bare cursor asks you to select something first. Bold,
+italic, and links inside the selection are preserved. **Center block** can be
+used with or without a selection; with no selection it inserts placeholder text
+for you to edit.
+
+Both are ordinary Markdown directives, so they stay readable in the source and
+render as a centered block or a colored `<span>` for learners. A `:::center`
+block also centers block media inside it (images, tables, video embeds). Only
+3- or 6-digit hex colours are accepted; anything else is ignored rather than
+written into a style. Text color is inline, so it applies within one paragraph
+- selections spanning paragraphs or containing unmatched brackets show a
+reminder instead of inserting a broken directive.
 
 The **Highlight** button is a single, fixed yellow style — the editor library
 does not offer a highlight palette. Use **Text color** when you need a

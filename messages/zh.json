@@ -2947,10 +2947,10 @@
       "textColor": "文字颜色",
       "applyColor": "应用颜色",
       "centerPlaceholder": "输入要居中的内容",
-      "colorPlaceholder": "输入要着色的文本",
       "colorSelectionBlock": "文字颜色仅应用于单个段落内。",
       "colorSelectionBrackets": "文本颜色无法包裹包含不匹配方括号的选区。",
-      "colorInvalid": "请输入 3 位或 6 位十六进制颜色，例如 #c81e1e。"
+      "colorInvalid": "请输入 3 位或 6 位十六进制颜色，例如 #c81e1e。",
+      "colorSelectionEmpty": "请先选择要着色的文本。"
     },
     "rulesTitle": "谁可以打开此页面",
     "rulesDescription": "只要符合任一列出的学科/级别规则即可访问。没有规则表示所有已登录学员都可访问。学习该学科但级别不足的学员会看到锁定的链接。",
