@@ -181,6 +181,10 @@
 .learning-editor [contenteditable="true"],
 .learning-editor .mdxeditor {
   background-color: var(--background) !important;
+}
+/* The text-colour directive applies its own colour; the generic foreground
+   override must not mask it. */
+.learning-editor [contenteditable="true"]:not(.learning-color-content) {
   color: var(--foreground) !important;
 }
 /* Keep the formatting controls in reach while editing a long page. The offset
@@ -198,6 +202,18 @@
 /* Flatten the toolbar buttons onto the app tokens as well. */
 .learning-editor .mdxeditor-toolbar button {
   color: var(--muted-foreground);
+}
+/* A text-colour directive is inline; MDXEditor otherwise wraps it in a boxed
+   nested editor that reads as a separate line. */
+.learning-editor .learning-color-content {
+  display: inline;
+  background: transparent !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+}
+.learning-editor .learning-color-content > p {
+  display: inline;
+  margin: 0;
 }
 /* Centred blocks: prose makes images block-level, so text-align alone does not
    move them. Auto inline margins centre block media as well as text. */
