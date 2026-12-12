@@ -471,6 +471,19 @@ test.describe("learning content", () => {
     await expect(body).toHaveValue(
       /:color\[(\*\*|__)Bold me(\*\*|__)\]\{color="#c81e1e"\}/,
     );
+    // The coloured text renders inline in the editor and inherits onto bold.
+    await expect(page.locator(".learning-color-content")).toHaveCSS(
+      "display",
+      "inline",
+    );
+    await expect(page.locator(".learning-color-content")).toHaveCSS(
+      "color",
+      "rgb(200, 30, 30)",
+    );
+    await expect(page.locator(".learning-color-content strong")).toHaveCSS(
+      "color",
+      "rgb(200, 30, 30)",
+    );
 
     // Text color is inline; a block selection is rejected without losing it.
     await createPage(`Editor Blocks E2E ${suffix}`);

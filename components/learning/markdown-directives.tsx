@@ -57,13 +57,17 @@ function ColorDirectiveEditor({
     mdastNode.attributes as Record<string, unknown> | undefined,
   );
   return (
-    <span style={color ? { color } : undefined}>
+    <span
+      className="learning-color-directive"
+      style={color ? { color } : undefined}
+    >
       <NestedLexicalEditor<TextDirective>
         getContent={(node) => node.children as TextDirective["children"]}
         getUpdatedMdastNode={(node, children) => ({
           ...node,
           children: children as TextDirective["children"],
         })}
+        contentEditableProps={{ className: "learning-color-content" }}
       />
     </span>
   );
