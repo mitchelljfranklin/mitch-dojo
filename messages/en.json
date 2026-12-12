@@ -3016,7 +3016,8 @@
       "empty": "No pages in the menu yet.",
       "lockedAt": "Available at {belt} ({discipline})",
       "locked": "Locked",
-      "openMenu": "Menu"
+      "openMenu": "Menu",
+      "child": "Active child"
     },
     "page": {
       "metaTitle": "Learning",

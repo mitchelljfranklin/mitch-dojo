@@ -31,7 +31,7 @@ The learner sign-in page supports all three paths at once:
 - **Single sign-on** — Microsoft, Google, or the school's custom OIDC provider, using the same provider configuration as staff SSO.
 - **Email me a sign-in link** — a one-time link valid for 15 minutes.
 
-SSO is invite-only too: an unknown email is never auto-provisioned. Signing in with an IdP only works when the verified email matches an existing learner account or a pending invite.
+SSO is invite-only too: an unknown email is never auto-provisioned. Signing in with an IdP only works when the email it reports matches an existing learner account or a pending invite; an identity the IdP explicitly marks as unverified is rejected.
 
 ## Disabling or deleting an account
 

@@ -23,6 +23,14 @@ export function formatIcsDateTime(date: Date): string {
   );
 }
 
+// Absolute UTC timestamp for DTSTAMP, e.g. 20260915T083000Z.
+export function formatIcsUtc(date: Date): string {
+  return (
+    `${date.getUTCFullYear()}${pad(date.getUTCMonth() + 1)}${pad(date.getUTCDate())}` +
+    `T${pad(date.getUTCHours())}${pad(date.getUTCMinutes())}${pad(date.getUTCSeconds())}Z`
+  );
+}
+
 // Combine a session's UTC-midnight date with its local wall-clock HH:MM time.
 // The timetable is local, so the export keeps the clock time as stored.
 export function combineDateAndTime(date: Date, time: string): Date {
@@ -80,7 +88,7 @@ export function buildIcs(events: IcsEvent[], now: Date = new Date()): string {
   for (const event of events) {
     lines.push("BEGIN:VEVENT");
     lines.push(`UID:${escapeText(event.uid)}`);
-    lines.push(`DTSTAMP:${formatIcsDateTime(now)}Z`);
+    lines.push(`DTSTAMP:${formatIcsUtc(now)}`);
     lines.push(`DTSTART:${formatIcsDateTime(event.start)}`);
     lines.push(`DTEND:${formatIcsDateTime(event.end)}`);
     lines.push(`SUMMARY:${escapeText(event.summary)}`);

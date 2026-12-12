@@ -142,7 +142,7 @@ export default async function StudentDetailPage({
     canViewAnalytics
       ? getStudentAttendanceRate(studentId, 90)
       : Promise.resolve(null),
-    canInviteToLearning
+    canInviteToLearning || canManageLearning
       ? getStudentLearnerAccess(studentId)
       : Promise.resolve(null),
   ]);

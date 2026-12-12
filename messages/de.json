@@ -3016,7 +3016,8 @@
       "empty": "Noch keine Seiten im Menü.",
       "lockedAt": "Verfügbar ab {belt} ({discipline})",
       "locked": "Gesperrt",
-      "openMenu": "Menü"
+      "openMenu": "Menü",
+      "child": "Aktives Kind"
     },
     "page": {
       "metaTitle": "Lernportal",

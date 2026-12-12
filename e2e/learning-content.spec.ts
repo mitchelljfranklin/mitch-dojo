@@ -465,6 +465,13 @@ test.describe("learning content", () => {
     await page.keyboard.press("Control+B");
     await expect(body).toHaveValue(/(\*\*|__)Bold me(\*\*|__)/);
 
+    // The palette wraps existing bold Markdown instead of flattening it.
+    await page.getByRole("button", { name: "Text color" }).click();
+    await page.getByRole("button", { name: "#c81e1e" }).click();
+    await expect(body).toHaveValue(
+      /:color\[(\*\*|__)Bold me(\*\*|__)\]\{color="#c81e1e"\}/,
+    );
+
     // Text color is inline; a block selection is rejected without losing it.
     await createPage(`Editor Blocks E2E ${suffix}`);
     await page.locator('[contenteditable="true"]').click();
@@ -487,6 +494,13 @@ test.describe("learning content", () => {
     await page.keyboard.press("Control+A");
     await page.getByRole("button", { name: "Center block" }).click();
     await expect(body).toHaveValue(/:::center\nCentered block/);
+
+    await createPage(`Editor Highlight E2E ${suffix}`);
+    await page.locator('[contenteditable="true"]').click();
+    await page.keyboard.type("Highlight me");
+    await page.keyboard.press("Control+A");
+    await page.getByRole("radio", { name: "Highlight" }).click();
+    await expect(body).toHaveValue(/==Highlight me==/);
 
     await createPage(`Editor Color E2E ${suffix}`);
     await expect(

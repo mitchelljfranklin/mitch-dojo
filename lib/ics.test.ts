@@ -1,11 +1,24 @@
 import { describe, expect, it } from "vitest";
 
-import { buildIcs, combineDateAndTime, formatIcsDateTime } from "./ics";
+import {
+  buildIcs,
+  combineDateAndTime,
+  formatIcsDateTime,
+  formatIcsUtc,
+} from "./ics";
 
 describe("formatIcsDateTime", () => {
   it("formats a local wall-clock timestamp", () => {
     expect(formatIcsDateTime(new Date(2026, 8, 15, 18, 30, 0))).toBe(
       "20260915T183000",
+    );
+  });
+});
+
+describe("formatIcsUtc", () => {
+  it("formats an absolute UTC timestamp for DTSTAMP", () => {
+    expect(formatIcsUtc(new Date(Date.UTC(2026, 8, 15, 8, 30, 0)))).toBe(
+      "20260915T083000Z",
     );
   });
 });
@@ -40,8 +53,9 @@ describe("buildIcs", () => {
   };
 
   it("wraps events in a VCALENDAR with LF-normalised CRLF line endings", () => {
-    const ics = buildIcs([event], new Date(2026, 8, 1, 9, 0));
+    const ics = buildIcs([event], new Date(Date.UTC(2026, 8, 1, 9, 0)));
     expect(ics.startsWith("BEGIN:VCALENDAR\r\n")).toBe(true);
+    expect(ics).toContain("DTSTAMP:20260901T090000Z");
     expect(ics.trimEnd().endsWith("END:VCALENDAR")).toBe(true);
     expect(ics).toContain("BEGIN:VEVENT");
     expect(ics).toContain("DTSTART:20260915T180000");

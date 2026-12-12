@@ -228,10 +228,10 @@ export function LearningPageEditor({
           <p className="text-muted-foreground rounded-md border p-3 text-sm">
             {translate("form.scheduleNote")}
           </p>
-          <input type="hidden" name="bodyMarkdown" value="" />
+          <input type="hidden" name="bodyMarkdown" value={page.bodyMarkdown} />
         </div>
       ) : (
-        <input type="hidden" name="bodyMarkdown" value="" />
+        <input type="hidden" name="bodyMarkdown" value={page.bodyMarkdown} />
       )}
 
       {kind === "CONTENT" ? (
@@ -253,7 +253,7 @@ export function LearningPageEditor({
           </p>
         </div>
       ) : (
-        <input type="hidden" name="videoUrl" value="" />
+        <input type="hidden" name="videoUrl" value={page.videoId ?? ""} />
       )}
 
       <LearningRulesEditor

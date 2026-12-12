@@ -24,6 +24,7 @@ let yellowBeltId: string;
 let redBeltId: string;
 let studentId: string;
 let homePageId: string;
+let homeChildPageId: string;
 let redPageId: string;
 let jujitsuPageId: string;
 let whitePageId: string;
@@ -133,6 +134,19 @@ beforeAll(async () => {
     },
   });
   homePageId = home.id;
+  const homeChild = await prisma.learningPage.create({
+    data: {
+      kind: "CONTENT",
+      title: `Home Child ${suffix}`,
+      slug: `home-child-${suffix}`,
+      bodyMarkdown: "Child of the home page",
+      parentId: home.id,
+      status: "PUBLISHED",
+      sortOrder: 0,
+      publishedAt: new Date(),
+    },
+  });
+  homeChildPageId = homeChild.id;
   const group = await prisma.learningPage.create({
     data: {
       kind: "GROUP",
@@ -270,8 +284,12 @@ describe.skipIf(!hasTestDatabase)("learning content access", () => {
     );
     // Published groups with no visible children are pruned from the menu.
     expect(menu.some((node) => node.id === emptyGroupId)).toBe(false);
-    // The home page is reached via the fixed Home link, not the tree.
+    // The home page is reached via the fixed Home link, not the tree, but its
+    // children still need a menu entry.
     expect(menu.some((node) => node.id === homePageId)).toBe(false);
+    expect(menu.find((node) => node.id === homeChildPageId)?.state).toBe(
+      "VISIBLE",
+    );
   });
 
   it("lets an explicit student grant override the rank rules", async () => {

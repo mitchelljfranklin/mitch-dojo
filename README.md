@@ -184,7 +184,7 @@ Mitch‑Dojo is designed to run as **your school's platform**, not ours. Brandin
 ### Languages & translation
 - **12 languages**, selectable per device and configurable as the school default in Admin → General
 - Language is stored in a cookie (`NEXT_LOCALE`); there is no `/en/` or `/es/` URL prefix. Switching is a soft refresh, so typed form values and selections survive
-- Staff UI, auth screens, public booking, member portal, QR check-in, automated emails, and PDF labels are translated
+- Staff UI, auth screens, public booking, member portal, QR check-in, the learning portal, automated emails, and PDF labels are translated
 - PDFs bundle **Noto Sans** families for Latin/Cyrillic, Arabic, Devanagari, and Japanese/Korean/Simplified Chinese
 - **Authored content stays as written**: email template copy, agreement documents, course/plan names, notes, and custom role names are never machine-translated
 
@@ -211,7 +211,7 @@ Mitch‑Dojo is designed to run as **your school's platform**, not ours. Brandin
 
 ### Access Control
 - 3 system roles (Admin, Trainer, Viewer) + custom roles
-- 24 granular `resource:action` permissions
+- 28 granular `resource:action` permissions
 - UI controls hidden (not greyed) — a Viewer sees a clean read-only screen
 - Single sign-on via Microsoft Entra ID, Google, or any OpenID Connect provider, with just-in-time provisioning
 - SSO-only mode with anti-lock-out and a single-use **break-glass** URL for emergencies

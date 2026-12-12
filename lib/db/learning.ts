@@ -215,12 +215,19 @@ export async function getAdminLearningPage(
 
 // Uploaded images that are no longer referenced by the page's Markdown. The
 // editor offers an explicit cleanup so an abandoned upload does not linger.
-export async function listUnusedLearningAssets(pageId: string) {
-  const page = await prisma.learningPage.findUnique({
-    where: { id: pageId },
-    select: { bodyMarkdown: true },
-  });
-  if (!page) return [];
+export async function listUnusedLearningAssets(
+  pageId: string,
+  bodyMarkdown?: string,
+) {
+  const page =
+    bodyMarkdown === undefined
+      ? await prisma.learningPage.findUnique({
+          where: { id: pageId },
+          select: { bodyMarkdown: true },
+        })
+      : null;
+  const markdown = bodyMarkdown ?? page?.bodyMarkdown;
+  if (markdown === undefined) return [];
 
   const assets = await prisma.learningAsset.findMany({
     where: { pageId },
@@ -228,7 +235,7 @@ export async function listUnusedLearningAssets(pageId: string) {
     orderBy: { createdAt: "asc" },
   });
   return assets.filter(
-    (asset) => !page.bodyMarkdown.includes(`/api/learning/assets/${asset.id}`),
+    (asset) => !markdown.includes(`/api/learning/assets/${asset.id}`),
   );
 }
 
@@ -259,22 +266,20 @@ export async function listDisciplinesWithBelts() {
   });
 }
 
+// Single-dojo scale: these pickers return every active/trial student (names
+// and ids only) and filter in the browser, so nobody silently falls off a cap.
 export async function listPreviewStudents() {
   return prisma.student.findMany({
     where: { status: { in: ["ACTIVE", "TRIAL"] } },
     orderBy: [{ lastName: "asc" }, { firstName: "asc" }],
-    take: 100,
     select: { id: true, firstName: true, lastName: true },
   });
 }
 
-// Student picker for explicit per-page grants. Larger cap than the preview
-// list so a whole dojo can be represented; the client filters by name.
 export async function listLearningGrantStudents() {
   return prisma.student.findMany({
     where: { status: { in: ["ACTIVE", "TRIAL"] } },
     orderBy: [{ lastName: "asc" }, { firstName: "asc" }],
-    take: 500,
     select: { id: true, firstName: true, lastName: true },
   });
 }
@@ -539,9 +544,12 @@ export async function getLearningMenu(
     const access = snapshot.effective.get(page.id);
     return access?.state === "VISIBLE" || access?.state === "LOCKED";
   });
-  function build(parentId: string | null): LearningMenuNode[] {
-    return included
-      .filter((page) => page.parentId === parentId)
+  const homePageId =
+    snapshot.pages.find((page) => page.isHome && page.status === "PUBLISHED")
+      ?.id ?? null;
+
+  function build(pages: typeof included): LearningMenuNode[] {
+    return [...pages]
       .sort((a, b) =>
         a.sortOrder === b.sortOrder
           ? a.title.localeCompare(b.title)
@@ -559,7 +567,10 @@ export async function getLearningMenu(
           slug: page.slug,
           state,
           required: access.required,
-          children: state === "LOCKED" ? [] : build(page.id),
+          children:
+            state === "LOCKED"
+              ? []
+              : build(included.filter((child) => child.parentId === page.id)),
         };
       })
       .filter(
@@ -570,7 +581,14 @@ export async function getLearningMenu(
       );
   }
 
-  // A page whose parent is not included (hidden or unpublished) is not shown
-  // even if its own rules pass; the builder starts from the roots.
-  return build(null);
+  // The home page is not repeated in the tree, but its children still need a
+  // place to render, so they become roots. A page whose parent is hidden or
+  // unpublished stays hidden even if its own rules pass.
+  return build(
+    included.filter(
+      (page) =>
+        page.parentId === null ||
+        (homePageId !== null && page.parentId === homePageId),
+    ),
+  );
 }

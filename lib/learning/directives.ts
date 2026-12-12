@@ -73,5 +73,11 @@ export function buildCenterDirective(
   fallback: string,
 ): string {
   const content = selectionMarkdown.trim() || fallback;
-  return `\n:::center\n${content}\n:::\n`;
+  const innerFences = content.match(/^:{3,}/gm) ?? [];
+  const longestFence = innerFences.reduce(
+    (longest, fence) => Math.max(longest, fence.length),
+    2,
+  );
+  const fence = ":".repeat(longestFence + 1);
+  return `\n${fence}center\n${content}\n${fence}\n`;
 }

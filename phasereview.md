@@ -1,6 +1,6 @@
 # Phase Review — Remaining & Potential Work
 
-> **Last updated:** November 2026 (white-label documentation, localized PDFs, and release-readiness pass)
+> **Last updated:** December 2026 (learning portal release candidates and editor validation)
 > **Purpose:** a living checklist of everything left or worth considering,
 > so nothing lives only in conversation. Tick items off or strike them out
 > as decisions land.
@@ -26,9 +26,10 @@
 | 11 | White-label (organization name, light/dark logos, colours, layout, booking copy, email identity, branded PDFs) |
 | — | Student address details (street/city/state/postcode/country with org default) |
 | — | Email log + retry (ported from mitch-risk; dashboard failed-email chip) |
-| — | Admin area restructure (sidebar regrouping; settings tabs → 18 sections in 7 groups at /admin/* with a /settings shim) |
+| — | Admin area restructure (sidebar regrouping; settings tabs → 20 sections in 7 groups at /admin/* with a /settings shim) |
 | — | SSO + break glass (Entra ID / Google / OIDC, JIT provisioning, SSO-only mode with anti-lock-out, single-use break-glass URLs) |
 | — | Compliance: health & medical section (PHI, students:medical permission), school-managed agreement documents (add/rename/disable/delete, versioned from v0), digital portal signing + staff-recorded paper fallback + printable forms |
+| 11e | Learning portal: invite-only learner accounts (password, SSO, magic links), separate learner session, student/household links, rank-gated managed page tree/menu, Markdown editor with images and layout directives, unlisted YouTube, per-student grants, unused-image cleanup, menu health, derived schedule + `.ics` |
 
 ---
 

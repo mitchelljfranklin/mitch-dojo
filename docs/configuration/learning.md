@@ -53,7 +53,7 @@ Learner SSO reuses the providers configured under **Admin → Sign-in & SSO**. T
 - `https://your-dojo.example.com/api/learner-auth/callback/google`
 - `https://your-dojo.example.com/api/learner-auth/callback/oidc`
 
-Unknown emails are not auto-provisioned. A verified IdP email must match an existing learner account or a pending invite.
+Unknown emails are not auto-provisioned. The email reported by the IdP must match an existing learner account or a pending invite; an identity the IdP explicitly marks as unverified is rejected.
 
 ## Session model
 

@@ -39,6 +39,31 @@ describe("evaluateLearningHealth", () => {
     });
   });
 
+  it("flags a published page under a draft grandparent", () => {
+    const pages = [
+      ...healthy,
+      page({ id: "draftRoot", title: "Draft", status: "DRAFT" }),
+      page({
+        id: "draftChild",
+        title: "Group",
+        kind: "GROUP",
+        parentId: "draftRoot",
+      }),
+      page({ id: "draftLeaf", title: "Leaf", parentId: "draftChild" }),
+    ];
+    const issues = evaluateLearningHealth(pages);
+    expect(issues).toContainEqual({
+      code: "publishedUnderDraft",
+      pageId: "draftChild",
+      title: "Group",
+    });
+    expect(issues).toContainEqual({
+      code: "publishedUnderDraft",
+      pageId: "draftLeaf",
+      title: "Leaf",
+    });
+  });
+
   it("flags an empty published group but not a draft group", () => {
     const pages = [
       ...healthy,

@@ -153,11 +153,20 @@ export async function setLearnerAccountDisabledAction(
     return { error: translate("missingAccount") };
   }
 
-  const account = await prisma.learnerAccount.update({
+  const updated = await prisma.learnerAccount.updateMany({
     where: { id: accountId },
     data: { disabled },
+  });
+  if (updated.count === 0) {
+    return { error: translate("missingAccount") };
+  }
+  const account = await prisma.learnerAccount.findUnique({
+    where: { id: accountId },
     select: { email: true },
   });
+  if (!account) {
+    return { error: translate("missingAccount") };
+  }
 
   await logAudit(
     user.id,

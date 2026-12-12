@@ -86,4 +86,10 @@ describe("buildCenterDirective", () => {
       "\n:::center\nFallback\n:::\n",
     );
   });
+
+  it("uses a longer fence around nested directives", () => {
+    expect(buildCenterDirective(":::note\nHi\n:::", "Fallback")).toBe(
+      "\n::::center\n:::note\nHi\n:::\n::::\n",
+    );
+  });
 });

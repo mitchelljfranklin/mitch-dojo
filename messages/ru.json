@@ -3016,7 +3016,8 @@
       "empty": "В меню пока нет страниц.",
       "lockedAt": "Доступно с пояса {belt} ({discipline})",
       "locked": "Закрыто",
-      "openMenu": "Меню"
+      "openMenu": "Меню",
+      "child": "Активный ребёнок"
     },
     "page": {
       "metaTitle": "Обучение",

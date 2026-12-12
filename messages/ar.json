@@ -3016,7 +3016,8 @@
       "empty": "لا توجد صفحات في القائمة بعد.",
       "lockedAt": "متاحة عند {belt} ({discipline})",
       "locked": "مقفلة",
-      "openMenu": "القائمة"
+      "openMenu": "القائمة",
+      "child": "الطفل النشط"
     },
     "page": {
       "metaTitle": "التعلّم",

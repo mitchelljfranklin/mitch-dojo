@@ -16,6 +16,8 @@ import { requirePermission } from "@/lib/auth";
 import { PERMISSIONS, hasPermission } from "@/lib/permissions";
 import { deleteHouseholdAction } from "@/lib/actions/households";
 import { listHouseholds } from "@/lib/db/households";
+import { getHouseholdLearnerAccess } from "@/lib/db/learners";
+import { LearnerAccessCard } from "@/components/learner-access-card";
 
 import { CreateHouseholdSheet } from "./create-household-form";
 import { EditHouseholdSheet } from "./edit-household-sheet";
@@ -39,7 +41,24 @@ export default async function HouseholdsPage() {
     user.permissions,
     PERMISSIONS.LEARNING_INVITE,
   );
+  const canManageLearning = hasPermission(
+    user.permissions,
+    PERMISSIONS.LEARNING_MANAGE,
+  );
   const households = await listHouseholds();
+  const householdAccess = new Map(
+    canInviteToLearning || canManageLearning
+      ? await Promise.all(
+          households.map(
+            async (household) =>
+              [
+                household.id,
+                await getHouseholdLearnerAccess(household.id),
+              ] as const,
+          ),
+        )
+      : [],
+  );
 
   return (
     <div className="flex flex-col gap-6">
@@ -72,75 +91,97 @@ export default async function HouseholdsPage() {
               {translate("empty")}
             </p>
           ) : (
-            households.map((household) => (
-              <div
-                key={household.id}
-                className="flex flex-wrap items-center justify-between gap-2 rounded-md border p-3"
-              >
-                <div className="flex flex-col">
-                  <span className="text-sm font-medium">{household.name}</span>
-                  <span className="text-muted-foreground text-xs">
-                    {[
-                      household.contactName,
-                      household.contactEmail,
-                      household.contactPhone,
-                    ]
-                      .filter(Boolean)
-                      .join(" · ") || translate("noContact")}
-                  </span>
-                  <span className="text-muted-foreground text-xs">
-                    {translate("members", { count: household.members.length })}
-                    {household.members.length > 0
-                      ? `: ${household.members.map((member) => `${member.firstName} ${member.lastName}`).join(", ")}`
-                      : ""}
-                  </span>
-                </div>
-                {canEdit ? (
-                  <div className="flex items-center gap-2">
-                    <EditHouseholdSheet
-                      household={{
-                        id: household.id,
-                        name: household.name,
-                        contactName: household.contactName,
-                        contactEmail: household.contactEmail,
-                        contactPhone: household.contactPhone,
-                      }}
-                    />
-                    <SendPortalLinkButton householdId={household.id} />
-                    {canInviteToLearning ? (
-                      <LearnerInviteButton householdId={household.id} />
-                    ) : null}
-                    <form
-                      id={`delete-household-${household.id}`}
-                      action={deleteHouseholdAction}
-                    >
-                      <input
-                        type="hidden"
-                        name="householdId"
-                        value={household.id}
-                      />
-                      <ConfirmDialog
-                        title={translate("deleteTitle")}
-                        description={translate("deleteDescription", {
-                          name: household.name,
+            households.map((household) => {
+              const access = householdAccess.get(household.id);
+              return (
+                <div
+                  key={household.id}
+                  className="flex flex-col gap-3 rounded-md border p-3"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex flex-col">
+                      <span className="text-sm font-medium">
+                        {household.name}
+                      </span>
+                      <span className="text-muted-foreground text-xs">
+                        {[
+                          household.contactName,
+                          household.contactEmail,
+                          household.contactPhone,
+                        ]
+                          .filter(Boolean)
+                          .join(" · ") || translate("noContact")}
+                      </span>
+                      <span className="text-muted-foreground text-xs">
+                        {translate("members", {
+                          count: household.members.length,
                         })}
-                        confirmLabel={translate("delete")}
-                        formId={`delete-household-${household.id}`}
-                      >
-                        <Button
-                          type="button"
-                          size="sm"
-                          variant="ghost"
-                          className="text-destructive"
-                        >
-                          {translate("delete")}
-                        </Button>
-                      </ConfirmDialog>
-                    </form>
+                        {household.members.length > 0
+                          ? `: ${household.members.map((member) => `${member.firstName} ${member.lastName}`).join(", ")}`
+                          : ""}
+                      </span>
+                    </div>
+                    {canEdit || canInviteToLearning ? (
+                      <div className="flex flex-wrap items-center gap-2">
+                        {canEdit ? (
+                          <>
+                            <EditHouseholdSheet
+                              household={{
+                                id: household.id,
+                                name: household.name,
+                                contactName: household.contactName,
+                                contactEmail: household.contactEmail,
+                                contactPhone: household.contactPhone,
+                              }}
+                            />
+                            <SendPortalLinkButton householdId={household.id} />
+                          </>
+                        ) : null}
+                        {canInviteToLearning ? (
+                          <LearnerInviteButton householdId={household.id} />
+                        ) : null}
+                        {canEdit ? (
+                          <form
+                            id={`delete-household-${household.id}`}
+                            action={deleteHouseholdAction}
+                          >
+                            <input
+                              type="hidden"
+                              name="householdId"
+                              value={household.id}
+                            />
+                            <ConfirmDialog
+                              title={translate("deleteTitle")}
+                              description={translate("deleteDescription", {
+                                name: household.name,
+                              })}
+                              confirmLabel={translate("delete")}
+                              formId={`delete-household-${household.id}`}
+                            >
+                              <Button
+                                type="button"
+                                size="sm"
+                                variant="ghost"
+                                className="text-destructive"
+                              >
+                                {translate("delete")}
+                              </Button>
+                            </ConfirmDialog>
+                          </form>
+                        ) : null}
+                      </div>
+                    ) : null}
                   </div>
-                ) : null}
-              </div>
-            ))
+                  {access &&
+                  (access.accounts.length > 0 || access.pendingInvite) ? (
+                    <LearnerAccessCard
+                      access={access}
+                      canManage={canManageLearning}
+                    />
+                  ) : null}
+                </div>
+              );
+            })
           )}
         </CardContent>
       </Card>

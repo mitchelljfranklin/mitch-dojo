@@ -21,7 +21,12 @@ export function MarkdownEditor({
   const [markdown, setMarkdown] = useState(defaultValue);
   return (
     <>
-      <input type="hidden" name={name} value={markdown} />
+      <input
+        type="hidden"
+        name={name}
+        value={markdown}
+        data-learning-body-markdown=""
+      />
       <Editor pageId={pageId} markdown={markdown} onChange={setMarkdown} />
     </>
   );

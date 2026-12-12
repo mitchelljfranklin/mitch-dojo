@@ -105,6 +105,7 @@ export default async function AdminLearningEditorPage({ params }: PageProps) {
             <CleanupLearningAssetsButton
               pageId={page.id}
               count={unusedAssets.length}
+              savedMarkdown={page.bodyMarkdown}
             />
           ) : null}
           {canManage ? (
