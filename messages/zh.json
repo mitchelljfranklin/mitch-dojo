@@ -3016,7 +3016,8 @@
       "empty": "菜单中还没有页面。",
       "lockedAt": "达到 {belt}（{discipline}）后可用",
       "locked": "已锁定",
-      "openMenu": "菜单"
+      "openMenu": "菜单",
+      "child": "当前孩子"
     },
     "page": {
       "metaTitle": "学习",

@@ -3016,7 +3016,8 @@
       "empty": "Nessuna pagina nel menu.",
       "lockedAt": "Disponibile da {belt} ({discipline})",
       "locked": "Bloccata",
-      "openMenu": "Menu"
+      "openMenu": "Menu",
+      "child": "Minore attivo"
     },
     "page": {
       "metaTitle": "Didattica",

@@ -3016,7 +3016,8 @@
       "empty": "아직 메뉴에 페이지가 없습니다.",
       "lockedAt": "{belt} ({discipline})에서 이용 가능",
       "locked": "잠김",
-      "openMenu": "메뉴"
+      "openMenu": "메뉴",
+      "child": "활성 자녀"
     },
     "page": {
       "metaTitle": "학습",

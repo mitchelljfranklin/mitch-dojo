@@ -27,6 +27,7 @@ import {
 // registered separately (see docs/configuration/sso.md).
 
 const secure = env.APP_URL.startsWith("https://");
+export const learnerCookieSecure = secure;
 const cookiePrefix = secure ? "__Secure-" : "";
 const cookieOptions = {
   httpOnly: true,

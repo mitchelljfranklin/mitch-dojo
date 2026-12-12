@@ -16,11 +16,21 @@ async function MenuNode({ node }: { node: LearningMenuNode }) {
 
   if (node.kind === "GROUP") {
     if (node.state === "LOCKED") {
+      const lockedText = node.required
+        ? translate("lockedAt", {
+            belt: node.required.beltName,
+            discipline: node.required.disciplineName,
+          })
+        : translate("locked");
       return (
         <li>
-          <span className="text-muted-foreground flex items-center gap-1.5 px-2 py-1 text-sm">
+          <span
+            className="text-muted-foreground flex items-center gap-1.5 px-2 py-1 text-sm"
+            title={lockedText}
+          >
             <Lock className="size-3.5" aria-hidden />
             {node.label}
+            <span className="sr-only"> — {lockedText}</span>
           </span>
         </li>
       );
@@ -37,21 +47,21 @@ async function MenuNode({ node }: { node: LearningMenuNode }) {
   }
 
   if (node.state === "LOCKED") {
+    const lockedText = node.required
+      ? translate("lockedAt", {
+          belt: node.required.beltName,
+          discipline: node.required.disciplineName,
+        })
+      : translate("locked");
     return (
       <li>
         <span
           className="text-muted-foreground flex items-center gap-1.5 rounded-md px-2 py-1 text-sm"
-          title={
-            node.required
-              ? translate("lockedAt", {
-                  belt: node.required.beltName,
-                  discipline: node.required.disciplineName,
-                })
-              : translate("locked")
-          }
+          title={lockedText}
         >
           <Lock className="size-3.5" aria-hidden />
           {node.label}
+          <span className="sr-only"> — {lockedText}</span>
         </span>
       </li>
     );

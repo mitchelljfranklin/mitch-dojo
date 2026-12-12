@@ -10,7 +10,7 @@ import { PERMISSIONS, hasPermission } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
 import { logAudit, AUDIT_ACTIONS } from "@/lib/db/audit";
 import { getStorage } from "@/lib/storage";
-import { getLearnerSession } from "@/lib/learner-auth";
+import { getLearnerSession, learnerCookieSecure } from "@/lib/learner-auth";
 import { listAccessibleStudents } from "@/lib/db/learners";
 import {
   uniqueLearningSlug,
@@ -414,10 +414,11 @@ export async function unpublishLearningPageAction(
   const user = await requirePermission(PERMISSIONS.LEARNING_MANAGE);
   const translate = await getTranslations("AdminLearning");
   const pageId = String(formData.get("pageId") ?? "");
-  await prisma.learningPage.update({
+  const updated = await prisma.learningPage.updateMany({
     where: { id: pageId },
     data: { status: "DRAFT", isHome: false, updatedById: user.id },
   });
+  if (updated.count === 0) return { error: translate("errors.notFound") };
   await logAudit(
     user.id,
     AUDIT_ACTIONS.UNPUBLISH_LEARNING_PAGE,
@@ -451,18 +452,22 @@ export async function cleanupLearningAssetsAction(
     return { error: translate("errors.publishedLocked") };
   }
 
-  const assets = await listUnusedLearningAssets(pageId);
+  const currentBody = formData.get("bodyMarkdown");
+  if (typeof currentBody !== "string") {
+    return { error: translate("errors.invalid") };
+  }
+  const assets = await listUnusedLearningAssets(pageId, currentBody);
   if (assets.length === 0) {
     return { ok: true, message: translate("cleanupNone") };
   }
 
+  await prisma.learningAsset.deleteMany({
+    where: { id: { in: assets.map((asset) => asset.id) } },
+  });
   const storage = await getStorage();
   for (const asset of assets) {
     await storage.delete(asset.storageKey).catch(() => undefined);
   }
-  await prisma.learningAsset.deleteMany({
-    where: { id: { in: assets.map((asset) => asset.id) } },
-  });
   await logAudit(
     user.id,
     AUDIT_ACTIONS.CLEANUP_LEARNING_ASSETS,
@@ -497,11 +502,11 @@ export async function deleteLearningPageAction(
     return { error: translate("errors.hasChildren") };
   }
 
+  await prisma.learningPage.delete({ where: { id: pageId } });
   const storage = await getStorage();
   for (const asset of page.assets) {
     await storage.delete(asset.storageKey).catch(() => undefined);
   }
-  await prisma.learningPage.delete({ where: { id: pageId } });
   await logAudit(
     user.id,
     AUDIT_ACTIONS.DELETE_LEARNING_PAGE,
@@ -602,7 +607,7 @@ export async function setLearningChildAction(
   cookieStore.set("learning_child", studentId, {
     httpOnly: true,
     sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
+    secure: learnerCookieSecure,
     path: "/learn",
     maxAge: 60 * 60 * 24 * 365,
   });

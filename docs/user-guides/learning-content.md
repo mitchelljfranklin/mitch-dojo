@@ -8,8 +8,8 @@ Staff build the learning portal from **Admin → Learning**. The page tree is th
 - **Group heading** — a dropdown label with no page of its own (for example "Your Journey" or "Curriculum").
 - Pages can contain other pages. The tree supports three levels. Use **Add child** on a row to create a child with that page already selected as the parent. Parent selectors follow the same depth-first order as the tree.
 - New pages are appended to the bottom of their level; use **Order** or the **Up / Down** controls to arrange siblings.
-- **Show in menu** off keeps a page reachable by link without listing it.
-- The school's **Home page** is set from a published page ("Set as home"); it becomes `/learn` for learners and is not repeated as a separate tree entry.
+- **Show in menu** off keeps a page reachable by link without listing it; its children are hidden from the menu with it.
+- The school's **Home page** is set from a published page ("Set as home"); it becomes `/learn` for learners and is not repeated as a separate tree entry. Its child pages appear at the top level of the menu.
 
 ## Drafts, authors and publishing
 
@@ -95,10 +95,10 @@ for you to edit.
 Both are ordinary Markdown directives, so they stay readable in the source and
 render as a centered block or a colored `<span>` for learners. A `:::center`
 block also centers block media inside it (images, tables, video embeds). Only
-3- or 6-digit hex colours are accepted; anything else is ignored rather than
-written into a style. Text color is inline, so it applies within one paragraph
-- selections spanning paragraphs or containing unmatched brackets show a
-reminder instead of inserting a broken directive.
+3- or 6-digit hex colours are accepted; anything else shows a reminder rather
+than being written into a style. Text color is inline, so it applies within
+one paragraph - selections spanning paragraphs or containing unmatched
+brackets show a reminder instead of inserting a broken directive.
 
 The **Highlight** button is a single, fixed yellow style — the editor library
 does not offer a highlight palette. Use **Text color** when you need a

@@ -46,12 +46,14 @@ plan without asking.
   ladder, progression, promotions, gradings, CSV import), Memberships (plans,
   enrollment import), Invoices (list, detail, payments), Trials (pipeline,
   conversion), Trainers (roster, verifications), Compliance (outstanding
-  agreements), Incidents (accident book, reports), Analytics (overview,
-  charts), Reports (attendance, celebrations, revenue), Profile
-  (account, password), and Admin (General, Appearance, Storage, Locations,
-  Users, Roles, Memberships settings, Communication, Documents, Verifications,
-  Email/SMTP, Templates, Campaigns, Email log, Audit log, Health, Scheduling,
-  Sign-in/SSO). Outbound email shells follow the school default language;
+  agreements), Incidents (accident book, reports), the Learning portal
+  (learner auth/invite/account screens, menu, pages, schedule, and learning
+  content admin), Analytics (overview, charts), Reports (attendance,
+  celebrations, revenue), Profile (account, password), and Admin (General,
+  Appearance, Storage, Locations, Users, Roles, Memberships settings,
+  Communication, Documents, Verifications, Email/SMTP, Templates, Campaigns,
+  Email log, Audit log, Health, Scheduling, Sign-in/SSO). Outbound email
+  shells follow the school default language;
   generated PDFs follow the viewer's locale and bundle Noto Sans families for
   Latin/Cyrillic, Arabic, Devanagari, and Japanese/Korean/Simplified Chinese
   (Arabic/Hindi shaping and Arabic RTL pagination are best-effort);
@@ -82,7 +84,7 @@ app/                 # Next.js App Router
                      #   attendance, belts, memberships, trials, trainers,
                      #   analytics, reports, compliance, incidents, profile,
                      #   settings (compat shim for /admin)
-    admin/           # the Admin area — 18 sections in 7 groups; section
+    admin/           # the Admin area — 20 sections in 7 groups; section
                      #   list, grouping, and per-section permission come from
                      #   lib/admin-nav.ts (source of truth for sidebar + guards)
   (auth)/            # login (+ SSO buttons, break glass), first-run setup,

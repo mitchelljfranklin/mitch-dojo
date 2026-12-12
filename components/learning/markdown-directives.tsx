@@ -146,7 +146,7 @@ export function LearningToolbar({
   const insertColor = (value: string): boolean => {
     const selection = selectionRef.current;
     if (!selection.trim()) {
-      toast.error(translate("form.colorSelectionEmpty"));
+      toast.info(translate("form.colorSelectionEmpty"));
       return false;
     }
     const problem = colorSelectionProblem(selection);

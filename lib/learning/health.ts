@@ -31,6 +31,23 @@ function pagesById(pages: LearningHealthPage[]) {
   return new Map(pages.map((page) => [page.id, page]));
 }
 
+function hasDraftAncestor(
+  page: LearningHealthPage,
+  byId: Map<string, LearningHealthPage>,
+): boolean {
+  let current = page;
+  const seen = new Set<string>([page.id]);
+
+  while (current.parentId) {
+    const parent = byId.get(current.parentId);
+    if (!parent || seen.has(parent.id)) return false;
+    if (parent.status === "DRAFT") return true;
+    seen.add(parent.id);
+    current = parent;
+  }
+  return false;
+}
+
 function depthOf(
   page: LearningHealthPage,
   byId: Map<string, LearningHealthPage>,
@@ -64,9 +81,7 @@ export function evaluateLearningHealth(
   const issues: LearningHealthIssue[] = [];
 
   for (const page of pages) {
-    const parent = page.parentId ? byId.get(page.parentId) : null;
-
-    if (page.status === "PUBLISHED" && parent?.status === "DRAFT") {
+    if (page.status === "PUBLISHED" && hasDraftAncestor(page, byId)) {
       issues.push({
         code: "publishedUnderDraft",
         pageId: page.id,

@@ -3016,7 +3016,8 @@
       "empty": "मेनू में अभी कोई पेज नहीं है।",
       "lockedAt": "{belt} पर उपलब्ध ({discipline})",
       "locked": "लॉक है",
-      "openMenu": "मेनू"
+      "openMenu": "मेनू",
+      "child": "सक्रिय बच्चा"
     },
     "page": {
       "metaTitle": "लर्निंग",
