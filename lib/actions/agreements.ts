@@ -12,6 +12,10 @@ import {
 } from "@/lib/db/agreements";
 import { logAudit, AUDIT_ACTIONS } from "@/lib/db/audit";
 import { sendEmail } from "@/lib/email/mailer";
+import {
+  loadReminderDedupeStates,
+  shouldAttemptReminder,
+} from "@/lib/reminder-dedupe";
 import { getEmailSettings, getOrganizationSettings } from "@/lib/settings";
 import { complianceReminderSelectionSchema } from "@/lib/schemas/compliance";
 
@@ -65,7 +69,10 @@ export async function recordAgreementSignatureAction(
 // Staff-triggered agreement reminders for selected students. Sends the same
 // agreementReminder template (and dedup key) as the scheduler, only for
 // outstanding document versions, with an SMTP guard and an audit entry.
-// State-fed action — no revalidatePath; the client refreshes on success.
+// Dedupe uses the shared helper: a SENT row for the key suppresses the resend
+// while a FAILED attempt can be retried manually (the scheduler retries
+// failures up to a bounded attempt count instead).
+// State-fed action - no revalidatePath; the client refreshes on success.
 export async function sendAgreementRemindersAction(
   _previousState: AgreementReminderState,
   formData: FormData,
@@ -113,50 +120,61 @@ export async function sendAgreementRemindersAction(
   let skippedNoRecipient = 0;
   let failed = 0;
 
+  const candidates: {
+    student: (typeof students)[number];
+    document: (typeof documents)[number];
+    dedupKey: string;
+  }[] = [];
   for (const student of students) {
     for (const document of documents) {
       const signature = student.agreements.find(
         (row) => row.documentId === document.id,
       );
       if (signature && signature.version === document.version) continue;
-
-      const dedupKey = agreementReminderDedupKey(
-        student.id,
-        document.id,
-        document.version,
-      );
-      const alreadySent = await prisma.notificationLog.findFirst({
-        where: { assessmentId: dedupKey, status: "SENT" },
-        select: { id: true },
+      candidates.push({
+        student,
+        document,
+        dedupKey: agreementReminderDedupKey(
+          student.id,
+          document.id,
+          document.version,
+        ),
       });
-      if (alreadySent) {
-        skippedDuplicate += 1;
-        continue;
-      }
-      if (student.emailOptOut) {
-        skippedOptOut += 1;
-        continue;
-      }
-      const recipient =
-        student.email?.trim() || student.guardianEmail?.trim() || null;
-      if (!recipient) {
-        skippedNoRecipient += 1;
-        continue;
-      }
-
-      const result = await sendEmail(
-        recipient,
-        "agreementReminder",
-        {
-          studentName: `${student.firstName} ${student.lastName}`,
-          documentTitle: document.title,
-          appName,
-        },
-        { assessmentId: dedupKey, sentById: user.id },
-      );
-      if (result.ok) sent += 1;
-      else failed += 1;
     }
+  }
+  const dedupeStates = await loadReminderDedupeStates(
+    candidates.map((candidate) => candidate.dedupKey),
+  );
+
+  for (const candidate of candidates) {
+    const { student, document, dedupKey } = candidate;
+    if (!shouldAttemptReminder(dedupeStates.get(dedupKey), "manual")) {
+      skippedDuplicate += 1;
+      continue;
+    }
+    if (student.emailOptOut) {
+      skippedOptOut += 1;
+      continue;
+    }
+    const recipient =
+      student.email?.trim() || student.guardianEmail?.trim() || null;
+    if (!recipient) {
+      skippedNoRecipient += 1;
+      continue;
+    }
+
+    const result = await sendEmail(
+      recipient,
+      "agreementReminder",
+      {
+        studentName: `${student.firstName} ${student.lastName}`,
+        documentTitle: document.title,
+        appName,
+      },
+      { assessmentId: dedupKey, sentById: user.id },
+    );
+    if (result.ok) sent += 1;
+    else failed += 1;
   }
 
   const skipped = skippedDuplicate + skippedOptOut + skippedNoRecipient;
