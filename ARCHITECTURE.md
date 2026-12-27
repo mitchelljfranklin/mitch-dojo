@@ -234,6 +234,12 @@ disciplines at their locations, plus generated sessions for the next 14 days,
 with an authenticated `.ics` export scoped to the selected child. Real
 per-course enrollment (`StudentCourse`) remains a later feature.
 
+The learner account page resolves its scope through `getLearnerAccountScope`:
+direct account links keep their `SELF`/`GUARDIAN` relationship, household
+links include every child as `GUARDIAN`, and the linked household names are
+shown alongside the student list. Account links and household links are
+deduplicated per student.
+
 ### Belt eligibility (cumulative, per discipline)
 
 A student's trainings for a discipline = count of ALL Present/Late attendance
@@ -269,11 +275,16 @@ survives a course later moving locations. Cancelling a session flips its
 `SessionStatus` to `CANCELLED` (kept, not deleted).
 
 Attendance: one `Attendance` row per (session, student) with status
-`PRESENT/LATE/EXCUSED/ABSENT` and `source` `MANUAL` or `CHECKIN` (a staff
-overwrite keeps the manual source). The public check-in flow records
-`PRESENT` with source `CHECKIN`; staff saves overwrite status but the source
-becomes MANUAL. `TRAINED_STATUSES` = Present + Late — the basis for belt
-eligibility and later retention analytics.
+`PRESENT/LATE/EXCUSED/ABSENT` and `source` `MANUAL` or `CHECKIN`. Staff saves
+overwrite any existing row and stamp it `MANUAL` (including an overwritten
+`CHECKIN` row). The public check-in flow never overwrites a staff mark: an
+existing staff `PRESENT`/`LATE`/`ABSENT`/`EXCUSED` row is returned unchanged
+(as `manual` for non-present marks), and a new check-in records `PRESENT` with
+source `CHECKIN`. Cancelled sessions are excluded from the public roster and
+refused server-side. A kiosk-created `PRESENT`/`CHECKIN` row can be undone
+only inside the server-enforced 2-minute window; staff marks and older
+check-ins are never removed. `TRAINED_STATUSES` = Present + Late — the basis
+for belt eligibility and later retention analytics.
 
 ### Historical import (Phase 5)
 
