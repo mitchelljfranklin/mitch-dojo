@@ -1,8 +1,10 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
+import { UserRound } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { PageHeader } from "@/components/page-header";
 import { requirePermission } from "@/lib/auth";
 import { PERMISSIONS, hasPermission } from "@/lib/permissions";
 import { listTrainers } from "@/lib/db/trainers";
@@ -34,26 +36,23 @@ export default async function TrainersPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">
-            {translate("title")}
-          </h1>
-          <p className="text-muted-foreground text-sm">
-            {translate("subtitle")}
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <Button asChild variant="outline">
-            <Link href="/classes">{translate("actions.viewCourses")}</Link>
-          </Button>
-          <Button asChild variant="outline">
-            <Link href="/classes/schedule">
-              {translate("actions.schedule")}
-            </Link>
-          </Button>
-        </div>
-      </div>
+      <PageHeader
+        icon={UserRound}
+        title={translate("title")}
+        description={translate("subtitle")}
+        actions={
+          <>
+            <Button asChild variant="outline">
+              <Link href="/classes">{translate("actions.viewCourses")}</Link>
+            </Button>
+            <Button asChild variant="outline">
+              <Link href="/classes/schedule">
+                {translate("actions.schedule")}
+              </Link>
+            </Button>
+          </>
+        }
+      />
 
       <TrainersManager trainers={trainersWithVerifications} canEdit={canEdit} />
     </div>
