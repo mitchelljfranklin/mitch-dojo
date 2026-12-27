@@ -100,11 +100,16 @@ app/                 # Next.js App Router
                      #   password reset, account (separate Auth.js session);
                      #   (content) route group: rank-gated pages and menu,
                      #   derived class schedule + .ics download
+  print/checkin/[locationId]/ # printable check-in QR sheet per location
   api/               # auth, health, cron trigger, csp-report, brand logo,
                      #   student photo/export, invoice/report-card/attendance/
-                     #   agreement PDFs, session check-in QR, report CSVs,
-                     #   attachments, trainer verification docs, public booking
-                     #   add-to-calendar .ics, learner calendar .ics
+                     #   agreement PDFs, /api/gradings/[eventId]/candidate-list
+                     #   + /certificates PDFs, /api/compliance/export +
+                     #   /api/incidents/export + /api/analytics/export + report
+                     #   CSVs, session check-in QR +
+                     #   /api/locations/[locationId]/checkin-qr, attachments,
+                     #   trainer verification docs, /api/book/calendar +
+                     #   /api/learn/calendar .ics
   style-guide/       # component showcase
 components/
   ui/                # shadcn/ui primitives; domain composites sit flat in components/
@@ -116,7 +121,8 @@ lib/                 # cross-cutting logic
   cron/              # scheduled jobs (run-jobs.ts, reminders.ts)
   email/             # Nodemailer mailer + staff booking alert
   pdf/               # @react-pdf/renderer docs (invoice, report card,
-                     #   attendance sheet, agreement) + branded shell
+                     #   attendance sheet, agreement, grading candidate list
+                     #   & certificates) + branded shell
   schemas/           # shared zod schemas + inferred types
   settings/          # DB-backed operational config (schema, accessor)
   learner-auth.ts    # learner Auth.js instance (separate basePath + cookies)
@@ -134,7 +140,8 @@ scripts/             # migrate-pglite.mjs, pglite-guard|safety|probe.mjs,
                      #   bump-version.mjs, docs-sweep-admin.mjs
 e2e/                 # Playwright specs (chromium suite + sso-serial project)
 docs/                # VitePress user documentation site
-mockups/             # UI review mock-ups (4 HTML views) + collated screen audit
+mockups/             # UI review hub: 4 baseline HTML views + collated screen
+                     #   audit + improvements/ (72-screen round-two hub)
 proxy.ts             # Next.js 16 proxy (CSP nonce + security headers)
 ```
 
@@ -342,7 +349,8 @@ proxy.ts             # Next.js 16 proxy (CSP nonce + security headers)
   **Read `STYLEGUIDE.md` first** for styling, layout, interaction and workflow
   rules; the live `/style-guide` page is the showcase reference,
   `DOJO_UI_POLISH_PLAYBOOK.md` is the design contract and `mockups/index.html`
-  holds the collated screen audit and target mock-ups. Status/RAG/belt colours
+  holds the collated screen audit and target mock-ups (round-two improvements:
+  `mockups/improvements/index.html`, the 72-screen hub). Status/RAG/belt colours
   are data, not branding.
 - **Three colour families:** fixed RAG tokens for score/severity/compliance data;
   semantic tokens (`primary`/`success`/`warning`/`info`/`destructive` + `-text`

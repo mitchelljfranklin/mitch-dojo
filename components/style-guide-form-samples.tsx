@@ -1,5 +1,9 @@
 "use client";
 
+import { useState } from "react";
+
+import { PaymentMethodField } from "@/components/payment-method-field";
+import { RecipientListField } from "@/components/recipient-list-field";
 import { Combobox } from "@/components/ui/combobox";
 import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
@@ -22,7 +26,24 @@ const DISCIPLINE_OPTIONS = [
   { id: "tkd", label: "Taekwondo" },
 ];
 
+const PAYMENT_METHODS = ["CASH", "TRANSFER", "TERMINAL", "OTHER"] as const;
+
+type SamplePaymentMethod = (typeof PAYMENT_METHODS)[number];
+
+const PAYMENT_METHOD_LABELS: Record<SamplePaymentMethod, string> = {
+  CASH: "Cash",
+  TRANSFER: "Bank transfer",
+  TERMINAL: "Card terminal",
+  OTHER: "Other",
+};
+
 export function StyleGuideFormSamples() {
+  const [paymentMethod, setPaymentMethod] =
+    useState<SamplePaymentMethod>("CASH");
+  const [recipients, setRecipients] = useState(
+    "alerts@example.com, not-an-email",
+  );
+
   return (
     <SectionCard
       title="Form controls"
@@ -71,6 +92,22 @@ export function StyleGuideFormSamples() {
           <Checkbox id="sg-active-only" defaultChecked />
           <Label htmlFor="sg-active-only">Active students only</Label>
         </div>
+        <PaymentMethodField
+          name="sg-payment-method"
+          legend="Payment method"
+          value={paymentMethod}
+          options={PAYMENT_METHODS}
+          labels={PAYMENT_METHOD_LABELS}
+          onChange={setPaymentMethod}
+        />
+        <RecipientListField
+          label="Staff alert recipients"
+          htmlFor="sg-recipients"
+          name="sg-recipients"
+          value={recipients}
+          onChange={setRecipients}
+          helpText="Comma-separated addresses; valid and invalid addresses appear as chips."
+        />
         <div className="grid gap-2">
           <span className="text-sm font-medium">Scope</span>
           <RadioGroup

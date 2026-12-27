@@ -42,7 +42,7 @@ Each location has a **public, no-login check-in page**. Students (or parents) sc
 - The page follows the school's **Default language** ([Admin → General](../configuration/general)); a selector in the corner switches language for that device and remembers the choice.
 
 ::: tip Print the QR
-The check-in URL is stable per location — print the QR once and stick it at the front desk.
+Use **Print QR** in Admin → Locations for a clean printable sheet at `/print/checkin/<locationId>` (or open the edit sheet's QR tools). The check-in URL stays the same until you regenerate its token; regenerating invalidates previously printed codes, so reprint after rotating.
 :::
 
 ## Kiosk mode

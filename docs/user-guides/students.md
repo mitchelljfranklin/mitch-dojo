@@ -70,7 +70,7 @@ Each household card summarises its members (status, belt rank and primary locati
 ## CSV import & export
 
 - **Export** — download the current filtered list as CSV (all fields, including address and disciplines). The header **Export CSV** action carries the active search, status, location, discipline and segment filters; **Export selected** in the bulk bar exports just the ticked students.
-- **Import** — upload a CSV to create or update students; row-level errors are reported and nothing is silently skipped. See [Importing History](./importing-history).
+- **Import** — upload a CSV through the shared 3-step preview wizard to **create new students**; existing students are never updated (matching email or same name at the same location is flagged as a duplicate and skipped). Row-level errors are reported and previewed before anything is written. See [Importing History](./importing-history).
 
 ## Permissions
 

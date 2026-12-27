@@ -1,8 +1,8 @@
 # RBAC & Roles
 
-Mitch‑Dojo uses **permission-based** access control, not "is authenticated" gating. Three system roles are built in, and admins can create custom roles with any combination of the 24 fine-grained permissions.
+Mitch‑Dojo uses **permission-based** access control, not "is authenticated" gating. Three system roles are built in, and admins can create custom roles with any combination of the 28 fine-grained permissions.
 
-## Permission Catalog (24 Permissions)
+## Permission Catalog (28 Permissions)
 
 ### Students (5)
 
@@ -65,7 +65,16 @@ Mitch‑Dojo uses **permission-based** access control, not "is authenticated" ga
 
 | Permission Key | Description |
 |---------------|-------------|
-| `communications:edit` | Edit reminder settings and email templates |
+| `communications:edit` | Manage reminder settings, email templates, and bulk email campaigns |
+
+### Learning portal (4)
+
+| Permission Key | Description |
+|---------------|-------------|
+| `learning:view` | View learning pages, menus, and the staff preview in Admin → Learning |
+| `learning:author` | Create and edit draft learning pages (cannot publish) |
+| `learning:manage` | Publish, reorder, and delete learning pages, set the home page, and edit published pages |
+| `learning:invite` | Send, manage, and revoke learner portal invitations |
 
 ### Administration (5)
 
@@ -87,9 +96,11 @@ Mitch‑Dojo uses **permission-based** access control, not "is authenticated" ga
 
 | Role | Permissions | Who It's For |
 |------|:----------:|--------------|
-| **Admin** | 24 (all) | Full platform control. Locked — cannot be deleted or edited. |
-| **Trainer** | 14 | Floor operations: students (no delete) incl. medical visibility, incidents, classes, attendance, belts, analytics. No administration. |
-| **Viewer** | 8 | Read-only across students, incidents, classes, attendance, belts, memberships, analytics. |
+| **Admin** | 28 (all) | Full platform control. Locked — cannot be deleted or edited. |
+| **Trainer** | 16 | Floor operations: students (view/create/edit, no delete) incl. medical visibility, incidents, classes (view), attendance, belts, memberships (view), analytics, learning view/author, profile. No administration. |
+| **Viewer** | 8 | Read-only across students, incidents, classes, attendance, belts, memberships, analytics, and own profile. |
+
+The full default sets are: **Trainer** — `students:view`, `students:create`, `students:edit`, `students:medical`, `incidents:view`, `incidents:manage`, `classes:view`, `attendance:view`, `attendance:mark`, `belts:view`, `belts:edit`, `memberships:view`, `analytics:view`, `learning:view`, `learning:author`, `profile:view`. **Viewer** — `students:view`, `incidents:view`, `classes:view`, `attendance:view`, `belts:view`, `memberships:view`, `analytics:view`, `profile:view`.
 
 System roles are seeded on first run and cannot be deleted.
 
@@ -102,7 +113,7 @@ Admins can create custom roles under **Admin → Roles**:
 3. Select the permissions to grant.
 4. Assign the role to any user.
 
-Use them for profiles like "Office manager" (students + memberships + communication, no belts) or "Committee member" (analytics + views only).
+Use them for profiles like "Office manager" (students + memberships + communication, no belts), "Front desk" (students, memberships, and `learning:invite` for learner portal invitations), or "Committee member" (analytics + views only).
 
 ## Enforcement
 
@@ -135,7 +146,11 @@ Access control is enforced at every layer:
 | Record promotions | Yes | Yes | No |
 | Record payments | Yes | No | No |
 | View analytics | Yes | Yes | Yes |
-| Edit reminder settings/templates | Yes | No | No |
+| View/preview learning pages | Yes | Yes | No |
+| Create/edit draft learning pages | Yes | Yes | No |
+| Publish/manage learning pages | Yes | No | No |
+| Invite learners to the portal | Yes | No | No |
+| Edit reminder settings/templates & campaigns | Yes | No | No |
 | View audit & email logs | Yes | No | No |
 | Manage users/roles/settings | Yes | No | No |
 | View/edit own profile | Yes | Yes | Yes |

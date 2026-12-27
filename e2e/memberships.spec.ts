@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test";
 
+import { prisma } from "@/lib/prisma";
+
 import { E2E_ADMIN_EMAIL, E2E_ADMIN_PASSWORD } from "./global-setup";
 
 const E2E_PLAN_NAME = "E2E Monthly Membership";
@@ -154,4 +156,89 @@ test.describe("memberships", () => {
     await issue.fill("2026-03-12");
     await expect(due).toHaveValue("2026-04-01");
   });
+
+  test("single and bulk invoice reminders report unconfigured SMTP safely", async ({
+    page,
+  }) => {
+    const suffix = Date.now().toString(36);
+    const number = 1_000_000 + Math.floor(Math.random() * 1_000_000_000);
+    const student = await prisma.student.create({
+      data: {
+        firstName: "E2E",
+        lastName: `Reminder ${suffix}`,
+        email: `reminder-${suffix}@example.test`,
+        status: "ACTIVE",
+      },
+      select: { id: true },
+    });
+    const invoice = await prisma.invoice.create({
+      data: {
+        number,
+        studentId: student.id,
+        status: "OPEN",
+        issueDate: new Date(),
+        dueDate: new Date(Date.now() + 7 * 86_400_000),
+        items: {
+          create: {
+            description: "E2E reminder invoice",
+            quantity: 1,
+            unitPriceCents: 2500,
+          },
+        },
+      },
+      select: { id: true, number: true },
+    });
+
+    try {
+      await signIn(page);
+      await page.goto("/memberships/invoices?status=OPEN");
+      const row = page
+        .getByRole("row")
+        .filter({ hasText: `#${invoice.number}` })
+        .first();
+      await expect(row).toBeVisible();
+
+      await row.getByRole("button", { name: "Send reminder" }).click();
+      await expect(
+        page
+          .getByText(
+            /SMTP is not configured\. Set it up in Admin → Email first\./,
+          )
+          .first(),
+      ).toBeVisible();
+
+      const checkbox = row.getByRole("checkbox", {
+        name: `Select invoice ${invoice.number}`,
+      });
+      await checkbox.click();
+      await expect(
+        page.getByText("1 invoice selected", { exact: true }),
+      ).toBeVisible();
+      const selectionBar = page
+        .getByText("1 invoice selected", { exact: true })
+        .locator("xpath=ancestor::div[contains(@class,'sticky')][1]");
+      await expect(
+        selectionBar.getByRole("button", { name: "Send reminder" }),
+      ).toBeVisible();
+      await selectionBar.getByRole("button", { name: "Send reminder" }).click();
+      await expect(
+        page
+          .getByText(
+            /SMTP is not configured\. Set it up in Admin → Email first\./,
+          )
+          .first(),
+      ).toBeVisible();
+    } finally {
+      await prisma.invoice
+        .deleteMany({ where: { id: invoice.id } })
+        .catch(() => undefined);
+      await prisma.student
+        .deleteMany({ where: { id: student.id } })
+        .catch(() => undefined);
+    }
+  });
+});
+
+test.afterAll(async () => {
+  await prisma.$disconnect();
 });
