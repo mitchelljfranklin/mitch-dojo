@@ -2641,7 +2641,39 @@
       },
       "errors": {
         "saved": "Scheduling settings saved."
-      }
+      },
+      "statusTitle": "Scheduler status",
+      "statusMode": "Trigger mode",
+      "statusModeInternal": "Internal scheduler (every 5 minutes)",
+      "statusModeExternal": "Internal scheduler off — external trigger only",
+      "statusLastRun": "Last run",
+      "statusNextRun": "Next run (estimated)",
+      "statusNextRunHint": "Estimated from the last run plus the 5-minute interval while the internal scheduler is on.",
+      "statusNever": "Never",
+      "statusInterval": "Interval",
+      "statusIntervalValue": "Every 5 minutes",
+      "jobsTitle": "What runs each time",
+      "jobsDescription": "Every scheduled job is idempotent, so repeated or missed triggers are safe.",
+      "jobs": {
+        "sessions": "Class sessions — keeps the next two weeks of sessions generated",
+        "invoices": "Recurring invoices and hold auto-resume",
+        "reminders": "Reminders — class, payment, birthday, trial follow-up, agreement and verification emails",
+        "campaigns": "Campaign email batches",
+        "pruning": "Retention pruning — audit log, email log, and expired password-reset and portal tokens",
+        "orphan": "Orphan-file sweep — deletes unreferenced storage files older than one hour"
+      },
+      "externalTitle": "External cron trigger",
+      "externalDescription": "Call this endpoint from your own cron or uptime scheduler. Send the secret in the x-cron-secret header; the secret is never shown here.",
+      "externalEndpoint": "Endpoint URL",
+      "externalMethod": "Method: GET",
+      "externalCurl": "Example",
+      "externalRotateTitle": "Rotating the secret",
+      "externalRotateBody": "Changing CRON_SECRET in the environment and restarting the app invalidates the old value immediately; update your cron job's header to match.",
+      "externalLockNote": "External calls and the internal scheduler share a lock, so runs never overlap. Disable the internal scheduler above if external triggers should be the only source.",
+      "externalSecurityNote": "Requests are compared in constant time and rate-limited per IP. A missing or wrong secret returns 401.",
+      "timezoneTitle": "Timezone",
+      "timezoneWarning": "TZ is not set, so calendar-day jobs (session dates, reminders, analytics, check-in) run in UTC server time. Set TZ to the dojo's IANA timezone, for example Australia/Brisbane.",
+      "timezoneOk": "Server timezone (TZ): {tz}. Calendar-day jobs key off this zone."
     },
     "general": {
       "metaTitle": "Admin — General",
