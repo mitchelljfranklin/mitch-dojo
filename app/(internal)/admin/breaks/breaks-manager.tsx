@@ -161,22 +161,20 @@ function BreakImpactPreview({
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!startDate || !endDate) {
-      setImpact(null);
-      setError(null);
-      setLoading(false);
-      return;
-    }
+    if (!startDate || !endDate) return;
     let cancelled = false;
-    setLoading(true);
-    setError(null);
-    previewCalendarBreakImpactAction({
-      breakId: breakId ?? null,
-      locationId: locationId || null,
-      startDate,
-      endDate,
-    })
-      .then((result) => {
+    async function loadImpact() {
+      await Promise.resolve();
+      if (cancelled) return;
+      setLoading(true);
+      setError(null);
+      try {
+        const result = await previewCalendarBreakImpactAction({
+          breakId: breakId ?? null,
+          locationId: locationId || null,
+          startDate,
+          endDate,
+        });
         if (cancelled) return;
         if ("error" in result) {
           setImpact(null);
@@ -184,15 +182,15 @@ function BreakImpactPreview({
         } else {
           setImpact(result.impact);
         }
-      })
-      .catch(() => {
+      } catch {
         if (cancelled) return;
         setImpact(null);
         setError(translate("error"));
-      })
-      .finally(() => {
+      } finally {
         if (!cancelled) setLoading(false);
-      });
+      }
+    }
+    void loadImpact();
     return () => {
       cancelled = true;
     };

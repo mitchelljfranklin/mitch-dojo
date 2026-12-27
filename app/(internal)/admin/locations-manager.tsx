@@ -308,11 +308,6 @@ export function LocationsManager({ locations }: { locations: LocationView[] }) {
     restoreFocus();
   }, [restoreFocus]);
 
-  const [origin, setOrigin] = useState("");
-  useEffect(() => {
-    setOrigin(window.location.origin);
-  }, []);
-
   const filtered = useMemo(() => {
     const term = query.trim().toLowerCase();
     if (!term) return locations;
@@ -406,7 +401,7 @@ export function LocationsManager({ locations }: { locations: LocationView[] }) {
         <div className="grid gap-4 md:grid-cols-2">
           {filtered.map((location) => {
             const fullCheckinUrl = location.checkinToken
-              ? `${origin}/checkin/${location.checkinToken}`
+              ? `/checkin/${location.checkinToken}`
               : null;
             return (
               <article

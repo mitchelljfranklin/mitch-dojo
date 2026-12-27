@@ -121,20 +121,18 @@ function CampaignForm({
   )?.name;
 
   useEffect(() => {
-    if (requiresRef && !audienceRefId) {
-      setPreview(null);
-      setPreviewError(null);
-      setPreviewLoading(false);
-      return;
-    }
+    if (requiresRef && !audienceRefId) return;
     let cancelled = false;
-    setPreviewLoading(true);
-    setPreviewError(null);
-    previewCampaignAudienceAction({
-      audienceType,
-      audienceRefId: requiresRef ? audienceRefId : null,
-    })
-      .then((result) => {
+    async function loadPreview() {
+      await Promise.resolve();
+      if (cancelled) return;
+      setPreviewLoading(true);
+      setPreviewError(null);
+      try {
+        const result = await previewCampaignAudienceAction({
+          audienceType,
+          audienceRefId: requiresRef ? audienceRefId : null,
+        });
         if (cancelled) return;
         if ("error" in result) {
           setPreview(null);
@@ -142,15 +140,15 @@ function CampaignForm({
         } else {
           setPreview(result.preview);
         }
-      })
-      .catch(() => {
+      } catch {
         if (cancelled) return;
         setPreview(null);
         setPreviewError(translate("composer.previewFailed"));
-      })
-      .finally(() => {
+      } finally {
         if (!cancelled) setPreviewLoading(false);
-      });
+      }
+    }
+    void loadPreview();
     return () => {
       cancelled = true;
     };
@@ -160,6 +158,9 @@ function CampaignForm({
     setAudienceType(next);
     setAudienceRefId("");
     setStepError(null);
+    setPreview(null);
+    setPreviewError(null);
+    setPreviewLoading(false);
   }
 
   function goToContent() {

@@ -204,9 +204,6 @@ function EditUserForm({
   const roleLabel = (name: string) =>
     systemRoleNames.has(name) ? translateRoles(`systemRoles.${name}`) : name;
   const [selectedRoleId, setSelectedRoleId] = useState(user.roleId);
-  useEffect(() => {
-    setSelectedRoleId(user.roleId);
-  }, [user.roleId]);
   const selectedRole =
     roles.find((role) => role.id === selectedRoleId) ??
     roles.find((role) => role.id === user.roleId);

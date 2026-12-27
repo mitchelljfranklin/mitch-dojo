@@ -19,7 +19,11 @@ export function CopyLink({
 
   async function copy() {
     try {
-      await navigator.clipboard.writeText(value);
+      const fullValue =
+        value.startsWith("/") && typeof window !== "undefined"
+          ? `${window.location.origin}${value}`
+          : value;
+      await navigator.clipboard.writeText(fullValue);
       setCopied(true);
       window.setTimeout(() => setCopied(false), 1500);
     } catch {

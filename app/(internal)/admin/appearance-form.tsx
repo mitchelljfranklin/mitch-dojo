@@ -200,24 +200,6 @@ function AppearanceFormInner({
   const [newLogoSelected, setNewLogoSelected] = useState(false);
   const [newLogoDarkSelected, setNewLogoDarkSelected] = useState(false);
 
-  useEffect(() => {
-    if (!state) return;
-    for (const id of [
-      "removeLogoInput",
-      "removeLogoDarkInput",
-      "resetAppearanceInput",
-    ]) {
-      const input = document.getElementById(id) as HTMLInputElement | null;
-      if (input) input.value = "false";
-    }
-    setRemoveLogo(false);
-    setRemoveLogoDark(false);
-    setNewLogoSelected(false);
-    setNewLogoDarkSelected(false);
-    if (logoFileRef.current) logoFileRef.current.value = "";
-    if (logoDarkFileRef.current) logoDarkFileRef.current.value = "";
-  }, [state]);
-
   const dirty =
     primaryColor !== (primaryHex || "#0a0a0a") ||
     secondaryColor !== (secondaryHex || "#f5f5f5") ||
