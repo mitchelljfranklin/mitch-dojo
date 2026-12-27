@@ -172,6 +172,7 @@ export function SsoForm(props: SsoFormProps) {
       <ActionForm action={action} className="flex flex-col gap-6">
         <div className="grid gap-4">
           <ProviderFields
+            key={`entra-${props.entraIdEnabled}`}
             title={translate("titles.entra")}
             description={translate("providers.entra")}
             enabled={props.entraIdEnabled}
@@ -184,6 +185,7 @@ export function SsoForm(props: SsoFormProps) {
           />
 
           <ProviderFields
+            key={`google-${props.googleEnabled}`}
             title={translate("titles.google")}
             description={translate("providers.google")}
             enabled={props.googleEnabled}
@@ -196,6 +198,7 @@ export function SsoForm(props: SsoFormProps) {
           />
 
           <ProviderFields
+            key={`oidc-${props.oidcEnabled}`}
             title={translate("titles.oidc")}
             description={translate("providers.oidc")}
             enabled={props.oidcEnabled}
@@ -353,7 +356,12 @@ export function SsoForm(props: SsoFormProps) {
                 : translate("generate")}
           </SubmitButton>
         </ActionForm>
-        {breakGlassState?.ok ? <CopyLink value={breakGlassState.url} /> : null}
+        {breakGlassState?.ok ? (
+          <CopyLink
+            value={breakGlassState.url}
+            ariaLabel={translate("breakGlassTitle")}
+          />
+        ) : null}
       </div>
     </div>
   );
