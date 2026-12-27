@@ -1,17 +1,21 @@
 "use client";
 
-import { ActionForm } from "@/components/action-form";
-
-import { useActionState } from "react";
+import { useActionState, useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { Save } from "lucide-react";
 
+import { ActionForm } from "@/components/action-form";
+import { RecipientListField } from "@/components/recipient-list-field";
+import { SectionCard } from "@/components/section-card";
+import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
-import { SubmitButton } from "@/components/ui/submit-button";
-import { Input } from "@/components/ui/input";
 import { FormField } from "@/components/ui/form-field";
-import { saveCommunicationsSettings } from "./actions";
+import { Input } from "@/components/ui/input";
+import { Link as UiLink } from "@/components/ui/link";
+import { SubmitButton } from "@/components/ui/submit-button";
 import { useActionFeedback } from "@/hooks/use-action-feedback";
+
+import { saveCommunicationsSettings } from "./actions";
 
 type CommunicationsFormProps = {
   classRemindersEnabled: boolean;
@@ -38,6 +42,67 @@ export function CommunicationsForm(props: CommunicationsFormProps) {
   return <CommunicationsFormInner key={fingerprint} {...props} />;
 }
 
+function ReminderCard({
+  title,
+  description,
+  enabled,
+  toggleLabel,
+  onToggle,
+  toggleName,
+  children,
+}: {
+  title: string;
+  description: string;
+  enabled: boolean;
+  toggleLabel: string;
+  onToggle: (checked: boolean) => void;
+  toggleName: string;
+  children?: ReactNode;
+}) {
+  const translate = useTranslations("Admin.communications.form");
+  return (
+    <SectionCard
+      title={title}
+      description={description}
+      actions={
+        <Badge
+          className={
+            enabled
+              ? "bg-success/10 text-success-text"
+              : "bg-muted text-muted-foreground"
+          }
+        >
+          {enabled ? translate("enabled") : translate("disabled")}
+        </Badge>
+      }
+    >
+      <div className="flex flex-col gap-4">
+        <label className="flex w-fit items-center gap-2 text-sm">
+          <Checkbox
+            name={toggleName}
+            checked={enabled}
+            onCheckedChange={(checked) => onToggle(checked === true)}
+          />
+          {toggleLabel}
+        </label>
+        {children}
+      </div>
+    </SectionCard>
+  );
+}
+
+function TemplateLink({ template }: { template: string }) {
+  const translate = useTranslations("Admin.communications.form");
+  return (
+    <UiLink
+      href={`/admin/templates?template=${template}`}
+      className="text-primary-text w-fit text-sm font-medium underline-offset-4 hover:underline"
+    >
+      {translate("templatesLink")}
+    </UiLink>
+  );
+}
+
 function CommunicationsFormInner({
   classRemindersEnabled,
   classReminderHoursBefore,
@@ -62,249 +127,230 @@ function CommunicationsFormInner({
   >(saveCommunicationsSettings, undefined);
   useActionFeedback(state);
 
+  const [toggles, setToggles] = useState({
+    class: classRemindersEnabled,
+    payment: paymentRemindersEnabled,
+    birthday: birthdayEmailsEnabled,
+    trial: trialFollowUpsEnabled,
+    booking: bookingConfirmationsEnabled,
+    staff: bookingStaffAlertsEnabled,
+    agreement: agreementRemindersEnabled,
+    verification: verificationRemindersEnabled,
+  });
+  const [staffRecipients, setStaffRecipients] = useState(
+    bookingStaffAlertRecipients.join(", "),
+  );
+  const [verificationRecipients, setVerificationRecipients] = useState(
+    verificationReminderRecipients.join(", "),
+  );
+
+  function setToggle(key: keyof typeof toggles, value: boolean) {
+    setToggles((previous) => ({ ...previous, [key]: value }));
+  }
+
   return (
-    <ActionForm action={formAction} className="grid gap-6 md:grid-cols-2">
-      <div className="flex min-w-0 flex-col gap-3">
-        <div>
-          <h3 className="text-sm font-semibold">{translate("classTitle")}</h3>
-          <p className="text-muted-foreground text-xs">
-            {translate("classHint")}
-          </p>
-        </div>
-        <label className="flex w-fit items-center gap-2 text-sm">
-          <Checkbox
-            name="classRemindersEnabled"
-            defaultChecked={classRemindersEnabled}
-          />
-          {translate("classEnable")}
-        </label>
-        <div className="max-w-xs">
-          <FormField
-            label={translate("classHours")}
-            htmlFor="classReminderHoursBefore"
-          >
-            <Input
-              id="classReminderHoursBefore"
-              name="classReminderHoursBefore"
-              type="number"
-              min={1}
-              max={48}
-              defaultValue={classReminderHoursBefore}
-            />
-          </FormField>
-        </div>
-      </div>
+    <ActionForm action={formAction} className="flex flex-col gap-6">
+      <div className="grid gap-4 md:grid-cols-2">
+        <ReminderCard
+          title={translate("classTitle")}
+          description={translate("classHint")}
+          enabled={toggles.class}
+          toggleLabel={translate("classEnable")}
+          toggleName="classRemindersEnabled"
+          onToggle={(value) => setToggle("class", value)}
+        >
+          <div className="max-w-xs">
+            <FormField
+              label={translate("classHours")}
+              htmlFor="classReminderHoursBefore"
+              helpText={translate("classHoursHint")}
+            >
+              <Input
+                id="classReminderHoursBefore"
+                name="classReminderHoursBefore"
+                type="number"
+                min={1}
+                max={48}
+                defaultValue={classReminderHoursBefore}
+              />
+            </FormField>
+          </div>
+          <TemplateLink template="classReminder" />
+        </ReminderCard>
 
-      <div className="flex min-w-0 flex-col gap-3">
-        <div>
-          <h3 className="text-sm font-semibold">{translate("paymentTitle")}</h3>
-          <p className="text-muted-foreground text-xs">
-            {translate("paymentHint")}
-          </p>
-        </div>
-        <label className="flex w-fit items-center gap-2 text-sm">
-          <Checkbox
-            name="paymentRemindersEnabled"
-            defaultChecked={paymentRemindersEnabled}
-          />
-          {translate("paymentEnable")}
-        </label>
-        <div className="grid max-w-xs gap-3">
-          <FormField
-            label={translate("paymentDays")}
-            htmlFor="paymentReminderDaysBeforeDue"
-          >
-            <Input
-              id="paymentReminderDaysBeforeDue"
-              name="paymentReminderDaysBeforeDue"
-              type="number"
-              min={0}
-              max={30}
-              defaultValue={paymentReminderDaysBeforeDue}
-            />
-          </FormField>
-          <FormField
-            label={translate("paymentOverdue")}
-            htmlFor="paymentReminderOverdueDays"
-          >
-            <Input
-              id="paymentReminderOverdueDays"
-              name="paymentReminderOverdueDays"
-              type="number"
-              min={1}
-              max={90}
-              defaultValue={paymentReminderOverdueDays}
-            />
-          </FormField>
-        </div>
-      </div>
+        <ReminderCard
+          title={translate("paymentTitle")}
+          description={translate("paymentHint")}
+          enabled={toggles.payment}
+          toggleLabel={translate("paymentEnable")}
+          toggleName="paymentRemindersEnabled"
+          onToggle={(value) => setToggle("payment", value)}
+        >
+          <div className="grid max-w-xs gap-3">
+            <FormField
+              label={translate("paymentDays")}
+              htmlFor="paymentReminderDaysBeforeDue"
+              helpText={translate("paymentDaysHint")}
+            >
+              <Input
+                id="paymentReminderDaysBeforeDue"
+                name="paymentReminderDaysBeforeDue"
+                type="number"
+                min={0}
+                max={30}
+                defaultValue={paymentReminderDaysBeforeDue}
+              />
+            </FormField>
+            <FormField
+              label={translate("paymentOverdue")}
+              htmlFor="paymentReminderOverdueDays"
+              helpText={translate("paymentOverdueHint")}
+            >
+              <Input
+                id="paymentReminderOverdueDays"
+                name="paymentReminderOverdueDays"
+                type="number"
+                min={1}
+                max={90}
+                defaultValue={paymentReminderOverdueDays}
+              />
+            </FormField>
+          </div>
+          <TemplateLink template="paymentReminder" />
+        </ReminderCard>
 
-      <div className="flex min-w-0 flex-col gap-3">
-        <h3 className="text-sm font-semibold">{translate("birthdayTitle")}</h3>
-        <label className="flex w-fit items-center gap-2 text-sm">
-          <Checkbox
-            name="birthdayEmailsEnabled"
-            defaultChecked={birthdayEmailsEnabled}
-          />
-          {translate("birthdayEnable")}
-        </label>
-      </div>
+        <ReminderCard
+          title={translate("birthdayTitle")}
+          description={translate("birthdayHint")}
+          enabled={toggles.birthday}
+          toggleLabel={translate("birthdayEnable")}
+          toggleName="birthdayEmailsEnabled"
+          onToggle={(value) => setToggle("birthday", value)}
+        >
+          <TemplateLink template="birthday" />
+        </ReminderCard>
 
-      <div className="flex min-w-0 flex-col gap-3">
-        <div>
-          <h3 className="text-sm font-semibold">{translate("trialTitle")}</h3>
-          <p className="text-muted-foreground text-xs">
-            {translate("trialHint")}
-          </p>
-        </div>
-        <label className="flex w-fit items-center gap-2 text-sm">
-          <Checkbox
-            name="trialFollowUpsEnabled"
-            defaultChecked={trialFollowUpsEnabled}
-          />
-          {translate("trialEnable")}
-        </label>
-        <div className="max-w-xs">
-          <FormField
-            label={translate("trialDays")}
-            htmlFor="trialFollowUpDaysAfterJoin"
-          >
-            <Input
-              id="trialFollowUpDaysAfterJoin"
-              name="trialFollowUpDaysAfterJoin"
-              type="number"
-              min={1}
-              max={60}
-              defaultValue={trialFollowUpDaysAfterJoin}
-            />
-          </FormField>
-        </div>
-      </div>
+        <ReminderCard
+          title={translate("trialTitle")}
+          description={translate("trialHint")}
+          enabled={toggles.trial}
+          toggleLabel={translate("trialEnable")}
+          toggleName="trialFollowUpsEnabled"
+          onToggle={(value) => setToggle("trial", value)}
+        >
+          <div className="max-w-xs">
+            <FormField
+              label={translate("trialDays")}
+              htmlFor="trialFollowUpDaysAfterJoin"
+              helpText={translate("trialDaysHint")}
+            >
+              <Input
+                id="trialFollowUpDaysAfterJoin"
+                name="trialFollowUpDaysAfterJoin"
+                type="number"
+                min={1}
+                max={60}
+                defaultValue={trialFollowUpDaysAfterJoin}
+              />
+            </FormField>
+          </div>
+          <TemplateLink template="trialFollowUp" />
+        </ReminderCard>
 
-      <div className="flex min-w-0 flex-col gap-3">
-        <div>
-          <h3 className="text-sm font-semibold">{translate("bookingTitle")}</h3>
-          <p className="text-muted-foreground text-xs">
-            {translate("bookingHint")}
-          </p>
-        </div>
-        <label className="flex w-fit items-center gap-2 text-sm">
-          <Checkbox
-            name="bookingConfirmationsEnabled"
-            defaultChecked={bookingConfirmationsEnabled}
-          />
-          {translate("bookingEnable")}
-        </label>
-      </div>
+        <ReminderCard
+          title={translate("bookingTitle")}
+          description={translate("bookingHint")}
+          enabled={toggles.booking}
+          toggleLabel={translate("bookingEnable")}
+          toggleName="bookingConfirmationsEnabled"
+          onToggle={(value) => setToggle("booking", value)}
+        >
+          <TemplateLink template="booking" />
+        </ReminderCard>
 
-      <div className="flex min-w-0 flex-col gap-3">
-        <div>
-          <h3 className="text-sm font-semibold">{translate("staffTitle")}</h3>
-          <p className="text-muted-foreground text-xs">
-            {translate("staffHint")}
-          </p>
-        </div>
-        <label className="flex w-fit items-center gap-2 text-sm">
-          <Checkbox
-            name="bookingStaffAlertsEnabled"
-            defaultChecked={bookingStaffAlertsEnabled}
-          />
-          {translate("staffEnable")}
-        </label>
-        <div className="max-w-md">
-          <FormField
-            label={translate("staffRecipients")}
-            htmlFor="bookingStaffAlertRecipients"
-            helpText={translate("staffRecipientsHint")}
-          >
-            <Input
-              id="bookingStaffAlertRecipients"
+        <ReminderCard
+          title={translate("staffTitle")}
+          description={translate("staffHint")}
+          enabled={toggles.staff}
+          toggleLabel={translate("staffEnable")}
+          toggleName="bookingStaffAlertsEnabled"
+          onToggle={(value) => setToggle("staff", value)}
+        >
+          <div className="max-w-md">
+            <RecipientListField
+              label={translate("staffRecipients")}
+              htmlFor="bookingStaffAlertRecipients"
               name="bookingStaffAlertRecipients"
-              type="text"
+              value={staffRecipients}
+              onChange={setStaffRecipients}
               placeholder={translate("staffRecipientsPlaceholder")}
-              defaultValue={bookingStaffAlertRecipients.join(", ")}
+              helpText={translate("staffRecipientsHint")}
             />
-          </FormField>
-        </div>
-      </div>
+          </div>
+          <TemplateLink template="bookingStaff" />
+        </ReminderCard>
 
-      <div className="flex min-w-0 flex-col gap-3">
-        <div>
-          <h3 className="text-sm font-semibold">
-            {translate("agreementTitle")}
-          </h3>
-          <p className="text-muted-foreground text-xs">
-            {translate("agreementHint")}
-          </p>
-        </div>
-        <label className="flex w-fit items-center gap-2 text-sm">
-          <Checkbox
-            name="agreementRemindersEnabled"
-            defaultChecked={agreementRemindersEnabled}
-          />
-          {translate("agreementEnable")}
-        </label>
-      </div>
+        <ReminderCard
+          title={translate("agreementTitle")}
+          description={translate("agreementHint")}
+          enabled={toggles.agreement}
+          toggleLabel={translate("agreementEnable")}
+          toggleName="agreementRemindersEnabled"
+          onToggle={(value) => setToggle("agreement", value)}
+        >
+          <TemplateLink template="agreementReminder" />
+        </ReminderCard>
 
-      <div className="flex min-w-0 flex-col gap-3">
-        <div>
-          <h3 className="text-sm font-semibold">
-            {translate("verificationTitle")}
-          </h3>
-          <p className="text-muted-foreground text-xs">
-            {translate("verificationHint")}
-          </p>
-        </div>
-        <label className="flex w-fit items-center gap-2 text-sm">
-          <Checkbox
-            name="verificationRemindersEnabled"
-            defaultChecked={verificationRemindersEnabled}
-          />
-          {translate("verificationEnable")}
-        </label>
-        <div className="max-w-xs">
-          <FormField
-            label={translate("verificationDays")}
-            htmlFor="verificationReminderDaysBefore"
-          >
-            <Input
-              id="verificationReminderDaysBefore"
-              name="verificationReminderDaysBefore"
-              type="number"
-              min={1}
-              max={365}
-              defaultValue={verificationReminderDaysBefore}
-            />
-          </FormField>
-        </div>
-        <div className="max-w-md">
-          <FormField
-            label={translate("verificationRecipients")}
-            htmlFor="verificationReminderRecipients"
-            helpText={translate("verificationRecipientsHint")}
-          >
-            <Input
-              id="verificationReminderRecipients"
+        <ReminderCard
+          title={translate("verificationTitle")}
+          description={translate("verificationHint")}
+          enabled={toggles.verification}
+          toggleLabel={translate("verificationEnable")}
+          toggleName="verificationRemindersEnabled"
+          onToggle={(value) => setToggle("verification", value)}
+        >
+          <div className="grid max-w-md gap-3">
+            <div className="max-w-xs">
+              <FormField
+                label={translate("verificationDays")}
+                htmlFor="verificationReminderDaysBefore"
+                helpText={translate("verificationDaysHint")}
+              >
+                <Input
+                  id="verificationReminderDaysBefore"
+                  name="verificationReminderDaysBefore"
+                  type="number"
+                  min={1}
+                  max={365}
+                  defaultValue={verificationReminderDaysBefore}
+                />
+              </FormField>
+            </div>
+            <RecipientListField
+              label={translate("verificationRecipients")}
+              htmlFor="verificationReminderRecipients"
               name="verificationReminderRecipients"
-              type="text"
+              value={verificationRecipients}
+              onChange={setVerificationRecipients}
               placeholder={translate("verificationRecipientsPlaceholder")}
-              defaultValue={verificationReminderRecipients.join(", ")}
+              helpText={translate("verificationRecipientsHint")}
             />
-          </FormField>
-        </div>
+          </div>
+          <TemplateLink template="verificationReminder" />
+        </ReminderCard>
       </div>
 
       {state && !state.ok ? (
-        <p className="text-destructive-text text-sm md:col-span-2" role="alert">
+        <p className="text-destructive-text text-sm" role="alert">
           {state.message}
         </p>
       ) : null}
       {state && state.ok ? (
-        <p className="text-success-text text-sm md:col-span-2" role="status">
+        <p className="text-success-text text-sm" role="status">
           {state.message}
         </p>
       ) : null}
-      <div className="border-border/60 flex items-center justify-end gap-2 border-t pt-4 md:col-span-2">
+      <div className="border-border/60 flex items-center justify-end gap-2 border-t pt-4">
         <SubmitButton
           type="submit"
           pending={isPending}

@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 
-import { Mail } from "lucide-react";
+import { FileText, Mail } from "lucide-react";
 
 import { PageHeader } from "@/components/page-header";
-import { SettingsSection } from "@/components/settings-section";
+import { Button } from "@/components/ui/button";
+import { Link as UiLink } from "@/components/ui/link";
 import { requirePermission } from "@/lib/auth";
 import { PERMISSIONS } from "@/lib/permissions";
 import { getCommunicationsSettings } from "@/lib/settings";
@@ -29,55 +30,55 @@ export default async function AdminCommunicationsPage() {
         icon={Mail}
         title={translate("title")}
         description={translate("subtitle")}
+        actions={
+          <Button asChild variant="outline" size="sm">
+            <UiLink href="/admin/templates">
+              <FileText aria-hidden="true" className="size-4" />
+              {translate("templatesLink")}
+            </UiLink>
+          </Button>
+        }
       />
 
-      <SettingsSection
-        icon={Mail}
-        title={translate("cardTitle")}
-        description={translate("cardDescription")}
-      >
-        <CommunicationsForm
-          classRemindersEnabled={communicationsSettings.classRemindersEnabled}
-          classReminderHoursBefore={
-            communicationsSettings.classReminderHoursBefore
-          }
-          paymentRemindersEnabled={
-            communicationsSettings.paymentRemindersEnabled
-          }
-          paymentReminderDaysBeforeDue={
-            communicationsSettings.paymentReminderDaysBeforeDue
-          }
-          paymentReminderOverdueDays={
-            communicationsSettings.paymentReminderOverdueDays
-          }
-          birthdayEmailsEnabled={communicationsSettings.birthdayEmailsEnabled}
-          trialFollowUpsEnabled={communicationsSettings.trialFollowUpsEnabled}
-          trialFollowUpDaysAfterJoin={
-            communicationsSettings.trialFollowUpDaysAfterJoin
-          }
-          bookingConfirmationsEnabled={
-            communicationsSettings.bookingConfirmationsEnabled
-          }
-          bookingStaffAlertsEnabled={
-            communicationsSettings.bookingStaffAlertsEnabled
-          }
-          bookingStaffAlertRecipients={
-            communicationsSettings.bookingStaffAlertRecipients
-          }
-          agreementRemindersEnabled={
-            communicationsSettings.agreementRemindersEnabled
-          }
-          verificationRemindersEnabled={
-            communicationsSettings.verificationRemindersEnabled
-          }
-          verificationReminderDaysBefore={
-            communicationsSettings.verificationReminderDaysBefore
-          }
-          verificationReminderRecipients={
-            communicationsSettings.verificationReminderRecipients
-          }
-        />
-      </SettingsSection>
+      <CommunicationsForm
+        classRemindersEnabled={communicationsSettings.classRemindersEnabled}
+        classReminderHoursBefore={
+          communicationsSettings.classReminderHoursBefore
+        }
+        paymentRemindersEnabled={communicationsSettings.paymentRemindersEnabled}
+        paymentReminderDaysBeforeDue={
+          communicationsSettings.paymentReminderDaysBeforeDue
+        }
+        paymentReminderOverdueDays={
+          communicationsSettings.paymentReminderOverdueDays
+        }
+        birthdayEmailsEnabled={communicationsSettings.birthdayEmailsEnabled}
+        trialFollowUpsEnabled={communicationsSettings.trialFollowUpsEnabled}
+        trialFollowUpDaysAfterJoin={
+          communicationsSettings.trialFollowUpDaysAfterJoin
+        }
+        bookingConfirmationsEnabled={
+          communicationsSettings.bookingConfirmationsEnabled
+        }
+        bookingStaffAlertsEnabled={
+          communicationsSettings.bookingStaffAlertsEnabled
+        }
+        bookingStaffAlertRecipients={
+          communicationsSettings.bookingStaffAlertRecipients
+        }
+        agreementRemindersEnabled={
+          communicationsSettings.agreementRemindersEnabled
+        }
+        verificationRemindersEnabled={
+          communicationsSettings.verificationRemindersEnabled
+        }
+        verificationReminderDaysBefore={
+          communicationsSettings.verificationReminderDaysBefore
+        }
+        verificationReminderRecipients={
+          communicationsSettings.verificationReminderRecipients
+        }
+      />
     </div>
   );
 }

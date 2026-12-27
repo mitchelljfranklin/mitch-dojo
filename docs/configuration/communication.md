@@ -23,6 +23,10 @@ Reminder timing and toggles. Subjects/bodies live on the [Templates](./templates
 | **Agreement reminders** | on | One email per student per unsigned or out-of-date agreement (version-keyed) |
 | **Verification reminders** | on | One email per trainer per expiring/expired credential; days before expiry: 60 (1–365); repeats weekly until renewed; falls back to configured staff recipients when a trainer has no email |
 
+## Settings screen
+
+Each reminder is shown as its own card with an Enabled/Off badge, a plain-language description, timing help text (hours before class, days before due / overdue, days after trial, days before expiry) and an **Edit template** link that opens that template on the [Templates](./templates) page. Recipient fields (staff booking alerts and verification fallback recipients) parse comma-separated addresses into chips inline and flag any invalid address before saving; the server still validates every address. The header also carries an **Email templates** shortcut.
+
 ## Behaviour notes
 
 - **Class reminders** target ACTIVE/TRIAL students who train the course's discipline at the session's location — the same population that checks in.

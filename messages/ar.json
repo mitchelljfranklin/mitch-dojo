@@ -1840,12 +1840,25 @@
         "saving": "توفير...",
         "save": "حفظ إعدادات الاتصال",
         "staffRecipientsPlaceholder": "sensei@example.com, owner@example.com",
-        "verificationRecipientsPlaceholder": "office@example.com"
+        "verificationRecipientsPlaceholder": "office@example.com",
+        "templatesLink": "Edit template",
+        "enabled": "Enabled",
+        "disabled": "Off",
+        "classHoursHint": "Hours before each session starts; reminders are sent to students of that discipline and location.",
+        "paymentDaysHint": "Days before the invoice due date when the due-soon reminder fires.",
+        "paymentOverdueHint": "Days past the due date before the overdue reminder fires.",
+        "trialDaysHint": "Days after the booked trial class (or pipeline join for walk-ins) before following up.",
+        "verificationDaysHint": "Days before a credential expires to start reminding; repeats weekly while expired or expiring.",
+        "recipientInvalid": "Check these addresses: {addresses}",
+        "recipientsPreview": "Recipients parsed from this field appear as chips below it.",
+        "birthdayHint": "Sent on the student's birthday (Feb 29 only in leap years).",
+        "agreementTemplateLink": "Edit template"
       },
       "errors": {
         "invalid": "تحقق من إعدادات الاتصال وحاول مرة أخرى.",
         "saved": "تم حفظ إعدادات الاتصال."
-      }
+      },
+      "templatesLink": "Email templates"
     },
     "email": {
       "metaTitle": "[object Object] — البريد الإلكتروني",
