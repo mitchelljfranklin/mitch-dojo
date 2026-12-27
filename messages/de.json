@@ -798,7 +798,21 @@
       "memberUnranked": "Unranked",
       "noMembers": "No students in this household yet.",
       "inheritanceTitle": "Good to know",
-      "inheritanceBody": "Blank guardian details on sibling students are inherited from the household contact. Changes to the household contact update the family display without overwriting per-student overrides."
+      "inheritanceBody": "Blank guardian details on sibling students are inherited from the household contact. Changes to the household contact update the family display without overwriting per-student overrides.",
+      "studentsTitle": "Students in this household",
+      "studentsHint": "Add existing students to this family, or remove them to unassign them from the household.",
+      "noStudents": "No students in this household yet.",
+      "addExisting": "Add existing student",
+      "addStudent": "Add",
+      "chooseStudent": "Choose a student…",
+      "removeStudent": "Remove {name}",
+      "remove": "Remove",
+      "allStudentsAdded": "All students are already in this household",
+      "currentHousehold": "Currently in {name}",
+      "portalAccessTitle": "Portal access",
+      "portalAccessBody": "A household portal invite lets the guardian view every current and future child in the household.",
+      "viewHouseholds": "View households",
+      "errorStudents": "One or more selected students no longer exist. Refresh and try again."
     },
     "import": {
       "metaTitle": "Studenten importieren",

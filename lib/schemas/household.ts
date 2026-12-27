@@ -41,6 +41,11 @@ export const householdSchema = z.object({
     .transform((value) => (value.length > 0 ? value : null)),
   contactPhone: optionalText(40),
   notes: optionalText(2000),
+  studentIds: z
+    .array(z.string().trim().min(1).max(64))
+    .max(200)
+    .optional()
+    .default([]),
 });
 
 export type HouseholdInputData = z.infer<typeof householdSchema>;

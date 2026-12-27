@@ -221,6 +221,95 @@ export async function getHouseholdPortalLinkStates(
   return states;
 }
 
+export type HouseholdStudentOption = {
+  id: string;
+  name: string;
+  householdId: string | null;
+  householdName: string | null;
+  beltName: string | null;
+  beltColorHex: string | null;
+};
+
+export async function listHouseholdStudentOptions(): Promise<
+  HouseholdStudentOption[]
+> {
+  const students = await prisma.student.findMany({
+    orderBy: [{ lastName: "asc" }, { firstName: "asc" }],
+    select: {
+      id: true,
+      firstName: true,
+      lastName: true,
+      householdId: true,
+      household: { select: { name: true } },
+      belts: {
+        orderBy: [{ awardedAt: "desc" }, { beltRangeEntry: { order: "desc" } }],
+        take: 1,
+        select: {
+          beltName: true,
+          colorHex: true,
+          beltRangeEntry: { select: { name: true, colorHex: true } },
+        },
+      },
+    },
+  });
+  return students.map((student) => {
+    const latestBelt = student.belts[0];
+    return {
+      id: student.id,
+      name: `${student.firstName} ${student.lastName}`,
+      householdId: student.householdId,
+      householdName: student.household?.name ?? null,
+      beltName:
+        latestBelt?.beltName ?? latestBelt?.beltRangeEntry?.name ?? null,
+      beltColorHex:
+        latestBelt?.colorHex ?? latestBelt?.beltRangeEntry?.colorHex ?? null,
+    };
+  });
+}
+
+export async function syncHouseholdMembers(
+  householdId: string,
+  studentIds: string[],
+): Promise<{ assigned: number; unassigned: number; memberCount: number }> {
+  const uniqueIds = [...new Set(studentIds)];
+  return prisma.$transaction(async (tx) => {
+    if (uniqueIds.length > 0) {
+      const existing = await tx.student.findMany({
+        where: { id: { in: uniqueIds } },
+        select: { id: true },
+      });
+      if (existing.length !== uniqueIds.length) {
+        throw new Error("One or more selected students no longer exist.");
+      }
+    }
+    const current = await tx.student.findMany({
+      where: { householdId },
+      select: { id: true },
+    });
+    const currentIds = new Set(current.map((student) => student.id));
+    const desiredIds = new Set(uniqueIds);
+    const toUnassign = [...currentIds].filter((id) => !desiredIds.has(id));
+    const toAssign = uniqueIds.filter((id) => !currentIds.has(id));
+    if (toUnassign.length > 0) {
+      await tx.student.updateMany({
+        where: { id: { in: toUnassign } },
+        data: { householdId: null },
+      });
+    }
+    if (uniqueIds.length > 0) {
+      await tx.student.updateMany({
+        where: { id: { in: uniqueIds } },
+        data: { householdId },
+      });
+    }
+    return {
+      assigned: toAssign.length,
+      unassigned: toUnassign.length,
+      memberCount: uniqueIds.length,
+    };
+  });
+}
+
 export function listHouseholdOptions() {
   return prisma.household.findMany({
     orderBy: { name: "asc" },

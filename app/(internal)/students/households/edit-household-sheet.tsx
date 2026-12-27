@@ -1,8 +1,9 @@
 "use client";
 
-import { useActionState } from "react";
+import Link from "next/link";
+import { useActionState, useState } from "react";
 import { useTranslations } from "next-intl";
-import { Check, Pencil, Save, X } from "lucide-react";
+import { Check, Pencil, Save, UserPlus, Users, X } from "lucide-react";
 
 import { ActionForm } from "@/components/action-form";
 import { Button } from "@/components/ui/button";
@@ -14,7 +15,6 @@ import {
   Sheet,
   SheetContent,
   SheetDescription,
-  SheetFooter,
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
@@ -25,6 +25,13 @@ import {
   type HouseholdActionState,
 } from "@/lib/actions/households";
 
+import {
+  HouseholdInheritanceCallout,
+  HouseholdMembersField,
+  type HouseholdStudentOptionView,
+} from "./household-members-field";
+import { SendPortalLinkButton } from "./send-portal-link-button";
+
 type HouseholdView = {
   id: string;
   name: string;
@@ -32,13 +39,16 @@ type HouseholdView = {
   contactEmail: string | null;
   contactPhone: string | null;
   notes: string | null;
+  studentIds: string[];
 };
 
 function EditHouseholdForm({
   household,
+  students,
   onClose,
 }: {
   household: HouseholdView;
+  students: HouseholdStudentOptionView[];
   onClose: () => void;
 }) {
   const translate = useTranslations("Students.households");
@@ -48,11 +58,61 @@ function EditHouseholdForm({
   >(updateHouseholdAction, undefined);
   useActionFeedback(state);
   const saved = state !== undefined && "ok" in state && state.ok;
+  const [selectedStudentIds, setSelectedStudentIds] = useState<string[]>(
+    household.studentIds,
+  );
+  const fieldErrors = state && "error" in state ? state.fieldErrors : undefined;
+
+  if (saved) {
+    return (
+      <div className="flex flex-1 flex-col gap-4 overflow-y-auto px-4 pb-4">
+        <p className="text-success-text text-sm" role="status">
+          {state && "message" in state ? state.message : ""}
+        </p>
+        <div className="bg-muted/30 flex flex-col gap-2 rounded-xl border p-3 text-sm">
+          <p className="font-medium">{translate("portalAccessTitle")}</p>
+          <p className="text-muted-foreground text-xs">
+            {translate("portalAccessBody")}
+          </p>
+          <div className="mt-1 flex flex-wrap items-center gap-2">
+            <SendPortalLinkButton householdId={household.id} />
+            <Button asChild size="sm" variant="outline">
+              <Link href={`/students/new?householdId=${household.id}`}>
+                <UserPlus aria-hidden="true" className="size-4" />
+                {translate("addChild")}
+              </Link>
+            </Button>
+            <Button asChild size="sm" variant="ghost">
+              <Link
+                href={`/students/households?q=${encodeURIComponent(household.name)}`}
+              >
+                <Users aria-hidden="true" className="size-4" />
+                {translate("viewHouseholds")}
+              </Link>
+            </Button>
+          </div>
+        </div>
+        <div className="mt-auto flex items-center justify-end border-t pt-4">
+          <Button type="button" onClick={onClose}>
+            <Check aria-hidden="true" className="size-4" />
+            {translate("done")}
+          </Button>
+        </div>
+      </div>
+    );
+  }
 
   return (
-    <ActionForm action={formAction} className="flex flex-1 flex-col gap-4 px-4">
+    <ActionForm
+      action={formAction}
+      className="flex flex-1 flex-col gap-4 overflow-y-auto px-4 pb-4"
+    >
       <input type="hidden" name="householdId" value={household.id} />
-      <FormField label={translate("name")} htmlFor="edit-household-name">
+      <FormField
+        label={translate("name")}
+        htmlFor="edit-household-name"
+        error={fieldErrors?.name}
+      >
         <Input
           id="edit-household-name"
           name="name"
@@ -77,6 +137,7 @@ function EditHouseholdForm({
       <FormField
         label={translate("contactEmail")}
         htmlFor="edit-household-contact-email"
+        error={fieldErrors?.contactEmail}
       >
         <Input
           id="edit-household-contact-email"
@@ -111,48 +172,52 @@ function EditHouseholdForm({
           placeholder={translate("notesPlaceholder")}
         />
       </FormField>
+
+      <HouseholdMembersField
+        selectedIds={selectedStudentIds}
+        onChange={setSelectedStudentIds}
+        students={students}
+        error={fieldErrors?.studentIds}
+        fieldPrefix={`edit-household-${household.id}`}
+      />
+      <HouseholdInheritanceCallout />
+
       {state && "error" in state ? (
         <p className="text-destructive-text text-sm" role="alert">
           {state.error}
         </p>
       ) : null}
-      {saved && state && "message" in state ? (
-        <p className="text-success-text text-sm" role="status">
-          {state.message}
-        </p>
-      ) : null}
-      <SheetFooter className="px-0">
-        {saved ? (
-          <Button type="button" onClick={onClose}>
-            <Check aria-hidden="true" className="size-4" />
-            {translate("done")}
-          </Button>
-        ) : (
-          <SubmitButton
-            pending={isPending}
-            type="submit"
-            disabled={isPending}
-            icon={<Save aria-hidden="true" className="size-4" />}
-          >
-            {isPending ? translate("saving") : translate("save")}
-          </SubmitButton>
-        )}
+      <div className="bg-background sticky bottom-0 mt-auto flex flex-wrap items-center justify-end gap-2 border-t pt-4">
         <Button type="button" variant="outline" onClick={onClose}>
           <X aria-hidden="true" className="size-4" />
           {translate("cancel")}
         </Button>
-      </SheetFooter>
+        <SubmitButton
+          pending={isPending}
+          type="submit"
+          disabled={isPending}
+          icon={<Save aria-hidden="true" className="size-4" />}
+        >
+          {isPending ? translate("saving") : translate("save")}
+        </SubmitButton>
+      </div>
     </ActionForm>
   );
 }
 
 export function EditHouseholdSheet({
   household,
+  students = [],
 }: {
-  household: HouseholdView;
+  household: Omit<HouseholdView, "studentIds"> & { studentIds?: string[] };
+  students?: HouseholdStudentOptionView[];
 }) {
   const translate = useTranslations("Students.households");
   const { open, setOpen, close, onOpenChange, triggerRef } = useActionSheet();
+  const normalizedHousehold: HouseholdView = {
+    ...household,
+    studentIds: household.studentIds ?? [],
+  };
 
   return (
     <>
@@ -166,14 +231,15 @@ export function EditHouseholdSheet({
         {translate("editButton")}
       </Button>
       <Sheet open={open} onOpenChange={onOpenChange}>
-        <SheetContent className="w-full overflow-y-auto sm:max-w-md">
+        <SheetContent className="w-full overflow-y-auto sm:max-w-lg">
           <SheetHeader>
             <SheetTitle>{translate("editTitle")}</SheetTitle>
             <SheetDescription>{translate("editDescription")}</SheetDescription>
           </SheetHeader>
           <EditHouseholdForm
             key={`${open ? "open" : "closed"}:${household.id}`}
-            household={household}
+            household={normalizedHousehold}
+            students={students}
             onClose={close}
           />
         </SheetContent>

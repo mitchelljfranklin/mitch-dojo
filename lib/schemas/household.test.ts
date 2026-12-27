@@ -47,3 +47,17 @@ describe("parseHouseholdPortalState", () => {
     expect(parseHouseholdPortalState(undefined)).toBe("all");
   });
 });
+
+describe("householdSchema studentIds", () => {
+  it("defaults to no selected students and trims ids", () => {
+    const result = householdSchema.safeParse({
+      name: "Family",
+      studentIds: [" s1 ", "s2"],
+    });
+    expect(result.success).toBe(true);
+    if (result.success) expect(result.data.studentIds).toEqual(["s1", "s2"]);
+    const empty = householdSchema.safeParse({ name: "Family" });
+    expect(empty.success).toBe(true);
+    if (empty.success) expect(empty.data.studentIds).toEqual([]);
+  });
+});

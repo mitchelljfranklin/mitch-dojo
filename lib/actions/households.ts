@@ -9,6 +9,7 @@ import {
   createHousehold,
   deleteHousehold,
   getHouseholdById,
+  syncHouseholdMembers,
   updateHousehold,
 } from "@/lib/db/households";
 import { logAudit, AUDIT_ACTIONS } from "@/lib/db/audit";
@@ -34,8 +35,19 @@ function parseHousehold(formData: FormData): HouseholdInputData | null {
     contactEmail: getField(formData, "contactEmail"),
     contactPhone: getField(formData, "contactPhone"),
     notes: getField(formData, "notes"),
+    studentIds: formData.getAll("studentIds").map(String).filter(Boolean),
   });
   return parsed.success ? parsed.data : null;
+}
+
+function householdInput(input: HouseholdInputData) {
+  return {
+    name: input.name,
+    contactName: input.contactName,
+    contactEmail: input.contactEmail,
+    contactPhone: input.contactPhone,
+    notes: input.notes,
+  };
 }
 
 export async function createHouseholdAction(
@@ -52,10 +64,26 @@ export async function createHouseholdAction(
     return { error: translate("errorInvalid") };
   }
 
-  const id = await createHousehold(input);
+  const id = await createHousehold(householdInput(input));
+  let memberSummary: {
+    assigned: number;
+    unassigned: number;
+    memberCount: number;
+  } | null = null;
+  if (getField(formData, "studentRosterSubmitted") === "1") {
+    try {
+      memberSummary = await syncHouseholdMembers(id, input.studentIds);
+    } catch {
+      return {
+        error: translate("errorStudents"),
+        fieldErrors: { studentIds: translate("errorStudents") },
+      };
+    }
+  }
   await logAudit(actor.id, AUDIT_ACTIONS.UPDATE_STUDENT, "Household", id, {
     created: input.name,
     hasNotes: input.notes !== null,
+    ...(memberSummary ? { members: memberSummary } : {}),
   });
   return {
     ok: true,
@@ -83,7 +111,22 @@ export async function updateHouseholdAction(
     return { error: translate("errorNotFound") };
   }
 
-  await updateHousehold(householdId, input);
+  let memberSummary: {
+    assigned: number;
+    unassigned: number;
+    memberCount: number;
+  } | null = null;
+  if (getField(formData, "studentRosterSubmitted") === "1") {
+    try {
+      memberSummary = await syncHouseholdMembers(householdId, input.studentIds);
+    } catch {
+      return {
+        error: translate("errorStudents"),
+        fieldErrors: { studentIds: translate("errorStudents") },
+      };
+    }
+  }
+  await updateHousehold(householdId, householdInput(input));
   const notesChanged = previous.notes !== input.notes;
   await logAudit(
     actor.id,
@@ -96,6 +139,7 @@ export async function updateHouseholdAction(
       ...(notesChanged
         ? { previousNotes: previous.notes, hasNotes: input.notes !== null }
         : {}),
+      ...(memberSummary ? { members: memberSummary } : {}),
     },
   );
   // State-fed action - must not revalidatePath (see AGENTS.md).

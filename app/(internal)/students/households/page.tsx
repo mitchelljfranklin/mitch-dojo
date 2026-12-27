@@ -23,6 +23,7 @@ import {
   getHouseholdConsentSummaries,
   getHouseholdOutstandingBalances,
   getHouseholdPortalLinkStates,
+  listHouseholdStudentOptions,
   listHouseholds,
 } from "@/lib/db/households";
 import {
@@ -110,6 +111,7 @@ export default async function HouseholdsPage({
     balances,
     portalLinkStates,
     membershipsSettings,
+    householdStudentOptions,
   ] = await Promise.all([
     canViewLearnerAccess
       ? getHouseholdsLearnerAccess(householdIds, now)
@@ -125,6 +127,7 @@ export default async function HouseholdsPage({
       : Promise.resolve(new Map<string, number>()),
     getHouseholdPortalLinkStates(householdIds, now),
     canViewMemberships ? getMembershipsSettings() : Promise.resolve(null),
+    canEdit ? listHouseholdStudentOptions() : Promise.resolve([]),
   ]);
   const currency = membershipsSettings?.currency ?? "USD";
   const money = (cents: number) => {
@@ -187,7 +190,7 @@ export default async function HouseholdsPage({
         description={translate("subtitle")}
         actions={
           canEdit && allHouseholds.length > 0 ? (
-            <CreateHouseholdSheet />
+            <CreateHouseholdSheet students={householdStudentOptions} />
           ) : undefined
         }
       />
@@ -259,7 +262,11 @@ export default async function HouseholdsPage({
               icon="students"
               title={translate("empty")}
               description=""
-              action={canEdit ? <CreateHouseholdSheet /> : undefined}
+              action={
+                canEdit ? (
+                  <CreateHouseholdSheet students={householdStudentOptions} />
+                ) : undefined
+              }
             />
           ) : filteredHouseholds.length === 0 ? (
             <EmptyState
@@ -398,7 +405,11 @@ export default async function HouseholdsPage({
                                 contactEmail: household.contactEmail,
                                 contactPhone: household.contactPhone,
                                 notes: household.notes,
+                                studentIds: household.members.map(
+                                  (member) => member.id,
+                                ),
                               }}
+                              students={householdStudentOptions}
                             />
                             <SendPortalLinkButton householdId={household.id} />
                           </>
