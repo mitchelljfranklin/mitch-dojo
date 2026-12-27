@@ -99,7 +99,8 @@ app/                 # Next.js App Router
   api/               # auth, health, cron trigger, csp-report, brand logo,
                      #   student photo/export, invoice/report-card/attendance/
                      #   agreement PDFs, session check-in QR, report CSVs,
-                     #   attachments, trainer verification docs
+                     #   attachments, trainer verification docs, public booking
+                     #   add-to-calendar .ics, learner calendar .ics
   style-guide/       # component showcase
 components/
   ui/                # shadcn/ui primitives; domain composites sit flat in components/
