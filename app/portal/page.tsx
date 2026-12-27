@@ -19,7 +19,6 @@ import { LocaleSwitcher } from "@/components/locale-switcher";
 import { PageHeader } from "@/components/page-header";
 import { ProgressBar } from "@/components/progress-bar";
 import { SectionCard } from "@/components/section-card";
-import { MarkdownContent } from "@/components/markdown-content";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { getClientIp } from "@/lib/client-ip";
@@ -40,7 +39,7 @@ import {
   buildPortalChecklist,
   countOverdueInvoices,
 } from "@/lib/portal-insights";
-import { PortalAgreementSignForm } from "./agreement-sign-form";
+import { PortalAgreementSignSheet } from "./agreement-sign-sheet";
 import { PORTAL_CHILD_COOKIE, PortalChildSwitcher } from "./child-switcher";
 import { PortalContactForm, PortalPreferencesForm } from "./contact-form";
 import { getMembershipsSettings } from "@/lib/settings";
@@ -221,6 +220,12 @@ export default async function PortalPage({ searchParams }: PortalPageProps) {
     overdueCount,
     contact: contact ?? { email: null, phone: null },
   });
+  const outstandingAgreements = agreementStatuses.filter(
+    (status) => !status.signed,
+  );
+  const signedAgreements = agreementStatuses.filter(
+    (status) => status.signed && !status.reSignRequired,
+  );
 
   return (
     <PortalShell>
@@ -715,80 +720,162 @@ export default async function PortalPage({ searchParams }: PortalPageProps) {
           title={translate("documents.title")}
           description={translate("documents.description")}
         >
-          <div className="flex flex-col gap-4">
-            {agreementStatuses.length === 0 ? (
-              <p className="text-muted-foreground text-sm">
-                {translate("documents.none")}
-              </p>
-            ) : (
-              agreementStatuses.map((status) => (
-                <details
-                  key={status.documentId}
-                  className="rounded-lg border p-4 text-sm"
-                >
-                  <summary className="flex cursor-pointer flex-wrap items-center gap-2">
-                    <span className="font-medium" dir="auto">
-                      {status.title}
-                    </span>
-                    {status.signed && !status.reSignRequired ? (
-                      <Badge variant="secondary">
-                        {translate("documents.signed", {
-                          date: formatLocalDay(status.signedAt!),
-                        })}
-                      </Badge>
-                    ) : status.reSignRequired ? (
-                      <Badge
-                        variant="secondary"
-                        className={cn("text-xs", PENDING_AGREEMENT_TONE)}
-                      >
-                        {translate("documents.updated")}
-                      </Badge>
-                    ) : (
-                      <Badge
-                        variant="secondary"
-                        className={cn("text-xs", PENDING_AGREEMENT_TONE)}
-                      >
-                        {translate("documents.needed")}
-                      </Badge>
-                    )}
-                  </summary>
-                  <div className="mt-3 flex flex-col gap-3">
-                    <MarkdownContent markdown={status.bodyMarkdown} />
-                    {status.signed && !status.reSignRequired ? (
-                      <p className="text-muted-foreground text-xs" dir="auto">
-                        {translate("documents.signedBy", {
-                          name: status.signedByName ?? "",
-                          date: formatLocalDay(status.signedAt!),
-                        })}
-                      </p>
-                    ) : (
-                      <PortalAgreementSignForm
-                        documentId={status.documentId}
-                        documentLabel={status.title}
-                        studentId={activeChildId}
-                      />
-                    )}
-                    <Button
-                      asChild
-                      variant="outline"
-                      size="sm"
-                      className="w-fit"
+          <div className="flex flex-col gap-6">
+            <div className="flex flex-col gap-3">
+              <h3 className="text-sm font-medium">
+                {translate("documents.actionNeeded")}
+              </h3>
+              {agreementStatuses.length === 0 ? (
+                <p className="text-muted-foreground text-sm">
+                  {translate("documents.none")}
+                </p>
+              ) : outstandingAgreements.length === 0 ? (
+                <p className="flex items-center gap-2 text-sm">
+                  <CheckCircle2
+                    className="text-success-text size-4 shrink-0"
+                    aria-hidden="true"
+                  />
+                  {translate("documents.allSigned")}
+                </p>
+              ) : (
+                <ul className="flex flex-col gap-3">
+                  {outstandingAgreements.map((status) => (
+                    <li
+                      key={status.documentId}
+                      className="flex flex-col gap-2 rounded-lg border p-4 text-sm"
                     >
-                      <a
-                        href={`/portal/agreement/${status.documentId}?studentId=${activeChildId}`}
-                        download
-                        aria-label={translate("documents.downloadAria", {
-                          title: status.title,
-                        })}
-                      >
-                        <Download className="size-4" aria-hidden="true" />
-                        {translate("documents.download")}
-                      </a>
-                    </Button>
-                  </div>
-                </details>
-              ))
-            )}
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-medium" dir="auto">
+                          {status.title}
+                        </span>
+                        {status.reSignRequired ? (
+                          <Badge
+                            variant="secondary"
+                            className={cn("text-xs", PENDING_AGREEMENT_TONE)}
+                          >
+                            {translate("documents.updated")}
+                          </Badge>
+                        ) : (
+                          <Badge
+                            variant="secondary"
+                            className={cn("text-xs", PENDING_AGREEMENT_TONE)}
+                          >
+                            {translate("documents.needed")}
+                          </Badge>
+                        )}
+                        <Badge variant="outline" className="text-xs">
+                          {translate("documents.version", {
+                            version: status.activeVersion,
+                          })}
+                        </Badge>
+                      </div>
+                      {status.reSignRequired ? (
+                        <>
+                          <p className="text-muted-foreground">
+                            {translate("documents.reSignContext", {
+                              signedVersion: status.signedVersion ?? 0,
+                              activeVersion: status.activeVersion,
+                            })}
+                          </p>
+                          <p className="text-muted-foreground text-xs">
+                            {translate("documents.replacesPrevious")}
+                          </p>
+                        </>
+                      ) : (
+                        <p className="text-muted-foreground">
+                          {translate("documents.unsignedContext")}
+                        </p>
+                      )}
+                      <div className="mt-1 flex flex-wrap items-center gap-2">
+                        <PortalAgreementSignSheet
+                          documentId={status.documentId}
+                          title={status.title}
+                          bodyMarkdown={status.bodyMarkdown}
+                          activeVersion={status.activeVersion}
+                          studentId={activeChildId}
+                          studentName={fullName}
+                        />
+                        <Button asChild variant="outline" size="sm">
+                          <a
+                            href={`/portal/agreement/${status.documentId}?studentId=${activeChildId}`}
+                            download
+                            aria-label={translate("documents.downloadAria", {
+                              title: status.title,
+                            })}
+                          >
+                            <Download className="size-4" aria-hidden="true" />
+                            {status.reSignRequired
+                              ? translate("documents.downloadSignedCopy")
+                              : translate("documents.download")}
+                          </a>
+                        </Button>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+            <div className="border-border/60 flex flex-col gap-3 border-t pt-4">
+              <div>
+                <h3 className="text-sm font-medium">
+                  {translate("documents.signedCurrent")}
+                </h3>
+                <p className="text-muted-foreground text-xs">
+                  {translate("documents.signedCurrentDescription")}
+                </p>
+              </div>
+              {signedAgreements.length === 0 ? (
+                <p className="text-muted-foreground text-sm">
+                  {translate("documents.signedNone")}
+                </p>
+              ) : (
+                <ul className="flex flex-col gap-2">
+                  {signedAgreements.map((status) => (
+                    <li
+                      key={status.documentId}
+                      className="flex flex-wrap items-center justify-between gap-2 rounded-md border p-3 text-sm"
+                    >
+                      <div className="flex min-w-0 flex-col">
+                        <span className="font-medium" dir="auto">
+                          {status.title}
+                        </span>
+                        <span
+                          className="text-muted-foreground text-xs"
+                          dir="auto"
+                        >
+                          {translate("documents.signedVersionMeta", {
+                            version:
+                              status.signedVersion ?? status.activeVersion,
+                            date: formatLocalDay(status.signedAt!),
+                            name: status.signedByName ?? "",
+                          })}
+                        </span>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <Badge
+                          variant="secondary"
+                          className="bg-success/10 text-success-text text-xs"
+                        >
+                          {translate("documents.current")}
+                        </Badge>
+                        <Button asChild variant="outline" size="sm">
+                          <a
+                            href={`/portal/agreement/${status.documentId}?studentId=${activeChildId}`}
+                            download
+                            aria-label={translate("documents.downloadAria", {
+                              title: status.title,
+                            })}
+                          >
+                            <Download className="size-4" aria-hidden="true" />
+                            {translate("documents.pdf")}
+                          </a>
+                        </Button>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
           </div>
         </SectionCard>
 

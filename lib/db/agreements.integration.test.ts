@@ -163,6 +163,47 @@ describe.skipIf(!hasTestDatabase)("agreements", () => {
     expect(consentAfter.signedByName).toBe("Portal Signer");
   });
 
+  it("refuses a portal signature pinned to a stale version", async () => {
+    const scratch = await createDocument({
+      title: `Pinned version ${suffix}`,
+      bodyMarkdown: "Version zero.",
+      createdById: null,
+    });
+    try {
+      const signed = await signAgreementViaPortal({
+        studentId,
+        documentId: scratch.id,
+        signedByName: "Pinned Signer",
+        expectedVersion: 0,
+      });
+      expect(signed).toBe(true);
+
+      await createDocumentVersion({
+        documentId: scratch.id,
+        title: `Pinned version ${suffix}`,
+        bodyMarkdown: "Version one.",
+        createdById: null,
+      });
+      const stale = await signAgreementViaPortal({
+        studentId,
+        documentId: scratch.id,
+        signedByName: "Stale Signer",
+        expectedVersion: 0,
+      });
+      expect(stale).toBe(false);
+
+      const statuses = await getStudentAgreementStatuses(studentId);
+      const status = statuses.find((row) => row.documentId === scratch.id)!;
+      expect(status.reSignRequired).toBe(true);
+      expect(status.signedVersion).toBe(0);
+      expect(status.signedByName).toBe("Pinned Signer");
+    } finally {
+      await prisma.agreementDocument
+        .delete({ where: { id: scratch.id } })
+        .catch(() => undefined);
+    }
+  });
+
   it("reports re-sign required when the version moves past a signature", async () => {
     // Use a scratch document — mutating the seeded docs would drift them
     // across runs.

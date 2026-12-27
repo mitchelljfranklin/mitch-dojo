@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { portalContactSchema, portalPreferencesSchema } from "./portal";
+import {
+  portalAgreementSignSchema,
+  portalContactSchema,
+  portalPreferencesSchema,
+} from "./portal";
 
 describe("portalContactSchema", () => {
   it("normalises empty strings to null and lowercases emails", () => {
@@ -23,6 +27,42 @@ describe("portalContactSchema", () => {
   it("drops an invalid country code to null", () => {
     const parsed = portalContactSchema.parse({ country: "ZZ" });
     expect(parsed.country).toBeNull();
+  });
+});
+
+describe("portalAgreementSignSchema", () => {
+  it("coerces the active version from form data and trims the name", () => {
+    const parsed = portalAgreementSignSchema.parse({
+      studentId: "student-1",
+      documentId: "doc-1",
+      signedByName: "  Portal Guardian ",
+      activeVersion: "2",
+    });
+    expect(parsed).toEqual({
+      studentId: "student-1",
+      documentId: "doc-1",
+      signedByName: "Portal Guardian",
+      activeVersion: 2,
+    });
+  });
+
+  it("rejects a missing name or a negative version", () => {
+    expect(
+      portalAgreementSignSchema.safeParse({
+        studentId: "student-1",
+        documentId: "doc-1",
+        signedByName: "   ",
+        activeVersion: "0",
+      }).success,
+    ).toBe(false);
+    expect(
+      portalAgreementSignSchema.safeParse({
+        studentId: "student-1",
+        documentId: "doc-1",
+        signedByName: "Portal Guardian",
+        activeVersion: "-1",
+      }).success,
+    ).toBe(false);
   });
 });
 

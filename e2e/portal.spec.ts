@@ -86,22 +86,22 @@ test.describe("member portal", () => {
     await page.waitForLoadState("networkidle");
     await page.waitForTimeout(300);
 
-    // The seeded privacy notice appears, unsigned
+    // The seeded privacy notice appears in the action-needed list
     await expect(page.getByText("Documents & consent")).toBeVisible();
-    const privacyDetails = page
-      .locator("details")
+    const privacyCard = page
+      .locator("#documents li")
       .filter({ hasText: "Privacy notice" })
       .first();
-    await expect(privacyDetails).toBeVisible();
-    await expect(privacyDetails.getByText("Signature needed")).toBeVisible();
+    await expect(privacyCard).toBeVisible();
+    await expect(privacyCard.getByText("Signature needed")).toBeVisible();
 
-    // Open the document, confirm, sign
-    await privacyDetails.locator("summary").click();
-    await privacyDetails.getByRole("checkbox").click();
-    await privacyDetails
-      .getByLabel("Type your name to sign")
-      .fill("Portal Guardian");
-    await privacyDetails.getByRole("button", { name: /Sign Privacy/ }).click();
+    // Open the signing sheet, confirm, sign
+    await privacyCard.getByRole("button", { name: "Sign now" }).click();
+    const sheet = page.getByRole("dialog");
+    await expect(sheet).toBeVisible();
+    await sheet.getByRole("checkbox").click();
+    await sheet.getByLabel("Type your name to sign").fill("Portal Guardian");
+    await sheet.getByRole("button", { name: "Sign agreement" }).click();
 
     // Durable assertion: the signature row lands in the DB (toasts are
     // transient and can race the assertion).
@@ -117,13 +117,14 @@ test.describe("member portal", () => {
       )
       .toBe("Portal Guardian");
 
-    // The signature persisted — reopening shows the signed state
+    // The signature persisted — reloading shows it in Signed current
     await page.reload();
-    const signedDetails = page
-      .locator("details")
+    const signedRow = page
+      .locator("#documents li")
       .filter({ hasText: "Privacy notice" })
       .first();
-    await expect(signedDetails.getByText(/Signed/).first()).toBeVisible();
+    await expect(signedRow.getByText(/Version v0 · signed/)).toBeVisible();
+    await expect(signedRow.getByText("Current")).toBeVisible();
 
     await prisma.student
       .delete({ where: { id: docStudentId } })

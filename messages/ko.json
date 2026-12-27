@@ -3440,7 +3440,20 @@
       "needed": "서명 필요",
       "signedBy": "서명자 {name} ~에 {date}.",
       "download": "PDF 다운로드",
-      "downloadAria": "PDF 다운로드 — {title}"
+      "downloadAria": "PDF 다운로드 — {title}",
+      "actionNeeded": "Action needed",
+      "allSigned": "All agreements are signed and up to date.",
+      "version": "Version v{version}",
+      "reSignContext": "You signed v{signedVersion}; the current version is v{activeVersion}. Please review and sign the new version.",
+      "unsignedContext": "You have not signed this version yet.",
+      "replacesPrevious": "Your latest signature replaces your previous signature on record.",
+      "downloadSignedCopy": "Download signed copy",
+      "signedCurrent": "Signed current",
+      "signedCurrentDescription": "Signed documents remain downloadable.",
+      "signedNone": "No signed documents yet.",
+      "signedVersionMeta": "Version v{version} · signed {date} by {name}",
+      "current": "Current",
+      "pdf": "PDF"
     },
     "statuses": {
       "student": {
@@ -3497,7 +3510,15 @@
       "expired": "귀하의 포털 링크가 만료되었습니다. 새로운 링크를 요청하세요.",
       "incomplete": "확인을 선택하고 이름을 입력하여 이 문서에 서명하세요.",
       "unavailable": "해당 문서는 더 이상 사용할 수 없습니다.",
-      "signed": "서명됨 — 감사합니다. {name}."
+      "signed": "서명됨 — 감사합니다. {name}.",
+      "open": "Sign now",
+      "sheetTitle": "Sign: {document}",
+      "sheetDescription": "Version v{version} · {student}",
+      "nameHelp": "This name is recorded on the signed version.",
+      "cancel": "Cancel",
+      "submitAgreement": "Sign agreement",
+      "versionChanged": "This document changed while you were reviewing it. Close this window, review the latest version and sign again.",
+      "auditNote": "Signing records the exact version text you see and the name you type. Staff can also record a paper signature from the student compliance screen."
     },
     "openLearning": "학습 포털",
     "greeting": "Hi {name} · Member since {date}",

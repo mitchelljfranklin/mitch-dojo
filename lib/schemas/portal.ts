@@ -54,3 +54,14 @@ export const portalPreferencesSchema = z.object({
 });
 
 export type PortalPreferencesInput = z.infer<typeof portalPreferencesSchema>;
+
+export const portalAgreementSignSchema = z.object({
+  studentId: z.string().trim().min(1),
+  documentId: z.string().trim().min(1),
+  signedByName: z.string().trim().min(1).max(60),
+  activeVersion: z.coerce.number().int().min(0),
+});
+
+export type PortalAgreementSignInput = z.infer<
+  typeof portalAgreementSignSchema
+>;

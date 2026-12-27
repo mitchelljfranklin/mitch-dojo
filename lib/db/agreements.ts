@@ -423,18 +423,28 @@ export async function recordStudentSignature(input: {
 }
 
 // Portal signing — same upsert, method PORTAL (the portal token identity
-// authorises the write; no staff user involved).
+// authorises the write; no staff user involved). When expectedVersion is
+// supplied the signature is only recorded if the document is still on that
+// version, so a member never signs text that changed after they read it.
+// Signing replaces the member's previous signature row for the document.
 export async function signAgreementViaPortal(input: {
   studentId: string;
   documentId: string;
   signedByName: string;
-}): Promise<void> {
+  expectedVersion?: number;
+}): Promise<boolean> {
   const document = await prisma.agreementDocument.findUnique({
     where: { id: input.documentId },
     select: { version: true },
   });
   if (!document) {
     throw new Error("Document not found.");
+  }
+  if (
+    input.expectedVersion !== undefined &&
+    document.version !== input.expectedVersion
+  ) {
+    return false;
   }
   await prisma.studentAgreement.upsert({
     where: {
@@ -459,4 +469,5 @@ export async function signAgreementViaPortal(input: {
       method: "PORTAL",
     },
   });
+  return true;
 }

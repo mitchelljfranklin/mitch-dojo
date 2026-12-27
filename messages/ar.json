@@ -3440,7 +3440,20 @@
       "needed": "التوقيع مطلوب",
       "signedBy": "تم التوقيع بواسطة {name} على {date}.",
       "download": "تحميل قوات الدفاع الشعبي",
-      "downloadAria": "تحميل قوات الدفاع الشعبي — {title}"
+      "downloadAria": "تحميل قوات الدفاع الشعبي — {title}",
+      "actionNeeded": "Action needed",
+      "allSigned": "All agreements are signed and up to date.",
+      "version": "Version v{version}",
+      "reSignContext": "You signed v{signedVersion}; the current version is v{activeVersion}. Please review and sign the new version.",
+      "unsignedContext": "You have not signed this version yet.",
+      "replacesPrevious": "Your latest signature replaces your previous signature on record.",
+      "downloadSignedCopy": "Download signed copy",
+      "signedCurrent": "Signed current",
+      "signedCurrentDescription": "Signed documents remain downloadable.",
+      "signedNone": "No signed documents yet.",
+      "signedVersionMeta": "Version v{version} · signed {date} by {name}",
+      "current": "Current",
+      "pdf": "PDF"
     },
     "statuses": {
       "student": {
@@ -3497,7 +3510,15 @@
       "expired": "لقد انتهت صلاحية رابط البوابة الخاصة بك - اطلب منا رابطًا جديدًا.",
       "incomplete": "ضع علامة على التأكيد واكتب اسمك لتوقيع هذه الوثيقة.",
       "unavailable": "هذه الوثيقة لم تعد متوفرة.",
-      "signed": "التوقيع - شكرا لك {name}."
+      "signed": "التوقيع - شكرا لك {name}.",
+      "open": "Sign now",
+      "sheetTitle": "Sign: {document}",
+      "sheetDescription": "Version v{version} · {student}",
+      "nameHelp": "This name is recorded on the signed version.",
+      "cancel": "Cancel",
+      "submitAgreement": "Sign agreement",
+      "versionChanged": "This document changed while you were reviewing it. Close this window, review the latest version and sign again.",
+      "auditNote": "Signing records the exact version text you see and the name you type. Staff can also record a paper signature from the student compliance screen."
     },
     "openLearning": "بوابة التعلّم",
     "greeting": "Hi {name} · Member since {date}",

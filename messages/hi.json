@@ -3440,7 +3440,20 @@
       "needed": "हस्ताक्षर आवश्यक",
       "signedBy": "द्वारा हस्ताक्षर किए {name} पर {date}.",
       "download": "पीडीएफ डाउनलोड करें",
-      "downloadAria": "पीडीएफ डाउनलोड करें — {title}"
+      "downloadAria": "पीडीएफ डाउनलोड करें — {title}",
+      "actionNeeded": "Action needed",
+      "allSigned": "All agreements are signed and up to date.",
+      "version": "Version v{version}",
+      "reSignContext": "You signed v{signedVersion}; the current version is v{activeVersion}. Please review and sign the new version.",
+      "unsignedContext": "You have not signed this version yet.",
+      "replacesPrevious": "Your latest signature replaces your previous signature on record.",
+      "downloadSignedCopy": "Download signed copy",
+      "signedCurrent": "Signed current",
+      "signedCurrentDescription": "Signed documents remain downloadable.",
+      "signedNone": "No signed documents yet.",
+      "signedVersionMeta": "Version v{version} · signed {date} by {name}",
+      "current": "Current",
+      "pdf": "PDF"
     },
     "statuses": {
       "student": {
@@ -3497,7 +3510,15 @@
       "expired": "आपके पोर्टल लिंक की समय सीमा समाप्त हो गई है - हमसे नए लिंक के लिए पूछें।",
       "incomplete": "पुष्टिकरण पर टिक करें और इस दस्तावेज़ पर हस्ताक्षर करने के लिए अपना नाम टाइप करें।",
       "unavailable": "वह दस्तावेज़ अब उपलब्ध नहीं है.",
-      "signed": "हस्ताक्षरित - धन्यवाद, {name}."
+      "signed": "हस्ताक्षरित - धन्यवाद, {name}.",
+      "open": "Sign now",
+      "sheetTitle": "Sign: {document}",
+      "sheetDescription": "Version v{version} · {student}",
+      "nameHelp": "This name is recorded on the signed version.",
+      "cancel": "Cancel",
+      "submitAgreement": "Sign agreement",
+      "versionChanged": "This document changed while you were reviewing it. Close this window, review the latest version and sign again.",
+      "auditNote": "Signing records the exact version text you see and the name you type. Staff can also record a paper signature from the student compliance screen."
     },
     "openLearning": "लर्निंग पोर्टल",
     "greeting": "Hi {name} · Member since {date}",
