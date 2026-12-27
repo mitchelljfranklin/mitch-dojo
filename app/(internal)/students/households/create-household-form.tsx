@@ -35,9 +35,15 @@ import { SendPortalLinkButton } from "./send-portal-link-button";
 
 function CreateHouseholdForm({
   students,
+  canEditRoster,
+  canCreate,
+  canSendPortalLink,
   onClose,
 }: {
   students: HouseholdStudentOptionView[];
+  canEditRoster: boolean;
+  canCreate: boolean;
+  canSendPortalLink: boolean;
   onClose: () => void;
 }) {
   const translate = useTranslations("Students.households");
@@ -59,19 +65,29 @@ function CreateHouseholdForm({
           {state && "message" in state ? state.message : ""}
         </p>
         <div className="bg-muted/30 flex flex-col gap-2 rounded-xl border p-3 text-sm">
-          <p className="font-medium">{translate("portalAccessTitle")}</p>
-          <p className="text-muted-foreground text-xs">
-            {translate("portalAccessBody")}
-          </p>
+          {canSendPortalLink ? (
+            <>
+              <p className="font-medium">{translate("portalAccessTitle")}</p>
+              <p className="text-muted-foreground text-xs">
+                {translate("portalAccessBody")}
+              </p>
+            </>
+          ) : null}
           {createdHousehold ? (
             <div className="mt-1 flex flex-wrap items-center gap-2">
-              <SendPortalLinkButton householdId={createdHousehold.id} />
-              <Button asChild size="sm" variant="outline">
-                <Link href={`/students/new?householdId=${createdHousehold.id}`}>
-                  <UserPlus aria-hidden="true" className="size-4" />
-                  {translate("addChild")}
-                </Link>
-              </Button>
+              {canSendPortalLink ? (
+                <SendPortalLinkButton householdId={createdHousehold.id} />
+              ) : null}
+              {canCreate ? (
+                <Button asChild size="sm" variant="outline">
+                  <Link
+                    href={`/students/new?householdId=${createdHousehold.id}`}
+                  >
+                    <UserPlus aria-hidden="true" className="size-4" />
+                    {translate("addChild")}
+                  </Link>
+                </Button>
+              ) : null}
               <Button asChild size="sm" variant="ghost">
                 <Link
                   href={`/students/households?q=${encodeURIComponent(createdHousehold.name)}`}
@@ -160,13 +176,15 @@ function CreateHouseholdForm({
         />
       </FormField>
 
-      <HouseholdMembersField
-        selectedIds={selectedStudentIds}
-        onChange={setSelectedStudentIds}
-        students={students}
-        error={fieldErrors?.studentIds}
-        fieldPrefix="create-household"
-      />
+      {canEditRoster ? (
+        <HouseholdMembersField
+          selectedIds={selectedStudentIds}
+          onChange={setSelectedStudentIds}
+          students={students}
+          error={fieldErrors?.studentIds}
+          fieldPrefix="create-household"
+        />
+      ) : null}
       <HouseholdInheritanceCallout />
 
       {state && "error" in state ? (
@@ -194,8 +212,14 @@ function CreateHouseholdForm({
 
 export function CreateHouseholdSheet({
   students = [],
+  canEditRoster = false,
+  canCreate = false,
+  canSendPortalLink = false,
 }: {
   students?: HouseholdStudentOptionView[];
+  canEditRoster?: boolean;
+  canCreate?: boolean;
+  canSendPortalLink?: boolean;
 }) {
   const translate = useTranslations("Students.households");
   const { open, setOpen, close, onOpenChange, triggerRef } = useActionSheet();
@@ -246,6 +270,9 @@ export function CreateHouseholdSheet({
           <CreateHouseholdForm
             key={open ? "open" : "closed"}
             students={students}
+            canEditRoster={canEditRoster}
+            canCreate={canCreate}
+            canSendPortalLink={canSendPortalLink}
             onClose={closeSheet}
           />
         </SheetContent>

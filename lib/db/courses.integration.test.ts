@@ -7,6 +7,7 @@ import {
   getCourse,
   getCourseRosterSnapshot,
   listCourses,
+  listTrainerScheduleSlots,
   updateCourse,
 } from "@/lib/db/courses";
 import { createLocation, deleteLocation } from "@/lib/db/locations";
@@ -256,6 +257,57 @@ describe.skipIf(!hasTestDatabase)("courses data layer", () => {
     const own = schedule.filter((slot) => slot.courseId === courseId);
     expect(own.length).toBe(1);
     expect(own[0]?.locationName).toContain("Class North");
+  });
+
+  it("excludes inactive courses from trainer overlap hints", async () => {
+    const trainer = await createTrainer(
+      trainerInput(`Sensei Overlap ${suffix}`),
+    );
+    const inactiveCourseId = await createCourse(
+      courseInput({
+        name: `Inactive Overlap ${suffix}`,
+        trainerId: trainer.id,
+        isActive: false,
+        trainingTimes: [
+          {
+            weekday: 2,
+            startTime: "18:00",
+            endTime: "19:00",
+            trialBookable: true,
+            capacity: null,
+          },
+        ],
+      }),
+    );
+    try {
+      const activeSlots = await listTrainerScheduleSlots();
+      expect(
+        activeSlots.some((slot) => slot.courseId === inactiveCourseId),
+      ).toBe(false);
+
+      await updateCourse(inactiveCourseId, {
+        ...courseInput({
+          name: `Active Overlap ${suffix}`,
+          trainerId: trainer.id,
+          isActive: true,
+        }),
+        trainingTimes: [
+          {
+            weekday: 2,
+            startTime: "18:00",
+            endTime: "19:00",
+            trialBookable: true,
+            capacity: null,
+          },
+        ],
+      });
+      const withActive = await listTrainerScheduleSlots();
+      expect(
+        withActive.some((slot) => slot.courseId === inactiveCourseId),
+      ).toBe(true);
+    } finally {
+      await deleteCourse(inactiveCourseId);
+    }
   });
 
   it("deletes a course with its slots and sessions", async () => {

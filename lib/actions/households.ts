@@ -4,13 +4,12 @@ import { revalidatePath } from "next/cache";
 import { getTranslations } from "next-intl/server";
 
 import { requireAnyPermission, requirePermission } from "@/lib/auth";
-import { PERMISSIONS } from "@/lib/permissions";
+import { PERMISSIONS, hasPermission } from "@/lib/permissions";
 import {
-  createHousehold,
+  createHouseholdWithMembers,
   deleteHousehold,
   getHouseholdById,
-  syncHouseholdMembers,
-  updateHousehold,
+  updateHouseholdWithMembers,
 } from "@/lib/db/households";
 import { logAudit, AUDIT_ACTIONS } from "@/lib/db/audit";
 import { getField } from "@/lib/utils";
@@ -64,22 +63,28 @@ export async function createHouseholdAction(
     return { error: translate("errorInvalid") };
   }
 
-  const id = await createHousehold(householdInput(input));
-  let memberSummary: {
-    assigned: number;
-    unassigned: number;
-    memberCount: number;
-  } | null = null;
-  if (getField(formData, "studentRosterSubmitted") === "1") {
-    try {
-      memberSummary = await syncHouseholdMembers(id, input.studentIds);
-    } catch {
-      return {
-        error: translate("errorStudents"),
-        fieldErrors: { studentIds: translate("errorStudents") },
-      };
-    }
+  const canEdit = hasPermission(actor.permissions, PERMISSIONS.STUDENTS_EDIT);
+  const syncRoster =
+    canEdit && getField(formData, "studentRosterSubmitted") === "1";
+  const studentIds = syncRoster ? input.studentIds : [];
+  let created: {
+    id: string;
+    memberSummary: Awaited<
+      ReturnType<typeof createHouseholdWithMembers>
+    >["memberSummary"];
+  };
+  try {
+    created = await createHouseholdWithMembers(householdInput(input), {
+      studentIds,
+      syncRoster,
+    });
+  } catch {
+    return {
+      error: translate("errorStudents"),
+      fieldErrors: { studentIds: translate("errorStudents") },
+    };
   }
+  const { id, memberSummary } = created;
   await logAudit(actor.id, AUDIT_ACTIONS.UPDATE_STUDENT, "Household", id, {
     created: input.name,
     hasNotes: input.notes !== null,
@@ -111,22 +116,26 @@ export async function updateHouseholdAction(
     return { error: translate("errorNotFound") };
   }
 
-  let memberSummary: {
-    assigned: number;
-    unassigned: number;
-    memberCount: number;
-  } | null = null;
-  if (getField(formData, "studentRosterSubmitted") === "1") {
-    try {
-      memberSummary = await syncHouseholdMembers(householdId, input.studentIds);
-    } catch {
-      return {
-        error: translate("errorStudents"),
-        fieldErrors: { studentIds: translate("errorStudents") },
-      };
-    }
+  const syncRoster = getField(formData, "studentRosterSubmitted") === "1";
+  let memberSummary: Awaited<
+    ReturnType<typeof updateHouseholdWithMembers>
+  >["memberSummary"];
+  try {
+    const updated = await updateHouseholdWithMembers(
+      householdId,
+      householdInput(input),
+      {
+        studentIds: syncRoster ? input.studentIds : [],
+        syncRoster,
+      },
+    );
+    memberSummary = updated.memberSummary;
+  } catch {
+    return {
+      error: translate("errorStudents"),
+      fieldErrors: { studentIds: translate("errorStudents") },
+    };
   }
-  await updateHousehold(householdId, householdInput(input));
   const notesChanged = previous.notes !== input.notes;
   await logAudit(
     actor.id,

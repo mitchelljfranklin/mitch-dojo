@@ -45,6 +45,40 @@ export const trainingTimeSchema = z.object({
 
 export type TrainingTimeInput = z.infer<typeof trainingTimeSchema>;
 
+export type CourseFormSlot = {
+  weekday: number;
+  startTime: string;
+  endTime: string;
+  trialBookable: boolean;
+  capacity: number | null;
+};
+
+export const DEFAULT_COURSE_SLOT: CourseFormSlot = {
+  weekday: 1,
+  startTime: "18:00",
+  endTime: "19:00",
+  trialBookable: true,
+  capacity: null,
+};
+
+export function initialCourseSlots(
+  values: { trainingTimes: CourseFormSlot[] } | undefined,
+  defaultWeekday?: number,
+): CourseFormSlot[] {
+  if (values) {
+    return values.trainingTimes.map((slot) => ({
+      ...slot,
+      trialBookable: slot.trialBookable ?? true,
+    }));
+  }
+  const weekday =
+    defaultWeekday !== undefined &&
+    WEEKDAY_ORDER.includes(defaultWeekday as (typeof WEEKDAY_ORDER)[number])
+      ? defaultWeekday
+      : DEFAULT_COURSE_SLOT.weekday;
+  return [{ ...DEFAULT_COURSE_SLOT, weekday }];
+}
+
 export const courseFormSchema = z
   .object({
     name: z

@@ -33,8 +33,10 @@ import {
 } from "@/components/ui/select";
 import { useActionFeedback } from "@/hooks/use-action-feedback";
 import {
+  DEFAULT_COURSE_SLOT,
   WEEKDAY_ORDER,
   findSlotTrainerConflicts,
+  initialCourseSlots,
   type TrainerScheduleSlot,
 } from "@/lib/schemas/course";
 
@@ -88,13 +90,7 @@ type SlotRow = {
   capacity: number | null;
 };
 
-const initialSlot: SlotRow = {
-  weekday: 1,
-  startTime: "18:00",
-  endTime: "19:00",
-  trialBookable: true,
-  capacity: null,
-};
+const initialSlot: SlotRow = DEFAULT_COURSE_SLOT;
 
 export function CourseForm(props: CourseFormProps) {
   const fingerprint = JSON.stringify([
@@ -140,8 +136,14 @@ function CourseFormFields({
     if (!state || !("error" in state) || !state.fieldErrors) return;
     const firstField = Object.keys(state.fieldErrors)[0];
     if (!firstField) return;
+    const fieldId: Record<string, string> = {
+      name: "course-name",
+      locationId: "course-location",
+      disciplineId: "course-discipline",
+      trainerId: "course-trainer",
+    };
     const target =
-      document.getElementById(firstField) ??
+      document.getElementById(fieldId[firstField] ?? firstField) ??
       document.querySelector<HTMLElement>(
         firstField === "trainingTimes"
           ? '[name="slotStartTime"]'
@@ -157,24 +159,8 @@ function CourseFormFields({
   const [disciplineId, setDisciplineId] = useState(values?.disciplineId ?? "");
   const [trainerId, setTrainerId] = useState(values?.trainerId ?? "");
   const [isActive, setIsActive] = useState(values ? values.isActive : true);
-  const [slots, setSlots] = useState<SlotRow[]>(
-    values?.trainingTimes.length
-      ? values.trainingTimes.map((slot) => ({
-          ...slot,
-          trialBookable: slot.trialBookable ?? true,
-        }))
-      : [
-          {
-            ...initialSlot,
-            weekday:
-              defaultWeekday !== undefined &&
-              WEEKDAY_ORDER.includes(
-                defaultWeekday as (typeof WEEKDAY_ORDER)[number],
-              )
-                ? defaultWeekday
-                : initialSlot.weekday,
-          },
-        ],
+  const [slots, setSlots] = useState<SlotRow[]>(() =>
+    initialCourseSlots(values, defaultWeekday),
   );
 
   function addSlot() {
@@ -260,17 +246,19 @@ function CourseFormFields({
                 label={translate("statusLabel")}
                 htmlFor="course-active"
               >
-                <label className="flex h-9 items-center gap-2 rounded-md border px-3 text-sm">
+                <div className="flex h-9 items-center gap-2 rounded-md border px-3 text-sm">
                   <Checkbox
                     id="course-active"
                     name="isActive"
                     checked={isActive}
                     onCheckedChange={(checked) => setIsActive(checked === true)}
                   />
-                  {isActive
-                    ? translate("active")
-                    : translate("inactiveSuffix").trim()}
-                </label>
+                  <span>
+                    {isActive
+                      ? translate("active")
+                      : translate("inactiveSuffix").trim()}
+                  </span>
+                </div>
               </FormField>
               <FormField
                 label={translate("location")}

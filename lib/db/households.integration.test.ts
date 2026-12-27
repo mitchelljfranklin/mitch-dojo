@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { createStudent, deleteStudent, getStudent } from "@/lib/db/students";
 import {
   createHousehold,
+  createHouseholdWithMembers,
   deleteHousehold,
   getHouseholdById,
   getHouseholdConsentSummaries,
@@ -12,6 +13,7 @@ import {
   getStudentHousehold,
   listHouseholds,
   updateHousehold,
+  updateHouseholdWithMembers,
 } from "@/lib/db/households";
 import { listDocuments } from "@/lib/db/agreements";
 import {
@@ -353,5 +355,103 @@ describe.skipIf(!hasTestDatabase)("households", () => {
       contactPhone: null,
       notes: null,
     });
+  });
+});
+
+describe.skipIf(!hasTestDatabase)("atomic household membership writes", () => {
+  it("creates and updates household rosters atomically and rolls back invalid student ids", async () => {
+    const atomicStudent = await prisma.student.create({
+      data: {
+        firstName: "Atomic",
+        lastName: `Member${suffix}`,
+        status: "ACTIVE",
+      },
+      select: { id: true },
+    });
+    try {
+      const created = await createHouseholdWithMembers(
+        {
+          name: `Atomic Family ${suffix}`,
+          contactName: null,
+          contactEmail: null,
+          contactPhone: null,
+          notes: null,
+        },
+        { studentIds: [atomicStudent.id], syncRoster: true },
+      );
+      expect(created.memberSummary).toEqual({
+        assigned: 1,
+        unassigned: 0,
+        memberCount: 1,
+      });
+      expect((await getStudent(atomicStudent.id))?.householdId).toBe(
+        created.id,
+      );
+
+      const orphanName = `Orphan Family ${suffix}`;
+      await expect(
+        createHouseholdWithMembers(
+          {
+            name: orphanName,
+            contactName: null,
+            contactEmail: null,
+            contactPhone: null,
+            notes: null,
+          },
+          { studentIds: ["missing-student"], syncRoster: true },
+        ),
+      ).rejects.toThrow("no longer exist");
+      expect(
+        await prisma.household.count({ where: { name: orphanName } }),
+      ).toBe(0);
+
+      await expect(
+        updateHouseholdWithMembers(
+          created.id,
+          {
+            name: `Should Not Persist ${suffix}`,
+            contactName: null,
+            contactEmail: null,
+            contactPhone: null,
+            notes: null,
+          },
+          { studentIds: ["missing-student"], syncRoster: true },
+        ),
+      ).rejects.toThrow("no longer exist");
+      const unchanged = await getHouseholdById(created.id);
+      expect(unchanged?.name).toBe(`Atomic Family ${suffix}`);
+      expect((await getStudent(atomicStudent.id))?.householdId).toBe(
+        created.id,
+      );
+
+      const updated = await updateHouseholdWithMembers(
+        created.id,
+        {
+          name: `Atomic Family Updated ${suffix}`,
+          contactName: null,
+          contactEmail: null,
+          contactPhone: null,
+          notes: null,
+        },
+        { studentIds: [], syncRoster: true },
+      );
+      expect(updated.memberSummary).toEqual({
+        assigned: 0,
+        unassigned: 1,
+        memberCount: 0,
+      });
+      expect((await getStudent(atomicStudent.id))?.householdId).toBeNull();
+      expect((await getHouseholdById(created.id))?.name).toBe(
+        `Atomic Family Updated ${suffix}`,
+      );
+      await deleteHousehold(created.id);
+    } finally {
+      await prisma.student
+        .delete({ where: { id: atomicStudent.id } })
+        .catch(() => undefined);
+      await prisma.household.deleteMany({
+        where: { name: { contains: suffix } },
+      });
+    }
   });
 });

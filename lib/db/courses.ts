@@ -244,7 +244,11 @@ export async function listTrainerScheduleSlots(): Promise<
   }[]
 > {
   const courses = await prisma.course.findMany({
-    where: { trainerId: { not: null }, trainingTimes: { some: {} } },
+    where: {
+      isActive: true,
+      trainerId: { not: null },
+      trainingTimes: { some: {} },
+    },
     select: {
       id: true,
       name: true,

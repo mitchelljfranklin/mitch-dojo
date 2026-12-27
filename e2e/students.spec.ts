@@ -1,6 +1,18 @@
+import { writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
 import { expect, test } from "@playwright/test";
 
 import { E2E_ADMIN_EMAIL, E2E_ADMIN_PASSWORD } from "./global-setup";
+
+async function signIn(page: import("@playwright/test").Page) {
+  await page.goto("/login");
+  await page.getByLabel("Email").fill(E2E_ADMIN_EMAIL);
+  await page.getByLabel("Password").fill(E2E_ADMIN_PASSWORD);
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await page.waitForURL("**/dashboard");
+}
 
 test.describe("students", () => {
   test("creates a location and a student, then finds them in the list", async ({
@@ -236,5 +248,70 @@ test.describe("students", () => {
         "12 Dojo Lane, Testville, Test Region, TE5 7ER, Australia",
       ),
     ).toBeVisible();
+  });
+
+  test("edit photo controls show, replace and remove the current photo", async ({
+    page,
+  }) => {
+    await signIn(page);
+    const pngPath = join(tmpdir(), "mitch-dojo-student-photo.png");
+    await writeFile(
+      pngPath,
+      Buffer.from(
+        "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=",
+        "base64",
+      ),
+    );
+
+    await page.goto("/students");
+    await page.getByText("E2E Student").first().click();
+    await page.waitForURL("**/students/*");
+    const studentUrl = page.url();
+    const studentPath = new URL(studentUrl).pathname;
+    const studentUrlPattern = new RegExp(
+      `${studentPath.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(\\?|$)`,
+    );
+    await page.getByRole("link", { name: "Edit", exact: true }).first().click();
+    await page.waitForURL("**/students/*/edit");
+    await page.locator("#photoFile").setInputFiles(pngPath);
+    await page.getByRole("button", { name: "Save changes" }).click();
+    await page.waitForURL(studentUrlPattern);
+    await expect(page.getByRole("img", { name: "E2E Student" })).toBeVisible();
+
+    await page.getByRole("link", { name: "Edit", exact: true }).first().click();
+    await page.waitForURL("**/students/*/edit");
+    await expect(
+      page.getByRole("img", { name: "Student photo" }),
+    ).toBeVisible();
+    await expect(page.getByLabel("Replace photo")).toBeVisible();
+    await page.getByRole("button", { name: "Remove photo" }).click();
+    await page
+      .getByRole("alertdialog")
+      .getByRole("button", { name: "Remove photo" })
+      .click();
+    await page.getByRole("button", { name: "Save changes" }).click();
+    await page.waitForURL(studentUrlPattern);
+    await expect(page.getByRole("img", { name: "E2E Student" })).toHaveCount(0);
+  });
+
+  test("inline household creation keeps in-progress student form entries", async ({
+    page,
+  }) => {
+    await signIn(page);
+    await page.goto("/students/new");
+    await page.getByLabel("First name").fill("Inline");
+    await page.getByLabel("Last name").fill("Household Kid");
+    await page.getByRole("button", { name: "New household" }).click();
+    const dialog = page.getByRole("dialog");
+    const householdName = `Inline Family ${Date.now().toString(36)}`;
+    await dialog.getByLabel("Household name *").fill(householdName);
+    await dialog.getByRole("button", { name: "Create household" }).click();
+    await expect(page.getByText("Household created.").first()).toBeVisible();
+    await dialog.getByRole("button", { name: "Done" }).click();
+    await expect(page.getByLabel("First name")).toHaveValue("Inline");
+    await expect(page.getByLabel("Last name")).toHaveValue("Household Kid");
+    await expect(page.locator("#householdId option:checked")).toContainText(
+      householdName,
+    );
   });
 });

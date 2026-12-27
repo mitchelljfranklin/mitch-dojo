@@ -34,6 +34,16 @@ test.describe("households", () => {
       .getByRole("button", { name: "Create household" })
       .click();
     await expect(page.getByText("Household created.").first()).toBeVisible();
+    // The saved view stays mounted in the stable header sheet after refresh,
+    // with the permitted post-save shortcuts.
+    await expect(
+      createDialog.getByRole("link", { name: "Add child" }),
+    ).toBeVisible();
+    await expect(
+      createDialog.getByRole("button", { name: "Send portal link" }),
+    ).toBeVisible();
+    await createDialog.getByRole("button", { name: "Done" }).click();
+    await expect(createDialog).toHaveCount(0);
 
     const card = page
       .locator("div.rounded-lg.border")

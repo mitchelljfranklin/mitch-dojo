@@ -32,6 +32,7 @@ import {
 } from "@/components/ui/sheet";
 import { useActionFeedback } from "@/hooks/use-action-feedback";
 import { useActionSheet } from "@/hooks/use-action-sheet";
+import { useFormToast } from "@/hooks/use-form-toast";
 import { localCalendarDateIso } from "@/lib/calendar-date";
 import { COUNTRIES, countryName } from "@/lib/countries";
 import {
@@ -133,7 +134,6 @@ export function StudentForm(props: StudentFormProps) {
     props.values,
     props.locations,
     props.disciplines,
-    props.households,
     props.defaultCountry,
     props.canViewMedical,
     props.defaultStatus,
@@ -158,7 +158,7 @@ function InlineCreateHouseholdForm({
     HouseholdActionState,
     FormData
   >(createHouseholdAction, undefined);
-  useActionFeedback(state);
+  useFormToast(state);
   const saved = state !== undefined && "ok" in state && state.ok;
   const createdId = saved ? state.household?.id : undefined;
   const createdName = saved ? state.household?.name : undefined;
@@ -461,7 +461,6 @@ function StudentFormFields({
               <FormField
                 label={translate("firstName")}
                 htmlFor="firstName"
-                helpText={translate("firstNameHelp")}
                 error={fieldError("firstName")}
               >
                 <Input
@@ -476,7 +475,6 @@ function StudentFormFields({
               <FormField
                 label={translate("lastName")}
                 htmlFor="lastName"
-                helpText={translate("lastNameHelp")}
                 error={fieldError("lastName")}
               >
                 <Input
@@ -663,7 +661,7 @@ function StudentFormFields({
             </div>
             <div className="mt-4 max-w-xs">
               <FormField
-                label={translate("primary")}
+                label={`${translate("primary")} *`}
                 htmlFor="primaryLocationId"
                 error={fieldError("primaryLocationId")}
               >
@@ -807,7 +805,10 @@ function StudentFormFields({
                 ) : null}
               </div>
               <div className="grid gap-4 sm:grid-cols-3">
-                <FormField label={translate("name")} htmlFor="guardianName">
+                <FormField
+                  label={translate("guardianName")}
+                  htmlFor="guardianName"
+                >
                   <Input
                     id="guardianName"
                     name="guardianName"
@@ -817,7 +818,7 @@ function StudentFormFields({
                   />
                 </FormField>
                 <FormField
-                  label={translate("email")}
+                  label={translate("guardianEmail")}
                   htmlFor="guardianEmail"
                   error={fieldError("guardianEmail")}
                 >
@@ -829,7 +830,10 @@ function StudentFormFields({
                     defaultValue={values?.guardianEmail ?? ""}
                   />
                 </FormField>
-                <FormField label={translate("phone")} htmlFor="guardianPhone">
+                <FormField
+                  label={translate("guardianPhone")}
+                  htmlFor="guardianPhone"
+                >
                   <Input
                     id="guardianPhone"
                     name="guardianPhone"
@@ -1024,7 +1028,7 @@ function StudentFormFields({
               )}
               <div className="min-w-0">
                 <p className="truncate text-sm font-semibold" dir="auto">
-                  {isEdit ? displayName : displayName}
+                  {displayName}
                 </p>
                 <div className="mt-1 flex flex-wrap items-center gap-1.5">
                   <Badge variant="secondary">
@@ -1130,12 +1134,6 @@ function StudentFormFields({
               ) : null}
             </div>
           </SectionCard>
-
-          {!canViewMedical && isEdit ? (
-            <InfoCallout tone="warning" title={translate("phiProtectedTitle")}>
-              {translate("phiProtectedBody")}
-            </InfoCallout>
-          ) : null}
 
           {!isEdit ? (
             <InfoCallout tone="info" title={translate("afterSavingTitle")}>

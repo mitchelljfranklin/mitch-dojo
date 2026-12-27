@@ -189,4 +189,83 @@ describe.skipIf(!hasTestDatabase)("student action medical-PHI gate", () => {
 
     await prisma.household.delete({ where: { id: household.id } });
   });
+
+  it("blocks removing a discipline with belt history until the removal is explicitly confirmed", async () => {
+    const judo = await prisma.discipline.create({
+      data: { name: `Action Judo ${suffix}` },
+    });
+    let studentIdForCleanup: string | null = null;
+    try {
+      const belt = await prisma.beltRangeEntry.create({
+        data: {
+          disciplineId: judo.id,
+          name: "White",
+          colorHex: "#ffffff",
+          order: 0,
+        },
+      });
+      mocks.permissions = [PERMISSIONS.STUDENTS_CREATE];
+      const fields = baseFields();
+      fields.firstName = "Guard";
+      const createForm = toFormData(fields);
+      createForm.append("disciplineIds", judo.id);
+      await runAction(createStudentAction, createForm);
+
+      const student = await prisma.student.findFirst({
+        where: { firstName: "Guard", lastName: `Kid${suffix}` },
+      });
+      expect(student).not.toBeNull();
+      studentIdForCleanup = student!.id;
+      await prisma.studentBelt.create({
+        data: {
+          studentId: student!.id,
+          beltRangeEntryId: belt.id,
+          beltName: "White",
+          colorHex: "#ffffff",
+          awardedAt: new Date(),
+        },
+      });
+
+      mocks.permissions = [PERMISSIONS.STUDENTS_EDIT];
+      const blockedForm = toFormData(fields);
+      blockedForm.append("studentId", student!.id);
+      const blocked = await updateStudentAction(undefined, blockedForm);
+      expect(blocked).toMatchObject({
+        fieldErrors: { disciplineIds: expect.any(String) },
+      });
+
+      const stillLinked = await prisma.studentDiscipline.findUnique({
+        where: {
+          studentId_disciplineId: {
+            studentId: student!.id,
+            disciplineId: judo.id,
+          },
+        },
+      });
+      expect(stillLinked).not.toBeNull();
+
+      const confirmForm = toFormData(fields);
+      confirmForm.append("studentId", student!.id);
+      confirmForm.append("confirmDisciplineRemoval", "true");
+      await runAction(updateStudentAction, confirmForm);
+      const unlinked = await prisma.studentDiscipline.findUnique({
+        where: {
+          studentId_disciplineId: {
+            studentId: student!.id,
+            disciplineId: judo.id,
+          },
+        },
+      });
+      expect(unlinked).toBeNull();
+    } finally {
+      if (studentIdForCleanup) {
+        await prisma.student
+          .delete({ where: { id: studentIdForCleanup } })
+          .catch(() => undefined);
+      }
+      await prisma.discipline
+        .delete({ where: { id: judo.id } })
+        .catch(() => undefined);
+    }
+  });
 });

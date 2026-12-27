@@ -1,3 +1,5 @@
+import type { Prisma } from "../../prisma/generated/prisma/client";
+
 import { prisma } from "@/lib/prisma";
 import { listDocuments } from "@/lib/db/agreements";
 import { computeInvoiceFinancials } from "@/lib/db/memberships";
@@ -267,46 +269,104 @@ export async function listHouseholdStudentOptions(): Promise<
   });
 }
 
+export type HouseholdMemberSummary = {
+  assigned: number;
+  unassigned: number;
+  memberCount: number;
+};
+
+async function assertHouseholdStudentsExist(
+  tx: Prisma.TransactionClient,
+  studentIds: string[],
+) {
+  if (studentIds.length === 0) return;
+  const existing = await tx.student.findMany({
+    where: { id: { in: studentIds } },
+    select: { id: true },
+  });
+  if (existing.length !== studentIds.length) {
+    throw new Error("One or more selected students no longer exist.");
+  }
+}
+
+async function syncHouseholdMembersInTransaction(
+  tx: Prisma.TransactionClient,
+  householdId: string,
+  studentIds: string[],
+): Promise<HouseholdMemberSummary> {
+  const uniqueIds = [...new Set(studentIds)];
+  await assertHouseholdStudentsExist(tx, uniqueIds);
+  const current = await tx.student.findMany({
+    where: { householdId },
+    select: { id: true },
+  });
+  const currentIds = new Set(current.map((student) => student.id));
+  const desiredIds = new Set(uniqueIds);
+  const toUnassign = [...currentIds].filter((id) => !desiredIds.has(id));
+  const toAssign = uniqueIds.filter((id) => !currentIds.has(id));
+  if (toUnassign.length > 0) {
+    await tx.student.updateMany({
+      where: { id: { in: toUnassign } },
+      data: { householdId: null },
+    });
+  }
+  if (uniqueIds.length > 0) {
+    await tx.student.updateMany({
+      where: { id: { in: uniqueIds } },
+      data: { householdId },
+    });
+  }
+  return {
+    assigned: toAssign.length,
+    unassigned: toUnassign.length,
+    memberCount: uniqueIds.length,
+  };
+}
+
 export async function syncHouseholdMembers(
   householdId: string,
   studentIds: string[],
-): Promise<{ assigned: number; unassigned: number; memberCount: number }> {
-  const uniqueIds = [...new Set(studentIds)];
+): Promise<HouseholdMemberSummary> {
+  return prisma.$transaction((tx) =>
+    syncHouseholdMembersInTransaction(tx, householdId, studentIds),
+  );
+}
+
+export async function createHouseholdWithMembers(
+  input: HouseholdInput,
+  options: { studentIds?: string[]; syncRoster?: boolean } = {},
+): Promise<{ id: string; memberSummary: HouseholdMemberSummary | null }> {
+  const uniqueIds = [...new Set(options.studentIds ?? [])];
   return prisma.$transaction(async (tx) => {
-    if (uniqueIds.length > 0) {
-      const existing = await tx.student.findMany({
-        where: { id: { in: uniqueIds } },
-        select: { id: true },
-      });
-      if (existing.length !== uniqueIds.length) {
-        throw new Error("One or more selected students no longer exist.");
-      }
+    if (options.syncRoster) {
+      await assertHouseholdStudentsExist(tx, uniqueIds);
     }
-    const current = await tx.student.findMany({
-      where: { householdId },
+    const household = await tx.household.create({
+      data: input,
       select: { id: true },
     });
-    const currentIds = new Set(current.map((student) => student.id));
-    const desiredIds = new Set(uniqueIds);
-    const toUnassign = [...currentIds].filter((id) => !desiredIds.has(id));
-    const toAssign = uniqueIds.filter((id) => !currentIds.has(id));
-    if (toUnassign.length > 0) {
-      await tx.student.updateMany({
-        where: { id: { in: toUnassign } },
-        data: { householdId: null },
-      });
+    const memberSummary = options.syncRoster
+      ? await syncHouseholdMembersInTransaction(tx, household.id, uniqueIds)
+      : null;
+    return { id: household.id, memberSummary };
+  });
+}
+
+export async function updateHouseholdWithMembers(
+  id: string,
+  input: HouseholdInput,
+  options: { studentIds?: string[]; syncRoster?: boolean } = {},
+): Promise<{ memberSummary: HouseholdMemberSummary | null }> {
+  const uniqueIds = [...new Set(options.studentIds ?? [])];
+  return prisma.$transaction(async (tx) => {
+    if (options.syncRoster) {
+      await assertHouseholdStudentsExist(tx, uniqueIds);
     }
-    if (uniqueIds.length > 0) {
-      await tx.student.updateMany({
-        where: { id: { in: uniqueIds } },
-        data: { householdId },
-      });
-    }
-    return {
-      assigned: toAssign.length,
-      unassigned: toUnassign.length,
-      memberCount: uniqueIds.length,
-    };
+    await tx.household.update({ where: { id }, data: input });
+    const memberSummary = options.syncRoster
+      ? await syncHouseholdMembersInTransaction(tx, id, uniqueIds)
+      : null;
+    return { memberSummary };
   });
 }
 

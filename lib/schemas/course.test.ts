@@ -4,6 +4,7 @@ import {
   courseFormSchema,
   trainingTimeSchema,
   findSlotTrainerConflicts,
+  initialCourseSlots,
   WEEKDAY_LABELS,
 } from "@/lib/schemas/course";
 import { trainerSchema } from "@/lib/schemas/trainer";
@@ -114,6 +115,48 @@ describe("courseFormSchema", () => {
 
   it("covers all weekday labels", () => {
     expect(Object.keys(WEEKDAY_LABELS)).toHaveLength(7);
+  });
+});
+
+describe("initialCourseSlots", () => {
+  it("starts a new course with one default slot on the requested weekday", () => {
+    const slots = initialCourseSlots(undefined, 3);
+    expect(slots).toEqual([
+      {
+        weekday: 3,
+        startTime: "18:00",
+        endTime: "19:00",
+        trialBookable: true,
+        capacity: null,
+      },
+    ]);
+  });
+
+  it("keeps an edited course's empty weekly schedule empty", () => {
+    expect(initialCourseSlots({ trainingTimes: [] }, 3)).toEqual([]);
+  });
+
+  it("maps existing training times without adding a default slot", () => {
+    const slots = initialCourseSlots({
+      trainingTimes: [
+        {
+          weekday: 5,
+          startTime: "09:00",
+          endTime: "10:00",
+          trialBookable: false,
+          capacity: 12,
+        },
+      ],
+    });
+    expect(slots).toEqual([
+      {
+        weekday: 5,
+        startTime: "09:00",
+        endTime: "10:00",
+        trialBookable: false,
+        capacity: 12,
+      },
+    ]);
   });
 });
 

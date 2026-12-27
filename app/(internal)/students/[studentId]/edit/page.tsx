@@ -96,6 +96,7 @@ export default async function EditStudentPage({
           PERMISSIONS.STUDENTS_EDIT,
         )}
         values={{
+          id: student.id,
           firstName: student.firstName,
           lastName: student.lastName,
           email: student.email ?? "",

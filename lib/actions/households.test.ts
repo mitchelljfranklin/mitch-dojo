@@ -1,12 +1,14 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { PERMISSIONS } from "@/lib/permissions";
+
 const mocks = vi.hoisted(() => ({
   requirePermission: vi.fn(),
-  createHousehold: vi.fn(),
+  requireAnyPermission: vi.fn(),
+  createHouseholdWithMembers: vi.fn(),
   getHouseholdById: vi.fn(),
-  updateHousehold: vi.fn(),
+  updateHouseholdWithMembers: vi.fn(),
   deleteHousehold: vi.fn(),
-  syncHouseholdMembers: vi.fn(),
   logAudit: vi.fn(),
   revalidatePath: vi.fn(),
   translate: vi.fn((key: string) => key),
@@ -14,6 +16,7 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock("@/lib/auth", () => ({
   requirePermission: mocks.requirePermission,
+  requireAnyPermission: mocks.requireAnyPermission,
 }));
 vi.mock("next/cache", () => ({
   revalidatePath: mocks.revalidatePath,
@@ -22,32 +25,121 @@ vi.mock("next-intl/server", () => ({
   getTranslations: async () => mocks.translate,
 }));
 vi.mock("@/lib/db/households", () => ({
-  createHousehold: mocks.createHousehold,
+  createHouseholdWithMembers: mocks.createHouseholdWithMembers,
   getHouseholdById: mocks.getHouseholdById,
-  updateHousehold: mocks.updateHousehold,
+  updateHouseholdWithMembers: mocks.updateHouseholdWithMembers,
   deleteHousehold: mocks.deleteHousehold,
-  syncHouseholdMembers: mocks.syncHouseholdMembers,
 }));
 vi.mock("@/lib/db/audit", () => ({
   logAudit: mocks.logAudit,
   AUDIT_ACTIONS: { UPDATE_STUDENT: "UPDATE_STUDENT" },
 }));
 
-const { updateHouseholdAction } = await import("./households");
+const { createHouseholdAction, updateHouseholdAction } =
+  await import("./households");
 
-function form(fields: Record<string, string>): FormData {
+function form(fields: Record<string, string>, studentIds: string[] = []) {
   const data = new FormData();
   for (const [key, value] of Object.entries(fields)) {
     data.append(key, value);
+  }
+  for (const id of studentIds) {
+    data.append("studentIds", id);
   }
   return data;
 }
 
 beforeEach(() => {
   vi.clearAllMocks();
-  mocks.requirePermission.mockResolvedValue({ id: "staff-1" });
-  mocks.updateHousehold.mockResolvedValue(undefined);
+  mocks.requirePermission.mockResolvedValue({
+    id: "staff-1",
+    permissions: [PERMISSIONS.STUDENTS_EDIT],
+  });
+  mocks.requireAnyPermission.mockResolvedValue({
+    id: "staff-1",
+    permissions: [PERMISSIONS.STUDENTS_CREATE],
+  });
+  mocks.createHouseholdWithMembers.mockResolvedValue({
+    id: "house-1",
+    memberSummary: null,
+  });
+  mocks.updateHouseholdWithMembers.mockResolvedValue({
+    memberSummary: null,
+  });
   mocks.logAudit.mockResolvedValue(undefined);
+});
+
+describe("createHouseholdAction", () => {
+  it("lets a create-only user create a bare household and ignores roster payloads", async () => {
+    mocks.requireAnyPermission.mockResolvedValue({
+      id: "staff-1",
+      permissions: [PERMISSIONS.STUDENTS_CREATE],
+    });
+    const result = await createHouseholdAction(
+      undefined,
+      form(
+        {
+          name: "Smiths",
+          studentRosterSubmitted: "1",
+        },
+        ["s1"],
+      ),
+    );
+    expect(result).toMatchObject({ ok: true, household: { id: "house-1" } });
+    expect(mocks.createHouseholdWithMembers).toHaveBeenCalledWith(
+      expect.objectContaining({ name: "Smiths" }),
+      { studentIds: [], syncRoster: false },
+    );
+    expect(mocks.logAudit).toHaveBeenCalledTimes(1);
+  });
+
+  it("syncs the roster for editors and logs member metadata", async () => {
+    mocks.requireAnyPermission.mockResolvedValue({
+      id: "staff-1",
+      permissions: [PERMISSIONS.STUDENTS_EDIT],
+    });
+    mocks.createHouseholdWithMembers.mockResolvedValue({
+      id: "house-1",
+      memberSummary: { assigned: 1, unassigned: 0, memberCount: 1 },
+    });
+    const result = await createHouseholdAction(
+      undefined,
+      form({ name: "Smiths", studentRosterSubmitted: "1" }, ["s1"]),
+    );
+    expect(result).toMatchObject({ ok: true });
+    expect(mocks.createHouseholdWithMembers).toHaveBeenCalledWith(
+      expect.objectContaining({ name: "Smiths" }),
+      { studentIds: ["s1"], syncRoster: true },
+    );
+    expect(mocks.logAudit).toHaveBeenCalledWith(
+      "staff-1",
+      "UPDATE_STUDENT",
+      "Household",
+      "house-1",
+      expect.objectContaining({
+        members: { assigned: 1, unassigned: 0, memberCount: 1 },
+      }),
+    );
+  });
+
+  it("returns a student error and skips the audit when the atomic create fails", async () => {
+    mocks.requireAnyPermission.mockResolvedValue({
+      id: "staff-1",
+      permissions: [PERMISSIONS.STUDENTS_EDIT],
+    });
+    mocks.createHouseholdWithMembers.mockRejectedValue(
+      new Error("One or more selected students no longer exist."),
+    );
+    const result = await createHouseholdAction(
+      undefined,
+      form({ name: "Smiths", studentRosterSubmitted: "1" }, ["missing"]),
+    );
+    expect(result).toEqual({
+      error: "errorStudents",
+      fieldErrors: { studentIds: "errorStudents" },
+    });
+    expect(mocks.logAudit).not.toHaveBeenCalled();
+  });
 });
 
 describe("updateHouseholdAction", () => {
@@ -72,13 +164,17 @@ describe("updateHouseholdAction", () => {
       }),
     );
     expect(result).toEqual({ ok: true, message: "updated" });
-    expect(mocks.updateHousehold).toHaveBeenCalledWith("house-1", {
-      name: "Smiths",
-      contactName: null,
-      contactEmail: null,
-      contactPhone: null,
-      notes: "New pickup note",
-    });
+    expect(mocks.updateHouseholdWithMembers).toHaveBeenCalledWith(
+      "house-1",
+      {
+        name: "Smiths",
+        contactName: null,
+        contactEmail: null,
+        contactPhone: null,
+        notes: "New pickup note",
+      },
+      { studentIds: [], syncRoster: false },
+    );
     expect(mocks.logAudit).toHaveBeenCalledWith(
       "staff-1",
       "UPDATE_STUDENT",
@@ -155,18 +251,13 @@ describe("updateHouseholdAction", () => {
       form({ householdId: "missing", name: "Smiths", notes: "" }),
     );
     expect(result).toEqual({ error: "errorNotFound" });
-    expect(mocks.updateHousehold).not.toHaveBeenCalled();
+    expect(mocks.updateHouseholdWithMembers).not.toHaveBeenCalled();
     expect(mocks.logAudit).not.toHaveBeenCalled();
   });
-});
 
-describe("updateHouseholdAction student roster sync", () => {
-  it("syncs selected students and records the roster metadata when the form submits the roster", async () => {
-    const { syncHouseholdMembers } = await import("@/lib/db/households");
-    vi.mocked(syncHouseholdMembers).mockResolvedValue({
-      assigned: 1,
-      unassigned: 1,
-      memberCount: 2,
+  it("syncs selected students atomically and records roster metadata", async () => {
+    mocks.updateHouseholdWithMembers.mockResolvedValue({
+      memberSummary: { assigned: 1, unassigned: 1, memberCount: 2 },
     });
     mocks.getHouseholdById.mockResolvedValue({
       id: "house-1",
@@ -176,16 +267,23 @@ describe("updateHouseholdAction student roster sync", () => {
       contactPhone: null,
       notes: null,
     });
-    const data = form({
-      householdId: "house-1",
-      name: "Smiths",
-      studentRosterSubmitted: "1",
-    });
-    data.append("studentIds", "s1");
-    data.append("studentIds", "s2");
-    const result = await updateHouseholdAction(undefined, data);
+    const result = await updateHouseholdAction(
+      undefined,
+      form(
+        {
+          householdId: "house-1",
+          name: "Smiths",
+          studentRosterSubmitted: "1",
+        },
+        ["s1", "s2"],
+      ),
+    );
     expect(result).toEqual({ ok: true, message: "updated" });
-    expect(syncHouseholdMembers).toHaveBeenCalledWith("house-1", ["s1", "s2"]);
+    expect(mocks.updateHouseholdWithMembers).toHaveBeenCalledWith(
+      "house-1",
+      expect.objectContaining({ name: "Smiths" }),
+      { studentIds: ["s1", "s2"], syncRoster: true },
+    );
     expect(mocks.logAudit).toHaveBeenLastCalledWith(
       "staff-1",
       "UPDATE_STUDENT",
@@ -197,5 +295,33 @@ describe("updateHouseholdAction student roster sync", () => {
         members: { assigned: 1, unassigned: 1, memberCount: 2 },
       },
     );
+  });
+
+  it("does not audit a failed roster update", async () => {
+    mocks.getHouseholdById.mockResolvedValue({
+      id: "house-1",
+      name: "Smiths",
+      contactName: null,
+      contactEmail: null,
+      contactPhone: null,
+      notes: null,
+    });
+    mocks.updateHouseholdWithMembers.mockRejectedValue(new Error("invalid"));
+    const result = await updateHouseholdAction(
+      undefined,
+      form(
+        {
+          householdId: "house-1",
+          name: "Smiths",
+          studentRosterSubmitted: "1",
+        },
+        ["missing"],
+      ),
+    );
+    expect(result).toEqual({
+      error: "errorStudents",
+      fieldErrors: { studentIds: "errorStudents" },
+    });
+    expect(mocks.logAudit).not.toHaveBeenCalled();
   });
 });

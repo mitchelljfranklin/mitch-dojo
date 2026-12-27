@@ -84,6 +84,7 @@ export default async function HouseholdsPage({
     user.permissions,
     PERMISSIONS.STUDENTS_CREATE,
   );
+  const canCreateHousehold = canEdit || canCreate;
   const canViewMemberships = hasPermission(
     user.permissions,
     PERMISSIONS.MEMBERSHIPS_VIEW,
@@ -193,8 +194,13 @@ export default async function HouseholdsPage({
         title={translate("title")}
         description={translate("subtitle")}
         actions={
-          canEdit && allHouseholds.length > 0 ? (
-            <CreateHouseholdSheet students={householdStudentOptions} />
+          canCreateHousehold ? (
+            <CreateHouseholdSheet
+              students={householdStudentOptions}
+              canEditRoster={canEdit}
+              canCreate={canCreate}
+              canSendPortalLink={canEdit}
+            />
           ) : undefined
         }
       />
@@ -266,11 +272,6 @@ export default async function HouseholdsPage({
               icon="students"
               title={translate("empty")}
               description=""
-              action={
-                canEdit ? (
-                  <CreateHouseholdSheet students={householdStudentOptions} />
-                ) : undefined
-              }
             />
           ) : filteredHouseholds.length === 0 ? (
             <EmptyState
@@ -414,6 +415,8 @@ export default async function HouseholdsPage({
                                 ),
                               }}
                               students={householdStudentOptions}
+                              canCreate={canCreate}
+                              canSendPortalLink={canEdit}
                             />
                             <SendPortalLinkButton householdId={household.id} />
                           </>
