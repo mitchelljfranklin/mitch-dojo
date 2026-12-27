@@ -7,13 +7,8 @@ import { BrandMark } from "@/components/brand-mark";
 import { LocaleSwitcher } from "@/components/locale-switcher";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { SectionCard } from "@/components/section-card";
+import { MarkdownContent } from "@/components/markdown-content";
 import { getClientIp } from "@/lib/client-ip";
 import { rateLimit } from "@/lib/rate-limit";
 import {
@@ -25,7 +20,6 @@ import {
 } from "@/lib/db/portal";
 import { getPortalAccess } from "@/lib/portal-access";
 import { getStudentAgreementStatuses } from "@/lib/db/agreements";
-import ReactMarkdown from "react-markdown";
 import { PortalAgreementSignForm } from "./agreement-sign-form";
 import { PortalContactForm, PortalPreferencesForm } from "./contact-form";
 import { getMembershipsSettings } from "@/lib/settings";
@@ -59,14 +53,13 @@ export default async function PortalPage({ searchParams }: PortalPageProps) {
   if (!rateLimit("portal-page", clientIp, PORTAL_LOADS_PER_MIN)) {
     return (
       <PortalShell>
-        <Card>
-          <CardHeader>
-            <CardTitle>{translate("rateLimitedTitle")}</CardTitle>
-            <CardDescription>
-              {translate("rateLimitedDescription")}
-            </CardDescription>
-          </CardHeader>
-        </Card>
+        <SectionCard
+          flush
+          title={translate("rateLimitedTitle")}
+          description={translate("rateLimitedDescription")}
+        >
+          <></>
+        </SectionCard>
       </PortalShell>
     );
   }
@@ -76,21 +69,18 @@ export default async function PortalPage({ searchParams }: PortalPageProps) {
   if (!access) {
     return (
       <PortalShell>
-        <Card>
-          <CardHeader>
-            <CardTitle>{translate("accessTitle")}</CardTitle>
-            <CardDescription>
-              {query.error === "rate"
-                ? translate("accessRate")
-                : translate("accessExpired")}
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Button asChild size="sm">
-              <Link href="/learn/login">{translateLearner("signIn")}</Link>
-            </Button>
-          </CardContent>
-        </Card>
+        <SectionCard
+          title={translate("accessTitle")}
+          description={
+            query.error === "rate"
+              ? translate("accessRate")
+              : translate("accessExpired")
+          }
+        >
+          <Button asChild size="sm">
+            <Link href="/learn/login">{translateLearner("signIn")}</Link>
+          </Button>
+        </SectionCard>
       </PortalShell>
     );
   }
@@ -103,14 +93,13 @@ export default async function PortalPage({ searchParams }: PortalPageProps) {
   if (!studentId) {
     return (
       <PortalShell>
-        <Card>
-          <CardHeader>
-            <CardTitle>{translate("noMembersTitle")}</CardTitle>
-            <CardDescription>
-              {translate("noMembersDescription")}
-            </CardDescription>
-          </CardHeader>
-        </Card>
+        <SectionCard
+          flush
+          title={translate("noMembersTitle")}
+          description={translate("noMembersDescription")}
+        >
+          <></>
+        </SectionCard>
       </PortalShell>
     );
   }
@@ -141,14 +130,13 @@ export default async function PortalPage({ searchParams }: PortalPageProps) {
   if (!student) {
     return (
       <PortalShell>
-        <Card>
-          <CardHeader>
-            <CardTitle>{translate("notFoundTitle")}</CardTitle>
-            <CardDescription>
-              {translate("notFoundDescription")}
-            </CardDescription>
-          </CardHeader>
-        </Card>
+        <SectionCard
+          flush
+          title={translate("notFoundTitle")}
+          description={translate("notFoundDescription")}
+        >
+          <></>
+        </SectionCard>
       </PortalShell>
     );
   }
@@ -246,14 +234,13 @@ export default async function PortalPage({ searchParams }: PortalPageProps) {
       ) : null}
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <Card>
-          <CardHeader>
-            <CardTitle>{translate("progress.title")}</CardTitle>
-            <CardDescription>
-              {translate("progress.classes", { count: attendance.total })}
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="flex flex-col gap-2">
+        <SectionCard
+          title={translate("progress.title")}
+          description={translate("progress.classes", {
+            count: attendance.total,
+          })}
+        >
+          <div className="flex flex-col gap-2">
             {currentBelts.length === 0 ? (
               <p className="text-muted-foreground text-sm">
                 {translate("progress.none")}
@@ -278,17 +265,14 @@ export default async function PortalPage({ searchParams }: PortalPageProps) {
                 </div>
               ))
             )}
-          </CardContent>
-        </Card>
+          </div>
+        </SectionCard>
 
-        <Card>
-          <CardHeader>
-            <CardTitle>{translate("upcoming.title")}</CardTitle>
-            <CardDescription>
-              {translate("upcoming.description")}
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="flex flex-col gap-2">
+        <SectionCard
+          title={translate("upcoming.title")}
+          description={translate("upcoming.description")}
+        >
+          <div className="flex flex-col gap-2">
             {upcoming.length === 0 ? (
               <p className="text-muted-foreground text-sm">
                 {translate("upcoming.none")}
@@ -317,17 +301,14 @@ export default async function PortalPage({ searchParams }: PortalPageProps) {
                 </div>
               ))
             )}
-          </CardContent>
-        </Card>
+          </div>
+        </SectionCard>
 
-        <Card>
-          <CardHeader>
-            <CardTitle>{translate("attendance.title")}</CardTitle>
-            <CardDescription>
-              {translate("attendance.description")}
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="flex flex-col gap-2">
+        <SectionCard
+          title={translate("attendance.title")}
+          description={translate("attendance.description")}
+        >
+          <div className="flex flex-col gap-2">
             {attendance.recent.length === 0 ? (
               <p className="text-muted-foreground text-sm">
                 {translate("attendance.none")}
@@ -350,19 +331,18 @@ export default async function PortalPage({ searchParams }: PortalPageProps) {
                 </div>
               ))
             )}
-          </CardContent>
-        </Card>
+          </div>
+        </SectionCard>
 
-        <Card>
-          <CardHeader>
-            <CardTitle>{translate("account.title")}</CardTitle>
-            <CardDescription>
-              {invoices.outstandingCents > 0
-                ? translate("account.balance")
-                : translate("account.square")}
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="flex flex-col gap-2">
+        <SectionCard
+          title={translate("account.title")}
+          description={
+            invoices.outstandingCents > 0
+              ? translate("account.balance")
+              : translate("account.square")
+          }
+        >
+          <div className="flex flex-col gap-2">
             {invoices.rows.length === 0 ? (
               <p className="text-muted-foreground text-sm">
                 {translate("account.none")}
@@ -406,19 +386,16 @@ export default async function PortalPage({ searchParams }: PortalPageProps) {
                 ) : null}
               </>
             )}
-          </CardContent>
-        </Card>
+          </div>
+        </SectionCard>
       </div>
 
       {contact ? (
-        <Card>
-          <CardHeader>
-            <CardTitle>{translate("details.title")}</CardTitle>
-            <CardDescription>
-              {translate("details.description")}
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="flex flex-col gap-8">
+        <SectionCard
+          title={translate("details.title")}
+          description={translate("details.description")}
+        >
+          <div className="flex flex-col gap-8">
             <PortalContactForm contact={contact} />
             <div className="border-t pt-6">
               <h3 className="mb-2 text-sm font-medium">
@@ -429,18 +406,15 @@ export default async function PortalPage({ searchParams }: PortalPageProps) {
                 emailOptOut={contact.emailOptOut}
               />
             </div>
-          </CardContent>
-        </Card>
+          </div>
+        </SectionCard>
       ) : null}
 
-      <Card>
-        <CardHeader>
-          <CardTitle>{translate("documents.title")}</CardTitle>
-          <CardDescription>
-            {translate("documents.description")}
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-4">
+      <SectionCard
+        title={translate("documents.title")}
+        description={translate("documents.description")}
+      >
+        <div className="flex flex-col gap-4">
           {agreementStatuses.length === 0 ? (
             <p className="text-muted-foreground text-sm">
               {translate("documents.none")}
@@ -470,9 +444,7 @@ export default async function PortalPage({ searchParams }: PortalPageProps) {
                   )}
                 </summary>
                 <div className="mt-3 flex flex-col gap-2">
-                  <div className="prose prose-sm dark:prose-invert max-w-none">
-                    <ReactMarkdown>{status.bodyMarkdown}</ReactMarkdown>
-                  </div>
+                  <MarkdownContent markdown={status.bodyMarkdown} />
                   {status.signed && !status.reSignRequired ? (
                     <p className="text-muted-foreground text-xs">
                       {translate("documents.signedBy", {
@@ -498,8 +470,8 @@ export default async function PortalPage({ searchParams }: PortalPageProps) {
               </details>
             ))
           )}
-        </CardContent>
-      </Card>
+        </div>
+      </SectionCard>
     </PortalShell>
   );
 }
@@ -507,7 +479,7 @@ export default async function PortalPage({ searchParams }: PortalPageProps) {
 async function PortalShell({ children }: { children: React.ReactNode }) {
   const translate = await getTranslations("Portal");
   return (
-    <div className="mx-auto max-w-3xl p-6">
+    <div className="mx-auto max-w-3xl p-6" id="main-content">
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <BrandMark />
         <div className="flex items-center gap-2">

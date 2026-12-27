@@ -4,13 +4,7 @@ import { getTranslations } from "next-intl/server";
 
 import { BrandMark } from "@/components/brand-mark";
 import { LocaleSwitcher } from "@/components/locale-switcher";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { SectionCard } from "@/components/section-card";
 import { getClientIp } from "@/lib/client-ip";
 import { rateLimit } from "@/lib/rate-limit";
 import { listBookableOptions, listBookableSessions } from "@/lib/db/trials";
@@ -55,15 +49,14 @@ export default async function BookPage({ searchParams }: BookPageProps) {
   const clientIp = getClientIp(requestHeaders);
   if (!rateLimit("booking-page", clientIp, BOOKING_PAGE_LOADS_PER_MIN)) {
     return (
-      <div className="mx-auto max-w-md p-8">
-        <Card>
-          <CardHeader>
-            <CardTitle>{translate("tooManyRequestsTitle")}</CardTitle>
-            <CardDescription>
-              {translate("tooManyRequestsDescription")}
-            </CardDescription>
-          </CardHeader>
-        </Card>
+      <div className="mx-auto max-w-md p-8" id="main-content">
+        <SectionCard
+          flush
+          title={translate("tooManyRequestsTitle")}
+          description={translate("tooManyRequestsDescription")}
+        >
+          <></>
+        </SectionCard>
       </div>
     );
   }
@@ -77,7 +70,7 @@ export default async function BookPage({ searchParams }: BookPageProps) {
   const errorCode = isBookingErrorCode(query.error) ? query.error : undefined;
 
   return (
-    <div className="mx-auto max-w-lg p-6">
+    <div className="mx-auto max-w-lg p-6" id="main-content">
       <div className="mb-6 flex items-center justify-between gap-3">
         <BrandMark />
         <LocaleSwitcher />
@@ -92,45 +85,43 @@ export default async function BookPage({ searchParams }: BookPageProps) {
       </div>
 
       {query.booked ? (
-        <Card className="border-success/40 mb-4">
-          <CardHeader>
-            <CardTitle className="text-success">
-              {translate("bookedTitle")}
-            </CardTitle>
-            <CardDescription>{translate("bookedDescription")}</CardDescription>
-          </CardHeader>
-        </Card>
+        <SectionCard
+          flush
+          className="border-success/40 mb-4"
+          title={translate("bookedTitle")}
+          description={translate("bookedDescription")}
+        >
+          <></>
+        </SectionCard>
       ) : null}
       {query.error ? (
-        <Card className="border-destructive/40 mb-4">
-          <CardHeader className="pb-2">
-            <CardTitle className="text-destructive text-base">
-              {translate("errorTitle")}
-            </CardTitle>
-            <CardDescription>
-              {errorCode
-                ? translate(`errors.${errorCode}`)
-                : translate("errorFallback")}
-            </CardDescription>
-          </CardHeader>
-        </Card>
+        <SectionCard
+          flush
+          className="border-destructive/40 mb-4"
+          title={translate("errorTitle")}
+          description={
+            errorCode
+              ? translate(`errors.${errorCode}`)
+              : translate("errorFallback")
+          }
+        >
+          <></>
+        </SectionCard>
       ) : null}
 
-      <Card>
-        <CardContent className="pt-6">
-          {locations.length === 0 || disciplines.length === 0 ? (
-            <p className="text-muted-foreground text-sm">
-              {translate("unavailable")}
-            </p>
-          ) : (
-            <BookingForm
-              locations={locations}
-              disciplines={disciplines}
-              sessions={sessions}
-            />
-          )}
-        </CardContent>
-      </Card>
+      <SectionCard>
+        {locations.length === 0 || disciplines.length === 0 ? (
+          <p className="text-muted-foreground text-sm">
+            {translate("unavailable")}
+          </p>
+        ) : (
+          <BookingForm
+            locations={locations}
+            disciplines={disciplines}
+            sessions={sessions}
+          />
+        )}
+      </SectionCard>
     </div>
   );
 }

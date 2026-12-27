@@ -2,13 +2,7 @@ import { redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { SectionCard } from "@/components/section-card";
 import { countUsers } from "@/lib/db/users";
 
 import { SetupForm } from "./setup-form";
@@ -28,14 +22,11 @@ export default async function SetupPage() {
   const translate = await getTranslations("Auth.setup");
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{translate("title")}</CardTitle>
-        <CardDescription>{translate("description")}</CardDescription>
-      </CardHeader>
-      <CardContent>
-        <SetupForm />
-      </CardContent>
-    </Card>
+    <SectionCard
+      title={translate("title")}
+      description={translate("description")}
+    >
+      <SetupForm />
+    </SectionCard>
   );
 }

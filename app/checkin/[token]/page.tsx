@@ -12,6 +12,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { SectionCard } from "@/components/section-card";
 import { getClientIp } from "@/lib/client-ip";
 import {
   getCheckinPageData,
@@ -51,15 +52,14 @@ export default async function CheckinPage({
   const clientIp = getClientIp(requestHeaders);
   if (!rateLimit("checkin-page", clientIp, CHECKIN_PAGE_LOADS_PER_MIN)) {
     return (
-      <div className="mx-auto max-w-md p-8">
-        <Card>
-          <CardHeader>
-            <CardTitle>{translate("rateLimitedTitle")}</CardTitle>
-            <CardDescription>
-              {translate("rateLimitedDescription")}
-            </CardDescription>
-          </CardHeader>
-        </Card>
+      <div className="mx-auto max-w-md p-8" id="main-content">
+        <SectionCard
+          flush
+          title={translate("rateLimitedTitle")}
+          description={translate("rateLimitedDescription")}
+        >
+          <></>
+        </SectionCard>
       </div>
     );
   }
@@ -76,6 +76,7 @@ export default async function CheckinPage({
     // Kiosk mode drops the brand chrome and goes edge-to-edge so the roster
     // fills a front-desk tablet.
     <div
+      id="main-content"
       className={kiosk ? "flex min-h-svh flex-col p-4" : "mx-auto max-w-md p-6"}
     >
       <div className="mb-4 flex items-center justify-end gap-2">
@@ -99,40 +100,35 @@ export default async function CheckinPage({
       </div>
 
       {query.error === "suspended" ? (
-        <Card className="border-destructive/40 mb-4">
-          <CardHeader className="pb-2">
-            <CardTitle className="text-destructive text-base">
-              {translate("suspendedTitle")}
-            </CardTitle>
-            <CardDescription>
-              {translate("suspendedDescription")}
-            </CardDescription>
-          </CardHeader>
-        </Card>
+        <SectionCard
+          flush
+          className="border-destructive/40 mb-4"
+          title={translate("suspendedTitle")}
+          description={translate("suspendedDescription")}
+        >
+          <></>
+        </SectionCard>
       ) : null}
 
       {query.error === "agreements" ? (
-        <Card className="border-destructive/40 mb-4">
-          <CardHeader className="pb-2">
-            <CardTitle className="text-destructive text-base">
-              {translate("agreementsTitle")}
-            </CardTitle>
-            <CardDescription>
-              {translate("agreementsDescription")}
-            </CardDescription>
-          </CardHeader>
-        </Card>
+        <SectionCard
+          flush
+          className="border-destructive/40 mb-4"
+          title={translate("agreementsTitle")}
+          description={translate("agreementsDescription")}
+        >
+          <></>
+        </SectionCard>
       ) : null}
 
       {sessions.length === 0 ? (
-        <Card>
-          <CardHeader>
-            <CardTitle>{translate("noClassesTitle")}</CardTitle>
-            <CardDescription>
-              {translate("noClassesDescription")}
-            </CardDescription>
-          </CardHeader>
-        </Card>
+        <SectionCard
+          flush
+          title={translate("noClassesTitle")}
+          description={translate("noClassesDescription")}
+        >
+          <></>
+        </SectionCard>
       ) : (
         <div
           className={

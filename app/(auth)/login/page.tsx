@@ -3,13 +3,7 @@ import { redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { SectionCard } from "@/components/section-card";
 import { getCurrentUser } from "@/lib/auth";
 import { getClientIp } from "@/lib/client-ip";
 import { countUsers } from "@/lib/db/users";
@@ -135,12 +129,11 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
   });
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{organization.name}</CardTitle>
-        <CardDescription>{translate("description")}</CardDescription>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-4">
+    <SectionCard
+      title={organization.name}
+      description={translate("description")}
+    >
+      <div className="flex flex-col gap-4">
         {query.error ? (
           <p className="text-destructive text-sm" role="alert">
             {translate("denied")}
@@ -159,7 +152,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
             <LoginForm />
             <a
               href="/forgot-password"
-              className="hover:text-primary text-muted-foreground text-center text-xs hover:underline"
+              className="hover:text-primary-text text-muted-foreground text-center text-xs hover:underline"
             >
               {translate("forgot")}
             </a>
@@ -171,7 +164,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
             {translate("ssoOnly")}
           </p>
         ) : null}
-      </CardContent>
-    </Card>
+      </div>
+    </SectionCard>
   );
 }

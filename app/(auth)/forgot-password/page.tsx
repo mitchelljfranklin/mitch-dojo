@@ -2,13 +2,7 @@ import { redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { SectionCard } from "@/components/section-card";
 import { getCurrentUser } from "@/lib/auth";
 import { countUsers } from "@/lib/db/users";
 
@@ -32,14 +26,11 @@ export default async function ForgotPasswordPage() {
   const translate = await getTranslations("Auth.forgot");
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{translate("title")}</CardTitle>
-        <CardDescription>{translate("description")}</CardDescription>
-      </CardHeader>
-      <CardContent>
-        <ForgotPasswordForm />
-      </CardContent>
-    </Card>
+    <SectionCard
+      title={translate("title")}
+      description={translate("description")}
+    >
+      <ForgotPasswordForm />
+    </SectionCard>
   );
 }

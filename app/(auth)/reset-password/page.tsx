@@ -3,13 +3,7 @@ import { redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { SectionCard } from "@/components/section-card";
 import { getCurrentUser } from "@/lib/auth";
 import { countUsers } from "@/lib/db/users";
 import { findValidResetToken } from "@/lib/db/users";
@@ -42,21 +36,18 @@ export default async function ResetPasswordPage({
 
   if (!token) {
     return (
-      <Card>
-        <CardHeader>
-          <CardTitle>{translate("title")}</CardTitle>
-          <CardDescription>{translate("description")}</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <p className="text-muted-foreground text-sm">
-            {translate("missing")}{" "}
-            <Link href="/forgot-password" className="hover:underline">
-              {translate("forgotLink")}
-            </Link>
-            .
-          </p>
-        </CardContent>
-      </Card>
+      <SectionCard
+        title={translate("title")}
+        description={translate("description")}
+      >
+        <p className="text-muted-foreground text-sm">
+          {translate("missing")}{" "}
+          <Link href="/forgot-password" className="hover:underline">
+            {translate("forgotLink")}
+          </Link>
+          .
+        </p>
+      </SectionCard>
     );
   }
 
@@ -64,36 +55,30 @@ export default async function ResetPasswordPage({
 
   if (!user) {
     return (
-      <Card>
-        <CardHeader>
-          <CardTitle>{translate("title")}</CardTitle>
-          <CardDescription>{translate("description")}</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <p className="text-muted-foreground text-sm">
-            {translate("expired")}{" "}
-            <Link href="/forgot-password" className="hover:underline">
-              {translate("forgotLink")}
-            </Link>
-            .
-          </p>
-        </CardContent>
-      </Card>
+      <SectionCard
+        title={translate("title")}
+        description={translate("description")}
+      >
+        <p className="text-muted-foreground text-sm">
+          {translate("expired")}{" "}
+          <Link href="/forgot-password" className="hover:underline">
+            {translate("forgotLink")}
+          </Link>
+          .
+        </p>
+      </SectionCard>
     );
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{translate("title")}</CardTitle>
-        <CardDescription>{translate("description")}</CardDescription>
-      </CardHeader>
-      <CardContent>
-        <p className="text-muted-foreground mb-4 text-sm">
-          {translate("forUser", { email: user.email })}
-        </p>
-        <ResetPasswordForm token={token} />
-      </CardContent>
-    </Card>
+    <SectionCard
+      title={translate("title")}
+      description={translate("description")}
+    >
+      <p className="text-muted-foreground mb-4 text-sm">
+        {translate("forUser", { email: user.email })}
+      </p>
+      <ResetPasswordForm token={token} />
+    </SectionCard>
   );
 }
