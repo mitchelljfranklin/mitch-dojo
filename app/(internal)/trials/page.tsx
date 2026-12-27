@@ -164,7 +164,8 @@ export default async function TrialsPage({ searchParams }: TrialsPageProps) {
       return <span className="text-muted-foreground text-xs">—</span>;
     }
     const canMarkContacted =
-      trial.stage === "NEW" && transitions.includes("CONTACTED");
+      (trial.stage === "NEW" || trial.stage === "FIRST_CLASS") &&
+      transitions.includes("CONTACTED");
     const canReopen =
       trial.stage === "LOST" && transitions.includes("CONTACTED");
     const canLose = transitions.includes("LOST");
@@ -336,13 +337,27 @@ export default async function TrialsPage({ searchParams }: TrialsPageProps) {
           </span>
         ) : (
           <div className="flex flex-col gap-1 text-xs">
-            <span className="break-words" dir="auto">
-              {contact.email ?? contact.phone}
-            </span>
-            {contact.email && contact.phone ? (
-              <span className="text-muted-foreground" dir="auto">
+            {contact.email ? (
+              <a
+                href={`mailto:${contact.email}`}
+                className="focus-visible:ring-ring/50 break-words hover:underline focus-visible:ring-2 focus-visible:outline-none"
+                dir="auto"
+              >
+                {contact.email}
+              </a>
+            ) : null}
+            {contact.phone ? (
+              <a
+                href={`tel:${contact.phone.replace(/[^\d+]/g, "")}`}
+                className={
+                  contact.email
+                    ? "text-muted-foreground focus-visible:ring-ring/50 hover:underline focus-visible:ring-2 focus-visible:outline-none"
+                    : "focus-visible:ring-ring/50 hover:underline focus-visible:ring-2 focus-visible:outline-none"
+                }
+                dir="auto"
+              >
                 {contact.phone}
-              </span>
+              </a>
             ) : null}
             <div className="flex flex-wrap items-center gap-1">
               <Badge variant="outline" className="text-xs">
@@ -390,7 +405,10 @@ export default async function TrialsPage({ searchParams }: TrialsPageProps) {
         <InfoCallout tone="warning" title={translate("followUp.title")}>
           <div className="flex flex-wrap gap-x-4 gap-y-1">
             {followUpDue.slice(0, 3).map((item) => (
-              <span key={item.trial.studentId}>
+              <span
+                key={item.trial.studentId}
+                className="inline-flex flex-wrap items-center gap-2"
+              >
                 {translate(
                   item.source === "attended"
                     ? "followUp.attended"
@@ -399,6 +417,26 @@ export default async function TrialsPage({ searchParams }: TrialsPageProps) {
                       : "followUp.joined",
                   { name: item.trial.name, days: item.daysSince },
                 )}
+                {canEdit ? (
+                  <form action={setTrialStageAction}>
+                    <input
+                      type="hidden"
+                      name="studentId"
+                      value={item.trial.studentId}
+                    />
+                    <input type="hidden" name="stage" value="CONTACTED" />
+                    <Button
+                      type="submit"
+                      size="sm"
+                      variant="outline"
+                      className="h-7 px-2 text-xs"
+                      aria-label={`${translate("actions.markContacted")} — ${item.trial.name}`}
+                    >
+                      <Phone aria-hidden="true" className="size-3.5" />
+                      {translate("actions.markContacted")}
+                    </Button>
+                  </form>
+                ) : null}
               </span>
             ))}
             {followUpDue.length > 3 ? (
@@ -616,16 +654,27 @@ export default async function TrialsPage({ searchParams }: TrialsPageProps) {
                               translate("pipeline.noContact")
                             ) : (
                               <div className="flex flex-col gap-1">
-                                <span dir="auto">
-                                  {contact.email ?? contact.phone}
-                                </span>
-                                {contact.email && contact.phone ? (
-                                  <span
-                                    className="text-muted-foreground"
+                                {contact.email ? (
+                                  <a
+                                    href={`mailto:${contact.email}`}
+                                    className="focus-visible:ring-ring/50 hover:underline focus-visible:ring-2 focus-visible:outline-none"
+                                    dir="auto"
+                                  >
+                                    {contact.email}
+                                  </a>
+                                ) : null}
+                                {contact.phone ? (
+                                  <a
+                                    href={`tel:${contact.phone.replace(/[^\d+]/g, "")}`}
+                                    className={
+                                      contact.email
+                                        ? "text-muted-foreground focus-visible:ring-ring/50 hover:underline focus-visible:ring-2 focus-visible:outline-none"
+                                        : "focus-visible:ring-ring/50 hover:underline focus-visible:ring-2 focus-visible:outline-none"
+                                    }
                                     dir="auto"
                                   >
                                     {contact.phone}
-                                  </span>
+                                  </a>
                                 ) : null}
                                 <div className="flex flex-wrap items-center gap-1">
                                   <Badge variant="outline" className="text-xs">

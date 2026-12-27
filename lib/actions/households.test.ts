@@ -122,6 +122,21 @@ describe("createHouseholdAction", () => {
     );
   });
 
+  it("maps schema validation failures to inline field errors", async () => {
+    const result = await createHouseholdAction(
+      undefined,
+      form({ name: "", contactEmail: "not-an-email" }),
+    );
+    expect(result).toEqual({
+      error: "errorInvalid",
+      fieldErrors: {
+        name: "errorName",
+        contactEmail: "errorContactEmail",
+      },
+    });
+    expect(mocks.createHouseholdWithMembers).not.toHaveBeenCalled();
+  });
+
   it("returns a student error and skips the audit when the atomic create fails", async () => {
     mocks.requireAnyPermission.mockResolvedValue({
       id: "staff-1",
@@ -143,6 +158,25 @@ describe("createHouseholdAction", () => {
 });
 
 describe("updateHouseholdAction", () => {
+  it("maps schema validation failures to inline field errors on update", async () => {
+    const result = await updateHouseholdAction(
+      undefined,
+      form({
+        householdId: "house-1",
+        name: "",
+        contactEmail: "bad",
+      }),
+    );
+    expect(result).toEqual({
+      error: "errorInvalid",
+      fieldErrors: {
+        name: "errorName",
+        contactEmail: "errorContactEmail",
+      },
+    });
+    expect(mocks.getHouseholdById).not.toHaveBeenCalled();
+  });
+
   it("logs the actual notes change with the previous value", async () => {
     mocks.getHouseholdById.mockResolvedValue({
       id: "house-1",
