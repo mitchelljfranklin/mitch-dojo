@@ -159,7 +159,7 @@ export function InvoicesTable({
   return (
     <div className="flex flex-col gap-3">
       {canEdit && selected.size > 0 ? (
-        <div className="bg-card/95 border-primary/40 sticky top-2 z-20 flex flex-wrap items-center justify-between gap-3 rounded-xl border p-3 shadow-sm backdrop-blur">
+        <div className="bg-card/95 border-primary/40 sticky top-[calc(var(--app-header-height)+0.5rem)] z-[9] flex flex-wrap items-center justify-between gap-3 rounded-xl border p-3 shadow-sm backdrop-blur">
           <span className="text-sm font-medium" aria-live="polite">
             {translate("selected", { count: selected.size })}
           </span>

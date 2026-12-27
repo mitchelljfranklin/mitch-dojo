@@ -209,7 +209,10 @@ export default async function AdminDocumentsPage() {
         );
       })}
 
-      <div id="add-document" className="scroll-mt-6">
+      <div
+        id="add-document"
+        className="scroll-mt-[calc(var(--app-header-height)+1rem)]"
+      >
         <SectionCard
           className="border-dashed"
           title={translate("addTitle")}

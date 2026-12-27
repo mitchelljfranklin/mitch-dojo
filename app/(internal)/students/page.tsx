@@ -426,8 +426,14 @@ export default async function StudentsPage({
                 : []
             }
             plans={plans.map((plan) => ({ id: plan.id, name: plan.name }))}
+            pagination={
+              <Pagination
+                page={page}
+                pageSize={pageSize}
+                totalCount={totalCount}
+              />
+            }
           />
-          <Pagination page={page} pageSize={pageSize} totalCount={totalCount} />
         </>
       )}
     </div>

@@ -641,7 +641,7 @@ function CampaignForm({
         </SectionCard>
       </div>
 
-      <aside className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-4">
+      <aside className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-[calc(var(--app-header-height)+1rem)]">
         <SectionCard title={translate("livePreview.title")}>
           <div className="overflow-hidden rounded-lg border">
             <div className="border-b p-3">

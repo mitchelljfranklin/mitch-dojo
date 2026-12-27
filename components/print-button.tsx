@@ -13,6 +13,7 @@ export function PrintButton() {
       variant="outline"
       size="sm"
       onClick={() => window.print()}
+      className="print:hidden"
     >
       <Printer className="size-4" aria-hidden="true" />
       {translate("print")}
