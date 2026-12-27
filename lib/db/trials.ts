@@ -47,10 +47,14 @@ export type TrialRow = {
   joinedAt: Date;
   daysInTrial: number;
   lastAttendedAt: Date | null;
+  trialBookedFor: Date | null;
   email: string | null;
   phone: string | null;
+  guardianName: string | null;
   guardianEmail: string | null;
+  guardianPhone: string | null;
   locationNames: string[];
+  disciplineNames: string[];
 };
 
 export async function listTrials(now: Date = new Date()): Promise<{
@@ -65,6 +69,9 @@ export async function listTrials(now: Date = new Date()): Promise<{
     where: { trialStage: { not: null } },
     include: {
       locations: { include: { location: { select: { name: true } } } },
+      disciplines: {
+        include: { discipline: { select: { name: true } } },
+      },
     },
     orderBy: { joinedAt: "asc" },
   });
@@ -106,10 +113,14 @@ export async function listTrials(now: Date = new Date()): Promise<{
           86_400_000,
       ),
       lastAttendedAt: lastAttendedByStudent.get(trial.id) ?? null,
+      trialBookedFor: trial.trialBookedFor,
       email: trial.email,
       phone: trial.phone,
+      guardianName: trial.guardianName,
       guardianEmail: trial.guardianEmail,
+      guardianPhone: trial.guardianPhone,
       locationNames: trial.locations.map((link) => link.location.name),
+      disciplineNames: trial.disciplines.map((link) => link.discipline.name),
     });
   }
 
@@ -121,6 +132,47 @@ export async function listTrials(now: Date = new Date()): Promise<{
   ]);
 
   return { rows, convertedThisMonth, lostCount };
+}
+
+// --------------- follow-up due ---------------
+
+// Mirrors the default follow-up window in Communication settings
+// (trialFollowUpDaysAfterJoin); the page passes the configured value.
+export const TRIAL_FOLLOW_UP_DEFAULT_DAYS = 3;
+
+export type TrialFollowUpDue = {
+  trial: TrialRow;
+  source: "attended" | "booked" | "joined";
+  daysSince: number;
+};
+
+// FIRST_CLASS leads whose last sign of progress — most recent trained
+// attendance, else the booked class date, else the join date — is at least
+// `windowDays` old. Derived only from stored trial/attendance timestamps.
+export function getFollowUpDueTrials(
+  rows: TrialRow[],
+  now: Date = new Date(),
+  windowDays: number = TRIAL_FOLLOW_UP_DEFAULT_DAYS,
+): TrialFollowUpDue[] {
+  const today = utcMidnightOf(now);
+  const due: TrialFollowUpDue[] = [];
+  for (const trial of rows) {
+    if (trial.stage !== "FIRST_CLASS") continue;
+    const source: TrialFollowUpDue["source"] = trial.lastAttendedAt
+      ? "attended"
+      : trial.trialBookedFor
+        ? "booked"
+        : "joined";
+    const reference =
+      trial.lastAttendedAt ?? trial.trialBookedFor ?? trial.joinedAt;
+    const daysSince = Math.floor(
+      (today.getTime() - utcMidnightOf(reference).getTime()) / 86_400_000,
+    );
+    if (daysSince >= windowDays) {
+      due.push({ trial, source, daysSince });
+    }
+  }
+  return due.sort((a, b) => b.daysSince - a.daysSince);
 }
 
 // --------------- stage transitions ---------------

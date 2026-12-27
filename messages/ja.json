@@ -1512,12 +1512,19 @@
     "title": "体験",
     "subtitle": "トライアルパイプライン — コンタクト、ファーストクラス、コンバージョンを通じてリードを移動します。",
     "actions": {
-      "openBooking": "予約ページを開く"
+      "openBooking": "予約ページを開く",
+      "markContacted": "Mark contacted",
+      "markLost": "Mark lost",
+      "markLostTitle": "Mark trial lost?",
+      "markLostDescription": "{name} will be marked as lost and leave the open pipeline. You can reopen them later.",
+      "markLostConfirm": "Mark lost",
+      "reopen": "Reopen"
     },
     "stats": {
       "open": "オープントライアル",
       "converted": "今月変換されました",
-      "conversionRate": "コンバージョン率"
+      "conversionRate": "コンバージョン率",
+      "followUp": "Follow-up due"
     },
     "filters": {
       "all": "全て",
@@ -1545,7 +1552,15 @@
       "apply": "適用する",
       "noLocation": "場所がありません",
       "days": "{count}d",
-      "emptyFiltered": "この段階の体験はありません。"
+      "emptyFiltered": "この段階の体験はありません。",
+      "bookedFor": "Booked class",
+      "bookedLabel": "Booked",
+      "notBooked": "No class booked",
+      "lastTrained": "Last trained {date}",
+      "neverTrained": "No attendance yet",
+      "noContact": "No contact details",
+      "guardian": "Guardian contact",
+      "guardianName": "Guardian: {name}"
     },
     "convert": {
       "button": "変換する",
@@ -1563,6 +1578,26 @@
       "converted": "トライアルが変換されました。",
       "convertedEnrolled": "トライアルが変換され、登録されました。",
       "convertedInvoiced": "トライアルが変換され、登録され、最初の請求書が作成されました。"
+    },
+    "channel": {
+      "email": "Email",
+      "phone": "Phone",
+      "none": "No contact"
+    },
+    "view": {
+      "aria": "Trial view",
+      "list": "List",
+      "board": "Board"
+    },
+    "board": {
+      "emptyColumn": "No leads in this stage."
+    },
+    "followUp": {
+      "title": "Follow-up due",
+      "attended": "{name} attended {days} days ago and is still in First class.",
+      "booked": "{name} booked a class {days} days ago without a recorded attendance.",
+      "joined": "{name} has been in First class for {days} days without a recorded attendance.",
+      "more": "+{count} more"
     }
   },
   "Trainers": {

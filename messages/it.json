@@ -1512,12 +1512,19 @@
     "title": "Prove",
     "subtitle": "Pipeline di prova: sposta i lead attraverso il contatto, la prima classe e la conversione.",
     "actions": {
-      "openBooking": "Apri la pagina di prenotazione"
+      "openBooking": "Apri la pagina di prenotazione",
+      "markContacted": "Mark contacted",
+      "markLost": "Mark lost",
+      "markLostTitle": "Mark trial lost?",
+      "markLostDescription": "{name} will be marked as lost and leave the open pipeline. You can reopen them later.",
+      "markLostConfirm": "Mark lost",
+      "reopen": "Reopen"
     },
     "stats": {
       "open": "Prove aperte",
       "converted": "Convertito questo mese",
-      "conversionRate": "Tasso di conversione"
+      "conversionRate": "Tasso di conversione",
+      "followUp": "Follow-up due"
     },
     "filters": {
       "all": "Tutto",
@@ -1545,7 +1552,15 @@
       "apply": "Fare domanda a",
       "noLocation": "Nessuna posizione",
       "days": "{count}D",
-      "emptyFiltered": "Nessuna prova in questa fase."
+      "emptyFiltered": "Nessuna prova in questa fase.",
+      "bookedFor": "Booked class",
+      "bookedLabel": "Booked",
+      "notBooked": "No class booked",
+      "lastTrained": "Last trained {date}",
+      "neverTrained": "No attendance yet",
+      "noContact": "No contact details",
+      "guardian": "Guardian contact",
+      "guardianName": "Guardian: {name}"
     },
     "convert": {
       "button": "Convertire",
@@ -1563,6 +1578,26 @@
       "converted": "Prova convertita.",
       "convertedEnrolled": "Prova convertita e iscritta.",
       "convertedInvoiced": "Versione di prova convertita, registrata e creata la prima fattura."
+    },
+    "channel": {
+      "email": "Email",
+      "phone": "Phone",
+      "none": "No contact"
+    },
+    "view": {
+      "aria": "Trial view",
+      "list": "List",
+      "board": "Board"
+    },
+    "board": {
+      "emptyColumn": "No leads in this stage."
+    },
+    "followUp": {
+      "title": "Follow-up due",
+      "attended": "{name} attended {days} days ago and is still in First class.",
+      "booked": "{name} booked a class {days} days ago without a recorded attendance.",
+      "joined": "{name} has been in First class for {days} days without a recorded attendance.",
+      "more": "+{count} more"
     }
   },
   "Trainers": {

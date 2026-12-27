@@ -205,6 +205,58 @@ test.describe("trials", () => {
     await expect(page.getByText(childEmail).first()).toBeVisible();
   });
 
+  test("board view, stage counts and quick stage actions work", async ({
+    page,
+  }) => {
+    const bookerEmail = `quick-booker-${Date.now()}@example.com`;
+    await page.goto("/book");
+    await page.getByLabel("First name").fill("Quick");
+    await page.getByLabel("Last name").fill("Booker");
+    await page.getByLabel("Email").fill(bookerEmail);
+    await page.getByRole("combobox", { name: "Location" }).click();
+    await page.getByRole("option", { name: "E2E Dojo", exact: true }).click();
+    await page.getByRole("combobox", { name: "Martial art" }).click();
+    await page.getByRole("option", { name: "E2E Karate" }).click();
+    await page.getByRole("button", { name: "Book my free trial" }).click();
+    await expect(page.getByText("Booking received!")).toBeVisible();
+
+    await page.goto("/login");
+    await page.getByLabel("Email").fill(E2E_ADMIN_EMAIL);
+    await page.getByLabel("Password").fill(E2E_ADMIN_PASSWORD);
+    await page.getByRole("button", { name: "Sign in" }).click();
+    await page.waitForURL("**/dashboard");
+
+    await page.goto("/trials?view=board");
+    await expect(page.getByRole("link", { name: "Board" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    await expect(page.getByText(bookerEmail).first()).toBeVisible();
+
+    const rowPattern = new RegExp(bookerEmail.replaceAll(".", "\\."));
+    await page.goto("/trials");
+    const row = page.getByRole("row", { name: rowPattern }).first();
+    await expect(row).toBeVisible();
+    await row.getByRole("button", { name: "Mark contacted" }).click();
+    await expect(row.getByText("Contacted", { exact: true })).toBeVisible();
+
+    await row.getByRole("button", { name: "Mark lost" }).click();
+    const dialog = page.getByRole("alertdialog");
+    await dialog.getByRole("button", { name: "Mark lost" }).click();
+    await expect(page.getByRole("row", { name: rowPattern })).toHaveCount(0);
+
+    await page.goto("/trials?stage=LOST");
+    const lostRow = page.getByRole("row", { name: rowPattern }).first();
+    await expect(lostRow).toBeVisible();
+    await lostRow.getByRole("button", { name: "Reopen" }).click();
+    await expect(page.getByRole("row", { name: rowPattern })).toHaveCount(0);
+
+    await page.goto("/trials?stage=CONTACTED");
+    await expect(
+      page.getByRole("row", { name: rowPattern }).first(),
+    ).toBeVisible();
+  });
+
   test("booking form rejects missing contact details", async ({ page }) => {
     await page.goto("/book?error=contact");
     await expect(page.getByText("Something went wrong")).toBeVisible();

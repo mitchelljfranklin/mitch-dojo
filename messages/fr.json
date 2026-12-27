@@ -1512,12 +1512,19 @@
     "title": "Cours d’essai",
     "subtitle": "Pipeline d'essai : déplacez les prospects via le contact, la première classe et la conversion.",
     "actions": {
-      "openBooking": "Ouvrir la page de réservation"
+      "openBooking": "Ouvrir la page de réservation",
+      "markContacted": "Mark contacted",
+      "markLost": "Mark lost",
+      "markLostTitle": "Mark trial lost?",
+      "markLostDescription": "{name} will be marked as lost and leave the open pipeline. You can reopen them later.",
+      "markLostConfirm": "Mark lost",
+      "reopen": "Reopen"
     },
     "stats": {
       "open": "Essais ouverts",
       "converted": "Converti ce mois-ci",
-      "conversionRate": "Taux de conversion"
+      "conversionRate": "Taux de conversion",
+      "followUp": "Follow-up due"
     },
     "filters": {
       "all": "Tous",
@@ -1545,7 +1552,15 @@
       "apply": "Appliquer",
       "noLocation": "Aucun emplacement",
       "days": "{count}d",
-      "emptyFiltered": "Aucun essai à cette étape."
+      "emptyFiltered": "Aucun essai à cette étape.",
+      "bookedFor": "Booked class",
+      "bookedLabel": "Booked",
+      "notBooked": "No class booked",
+      "lastTrained": "Last trained {date}",
+      "neverTrained": "No attendance yet",
+      "noContact": "No contact details",
+      "guardian": "Guardian contact",
+      "guardianName": "Guardian: {name}"
     },
     "convert": {
       "button": "Convertir",
@@ -1563,6 +1578,26 @@
       "converted": "Essai converti.",
       "convertedEnrolled": "Essai converti et inscrit.",
       "convertedInvoiced": "Essai converti, inscrit et première facture créée."
+    },
+    "channel": {
+      "email": "Email",
+      "phone": "Phone",
+      "none": "No contact"
+    },
+    "view": {
+      "aria": "Trial view",
+      "list": "List",
+      "board": "Board"
+    },
+    "board": {
+      "emptyColumn": "No leads in this stage."
+    },
+    "followUp": {
+      "title": "Follow-up due",
+      "attended": "{name} attended {days} days ago and is still in First class.",
+      "booked": "{name} booked a class {days} days ago without a recorded attendance.",
+      "joined": "{name} has been in First class for {days} days without a recorded attendance.",
+      "more": "+{count} more"
     }
   },
   "Trainers": {

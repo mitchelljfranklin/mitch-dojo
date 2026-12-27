@@ -1512,12 +1512,19 @@
     "title": "Пробные занятия",
     "subtitle": "Пробный конвейер — перемещайте потенциальных клиентов посредством контакта, первого класса и конверсии.",
     "actions": {
-      "openBooking": "Открыть страницу бронирования"
+      "openBooking": "Открыть страницу бронирования",
+      "markContacted": "Mark contacted",
+      "markLost": "Mark lost",
+      "markLostTitle": "Mark trial lost?",
+      "markLostDescription": "{name} will be marked as lost and leave the open pipeline. You can reopen them later.",
+      "markLostConfirm": "Mark lost",
+      "reopen": "Reopen"
     },
     "stats": {
       "open": "Открытые испытания",
       "converted": "Преобразовано в этом месяце",
-      "conversionRate": "Коэффициент конверсии"
+      "conversionRate": "Коэффициент конверсии",
+      "followUp": "Follow-up due"
     },
     "filters": {
       "all": "Все",
@@ -1545,7 +1552,15 @@
       "apply": "Применять",
       "noLocation": "Нет местоположения",
       "days": "{count}д",
-      "emptyFiltered": "В этой стадии нет пробных занятий."
+      "emptyFiltered": "В этой стадии нет пробных занятий.",
+      "bookedFor": "Booked class",
+      "bookedLabel": "Booked",
+      "notBooked": "No class booked",
+      "lastTrained": "Last trained {date}",
+      "neverTrained": "No attendance yet",
+      "noContact": "No contact details",
+      "guardian": "Guardian contact",
+      "guardianName": "Guardian: {name}"
     },
     "convert": {
       "button": "Конвертировать",
@@ -1563,6 +1578,26 @@
       "converted": "Пробная версия преобразована.",
       "convertedEnrolled": "Пробная версия преобразована и зарегистрирована.",
       "convertedInvoiced": "Пробная версия преобразована, зарегистрирована и создан первый счет."
+    },
+    "channel": {
+      "email": "Email",
+      "phone": "Phone",
+      "none": "No contact"
+    },
+    "view": {
+      "aria": "Trial view",
+      "list": "List",
+      "board": "Board"
+    },
+    "board": {
+      "emptyColumn": "No leads in this stage."
+    },
+    "followUp": {
+      "title": "Follow-up due",
+      "attended": "{name} attended {days} days ago and is still in First class.",
+      "booked": "{name} booked a class {days} days ago without a recorded attendance.",
+      "joined": "{name} has been in First class for {days} days without a recorded attendance.",
+      "more": "+{count} more"
     }
   },
   "Trainers": {

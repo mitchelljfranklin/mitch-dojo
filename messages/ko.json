@@ -1512,12 +1512,19 @@
     "title": "체험",
     "subtitle": "평가판 파이프라인 — 접촉, 일류 및 전환을 통해 리드를 이동합니다.",
     "actions": {
-      "openBooking": "예약 페이지 열기"
+      "openBooking": "예약 페이지 열기",
+      "markContacted": "Mark contacted",
+      "markLost": "Mark lost",
+      "markLostTitle": "Mark trial lost?",
+      "markLostDescription": "{name} will be marked as lost and leave the open pipeline. You can reopen them later.",
+      "markLostConfirm": "Mark lost",
+      "reopen": "Reopen"
     },
     "stats": {
       "open": "공개 평가판",
       "converted": "이번 달에 전환됨",
-      "conversionRate": "전환율"
+      "conversionRate": "전환율",
+      "followUp": "Follow-up due"
     },
     "filters": {
       "all": "모두",
@@ -1545,7 +1552,15 @@
       "apply": "적용하다",
       "noLocation": "위치 없음",
       "days": "{count}디",
-      "emptyFiltered": "이 단계의 체험 신청이 없습니다."
+      "emptyFiltered": "이 단계의 체험 신청이 없습니다.",
+      "bookedFor": "Booked class",
+      "bookedLabel": "Booked",
+      "notBooked": "No class booked",
+      "lastTrained": "Last trained {date}",
+      "neverTrained": "No attendance yet",
+      "noContact": "No contact details",
+      "guardian": "Guardian contact",
+      "guardianName": "Guardian: {name}"
     },
     "convert": {
       "button": "전환하다",
@@ -1563,6 +1578,26 @@
       "converted": "평가판이 변환되었습니다.",
       "convertedEnrolled": "평가판이 변환되어 등록되었습니다.",
       "convertedInvoiced": "평가판이 변환되고 등록되었으며 첫 번째 송장이 생성되었습니다."
+    },
+    "channel": {
+      "email": "Email",
+      "phone": "Phone",
+      "none": "No contact"
+    },
+    "view": {
+      "aria": "Trial view",
+      "list": "List",
+      "board": "Board"
+    },
+    "board": {
+      "emptyColumn": "No leads in this stage."
+    },
+    "followUp": {
+      "title": "Follow-up due",
+      "attended": "{name} attended {days} days ago and is still in First class.",
+      "booked": "{name} booked a class {days} days ago without a recorded attendance.",
+      "joined": "{name} has been in First class for {days} days without a recorded attendance.",
+      "more": "+{count} more"
     }
   },
   "Trainers": {
