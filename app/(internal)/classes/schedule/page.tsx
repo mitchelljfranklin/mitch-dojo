@@ -1,7 +1,12 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { getFormatter, getTranslations } from "next-intl/server";
-import { CalendarDays, GraduationCap, Plus } from "lucide-react";
+import {
+  CalendarDays,
+  ClipboardCheck,
+  GraduationCap,
+  Plus,
+} from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -45,6 +50,10 @@ function formatTime(
 export default async function SchedulePage() {
   const user = await requirePermission(PERMISSIONS.CLASSES_VIEW);
   const canEdit = hasPermission(user.permissions, PERMISSIONS.CLASSES_EDIT);
+  const canViewAttendance = hasPermission(
+    user.permissions,
+    PERMISSIONS.ATTENDANCE_VIEW,
+  );
   const translate = await getTranslations("Classes.schedule");
   const translateClasses = await getTranslations("Classes");
   const formatter = await getFormatter();
@@ -123,7 +132,7 @@ export default async function SchedulePage() {
                       <Link
                         key={`${slot.courseId}-${slot.startTime}`}
                         href={`/classes/${slot.courseId}`}
-                        className={`hover:bg-accent/40 focus-visible:ring-ring rounded-lg border p-3 transition-colors focus-visible:ring-2 focus-visible:outline-none ${
+                        className={`hover:bg-accent/40 focus-visible:ring-ring/50 rounded-lg border p-3 transition-colors focus-visible:ring-2 focus-visible:outline-none ${
                           slot.isActive ? "" : "opacity-60"
                         }`}
                       >
@@ -138,10 +147,16 @@ export default async function SchedulePage() {
                             </Badge>
                           )}
                         </div>
-                        <p className="mt-1 truncate text-sm font-medium">
+                        <p
+                          className="mt-1 truncate text-sm font-medium"
+                          dir="auto"
+                        >
                           {slot.courseName}
                         </p>
-                        <p className="text-muted-foreground truncate text-xs">
+                        <p
+                          className="text-muted-foreground truncate text-xs"
+                          dir="auto"
+                        >
                           {slot.locationName}
                           {slot.trainerName ? ` · ${slot.trainerName}` : ""}
                         </p>
@@ -154,6 +169,38 @@ export default async function SchedulePage() {
           })}
         </div>
       )}
+
+      {slots.length > 0 ? (
+        <SectionCard
+          title={translate("actionsTitle")}
+          description={translate("actionsHint")}
+        >
+          <div className="flex flex-wrap items-center gap-2">
+            {canEdit ? (
+              <Button asChild size="sm">
+                <Link href="/classes/new">
+                  <Plus aria-hidden="true" className="size-4" />
+                  {translateClasses("actions.new")}
+                </Link>
+              </Button>
+            ) : null}
+            <Button asChild size="sm" variant="outline">
+              <Link href="/classes">
+                <GraduationCap aria-hidden="true" className="size-4" />
+                {translateClasses("actions.viewCourses")}
+              </Link>
+            </Button>
+            {canViewAttendance ? (
+              <Button asChild size="sm" variant="outline">
+                <Link href="/attendance">
+                  <ClipboardCheck aria-hidden="true" className="size-4" />
+                  {translate("viewAttendance")}
+                </Link>
+              </Button>
+            ) : null}
+          </div>
+        </SectionCard>
+      ) : null}
     </div>
   );
 }

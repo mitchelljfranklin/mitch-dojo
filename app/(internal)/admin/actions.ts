@@ -39,6 +39,7 @@ import {
   setBreakGlassHash,
 } from "@/lib/settings";
 import {
+  appearanceSettingsSchema,
   organizationSettingsSchema,
   storageSettingsSchema,
   membershipsSettingsSchema,
@@ -80,7 +81,8 @@ async function storeLogoUpload(
   return { key: fileName };
 }
 
-export type SettingsActionState = { ok: boolean; message: string } | undefined;
+export type SettingsActionState =
+  { ok: boolean; message: string; resetToken?: string } | undefined;
 
 export async function saveOrganizationSettings(
   previousState: SettingsActionState,
@@ -118,8 +120,33 @@ export async function saveAppearanceSettings(
   previousState: SettingsActionState,
   formData: FormData,
 ): Promise<SettingsActionState> {
-  await requirePermission(PERMISSIONS.SETTINGS_MANAGE);
+  const user = await requirePermission(PERMISSIONS.SETTINGS_MANAGE);
   const translate = await getTranslations("Admin.appearance");
+
+  if (formData.get("resetToDefaults") === "true") {
+    const appearance = await getAppearanceSettings();
+    const defaults = appearanceSettingsSchema.parse({});
+    await updateAppearanceSettings(defaults);
+    for (const key of [appearance.logoKey, appearance.logoDarkKey]) {
+      if (!key) continue;
+      try {
+        await storage.delete(key);
+      } catch {
+        // Best-effort; the orphan sweep cleans any leftovers.
+      }
+    }
+    await logAudit(
+      user.id,
+      AUDIT_ACTIONS.UPDATE_SETTINGS,
+      "Setting",
+      "appearance",
+    );
+    return {
+      ok: true,
+      message: translate("errors.reset"),
+      resetToken: `${Date.now()}-${Math.random().toString(36).slice(2)}`,
+    };
+  }
 
   const primaryHex = (formData.get("primaryHex") as string) || "";
   const secondaryHex = (formData.get("secondaryHex") as string) || "";
@@ -217,14 +244,12 @@ export async function saveAppearanceSettings(
     }
   }
 
-  const user = await getCurrentUser();
-  if (user)
-    await logAudit(
-      user.id,
-      AUDIT_ACTIONS.UPDATE_SETTINGS,
-      "Setting",
-      "appearance",
-    );
+  await logAudit(
+    user.id,
+    AUDIT_ACTIONS.UPDATE_SETTINGS,
+    "Setting",
+    "appearance",
+  );
   return { ok: true, message: translate("errors.saved") };
 }
 

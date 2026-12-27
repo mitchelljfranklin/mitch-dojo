@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+﻿import { describe, expect, it } from "vitest";
 
 import {
   accentForDarkBackground,
@@ -6,10 +6,10 @@ import {
   foregroundFor,
   relativeLuminance,
   textColorForTint,
-} from "./theme-tokens";
+} from "./theme-colors";
 
 describe("relativeLuminance", () => {
-  it("returns 0 for white and 1 for black", () => {
+  it("returns 1 for white and 0 for black", () => {
     expect(relativeLuminance("#ffffff")).toBeCloseTo(1, 5);
     expect(relativeLuminance("#000000")).toBeCloseTo(0, 5);
   });

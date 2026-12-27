@@ -1,8 +1,8 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { useTranslations } from "next-intl";
-import { CheckCircle2, Save } from "lucide-react";
+import { CheckCircle2, Save, Users } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -16,7 +16,12 @@ import {
   ATTENDANCE_STATUSES,
   type AttendanceStatusValue,
 } from "@/lib/schemas/attendance";
-import { cn } from "@/lib/utils";
+import {
+  statusMapFor,
+  summarizeAttendance,
+  type AttendanceStatusOrNull,
+} from "@/lib/attendance-session";
+import { attendanceStatusTintClass, cn } from "@/lib/utils";
 
 export type AttendanceStudent = {
   studentId: string;
@@ -32,31 +37,6 @@ type AttendanceFormProps = {
   students: AttendanceStudent[];
 };
 
-const SELECT_CLASS =
-  "border-input bg-background focus-visible:border-ring focus-visible:ring-ring/50 h-9 w-full rounded-md border px-3 text-sm focus-visible:ring-[3px] focus-visible:outline-none sm:w-44";
-
-function statusClass(status: AttendanceStatusValue | null): string {
-  switch (status) {
-    case "PRESENT":
-      return "border-success/30 bg-success/10 text-success-text";
-    case "LATE":
-      return "border-warning/30 bg-warning/10 text-warning-text";
-    case "EXCUSED":
-      return "border-border bg-muted text-muted-foreground";
-    case "ABSENT":
-      return "border-destructive/30 bg-destructive/10 text-destructive-text";
-    default:
-      return "";
-  }
-}
-
-function applyStatusClass(select: HTMLSelectElement) {
-  select.className = cn(
-    SELECT_CLASS,
-    statusClass(select.value as AttendanceStatusValue),
-  );
-}
-
 export function AttendanceForm({
   sessionId,
   canMark,
@@ -68,22 +48,21 @@ export function AttendanceForm({
     AttendanceActionState,
     FormData
   >(saveAttendanceAction, undefined);
+  const [statuses, setStatuses] = useState<
+    Record<string, AttendanceStatusOrNull>
+  >(() =>
+    Object.fromEntries(
+      students.map((student) => [student.studentId, student.status]),
+    ),
+  );
   useActionFeedback(state);
 
+  const summary = summarizeAttendance(
+    students.map((student) => statuses[student.studentId] ?? null),
+  );
+
   function markAllPresent() {
-    const form = document.getElementById(
-      "attendance-form",
-    ) as HTMLFormElement | null;
-    if (!form) return;
-    for (const student of students) {
-      const select = form.elements.namedItem(
-        `s_${student.studentId}`,
-      ) as HTMLSelectElement | null;
-      if (select) {
-        select.value = "PRESENT";
-        applyStatusClass(select);
-      }
-    }
+    setStatuses(statusMapFor(students, "PRESENT"));
   }
 
   return (
@@ -100,83 +79,146 @@ export function AttendanceForm({
       />
 
       {canMark ? (
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <Button
-            type="button"
-            variant="secondary"
-            size="sm"
-            onClick={markAllPresent}
+        <div className="flex flex-col gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              onClick={markAllPresent}
+            >
+              <Users aria-hidden="true" className="size-4" />
+              {translate("markAllPresent")}
+            </Button>
+            <SubmitButton
+              pending={isPending}
+              disabled={isPending}
+              icon={<Save aria-hidden="true" className="size-4" />}
+            >
+              {isPending ? translate("saving") : translate("save")}
+            </SubmitButton>
+          </div>
+          <div
+            className="flex flex-wrap items-center gap-1.5"
+            aria-live="polite"
           >
-            <CheckCircle2 aria-hidden="true" className="size-4" />
-            {translate("markAllPresent")}
-          </Button>
-          <SubmitButton
-            pending={isPending}
-            disabled={isPending}
-            icon={<Save aria-hidden="true" className="size-4" />}
-          >
-            {isPending ? translate("saving") : translate("save")}
-          </SubmitButton>
+            {ATTENDANCE_STATUSES.map((status) => {
+              const count = summary.counts[status];
+              return (
+                <Badge
+                  key={status}
+                  variant="secondary"
+                  className={cn(
+                    "text-xs tabular-nums",
+                    count > 0
+                      ? attendanceStatusTintClass(status)
+                      : "bg-muted text-muted-foreground",
+                  )}
+                >
+                  {translateStatus(status)} {count}
+                </Badge>
+              );
+            })}
+            {summary.unmarked > 0 ? (
+              <Badge variant="outline" className="text-xs tabular-nums">
+                {translate("notMarked")} {summary.unmarked}
+              </Badge>
+            ) : null}
+          </div>
         </div>
       ) : null}
 
       <div className="divide-border flex flex-col divide-y rounded-lg border">
-        {students.map((student) => (
-          <div
-            key={student.studentId}
-            className="flex flex-col gap-3 p-3 sm:flex-row sm:items-center sm:justify-between"
-          >
-            <div className="flex min-w-0 items-center gap-3">
-              {student.photoKey ? (
-                <img
-                  src={`/api/students/${student.studentId}/photo?v=${student.photoKey}`}
-                  alt=""
-                  className="size-8 shrink-0 rounded-full object-cover"
-                />
-              ) : (
-                <span className="bg-muted text-muted-foreground grid size-8 shrink-0 place-items-center rounded-full text-xs font-medium">
-                  {student.name.charAt(0)}
-                </span>
-              )}
-              <span className="truncate text-sm font-medium" dir="auto">
-                {student.name}
-              </span>
-              {student.source === "CHECKIN" ? (
-                <Badge variant="secondary" className="shrink-0 text-xs">
-                  {translate("qr")}
-                </Badge>
-              ) : null}
-            </div>
-            {canMark ? (
-              <select
-                key={`${student.studentId}-${student.status ?? "none"}`}
-                aria-label={translate("attendanceAria", { name: student.name })}
-                name={`s_${student.studentId}`}
-                defaultValue={student.status ?? "ABSENT"}
-                onChange={(event) => applyStatusClass(event.currentTarget)}
-                className={cn(SELECT_CLASS, statusClass(student.status))}
-              >
-                {ATTENDANCE_STATUSES.map((status) => (
-                  <option key={status} value={status}>
-                    {translateStatus(status)}
-                  </option>
-                ))}
-              </select>
-            ) : (
-              <Badge
-                variant={student.status ? "secondary" : "outline"}
-                className={cn(
-                  "text-xs",
-                  student.status ? statusClass(student.status) : "",
+        {students.map((student) => {
+          const current = statuses[student.studentId] ?? null;
+          return (
+            <div
+              key={student.studentId}
+              className="flex flex-col gap-3 p-3 sm:flex-row sm:items-center sm:justify-between"
+            >
+              <div className="flex min-w-0 items-center gap-3">
+                {student.photoKey ? (
+                  <img
+                    src={`/api/students/${student.studentId}/photo?v=${student.photoKey}`}
+                    alt=""
+                    className="size-8 shrink-0 rounded-full object-cover"
+                  />
+                ) : (
+                  <span className="bg-muted text-muted-foreground grid size-8 shrink-0 place-items-center rounded-full text-xs font-medium">
+                    {student.name.charAt(0)}
+                  </span>
                 )}
-              >
-                {student.status
-                  ? translateStatus(student.status)
-                  : translate("notMarked")}
-              </Badge>
-            )}
-          </div>
-        ))}
+                <span className="truncate text-sm font-medium" dir="auto">
+                  {student.name}
+                </span>
+                {student.source === "CHECKIN" ? (
+                  <Badge variant="secondary" className="shrink-0 text-xs">
+                    {translate("qr")}
+                  </Badge>
+                ) : null}
+              </div>
+              {canMark ? (
+                <div
+                  role="group"
+                  aria-label={translate("attendanceAria", {
+                    name: student.name,
+                  })}
+                  className="flex flex-wrap gap-1"
+                >
+                  <input
+                    type="hidden"
+                    name={`s_${student.studentId}`}
+                    value={current ?? ""}
+                  />
+                  {ATTENDANCE_STATUSES.map((status) => {
+                    const active = current === status;
+                    return (
+                      <button
+                        key={status}
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() =>
+                          setStatuses((previous) => ({
+                            ...previous,
+                            [student.studentId]: status,
+                          }))
+                        }
+                        className={cn(
+                          "focus-visible:ring-ring/50 rounded-md border px-2.5 py-1.5 text-xs font-semibold transition-colors focus-visible:ring-2 focus-visible:outline-none",
+                          active
+                            ? attendanceStatusTintClass(status)
+                            : "border-border bg-background text-muted-foreground hover:bg-muted/50",
+                        )}
+                      >
+                        {active ? (
+                          <CheckCircle2
+                            aria-hidden="true"
+                            className="me-1 inline size-3.5"
+                          />
+                        ) : null}
+                        {translateStatus(status)}
+                      </button>
+                    );
+                  })}
+                </div>
+              ) : (
+                <Badge
+                  variant={student.status ? "secondary" : "outline"}
+                  className={cn(
+                    "text-xs",
+                    student.status
+                      ? attendanceStatusTintClass(student.status)
+                      : "",
+                  )}
+                >
+                  {student.status
+                    ? translateStatus(student.status)
+                    : translate("notMarked")}
+                </Badge>
+              )}
+            </div>
+          );
+        })}
       </div>
 
       {state && !state.ok ? (

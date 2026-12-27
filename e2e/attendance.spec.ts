@@ -29,18 +29,36 @@ test.describe("attendance", () => {
 
     await expect(page.getByText("E2E Attend Kid")).toBeVisible();
 
-    const select = page.getByLabel("Attendance for E2E Attend Kid");
-    await expect(select).toHaveValue("ABSENT");
-    await select.selectOption("LATE");
+    const statusGroup = page.getByRole("group", {
+      name: "Attendance for E2E Attend Kid",
+    });
+    for (const label of ["Present", "Late", "Excused", "Absent"]) {
+      await expect(
+        statusGroup.getByRole("button", { name: label }),
+      ).toHaveAttribute("aria-pressed", "false");
+    }
+    await statusGroup.getByRole("button", { name: "Late" }).click();
     await page.getByRole("button", { name: "Save attendance" }).click();
-    await expect(page.getByText("Attendance saved.")).toBeVisible();
-    await expect(page.getByLabel("Attendance for E2E Attend Kid")).toHaveValue(
-      "LATE",
-    );
+    await expect(page.getByText("Attendance saved.").first()).toBeVisible();
+    await page.reload();
+    await expect(
+      page
+        .getByRole("group", { name: "Attendance for E2E Attend Kid" })
+        .getByRole("button", { name: "Late" }),
+    ).toHaveAttribute("aria-pressed", "true");
     // Leave the sheet ABSENT so the public check-in spec starts unchecked.
-    await select.selectOption("ABSENT");
+    await page
+      .getByRole("group", { name: "Attendance for E2E Attend Kid" })
+      .getByRole("button", { name: "Absent" })
+      .click();
     await page.getByRole("button", { name: "Save attendance" }).click();
-    await expect(page.getByText("Attendance saved.")).toBeVisible();
+    await expect(page.getByText("Attendance saved.").first()).toBeVisible();
+    await page.reload();
+    await expect(
+      page
+        .getByRole("group", { name: "Attendance for E2E Attend Kid" })
+        .getByRole("button", { name: "Absent" }),
+    ).toHaveAttribute("aria-pressed", "true");
   });
 
   test("attendance browser lists past sessions and opens their sheet", async ({

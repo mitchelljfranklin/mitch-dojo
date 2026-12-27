@@ -4,8 +4,10 @@ import { type ComponentProps, type ReactNode, useActionState } from "react";
 import { useTranslations } from "next-intl";
 import { KeyRound, Save } from "lucide-react";
 
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { CopyLink } from "@/components/copy-link";
+import { InfoCallout } from "@/components/info-callout";
 import { Input } from "@/components/ui/input";
 import { FormField } from "@/components/ui/form-field";
 import { Label } from "@/components/ui/label";
@@ -249,15 +251,24 @@ export function SsoForm(props: SsoFormProps) {
         </div>
       </form>
 
-      <div className="border-border/60 flex flex-col gap-3 rounded-lg border border-dashed p-4">
-        <div className="grid gap-1">
-          <h3 className="text-sm font-semibold">
-            {translate("breakGlassTitle")}
-          </h3>
-          <p className="text-muted-foreground text-xs">
-            {translate("breakGlassHint")}
-          </p>
+      <div className="border-destructive/25 bg-destructive/5 flex flex-col gap-4 rounded-xl border p-4">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="flex items-start gap-3">
+            <span className="bg-destructive/10 text-destructive-text grid size-8 shrink-0 place-items-center rounded-lg">
+              <KeyRound aria-hidden="true" className="size-4" />
+            </span>
+            <h3 className="text-sm font-semibold">
+              {translate("breakGlassTitle")}
+            </h3>
+          </div>
+          <Badge
+            variant="outline"
+            className="border-destructive/30 bg-destructive/10 text-destructive-text text-xs"
+          >
+            {translate("sensitive")}
+          </Badge>
         </div>
+        <InfoCallout tone="warning">{translate("breakGlassHint")}</InfoCallout>
         <form action={breakGlassAction} className="flex items-center gap-3">
           <Button
             type="submit"

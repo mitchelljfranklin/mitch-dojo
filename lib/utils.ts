@@ -178,6 +178,25 @@ export function ragIndicatorClass(
   return ragProgressClass(score, thresholds);
 }
 
+export type AttendanceToneStatus = "PRESENT" | "LATE" | "EXCUSED" | "ABSENT";
+
+// Semantic status pill classes shared by the attendance roster controls and
+// session summary badges (border + tinted surface + AA-safe -text token).
+export function attendanceStatusTintClass(
+  status: AttendanceToneStatus,
+): string {
+  switch (status) {
+    case "PRESENT":
+      return "border-success/30 bg-success/10 text-success-text";
+    case "LATE":
+      return "border-warning/30 bg-warning/10 text-warning-text";
+    case "EXCUSED":
+      return "border-border bg-muted text-muted-foreground";
+    case "ABSENT":
+      return "border-destructive/30 bg-destructive/10 text-destructive-text";
+  }
+}
+
 export type TrialStageTone =
   "NEW" | "CONTACTED" | "FIRST_CLASS" | "CONVERTED" | "LOST";
 

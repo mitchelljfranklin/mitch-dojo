@@ -733,7 +733,10 @@
       "emptyDescription": "Adicione cursos com horários de treinamento semanais e eles aparecerão aqui.",
       "noClasses": "Sem aulas",
       "classCount": "{count, plural, one {# aula} other {# aulas}}",
-      "inactive": "Inativo"
+      "inactive": "Inativo",
+      "actionsTitle": "Ações da agenda",
+      "actionsHint": "Tarefas comuns de planejamento semanal",
+      "viewAttendance": "Presenças"
     },
     "form": {
       "name": "Nome *",
@@ -841,7 +844,8 @@
       "marked": "Marcado",
       "openSheet": "Abrir planilha",
       "notMarked": "Não marcado",
-      "markedSummary": "{marked} marcado · {trained} treinado"
+      "markedSummary": "{marked} marcado · {trained} treinado",
+      "noStudents": "Nenhum aluno atribuído."
     },
     "status": {
       "PRESENT": "Presente",
@@ -864,7 +868,14 @@
       "markAll": "Marque cada aluno e salve. Mostrando todos neste local.",
       "markDiscipline": "Marque cada aluno e salve. Mostrando {discipline} alunos (use “Mostrar a todos aqui” para visitas).",
       "readOnly": "Visualização somente leitura. Você precisa da permissão de marcação de presença para registrar presença.",
-      "assignHint": "Designe os alunos para {discipline} no {location} para anotar sua presença."
+      "assignHint": "Designe os alunos para {discipline} no {location} para anotar sua presença.",
+      "summaryTitle": "Resumo da sessão",
+      "healthTitle": "Saúde da frequência",
+      "healthAria": "Taxa de presença da sessão {percent}%",
+      "trainedCount": "{trained} / {total} treinaram",
+      "summaryEmpty": "Ainda não há presença registrada.",
+      "healthProgressAria": "Progresso de presença da sessão {percent}%",
+      "healthDescriptionSaved": "Presença salva - taxa de presença da sessão"
     },
     "form": {
       "markAllPresent": "Marcar todos os presentes",
@@ -2343,7 +2354,8 @@
         "breakGlassHint": "Gera um URL de uso único que mostra o formulário de login local por 24 horas, mesmo no modo somente SSO. Guarde-o em algum lugar seguro (gerenciador de senhas, envelope lacrado) — ele é mostrado uma vez e gerar um novo revoga o antigo.",
         "generating": "Gerando…",
         "regenerate": "Gerar URL novamente",
-        "generate": "Gerar URL"
+        "generate": "Gerar URL",
+        "sensitive": "Sensível"
       },
       "sessions": {
         "loginRateLimit": "Limite de taxa de login (por minuto)",
@@ -2403,8 +2415,6 @@
       "metaTitle": "[object Object] — Aparência",
       "title": "Aparência",
       "subtitle": "Logotipo, cores, cópia da página de reserva e layout.",
-      "cardTitle": "Aparência",
-      "cardDescription": "Personalize o logotipo, as cores, a cópia da página de reserva e o layout.",
       "logo": {
         "label": "Logotipo (fundos claros)",
         "currentAlt": "Logotipo atual",
@@ -2446,13 +2456,19 @@
         "widthHint": "Limite o conteúdo a uma largura legível, amplie listas densas ou use a tela inteira.",
         "constrained": "Restrito",
         "full": "Largura total",
-        "wide": "Largo"
+        "wide": "Largo",
+        "constrainedHint": "Páginas de leitura e formulários",
+        "wideHint": "96rem para listas e áreas de detalhe",
+        "fullHint": "Painel e análises usam sempre largura total",
+        "selected": "Selecionado"
       },
       "booking": {
         "headline": "Título da página de reserva",
         "headlineHint": "Exibido no topo da sua página de reserva pública (/book).",
         "description": "Descrição da página de reserva",
-        "descriptionHint": "Arremesso curto sob o título. O nome do dojo é mostrado acima dele automaticamente."
+        "descriptionHint": "Arremesso curto sob o título. O nome do dojo é mostrado acima dele automaticamente.",
+        "title": "Texto da página de agendamento",
+        "sectionDescription": "Texto exibido na página pública de agendamento"
       },
       "save": "Salvar aparência",
       "saving": "Salvando...",
@@ -2463,9 +2479,37 @@
         "logoNotImage": "O logotipo deve ser um arquivo de imagem.",
         "logoType": "O logotipo deve ser uma imagem PNG, JPG, GIF ou WEBP.",
         "logoContent": "O conteúdo do arquivo de logotipo não corresponde à sua extensão.",
-        "invalid": "Verifique as configurações de aparência e tente novamente.",
-        "saved": "Configurações de aparência salvas."
-      }
+        "saved": "Configurações de aparência salvas.",
+        "reset": "Aparência redefinida para os padrões."
+      },
+      "brandingTitle": "Marca",
+      "brandingDescription": "Logotipo para temas claros e escuros, e cores da marca",
+      "resetTitle": "Redefinir aparência para os padrões?",
+      "resetDescription": "Cores da marca, raio, largura da página, variante do logotipo de e-mail e textos de agendamento voltam aos padrões. Os logotipos enviados são removidos.",
+      "resetConfirm": "Redefinir padrões",
+      "previewTitle": "Prévia da marca ao vivo",
+      "previewDescription": "Usa os tokens reais, não cores fixas",
+      "previewWelcome": "Bem-vindo ao seu painel do dojo. Gerencie alunos, aulas, presenças e cobranças em um só lugar.",
+      "previewPrimaryButton": "Botão principal",
+      "previewSecondaryButton": "Secundário",
+      "previewHint": "Verifique o contraste nos modos claro e escuro. Tokens RAG, sucesso, aviso, informação e neutro são fixos; apenas primário e secundário são configuráveis aqui.",
+      "preview": {
+        "active": "Ativo",
+        "trial": "Experimental",
+        "paused": "Pausado",
+        "metadata": "Karatê"
+      },
+      "widthRulesTitle": "Regras de largura da página",
+      "widthRulesDescription": "Como a configuração global se aplica por rota",
+      "widthRules": {
+        "full": "Painel e análises",
+        "fullValue": "Sempre total",
+        "wide": "Alunos, aulas, presenças, faixas...",
+        "wideValue": "Largura mínima",
+        "setting": "Formulários, perfil, portal de aprendizagem",
+        "settingValue": "Usa a configuração"
+      },
+      "openStyleGuide": "Abrir guia de estilo ao vivo"
     },
     "users": {
       "metaTitle": "[object Object] — Usuários",
@@ -2479,8 +2523,10 @@
         "new": "Novo usuário",
         "empty": "Nenhum usuário ainda.",
         "noMatch": "Nenhum funcionário corresponde à sua pesquisa.",
-        "added": "Adicionado {date}",
-        "disabled": "Desabilitado"
+        "disabled": "Desabilitado",
+        "active": "Ativo",
+        "editAria": "Editar {name}",
+        "clearSearch": "Limpar pesquisa"
       },
       "form": {
         "addTitle": "Adicionar usuário",
@@ -2521,6 +2567,13 @@
         "emailExists": "Já existe um usuário com este e-mail.",
         "createFailed": "Não foi possível criar o usuário. Por favor, tente novamente.",
         "created": "Usuário criado."
+      },
+      "table": {
+        "staff": "Membro da equipe",
+        "role": "Função",
+        "status": "Status",
+        "added": "Adicionado",
+        "actions": "Ações"
       }
     },
     "roles": {
@@ -2719,6 +2772,11 @@
         "created": "Pausa criada.",
         "updated": "Pausa atualizada."
       }
+    },
+    "accessTabs": {
+      "aria": "Seções de gestão de acesso",
+      "title": "Usuários e funções",
+      "staff": "Usuários da equipe"
     }
   },
   "CommandPalette": {

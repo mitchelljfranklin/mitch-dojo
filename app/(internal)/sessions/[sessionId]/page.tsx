@@ -8,12 +8,17 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Link as UiLink } from "@/components/ui/link";
 import { PageHeader } from "@/components/page-header";
+import { ProgressBar } from "@/components/progress-bar";
+import { ScoreRing } from "@/components/score-ring";
 import { SectionCard } from "@/components/section-card";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { EmptyState } from "@/components/empty-state";
 import { requirePermission } from "@/lib/auth";
 import { PERMISSIONS, hasPermission } from "@/lib/permissions";
 import { getSessionRoster } from "@/lib/db/attendance";
+import { ATTENDANCE_STATUSES } from "@/lib/schemas/attendance";
+import { summarizeAttendance } from "@/lib/attendance-session";
+import { attendanceStatusTintClass, cn, ScoreThresholds } from "@/lib/utils";
 import { AttendanceForm } from "@/components/attendance-form";
 
 export const dynamic = "force-dynamic";
@@ -55,6 +60,16 @@ export default async function SessionAttendancePage({
     year: "numeric",
     timeZone: "UTC",
   });
+  const summary = summarizeAttendance(roster.map((entry) => entry.status));
+  const {
+    counts: countByStatus,
+    trained: trainedCount,
+    unmarked: unmarkedCount,
+    percent: checkInPercent,
+  } = summary;
+  const rosterKey = roster
+    .map((entry) => `${entry.studentId}:${entry.status ?? ""}:${entry.source}`)
+    .join("|");
   const isCancelled = session.status === "CANCELLED";
   const statusBadge = (
     <Badge
@@ -157,6 +172,7 @@ export default async function SessionAttendancePage({
         >
           {roster.length > 0 ? (
             <AttendanceForm
+              key={rosterKey}
               sessionId={session.id}
               canMark={canMark}
               students={roster.map((entry) => ({
@@ -187,47 +203,131 @@ export default async function SessionAttendancePage({
           )}
         </SectionCard>
 
-        <SectionCard
-          title={formattedDate}
-          description={
-            session.trainerName
-              ? translate("trainer", { name: session.trainerName })
-              : undefined
-          }
-        >
-          <dl className="flex flex-col gap-3 text-sm">
-            <div className="flex items-start justify-between gap-3">
-              <dt className="text-muted-foreground">
-                {translateAttendance("table.course")}
-              </dt>
-              <dd className="text-end font-medium" dir="auto">
-                <UiLink href={`/classes/${session.courseId}`}>
-                  {session.courseName}
-                </UiLink>
-              </dd>
+        <aside className="flex min-w-0 flex-col gap-4">
+          <SectionCard
+            title={translate("summaryTitle")}
+            description={
+              session.trainerName
+                ? `${formattedDate} · ${translate("trainer", {
+                    name: session.trainerName,
+                  })}`
+                : formattedDate
+            }
+          >
+            <div className="flex flex-col gap-4 text-sm">
+              <dl className="flex flex-col gap-3">
+                <div className="flex items-start justify-between gap-3">
+                  <dt className="text-muted-foreground">
+                    {translateAttendance("table.course")}
+                  </dt>
+                  <dd className="text-end font-medium" dir="auto">
+                    <UiLink href={`/classes/${session.courseId}`}>
+                      {session.courseName}
+                    </UiLink>
+                  </dd>
+                </div>
+                <div className="flex items-start justify-between gap-3">
+                  <dt className="text-muted-foreground">
+                    {translateAttendance("table.time")}
+                  </dt>
+                  <dd className="text-end font-mono text-xs">
+                    {session.startTime}–{session.endTime}
+                  </dd>
+                </div>
+                <div className="flex items-start justify-between gap-3">
+                  <dt className="text-muted-foreground">
+                    {translateAttendance("table.location")}
+                  </dt>
+                  <dd className="text-end font-medium" dir="auto">
+                    {session.locationName}
+                  </dd>
+                </div>
+                <div className="flex items-start justify-between gap-3">
+                  <dt className="text-muted-foreground">
+                    {translateAttendance("table.status")}
+                  </dt>
+                  <dd className="text-end">{statusBadge}</dd>
+                </div>
+              </dl>
+              {roster.length === 0 ? (
+                <p className="text-muted-foreground border-t pt-3 text-sm">
+                  {translateAttendance("table.noStudents")}
+                </p>
+              ) : null}
             </div>
-            <div className="flex items-start justify-between gap-3">
-              <dt className="text-muted-foreground">
-                {translateAttendance("table.time")}
-              </dt>
-              <dd className="text-end font-mono text-xs">
-                {session.startTime}–{session.endTime}
-              </dd>
-            </div>
-            <div className="flex items-start justify-between gap-3">
-              <dt className="text-muted-foreground">
-                {translateAttendance("table.location")}
-              </dt>
-              <dd className="text-end font-medium">{session.locationName}</dd>
-            </div>
-            <div className="flex items-start justify-between gap-3">
-              <dt className="text-muted-foreground">
-                {translateAttendance("table.status")}
-              </dt>
-              <dd className="text-end">{statusBadge}</dd>
-            </div>
-          </dl>
-        </SectionCard>
+          </SectionCard>
+
+          {roster.length > 0 ? (
+            <SectionCard
+              title={translate("healthTitle")}
+              description={translate("healthDescriptionSaved")}
+            >
+              {checkInPercent === null ? (
+                <p className="text-muted-foreground text-sm">
+                  {translate("summaryEmpty")}
+                </p>
+              ) : (
+                <div className="flex flex-col gap-4">
+                  <div className="flex items-center gap-4">
+                    <ScoreRing
+                      score={checkInPercent / 100}
+                      ariaLabel={translate("healthAria", {
+                        percent: checkInPercent,
+                      })}
+                    />
+                    <div className="min-w-0 flex-1">
+                      <p className="text-sm font-medium tabular-nums">
+                        {translate("trainedCount", {
+                          trained: trainedCount,
+                          total: roster.length,
+                        })}
+                      </p>
+                      <div className="mt-2">
+                        <ProgressBar
+                          value={checkInPercent}
+                          label={translate("healthProgressAria", {
+                            percent: checkInPercent,
+                          })}
+                          tone={
+                            checkInPercent >= ScoreThresholds.green * 100
+                              ? "rag-green"
+                              : checkInPercent >= ScoreThresholds.amber * 100
+                                ? "rag-amber"
+                                : "rag-red"
+                          }
+                        />
+                      </div>
+                    </div>
+                  </div>
+                  <div className="flex flex-wrap gap-x-3 gap-y-1.5">
+                    {ATTENDANCE_STATUSES.map((status) => {
+                      const count = countByStatus[status];
+                      return (
+                        <Badge
+                          key={status}
+                          variant="secondary"
+                          className={cn(
+                            "text-xs tabular-nums",
+                            count > 0
+                              ? attendanceStatusTintClass(status)
+                              : "bg-muted text-muted-foreground",
+                          )}
+                        >
+                          {translateAttendance(`status.${status}`)} {count}
+                        </Badge>
+                      );
+                    })}
+                    {unmarkedCount > 0 ? (
+                      <Badge variant="outline" className="text-xs tabular-nums">
+                        {translateAttendance("form.notMarked")} {unmarkedCount}
+                      </Badge>
+                    ) : null}
+                  </div>
+                </div>
+              )}
+            </SectionCard>
+          ) : null}
+        </aside>
       </div>
     </div>
   );

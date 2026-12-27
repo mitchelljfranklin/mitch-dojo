@@ -5,12 +5,15 @@ import { PageHeader } from "@/components/page-header";
 import { SectionCard } from "@/components/section-card";
 import { ScrollText } from "lucide-react";
 
+import { AdminAccessTabs } from "@/components/admin-access-tabs";
 import { PageSkeleton } from "@/components/page-skeleton";
+import { buildAdminAccessTabs } from "@/lib/admin-access";
 import { requirePermission } from "@/lib/auth";
 import { PERMISSIONS, hasPermission } from "@/lib/permissions";
 import { parsePageParam, parsePageSizeParam } from "@/lib/query-params";
 import { getAuditRetention } from "@/lib/settings";
 import { listStaffAccounts } from "@/lib/db/users";
+import { listRoles } from "@/lib/db/roles";
 
 import { AuditForm } from "../audit-form";
 import { RetentionForm } from "../retention-form";
@@ -37,12 +40,41 @@ export default async function AdminAuditPage({
     PERMISSIONS.SETTINGS_MANAGE,
   );
   const translate = await getTranslations("Admin.audit");
+  const translateTabs = await getTranslations("Admin.accessTabs");
+  const translateRoles = await getTranslations("Admin.roles");
+  const canViewUsers = hasPermission(
+    user.permissions,
+    PERMISSIONS.USERS_MANAGE,
+  );
+  const canViewRoles = hasPermission(
+    user.permissions,
+    PERMISSIONS.ROLES_MANAGE,
+  );
   const auditRetention = await getAuditRetention();
   const query = await searchParams;
-  const users = (await listStaffAccounts()).map((account) => ({
+  const [staffAccounts, roles] = await Promise.all([
+    listStaffAccounts(),
+    canViewRoles ? listRoles() : Promise.resolve([]),
+  ]);
+  const users = staffAccounts.map((account) => ({
     id: account.id,
     name: account.name,
   }));
+  const tabs = buildAdminAccessTabs({
+    current: "audit",
+    canViewUsers,
+    canViewRoles,
+    canViewAudit: true,
+    labels: {
+      users: translateTabs("staff"),
+      roles: translateRoles("title"),
+      audit: translate("title"),
+    },
+    counts: {
+      ...(canViewUsers ? { users: staffAccounts.length } : {}),
+      ...(canViewRoles ? { roles: roles.length } : {}),
+    },
+  });
 
   return (
     <div className="flex flex-col gap-6">
@@ -51,6 +83,8 @@ export default async function AdminAuditPage({
         title={translate("title")}
         description={translate("subtitle")}
       />
+
+      <AdminAccessTabs label={translateTabs("aria")} items={tabs} />
 
       <SectionCard
         title={translate("cardTitle")}

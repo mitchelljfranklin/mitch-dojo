@@ -733,7 +733,10 @@
       "emptyDescription": "毎週のトレーニング時間を含むコースを追加すると、ここに表示されます。",
       "noClasses": "授業はありません",
       "classCount": "{count, plural, one {# クラス} other {# クラス}}",
-      "inactive": "非アクティブ"
+      "inactive": "非アクティブ",
+      "actionsTitle": "スケジュール操作",
+      "actionsHint": "週間計画のよく使う操作",
+      "viewAttendance": "出席"
     },
     "form": {
       "name": "名前 *",
@@ -841,7 +844,8 @@
       "marked": "マーク付き",
       "openSheet": "オープンシート",
       "notMarked": "マークなし",
-      "markedSummary": "{marked} マーク付き・ {trained} 訓練された"
+      "markedSummary": "{marked} マーク付き・ {trained} 訓練された",
+      "noStudents": "担当生徒がいません。"
     },
     "status": {
       "PRESENT": "現在",
@@ -864,7 +868,14 @@
       "markAll": "各生徒にマークを付けて保存します。この場所にいる全員を表示します。",
       "markDiscipline": "各生徒にマークを付けて保存します。表示中 {discipline} 学生（ドロップインの場合は「ここで全員を表示」を使用してください）。",
       "readOnly": "読み取り専用ビュー。出席を記録するには、出席マークの許可が必要です。",
-      "assignHint": "学生を以下に割り当てます {discipline} で {location} 彼らの出席を取るために。"
+      "assignHint": "学生を以下に割り当てます {discipline} で {location} 彼らの出席を取るために。",
+      "summaryTitle": "セッション概要",
+      "healthTitle": "出席状況",
+      "healthAria": "セッション出席率 {percent}%",
+      "trainedCount": "{trained} / {total} 名参加",
+      "summaryEmpty": "まだ出席が記録されていません。",
+      "healthProgressAria": "セッション出席進捗 {percent}%",
+      "healthDescriptionSaved": "保存済み出席 - セッション出席率"
     },
     "form": {
       "markAllPresent": "出席者全員にマークを付ける",
@@ -2343,7 +2354,8 @@
         "breakGlassHint": "SSO 専用モードでも、ローカル サインイン フォームを 24 時間表示する使い捨て URL を生成します。それを安全な場所 ​​(パスワード マネージャー、封印された封筒) に保管します。これは一度表示され、新しいものを生成すると古いものが取り消されます。",
         "generating": "生成中…",
         "regenerate": "URLを再生成",
-        "generate": "URLの生成"
+        "generate": "URLの生成",
+        "sensitive": "機密"
       },
       "sessions": {
         "loginRateLimit": "ログイン速度制限 (1 分あたり)",
@@ -2403,8 +2415,6 @@
       "metaTitle": "[object Object] — 外観",
       "title": "外観",
       "subtitle": "ロゴ、色、予約ページのコピー、レイアウト。",
-      "cardTitle": "外観",
-      "cardDescription": "ロゴ、色、予約ページのコピー、レイアウトをカスタマイズします。",
       "logo": {
         "label": "ロゴ (明るい背景)",
         "currentAlt": "現在のロゴ",
@@ -2446,13 +2456,19 @@
         "widthHint": "コンテンツを読みやすい幅に制限し、密集したリストを広げるか、全画面を使用します。",
         "constrained": "制約された",
         "full": "全幅",
-        "wide": "ワイド"
+        "wide": "ワイド",
+        "constrainedHint": "閲覧・フォームページ",
+        "wideHint": "リストと詳細ワークスペース用の96rem",
+        "fullHint": "ダッシュボードと分析は常に全幅",
+        "selected": "選択中"
       },
       "booking": {
         "headline": "予約ページの見出し",
         "headlineHint": "公開予約ページ (/book) の上部に表示されます。",
         "description": "予約ページの説明",
-        "descriptionHint": "ヘッドラインの下に短いピッチ。その上に道場名が自動的に表示されます。"
+        "descriptionHint": "ヘッドラインの下に短いピッチ。その上に道場名が自動的に表示されます。",
+        "title": "予約ページの文言",
+        "sectionDescription": "公開予約ページに表示される文言"
       },
       "save": "外観の保存",
       "saving": "保存中...",
@@ -2463,9 +2479,37 @@
         "logoNotImage": "ロゴは画像ファイルである必要があります。",
         "logoType": "ロゴは PNG、JPG、GIF、または WEBP 画像である必要があります。",
         "logoContent": "ロゴ ファイルの内容が拡張子と一致しません。",
-        "invalid": "外観設定を確認して、再試行してください。",
-        "saved": "外観設定が保存されました。"
-      }
+        "saved": "外観設定が保存されました。",
+        "reset": "外観をデフォルトに戻しました。"
+      },
+      "brandingTitle": "ブランディング",
+      "brandingDescription": "ライト・ダークテーマ用ロゴとブランドカラー",
+      "resetTitle": "外観をデフォルトにリセットしますか？",
+      "resetDescription": "ブランドカラー、角丸、ページ幅、メールロゴの種類、予約ページの文言がデフォルトに戻ります。アップロードしたロゴは削除されます。",
+      "resetConfirm": "デフォルトに戻す",
+      "previewTitle": "ライブブランドプレビュー",
+      "previewDescription": "固定色ではなく実際のトークンを使用",
+      "previewWelcome": "道場ダッシュボードへようこそ。生徒、クラス、出席、請求を一か所で管理できます。",
+      "previewPrimaryButton": "プライマリボタン",
+      "previewSecondaryButton": "セカンダリ",
+      "previewHint": "ライト・ダーク両モードでコントラストを確認してください。RAG、成功、警告、情報、中立トークンは固定で、変更できるのはプライマリとセカンダリのみです。",
+      "preview": {
+        "active": "アクティブ",
+        "trial": "体験",
+        "paused": "一時停止",
+        "metadata": "空手"
+      },
+      "widthRulesTitle": "ページ幅のルール",
+      "widthRulesDescription": "グローバル設定がルートごとに適用される方法",
+      "widthRules": {
+        "full": "ダッシュボードと分析",
+        "fullValue": "常に全幅",
+        "wide": "生徒、クラス、出席、帯...",
+        "wideValue": "最小ワイド",
+        "setting": "フォーム、プロフィール、学習ポータル",
+        "settingValue": "設定に従う"
+      },
+      "openStyleGuide": "ライブスタイルガイドを開く"
     },
     "users": {
       "metaTitle": "[object Object] — ユーザー",
@@ -2479,8 +2523,10 @@
         "new": "新規ユーザー",
         "empty": "まだユーザーがいません。",
         "noMatch": "検索に一致するスタッフはいません。",
-        "added": "追加した {date}",
-        "disabled": "無効"
+        "disabled": "無効",
+        "active": "有効",
+        "editAria": "{name} を編集",
+        "clearSearch": "検索をクリア"
       },
       "form": {
         "addTitle": "ユーザーの追加",
@@ -2521,6 +2567,13 @@
         "emailExists": "このメールアドレスを持つユーザーはすでに存在します。",
         "createFailed": "ユーザーを作成できませんでした。もう一度試してください。",
         "created": "ユーザーが作成されました。"
+      },
+      "table": {
+        "staff": "スタッフ",
+        "role": "ロール",
+        "status": "ステータス",
+        "added": "追加日",
+        "actions": "操作"
       }
     },
     "roles": {
@@ -2719,6 +2772,11 @@
         "created": "休業を作成しました。",
         "updated": "休業を更新しました。"
       }
+    },
+    "accessTabs": {
+      "aria": "アクセス管理セクション",
+      "title": "ユーザーとロール",
+      "staff": "スタッフユーザー"
     }
   },
   "CommandPalette": {

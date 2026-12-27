@@ -13,6 +13,7 @@ next piece.
 ## Part A — Turn the four mock-ups into real screens
 
 ### A1. Dashboard & daily operations (`mockups/ui-review-dashboard.html`)
+**Status:** Done — realised, peer-reviewed PASS, committed (`1969989`).
 **Current:** stat grid + overdue list/getting-started; no header actions,
 today's classes, needs-attention queue, trial follow-ups, quick actions,
 attendance health, upcoming gradings or recent activity.
@@ -34,6 +35,7 @@ attendance health, upcoming gradings or recent activity.
 - Tests for new data helpers; peer review; i18n keys in all 12 catalogs.
 
 ### A2. Students list & student detail (`mockups/ui-review-students.html`)
+**Status:** Done — realised, peer-reviewed PASS (fixes verified).
 **Current:** list has filters/table/bulk actions; no discipline filter, status
 summary, view toggle or card view; detail order differs from mock-up (profile in
 rail vs main; attendance/belt placement).
@@ -50,6 +52,8 @@ rail vs main; attendance/belt placement).
   natural.
 
 ### A3. Session attendance & weekly schedule (`mockups/ui-review-attendance.html`)
+**Status:** Done — realised, peer-reviewed PASS (fixes verified); segmented
+roster sends only explicit marks, rail labelled as saved attendance.
 **Current:** session page has roster form + date fact card; roster uses select
 dropdowns; no live counts or session attendance health ring; weekly schedule has
 day cards but no schedule actions card.
@@ -66,6 +70,9 @@ day cards but no schedule actions card.
   state.
 
 ### A4. Admin appearance & users/roles (`mockups/ui-review-admin.html`)
+**Status:** Done — realised, peer-reviewed PASS (two rounds: reset persistence,
+light/dark preview, inert preview controls, break-glass panel, admin-access
+builder + component render tests, reset integration test).
 **Current:** appearance is a single long form; no live preview, width cards or
 reset action; users/roles are separate pages without shared tabs; users manager
 is a list rather than a table; break-glass lives on Sign-in & SSO.

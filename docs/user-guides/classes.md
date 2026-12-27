@@ -45,7 +45,7 @@ Inside a break no new sessions are generated, so the timetable, check-in, member
 
 ## Timetable
 
-The schedule page shows the week's timetable — courses as columns, weekdays as rows, per location. Open any session from it to take attendance.
+The schedule page shows the week's timetable as responsive weekday cards (time, course, location, coach, with inactive classes marked neutrally). Open a course from any slot to see its sessions or take attendance; a **Schedule actions** card links to **New course**, **View courses**, and **Attendance** when permitted.
 
 ## Permissions
 

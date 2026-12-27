@@ -6,6 +6,7 @@ import { useFormatter, useTranslations } from "next-intl";
 import {
   Ban,
   CheckCircle2,
+  Pencil,
   Plus,
   RotateCcw,
   Save,
@@ -17,9 +18,18 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { ConfirmDialog } from "@/components/confirm-dialog";
+import { DataTableShell, TableFrame } from "@/components/data-table-shell";
 import { EmptyState } from "@/components/empty-state";
 import { FilterBar, FilterField } from "@/components/filter-bar";
 import { Input } from "@/components/ui/input";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { FormField } from "@/components/ui/form-field";
 import { Label } from "@/components/ui/label";
 import {
@@ -126,10 +136,14 @@ function NewUserForm({
         )}
       </FormField>
       <SheetFooter className="px-0">
-        <Button type="submit" disabled={isPending}>
-          <Plus aria-hidden="true" className="size-4" />
+        <SubmitButton
+          type="submit"
+          pending={isPending}
+          disabled={isPending}
+          icon={<Plus aria-hidden="true" className="size-4" />}
+        >
           {isPending ? translate("creating") : translate("create")}
-        </Button>
+        </SubmitButton>
         <Button type="button" variant="outline" onClick={onClose}>
           <X aria-hidden="true" className="size-4" />
           {translate("cancel")}
@@ -307,6 +321,7 @@ export function UsersManager({
   currentUserId: string;
 }) {
   const translate = useTranslations("Admin.users.manager");
+  const translatePage = useTranslations("Admin.users");
   const translateForm = useTranslations("Admin.users.form");
   const translateRoles = useTranslations("Admin.roles");
   const systemRoleNames = new Set<string>(Object.values(SYSTEM_ROLE_NAMES));
@@ -338,7 +353,6 @@ export function UsersManager({
   return (
     <div className="flex flex-col gap-4">
       <FilterBar
-        embedded
         trailing={
           <Button size="sm" onClick={() => setEditing("new")}>
             <Plus aria-hidden="true" className="size-4" />
@@ -360,59 +374,145 @@ export function UsersManager({
         </FilterField>
       </FilterBar>
 
-      {filtered.length === 0 ? (
-        users.length === 0 ? (
-          <EmptyState
-            compact
-            icon="students"
-            title={translate("empty")}
-            description={translateForm("addDescription")}
-          />
+      <DataTableShell
+        title={translatePage("cardTitle")}
+        description={translatePage("cardDescription")}
+      >
+        {filtered.length === 0 ? (
+          <div className="p-6">
+            {users.length === 0 ? (
+              <EmptyState
+                compact
+                icon="students"
+                title={translate("empty")}
+                description={translateForm("addDescription")}
+                action={
+                  <Button size="sm" onClick={() => setEditing("new")}>
+                    <Plus aria-hidden="true" className="size-4" />
+                    {translate("new")}
+                  </Button>
+                }
+              />
+            ) : (
+              <EmptyState
+                compact
+                icon="generic"
+                title={translate("noMatch")}
+                action={
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => setQuery("")}
+                  >
+                    {translate("clearSearch")}
+                  </Button>
+                }
+              />
+            )}
+          </div>
         ) : (
-          <p className="text-muted-foreground text-sm">
-            {translate("noMatch")}
-          </p>
-        )
-      ) : (
-        <div className="border-border/60 flex flex-col divide-y rounded-lg border">
-          {filtered.map((user) => (
-            <button
-              key={user.id}
-              type="button"
-              onClick={() => setEditing(user)}
-              className="hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:ring-ring/50 flex flex-wrap items-center justify-between gap-2 p-3 text-start outline-none focus-visible:ring-2"
-            >
-              <div className="flex min-w-0 flex-col">
-                <span className="text-sm font-medium break-words">
-                  {user.name}{" "}
-                  <span className="text-muted-foreground text-xs font-normal">
-                    {user.email}
-                  </span>
-                </span>
-                <span className="text-muted-foreground text-xs">
-                  {translate("added", {
-                    date: formatter.dateTime(new Date(user.createdAt), {
-                      day: "2-digit",
-                      month: "short",
-                      year: "numeric",
-                    }),
-                  })}
-                </span>
-              </div>
-              <div className="flex flex-wrap items-center gap-1.5">
-                <Badge variant="secondary" className="text-xs">
-                  {roleLabel(user.roleName)}
-                </Badge>
-                {user.disabled ? (
-                  <Badge variant="outline" className="text-xs">
-                    {translate("disabled")}
-                  </Badge>
-                ) : null}
-              </div>
-            </button>
-          ))}
-        </div>
-      )}
+          <TableFrame embedded>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>{translatePage("table.staff")}</TableHead>
+                  <TableHead>{translatePage("table.role")}</TableHead>
+                  <TableHead>{translatePage("table.status")}</TableHead>
+                  <TableHead className="hidden md:table-cell">
+                    {translatePage("table.added")}
+                  </TableHead>
+                  <TableHead className="text-end">
+                    <span className="sr-only">
+                      {translatePage("table.actions")}
+                    </span>
+                  </TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {filtered.map((user) => (
+                  <TableRow key={user.id}>
+                    <TableCell>
+                      <div className="flex min-w-0 items-center gap-3">
+                        <span
+                          className="bg-muted text-muted-foreground grid size-8 shrink-0 place-items-center rounded-full text-xs font-medium"
+                          aria-hidden="true"
+                        >
+                          {user.name
+                            .split(" ")
+                            .map((part) => part.charAt(0))
+                            .join("")
+                            .slice(0, 2)
+                            .toUpperCase()}
+                        </span>
+                        <div className="flex min-w-0 flex-col">
+                          <span
+                            className="truncate text-sm font-medium"
+                            dir="auto"
+                          >
+                            {user.name}
+                          </span>
+                          <span
+                            className="text-muted-foreground truncate text-xs"
+                            dir="auto"
+                          >
+                            {user.email}
+                          </span>
+                        </div>
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      <Badge
+                        variant="secondary"
+                        className={
+                          user.roleName === SYSTEM_ROLE_NAMES.ADMIN
+                            ? "bg-primary/10 text-primary-text text-xs"
+                            : "text-xs"
+                        }
+                      >
+                        {roleLabel(user.roleName)}
+                      </Badge>
+                    </TableCell>
+                    <TableCell>
+                      <Badge
+                        variant="secondary"
+                        className={
+                          user.disabled
+                            ? "bg-muted text-muted-foreground text-xs"
+                            : "bg-success/10 text-success-text text-xs"
+                        }
+                      >
+                        {user.disabled
+                          ? translate("disabled")
+                          : translate("active")}
+                      </Badge>
+                    </TableCell>
+                    <TableCell className="text-muted-foreground hidden text-sm tabular-nums md:table-cell">
+                      {formatter.dateTime(new Date(user.createdAt), {
+                        day: "2-digit",
+                        month: "short",
+                        year: "numeric",
+                      })}
+                    </TableCell>
+                    <TableCell className="text-end">
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => setEditing(user)}
+                        aria-label={translate("editAria", {
+                          name: user.name,
+                        })}
+                      >
+                        <Pencil aria-hidden="true" className="size-4" />
+                      </Button>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </TableFrame>
+        )}
+      </DataTableShell>
 
       <Sheet
         open={isOpen}

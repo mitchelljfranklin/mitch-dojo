@@ -733,7 +733,10 @@
       "emptyDescription": "Aggiungi corsi con orari di formazione settimanali e appariranno qui.",
       "noClasses": "Nessuna lezione",
       "classCount": "{count, plural, one {# classe} other {# classi}}",
-      "inactive": "Inattivo"
+      "inactive": "Inattivo",
+      "actionsTitle": "Azioni orario",
+      "actionsHint": "Attività comuni per la pianificazione settimanale",
+      "viewAttendance": "Presenze"
     },
     "form": {
       "name": "Nome *",
@@ -841,7 +844,8 @@
       "marked": "Segnato",
       "openSheet": "Foglio aperto",
       "notMarked": "Non segnato",
-      "markedSummary": "{marked} contrassegnato · {trained} addestrato"
+      "markedSummary": "{marked} contrassegnato · {trained} addestrato",
+      "noStudents": "Nessuno studente assegnato."
     },
     "status": {
       "PRESENT": "Presente",
@@ -864,7 +868,14 @@
       "markAll": "Contrassegna ogni studente e salva. Mostrando tutti in questa posizione.",
       "markDiscipline": "Contrassegna ogni studente e salva. Mostrare {discipline} studenti (utilizzare \"Mostra tutti qui\" per i drop-in).",
       "readOnly": "Visualizzazione di sola lettura. Per registrare le presenze è necessaria l'autorizzazione al contrassegno delle presenze.",
-      "assignHint": "Assegna gli studenti a {discipline} A {location} per prendere la loro presenza."
+      "assignHint": "Assegna gli studenti a {discipline} A {location} per prendere la loro presenza.",
+      "summaryTitle": "Riepilogo sessione",
+      "healthTitle": "Salute presenze",
+      "healthAria": "Tasso di presenza della sessione {percent}%",
+      "trainedCount": "{trained} / {total} hanno partecipato",
+      "summaryEmpty": "Nessuna presenza ancora registrata.",
+      "healthProgressAria": "Progresso presenze della sessione {percent}%",
+      "healthDescriptionSaved": "Presenze salvate - tasso di presenza della sessione"
     },
     "form": {
       "markAllPresent": "Segna tutti i presenti",
@@ -2343,7 +2354,8 @@
         "breakGlassHint": "Genera un URL monouso che mostra il modulo di accesso locale per 24 ore, anche in modalità solo SSO. Conservalo in un posto sicuro (gestore password, busta sigillata): viene mostrato una volta e generarne uno nuovo revoca quello vecchio.",
         "generating": "Generazione…",
         "regenerate": "Rigenera URL",
-        "generate": "Genera URL"
+        "generate": "Genera URL",
+        "sensitive": "Riservato"
       },
       "sessions": {
         "loginRateLimit": "Limite di velocità di accesso (al minuto)",
@@ -2403,8 +2415,6 @@
       "metaTitle": "[object Object] — Aspetto",
       "title": "Aspetto",
       "subtitle": "Logo, colori, testo della pagina di prenotazione e layout.",
-      "cardTitle": "Aspetto",
-      "cardDescription": "Personalizza il logo, i colori, il testo della pagina di prenotazione e il layout.",
       "logo": {
         "label": "Logo (sfondi chiari)",
         "currentAlt": "Marchio attuale",
@@ -2446,13 +2456,19 @@
         "widthHint": "Limita i contenuti a una larghezza leggibile, allarga gli elenchi densi o usa l'intero schermo.",
         "constrained": "Costretto",
         "full": "Tutta la larghezza",
-        "wide": "Ampio"
+        "wide": "Ampio",
+        "constrainedHint": "Pagine di lettura e moduli",
+        "wideHint": "96rem per elenchi e spazi di dettaglio",
+        "fullHint": "Dashboard e analisi usano sempre tutta la larghezza",
+        "selected": "Selezionato"
       },
       "booking": {
         "headline": "Titolo della pagina di prenotazione",
         "headlineHint": "Visualizzato nella parte superiore della pagina di prenotazione pubblica (/prenota).",
         "description": "Descrizione della pagina di prenotazione",
-        "descriptionHint": "Passo breve sotto il titolo. Il nome del dojo viene mostrato automaticamente sopra di esso."
+        "descriptionHint": "Passo breve sotto il titolo. Il nome del dojo viene mostrato automaticamente sopra di esso.",
+        "title": "Testo pagina prenotazione",
+        "sectionDescription": "Testo mostrato nella pagina pubblica di prenotazione"
       },
       "save": "Salva l'aspetto",
       "saving": "Risparmio...",
@@ -2463,9 +2479,37 @@
         "logoNotImage": "Il logo deve essere un file immagine.",
         "logoType": "Il logo deve essere un'immagine PNG, JPG, GIF o WEBP.",
         "logoContent": "Il contenuto del file del logo non corrisponde alla sua estensione.",
-        "invalid": "Controlla le impostazioni dell'aspetto e riprova.",
-        "saved": "Impostazioni di aspetto salvate."
-      }
+        "saved": "Impostazioni di aspetto salvate.",
+        "reset": "Aspetto ripristinato ai valori predefiniti."
+      },
+      "brandingTitle": "Branding",
+      "brandingDescription": "Logo per temi chiari e scuri, più colori del marchio",
+      "resetTitle": "Ripristinare l'aspetto ai valori predefiniti?",
+      "resetDescription": "Colori del marchio, raggio, larghezza pagina, variante del logo email e testi di prenotazione tornano ai valori predefiniti. I loghi caricati vengono rimossi.",
+      "resetConfirm": "Ripristina predefiniti",
+      "previewTitle": "Anteprima brand dal vivo",
+      "previewDescription": "Usa i token reali, non colori fissi",
+      "previewWelcome": "Benvenuto nella dashboard del tuo dojo. Gestisci studenti, corsi, presenze e fatturazione in un unico posto.",
+      "previewPrimaryButton": "Pulsante primario",
+      "previewSecondaryButton": "Secondario",
+      "previewHint": "Verifica il contrasto in modalità chiara e scura. I token RAG, successo, avviso, info e neutro sono fissi - qui sono configurabili solo primario e secondario.",
+      "preview": {
+        "active": "Attivo",
+        "trial": "Prova",
+        "paused": "In pausa",
+        "metadata": "Karate"
+      },
+      "widthRulesTitle": "Regole larghezza pagina",
+      "widthRulesDescription": "Come l'impostazione globale si applica per rotta",
+      "widthRules": {
+        "full": "Dashboard e analisi",
+        "fullValue": "Sempre completa",
+        "wide": "Studenti, corsi, presenze, cinture...",
+        "wideValue": "Larghezza minima",
+        "setting": "Moduli, profilo, portale apprendimento",
+        "settingValue": "Usa impostazione"
+      },
+      "openStyleGuide": "Apri guida di stile dal vivo"
     },
     "users": {
       "metaTitle": "[object Object] — Utenti",
@@ -2479,8 +2523,10 @@
         "new": "Nuovo utente",
         "empty": "Nessun utente ancora.",
         "noMatch": "Nessuno staff corrisponde alla tua ricerca.",
-        "added": "Aggiunto {date}",
-        "disabled": "Disabilitato"
+        "disabled": "Disabilitato",
+        "active": "Attivo",
+        "editAria": "Modifica {name}",
+        "clearSearch": "Cancella ricerca"
       },
       "form": {
         "addTitle": "Aggiungi utente",
@@ -2521,6 +2567,13 @@
         "emailExists": "Esiste già un utente con questa email.",
         "createFailed": "Impossibile creare l'utente. Per favore riprova.",
         "created": "Utente creato."
+      },
+      "table": {
+        "staff": "Membro dello staff",
+        "role": "Ruolo",
+        "status": "Stato",
+        "added": "Aggiunto",
+        "actions": "Azioni"
       }
     },
     "roles": {
@@ -2719,6 +2772,11 @@
         "created": "Pausa creata.",
         "updated": "Pausa aggiornata."
       }
+    },
+    "accessTabs": {
+      "aria": "Sezioni gestione accessi",
+      "title": "Utenti e ruoli",
+      "staff": "Utenti staff"
     }
   },
   "CommandPalette": {

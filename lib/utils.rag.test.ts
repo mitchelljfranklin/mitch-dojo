@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  attendanceStatusTintClass,
   incidentSeverityTintClass,
   ragIndicatorClass,
   ragProgressClass,
@@ -44,6 +45,21 @@ describe("RAG score helpers", () => {
     expect(ragTextClass(0.3, thresholds)).toBe("text-[var(--rag-red-text)]");
     expect(ragTintClass(0.75, thresholds)).toBe(
       "bg-[var(--rag-green)]/10 text-[var(--rag-green-text)]",
+    );
+  });
+
+  it("maps attendance statuses to semantic tints", () => {
+    expect(attendanceStatusTintClass("PRESENT")).toBe(
+      "border-success/30 bg-success/10 text-success-text",
+    );
+    expect(attendanceStatusTintClass("LATE")).toBe(
+      "border-warning/30 bg-warning/10 text-warning-text",
+    );
+    expect(attendanceStatusTintClass("EXCUSED")).toBe(
+      "border-border bg-muted text-muted-foreground",
+    );
+    expect(attendanceStatusTintClass("ABSENT")).toBe(
+      "border-destructive/30 bg-destructive/10 text-destructive-text",
     );
   });
 

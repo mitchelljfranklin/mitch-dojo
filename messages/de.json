@@ -733,7 +733,10 @@
       "emptyDescription": "Fügen Sie Kurse mit wöchentlichen Trainingszeiten hinzu und diese werden hier angezeigt.",
       "noClasses": "Keine Kurse",
       "classCount": "{count, plural, one {# Klasse} other {# Klassen}}",
-      "inactive": "Inaktiv"
+      "inactive": "Inaktiv",
+      "actionsTitle": "Planungsaktionen",
+      "actionsHint": "Häufige Aufgaben der Wochenplanung",
+      "viewAttendance": "Anwesenheit"
     },
     "form": {
       "name": "Name *",
@@ -841,7 +844,8 @@
       "marked": "Markiert",
       "openSheet": "Blatt öffnen",
       "notMarked": "Nicht markiert",
-      "markedSummary": "{marked} markiert · {trained} ausgebildet"
+      "markedSummary": "{marked} markiert · {trained} ausgebildet",
+      "noStudents": "Keine Schüler zugewiesen."
     },
     "status": {
       "PRESENT": "Gegenwärtig",
@@ -864,7 +868,14 @@
       "markAll": "Markieren Sie jeden Schüler und speichern Sie ihn. Alle Personen an diesem Standort werden angezeigt.",
       "markDiscipline": "Markieren Sie jeden Schüler und speichern Sie ihn. Zeigt {discipline} Studenten (verwenden Sie „Hier alle anzeigen“ für Drop-Ins).",
       "readOnly": "Schreibgeschützte Ansicht. Für die Anwesenheitserfassung benötigen Sie die Erlaubnis zur Anwesenheitsvermerkung.",
-      "assignHint": "Weisen Sie die Schüler zu {discipline} bei {location} ihre Anwesenheit zu akzeptieren."
+      "assignHint": "Weisen Sie die Schüler zu {discipline} bei {location} ihre Anwesenheit zu akzeptieren.",
+      "summaryTitle": "Einheitenübersicht",
+      "healthTitle": "Anwesenheitsquote",
+      "healthAria": "Anwesenheitsquote der Einheit {percent}%",
+      "trainedCount": "{trained} / {total} trainiert",
+      "summaryEmpty": "Noch keine Anwesenheit erfasst.",
+      "healthProgressAria": "Anwesenheitsfortschritt der Einheit {percent}%",
+      "healthDescriptionSaved": "Gespeicherte Anwesenheit - Anwesenheitsquote der Einheit"
     },
     "form": {
       "markAllPresent": "Markieren Sie alle Anwesenden",
@@ -2343,7 +2354,8 @@
         "breakGlassHint": "Erzeugt eine Einweg-URL, die das lokale Anmeldeformular 24 Stunden lang anzeigt, auch im reinen SSO-Modus. Bewahren Sie es an einem sicheren Ort auf (Passwort-Manager, versiegelter Umschlag) – es wird einmal angezeigt und durch die Erstellung eines neuen wird das alte widerrufen.",
         "generating": "Generieren…",
         "regenerate": "URL neu generieren",
-        "generate": "URL generieren"
+        "generate": "URL generieren",
+        "sensitive": "Vertraulich"
       },
       "sessions": {
         "loginRateLimit": "Limit für die Anmelderate (pro Minute)",
@@ -2403,8 +2415,6 @@
       "metaTitle": "[object Object] — Erscheinungsbild",
       "title": "Erscheinungsbild",
       "subtitle": "Logo, Farben, Text der Buchungsseite und Layout.",
-      "cardTitle": "Aussehen",
-      "cardDescription": "Passen Sie das Logo, die Farben, den Text der Buchungsseite und das Layout an.",
       "logo": {
         "label": "Logo (helle Hintergründe)",
         "currentAlt": "Aktuelles Logo",
@@ -2446,13 +2456,19 @@
         "widthHint": "Begrenzen Sie Inhalte auf eine lesbare Breite, erweitern Sie dichte Listen oder nutzen Sie den ganzen Bildschirm.",
         "constrained": "Eingeschränkt",
         "full": "Volle Breite",
-        "wide": "Breit"
+        "wide": "Breit",
+        "constrainedHint": "Leseseiten und Formulare",
+        "wideHint": "96rem für Listen und Detailbereiche",
+        "fullHint": "Dashboard und Analysen nutzen immer volle Breite",
+        "selected": "Ausgewählt"
       },
       "booking": {
         "headline": "Überschrift der Buchungsseite",
         "headlineHint": "Wird oben auf Ihrer öffentlichen Buchungsseite (/book) angezeigt.",
         "description": "Beschreibung der Buchungsseite",
-        "descriptionHint": "Kurzer Pitch unter der Überschrift. Darüber wird automatisch der Dojo-Name angezeigt."
+        "descriptionHint": "Kurzer Pitch unter der Überschrift. Darüber wird automatisch der Dojo-Name angezeigt.",
+        "title": "Buchungsseitentext",
+        "sectionDescription": "Text auf der öffentlichen Buchungsseite"
       },
       "save": "Aussehen speichern",
       "saving": "Sparen...",
@@ -2463,9 +2479,37 @@
         "logoNotImage": "Das Logo muss eine Bilddatei sein.",
         "logoType": "Das Logo muss ein PNG-, JPG-, GIF- oder WEBP-Bild sein.",
         "logoContent": "Der Inhalt der Logodatei stimmt nicht mit der Erweiterung überein.",
-        "invalid": "Überprüfen Sie die Darstellungseinstellungen und versuchen Sie es erneut.",
-        "saved": "Darstellungseinstellungen gespeichert."
-      }
+        "saved": "Darstellungseinstellungen gespeichert.",
+        "reset": "Darstellung auf Standard zurückgesetzt."
+      },
+      "brandingTitle": "Branding",
+      "brandingDescription": "Logo für helle und dunkle Designs sowie Markenfarben",
+      "resetTitle": "Darstellung auf Standard zurücksetzen?",
+      "resetDescription": "Markenfarben, Radius, Seitenbreite, E-Mail-Logovariante und Buchungstexte werden zurückgesetzt. Hochgeladene Logos werden entfernt.",
+      "resetConfirm": "Standard wiederherstellen",
+      "previewTitle": "Live-Markenvorschau",
+      "previewDescription": "Verwendet die echten Tokens, keine festen Farben",
+      "previewWelcome": "Willkommen in Ihrem Dojo-Dashboard. Verwalten Sie Schüler, Kurse, Anwesenheit und Abrechnung an einem Ort.",
+      "previewPrimaryButton": "Primärer Button",
+      "previewSecondaryButton": "Sekundär",
+      "previewHint": "Kontrast in hellem und dunklem Modus prüfen. RAG-, Erfolg-, Warn-, Info- und Neutral-Tokens sind fest - nur Primär- und Sekundärfarbe sind hier einstellbar.",
+      "preview": {
+        "active": "Aktiv",
+        "trial": "Probe",
+        "paused": "Pausiert",
+        "metadata": "Karate"
+      },
+      "widthRulesTitle": "Seitenbreitenregeln",
+      "widthRulesDescription": "Wie die globale Einstellung pro Route aufgelöst wird",
+      "widthRules": {
+        "full": "Dashboard & Analysen",
+        "fullValue": "Immer voll",
+        "wide": "Schüler, Kurse, Anwesenheit, Gürtel...",
+        "wideValue": "Mindestens breit",
+        "setting": "Formulare, Profil, Lernportal",
+        "settingValue": "Nutzt Einstellung"
+      },
+      "openStyleGuide": "Live-Styleguide öffnen"
     },
     "users": {
       "metaTitle": "[object Object] — Benutzer",
@@ -2479,8 +2523,10 @@
         "new": "Neuer Benutzer",
         "empty": "Noch keine Benutzer.",
         "noMatch": "Kein Personal passt zu Ihrer Suche.",
-        "added": "Hinzugefügt {date}",
-        "disabled": "Deaktiviert"
+        "disabled": "Deaktiviert",
+        "active": "Aktiv",
+        "editAria": "{name} bearbeiten",
+        "clearSearch": "Suche löschen"
       },
       "form": {
         "addTitle": "Benutzer hinzufügen",
@@ -2521,6 +2567,13 @@
         "emailExists": "Ein Benutzer mit dieser E-Mail-Adresse existiert bereits.",
         "createFailed": "Der Benutzer konnte nicht erstellt werden. Bitte versuchen Sie es erneut.",
         "created": "Benutzer erstellt."
+      },
+      "table": {
+        "staff": "Mitarbeiter",
+        "role": "Rolle",
+        "status": "Status",
+        "added": "Hinzugefügt",
+        "actions": "Aktionen"
       }
     },
     "roles": {
@@ -2719,6 +2772,11 @@
         "created": "Pause erstellt.",
         "updated": "Pause aktualisiert."
       }
+    },
+    "accessTabs": {
+      "aria": "Zugriffsverwaltung",
+      "title": "Benutzer & Rollen",
+      "staff": "Mitarbeiterkonten"
     }
   },
   "CommandPalette": {

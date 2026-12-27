@@ -733,7 +733,10 @@
       "emptyDescription": "Add courses with weekly training times and they will appear here.",
       "noClasses": "No classes",
       "classCount": "{count, plural, one {# class} other {# classes}}",
-      "inactive": "Inactive"
+      "inactive": "Inactive",
+      "actionsTitle": "Schedule actions",
+      "actionsHint": "Common tasks for weekly planning",
+      "viewAttendance": "Attendance"
     },
     "form": {
       "name": "Name *",
@@ -841,7 +844,8 @@
       "marked": "Marked",
       "openSheet": "Open sheet",
       "notMarked": "Not marked",
-      "markedSummary": "{marked} marked · {trained} trained"
+      "markedSummary": "{marked} marked · {trained} trained",
+      "noStudents": "No students assigned."
     },
     "status": {
       "PRESENT": "Present",
@@ -864,7 +868,14 @@
       "markAll": "Mark each student and save. Showing everyone at this location.",
       "markDiscipline": "Mark each student and save. Showing {discipline} students (use “Show everyone here” for drop-ins).",
       "readOnly": "Read-only view. You need the attendance marking permission to record attendance.",
-      "assignHint": "Assign students to {discipline} at {location} to take their attendance."
+      "assignHint": "Assign students to {discipline} at {location} to take their attendance.",
+      "summaryTitle": "Session summary",
+      "healthTitle": "Attendance health",
+      "healthAria": "Session check-in rate {percent}%",
+      "trainedCount": "{trained} / {total} trained",
+      "summaryEmpty": "No attendance marked yet.",
+      "healthProgressAria": "Session attendance progress {percent}%",
+      "healthDescriptionSaved": "Saved attendance - session check-in rate"
     },
     "form": {
       "markAllPresent": "Mark all present",
@@ -2343,7 +2354,8 @@
         "breakGlassHint": "Generates a single-use URL that shows the local sign-in form for 24 hours, even in SSO-only mode. Store it somewhere safe (password manager, sealed envelope) — it is shown once and generating a new one revokes the old.",
         "generating": "Generating…",
         "regenerate": "Regenerate URL",
-        "generate": "Generate URL"
+        "generate": "Generate URL",
+        "sensitive": "Sensitive"
       },
       "sessions": {
         "loginRateLimit": "Login rate limit (per minute)",
@@ -2403,8 +2415,6 @@
       "metaTitle": "Admin — Appearance",
       "title": "Appearance",
       "subtitle": "Logo, colours, booking-page copy, and layout.",
-      "cardTitle": "Appearance",
-      "cardDescription": "Customise the logo, colours, booking page copy, and layout.",
       "logo": {
         "label": "Logo (light backgrounds)",
         "currentAlt": "Current logo",
@@ -2446,13 +2456,19 @@
         "widthHint": "Constrain content to a readable width, widen dense lists, or use the full screen.",
         "constrained": "Constrained",
         "full": "Full width",
-        "wide": "Wide"
+        "wide": "Wide",
+        "constrainedHint": "Reading and form pages",
+        "wideHint": "96rem for lists and detail workspaces",
+        "fullHint": "Dashboard and analytics always use full",
+        "selected": "Selected"
       },
       "booking": {
         "headline": "Booking page headline",
         "headlineHint": "Shown at the top of your public booking page (/book).",
         "description": "Booking page description",
-        "descriptionHint": "Short pitch under the headline. The dojo name is shown above it automatically."
+        "descriptionHint": "Short pitch under the headline. The dojo name is shown above it automatically.",
+        "title": "Booking page copy",
+        "sectionDescription": "Copy shown on the public booking page"
       },
       "save": "Save appearance",
       "saving": "Saving...",
@@ -2463,9 +2479,37 @@
         "logoNotImage": "Logo must be an image file.",
         "logoType": "Logo must be a PNG, JPG, GIF, or WEBP image.",
         "logoContent": "Logo file content does not match its extension.",
-        "invalid": "Check the appearance settings and try again.",
-        "saved": "Appearance settings saved."
-      }
+        "saved": "Appearance settings saved.",
+        "reset": "Appearance reset to defaults."
+      },
+      "brandingTitle": "Branding",
+      "brandingDescription": "Logo for light and dark themes, plus brand colours",
+      "resetTitle": "Reset appearance to defaults?",
+      "resetDescription": "Brand colours, radius, page width, email logo variant and booking copy return to defaults. Uploaded logos are removed.",
+      "resetConfirm": "Reset to defaults",
+      "previewTitle": "Live brand preview",
+      "previewDescription": "Uses the real tokens, not hardcoded colours",
+      "previewWelcome": "Welcome to your dojo dashboard. Manage students, classes, attendance and billing from one place.",
+      "previewPrimaryButton": "Primary button",
+      "previewSecondaryButton": "Secondary",
+      "previewHint": "Check contrast in both light and dark modes. RAG, success, warning, info and neutral tokens are fixed - only primary and secondary are configurable here.",
+      "preview": {
+        "active": "Active",
+        "trial": "Trial",
+        "paused": "Paused",
+        "metadata": "Karate"
+      },
+      "widthRulesTitle": "Page width rules",
+      "widthRulesDescription": "How the global setting resolves per route",
+      "widthRules": {
+        "full": "Dashboard & Analytics",
+        "fullValue": "Always full",
+        "wide": "Students, Classes, Attendance, Belts...",
+        "wideValue": "Wide minimum",
+        "setting": "Forms, Profile, Learning portal",
+        "settingValue": "Uses setting"
+      },
+      "openStyleGuide": "Open live style guide"
     },
     "users": {
       "metaTitle": "Admin — Users",
@@ -2479,8 +2523,10 @@
         "new": "New user",
         "empty": "No users yet.",
         "noMatch": "No staff match your search.",
-        "added": "Added {date}",
-        "disabled": "Disabled"
+        "disabled": "Disabled",
+        "active": "Active",
+        "editAria": "Edit {name}",
+        "clearSearch": "Clear search"
       },
       "form": {
         "addTitle": "Add user",
@@ -2521,6 +2567,13 @@
         "emailExists": "A user with this email already exists.",
         "createFailed": "Could not create the user. Please try again.",
         "created": "User created."
+      },
+      "table": {
+        "staff": "Staff member",
+        "role": "Role",
+        "status": "Status",
+        "added": "Added",
+        "actions": "Actions"
       }
     },
     "roles": {
@@ -2719,6 +2772,11 @@
         "created": "Break created.",
         "updated": "Break updated."
       }
+    },
+    "accessTabs": {
+      "aria": "Access management sections",
+      "title": "Users & roles",
+      "staff": "Staff users"
     }
   },
   "CommandPalette": {

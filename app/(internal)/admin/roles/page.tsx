@@ -3,12 +3,15 @@ import { getTranslations } from "next-intl/server";
 
 import { ShieldCheck } from "lucide-react";
 
+import { AdminAccessTabs } from "@/components/admin-access-tabs";
 import { PageHeader } from "@/components/page-header";
 import { SettingsSection } from "@/components/settings-section";
 import { FlashToast } from "@/components/flash-toast";
+import { buildAdminAccessTabs } from "@/lib/admin-access";
 import { requirePermission } from "@/lib/auth";
-import { PERMISSIONS } from "@/lib/permissions";
+import { PERMISSIONS, hasPermission } from "@/lib/permissions";
 import { listRoles } from "@/lib/db/roles";
+import { listStaffAccounts } from "@/lib/db/users";
 
 import { RolesManager } from "../roles-manager";
 
@@ -24,10 +27,35 @@ export default async function AdminRolesPage({
 }: {
   searchParams: Promise<Record<string, string | undefined>>;
 }) {
-  await requirePermission(PERMISSIONS.ROLES_MANAGE);
+  const user = await requirePermission(PERMISSIONS.ROLES_MANAGE);
   const translate = await getTranslations("Admin.roles");
-  const roles = await listRoles();
+  const translateTabs = await getTranslations("Admin.accessTabs");
+  const translateAudit = await getTranslations("Admin.audit");
+  const canViewUsers = hasPermission(
+    user.permissions,
+    PERMISSIONS.USERS_MANAGE,
+  );
+  const canViewAudit = hasPermission(user.permissions, PERMISSIONS.AUDIT_VIEW);
+  const [roles, staffAccounts] = await Promise.all([
+    listRoles(),
+    canViewUsers ? listStaffAccounts() : Promise.resolve([]),
+  ]);
   const query = await searchParams;
+  const tabs = buildAdminAccessTabs({
+    current: "roles",
+    canViewUsers,
+    canViewRoles: true,
+    canViewAudit,
+    labels: {
+      users: translateTabs("staff"),
+      roles: translate("title"),
+      audit: translateAudit("title"),
+    },
+    counts: {
+      ...(canViewUsers ? { users: staffAccounts.length } : {}),
+      roles: roles.length,
+    },
+  });
 
   const roleViews = roles.map((role) => ({
     id: role.id,
@@ -48,6 +76,8 @@ export default async function AdminRolesPage({
         title={translate("title")}
         description={translate("subtitle")}
       />
+
+      <AdminAccessTabs label={translateTabs("aria")} items={tabs} />
 
       <SettingsSection
         icon={ShieldCheck}

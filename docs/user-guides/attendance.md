@@ -12,6 +12,8 @@ Each row shows the date, time, course, location, trainer, status, and how many s
 
 Open a session from the timetable or a course page. The sheet lists the students training that **course's discipline** — a Judo class does not show the Karate kids. Use **Show everyone here** to widen the roster to every active/trial student at the location for drop-ins (the toggle carries through to the PDF).
 
+The session page uses a two-column workspace: the roster in the main column with labelled Present/Late/Excused/Absent status buttons, live status counts, **Mark all present** and **Save attendance**, plus a side rail with the **Session summary** (course, time, location, status) and **Attendance health** (session check-in ring, progress bar, trained/roster count and status split). Unmarked students stay neutral (not counted as absent) until you mark them.
+
 The sheet offers four statuses:
 
 | Status | Meaning | Counts toward belts? |
@@ -21,7 +23,7 @@ The sheet offers four statuses:
 | **Excused** | Notified absence | No |
 | **Absent** | No-show | No |
 
-- **Mark all** — set everyone to Present, then adjust the exceptions.
+- **Mark all present** — set everyone to Present, then adjust the exceptions.
 - Saving a sheet with status changes keeps those rows' source as `MANUAL`.
 - **Download PDF** — a branded, printable record of the session: roster with each student's recorded status and the present/trained totals. Reachable from any sheet, however old.
 

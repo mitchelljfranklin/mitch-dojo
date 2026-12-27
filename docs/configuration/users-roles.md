@@ -6,9 +6,13 @@ Staff accounts and the roles that gate them.
 
 Under **Admin → Users** (`users:manage`):
 
-- Create users with email + password (bcrypt, 12 rounds).
+The Users, Roles and Audit log pages share an access-management tab bar (counts shown where available), with each page styled as a filterable list/table rather than a separate admin silo.
+
+- Create users with email + password (bcrypt, 12 rounds) via the **New user** sheet.
+- The staff table lists each account's name/email, role, active/disabled status, added date and a contextual **Edit** action opening the account sheet.
 - Assign any role — a system role or a custom one.
 - **SSO vs local** — every account shows an **SSO** or **Local** badge. SSO-only accounts (created by [single sign-on](./sso)) have no local password; password reset is only offered for local accounts.
+- Break-glass emergency sign-in URLs are managed on the **Sign-in & SSO** page in a warning-highlighted security panel, not duplicated on the Users page.
 - **Disable** a user instead of deleting: disabled users can't log in (SSO included) but keep audit history readable.
 - **Deleting** a user preserves the audit trail — their past actions are attributed to "Deleted user" rather than cascade-deleted. History is never lost.
 - Password resets: users self-serve from the login page (rate-limited; template editable under [Templates](./templates)).

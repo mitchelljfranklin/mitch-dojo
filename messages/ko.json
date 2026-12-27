@@ -733,7 +733,10 @@
       "emptyDescription": "주간 교육 시간이 포함된 코스를 추가하면 여기에 표시됩니다.",
       "noClasses": "수업 없음",
       "classCount": "{count, plural, one {# 수업} other {# 수업}}",
-      "inactive": "비활성"
+      "inactive": "비활성",
+      "actionsTitle": "일정 작업",
+      "actionsHint": "주간 계획을 위한 일반 작업",
+      "viewAttendance": "출석"
     },
     "form": {
       "name": "이름 *",
@@ -841,7 +844,8 @@
       "marked": "두드러진",
       "openSheet": "시트 열기",
       "notMarked": "표시되지 않음",
-      "markedSummary": "{marked} 표시된 · {trained} 훈련받은"
+      "markedSummary": "{marked} 표시된 · {trained} 훈련받은",
+      "noStudents": "배정된 학생이 없습니다."
     },
     "status": {
       "PRESENT": "현재의",
@@ -864,7 +868,14 @@
       "markAll": "각 학생을 표시하고 저장합니다. 이 위치에 있는 모든 사람을 표시합니다.",
       "markDiscipline": "각 학생을 표시하고 저장합니다. 전시 {discipline} 학생(드롭인의 경우 \"여기에 모두 표시\" 사용)",
       "readOnly": "읽기 전용 보기입니다. 출석을 기록하기 위해서는 출석 표시 권한이 필요합니다.",
-      "assignHint": "학생을 다음과 같이 할당합니다. {discipline} ~에 {location} 출석을 확인하기 위해."
+      "assignHint": "학생을 다음과 같이 할당합니다. {discipline} ~에 {location} 출석을 확인하기 위해.",
+      "summaryTitle": "세션 요약",
+      "healthTitle": "출석 현황",
+      "healthAria": "세션 출석률 {percent}%",
+      "trainedCount": "{trained} / {total}명 참석",
+      "summaryEmpty": "아직 출석이 기록되지 않았습니다.",
+      "healthProgressAria": "세션 출석 진행률 {percent}%",
+      "healthDescriptionSaved": "저장된 출석 - 세션 출석률"
     },
     "form": {
       "markAllPresent": "참석자 모두 표시",
@@ -2343,7 +2354,8 @@
         "breakGlassHint": "SSO 전용 모드에서도 24시간 동안 로컬 로그인 양식을 표시하는 일회용 URL을 생성합니다. 안전한 곳에 보관하세요(비밀번호 관리자, 봉인된 봉투). 한 번 표시되고 새 항목을 생성하면 이전 항목이 취소됩니다.",
         "generating": "생성 중…",
         "regenerate": "URL 재생성",
-        "generate": "URL 생성"
+        "generate": "URL 생성",
+        "sensitive": "민감"
       },
       "sessions": {
         "loginRateLimit": "로그인 속도 제한(분당)",
@@ -2403,8 +2415,6 @@
       "metaTitle": "[object Object] — 모양",
       "title": "모양",
       "subtitle": "로고, 색상, 예약 페이지 사본 및 레이아웃.",
-      "cardTitle": "모습",
-      "cardDescription": "로고, 색상, 예약 페이지 사본 및 레이아웃을 사용자 정의하십시오.",
       "logo": {
         "label": "로고(밝은 배경)",
         "currentAlt": "현재 로고",
@@ -2446,13 +2456,19 @@
         "widthHint": "콘텐츠를 읽기 쉬운 너비로 제한하거나, 밀집된 목록을 넓히거나, 전체 화면을 사용합니다.",
         "constrained": "제약됨",
         "full": "전폭",
-        "wide": "넓게"
+        "wide": "넓게",
+        "constrainedHint": "읽기 및 양식 페이지",
+        "wideHint": "목록과 상세 작업 영역용 96rem",
+        "fullHint": "대시보드와 분석은 항상 전체 너비",
+        "selected": "선택됨"
       },
       "booking": {
         "headline": "예약 페이지 헤드라인",
         "headlineHint": "공개 예약 페이지(/book) 상단에 표시됩니다.",
         "description": "예약 페이지 설명",
-        "descriptionHint": "헤드라인 아래 짧은 피치. 도장 이름이 자동으로 위에 표시됩니다."
+        "descriptionHint": "헤드라인 아래 짧은 피치. 도장 이름이 자동으로 위에 표시됩니다.",
+        "title": "예약 페이지 문구",
+        "sectionDescription": "공개 예약 페이지에 표시되는 문구"
       },
       "save": "외모 저장",
       "saving": "절약...",
@@ -2463,9 +2479,37 @@
         "logoNotImage": "로고는 이미지 파일이어야 합니다.",
         "logoType": "로고는 PNG, JPG, GIF 또는 WEBP 이미지여야 합니다.",
         "logoContent": "로고 파일 내용이 확장자와 일치하지 않습니다.",
-        "invalid": "모양 설정을 확인하고 다시 시도하세요.",
-        "saved": "외모 설정이 저장되었습니다."
-      }
+        "saved": "외모 설정이 저장되었습니다.",
+        "reset": "모양이 기본값으로 재설정되었습니다."
+      },
+      "brandingTitle": "브랜딩",
+      "brandingDescription": "라이트/다크 테마용 로고와 브랜드 색상",
+      "resetTitle": "모양을 기본값으로 재설정하시겠습니까?",
+      "resetDescription": "브랜드 색상, 모서리 반경, 페이지 너비, 이메일 로고 변형, 예약 문구가 기본값으로 돌아갑니다. 업로드한 로고는 제거됩니다.",
+      "resetConfirm": "기본값으로 재설정",
+      "previewTitle": "실시간 브랜드 미리보기",
+      "previewDescription": "하드코딩된 색상이 아닌 실제 토큰 사용",
+      "previewWelcome": "도장 대시보드에 오신 것을 환영합니다. 학생, 수업, 출석, 결제를 한곳에서 관리하세요.",
+      "previewPrimaryButton": "기본 버튼",
+      "previewSecondaryButton": "보조",
+      "previewHint": "라이트/다크 모드 모두에서 대비를 확인하세요. RAG, 성공, 경고, 정보, 중립 토큰은 고정이며 여기서는 기본/보조 색상만 설정할 수 있습니다.",
+      "preview": {
+        "active": "활성",
+        "trial": "체험",
+        "paused": "일시정지",
+        "metadata": "가라테"
+      },
+      "widthRulesTitle": "페이지 너비 규칙",
+      "widthRulesDescription": "전역 설정이 경로별로 적용되는 방식",
+      "widthRules": {
+        "full": "대시보드 및 분석",
+        "fullValue": "항상 전체",
+        "wide": "학생, 수업, 출석, 띠...",
+        "wideValue": "최소 넓게",
+        "setting": "양식, 프로필, 학습 포털",
+        "settingValue": "설정 사용"
+      },
+      "openStyleGuide": "실시간 스타일 가이드 열기"
     },
     "users": {
       "metaTitle": "[object Object] — 사용자",
@@ -2479,8 +2523,10 @@
         "new": "신규 사용자",
         "empty": "아직 사용자가 없습니다.",
         "noMatch": "검색어와 일치하는 직원이 없습니다.",
-        "added": "추가됨 {date}",
-        "disabled": "장애가 있는"
+        "disabled": "장애가 있는",
+        "active": "활성",
+        "editAria": "{name} 편집",
+        "clearSearch": "검색 지우기"
       },
       "form": {
         "addTitle": "사용자 추가",
@@ -2521,6 +2567,13 @@
         "emailExists": "이 이메일을 사용하는 사용자가 이미 존재합니다.",
         "createFailed": "사용자를 생성할 수 없습니다. 다시 시도해 주세요.",
         "created": "사용자가 생성되었습니다."
+      },
+      "table": {
+        "staff": "직원",
+        "role": "역할",
+        "status": "상태",
+        "added": "추가됨",
+        "actions": "작업"
       }
     },
     "roles": {
@@ -2719,6 +2772,11 @@
         "created": "휴무가 생성되었습니다.",
         "updated": "휴무가 업데이트되었습니다."
       }
+    },
+    "accessTabs": {
+      "aria": "액세스 관리 섹션",
+      "title": "사용자 및 역할",
+      "staff": "직원 사용자"
     }
   },
   "CommandPalette": {
