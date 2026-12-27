@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
+import { ActionForm } from "@/components/action-form";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { ConfirmDialog } from "@/components/confirm-dialog";
@@ -287,7 +288,7 @@ function RoleEditorSheet({
       {isAdmin ? (
         <div className="flex flex-1 flex-col gap-4 px-4">
           <PermissionSummary permissions={role?.permissions ?? []} />
-          <SheetFooter className="px-0">
+          <SheetFooter className="bg-card/95 sticky bottom-0 z-10 -mx-4 mt-auto border-t px-4 py-3 backdrop-blur">
             <Button type="button" variant="outline" onClick={onClose}>
               <X aria-hidden="true" className="size-4" />
               {translate("editor.cancel")}
@@ -295,7 +296,10 @@ function RoleEditorSheet({
           </SheetFooter>
         </div>
       ) : (
-        <form action={formAction} className="flex flex-1 flex-col gap-4 px-4">
+        <ActionForm
+          action={formAction}
+          className="flex flex-1 flex-col gap-4 px-4"
+        >
           {!isNew ? (
             <input type="hidden" name="roleId" value={role?.id} />
           ) : null}
@@ -334,7 +338,7 @@ function RoleEditorSheet({
             onToggleAll={toggleAll}
           />
 
-          <SheetFooter className="px-0">
+          <SheetFooter className="bg-card/95 sticky bottom-0 z-10 -mx-4 mt-auto border-t px-4 py-3 backdrop-blur">
             <Button type="submit" disabled={isPending}>
               {isNew ? (
                 <Plus aria-hidden="true" className="size-4" />
@@ -348,7 +352,7 @@ function RoleEditorSheet({
               {translate("editor.cancel")}
             </Button>
           </SheetFooter>
-        </form>
+        </ActionForm>
       )}
     </SheetContent>
   );

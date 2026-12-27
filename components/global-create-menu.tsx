@@ -7,6 +7,7 @@ import {
   CalendarDays,
   ChevronDown,
   Plus,
+  House,
   Receipt,
   Target,
   Users,
@@ -30,6 +31,7 @@ const ICONS: Record<CreateMenuActionKey, typeof Plus> = {
   class: CalendarDays,
   payment: Receipt,
   incident: AlertTriangle,
+  household: House,
 };
 
 export function GlobalCreateMenu({ permissions }: { permissions: string[] }) {
@@ -51,9 +53,17 @@ export function GlobalCreateMenu({ permissions }: { permissions: string[] }) {
           const Icon = ICONS[action.key];
           return (
             <DropdownMenuItem key={action.key} asChild>
-              <Link href={action.href}>
+              <Link
+                href={action.href}
+                aria-keyshortcuts={action.shortcut?.toUpperCase()}
+              >
                 <Icon aria-hidden="true" className="size-4" />
-                {translate(action.key)}
+                <span className="flex-1">{translate(action.key)}</span>
+                {action.shortcut ? (
+                  <kbd className="bg-muted text-muted-foreground ms-auto rounded border px-1.5 font-mono text-[10px] uppercase">
+                    {action.shortcut}
+                  </kbd>
+                ) : null}
               </Link>
             </DropdownMenuItem>
           );

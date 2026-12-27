@@ -45,7 +45,9 @@
       "trial": "New trial",
       "class": "New class",
       "payment": "Record payment",
-      "incident": "Log incident"
+      "incident": "Log incident",
+      "household": "New household",
+      "shortcutHint": "Shortcut {key}"
     },
     "import": {
       "stepsAria": "Import steps",
@@ -4658,6 +4660,10 @@
       "createIncident": {
         "label": "Log incident",
         "subtitle": "Accident book"
+      },
+      "createHousehold": {
+        "label": "New household",
+        "subtitle": "Create a family household"
       }
     },
     "description": "Search pages and jump to them."

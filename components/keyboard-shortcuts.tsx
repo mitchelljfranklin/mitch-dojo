@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { PERMISSIONS, hasPermission, type Permission } from "@/lib/permissions";
+import { getVisibleCreateMenuActions } from "@/lib/create-menu-actions";
 
 type PaletteItem = {
   key: string;
@@ -246,6 +247,23 @@ export function KeyboardShortcuts({ permissions }: CommandPaletteProps) {
         return;
       }
 
+      if (
+        !open &&
+        !meta &&
+        !event.altKey &&
+        !isInput &&
+        event.key.length === 1
+      ) {
+        const shortcutAction = getVisibleCreateMenuActions(permissions).find(
+          (action) => action.shortcut === event.key.toLowerCase(),
+        );
+        if (shortcutAction) {
+          event.preventDefault();
+          router.push(shortcutAction.href);
+          return;
+        }
+      }
+
       if (!open) return;
 
       if (event.key === "Escape") {
@@ -293,7 +311,7 @@ export function KeyboardShortcuts({ permissions }: CommandPaletteProps) {
 
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [open, close, navigate, filteredItems, safeIndex]);
+  }, [open, close, navigate, filteredItems, safeIndex, permissions, router]);
 
   if (!open) return null;
 

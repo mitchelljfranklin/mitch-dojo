@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useState } from "react";
+import { useActionState, useCallback, useEffect, useState } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Check, Plus, Save, UserPlus, Users, X } from "lucide-react";
 
@@ -198,6 +199,37 @@ export function CreateHouseholdSheet({
 }) {
   const translate = useTranslations("Students.households");
   const { open, setOpen, close, onOpenChange, triggerRef } = useActionSheet();
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const newParam = searchParams.get("new") === "1";
+
+  const clearNewParam = useCallback(() => {
+    if (!newParam) return;
+    const next = new URLSearchParams(searchParams.toString());
+    next.delete("new");
+    const query = next.toString();
+    router.replace(query ? `${pathname}?${query}` : pathname, {
+      scroll: false,
+    });
+  }, [newParam, pathname, router, searchParams]);
+
+  useEffect(() => {
+    if (newParam) setOpen(true);
+  }, [newParam, setOpen]);
+
+  const closeSheet = useCallback(() => {
+    close();
+    clearNewParam();
+  }, [clearNewParam, close]);
+
+  const handleOpenChange = useCallback(
+    (next: boolean) => {
+      onOpenChange(next);
+      if (!next) clearNewParam();
+    },
+    [clearNewParam, onOpenChange],
+  );
 
   return (
     <>
@@ -205,7 +237,7 @@ export function CreateHouseholdSheet({
         <Plus aria-hidden="true" className="size-4" />
         {translate("newButton")}
       </Button>
-      <Sheet open={open} onOpenChange={onOpenChange}>
+      <Sheet open={open} onOpenChange={handleOpenChange}>
         <SheetContent className="w-full overflow-y-auto sm:max-w-lg">
           <SheetHeader>
             <SheetTitle>{translate("newTitle")}</SheetTitle>
@@ -214,7 +246,7 @@ export function CreateHouseholdSheet({
           <CreateHouseholdForm
             key={open ? "open" : "closed"}
             students={students}
-            onClose={close}
+            onClose={closeSheet}
           />
         </SheetContent>
       </Sheet>

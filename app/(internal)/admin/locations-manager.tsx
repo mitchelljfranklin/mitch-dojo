@@ -149,7 +149,7 @@ function NewLocationForm({ onClose }: { onClose: () => void }) {
           {state.error}
         </p>
       ) : null}
-      <SheetFooter className="px-0">
+      <SheetFooter className="bg-card/95 sticky bottom-0 z-10 -mx-4 mt-auto border-t px-4 py-3 backdrop-blur">
         <SubmitButton
           type="submit"
           pending={isPending}
@@ -307,7 +307,7 @@ function EditLocationForm({
         </form>
       </div>
 
-      <SheetFooter className="px-0">
+      <SheetFooter className="bg-card/95 sticky bottom-0 z-10 -mx-4 mt-auto border-t px-4 py-3 backdrop-blur">
         <SubmitButton
           pending={isPending}
           type="submit"

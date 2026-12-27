@@ -19,7 +19,12 @@ each role sees only the cards and actions it can use.
 
 The header **Create** menu and the ⌘K / Ctrl K command palette offer the same
 permission-gated create shortcuts from any screen (New student, New trial, New
-class, Record payment and Log incident).
+class, Record payment, Log incident and New household), with single-key
+shortcuts **S** (student), **C** (class), **P** (record payment) and **I** (log
+incident) shown in the menu when focus is not in an input. Small create/edit
+sheets across Admin, learning pages, verification types and breaks share a
+sticky Cancel/primary footer, keyed reset on reopen, close/focus-return
+behaviour and `ConfirmDialog` confirmations for destructive actions.
 
 For deeper trends - attendance chart, revenue, retention, members per location -
 open **Analytics** (see [Analytics](./analytics)). Overdue invoices open from the
