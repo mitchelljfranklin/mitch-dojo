@@ -2,8 +2,21 @@ import { describe, expect, it } from "vitest";
 
 import {
   computeNextSchedulerRun,
+  parseValidDate,
   SCHEDULER_TICK_MINUTES,
 } from "./scheduling-info";
+
+describe("parseValidDate", () => {
+  it("returns a Date for valid ISO values and null for malformed values", () => {
+    expect(parseValidDate("2026-12-27T10:00:00.000Z")?.toISOString()).toBe(
+      "2026-12-27T10:00:00.000Z",
+    );
+    expect(parseValidDate("")).toBeNull();
+    expect(parseValidDate(null)).toBeNull();
+    expect(parseValidDate(undefined)).toBeNull();
+    expect(parseValidDate("not-a-date")).toBeNull();
+  });
+});
 
 describe("computeNextSchedulerRun", () => {
   it("adds the tick interval to the last run", () => {

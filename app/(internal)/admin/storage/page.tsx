@@ -10,6 +10,7 @@ import { SettingsSection } from "@/components/settings-section";
 import { Badge } from "@/components/ui/badge";
 import { requirePermission } from "@/lib/auth";
 import { PERMISSIONS } from "@/lib/permissions";
+import { parseValidDate } from "@/lib/scheduling-info";
 import {
   getFileSettings,
   getStorageSettingsView,
@@ -43,6 +44,17 @@ export default async function AdminStoragePage() {
       : storageSettings.provider === "s3"
         ? translateForm("s3")
         : translateForm("azure");
+  const currentProviderTest =
+    lastTest && lastTest.provider === storageSettings.provider
+      ? lastTest
+      : null;
+  const testedAt = currentProviderTest
+    ? parseValidDate(currentProviderTest.testedAt)
+    : null;
+  const lastTestForProvider =
+    currentProviderTest && testedAt
+      ? { ...currentProviderTest, testedAt }
+      : null;
 
   return (
     <div className="flex flex-col gap-6">
@@ -87,21 +99,21 @@ export default async function AdminStoragePage() {
                 <span className="text-muted-foreground">
                   {translate("statusLastTest")}
                 </span>
-                {lastTest ? (
+                {lastTestForProvider ? (
                   <div className="flex flex-wrap items-center gap-2">
                     <Badge
                       className={
-                        lastTest.ok
+                        lastTestForProvider.ok
                           ? "bg-success/10 text-success-text"
                           : "bg-destructive/10 text-destructive-text"
                       }
                     >
-                      {lastTest.ok
+                      {lastTestForProvider.ok
                         ? translate("statusTestOk")
                         : translate("statusTestFailed")}
                     </Badge>
                     <span className="text-muted-foreground text-xs tabular-nums">
-                      {formatter.dateTime(new Date(lastTest.testedAt), {
+                      {formatter.dateTime(lastTestForProvider.testedAt, {
                         dateStyle: "medium",
                         timeStyle: "short",
                       })}

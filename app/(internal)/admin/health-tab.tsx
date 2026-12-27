@@ -31,7 +31,7 @@ import {
 } from "@/lib/health/checks";
 import { PERMISSIONS } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
-import { computeNextSchedulerRun } from "@/lib/scheduling-info";
+import { computeNextSchedulerRun, parseValidDate } from "@/lib/scheduling-info";
 import {
   getCronSettings,
   getEmailSettings,
@@ -259,15 +259,30 @@ export async function HealthTab({ permissions }: { permissions: string[] }) {
     databaseProvider === "pglite"
       ? translate("providerPglite")
       : translate("providerPostgres");
+  const lastRunDate = parseValidDate(cronLastRun);
   const nextRun = computeNextSchedulerRun(
     cronLastRun,
     cronSettings.internalSchedulerEnabled,
   );
-  const formatDateTime = (value: string | Date) =>
-    formatter.dateTime(typeof value === "string" ? new Date(value) : value, {
+  const formatDateTime = (value: string | Date) => {
+    const date = typeof value === "string" ? parseValidDate(value) : value;
+    if (!date || Number.isNaN(date.getTime())) return "—";
+    return formatter.dateTime(date, {
       dateStyle: "medium",
       timeStyle: "short",
     });
+  };
+  const summaryTitle =
+    evaluation.overall === "ok"
+      ? translate("summaryOk")
+      : evaluation.errorCount > 0 && evaluation.warningCount > 0
+        ? translate("summaryErrorsAndWarnings", {
+            errors: evaluation.errorCount,
+            warnings: evaluation.warningCount,
+          })
+        : evaluation.errorCount > 0
+          ? translate("summaryErrors", { errors: evaluation.errorCount })
+          : translate("summaryWarnings", { warnings: evaluation.warningCount });
 
   function detailLines(checkId: HealthCheckId): string[] {
     switch (checkId) {
@@ -316,6 +331,7 @@ export async function HealthTab({ permissions }: { permissions: string[] }) {
         } else if (!cronLastRun) {
           lines.push(translate("details.schedulerNeverRan"));
         } else if (
+          !lastRunDate ||
           evaluation.checks.some(
             (check) =>
               check.id === "scheduler" && check.codes.includes("stale"),
@@ -327,8 +343,8 @@ export async function HealthTab({ permissions }: { permissions: string[] }) {
         }
         lines.push(
           translate("details.lastRun", {
-            when: cronLastRun
-              ? formatDateTime(cronLastRun)
+            when: lastRunDate
+              ? formatDateTime(lastRunDate)
               : translate("smtpNever"),
           }),
         );
@@ -408,14 +424,7 @@ export async function HealthTab({ permissions }: { permissions: string[] }) {
     <div className="flex flex-col gap-6">
       <InfoCallout
         tone={evaluation.overall === "ok" ? "info" : "warning"}
-        title={
-          evaluation.overall === "ok"
-            ? translate("summaryOk")
-            : translate("summaryAttention", {
-                errors: evaluation.errorCount,
-                warnings: evaluation.warningCount,
-              })
-        }
+        title={summaryTitle}
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="text-xs tabular-nums" suppressHydrationWarning>
@@ -492,7 +501,7 @@ export async function HealthTab({ permissions }: { permissions: string[] }) {
                       </dd>
                     </dl>
                   ) : null}
-                  {check.status !== "ok" && links.length > 0 ? (
+                  {links.length > 0 ? (
                     <div className="flex flex-wrap gap-2">
                       {links.map((link) => (
                         <UiLink
@@ -500,7 +509,9 @@ export async function HealthTab({ permissions }: { permissions: string[] }) {
                           href={link.href}
                           className="text-primary-text text-xs font-medium underline-offset-4 hover:underline"
                         >
-                          {translate("remediation", { page: link.label })}
+                          {check.status === "ok"
+                            ? translate("openPage", { page: link.label })
+                            : translate("remediation", { page: link.label })}
                         </UiLink>
                       ))}
                     </div>

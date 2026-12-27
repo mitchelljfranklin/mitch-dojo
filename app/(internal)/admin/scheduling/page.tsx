@@ -13,7 +13,7 @@ import { requirePermission } from "@/lib/auth";
 import { env } from "@/lib/env";
 import { PERMISSIONS } from "@/lib/permissions";
 import { getCronSettings } from "@/lib/settings";
-import { computeNextSchedulerRun } from "@/lib/scheduling-info";
+import { computeNextSchedulerRun, parseValidDate } from "@/lib/scheduling-info";
 
 import { SchedulingForm } from "../scheduling-form";
 
@@ -45,7 +45,7 @@ export default async function AdminSchedulingPage() {
     cronLastRunRow && typeof cronLastRunRow.value === "string"
       ? cronLastRunRow.value
       : null;
-  const lastRunDate = cronLastRun ? new Date(cronLastRun) : null;
+  const lastRunDate = parseValidDate(cronLastRun);
   const nextRun = computeNextSchedulerRun(
     cronLastRun,
     cronSettings.internalSchedulerEnabled,
@@ -116,7 +116,7 @@ export default async function AdminSchedulingPage() {
                   className="font-medium tabular-nums"
                   suppressHydrationWarning
                 >
-                  {lastRunDate && !Number.isNaN(lastRunDate.getTime())
+                  {lastRunDate
                     ? formatDateTime(lastRunDate)
                     : translate("statusNever")}
                 </dd>

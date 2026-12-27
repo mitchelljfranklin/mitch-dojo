@@ -104,6 +104,12 @@ describe("evaluateHealth", () => {
       status: "warning",
       codes: ["running", "timezoneUnset"],
     });
+    expect(
+      evaluateHealth({
+        ...healthy,
+        schedulerLastRun: "not-a-date",
+      }).checks.find((check) => check.id === "scheduler"),
+    ).toMatchObject({ status: "warning", codes: ["stale"] });
   });
 
   it("errors on missing auth/encryption secrets and warns on cron secret problems", () => {
