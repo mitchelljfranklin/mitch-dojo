@@ -23,6 +23,21 @@ describe("verificationTypeSchema", () => {
     expect(parsed.defaultValidityMonths).toBe(24);
   });
 
+  it("parses sort order and treats blank as unset", () => {
+    expect(
+      verificationTypeSchema.parse({ name: "First Aid", sortOrder: "3" })
+        .sortOrder,
+    ).toBe(3);
+    expect(
+      verificationTypeSchema.parse({ name: "First Aid", sortOrder: "" })
+        .sortOrder,
+    ).toBeNull();
+    expect(
+      verificationTypeSchema.safeParse({ name: "First Aid", sortOrder: "-1" })
+        .success,
+    ).toBe(false);
+  });
+
   it("requires a name", () => {
     expect(verificationTypeSchema.safeParse({ name: "  " }).success).toBe(
       false,

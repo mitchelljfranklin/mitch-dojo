@@ -1,3 +1,11 @@
+import {
+  isAllowedUploadExtension,
+  resolveUploadLimits,
+  type ResolvedUploadLimits,
+} from "@/lib/settings/file-settings";
+
+export { isAllowedUploadExtension };
+
 const DANGEROUS_UPLOAD_MIME_TYPES = new Set([
   "text/html",
   "application/xhtml+xml",
@@ -11,16 +19,13 @@ const DANGEROUS_UPLOAD_MIME_TYPES = new Set([
   "application/x-sh",
 ]);
 
-export const ALLOWED_ATTACHMENT_EXTS = new Set([
-  "pdf",
-  "png",
-  "jpg",
-  "jpeg",
-  "docx",
-  "xlsx",
-]);
-
-export const MAX_ATTACHMENT_BYTES = 20 * 1024 * 1024;
+// Reads the admin-configured upload size and extension allowlist so the
+// storage screen's upload rules are enforced by every attachment consumer.
+export async function getUploadLimits(): Promise<ResolvedUploadLimits> {
+  const { getFileSettings } = await import("@/lib/settings");
+  const settings = await getFileSettings();
+  return resolveUploadLimits(settings);
+}
 
 export function isDangerousUploadMime(mimeType: string): boolean {
   return DANGEROUS_UPLOAD_MIME_TYPES.has(mimeType.trim().toLowerCase());
@@ -61,6 +66,8 @@ function compareMagic(
   return signature.every((byte, index) => buffer[offset + index] === byte);
 }
 
+// Every supported extension has a signature; unknown extensions fail closed
+// so a renamed executable, HTML or SVG can never slip past validation.
 export function validateMagicBytes(extension: string, buffer: Buffer): boolean {
   const lowerExt = extension.toLowerCase();
 
@@ -73,7 +80,7 @@ export function validateMagicBytes(extension: string, buffer: Buffer): boolean {
 
   const signature = MAGIC_BYTES[lowerExt];
   if (!signature) {
-    return true;
+    return false;
   }
 
   return compareMagic(buffer, signature.bytes, signature.offset ?? 0);

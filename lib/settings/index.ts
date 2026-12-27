@@ -172,6 +172,60 @@ export async function getFileSettings(): Promise<FileSettings> {
   return fileSettingsSchema.parse(record);
 }
 
+export async function updateFileSettings(input: FileSettings): Promise<void> {
+  await persistCategory(
+    "files",
+    input as unknown as Record<string, unknown>,
+    NO_SECRETS,
+  );
+}
+
+export type StorageTestResult = {
+  ok: boolean;
+  testedAt: string;
+  provider: "local" | "s3" | "azure";
+};
+
+const STORAGE_LAST_TEST_KEY = "storage.lastTest";
+
+export async function getStorageTestResult(): Promise<StorageTestResult | null> {
+  const row = await prisma.appSetting.findUnique({
+    where: { key: STORAGE_LAST_TEST_KEY },
+  });
+  if (!row || typeof row.value !== "object" || row.value === null) {
+    return null;
+  }
+  const value = row.value as Partial<StorageTestResult>;
+  if (
+    typeof value.ok !== "boolean" ||
+    typeof value.testedAt !== "string" ||
+    (value.provider !== "local" &&
+      value.provider !== "s3" &&
+      value.provider !== "azure")
+  ) {
+    return null;
+  }
+  return {
+    ok: value.ok,
+    testedAt: value.testedAt,
+    provider: value.provider,
+  };
+}
+
+export async function saveStorageTestResult(
+  result: StorageTestResult,
+): Promise<void> {
+  await prisma.appSetting.upsert({
+    where: { key: STORAGE_LAST_TEST_KEY },
+    update: { value: result, category: "storage" },
+    create: {
+      key: STORAGE_LAST_TEST_KEY,
+      category: "storage",
+      value: result,
+    },
+  });
+}
+
 // A stored secret that can't be decrypted (almost always because
 // APP_ENCRYPTION_KEY changed) must degrade gracefully — email stops working
 // and it's logged — rather than throw and 500 every page that reads a secret.

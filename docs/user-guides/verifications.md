@@ -14,8 +14,11 @@ Under **Admin → Verifications** (`settings:manage`) add a **type** for each cr
 | **Required for all trainers** | Counts towards "missing" for every trainer |
 | **Records should carry an expiry date** | Reminder hint |
 | **Active** | Inactive types are hidden from trainer records |
+| **Sort order** | Lower numbers appear first in the types table and trainer forms (new types are appended automatically) |
 
-Types with records against them can be **disabled** but not deleted — disable to retire a type without losing history.
+The types table shows Type, Required, Expiry date, Validity, Records, Status, Order and row actions (Edit, Enable/Disable, Delete). Side cards beside the table explain **How verification types work** (Required types count as missing until recorded, expiry prompts, default validity) and **How records behave**: one current record per trainer and type, renewing replaces the current record (history stays in the audit log), statuses are Valid / Expiring / Expired / Missing derived from the expiry date, records expiring within 60 days count as Expiring, and scanned documents may be PDF, PNG or JPG.
+
+Types with records against them can be **disabled** but not deleted — disable to retire a type without losing history. When records exist, the Delete action is replaced by an inline explanation that the type can only be disabled.
 
 ## Record a verification (Trainers)
 

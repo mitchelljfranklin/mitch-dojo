@@ -16,7 +16,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function AdminHealthPage() {
-  await requirePermission(PERMISSIONS.SETTINGS_MANAGE);
+  const user = await requirePermission(PERMISSIONS.SETTINGS_MANAGE);
   const translate = await getTranslations("Admin.health");
 
   return (
@@ -26,7 +26,7 @@ export default async function AdminHealthPage() {
         title={translate("title")}
         description={translate("subtitle")}
       />
-      <HealthTab />
+      <HealthTab permissions={user.permissions} />
     </div>
   );
 }

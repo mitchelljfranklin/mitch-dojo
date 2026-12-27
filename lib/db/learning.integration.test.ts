@@ -9,6 +9,7 @@ import {
   getLearningMenu,
   getLearningPageAccess,
   getLearningPageBySlug,
+  getLearningPreviewRoster,
   getPublishedLearningPageByKind,
   listAdminLearningPages,
 } from "@/lib/db/learning";
@@ -328,6 +329,23 @@ describe.skipIf(!hasTestDatabase)("learning content access", () => {
     const home = await getHomeLearningPage(studentId);
     expect(home?.id).toBe(homePageId);
     expect(home?.access.state).toBe("VISIBLE");
+  });
+
+  it("computes access and ranks for the whole preview roster from batched data", async () => {
+    const roster = await getLearningPreviewRoster(redPageId);
+    const previewStudent = roster.students.find(
+      (student) => student.id === studentId,
+    );
+    expect(previewStudent).toBeDefined();
+    expect(
+      previewStudent?.ranks.find((rank) =>
+        rank.disciplineName.includes(`Learning Karate ${suffix}`),
+      )?.beltName,
+    ).toBe("White");
+    expect(roster.accessByStudentId.get(studentId)).toEqual(
+      await getLearningPageAccess(studentId, redPageId),
+    );
+    expect(roster.accessByStudentId.get(studentId)?.state).toBe("LOCKED");
   });
 
   it("returns the published schedule page by kind and excludes drafts", async () => {

@@ -8,6 +8,12 @@ import {
 } from "@/lib/learning/health";
 import { orderLearningPageOptions } from "@/lib/learning/tree";
 import {
+  assessRulesForRanks,
+  findBlockingAncestor,
+  type BlockingAncestor,
+  type PreviewRuleAssessment,
+} from "@/lib/learning/explain";
+import {
   HIDDEN,
   VISIBLE,
   evaluateLearningRules,
@@ -266,16 +272,98 @@ export async function listDisciplinesWithBelts() {
   });
 }
 
-// Single-dojo scale: these pickers return every active/trial student (names
-// and ids only) and filter in the browser, so nobody silently falls off a cap.
-export async function listPreviewStudents() {
-  return prisma.student.findMany({
-    where: { status: { in: ["ACTIVE", "TRIAL"] } },
-    orderBy: [{ lastName: "asc" }, { firstName: "asc" }],
-    select: { id: true, firstName: true, lastName: true },
-  });
+function previewRanksFor(
+  rankMap: ReadonlyMap<string, LearnerRank>,
+  disciplineNames: ReadonlyMap<string, string>,
+): PreviewStudentRank[] {
+  return [...rankMap.values()]
+    .filter((rank) => rank.enrolled)
+    .map((rank) => ({
+      disciplineName:
+        disciplineNames.get(rank.disciplineId) ?? rank.disciplineId,
+      beltName: rank.currentBeltName,
+    }))
+    .sort((a, b) => a.disciplineName.localeCompare(b.disciplineName));
 }
 
+// One batched query set powers the preview page: roster + ranks + access state
+// for every active/trial student, so roster size never multiplies queries.
+export async function getLearningPreviewRoster(targetPageId: string): Promise<{
+  students: PreviewStudent[];
+  accessByStudentId: Map<string, LearningAccess>;
+}> {
+  const [students, disciplines, pages] = await Promise.all([
+    prisma.student.findMany({
+      where: { status: { in: ["ACTIVE", "TRIAL"] } },
+      orderBy: [{ lastName: "asc" }, { firstName: "asc" }],
+      select: { id: true, firstName: true, lastName: true },
+    }),
+    prisma.discipline.findMany({
+      select: { id: true, name: true },
+      orderBy: { name: "asc" },
+    }),
+    prisma.learningPage.findMany({
+      select: {
+        id: true,
+        parentId: true,
+        status: true,
+        kind: true,
+        title: true,
+        menuLabel: true,
+        slug: true,
+        summary: true,
+        videoId: true,
+        sortOrder: true,
+        showInMenu: true,
+        isHome: true,
+        ...rulesInclude,
+      },
+      orderBy: [{ sortOrder: "asc" }, { title: "asc" }],
+    }),
+  ]);
+  const studentIds = students.map((student) => student.id);
+  const [ranksByStudent, grants] = await Promise.all([
+    getLearnerRanksForStudents(studentIds),
+    prisma.learningPageStudentAccess.findMany({
+      where: { studentId: { in: studentIds } },
+      select: { studentId: true, pageId: true },
+    }),
+  ]);
+  const disciplineNames = new Map(
+    disciplines.map((discipline) => [discipline.id, discipline.name]),
+  );
+  const grantsByStudent = new Map<string, Set<string>>();
+  for (const grant of grants) {
+    let pageIds = grantsByStudent.get(grant.studentId);
+    if (!pageIds) {
+      pageIds = new Set();
+      grantsByStudent.set(grant.studentId, pageIds);
+    }
+    pageIds.add(grant.pageId);
+  }
+
+  const accessByStudentId = new Map<string, LearningAccess>();
+  for (const student of students) {
+    const ranks = ranksByStudent.get(student.id) ?? new Map();
+    const grantedPageIds = grantsByStudent.get(student.id) ?? new Set();
+    const effective = computeEffectiveAccesses(pages, ranks, grantedPageIds);
+    accessByStudentId.set(student.id, effective.get(targetPageId) ?? HIDDEN);
+  }
+
+  return {
+    students: students.map((student) => ({
+      ...student,
+      ranks: previewRanksFor(
+        ranksByStudent.get(student.id) ?? new Map(),
+        disciplineNames,
+      ),
+    })),
+    accessByStudentId,
+  };
+}
+
+// Single-dojo scale: the grant picker returns every active/trial student (names
+// and ids only) and filters in the browser, so nobody silently falls off a cap.
 export async function listLearningGrantStudents() {
   return prisma.student.findMany({
     where: { status: { in: ["ACTIVE", "TRIAL"] } },
@@ -286,55 +374,74 @@ export async function listLearningGrantStudents() {
 
 // --------------- learner access ---------------
 
+async function getLearnerRanksForStudents(
+  studentIds: readonly string[],
+): Promise<Map<string, Map<string, LearnerRank>>> {
+  if (studentIds.length === 0) return new Map();
+  const [disciplineLinks, belts] = await Promise.all([
+    prisma.studentDiscipline.findMany({
+      where: { studentId: { in: [...studentIds] } },
+      select: { studentId: true, disciplineId: true },
+    }),
+    prisma.studentBelt.findMany({
+      where: { studentId: { in: [...studentIds] } },
+      orderBy: [{ awardedAt: "desc" }, { beltRangeEntry: { order: "desc" } }],
+      select: {
+        studentId: true,
+        beltName: true,
+        beltRangeEntry: {
+          select: { disciplineId: true, name: true, order: true },
+        },
+      },
+    }),
+  ]);
+
+  const ranksByStudent = new Map<string, Map<string, LearnerRank>>();
+  const ranksFor = (studentId: string) => {
+    let ranks = ranksByStudent.get(studentId);
+    if (!ranks) {
+      ranks = new Map();
+      ranksByStudent.set(studentId, ranks);
+    }
+    return ranks;
+  };
+
+  for (const link of disciplineLinks) {
+    ranksFor(link.studentId).set(link.disciplineId, {
+      disciplineId: link.disciplineId,
+      enrolled: true,
+      currentOrder: null,
+      currentBeltName: null,
+    });
+  }
+
+  for (const belt of belts) {
+    const entry = belt.beltRangeEntry;
+    if (!entry) continue;
+    const ranks = ranksFor(belt.studentId);
+    const existing = ranks.get(entry.disciplineId);
+    if (!existing) {
+      ranks.set(entry.disciplineId, {
+        disciplineId: entry.disciplineId,
+        enrolled: true,
+        currentOrder: entry.order,
+        currentBeltName: entry.name,
+      });
+      continue;
+    }
+    if (existing.currentOrder === null) {
+      existing.currentOrder = entry.order;
+      existing.currentBeltName = entry.name;
+    }
+  }
+
+  return ranksByStudent;
+}
+
 export const getLearnerRanks = cache(
   async (studentId: string): Promise<Map<string, LearnerRank>> => {
-    const [disciplineLinks, belts] = await Promise.all([
-      prisma.studentDiscipline.findMany({
-        where: { studentId },
-        select: { disciplineId: true },
-      }),
-      prisma.studentBelt.findMany({
-        where: { studentId },
-        orderBy: [{ awardedAt: "desc" }, { beltRangeEntry: { order: "desc" } }],
-        select: {
-          beltName: true,
-          beltRangeEntry: {
-            select: { disciplineId: true, name: true, order: true },
-          },
-        },
-      }),
-    ]);
-
-    const ranks = new Map<string, LearnerRank>();
-    for (const link of disciplineLinks) {
-      ranks.set(link.disciplineId, {
-        disciplineId: link.disciplineId,
-        enrolled: true,
-        currentOrder: null,
-        currentBeltName: null,
-      });
-    }
-
-    for (const belt of belts) {
-      const entry = belt.beltRangeEntry;
-      if (!entry) continue;
-      const existing = ranks.get(entry.disciplineId);
-      if (!existing) {
-        ranks.set(entry.disciplineId, {
-          disciplineId: entry.disciplineId,
-          enrolled: true,
-          currentOrder: entry.order,
-          currentBeltName: entry.name,
-        });
-        continue;
-      }
-      if (existing.currentOrder === null) {
-        existing.currentOrder = entry.order;
-        existing.currentBeltName = entry.name;
-      }
-    }
-
-    return ranks;
+    const ranksByStudent = await getLearnerRanksForStudents([studentId]);
+    return ranksByStudent.get(studentId) ?? new Map();
   },
 );
 
@@ -372,7 +479,45 @@ export type LearningPageRow = LearningPageSummaryRow & {
 type AccessSnapshot = {
   pages: AccessPageRow[];
   effective: Map<string, LearningAccess>;
+  ranks: Map<string, LearnerRank>;
+  grantedPageIds: Set<string>;
 };
+
+function computeEffectiveAccesses(
+  pages: readonly AccessPageRow[],
+  ranks: ReadonlyMap<string, LearnerRank>,
+  grantedPageIds: ReadonlySet<string>,
+): Map<string, LearningAccess> {
+  const pageMap = new Map(
+    pages.map((page) => [
+      page.id,
+      {
+        id: page.id,
+        parentId: page.parentId,
+        status: page.status,
+      },
+    ]),
+  );
+  const own = new Map<string, LearningAccess>();
+  for (const page of pages) {
+    if (page.status !== "PUBLISHED") {
+      own.set(page.id, HIDDEN);
+      continue;
+    }
+    own.set(
+      page.id,
+      grantedPageIds.has(page.id)
+        ? VISIBLE
+        : evaluateLearningRules(mapRules(page.rules), ranks),
+    );
+  }
+
+  const effective = new Map<string, LearningAccess>();
+  for (const page of pages) {
+    effective.set(page.id, resolveEffectiveAccess(page.id, pageMap, own));
+  }
+  return effective;
+}
 
 export const getLearningAccessSnapshot = cache(
   async (studentId: string): Promise<AccessSnapshot> => {
@@ -402,37 +547,9 @@ export const getLearningAccessSnapshot = cache(
       }),
     ]);
     const grantedPageIds = new Set(grants.map((grant) => grant.pageId));
+    const effective = computeEffectiveAccesses(pages, ranks, grantedPageIds);
 
-    const pageMap = new Map(
-      pages.map((page) => [
-        page.id,
-        {
-          id: page.id,
-          parentId: page.parentId,
-          status: page.status,
-        },
-      ]),
-    );
-    const own = new Map<string, LearningAccess>();
-    for (const page of pages) {
-      if (page.status !== "PUBLISHED") {
-        own.set(page.id, HIDDEN);
-        continue;
-      }
-      own.set(
-        page.id,
-        grantedPageIds.has(page.id)
-          ? VISIBLE
-          : evaluateLearningRules(mapRules(page.rules), ranks),
-      );
-    }
-
-    const effective = new Map<string, LearningAccess>();
-    for (const page of pages) {
-      effective.set(page.id, resolveEffectiveAccess(page.id, pageMap, own));
-    }
-
-    return { pages, effective };
+    return { pages, effective, ranks, grantedPageIds };
   },
 );
 
@@ -519,6 +636,55 @@ export async function getLearningPageAccess(
   const snapshot = await getLearningAccessSnapshot(studentId);
   return snapshot.effective.get(pageId) ?? HIDDEN;
 }
+
+export type LearningAccessExplanation = {
+  state: LearningAccess["state"];
+  required: LearningAccess["required"];
+  isDraft: boolean;
+  granted: boolean;
+  rules: PreviewRuleAssessment[];
+  blockingAncestor: BlockingAncestor | null;
+};
+
+export async function getLearningAccessExplanation(
+  studentId: string,
+  pageId: string,
+): Promise<LearningAccessExplanation | null> {
+  const snapshot = await getLearningAccessSnapshot(studentId);
+  const page = snapshot.pages.find((candidate) => candidate.id === pageId);
+  if (!page) return null;
+  const effective = snapshot.effective.get(pageId) ?? HIDDEN;
+  const pageMap = new Map(
+    snapshot.pages.map((candidate) => [
+      candidate.id,
+      {
+        id: candidate.id,
+        parentId: candidate.parentId,
+        title: candidate.title,
+      },
+    ]),
+  );
+  return {
+    state: effective.state,
+    required: effective.required,
+    isDraft: page.status === "DRAFT",
+    granted: snapshot.grantedPageIds.has(pageId),
+    rules: assessRulesForRanks(mapRules(page.rules), snapshot.ranks),
+    blockingAncestor: findBlockingAncestor(pageId, pageMap, snapshot.effective),
+  };
+}
+
+export type PreviewStudentRank = {
+  disciplineName: string;
+  beltName: string | null;
+};
+
+export type PreviewStudent = {
+  id: string;
+  firstName: string;
+  lastName: string;
+  ranks: PreviewStudentRank[];
+};
 
 export type LearningMenuNode = {
   id: string;

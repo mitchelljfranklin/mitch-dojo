@@ -12,7 +12,7 @@ Everything runtime-configurable lives in the **Admin area**, reached via the gea
 | **Email** | [Email](./email) · [Templates](./templates) · [Campaigns](./communication#campaigns-bulk-email) · [Email log](./email-log) |
 | **Locations** | Locations (see [User guide](../user-guides/locations)) · [Calendar breaks](../user-guides/classes#calendar-breaks) |
 | **Access & security** | [Users & Roles](./users-roles) · [Sign-in & SSO](./sso) |
-| **Platform** | [Audit log](./audit) · [Scheduling](./scheduling) · Health |
+| **Platform** | [Audit log](./audit) · [Scheduling](./scheduling) · [Health](./health) |
 
 ## Principles
 

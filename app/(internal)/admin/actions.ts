@@ -1,6 +1,7 @@
 "use server";
 
 import { randomBytes } from "node:crypto";
+import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { getTranslations } from "next-intl/server";
 
@@ -22,6 +23,7 @@ import {
 } from "@/lib/db/agreements";
 import {
   getAppearanceSettings,
+  getOrganizationSettings,
   getEmailSettings,
   getStorageSettings,
   getSsoSettings,
@@ -38,14 +40,25 @@ import {
   updateEmailTemplateFields,
   updateSsoSettings,
   setBreakGlassHash,
+  updateFileSettings,
+  saveStorageTestResult,
 } from "@/lib/settings";
+import { parseExtensionList } from "@/lib/settings/file-settings";
 import {
   appearanceSettingsSchema,
+  emailTemplateSchema,
+  fileSettingsSchema,
   organizationSettingsSchema,
   storageSettingsSchema,
   membershipsSettingsSchema,
   communicationsSettingsSchema,
+  type EmailTemplateSettings,
 } from "@/lib/settings/schema";
+import {
+  EDITABLE_TEMPLATE_KEYS,
+  buildSampleTemplateTokens,
+  isEditableTemplateKey,
+} from "@/lib/settings/email-templates";
 import { storage } from "@/lib/storage";
 import {
   isDangerousUploadMime,
@@ -445,6 +458,38 @@ export async function saveEmailSettings(
   return { ok: true, message: translateErrors("saved") };
 }
 
+export async function sendTestEmailAction(
+  previousState: SettingsActionState,
+  formData: FormData,
+): Promise<SettingsActionState> {
+  void previousState;
+  const user = await requirePermission(PERMISSIONS.SETTINGS_MANAGE);
+  const translate = await getTranslations("Admin.email.test");
+  const recipient = String(formData.get("recipient") ?? "").trim();
+  if (!z.email().safeParse(recipient).success) {
+    return { ok: false, message: translate("invalidRecipient") };
+  }
+
+  const { sendTestEmail } = await import("@/lib/email/mailer");
+  const result = await sendTestEmail(recipient, user.id);
+  await logAudit(
+    user.id,
+    AUDIT_ACTIONS.UPDATE_SETTINGS,
+    "Setting",
+    "email.test",
+    {
+      delivered: result.ok,
+    },
+  );
+  if (result.ok) {
+    return { ok: true, message: translate("sent") };
+  }
+  return {
+    ok: false,
+    message: translate("failed", { detail: result.message }),
+  };
+}
+
 export async function saveMembershipsSettings(
   previousState: SettingsActionState,
   formData: FormData,
@@ -548,40 +593,20 @@ export async function saveEmailTemplatesAction(
   await requirePermission(PERMISSIONS.COMMUNICATIONS_EDIT);
   const translate = await getTranslations("Admin.templates.errors");
 
-  const templates = {
-    classReminderSubject: String(formData.get("classReminderSubject") ?? ""),
-    classReminderBody: String(formData.get("classReminderBody") ?? ""),
-    paymentReminderSubject: String(
-      formData.get("paymentReminderSubject") ?? "",
-    ),
-    paymentReminderBody: String(formData.get("paymentReminderBody") ?? ""),
-    birthdaySubject: String(formData.get("birthdaySubject") ?? ""),
-    birthdayBody: String(formData.get("birthdayBody") ?? ""),
-    bookingSubject: String(formData.get("bookingSubject") ?? ""),
-    bookingBody: String(formData.get("bookingBody") ?? ""),
-    bookingStaffSubject: String(formData.get("bookingStaffSubject") ?? ""),
-    bookingStaffBody: String(formData.get("bookingStaffBody") ?? ""),
-    gradingInviteSubject: String(formData.get("gradingInviteSubject") ?? ""),
-    gradingInviteBody: String(formData.get("gradingInviteBody") ?? ""),
-    trialFollowUpSubject: String(formData.get("trialFollowUpSubject") ?? ""),
-    trialFollowUpBody: String(formData.get("trialFollowUpBody") ?? ""),
-    agreementReminderSubject: String(
-      formData.get("agreementReminderSubject") ?? "",
-    ),
-    agreementReminderBody: String(formData.get("agreementReminderBody") ?? ""),
-    verificationReminderSubject: String(
-      formData.get("verificationReminderSubject") ?? "",
-    ),
-    verificationReminderBody: String(
-      formData.get("verificationReminderBody") ?? "",
-    ),
-  };
+  const templates: Partial<Record<keyof EmailTemplateSettings, string>> = {};
+  for (const key of EDITABLE_TEMPLATE_KEYS) {
+    for (const suffix of ["Subject", "Body"] as const) {
+      const fieldName = `${key}${suffix}` as keyof EmailTemplateSettings;
+      if (!formData.has(fieldName)) continue;
+      templates[fieldName] = String(formData.get(fieldName) ?? "");
+    }
+  }
 
   // An empty subject or body would be sent as a blank email — reject it.
   const empty = Object.entries(templates).find(
-    ([, value]) => value.trim().length === 0,
+    ([, value]) => (value ?? "").trim().length === 0,
   );
-  if (empty) {
+  if (empty || Object.keys(templates).length === 0) {
     return {
       ok: false,
       message: translate("empty"),
@@ -601,6 +626,34 @@ export async function saveEmailTemplatesAction(
   return { ok: true, message: translate("saved") };
 }
 
+export async function resetEmailTemplatesAction(
+  previousState: SettingsActionState,
+  formData: FormData,
+): Promise<SettingsActionState> {
+  void previousState;
+  void formData;
+  const user = await requirePermission(PERMISSIONS.COMMUNICATIONS_EDIT);
+  const translate = await getTranslations("Admin.templates.errors");
+  const defaults = emailTemplateSchema.parse({});
+  const templateDefaults: Partial<Record<keyof EmailTemplateSettings, string>> =
+    {};
+  for (const key of EDITABLE_TEMPLATE_KEYS) {
+    const subjectName = `${key}Subject` as keyof EmailTemplateSettings;
+    const bodyName = `${key}Body` as keyof EmailTemplateSettings;
+    templateDefaults[subjectName] = defaults[subjectName];
+    templateDefaults[bodyName] = defaults[bodyName];
+  }
+
+  await updateEmailTemplateFields(templateDefaults);
+  await logAudit(
+    user.id,
+    AUDIT_ACTIONS.UPDATE_SETTINGS,
+    "Setting",
+    "email-templates.reset",
+  );
+  return { ok: true, message: translate("reset") };
+}
+
 // Sends one sample email through the real SMTP transport so the admin can
 // verify templates render correctly before enabling reminders.
 export async function sendCommunicationSampleAction(
@@ -615,14 +668,24 @@ export async function sendCommunicationSampleAction(
     return { ok: false, message: translate("invalidRecipient") };
   }
 
+  const templateKeyRaw = String(formData.get("templateKey") ?? "classReminder");
+  const templateKey = isEditableTemplateKey(templateKeyRaw)
+    ? templateKeyRaw
+    : "classReminder";
+
   const { sendEmail } = await import("@/lib/email/mailer");
   const translateEmail = await getTranslations("Email");
-  const result = await sendEmail(recipientRaw, "classReminder", {
+  const organization = await getOrganizationSettings();
+  const tokens = buildSampleTemplateTokens(templateKey, organization.name, {
     studentName: translateEmail("sampleStudent"),
     className: translateEmail("sampleClass"),
     classTime: translateEmail("sampleClassTime"),
-    appName: String(formData.get("appName") ?? "mitch-dojo"),
+    bookingFor: translateEmail("bookingStaff.childWithGuardian", {
+      guardian: translateEmail("sampleStudent"),
+    }),
+    contact: "sample@example.com",
   });
+  const result = await sendEmail(recipientRaw, templateKey, tokens);
 
   if (result.ok) {
     const user = await getCurrentUser();
@@ -733,8 +796,10 @@ export async function testStorageConnectionAction(
   _previousState: { ok: boolean; message: string } | undefined,
   _formData: FormData,
 ): Promise<{ ok: boolean; message: string }> {
-  await requirePermission(PERMISSIONS.SETTINGS_MANAGE);
+  const actor = await requirePermission(PERMISSIONS.SETTINGS_MANAGE);
   const translate = await getTranslations("Admin.storage.errors");
+  const savedSettings = await getStorageSettings();
+  let result: { ok: boolean; message: string };
 
   // Probes the SAVED storage configuration (save before testing): write a
   // small file, read it back, compare, then delete it.
@@ -746,21 +811,56 @@ export async function testStorageConnectionAction(
     await storage.save(key, payload);
     const readBack = Buffer.from(await storage.read(key));
     await storage.delete(key).catch(() => undefined);
-    if (!readBack.equals(payload)) {
-      return {
-        ok: false,
-        message: translate("testMismatch"),
-      };
-    }
-    return { ok: true, message: translate("testOk") };
+    result = readBack.equals(payload)
+      ? { ok: true, message: translate("testOk") }
+      : { ok: false, message: translate("testMismatch") };
   } catch (error: unknown) {
-    return {
+    result = {
       ok: false,
       message: translate("testFailed", {
         detail: error instanceof Error ? error.message : String(error),
       }),
     };
   }
+
+  await saveStorageTestResult({
+    ok: result.ok,
+    testedAt: new Date().toISOString(),
+    provider: savedSettings.provider,
+  });
+  await logAudit(
+    actor.id,
+    AUDIT_ACTIONS.UPDATE_SETTINGS,
+    "Setting",
+    "storage.test",
+    {
+      ok: result.ok,
+    },
+  );
+  return result;
+}
+
+export async function saveFileSettingsAction(
+  _previousState: { ok: boolean; message: string } | undefined,
+  formData: FormData,
+): Promise<{ ok: boolean; message: string }> {
+  await requirePermission(PERMISSIONS.SETTINGS_MANAGE);
+  const translate = await getTranslations("Admin.storage.file");
+  const parsed = fileSettingsSchema.safeParse({
+    maxUploadMb: formData.get("maxUploadMb") ?? 20,
+    allowedExtensions: parseExtensionList(
+      String(formData.get("allowedExtensions") ?? ""),
+    ),
+  });
+  if (!parsed.success) {
+    return { ok: false, message: translate("invalid") };
+  }
+  await updateFileSettings(parsed.data);
+  const user = await getCurrentUser();
+  if (user) {
+    await logAudit(user.id, AUDIT_ACTIONS.UPDATE_SETTINGS, "Setting", "files");
+  }
+  return { ok: true, message: translate("saved") };
 }
 
 export async function saveStorageSettings(

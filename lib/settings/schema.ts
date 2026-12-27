@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import { LOCALES, defaultLocale as fallbackLocale } from "../i18n/config";
 import { isValidCountryCode } from "../countries";
+import { isSupportedUploadExtension } from "./file-settings";
 
 export const organizationSettingsSchema = z.object({
   name: z.string().min(1, "Organization name is required").default("My Dojo"),
@@ -48,9 +49,16 @@ export const emailSettingsSchema = z.object({
 export type EmailSettings = z.infer<typeof emailSettingsSchema>;
 
 export const fileSettingsSchema = z.object({
-  maxUploadMb: z.coerce.number().int().min(1).default(20),
+  maxUploadMb: z.coerce.number().int().min(1).max(200).default(20),
   allowedExtensions: z
-    .array(z.string())
+    .array(
+      z
+        .string()
+        .regex(/^[a-z0-9]{1,10}$/)
+        .refine(isSupportedUploadExtension, "Unsupported file type"),
+    )
+    .min(1)
+    .max(30)
     .default(["pdf", "png", "jpg", "jpeg", "docx", "xlsx"]),
 });
 

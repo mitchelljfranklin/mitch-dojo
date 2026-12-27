@@ -14,11 +14,13 @@ import {
 } from "@/lib/settings";
 import { env } from "@/lib/env";
 import { prisma } from "@/lib/prisma";
+import { normalizeSmtpHost } from "@/lib/settings/email-status";
 
 // Exported for tests: builds the SMTP transport from the current settings.
 export async function getTransporter(): Promise<Transporter | null> {
   const settings = await getEmailSettings();
-  if (!settings.smtpHost) {
+  const smtpHost = normalizeSmtpHost(settings.smtpHost);
+  if (!smtpHost) {
     return null;
   }
 
@@ -32,7 +34,7 @@ export async function getTransporter(): Promise<Transporter | null> {
   }
 
   return nodemailer.createTransport({
-    host: settings.smtpHost,
+    host: smtpHost,
     port: settings.smtpPort,
     secure: settings.smtpPort === 465,
     auth,
@@ -420,7 +422,7 @@ export async function sendTestEmail(
     locale: organization.defaultLocale,
     namespace: "Email",
   });
-  if (!settings.smtpHost) {
+  if (!normalizeSmtpHost(settings.smtpHost)) {
     return { ok: false, message: translate("smtpNotConfigured") };
   }
 

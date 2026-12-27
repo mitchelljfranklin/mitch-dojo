@@ -18,8 +18,9 @@ import {
 import { logAudit, AUDIT_ACTIONS } from "@/lib/db/audit";
 import { storage } from "@/lib/storage";
 import {
-  ALLOWED_ATTACHMENT_EXTS,
-  MAX_ATTACHMENT_BYTES,
+  getUploadLimits,
+  isAllowedUploadExtension,
+  isDangerousUploadMime,
   validateMagicBytes,
 } from "@/lib/upload-validation";
 import { getField } from "@/lib/utils";
@@ -47,6 +48,7 @@ function parseTypeInput(formData: FormData) {
     requiresExpiry: getField(formData, "requiresExpiry") === "on",
     defaultValidityMonths: getField(formData, "defaultValidityMonths"),
     isActive: getField(formData, "isActive") === "on",
+    sortOrder: getField(formData, "sortOrder") ?? "",
   });
 }
 
@@ -180,11 +182,15 @@ export async function saveTrainerVerificationAction(
   let documentKey: string | undefined;
   const file = formData.get("document");
   if (file instanceof File && file.size > 0) {
-    if (file.size > MAX_ATTACHMENT_BYTES) {
+    const uploadLimits = await getUploadLimits();
+    if (file.size > uploadLimits.maxUploadBytes) {
       return { error: translate("tooLarge") };
     }
     const ext = file.name.split(".").pop()?.toLowerCase() ?? "";
-    if (!ALLOWED_ATTACHMENT_EXTS.has(ext)) {
+    if (isDangerousUploadMime(file.type)) {
+      return { error: translate("fileType", { extension: ext }) };
+    }
+    if (!isAllowedUploadExtension(ext, uploadLimits)) {
       return { error: translate("fileType", { extension: ext }) };
     }
     const buffer = Buffer.from(await file.arrayBuffer());

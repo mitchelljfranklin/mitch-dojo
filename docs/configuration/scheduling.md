@@ -23,18 +23,21 @@ Session generation also runs on view (opening the schedule or a course page) for
 |---|---|---|
 | **Internal scheduler** | on | Turn off to drive jobs externally |
 
-The page also shows the **last scheduled run** so you can confirm the loop is alive.
+The screen shows a **Scheduler status** card with the current trigger mode, the interval (every 5 minutes), the actual **last run** from the scheduler's persisted `cron.lastRun` timestamp, and an estimated **next run** derived from the last run plus the 5-minute interval (only while the internal scheduler is on; "Never" when there is no last run or the internal scheduler is off). A **What runs each time** card lists the real jobs in plain language: class session generation, recurring invoices and hold auto-resume, reminders (class, payment, birthday, trial follow-up, agreement and verification), campaign batches, retention/token pruning, and the orphan-file sweep. A **Timezone** callout warns when `TZ` is unset (calendar-day jobs run in UTC server time) or confirms the configured server timezone.
 
 ## External trigger
 
-For container platforms that sleep, or to consolidate scheduling, disable the internal runner and hit the endpoint on your own cron:
+For container platforms that sleep, or to consolidate scheduling, disable the internal runner and hit the endpoint on your own cron. The external trigger card shows the real endpoint URL built from `APP_URL` with a copy button, the method (`GET`), and an example using a placeholder secret — the secret itself is never echoed:
 
 ```bash
-curl -H "x-cron-secret: <your CRON_SECRET from the compose file>" https://your-dojo.example.com/api/cron/run
+curl -H "x-cron-secret: $CRON_SECRET" https://your-dojo.example.com/api/cron/run
 ```
 
-- The secret is required in production and compared in **constant time**; the endpoint is rate-limited.
+- The secret is sent in the `x-cron-secret` header, required in production, compared in **constant time**, and requests are rate-limited per IP (a missing or wrong secret returns `401`).
+- External calls and the internal scheduler share a lock so runs never overlap (`409` if a run is already in progress). Disable the internal scheduler when external triggers should be the only source.
+- Rotating `CRON_SECRET` in the environment and restarting the app invalidates the old value immediately; update the cron job header to match.
 - Every 5 minutes matches the internal cadence. Idempotent by design — repeated triggers never double-send ([dedup](./communication#deduplication)).
+- The screen intentionally does not offer a **Run now** button; trigger jobs with the external endpoint or wait for the scheduler tick.
 
 See [Cron & Scheduler](../advanced/cron) for the full job reference.
 

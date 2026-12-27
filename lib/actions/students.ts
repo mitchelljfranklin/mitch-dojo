@@ -27,8 +27,8 @@ import { getField } from "@/lib/utils";
 import { prisma } from "@/lib/prisma";
 import { storage } from "@/lib/storage";
 import {
-  ALLOWED_ATTACHMENT_EXTS,
-  MAX_ATTACHMENT_BYTES,
+  getUploadLimits,
+  isAllowedUploadExtension,
   isDangerousUploadMime,
   validateMagicBytes,
 } from "@/lib/upload-validation";
@@ -350,18 +350,25 @@ export async function addAttachmentAction(
   if (!(file instanceof File) || file.size === 0) {
     return { ok: false, message: translate("missingFile") };
   }
-  if (file.size > MAX_ATTACHMENT_BYTES) {
+  const uploadLimits = await getUploadLimits();
+  if (file.size > uploadLimits.maxUploadBytes) {
     return {
       ok: false,
       message: translate("tooLarge", {
-        mb: Math.round(MAX_ATTACHMENT_BYTES / (1024 * 1024)),
+        mb: Math.round(uploadLimits.maxUploadBytes / (1024 * 1024)),
       }),
     };
   }
 
   const fileName = file.name;
   const ext = fileName.split(".").pop()?.toLowerCase() ?? "";
-  if (!ALLOWED_ATTACHMENT_EXTS.has(ext)) {
+  if (isDangerousUploadMime(file.type)) {
+    return {
+      ok: false,
+      message: translate("badType", { ext }),
+    };
+  }
+  if (!isAllowedUploadExtension(ext, uploadLimits)) {
     return {
       ok: false,
       message: translate("badType", { ext }),

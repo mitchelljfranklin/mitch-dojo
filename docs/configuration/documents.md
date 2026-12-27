@@ -32,8 +32,23 @@ five. Each document is:
 5. **Delete** to remove a document and all of its versions and signatures
    permanently (with confirmation).
 
-Version history per document shows each saved version, who saved it, and
-how many members signed it.
+Version history per document shows each saved version, when it was created,
+who saved it, and how many members signed it.
+
+### Document cards and the editor
+
+Each document card shows its current version, an explicit **Enabled** or
+**Disabled** badge, a **Last updated by · date** line from the latest saved
+version, and a concise signature count (with a **need re-sign** count appended
+only when signatures are against an older version). The card body shows a
+rendered preview by default; **Edit
+document** opens the title/Markdown editor and **Preview document** returns to
+the rendered view without saving. The editor explains that saving creates a new
+immutable version and warns how many members who signed the current version
+will need to re-sign. Deleting a document that already has signatures includes
+an extra warning that compliance records recalculate for affected members. The
+page header links to **New document** (the add form) and, when the role can view
+students, to the [Compliance](../user-guides/compliance) report.
 
 ::: tip Replace the placeholders before go-live
 The seeded documents contain generic placeholder text. Edit and save each

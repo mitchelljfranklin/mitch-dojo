@@ -16,9 +16,11 @@ type StudentOption = {
 export function LearningStudentGrantsEditor({
   students,
   initialStudentIds,
+  onDirtyChange,
 }: {
   students: StudentOption[];
   initialStudentIds: string[];
+  onDirtyChange?: () => void;
 }) {
   const translate = useTranslations("AdminLearning");
   const [selected, setSelected] = useState<Set<string>>(
@@ -35,6 +37,7 @@ export function LearningStudentGrantsEditor({
   }, [students, filter]);
 
   function toggle(studentId: string, checked: boolean) {
+    onDirtyChange?.();
     setSelected((current) => {
       const next = new Set(current);
       if (checked) next.add(studentId);

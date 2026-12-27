@@ -200,6 +200,14 @@ describe.skipIf(!hasTestDatabase)("agreements", () => {
 
     const summary = await getStudentAgreementSummary(studentId);
     expect(summary.reSignRequired).toBe(true);
+
+    const documents = await listDocuments();
+    const scratchDocument = documents.find(
+      (document) => document.id === scratch.id,
+    )!;
+    expect(scratchDocument.signatureCount).toBe(1);
+    expect(scratchDocument.currentSignatureCount).toBe(0);
+    expect(scratchDocument.staleSignatureCount).toBe(1);
   });
 
   it("renders a signed PDF from the version the member signed", async () => {

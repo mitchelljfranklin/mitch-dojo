@@ -5,6 +5,7 @@ import { FlashToast } from "@/components/flash-toast";
 import { BadgeCheck } from "lucide-react";
 
 import { PageHeader } from "@/components/page-header";
+import { SectionCard } from "@/components/section-card";
 import { SettingsSection } from "@/components/settings-section";
 import { requirePermission } from "@/lib/auth";
 import { PERMISSIONS } from "@/lib/permissions";
@@ -42,13 +43,34 @@ export default async function AdminVerificationsPage({
         description={translate("subtitle")}
       />
 
-      <SettingsSection
-        icon={BadgeCheck}
-        title={translate("cardTitle")}
-        description={translate("cardDescription")}
-      >
-        <VerificationTypesManager types={types} />
-      </SettingsSection>
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start">
+        <SettingsSection
+          icon={BadgeCheck}
+          title={translate("cardTitle")}
+          description={translate("cardDescription")}
+        >
+          <VerificationTypesManager types={types} />
+        </SettingsSection>
+
+        <div className="flex min-w-0 flex-col gap-4">
+          <SectionCard title={translate("introTitle")}>
+            <ul className="text-muted-foreground flex list-disc flex-col gap-2 ps-4 text-sm">
+              <li>{translate("introRequired")}</li>
+              <li>{translate("introExpiry")}</li>
+              <li>{translate("introValidity")}</li>
+            </ul>
+          </SectionCard>
+          <SectionCard title={translate("recordsTitle")}>
+            <ul className="text-muted-foreground flex list-disc flex-col gap-2 ps-4 text-sm">
+              <li>{translate("recordsOneCurrent")}</li>
+              <li>{translate("recordsRenew")}</li>
+              <li>{translate("recordsStatuses")}</li>
+              <li>{translate("recordsWindow")}</li>
+              <li>{translate("recordsDocs")}</li>
+            </ul>
+          </SectionCard>
+        </div>
+      </div>
     </div>
   );
 }

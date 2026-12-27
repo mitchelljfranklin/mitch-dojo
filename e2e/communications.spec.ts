@@ -91,6 +91,30 @@ test.describe("communication settings", () => {
     );
   });
 
+  test("templates screen groups templates by occasion and inserts token chips", async ({
+    page,
+  }) => {
+    await page.goto("/login");
+    await page.getByLabel("Email").fill(E2E_ADMIN_EMAIL);
+    await page.getByLabel("Password").fill(E2E_ADMIN_PASSWORD);
+    await page.getByRole("button", { name: "Sign in" }).click();
+    await page.waitForURL("**/dashboard");
+
+    await page.goto("/admin/templates");
+    await waitAdminInteractive(page);
+    await expect(
+      page.getByRole("button", { name: "Verification reminder" }),
+    ).toBeVisible();
+    await page.getByRole("button", { name: "Verification reminder" }).click();
+    const subjectInput = page.getByLabel("Verification reminder subject");
+    await expect(subjectInput).toBeVisible();
+    await subjectInput.click();
+    await expect(page.getByText("Inserting into: Subject")).toBeVisible();
+    await page.getByRole("button", { name: "{{trainerName}}" }).click();
+    await expect(subjectInput).toHaveValue(/trainerName/);
+    await expect(page.getByText("Live sample preview")).toBeVisible();
+  });
+
   test("sample send without SMTP lands a FAILED row in the email log", async ({
     page,
   }) => {
@@ -107,7 +131,7 @@ test.describe("communication settings", () => {
     // Either toast means the action resolved (and the log row was written
     // in the same transaction path) — navigating earlier can abort the POST.
     await expect(
-      page.getByText(/Sample reminder sent\.|Send failed/).first(),
+      page.getByText(/Sample email sent\.|Send failed/).first(),
     ).toBeVisible();
 
     // The test database has no SMTP, so the send must fail — the durable
@@ -137,7 +161,7 @@ test.describe("communication settings", () => {
     // Wait for the action to resolve before navigating — an early goto
     // can abort the POST and leave no log row to retry.
     await expect(
-      page.getByText(/Sample reminder sent\.|Send failed/).first(),
+      page.getByText(/Sample email sent\.|Send failed/).first(),
     ).toBeVisible();
 
     await page.goto("/admin/email-log");

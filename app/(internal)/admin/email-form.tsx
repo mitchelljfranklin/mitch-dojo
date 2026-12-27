@@ -74,10 +74,18 @@ function EmailFormInner({
       className="flex flex-col gap-8"
     >
       <div className="grid gap-4 sm:grid-cols-2">
-        <FormField label={translate("host")} htmlFor="smtp-host">
+        <FormField
+          label={translate("host")}
+          htmlFor="smtp-host"
+          helpText={translate("hostHint")}
+        >
           <Input id="smtp-host" name="smtpHost" defaultValue={smtpHost} />
         </FormField>
-        <FormField label={translate("port")} htmlFor="smtp-port">
+        <FormField
+          label={translate("port")}
+          htmlFor="smtp-port"
+          helpText={translate("portHint")}
+        >
           <Input
             id="smtp-port"
             name="smtpPort"

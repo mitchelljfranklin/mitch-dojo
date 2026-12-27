@@ -2159,12 +2159,23 @@
         "saving": "Économie...",
         "save": "Enregistrer les paramètres de communication",
         "staffRecipientsPlaceholder": "sensei@example.com, owner@example.com",
-        "verificationRecipientsPlaceholder": "office@example.com"
+        "verificationRecipientsPlaceholder": "office@example.com",
+        "templatesLink": "Edit template",
+        "enabled": "Enabled",
+        "disabled": "Off",
+        "classHoursHint": "Hours before each session starts; reminders are sent to students of that discipline and location.",
+        "paymentDaysHint": "Days before the invoice due date when the due-soon reminder fires.",
+        "paymentOverdueHint": "Days past the due date before the overdue reminder fires.",
+        "trialDaysHint": "Days after the booked trial class (or pipeline join for walk-ins) before following up.",
+        "verificationDaysHint": "Days before a credential expires to start reminding; repeats weekly while expired or expiring.",
+        "recipientInvalid": "Check these addresses: {addresses}",
+        "birthdayHint": "Sent on the student's birthday (Feb 29 only in leap years)."
       },
       "errors": {
         "invalid": "Vérifiez les paramètres de communication et réessayez.",
         "saved": "Paramètres de communication enregistrés."
-      }
+      },
+      "templatesLink": "Email templates"
     },
     "email": {
       "metaTitle": "[object Object] — E-mail",
@@ -2173,7 +2184,7 @@
       "loopbackTitle": "APP_URL pointe vers une adresse de bouclage",
       "loopbackWarning": "APP_URL est défini sur {appUrl}. Les e-mails intègrent des liens créés à partir de ceux-ci : les clients de messagerie des destinataires ne peuvent pas atteindre une adresse de bouclage, donc les images et les liens arrivent brisés. Définissez APP_URL sur l'adresse que vos destinataires peuvent atteindre (IP LAN ou URL publique) et redémarrez.",
       "cardTitle": "SMTP",
-      "cardDescription": "Les secrets sont chiffrés au repos. Testez la connexion avec un envoi d'échantillon après l'enregistrement.",
+      "cardDescription": "Secrets are encrypted at rest. Host, port, sender identity, and authentication for outbound email.",
       "form": {
         "host": "Hôte SMTP",
         "port": "Port SMTP",
@@ -2205,13 +2216,42 @@
         "fromAddress": "De l'adresse",
         "fromName": "Du nom",
         "saving": "Économie...",
-        "save": "Sauvegarder"
+        "save": "Sauvegarder",
+        "hostHint": "Hostname of your SMTP relay, for example smtp.sendgrid.net.",
+        "portHint": "Use 587 for STARTTLS or 465 for implicit TLS (SSL/TLS)."
       },
       "errors": {
         "invalid": "Vérifiez les paramètres de messagerie et réessayez.",
         "oauthMissing": "L'authentification OAuth2 nécessite : {fields}.",
         "saved": "Paramètres de messagerie enregistrés."
-      }
+      },
+      "statusConfigured": "SMTP configured",
+      "statusNotConfigured": "Not configured",
+      "missingHostTitle": "SMTP is not configured yet",
+      "missingHostBody": "Outbound email is disabled until an SMTP host is saved. Reminders, campaign sends, portal links and password resets cannot be delivered without it.",
+      "test": {
+        "title": "Test delivery",
+        "description": "Sends a plain test email through the saved SMTP settings. Save any changes first.",
+        "recipient": "Test recipient",
+        "recipientPlaceholder": "you@example.com",
+        "send": "Send test email",
+        "sending": "Sending...",
+        "sent": "Test email sent.",
+        "failed": "Test failed: {detail}",
+        "invalidRecipient": "Enter a valid recipient email address."
+      },
+      "usesTitle": "What uses email",
+      "usesDescription": "Every automated message and campaign depends on these SMTP settings.",
+      "usesReminders": "Automated reminders: class, payment, birthday, trial follow-up, booking confirmation, staff booking alert, agreement and verification reminders",
+      "usesCampaigns": "Bulk campaigns sent to member groups",
+      "usesPortal": "Member portal sign-in links",
+      "usesAuth": "Staff password resets and account emails",
+      "usesTest": "Test deliveries from this page (recorded in the email log)",
+      "usesNote": "When SMTP is not configured, reminder jobs skip sending so dedup keys are never burned.",
+      "linkTemplates": "Email templates",
+      "linkCommunications": "Communication settings",
+      "linkCampaigns": "Campaigns",
+      "linkEmailLog": "Email log"
     },
     "templates": {
       "metaTitle": "[object Object] — Modèles",
@@ -2242,8 +2282,8 @@
       "placeholders": "Espaces réservés : {fields}",
       "saving": "Économie...",
       "save": "Enregistrer les modèles d'e-mails",
-      "sampleTitle": "Envoyer un exemple de rappel",
-      "sampleHint": "Envoie un exemple d'e-mail de rappel de cours via votre SMTP configuré afin que vous puissiez vérifier le rendu correct des modèles.",
+      "sampleTitle": "Send a sample email",
+      "sampleHint": "Sends one sample of the selected template through your configured SMTP with the real organization name and sample token values. The sample uses the saved template, so save edits first.",
       "recipient": "Destinataire",
       "sending": "Envoi...",
       "send": "Envoyer un échantillon",
@@ -2251,11 +2291,46 @@
         "invalid": "Vérifiez les détails du modèle et réessayez.",
         "empty": "Chaque sujet et chaque corps doit avoir un contenu.",
         "saved": "Modèles d'e-mails enregistrés.",
-        "sampleSent": "Exemple de rappel envoyé.",
+        "sampleSent": "Sample email sent.",
         "invalidRecipient": "Saisissez une adresse e-mail de destinataire valide.",
-        "sampleFailed": "Échec de l'envoi : vérifiez le journal des e-mails. Cause la plus courante : SMTP non configuré."
+        "sampleFailed": "Échec de l'envoi : vérifiez le journal des e-mails. Cause la plus courante : SMTP non configuré.",
+        "reset": "Email templates reset to defaults."
       },
-      "recipientPlaceholder": "office@example.com"
+      "recipientPlaceholder": "office@example.com",
+      "pickerTitle": "Email templates",
+      "pickerHint": "Choose a template to edit. Each email is sent only by its own trigger; tokens resolve from real data at send time.",
+      "groups": {
+        "reminders": "Reminders",
+        "booking": "Booking",
+        "grading": "Grading",
+        "agreement": "Agreement"
+      },
+      "names": {
+        "classReminder": "Class reminder",
+        "paymentReminder": "Payment reminder",
+        "birthday": "Birthday email",
+        "trialFollowUp": "Trial follow-up",
+        "verificationReminder": "Verification reminder",
+        "booking": "Booking confirmation",
+        "bookingStaff": "New-booking alert (staff)",
+        "gradingInvite": "Grading invitation",
+        "agreementReminder": "Agreement reminder"
+      },
+      "tokenTitle": "Available tokens",
+      "tokenHint": "Only tokens this template actually receives are listed. Click one to insert it into the subject or body at the cursor.",
+      "previewTitle": "Live sample preview",
+      "previewDescription": "Rendered with the real organization name and sample token values from your current edits.",
+      "previewSubject": "Subject",
+      "previewBody": "Body",
+      "reset": "Reset defaults",
+      "resetTitle": "Reset all email templates to defaults?",
+      "resetDescription": "This replaces every editable template subject and body with the built-in defaults. Your current copy will be lost.",
+      "resetConfirm": "Reset templates",
+      "resetting": "Resetting...",
+      "sampleFor": "Template: {name}",
+      "tokenTarget": "Inserting into: {field}",
+      "sampleSavedNote": "Sends the saved version of this template. Save your edits first to test them.",
+      "unsavedSwitch": "You have unsaved changes in this template. Discard them and switch?"
     },
     "campaigns": {
       "metaTitle": "[object Object] — Campagnes",
@@ -2383,26 +2458,62 @@
       "form": {
         "currency": "Devise",
         "currencyPlaceholder": "par ex. USD, EUR, GBP",
-        "currencyHint": "Code ISO 4217 utilisé pour afficher les prix des forfaits et les totaux des factures.",
+        "currencyHint": "ISO 4217 code used for all money display, such as USD, EUR or GBP.",
         "invoiceDueDays": "Jours d'échéance des factures",
-        "invoiceDueDaysHint": "Les factures générées sont dues plusieurs jours après leur émission.",
+        "invoiceDueDaysHint": "Days after the issue date before an OPEN invoice counts as overdue.",
         "suspendAfter": "Suspendre l'enregistrement après des jours de retard",
-        "suspendAfterHint": "Les membres ayant une facture impayée depuis plusieurs jours ne peuvent pas utiliser l'enregistrement QR. Définissez 0 pour ne jamais suspendre.",
+        "suspendAfterHint": "Days overdue before QR check-in is suspended. Set 0 to never suspend.",
         "generationTitle": "Génération de facture",
-        "generationHint": "Le planificateur crée des factures au début de chaque cycle de facturation.",
+        "generationHint": "When on, the scheduler creates recurring invoices as each billing date passes.",
         "autoGenerate": "Générez automatiquement des factures récurrentes",
         "blockCheckin": "Bloquer l'enregistrement QR jusqu'à la signature des accords",
-        "blockCheckinHint": "Lorsque cette option est activée, les membres dont l'accord n'est pas signé ou périmé sont invités à signer avant de s'enregistrer. Le personnel peut toujours marquer manuellement leur présence.",
+        "blockCheckinHint": "When on, the public kiosk refuses check-in while an enabled agreement is unsigned or stale. Staff attendance marking is never gated.",
         "taxRate": "Taux de taxe/TPS (%)",
         "taxLabel": "Étiquette fiscale",
         "taxLabelPlaceholder": "par ex. TPS",
         "taxHint": "Appliqué aux nouvelles factures et capturé au moment de l'émission, la modification du taux ultérieurement ne réécrit jamais l'historique.",
         "saving": "Économie...",
-        "save": "Enregistrer les paramètres d'adhésion"
+        "save": "Enregistrer les paramètres d'adhésion",
+        "billingTitle": "Billing",
+        "billingDescription": "Currency and invoice timing used by recurring invoices and the member portal.",
+        "taxTitle": "Tax",
+        "taxDescription": "Applied to new invoices and snapshotted at issue time.",
+        "gateTitle": "Front-door gate",
+        "gateDescription": "Controls whether QR check-in is refused for outstanding agreements.",
+        "taxLabelHint": "Shown on invoices and reports.",
+        "reset": "Reset to saved"
       },
       "errors": {
         "invalid": "Vérifiez les paramètres d'adhésion et réessayez.",
         "saved": "Paramètres d'adhésion enregistrés."
+      },
+      "preview": {
+        "title": "Sample invoice preview",
+        "description": "Updates as you edit the rules. Nothing is saved until you save.",
+        "invoiceNumber": "Invoice #9043",
+        "status": "OPEN",
+        "issued": "Issued",
+        "due": "Due",
+        "itemLabel": "Item",
+        "itemName": "Sample monthly plan",
+        "tax": "Tax",
+        "total": "Total",
+        "dueNote": "Open invoices become overdue {days} days after issue.",
+        "suspensionOff": "Check-in suspension is off: overdue invoices never block QR check-in.",
+        "suspensionOn": "QR check-in is suspended once an invoice is {days} days overdue.",
+        "autoOff": "Auto-generation is off: invoices will only be created manually.",
+        "autoOn": "Auto-generation is on: active enrollments are invoiced automatically.",
+        "checkinTitle": "Check-in preview",
+        "gateOn": "Gate is on: unsigned or stale agreements block kiosk check-in. Staff marking still works.",
+        "gateOff": "Gate is off: outstanding agreements never block check-in."
+      },
+      "consequences": {
+        "autoOffTitle": "Recurring invoices will stop being generated automatically",
+        "autoOffBody": "You are turning off auto-generation. Existing enrollments will only be billed when staff create invoices manually.",
+        "suspensionDisabledTitle": "Overdue suspension will be disabled",
+        "suspensionDisabledBody": "Check-in will no longer be suspended for overdue invoices (previously after {from} days overdue).",
+        "suspensionLoweredTitle": "Overdue suspension will happen sooner",
+        "suspensionLoweredBody": "Check-in will be suspended after {to} days overdue instead of {from} days. Members with unpaid invoices will be refused sooner."
       }
     },
     "documents": {
@@ -2419,7 +2530,9 @@
       "columns": {
         "version": "Version",
         "title": "Titre",
-        "savedBy": "Enregistré par"
+        "savedBy": "Enregistré par",
+        "created": "Created",
+        "signatures": "Signatures"
       },
       "addTitle": "Ajouter un document",
       "addDescription": "Un nouvel accord commence à la version 0 — sa première modification devient la version 1. Les membres le voient par son titre.",
@@ -2432,14 +2545,25 @@
         "saveVersion": "Enregistrer sous version {version}",
         "newTitlePlaceholder": "par ex. Code de conduite",
         "adding": "Ajout…",
-        "add": "Ajouter un document"
+        "add": "Ajouter un document",
+        "staleWarning": "Saving creates version {version} as a new immutable version. {count, plural, one {# member who signed the current version} other {# members who signed the current version}} will need to re-sign.",
+        "versionNotice": "Saving creates version {version} as a new immutable version; earlier versions and their signatures stay in history."
       },
       "errors": {
         "titleRequired": "Donnez un titre au document.",
         "bodyRequired": "Le corps du document ne peut pas être vide.",
         "added": "Document ajouté (version 0) — les membres peuvent le signer maintenant.",
         "saved": "Enregistré en tant que version {version} — les membres doivent re-signer la nouvelle version."
-      }
+      },
+      "lastUpdated": "Last updated by {name} · {date}",
+      "editDocument": "Edit document",
+      "previewDocument": "Preview document",
+      "complianceLink": "Compliance",
+      "newDocument": "New document",
+      "deleteDescriptionWithSignatures": "\"{title}\" has {count, plural, one {# signature} other {# signatures}}. Deleting it removes the document, all versions and every signature, and compliance records recalculate for affected members. Disable it instead if you only want to hide it.",
+      "enabled": "Enabled",
+      "signatureCount": "{count, plural, one {# signature} other {# signatures}}",
+      "staleSignatureCount": "{count, plural, one {# needs re-sign} other {# need re-sign}}"
     },
     "verifications": {
       "metaTitle": "[object Object] — Vérifications",
@@ -2474,7 +2598,12 @@
         "done": "Fait",
         "saveChanges": "Enregistrer les modifications",
         "create": "Créer",
-        "saving": "Économie..."
+        "saving": "Économie...",
+        "requiredHint": "Required types count as missing for every active trainer until recorded.",
+        "expiryHint": "Prompts for an expiry date when adding or renewing a record.",
+        "validityHint": "Optional. Pre-fills the renewal expiry when recording a record.",
+        "sortOrder": "Sort order",
+        "sortOrderHint": "Lower numbers appear first in tables and trainer forms."
       },
       "errors": {
         "invalid": "Vérifiez le type de vérification et réessayez.",
@@ -2483,7 +2612,33 @@
         "updated": "Type de vérification mis à jour.",
         "deleteBlocked": "Ce type contient des enregistrements : désactivez-le au lieu de le supprimer.",
         "deleteFailed": "Impossible de supprimer le type."
-      }
+      },
+      "introTitle": "How verification types work",
+      "introRequired": "Required types count as missing for every active trainer until a current record is recorded.",
+      "introExpiry": "Requires expiry prompts for an expiry date when a record is added or renewed.",
+      "introValidity": "Default validity pre-fills the renewal expiry date (issued date + months) when recording a record.",
+      "recordsTitle": "How records behave",
+      "recordsOneCurrent": "One current record per trainer and type.",
+      "recordsRenew": "Renewing replaces the current record; the audit log keeps the history.",
+      "recordsStatuses": "Status is derived from the expiry date: Valid, Expiring, Expired or Missing.",
+      "recordsWindow": "Records expiring within 60 days count as Expiring.",
+      "recordsDocs": "Scanned documents can be attached as PDF, PNG or JPG.",
+      "columns": {
+        "type": "Type",
+        "required": "Required",
+        "expiry": "Expiry date",
+        "validity": "Validity",
+        "records": "Records",
+        "status": "Status",
+        "order": "Order",
+        "actions": "Actions"
+      },
+      "yes": "Yes",
+      "no": "No",
+      "validityValue": "{months, plural, one {# month} other {# months}}",
+      "validityNotSet": "Not set",
+      "active": "Active",
+      "deleteBlockedHint": "Has {count, plural, one {# record} other {# records}} — disable it instead of deleting."
     },
     "storage": {
       "metaTitle": "[object Object] — Stockage",
@@ -2512,7 +2667,18 @@
         "testTitle": "Tester la connexion",
         "testHint": "Écrit, lit et supprime un petit fichier de sonde à l'aide de la configuration enregistrée. Enregistrez d'abord vos modifications.",
         "testing": "Essai…",
-        "test": "Tester la connexion au stockage"
+        "test": "Tester la connexion au stockage",
+        "providerLocalDesc": "Store files on the server's disk under the container volume. Simple and private, with no external service.",
+        "providerLocalSecurity": "Files are served only through authenticated routes; backups must include the data volume.",
+        "providerS3Desc": "Store files in an Amazon S3 or S3-compatible bucket.",
+        "providerS3Security": "Credentials are encrypted at rest; the bucket should be private.",
+        "providerAzureDesc": "Store files in an Azure Blob Storage container.",
+        "providerAzureSecurity": "The connection string is encrypted at rest; keep the container private.",
+        "configured": "Configured",
+        "notSet": "Not set",
+        "migrationNote": "New uploads go to the selected provider. Existing files stay where they were stored: keep the previous provider's settings saved, migrate the files (for example with aws s3 sync or azcopy), or switch back to restore access.",
+        "providerLegend": "Storage provider",
+        "migrationTitle": "Changing provider? Files are not migrated automatically"
       },
       "errors": {
         "invalid": "Vérifiez les paramètres de stockage et réessayez.",
@@ -2522,6 +2688,28 @@
         "testMismatch": "Échec du test de stockage : le fichier n'a pas été relu correctement.",
         "testOk": "Connexion de stockage OK.",
         "testFailed": "Le test de stockage a échoué : {detail}"
+      },
+      "statusTitle": "Storage status",
+      "statusProvider": "Current provider",
+      "statusLastTest": "Last connection test",
+      "statusNeverTested": "Not tested yet",
+      "statusTestOk": "Passed",
+      "statusTestFailed": "Failed",
+      "statusSweepTitle": "Orphan sweep",
+      "statusSweepBody": "The scheduler deletes stored files older than one hour that no record references. The built-in scheduler runs every 5 minutes.",
+      "statusLocalPath": "Local files live under DATA_STORAGE_PATH on the mounted volume.",
+      "statusMigrationTitle": "Changing provider? Files are not migrated automatically",
+      "fileTitle": "Local disk & upload rules",
+      "fileDescription": "Limits enforced for student attachments and trainer verification documents.",
+      "file": {
+        "maxUploadMb": "Maximum upload size (MB)",
+        "maxUploadMbHint": "Per-file limit, from 1 to 200 MB.",
+        "allowedExtensions": "Allowed extensions",
+        "allowedExtensionsHint": "Comma-separated, lowercase, without dots (for example pdf, png, jpg, docx, xlsx).",
+        "save": "Save upload rules",
+        "saving": "Saving…",
+        "invalid": "Check the upload size and allowed extensions.",
+        "saved": "Upload rules saved."
       }
     },
     "health": {
@@ -2545,7 +2733,78 @@
         "hours": "h",
         "minutes": "m",
         "lessThanMinute": "moins de 1 m"
-      }
+      },
+      "summaryTitle": "Summary",
+      "summaryOk": "All checks passed.",
+      "refresh": "Refresh",
+      "copyDiagnostics": "Copy diagnostics",
+      "diagnosticsCopied": "Copied",
+      "checkedAt": "Checked at {when}",
+      "statusOk": "Healthy",
+      "statusWarning": "Warning",
+      "statusError": "Action needed",
+      "remediation": "Fix in {page}",
+      "deploymentTitle": "Deployment details",
+      "appUrl": "App URL",
+      "timezone": "Timezone (TZ)",
+      "timezoneUnset": "UTC (TZ not set)",
+      "storageProvider": "Storage provider",
+      "databaseProvider": "Database provider",
+      "databaseDataDir": "Data directory",
+      "databaseManaged": "Managed by DATABASE_URL",
+      "providerPostgres": "PostgreSQL (server)",
+      "providerPglite": "PGlite (embedded)",
+      "providerLocal": "Local disk",
+      "providerS3": "Amazon S3",
+      "providerAzure": "Azure Blob",
+      "check": {
+        "application": "Application",
+        "database": "Database",
+        "storage": "Storage",
+        "email": "Email delivery",
+        "scheduler": "Scheduler",
+        "auth": "Auth & secrets"
+      },
+      "details": {
+        "databaseConnected": "Safe probe succeeded.",
+        "databaseError": "Could not run the database probe.",
+        "localWritable": "Local storage is writable. {files, plural, one {# file} other {# files}} using {size}.",
+        "localNotWritable": "Local storage is not writable. Check the volume mount and permissions for DATA_STORAGE_PATH.",
+        "cloudConfigured": "Cloud storage credentials are configured. Run a connection test on the Storage page for a live probe.",
+        "cloudNotConfigured": "Cloud storage credentials are incomplete.",
+        "smtpConfigured": "SMTP host saved; outbound email is enabled.",
+        "smtpNotConfigured": "SMTP host is not set; outbound email is disabled.",
+        "loopbackAppUrl": "APP_URL points at a loopback address; email links will not work for recipients.",
+        "schedulerRunning": "Internal scheduler is on and ran recently.",
+        "schedulerDisabled": "Internal scheduler is off; jobs require the external cron endpoint.",
+        "schedulerNeverRan": "Internal scheduler is on but no run has been recorded yet.",
+        "schedulerStale": "Last scheduler run is older than 15 minutes.",
+        "timezoneUnset": "TZ is not set; calendar-day jobs use UTC server time.",
+        "authSecretsPresent": "AUTH_SECRET and APP_ENCRYPTION_KEY are present.",
+        "authSecretMissing": "AUTH_SECRET is not set.",
+        "encryptionKeyMissing": "APP_ENCRYPTION_KEY is not set.",
+        "cronSecretMissing": "CRON_SECRET is not set.",
+        "cronSecretShort": "CRON_SECRET is shorter than 32 characters.",
+        "ssoEnabled": "At least one SSO provider is enabled.",
+        "ssoDisabled": "No SSO provider is enabled.",
+        "secretNote": "Only presence is checked; values are never shown.",
+        "lastRun": "Last run: {when}",
+        "nextRun": "Next run (estimated): {when}",
+        "smtpNever": "Not recorded",
+        "ssoLabel": "SSO"
+      },
+      "pages": {
+        "storage": "Storage",
+        "email": "Email",
+        "communication": "Communication",
+        "emailLog": "Email log",
+        "scheduling": "Scheduling",
+        "signIn": "Sign-in & SSO"
+      },
+      "summaryErrors": "{errors, plural, one {# check needs attention} other {# checks need attention}}.",
+      "summaryWarnings": "{warnings, plural, one {# warning} other {# warnings}}.",
+      "summaryErrorsAndWarnings": "{errors, plural, one {# check needs attention} other {# checks need attention}} and {warnings, plural, one {# warning} other {# warnings}}.",
+      "openPage": "Open {page}"
     },
     "audit": {
       "metaTitle": "[object Object] — Audit",
@@ -2581,7 +2840,8 @@
         "date": "Date",
         "user": "Utilisateur",
         "action": "Action",
-        "entity": "Entité"
+        "entity": "Entité",
+        "details": "Details"
       },
       "deleted": "Supprimé",
       "deletedUser": "Utilisateur supprimé",
@@ -2600,7 +2860,11 @@
         "storage": "Stockage",
         "sso": "Authentification unique",
         "ssoBreakGlass": "URL bris de verre",
-        "agreement": "Document d'accord"
+        "agreement": "Document d'accord",
+        "files": "Upload rules",
+        "emailTest": "Email test delivery",
+        "storageTest": "Storage connection test",
+        "emailTemplatesReset": "Email templates reset"
       },
       "page": "Page {page} de {totalPages} ({count, plural, one {# entrée} other {# entrées}})",
       "meta": {
@@ -2687,7 +2951,11 @@
       },
       "errors": {
         "retentionSaved": "Conservation de l'audit enregistrée."
-      }
+      },
+      "showDetails": "Show details",
+      "hideDetails": "Hide details",
+      "detailsFor": "Details for {user} · {action}",
+      "noDetails": "—"
     },
     "signIn": {
       "metaTitle": "[object Object] — Connexion et SSO",
@@ -2703,9 +2971,9 @@
         "clientSecret": "Secret client",
         "storedPlaceholder": "Stocké – laisser vide pour conserver",
         "providers": {
-          "entra": "Comptes Microsoft mono-locataires et multi-locataires. URL de rappel : {callbackUrl}",
-          "google": "Google OAuth2. URL de rappel : {callbackUrl}",
-          "oidc": "Tout fournisseur OpenID Connect (Okta, Auth0, Keycloak, Authentik…). URL de rappel : {callbackUrl}"
+          "entra": "Single-tenant and multi-tenant Microsoft accounts.",
+          "google": "Google OAuth2.",
+          "oidc": "Any OpenID Connect provider (Okta, Auth0, Keycloak, Authentik…)."
         },
         "titles": {
           "entra": "Identifiant Microsoft Entra",
@@ -2731,7 +2999,15 @@
         "regenerate": "Régénérer l'URL",
         "generate": "Générer une URL",
         "sensitive": "Sensible",
-        "displayNamePlaceholder": "Okta"
+        "displayNamePlaceholder": "Okta",
+        "callbackLabel": "Callback URL",
+        "callbackHint": "Register this exact URL in your identity provider.",
+        "on": "On",
+        "off": "Off",
+        "provisioningTitle": "Provisioning & access",
+        "provisioningDescription": "Controls who can sign in and what new SSO users receive.",
+        "antiLockoutTitle": "Anti-lock-out protection",
+        "antiLockoutBody": "Disabling local sign-in is ignored while no SSO provider is fully configured (enabled with a client ID and stored secret), and saving SSO-only mode without a ready provider is refused. A valid break-glass URL always restores the local sign-in form for 24 hours."
       },
       "sessions": {
         "loginRateLimit": "Limite de taux de connexion (par minute)",
@@ -2759,7 +3035,7 @@
       "cardDescription": "Rappels de cours, de paiement, d'anniversaire et d'essai ; génération de factures récurrentes ; taille des grumes; le balayage des fichiers orphelins.",
       "form": {
         "runInside": "Exécuter des tâches planifiées dans l'application",
-        "hint": "Lorsqu'elle est activée, l'application vérifie toutes les cinq minutes les rappels de cours, de paiement, d'anniversaire et d'essai, les factures récurrentes, l'élagage des journaux et le nettoyage des fichiers orphelins — aucune tâche cron externe n'est nécessaire. Désactivez ceci uniquement si vous déclenchez <code>/api/cron/run</code> vous-même (par exemple à partir d'une crontab système).",
+        "hint": "When enabled, the application runs every scheduled job every five minutes: class session generation, recurring invoices and hold auto-resume, class/payment/birthday/trial/agreement/verification reminders, campaign email batches, retention pruning (audit log, email log, tokens), and the orphan-file sweep — no external cron job is needed. Disable this only if you trigger <code>/api/cron/run</code> yourself (for example from a system crontab).",
         "saving": "Économie...",
         "save": "Enregistrer la planification",
         "lastRun": "Dernière exécution programmée : {when}",
@@ -2767,7 +3043,39 @@
       },
       "errors": {
         "saved": "Paramètres de planification enregistrés."
-      }
+      },
+      "statusTitle": "Scheduler status",
+      "statusMode": "Trigger mode",
+      "statusModeInternal": "Internal scheduler (every 5 minutes)",
+      "statusModeExternal": "Internal scheduler off — external trigger only",
+      "statusLastRun": "Last run",
+      "statusNextRun": "Next run (estimated)",
+      "statusNextRunHint": "Estimated from the last run plus the 5-minute interval while the internal scheduler is on.",
+      "statusNever": "Never",
+      "statusInterval": "Interval",
+      "statusIntervalValue": "Every 5 minutes",
+      "jobsTitle": "What runs each time",
+      "jobsDescription": "Every scheduled job is idempotent, so repeated or missed triggers are safe.",
+      "jobs": {
+        "sessions": "Class sessions — keeps the next two weeks of sessions generated",
+        "invoices": "Recurring invoices and hold auto-resume",
+        "reminders": "Reminders — class, payment, birthday, trial follow-up, agreement and verification emails",
+        "campaigns": "Campaign email batches",
+        "pruning": "Retention pruning — audit log, email log, and expired password-reset and portal tokens",
+        "orphan": "Orphan-file sweep — deletes unreferenced storage files older than one hour"
+      },
+      "externalTitle": "External cron trigger",
+      "externalDescription": "Call this endpoint from your own cron or uptime scheduler. Send the secret in the x-cron-secret header; the secret is never shown here.",
+      "externalEndpoint": "Endpoint URL",
+      "externalMethod": "Method: GET",
+      "externalCurl": "Example",
+      "externalRotateTitle": "Rotating the secret",
+      "externalRotateBody": "Changing CRON_SECRET in the environment and restarting the app invalidates the old value immediately; update your cron job's header to match.",
+      "externalLockNote": "External calls and the internal scheduler share a lock, so runs never overlap. Disable the internal scheduler above if external triggers should be the only source.",
+      "externalSecurityNote": "Requests are compared in constant time and rate-limited per IP. A missing or wrong secret returns 401.",
+      "timezoneTitle": "Timezone",
+      "timezoneWarning": "TZ is not set, so calendar-day jobs (session dates, reminders, analytics, check-in) run in UTC server time. Set TZ to the dojo's IANA timezone, for example Australia/Brisbane.",
+      "timezoneOk": "Server timezone (TZ): {tz}. Calendar-day jobs key off this zone."
     },
     "general": {
       "metaTitle": "[object Object] — Général",
@@ -3527,6 +3835,26 @@
         "homeMissing": "Aucune page d'accueil sélectionnée",
         "homeUnpublished": "La page d'accueil n'est pas publiée",
         "missingRuleBelt": "Une règle référence un rang supprimé"
+      },
+      "fix": "Fix",
+      "offendingPages": "Pages to resolve:",
+      "fixes": {
+        "publishedUnderDraft": "Open page",
+        "emptyGroup": "Add a child page",
+        "depth": "Open page",
+        "duplicateSchedule": "Open page",
+        "homeMissing": "Choose a home page",
+        "homeUnpublished": "Open home page",
+        "missingRuleBelt": "Edit rules"
+      },
+      "guidance": {
+        "publishedUnderDraft": "Publish the parent page or move this page under a published parent.",
+        "emptyGroup": "Add a child page under this group, or unpublish the group until it has content.",
+        "depth": "Move the page up so the tree stays within three levels.",
+        "duplicateSchedule": "Keep one schedule page and change or remove the others.",
+        "homeMissing": "Publish a content page, then use Set home on it so learners land on a home page.",
+        "homeUnpublished": "Publish the home page or set a published content page as home.",
+        "missingRuleBelt": "A rule points at a rank that no longer exists — choose a new minimum rank or remove the rule."
       }
     },
     "previewTitle": "Aperçu : {title}",
@@ -3543,7 +3871,44 @@
     "grantsFilter": "Filtrer les élèves",
     "grantsEmpty": "Aucun élève sélectionné.",
     "grantsNoMatch": "Aucun élève ne correspond.",
-    "grantsCount": "{count, plural, one {# élève sélectionné} other {# élèves sélectionnés}}"
+    "grantsCount": "{count, plural, one {# élève sélectionné} other {# élèves sélectionnés}}",
+    "grantCount": "{count} grants",
+    "grantCountOne": "{count} grant",
+    "sectionDetailsTitle": "Page details",
+    "sectionDetailsDescription": "Title, placement and menu display for this page.",
+    "sectionBodyTitle": "Page body",
+    "sectionBodyDescription": "The main content learners read on this page.",
+    "unsavedChanges": "Unsaved changes",
+    "unsavedLeave": "You have unsaved changes. Leave this page anyway?",
+    "readOnlyTitle": "Read-only",
+    "savedChangesNote": "All changes saved.",
+    "previewShellLabel": "Staff preview",
+    "previewBanner": "Staff preview — this is what {name} sees. Learners do not see this preview screen.",
+    "previewBannerDraft": "Staff preview of a draft — not visible to learners until published.",
+    "whyTitle": "Why visible?",
+    "whyStateVisible": "Visible to this learner",
+    "whyStateLocked": "Locked for this learner",
+    "whyStateHidden": "Hidden for this learner",
+    "whyDraft": "This page is a draft, so it is hidden from learners until published.",
+    "whyGranted": "This student has a specific student grant on this page, so rank rules do not block them.",
+    "whyNoRules": "No rank rules are set, so every signed-in learner can open this page.",
+    "whyRulesHeading": "Rank-based rules:",
+    "whyRuleAnyRank": "any rank",
+    "whyRuleNoBelt": "no belt yet",
+    "whyRuleNotEnrolled": "not enrolled",
+    "whyRulePass": "Meets",
+    "whyRuleFail": "Does not meet",
+    "whyRuleLine": "{discipline} — minimum {minimum} (student: {current})",
+    "whyRequired": "Requires {belt} in {discipline}.",
+    "whyBlockedByParent": "Blocked by parent page \"{title}\" ({state}).",
+    "whyGrantedNote": "Specific grant: this page opens for this student regardless of rank rules.",
+    "tryOtherStatesTitle": "Try other states",
+    "tryOtherStatesHint": "Derived from real active students and their current ranks and grants.",
+    "tryOtherStatesEmpty": "No other students currently produce a different access state for this page.",
+    "tryOtherStatesAs": "Preview as {name}",
+    "previewRankSummary": "Ranks: {summary}",
+    "previewRankEnrolled": "enrolled",
+    "previewNoRanks": "No disciplines"
   },
   "LearningUI": {
     "nav": {

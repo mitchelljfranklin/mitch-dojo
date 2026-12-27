@@ -1,8 +1,8 @@
 "use client";
 
 import { useActionState } from "react";
-import { useFormatter, useTranslations } from "next-intl";
-import { Clock, Save } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { Save } from "lucide-react";
 
 import { ActionForm } from "@/components/action-form";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -12,25 +12,18 @@ import { saveSchedulingSettings } from "./actions";
 import { useActionFeedback } from "@/hooks/use-action-feedback";
 
 type SchedulingFormProps = {
-  cronLastRun: string | null;
   internalSchedulerEnabled: boolean;
 };
 
 export function SchedulingForm({
-  cronLastRun,
   internalSchedulerEnabled,
 }: SchedulingFormProps) {
   const translate = useTranslations("Admin.scheduling.form");
-  const formatter = useFormatter();
   const [state, action, isPending] = useActionState(
     saveSchedulingSettings,
     undefined,
   );
   useActionFeedback(state);
-
-  const lastRun = cronLastRun
-    ? formatter.relativeTime(new Date(cronLastRun), new Date())
-    : translate("never");
 
   return (
     <ActionForm action={action} className="flex flex-col gap-6">
@@ -67,14 +60,7 @@ export function SchedulingForm({
           {state.message}
         </p>
       ) : null}
-      <div className="border-border/60 flex flex-wrap items-center justify-between gap-3 border-t pt-4">
-        <p
-          className="text-muted-foreground flex items-center gap-2 text-xs"
-          suppressHydrationWarning
-        >
-          <Clock aria-hidden="true" className="size-4" />
-          {translate("lastRun", { when: lastRun })}
-        </p>
+      <div className="border-border/60 flex items-center justify-end gap-2 border-t pt-4">
         <SubmitButton
           type="submit"
           pending={isPending}

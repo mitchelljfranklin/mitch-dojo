@@ -10,7 +10,11 @@ The action vocabulary is fixed (`AUDIT_ACTIONS`) — every entry is a known, typ
 
 ## Using the log
 
-Filter by user, action, entity, and date. The log is append-only — entries can't be edited or removed from the UI. Use **Export** to download the current page or all filtered results as a UTF-8 CSV.
+Filter by user, action, entity, and date (the **Filter** button applies the date range; auto-submit selects apply immediately) and clear filters in one click. The log is append-only — entries can't be edited or removed from the UI. Use **Export** to download the current page or all filtered results as a UTF-8 CSV.
+
+Each row shows the date, user (or **Deleted user**), a formatted action label, and the entity — linked to its detail page when the entity type has a known route, or shown as plain text (never a dead `#` link) for settings and other entity types without a page. Rows with metadata have a **Show details** toggle in the **Details** column (`aria-expanded`/`aria-controls`) that reveals the metadata as pretty-printed JSON beneath the row. A compact summary of the metadata also stays visible in the entity cell.
+
+The **Retention** card sits below the log in its own section and is only shown to roles with `settings:manage`.
 
 ## Retention
 

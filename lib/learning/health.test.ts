@@ -36,6 +36,7 @@ describe("evaluateLearningHealth", () => {
       code: "publishedUnderDraft",
       pageId: "orphan",
       title: "Orphan",
+      fixHref: "/admin/learning/orphan",
     });
   });
 
@@ -56,11 +57,13 @@ describe("evaluateLearningHealth", () => {
       code: "publishedUnderDraft",
       pageId: "draftChild",
       title: "Group",
+      fixHref: "/admin/learning/draftChild",
     });
     expect(issues).toContainEqual({
       code: "publishedUnderDraft",
       pageId: "draftLeaf",
       title: "Leaf",
+      fixHref: "/admin/learning/draftLeaf",
     });
   });
 
@@ -80,6 +83,7 @@ describe("evaluateLearningHealth", () => {
       code: "emptyGroup",
       pageId: "empty",
       title: "Empty",
+      fixHref: "/admin/learning?parentId=empty#new-page",
     });
     expect(issues.some((issue) => issue.pageId === "draftGroup")).toBe(false);
   });
@@ -93,7 +97,12 @@ describe("evaluateLearningHealth", () => {
       page({ id: "d", title: "D", parentId: "c" }),
     ];
     const issues = evaluateLearningHealth(pages);
-    expect(issues).toContainEqual({ code: "depth", pageId: "d", title: "D" });
+    expect(issues).toContainEqual({
+      code: "depth",
+      pageId: "d",
+      title: "D",
+      fixHref: "/admin/learning/d",
+    });
     expect(issues.some((issue) => issue.pageId === "c")).toBe(false);
   });
 
@@ -104,7 +113,18 @@ describe("evaluateLearningHealth", () => {
     ]);
     expect(
       issues.filter((issue) => issue.code === "duplicateSchedule"),
-    ).toEqual([{ code: "duplicateSchedule", pageId: null, title: null }]);
+    ).toEqual([
+      {
+        code: "duplicateSchedule",
+        pageId: null,
+        title: null,
+        fixHref: "/admin/learning/schedule",
+        offendingPages: [
+          { id: "schedule", title: "Schedule" },
+          { id: "schedule2", title: "Schedule 2" },
+        ],
+      },
+    ]);
   });
 
   it("flags a missing or unpublished home page", () => {
@@ -119,6 +139,7 @@ describe("evaluateLearningHealth", () => {
       code: "homeUnpublished",
       pageId: "home",
       title: "Welcome",
+      fixHref: "/admin/learning/home",
     });
 
     expect(
@@ -127,7 +148,12 @@ describe("evaluateLearningHealth", () => {
         page({ id: "child", title: "White belt", parentId: "group" }),
         page({ id: "schedule", title: "Schedule", kind: "SCHEDULE" }),
       ]),
-    ).toContainEqual({ code: "homeMissing", pageId: null, title: null });
+    ).toContainEqual({
+      code: "homeMissing",
+      pageId: null,
+      title: null,
+      fixHref: "/admin/learning#page-tree",
+    });
   });
 
   it("flags a rule that lost its rank", () => {
@@ -139,6 +165,7 @@ describe("evaluateLearningHealth", () => {
       code: "missingRuleBelt",
       pageId: "broken",
       title: "Broken",
+      fixHref: "/admin/learning/broken#rules",
     });
   });
 });

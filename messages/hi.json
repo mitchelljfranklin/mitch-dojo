@@ -2159,12 +2159,23 @@
         "saving": "सहेजा जा रहा है...",
         "save": "संचार सेटिंग्स सहेजें",
         "staffRecipientsPlaceholder": "sensei@example.com, owner@example.com",
-        "verificationRecipientsPlaceholder": "office@example.com"
+        "verificationRecipientsPlaceholder": "office@example.com",
+        "templatesLink": "Edit template",
+        "enabled": "Enabled",
+        "disabled": "Off",
+        "classHoursHint": "Hours before each session starts; reminders are sent to students of that discipline and location.",
+        "paymentDaysHint": "Days before the invoice due date when the due-soon reminder fires.",
+        "paymentOverdueHint": "Days past the due date before the overdue reminder fires.",
+        "trialDaysHint": "Days after the booked trial class (or pipeline join for walk-ins) before following up.",
+        "verificationDaysHint": "Days before a credential expires to start reminding; repeats weekly while expired or expiring.",
+        "recipientInvalid": "Check these addresses: {addresses}",
+        "birthdayHint": "Sent on the student's birthday (Feb 29 only in leap years)."
       },
       "errors": {
         "invalid": "संचार सेटिंग्स जांचें और पुनः प्रयास करें।",
         "saved": "संचार सेटिंग्स सहेजी गईं."
-      }
+      },
+      "templatesLink": "Email templates"
     },
     "email": {
       "metaTitle": "[object Object] — ईमेल",
@@ -2173,7 +2184,7 @@
       "loopbackTitle": "APP_URL लूपबैक पते पर इंगित करता है",
       "loopbackWarning": "APP_URL पर सेट है {appUrl}. ईमेल इससे निर्मित लिंक एम्बेड करते हैं - प्राप्तकर्ताओं के मेल क्लाइंट लूपबैक पते तक नहीं पहुंच सकते हैं, इसलिए छवियां और लिंक टूटे हुए आते हैं। APP_URL को उस पते पर सेट करें जिस तक आपके प्राप्तकर्ता पहुंच सकते हैं (LAN IP या सार्वजनिक URL) और पुनरारंभ करें।",
       "cardTitle": "एसएमटीपी",
-      "cardDescription": "बाकी समय रहस्य एन्क्रिप्टेड होते हैं। एक नमूने के साथ कनेक्शन का परीक्षण करें-सेव करने के बाद भेजें।",
+      "cardDescription": "Secrets are encrypted at rest. Host, port, sender identity, and authentication for outbound email.",
       "form": {
         "host": "एसएमटीपी होस्ट",
         "port": "एसएमटीपी पोर्ट",
@@ -2205,13 +2216,42 @@
         "fromAddress": "इस पते से",
         "fromName": "नाम से",
         "saving": "सहेजा जा रहा है...",
-        "save": "बचाना"
+        "save": "बचाना",
+        "hostHint": "Hostname of your SMTP relay, for example smtp.sendgrid.net.",
+        "portHint": "Use 587 for STARTTLS or 465 for implicit TLS (SSL/TLS)."
       },
       "errors": {
         "invalid": "ईमेल सेटिंग जांचें और पुनः प्रयास करें.",
         "oauthMissing": "OAuth2 प्रमाणीकरण की आवश्यकता है: {fields}.",
         "saved": "ईमेल सेटिंग सहेजी गईं."
-      }
+      },
+      "statusConfigured": "SMTP configured",
+      "statusNotConfigured": "Not configured",
+      "missingHostTitle": "SMTP is not configured yet",
+      "missingHostBody": "Outbound email is disabled until an SMTP host is saved. Reminders, campaign sends, portal links and password resets cannot be delivered without it.",
+      "test": {
+        "title": "Test delivery",
+        "description": "Sends a plain test email through the saved SMTP settings. Save any changes first.",
+        "recipient": "Test recipient",
+        "recipientPlaceholder": "you@example.com",
+        "send": "Send test email",
+        "sending": "Sending...",
+        "sent": "Test email sent.",
+        "failed": "Test failed: {detail}",
+        "invalidRecipient": "Enter a valid recipient email address."
+      },
+      "usesTitle": "What uses email",
+      "usesDescription": "Every automated message and campaign depends on these SMTP settings.",
+      "usesReminders": "Automated reminders: class, payment, birthday, trial follow-up, booking confirmation, staff booking alert, agreement and verification reminders",
+      "usesCampaigns": "Bulk campaigns sent to member groups",
+      "usesPortal": "Member portal sign-in links",
+      "usesAuth": "Staff password resets and account emails",
+      "usesTest": "Test deliveries from this page (recorded in the email log)",
+      "usesNote": "When SMTP is not configured, reminder jobs skip sending so dedup keys are never burned.",
+      "linkTemplates": "Email templates",
+      "linkCommunications": "Communication settings",
+      "linkCampaigns": "Campaigns",
+      "linkEmailLog": "Email log"
     },
     "templates": {
       "metaTitle": "[object Object] — टेम्पलेट",
@@ -2242,8 +2282,8 @@
       "placeholders": "प्लेसहोल्डर: {fields}",
       "saving": "सहेजा जा रहा है...",
       "save": "ईमेल टेम्प्लेट सहेजें",
-      "sampleTitle": "एक नमूना अनुस्मारक भेजें",
-      "sampleHint": "आपके कॉन्फ़िगर किए गए एसएमटीपी के माध्यम से एक नमूना क्लास-रिमाइंडर ईमेल भेजता है ताकि आप टेम्प्लेट रेंडर को सही ढंग से जांच सकें।",
+      "sampleTitle": "Send a sample email",
+      "sampleHint": "Sends one sample of the selected template through your configured SMTP with the real organization name and sample token values. The sample uses the saved template, so save edits first.",
       "recipient": "प्राप्तकर्ता",
       "sending": "भेजा जा रहा है...",
       "send": "नमूना भेजें",
@@ -2251,11 +2291,46 @@
         "invalid": "टेम्प्लेट विवरण जांचें और पुनः प्रयास करें।",
         "empty": "प्रत्येक विषय और निकाय में सामग्री होनी चाहिए।",
         "saved": "ईमेल टेम्प्लेट सहेजे गए.",
-        "sampleSent": "नमूना अनुस्मारक भेजा गया.",
+        "sampleSent": "Sample email sent.",
         "invalidRecipient": "एक वैध प्राप्तकर्ता ईमेल पता दर्ज करें।",
-        "sampleFailed": "भेजना विफल - ईमेल लॉग जांचें। सबसे आम कारण: एसएमटीपी कॉन्फ़िगर नहीं किया गया।"
+        "sampleFailed": "भेजना विफल - ईमेल लॉग जांचें। सबसे आम कारण: एसएमटीपी कॉन्फ़िगर नहीं किया गया।",
+        "reset": "Email templates reset to defaults."
       },
-      "recipientPlaceholder": "office@example.com"
+      "recipientPlaceholder": "office@example.com",
+      "pickerTitle": "Email templates",
+      "pickerHint": "Choose a template to edit. Each email is sent only by its own trigger; tokens resolve from real data at send time.",
+      "groups": {
+        "reminders": "Reminders",
+        "booking": "Booking",
+        "grading": "Grading",
+        "agreement": "Agreement"
+      },
+      "names": {
+        "classReminder": "Class reminder",
+        "paymentReminder": "Payment reminder",
+        "birthday": "Birthday email",
+        "trialFollowUp": "Trial follow-up",
+        "verificationReminder": "Verification reminder",
+        "booking": "Booking confirmation",
+        "bookingStaff": "New-booking alert (staff)",
+        "gradingInvite": "Grading invitation",
+        "agreementReminder": "Agreement reminder"
+      },
+      "tokenTitle": "Available tokens",
+      "tokenHint": "Only tokens this template actually receives are listed. Click one to insert it into the subject or body at the cursor.",
+      "previewTitle": "Live sample preview",
+      "previewDescription": "Rendered with the real organization name and sample token values from your current edits.",
+      "previewSubject": "Subject",
+      "previewBody": "Body",
+      "reset": "Reset defaults",
+      "resetTitle": "Reset all email templates to defaults?",
+      "resetDescription": "This replaces every editable template subject and body with the built-in defaults. Your current copy will be lost.",
+      "resetConfirm": "Reset templates",
+      "resetting": "Resetting...",
+      "sampleFor": "Template: {name}",
+      "tokenTarget": "Inserting into: {field}",
+      "sampleSavedNote": "Sends the saved version of this template. Save your edits first to test them.",
+      "unsavedSwitch": "You have unsaved changes in this template. Discard them and switch?"
     },
     "campaigns": {
       "metaTitle": "[object Object] — अभियान",
@@ -2383,26 +2458,62 @@
       "form": {
         "currency": "मुद्रा",
         "currencyPlaceholder": "जैसे यूएसडी, यूरो, जीबीपी",
-        "currencyHint": "ISO 4217 कोड का उपयोग योजना की कीमतों और चालान के योग को प्रदर्शित करने के लिए किया जाता है।",
+        "currencyHint": "ISO 4217 code used for all money display, such as USD, EUR or GBP.",
         "invoiceDueDays": "देय दिनों का चालान करें",
-        "invoiceDueDaysHint": "जनरेट किए गए चालान जारी होने के कई दिनों बाद देय होते हैं।",
+        "invoiceDueDaysHint": "Days after the issue date before an OPEN invoice counts as overdue.",
         "suspendAfter": "अतिदेय दिनों के बाद चेक-इन स्थगित करें",
-        "suspendAfterHint": "जिन सदस्यों का बिल इतने दिनों से बकाया है, वे क्यूआर चेक-इन का उपयोग नहीं कर सकते हैं। कभी भी निलंबित न करने के लिए 0 सेट करें।",
+        "suspendAfterHint": "Days overdue before QR check-in is suspended. Set 0 to never suspend.",
         "generationTitle": "चालान निर्माण",
-        "generationHint": "शेड्यूलर प्रत्येक बिलिंग चक्र की शुरुआत में चालान बनाता है।",
+        "generationHint": "When on, the scheduler creates recurring invoices as each billing date passes.",
         "autoGenerate": "आवर्ती चालान स्वचालित रूप से उत्पन्न करें",
         "blockCheckin": "समझौतों पर हस्ताक्षर होने तक क्यूआर चेक-इन को ब्लॉक करें",
-        "blockCheckinHint": "चालू होने पर, अहस्ताक्षरित या पुराने समझौते वाले सदस्यों को चेक इन करने से पहले हस्ताक्षर करने के लिए कहा जाता है। कर्मचारी हमेशा उपस्थिति को मैन्युअल रूप से चिह्नित कर सकते हैं।",
+        "blockCheckinHint": "When on, the public kiosk refuses check-in while an enabled agreement is unsigned or stale. Staff attendance marking is never gated.",
         "taxRate": "कर/जीएसटी दर (%)",
         "taxLabel": "कर लेबल",
         "taxLabelPlaceholder": "जैसे जीएसटी",
         "taxHint": "नए चालानों पर लागू किया जाता है और जारी होने के समय पर कब्जा कर लिया जाता है, इसलिए बाद में दर बदलने से इतिहास दोबारा नहीं लिखा जाता है।",
         "saving": "सहेजा जा रहा है...",
-        "save": "सदस्यता सेटिंग सहेजें"
+        "save": "सदस्यता सेटिंग सहेजें",
+        "billingTitle": "Billing",
+        "billingDescription": "Currency and invoice timing used by recurring invoices and the member portal.",
+        "taxTitle": "Tax",
+        "taxDescription": "Applied to new invoices and snapshotted at issue time.",
+        "gateTitle": "Front-door gate",
+        "gateDescription": "Controls whether QR check-in is refused for outstanding agreements.",
+        "taxLabelHint": "Shown on invoices and reports.",
+        "reset": "Reset to saved"
       },
       "errors": {
         "invalid": "सदस्यता सेटिंग जांचें और पुनः प्रयास करें.",
         "saved": "सदस्यता सेटिंग सहेजी गईं."
+      },
+      "preview": {
+        "title": "Sample invoice preview",
+        "description": "Updates as you edit the rules. Nothing is saved until you save.",
+        "invoiceNumber": "Invoice #9043",
+        "status": "OPEN",
+        "issued": "Issued",
+        "due": "Due",
+        "itemLabel": "Item",
+        "itemName": "Sample monthly plan",
+        "tax": "Tax",
+        "total": "Total",
+        "dueNote": "Open invoices become overdue {days} days after issue.",
+        "suspensionOff": "Check-in suspension is off: overdue invoices never block QR check-in.",
+        "suspensionOn": "QR check-in is suspended once an invoice is {days} days overdue.",
+        "autoOff": "Auto-generation is off: invoices will only be created manually.",
+        "autoOn": "Auto-generation is on: active enrollments are invoiced automatically.",
+        "checkinTitle": "Check-in preview",
+        "gateOn": "Gate is on: unsigned or stale agreements block kiosk check-in. Staff marking still works.",
+        "gateOff": "Gate is off: outstanding agreements never block check-in."
+      },
+      "consequences": {
+        "autoOffTitle": "Recurring invoices will stop being generated automatically",
+        "autoOffBody": "You are turning off auto-generation. Existing enrollments will only be billed when staff create invoices manually.",
+        "suspensionDisabledTitle": "Overdue suspension will be disabled",
+        "suspensionDisabledBody": "Check-in will no longer be suspended for overdue invoices (previously after {from} days overdue).",
+        "suspensionLoweredTitle": "Overdue suspension will happen sooner",
+        "suspensionLoweredBody": "Check-in will be suspended after {to} days overdue instead of {from} days. Members with unpaid invoices will be refused sooner."
       }
     },
     "documents": {
@@ -2419,7 +2530,9 @@
       "columns": {
         "version": "संस्करण",
         "title": "शीर्षक",
-        "savedBy": "द्वारा सहेजा गया"
+        "savedBy": "द्वारा सहेजा गया",
+        "created": "Created",
+        "signatures": "Signatures"
       },
       "addTitle": "एक दस्तावेज़ जोड़ें",
       "addDescription": "एक नया अनुबंध संस्करण 0 से शुरू होता है - इसका पहला संपादन संस्करण 1 बन जाता है। सदस्य इसे इसके शीर्षक से देखते हैं।",
@@ -2432,14 +2545,25 @@
         "saveVersion": "संस्करण के रूप में सहेजें {version}",
         "newTitlePlaceholder": "जैसे आचार संहिता",
         "adding": "जोड़ा जा रहा है...",
-        "add": "दस्तावेज़ जोड़ें"
+        "add": "दस्तावेज़ जोड़ें",
+        "staleWarning": "Saving creates version {version} as a new immutable version. {count, plural, one {# member who signed the current version} other {# members who signed the current version}} will need to re-sign.",
+        "versionNotice": "Saving creates version {version} as a new immutable version; earlier versions and their signatures stay in history."
       },
       "errors": {
         "titleRequired": "दस्तावेज़ को एक शीर्षक दें.",
         "bodyRequired": "दस्तावेज़ का मुख्य भाग खाली नहीं हो सकता.",
         "added": "दस्तावेज़ जोड़ा गया (संस्करण 0) - सदस्य अब इस पर हस्ताक्षर कर सकते हैं।",
         "saved": "संस्करण के रूप में सहेजा गया {version} - सदस्यों को नए संस्करण पर फिर से हस्ताक्षर करना होगा।"
-      }
+      },
+      "lastUpdated": "Last updated by {name} · {date}",
+      "editDocument": "Edit document",
+      "previewDocument": "Preview document",
+      "complianceLink": "Compliance",
+      "newDocument": "New document",
+      "deleteDescriptionWithSignatures": "\"{title}\" has {count, plural, one {# signature} other {# signatures}}. Deleting it removes the document, all versions and every signature, and compliance records recalculate for affected members. Disable it instead if you only want to hide it.",
+      "enabled": "Enabled",
+      "signatureCount": "{count, plural, one {# signature} other {# signatures}}",
+      "staleSignatureCount": "{count, plural, one {# needs re-sign} other {# need re-sign}}"
     },
     "verifications": {
       "metaTitle": "[object Object] — सत्यापन",
@@ -2474,7 +2598,12 @@
         "done": "हो गया",
         "saveChanges": "परिवर्तनों को सुरक्षित करें",
         "create": "बनाएं",
-        "saving": "सहेजा जा रहा है..."
+        "saving": "सहेजा जा रहा है...",
+        "requiredHint": "Required types count as missing for every active trainer until recorded.",
+        "expiryHint": "Prompts for an expiry date when adding or renewing a record.",
+        "validityHint": "Optional. Pre-fills the renewal expiry when recording a record.",
+        "sortOrder": "Sort order",
+        "sortOrderHint": "Lower numbers appear first in tables and trainer forms."
       },
       "errors": {
         "invalid": "सत्यापन प्रकार जांचें और पुनः प्रयास करें।",
@@ -2483,7 +2612,33 @@
         "updated": "सत्यापन प्रकार अद्यतन किया गया.",
         "deleteBlocked": "इस प्रकार के विरुद्ध रिकॉर्ड हैं - इसे हटाने के बजाय अक्षम करें।",
         "deleteFailed": "प्रकार हटाया नहीं जा सका."
-      }
+      },
+      "introTitle": "How verification types work",
+      "introRequired": "Required types count as missing for every active trainer until a current record is recorded.",
+      "introExpiry": "Requires expiry prompts for an expiry date when a record is added or renewed.",
+      "introValidity": "Default validity pre-fills the renewal expiry date (issued date + months) when recording a record.",
+      "recordsTitle": "How records behave",
+      "recordsOneCurrent": "One current record per trainer and type.",
+      "recordsRenew": "Renewing replaces the current record; the audit log keeps the history.",
+      "recordsStatuses": "Status is derived from the expiry date: Valid, Expiring, Expired or Missing.",
+      "recordsWindow": "Records expiring within 60 days count as Expiring.",
+      "recordsDocs": "Scanned documents can be attached as PDF, PNG or JPG.",
+      "columns": {
+        "type": "Type",
+        "required": "Required",
+        "expiry": "Expiry date",
+        "validity": "Validity",
+        "records": "Records",
+        "status": "Status",
+        "order": "Order",
+        "actions": "Actions"
+      },
+      "yes": "Yes",
+      "no": "No",
+      "validityValue": "{months, plural, one {# month} other {# months}}",
+      "validityNotSet": "Not set",
+      "active": "Active",
+      "deleteBlockedHint": "Has {count, plural, one {# record} other {# records}} — disable it instead of deleting."
     },
     "storage": {
       "metaTitle": "[object Object] — संग्रहण",
@@ -2512,7 +2667,18 @@
         "testTitle": "कनेक्शन का परीक्षण करें",
         "testHint": "सहेजे गए कॉन्फ़िगरेशन का उपयोग करके एक छोटी जांच फ़ाइल को लिखें, पढ़ें और हटाएं। पहले अपने परिवर्तन सहेजें.",
         "testing": "परीक्षण...",
-        "test": "भंडारण कनेक्शन का परीक्षण करें"
+        "test": "भंडारण कनेक्शन का परीक्षण करें",
+        "providerLocalDesc": "Store files on the server's disk under the container volume. Simple and private, with no external service.",
+        "providerLocalSecurity": "Files are served only through authenticated routes; backups must include the data volume.",
+        "providerS3Desc": "Store files in an Amazon S3 or S3-compatible bucket.",
+        "providerS3Security": "Credentials are encrypted at rest; the bucket should be private.",
+        "providerAzureDesc": "Store files in an Azure Blob Storage container.",
+        "providerAzureSecurity": "The connection string is encrypted at rest; keep the container private.",
+        "configured": "Configured",
+        "notSet": "Not set",
+        "migrationNote": "New uploads go to the selected provider. Existing files stay where they were stored: keep the previous provider's settings saved, migrate the files (for example with aws s3 sync or azcopy), or switch back to restore access.",
+        "providerLegend": "Storage provider",
+        "migrationTitle": "Changing provider? Files are not migrated automatically"
       },
       "errors": {
         "invalid": "भंडारण सेटिंग्स की जाँच करें और पुनः प्रयास करें।",
@@ -2522,6 +2688,28 @@
         "testMismatch": "संग्रहण परीक्षण विफल: फ़ाइल ठीक से वापस नहीं पढ़ी गई।",
         "testOk": "भंडारण कनेक्शन ठीक है.",
         "testFailed": "भंडारण परीक्षण विफल: {detail}"
+      },
+      "statusTitle": "Storage status",
+      "statusProvider": "Current provider",
+      "statusLastTest": "Last connection test",
+      "statusNeverTested": "Not tested yet",
+      "statusTestOk": "Passed",
+      "statusTestFailed": "Failed",
+      "statusSweepTitle": "Orphan sweep",
+      "statusSweepBody": "The scheduler deletes stored files older than one hour that no record references. The built-in scheduler runs every 5 minutes.",
+      "statusLocalPath": "Local files live under DATA_STORAGE_PATH on the mounted volume.",
+      "statusMigrationTitle": "Changing provider? Files are not migrated automatically",
+      "fileTitle": "Local disk & upload rules",
+      "fileDescription": "Limits enforced for student attachments and trainer verification documents.",
+      "file": {
+        "maxUploadMb": "Maximum upload size (MB)",
+        "maxUploadMbHint": "Per-file limit, from 1 to 200 MB.",
+        "allowedExtensions": "Allowed extensions",
+        "allowedExtensionsHint": "Comma-separated, lowercase, without dots (for example pdf, png, jpg, docx, xlsx).",
+        "save": "Save upload rules",
+        "saving": "Saving…",
+        "invalid": "Check the upload size and allowed extensions.",
+        "saved": "Upload rules saved."
       }
     },
     "health": {
@@ -2545,7 +2733,78 @@
         "hours": "एच",
         "minutes": "एम",
         "lessThanMinute": "1 मी से कम"
-      }
+      },
+      "summaryTitle": "Summary",
+      "summaryOk": "All checks passed.",
+      "refresh": "Refresh",
+      "copyDiagnostics": "Copy diagnostics",
+      "diagnosticsCopied": "Copied",
+      "checkedAt": "Checked at {when}",
+      "statusOk": "Healthy",
+      "statusWarning": "Warning",
+      "statusError": "Action needed",
+      "remediation": "Fix in {page}",
+      "deploymentTitle": "Deployment details",
+      "appUrl": "App URL",
+      "timezone": "Timezone (TZ)",
+      "timezoneUnset": "UTC (TZ not set)",
+      "storageProvider": "Storage provider",
+      "databaseProvider": "Database provider",
+      "databaseDataDir": "Data directory",
+      "databaseManaged": "Managed by DATABASE_URL",
+      "providerPostgres": "PostgreSQL (server)",
+      "providerPglite": "PGlite (embedded)",
+      "providerLocal": "Local disk",
+      "providerS3": "Amazon S3",
+      "providerAzure": "Azure Blob",
+      "check": {
+        "application": "Application",
+        "database": "Database",
+        "storage": "Storage",
+        "email": "Email delivery",
+        "scheduler": "Scheduler",
+        "auth": "Auth & secrets"
+      },
+      "details": {
+        "databaseConnected": "Safe probe succeeded.",
+        "databaseError": "Could not run the database probe.",
+        "localWritable": "Local storage is writable. {files, plural, one {# file} other {# files}} using {size}.",
+        "localNotWritable": "Local storage is not writable. Check the volume mount and permissions for DATA_STORAGE_PATH.",
+        "cloudConfigured": "Cloud storage credentials are configured. Run a connection test on the Storage page for a live probe.",
+        "cloudNotConfigured": "Cloud storage credentials are incomplete.",
+        "smtpConfigured": "SMTP host saved; outbound email is enabled.",
+        "smtpNotConfigured": "SMTP host is not set; outbound email is disabled.",
+        "loopbackAppUrl": "APP_URL points at a loopback address; email links will not work for recipients.",
+        "schedulerRunning": "Internal scheduler is on and ran recently.",
+        "schedulerDisabled": "Internal scheduler is off; jobs require the external cron endpoint.",
+        "schedulerNeverRan": "Internal scheduler is on but no run has been recorded yet.",
+        "schedulerStale": "Last scheduler run is older than 15 minutes.",
+        "timezoneUnset": "TZ is not set; calendar-day jobs use UTC server time.",
+        "authSecretsPresent": "AUTH_SECRET and APP_ENCRYPTION_KEY are present.",
+        "authSecretMissing": "AUTH_SECRET is not set.",
+        "encryptionKeyMissing": "APP_ENCRYPTION_KEY is not set.",
+        "cronSecretMissing": "CRON_SECRET is not set.",
+        "cronSecretShort": "CRON_SECRET is shorter than 32 characters.",
+        "ssoEnabled": "At least one SSO provider is enabled.",
+        "ssoDisabled": "No SSO provider is enabled.",
+        "secretNote": "Only presence is checked; values are never shown.",
+        "lastRun": "Last run: {when}",
+        "nextRun": "Next run (estimated): {when}",
+        "smtpNever": "Not recorded",
+        "ssoLabel": "SSO"
+      },
+      "pages": {
+        "storage": "Storage",
+        "email": "Email",
+        "communication": "Communication",
+        "emailLog": "Email log",
+        "scheduling": "Scheduling",
+        "signIn": "Sign-in & SSO"
+      },
+      "summaryErrors": "{errors, plural, one {# check needs attention} other {# checks need attention}}.",
+      "summaryWarnings": "{warnings, plural, one {# warning} other {# warnings}}.",
+      "summaryErrorsAndWarnings": "{errors, plural, one {# check needs attention} other {# checks need attention}} and {warnings, plural, one {# warning} other {# warnings}}.",
+      "openPage": "Open {page}"
     },
     "audit": {
       "metaTitle": "[object Object] — ऑडिट",
@@ -2581,7 +2840,8 @@
         "date": "तारीख",
         "user": "उपयोगकर्ता",
         "action": "कार्रवाई",
-        "entity": "इकाई"
+        "entity": "इकाई",
+        "details": "Details"
       },
       "deleted": "हटाए गए",
       "deletedUser": "उपयोगकर्ता हटा दिया गया",
@@ -2600,7 +2860,11 @@
         "storage": "भंडारण",
         "sso": "केवल हस्ताक्षर के ऊपर",
         "ssoBreakGlass": "ब्रेक-ग्लास यूआरएल",
-        "agreement": "समझौता दस्तावेज़"
+        "agreement": "समझौता दस्तावेज़",
+        "files": "Upload rules",
+        "emailTest": "Email test delivery",
+        "storageTest": "Storage connection test",
+        "emailTemplatesReset": "Email templates reset"
       },
       "page": "पेज {page} का {totalPages} ({count, plural, one {# प्रवेश} other {# प्रविष्टियां}})",
       "meta": {
@@ -2687,7 +2951,11 @@
       },
       "errors": {
         "retentionSaved": "ऑडिट प्रतिधारण सहेजा गया."
-      }
+      },
+      "showDetails": "Show details",
+      "hideDetails": "Hide details",
+      "detailsFor": "Details for {user} · {action}",
+      "noDetails": "—"
     },
     "signIn": {
       "metaTitle": "[object Object] — साइन-इन और SSO",
@@ -2703,9 +2971,9 @@
         "clientSecret": "ग्राहक रहस्य",
         "storedPlaceholder": "संग्रहित - रखने के लिए खाली छोड़ें",
         "providers": {
-          "entra": "एकल-किरायेदार और बहु-किरायेदार Microsoft खाते। कॉलबैक यूआरएल: {callbackUrl}",
-          "google": "गूगल OAuth2. कॉलबैक यूआरएल: {callbackUrl}",
-          "oidc": "कोई भी OpenID कनेक्ट प्रदाता (Okta, Auth0, Keycloak, Authentic…)। कॉलबैक यूआरएल: {callbackUrl}"
+          "entra": "Single-tenant and multi-tenant Microsoft accounts.",
+          "google": "Google OAuth2.",
+          "oidc": "Any OpenID Connect provider (Okta, Auth0, Keycloak, Authentik…)."
         },
         "titles": {
           "entra": "माइक्रोसॉफ्ट एंट्रा आईडी",
@@ -2731,7 +2999,15 @@
         "regenerate": "यूआरएल पुनः जनरेट करें",
         "generate": "यूआरएल जनरेट करें",
         "sensitive": "संवेदनशील",
-        "displayNamePlaceholder": "Okta"
+        "displayNamePlaceholder": "Okta",
+        "callbackLabel": "Callback URL",
+        "callbackHint": "Register this exact URL in your identity provider.",
+        "on": "On",
+        "off": "Off",
+        "provisioningTitle": "Provisioning & access",
+        "provisioningDescription": "Controls who can sign in and what new SSO users receive.",
+        "antiLockoutTitle": "Anti-lock-out protection",
+        "antiLockoutBody": "Disabling local sign-in is ignored while no SSO provider is fully configured (enabled with a client ID and stored secret), and saving SSO-only mode without a ready provider is refused. A valid break-glass URL always restores the local sign-in form for 24 hours."
       },
       "sessions": {
         "loginRateLimit": "लॉगिन दर सीमा (प्रति मिनट)",
@@ -2759,7 +3035,7 @@
       "cardDescription": "कक्षा, भुगतान, जन्मदिन और परीक्षण अनुस्मारक; आवर्ती चालान सृजन; लॉग प्रूनिंग; अनाथ-फ़ाइल स्वीप।",
       "form": {
         "runInside": "ऐप के अंदर निर्धारित कार्य चलाएँ",
-        "hint": "सक्षम होने पर, एप्लिकेशन कक्षा, भुगतान, जन्मदिन और परीक्षण अनुस्मारक, आवर्ती चालान, लॉग प्रूनिंग और अनाथ फ़ाइल क्लीनअप के लिए हर पांच मिनट में जांच करता है - किसी बाहरी क्रॉन जॉब की आवश्यकता नहीं है। यदि आप ट्रिगर करते हैं तो ही इसे अक्षम करें <code>/api/cron/run</code> स्वयं (उदाहरण के लिए सिस्टम क्रॉस्टैब से)।",
+        "hint": "When enabled, the application runs every scheduled job every five minutes: class session generation, recurring invoices and hold auto-resume, class/payment/birthday/trial/agreement/verification reminders, campaign email batches, retention pruning (audit log, email log, tokens), and the orphan-file sweep — no external cron job is needed. Disable this only if you trigger <code>/api/cron/run</code> yourself (for example from a system crontab).",
         "saving": "सहेजा जा रहा है...",
         "save": "शेड्यूलिंग सहेजें",
         "lastRun": "अंतिम निर्धारित रन: {when}",
@@ -2767,7 +3043,39 @@
       },
       "errors": {
         "saved": "शेड्यूलिंग सेटिंग सहेजी गईं."
-      }
+      },
+      "statusTitle": "Scheduler status",
+      "statusMode": "Trigger mode",
+      "statusModeInternal": "Internal scheduler (every 5 minutes)",
+      "statusModeExternal": "Internal scheduler off — external trigger only",
+      "statusLastRun": "Last run",
+      "statusNextRun": "Next run (estimated)",
+      "statusNextRunHint": "Estimated from the last run plus the 5-minute interval while the internal scheduler is on.",
+      "statusNever": "Never",
+      "statusInterval": "Interval",
+      "statusIntervalValue": "Every 5 minutes",
+      "jobsTitle": "What runs each time",
+      "jobsDescription": "Every scheduled job is idempotent, so repeated or missed triggers are safe.",
+      "jobs": {
+        "sessions": "Class sessions — keeps the next two weeks of sessions generated",
+        "invoices": "Recurring invoices and hold auto-resume",
+        "reminders": "Reminders — class, payment, birthday, trial follow-up, agreement and verification emails",
+        "campaigns": "Campaign email batches",
+        "pruning": "Retention pruning — audit log, email log, and expired password-reset and portal tokens",
+        "orphan": "Orphan-file sweep — deletes unreferenced storage files older than one hour"
+      },
+      "externalTitle": "External cron trigger",
+      "externalDescription": "Call this endpoint from your own cron or uptime scheduler. Send the secret in the x-cron-secret header; the secret is never shown here.",
+      "externalEndpoint": "Endpoint URL",
+      "externalMethod": "Method: GET",
+      "externalCurl": "Example",
+      "externalRotateTitle": "Rotating the secret",
+      "externalRotateBody": "Changing CRON_SECRET in the environment and restarting the app invalidates the old value immediately; update your cron job's header to match.",
+      "externalLockNote": "External calls and the internal scheduler share a lock, so runs never overlap. Disable the internal scheduler above if external triggers should be the only source.",
+      "externalSecurityNote": "Requests are compared in constant time and rate-limited per IP. A missing or wrong secret returns 401.",
+      "timezoneTitle": "Timezone",
+      "timezoneWarning": "TZ is not set, so calendar-day jobs (session dates, reminders, analytics, check-in) run in UTC server time. Set TZ to the dojo's IANA timezone, for example Australia/Brisbane.",
+      "timezoneOk": "Server timezone (TZ): {tz}. Calendar-day jobs key off this zone."
     },
     "general": {
       "metaTitle": "[object Object] — सामान्य",
@@ -3527,6 +3835,26 @@
         "homeMissing": "कोई होम पेज चयनित नहीं है",
         "homeUnpublished": "होम पेज प्रकाशित नहीं है",
         "missingRuleBelt": "एक नियम हटाए गए रैंक को संदर्भित करता है"
+      },
+      "fix": "Fix",
+      "offendingPages": "Pages to resolve:",
+      "fixes": {
+        "publishedUnderDraft": "Open page",
+        "emptyGroup": "Add a child page",
+        "depth": "Open page",
+        "duplicateSchedule": "Open page",
+        "homeMissing": "Choose a home page",
+        "homeUnpublished": "Open home page",
+        "missingRuleBelt": "Edit rules"
+      },
+      "guidance": {
+        "publishedUnderDraft": "Publish the parent page or move this page under a published parent.",
+        "emptyGroup": "Add a child page under this group, or unpublish the group until it has content.",
+        "depth": "Move the page up so the tree stays within three levels.",
+        "duplicateSchedule": "Keep one schedule page and change or remove the others.",
+        "homeMissing": "Publish a content page, then use Set home on it so learners land on a home page.",
+        "homeUnpublished": "Publish the home page or set a published content page as home.",
+        "missingRuleBelt": "A rule points at a rank that no longer exists — choose a new minimum rank or remove the rule."
       }
     },
     "previewTitle": "पूर्वावलोकन: {title}",
@@ -3543,7 +3871,44 @@
     "grantsFilter": "छात्र फ़िल्टर करें",
     "grantsEmpty": "कोई छात्र चयनित नहीं।",
     "grantsNoMatch": "कोई मेल खाता छात्र नहीं।",
-    "grantsCount": "{count, plural, one {# छात्र चयनित} other {# छात्र चयनित}}"
+    "grantsCount": "{count, plural, one {# छात्र चयनित} other {# छात्र चयनित}}",
+    "grantCount": "{count} grants",
+    "grantCountOne": "{count} grant",
+    "sectionDetailsTitle": "Page details",
+    "sectionDetailsDescription": "Title, placement and menu display for this page.",
+    "sectionBodyTitle": "Page body",
+    "sectionBodyDescription": "The main content learners read on this page.",
+    "unsavedChanges": "Unsaved changes",
+    "unsavedLeave": "You have unsaved changes. Leave this page anyway?",
+    "readOnlyTitle": "Read-only",
+    "savedChangesNote": "All changes saved.",
+    "previewShellLabel": "Staff preview",
+    "previewBanner": "Staff preview — this is what {name} sees. Learners do not see this preview screen.",
+    "previewBannerDraft": "Staff preview of a draft — not visible to learners until published.",
+    "whyTitle": "Why visible?",
+    "whyStateVisible": "Visible to this learner",
+    "whyStateLocked": "Locked for this learner",
+    "whyStateHidden": "Hidden for this learner",
+    "whyDraft": "This page is a draft, so it is hidden from learners until published.",
+    "whyGranted": "This student has a specific student grant on this page, so rank rules do not block them.",
+    "whyNoRules": "No rank rules are set, so every signed-in learner can open this page.",
+    "whyRulesHeading": "Rank-based rules:",
+    "whyRuleAnyRank": "any rank",
+    "whyRuleNoBelt": "no belt yet",
+    "whyRuleNotEnrolled": "not enrolled",
+    "whyRulePass": "Meets",
+    "whyRuleFail": "Does not meet",
+    "whyRuleLine": "{discipline} — minimum {minimum} (student: {current})",
+    "whyRequired": "Requires {belt} in {discipline}.",
+    "whyBlockedByParent": "Blocked by parent page \"{title}\" ({state}).",
+    "whyGrantedNote": "Specific grant: this page opens for this student regardless of rank rules.",
+    "tryOtherStatesTitle": "Try other states",
+    "tryOtherStatesHint": "Derived from real active students and their current ranks and grants.",
+    "tryOtherStatesEmpty": "No other students currently produce a different access state for this page.",
+    "tryOtherStatesAs": "Preview as {name}",
+    "previewRankSummary": "Ranks: {summary}",
+    "previewRankEnrolled": "enrolled",
+    "previewNoRanks": "No disciplines"
   },
   "LearningUI": {
     "nav": {

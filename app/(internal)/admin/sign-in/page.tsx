@@ -5,6 +5,7 @@ import { SettingsSection } from "@/components/settings-section";
 import { Gauge, ShieldCheck } from "lucide-react";
 
 import { requirePermission } from "@/lib/auth";
+import { env } from "@/lib/env";
 import { PERMISSIONS } from "@/lib/permissions";
 import { listRoles } from "@/lib/db/roles";
 import { getOperationsSettings, getSsoSettings } from "@/lib/settings";
@@ -25,6 +26,11 @@ export default async function AdminSignInPage() {
   const operations = await getOperationsSettings();
   const sso = await getSsoSettings();
   const roles = await listRoles();
+  const callbackUrls = {
+    entra: `${env.APP_URL}/api/auth/callback/microsoft-entra-id`,
+    google: `${env.APP_URL}/api/auth/callback/google`,
+    oidc: `${env.APP_URL}/api/auth/callback/oidc`,
+  };
 
   return (
     <div className="flex flex-col gap-6">
@@ -56,6 +62,7 @@ export default async function AdminSignInPage() {
             roles={roles.map((role) => ({ id: role.id, name: role.name }))}
             allowedDomain={sso.allowedDomain}
             disableLocalAuth={sso.disableLocalAuth}
+            callbackUrls={callbackUrls}
           />
         </SettingsSection>
 

@@ -1,10 +1,17 @@
 "use client";
 
+import { Fragment, useState } from "react";
 import NextLink from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useFormatter, useTranslations } from "next-intl";
 import { parseIdParam } from "@/lib/query-params";
-import { Download, RotateCcw, SlidersHorizontal } from "lucide-react";
+import {
+  ChevronDown,
+  ChevronRight,
+  Download,
+  RotateCcw,
+  SlidersHorizontal,
+} from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -35,43 +42,7 @@ import {
   type AuditLogResult,
 } from "@/lib/db/audit-types";
 import type { Prisma } from "../../../prisma/generated/prisma/client";
-
-function entityLink(entityType: string, entityId: string): string {
-  switch (entityType) {
-    case "Student":
-      return `/students/${entityId}`;
-    case "Location":
-      return "/admin/locations";
-    case "User":
-      return "/admin/users";
-    case "Role":
-      return "/admin/roles";
-    case "Course":
-      return `/classes/${entityId}`;
-    case "NotificationLog":
-      return "/admin/email-log";
-    case "Invoice":
-      return `/memberships/invoices/${entityId}`;
-    case "MembershipPlan":
-      return "/memberships";
-    case "Enrollment":
-      return "/memberships";
-    case "Payment":
-      return `/memberships/invoices/${entityId}`;
-    case "Trainer":
-      return "/trainers";
-    case "Incident":
-      return `/incidents/${entityId}`;
-    case "ClassSession":
-      return `/sessions/${entityId}`;
-    case "Discipline":
-      return "/belts";
-    case "BeltRangeEntry":
-      return "/belts";
-    default:
-      return "#";
-  }
-}
+import { formatAuditMetaJson, getAuditEntityHref } from "@/lib/audit-display";
 
 function formatMeta(
   meta: Prisma.JsonValue,
@@ -156,16 +127,19 @@ export function AuditForm({ result, actions, users }: AuditFormProps) {
     translate.has(`actions.${action}`)
       ? translate(`actions.${action}`)
       : (AUDIT_ACTION_LABELS[action] ?? action);
+  const [expandedId, setExpandedId] = useState<string | null>(null);
   const entityLabel = (log: AuditLogEntry) => {
     const key = log.entityId ?? "";
     if (log.entityType === "Setting" && key) {
       if (key.startsWith("agreement.")) return translate("settings.agreement");
-      const alias =
-        key === "communications.sample"
-          ? "communicationsSample"
-          : key === "sso.breakGlass"
-            ? "ssoBreakGlass"
-            : key;
+      const settingAliases: Record<string, string> = {
+        "communications.sample": "communicationsSample",
+        "sso.breakGlass": "ssoBreakGlass",
+        "email.test": "emailTest",
+        "storage.test": "storageTest",
+        "email-templates.reset": "emailTemplatesReset",
+      };
+      const alias = settingAliases[key] ?? key;
       if (!alias.includes(".") && translate.has(`settings.${alias}`)) {
         return translate(`settings.${alias}`);
       }
@@ -359,55 +333,124 @@ export function AuditForm({ result, actions, users }: AuditFormProps) {
                   <TableHead>{translate("columns.user")}</TableHead>
                   <TableHead>{translate("columns.action")}</TableHead>
                   <TableHead>{translate("columns.entity")}</TableHead>
+                  <TableHead className="text-end">
+                    {translate("columns.details")}
+                  </TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {entries.map((log) => (
-                  <TableRow key={log.id}>
-                    <TableCell className="text-muted-foreground text-xs whitespace-nowrap tabular-nums">
-                      {formatter.dateTime(log.createdAt, {
-                        day: "2-digit",
-                        month: "short",
-                        year: "numeric",
-                        hour: "2-digit",
-                        minute: "2-digit",
-                      })}
-                    </TableCell>
-                    <TableCell className="font-medium">
-                      {log.user.id ? log.user.name : translate("deletedUser")}
-                    </TableCell>
-                    <TableCell>
-                      <Badge
-                        variant={ACTION_VARIANT[log.action] ?? "outline"}
-                        className="text-xs"
-                      >
-                        {actionLabel(log.action)}
-                      </Badge>
-                    </TableCell>
-                    <TableCell className="text-muted-foreground text-xs">
-                      <div className="flex flex-col gap-0.5">
-                        {log.entityId && log.entityType ? (
-                          <Link
-                            href={entityLink(log.entityType, log.entityId)}
-                            className="text-primary-text text-xs hover:underline"
+                {entries.map((log) => {
+                  const href = getAuditEntityHref(log.entityType, log.entityId);
+                  const expanded = expandedId === log.id;
+                  const userLabel = log.user.id
+                    ? log.user.name
+                    : translate("deletedUser");
+                  const detailsId = `audit-meta-${log.id}`;
+                  return (
+                    <Fragment key={log.id}>
+                      <TableRow>
+                        <TableCell className="text-muted-foreground text-xs whitespace-nowrap tabular-nums">
+                          {formatter.dateTime(log.createdAt, {
+                            day: "2-digit",
+                            month: "short",
+                            year: "numeric",
+                            hour: "2-digit",
+                            minute: "2-digit",
+                          })}
+                        </TableCell>
+                        <TableCell className="font-medium">
+                          {userLabel}
+                        </TableCell>
+                        <TableCell>
+                          <Badge
+                            variant={ACTION_VARIANT[log.action] ?? "outline"}
+                            className="text-xs"
                           >
-                            {entityLabel(log)}
-                          </Link>
-                        ) : (
-                          <span>{log.entityType ?? "—"}</span>
-                        )}
-                        {log.meta ? (
-                          <span className="text-muted-foreground/60">
-                            {formatMeta(
-                              log.meta,
-                              translate("meta.clarificationRequested"),
+                            {actionLabel(log.action)}
+                          </Badge>
+                        </TableCell>
+                        <TableCell className="text-muted-foreground text-xs">
+                          <div className="flex flex-col gap-0.5">
+                            {href ? (
+                              <Link
+                                href={href}
+                                className="text-primary-text text-xs hover:underline"
+                              >
+                                {entityLabel(log)}
+                              </Link>
+                            ) : log.entityType || log.entityId ? (
+                              <span className="text-foreground">
+                                {entityLabel(log)}
+                              </span>
+                            ) : (
+                              <span>—</span>
                             )}
-                          </span>
-                        ) : null}
-                      </div>
-                    </TableCell>
-                  </TableRow>
-                ))}
+                            {log.meta ? (
+                              <span className="text-muted-foreground/60">
+                                {formatMeta(
+                                  log.meta,
+                                  translate("meta.clarificationRequested"),
+                                )}
+                              </span>
+                            ) : null}
+                          </div>
+                        </TableCell>
+                        <TableCell className="text-end align-top">
+                          {log.meta !== null ? (
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="sm"
+                              className="h-7 px-2"
+                              aria-expanded={expanded}
+                              aria-controls={detailsId}
+                              aria-label={translate("detailsFor", {
+                                user: userLabel,
+                                action: actionLabel(log.action),
+                              })}
+                              onClick={() =>
+                                setExpandedId(expanded ? null : log.id)
+                              }
+                            >
+                              {expanded ? (
+                                <ChevronDown
+                                  aria-hidden="true"
+                                  className="size-4"
+                                />
+                              ) : (
+                                <ChevronRight
+                                  aria-hidden="true"
+                                  className="size-4 rtl:rotate-180"
+                                />
+                              )}
+                              <span className="text-xs">
+                                {expanded
+                                  ? translate("hideDetails")
+                                  : translate("showDetails")}
+                              </span>
+                            </Button>
+                          ) : (
+                            <span className="text-muted-foreground text-xs">
+                              {translate("noDetails")}
+                            </span>
+                          )}
+                        </TableCell>
+                      </TableRow>
+                      {expanded && log.meta !== null ? (
+                        <TableRow id={detailsId}>
+                          <TableCell colSpan={5} className="bg-muted/30">
+                            <pre
+                              className="overflow-x-auto font-mono text-xs whitespace-pre-wrap"
+                              dir="ltr"
+                            >
+                              {formatAuditMetaJson(log.meta)}
+                            </pre>
+                          </TableCell>
+                        </TableRow>
+                      ) : null}
+                    </Fragment>
+                  );
+                })}
               </TableBody>
             </Table>
           </TableFrame>

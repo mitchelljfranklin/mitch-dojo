@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { Plus, Save } from "lucide-react";
 
 import { ActionForm } from "@/components/action-form";
+import { InfoCallout } from "@/components/info-callout";
 import { Input } from "@/components/ui/input";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { FormField } from "@/components/ui/form-field";
@@ -20,6 +21,7 @@ type AgreementDocFormProps = {
   title: string;
   bodyMarkdown: string;
   version: number;
+  staleOnSaveCount?: number;
 };
 
 export function AgreementDocForm(props: AgreementDocFormProps) {
@@ -32,6 +34,7 @@ function AgreementDocFormInner({
   title,
   bodyMarkdown,
   version,
+  staleOnSaveCount = 0,
 }: AgreementDocFormProps) {
   const translate = useTranslations("Admin.documents.form");
   const [state, formAction, isPending] = useActionState<
@@ -43,6 +46,14 @@ function AgreementDocFormInner({
   return (
     <ActionForm action={formAction} className="flex flex-col gap-4">
       <input type="hidden" name="documentId" value={documentId} />
+      <InfoCallout tone={staleOnSaveCount > 0 ? "warning" : "info"}>
+        {staleOnSaveCount > 0
+          ? translate("staleWarning", {
+              version: version + 1,
+              count: staleOnSaveCount,
+            })
+          : translate("versionNotice", { version: version + 1 })}
+      </InfoCallout>
       <FormField
         label={translate("title")}
         htmlFor={`title-${documentId}`}

@@ -7,7 +7,13 @@ import { Check, Copy } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
-export function CopyLink({ value }: { value: string }) {
+export function CopyLink({
+  value,
+  ariaLabel,
+}: {
+  value: string;
+  ariaLabel?: string;
+}) {
   const translate = useTranslations("Common");
   const [copied, setCopied] = useState(false);
 
@@ -23,7 +29,12 @@ export function CopyLink({ value }: { value: string }) {
 
   return (
     <div className="flex items-center gap-2">
-      <Input readOnly value={value} className="font-mono text-xs" />
+      <Input
+        readOnly
+        value={value}
+        aria-label={ariaLabel}
+        className="font-mono text-xs"
+      />
       <Button type="button" variant="outline" onClick={copy}>
         {copied ? (
           <Check className="size-4" aria-hidden="true" />

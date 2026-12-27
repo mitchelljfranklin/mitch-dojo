@@ -13,6 +13,7 @@ export type MarkdownEditorProps = {
   defaultValue: string;
   ariaLabel?: string;
   ariaDescribedBy?: string;
+  onChange?: (markdown: string) => void;
 };
 
 export function MarkdownEditor({
@@ -21,6 +22,7 @@ export function MarkdownEditor({
   defaultValue,
   ariaLabel,
   ariaDescribedBy,
+  onChange,
 }: MarkdownEditorProps) {
   const [markdown, setMarkdown] = useState(defaultValue);
   return (
@@ -34,7 +36,10 @@ export function MarkdownEditor({
       <Editor
         pageId={pageId}
         markdown={markdown}
-        onChange={setMarkdown}
+        onChange={(nextMarkdown) => {
+          setMarkdown(nextMarkdown);
+          onChange?.(nextMarkdown);
+        }}
         ariaLabel={ariaLabel}
         ariaDescribedBy={ariaDescribedBy}
       />
