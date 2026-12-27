@@ -6,7 +6,10 @@ import {
   evaluateLearningHealth,
   type LearningHealthIssue,
 } from "@/lib/learning/health";
-import { orderLearningPageOptions } from "@/lib/learning/tree";
+import {
+  flattenVisibleContent,
+  orderLearningPageOptions,
+} from "@/lib/learning/tree";
 import {
   HIDDEN,
   VISIBLE,
@@ -518,6 +521,87 @@ export async function getLearningPageAccess(
 ): Promise<LearningAccess> {
   const snapshot = await getLearningAccessSnapshot(studentId);
   return snapshot.effective.get(pageId) ?? HIDDEN;
+}
+
+export type LearningPageLink = {
+  id: string;
+  title: string;
+  slug: string;
+  isHome: boolean;
+};
+
+export type LearningPageNeighbors = {
+  previous: LearningPageLink | null;
+  next: LearningPageLink | null;
+};
+
+function toPageLink(page: {
+  id: string;
+  title: string;
+  slug: string | null;
+  isHome: boolean;
+}): LearningPageLink | null {
+  if (!page.slug) return null;
+  return {
+    id: page.id,
+    title: page.title,
+    slug: page.slug,
+    isHome: page.isHome,
+  };
+}
+
+// Previous/next among the current page's visible, unlocked sibling content
+// pages, in the same sort order the menu uses.
+export async function getLearningPageNeighbors(
+  studentId: string,
+  pageId: string,
+): Promise<LearningPageNeighbors> {
+  const snapshot = await getLearningAccessSnapshot(studentId);
+  const current = snapshot.pages.find((page) => page.id === pageId);
+  if (!current) return { previous: null, next: null };
+
+  const siblings = snapshot.pages
+    .filter(
+      (page) =>
+        page.parentId === current.parentId &&
+        page.status === "PUBLISHED" &&
+        page.kind === "CONTENT" &&
+        page.slug !== null &&
+        snapshot.effective.get(page.id)?.state === "VISIBLE",
+    )
+    .sort((left, right) =>
+      left.sortOrder === right.sortOrder
+        ? left.title.localeCompare(right.title)
+        : left.sortOrder - right.sortOrder,
+    );
+  const index = siblings.findIndex((page) => page.id === pageId);
+  if (index === -1) return { previous: null, next: null };
+
+  return {
+    previous: index > 0 ? toPageLink(siblings[index - 1]) : null,
+    next: index < siblings.length - 1 ? toPageLink(siblings[index + 1]) : null,
+  };
+}
+
+// Unlocked content links in visible menu order, for locked pages to point
+// learners at material they can open right now.
+export async function listUnlockedLearningPages(
+  studentId: string,
+  limit = 4,
+): Promise<LearningPageLink[]> {
+  const menu = await getLearningMenu(studentId);
+  const links: LearningPageLink[] = [];
+  for (const node of flattenVisibleContent(menu)) {
+    if (links.length >= limit) break;
+    if (!node.slug) continue;
+    links.push({
+      id: node.id,
+      title: node.title,
+      slug: node.slug,
+      isHome: false,
+    });
+  }
+  return links;
 }
 
 export type LearningMenuNode = {

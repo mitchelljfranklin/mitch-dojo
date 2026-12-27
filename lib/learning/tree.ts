@@ -63,11 +63,18 @@ export type NavigationNode = {
 export function findFirstVisibleContent(
   nodes: readonly NavigationNode[],
 ): NavigationNode | null {
+  return flattenVisibleContent(nodes)[0] ?? null;
+}
+
+// Every unlocked content page in visible menu-tree order.
+export function flattenVisibleContent(
+  nodes: readonly NavigationNode[],
+): NavigationNode[] {
+  const result: NavigationNode[] = [];
   for (const node of nodes) {
     if (node.state === "LOCKED") continue;
-    if (node.kind === "CONTENT" && node.slug) return node;
-    const child = findFirstVisibleContent(node.children);
-    if (child) return child;
+    if (node.kind === "CONTENT" && node.slug) result.push(node);
+    result.push(...flattenVisibleContent(node.children));
   }
-  return null;
+  return result;
 }

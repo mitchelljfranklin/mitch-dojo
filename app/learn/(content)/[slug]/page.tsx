@@ -6,9 +6,13 @@ import { LearningPageView } from "@/components/learning/learning-page-view";
 import { LockedPage } from "@/components/learning/locked-page";
 import {
   getLearningPageBySlug,
+  getLearningPageNeighbors,
   getLearningPageSummaryBySlug,
+  getLearnerRankSummaries,
+  listUnlockedLearningPages,
 } from "@/lib/db/learning";
 import { getLearningContext } from "@/lib/learning/context";
+import { formatLearnerRanks } from "@/lib/learning/ranks";
 
 export const dynamic = "force-dynamic";
 
@@ -50,14 +54,38 @@ export default async function LearningContentPage({
   if (!context.activeStudentId) {
     notFound();
   }
+  const studentId = context.activeStudentId;
 
-  const page = await getLearningPageBySlug(context.activeStudentId, slug);
+  const page = await getLearningPageBySlug(studentId, slug);
   if (!page || page.access.state === "HIDDEN") {
     notFound();
   }
   if (page.access.state === "LOCKED") {
-    return <LockedPage title={page.title} required={page.access.required} />;
+    const translate = await getTranslations("LearningUI.page");
+    const [ranks, unlockedPages] = await Promise.all([
+      getLearnerRankSummaries(studentId),
+      listUnlockedLearningPages(studentId),
+    ]);
+    return (
+      <LockedPage
+        title={page.title}
+        required={page.access.required}
+        currentRankLabel={formatLearnerRanks(ranks, {
+          entry: (discipline, belt) =>
+            translate("rankEntry", { discipline, belt }),
+          entryNoBelt: (discipline) =>
+            translate("rankEntryNoBelt", { discipline }),
+        })}
+        unlockedPages={unlockedPages}
+      />
+    );
   }
 
-  return <LearningPageView page={page} />;
+  const [neighbors, ranks] = await Promise.all([
+    getLearningPageNeighbors(studentId, page.id),
+    getLearnerRankSummaries(studentId),
+  ]);
+  return (
+    <LearningPageView page={page} neighbors={neighbors} currentRanks={ranks} />
+  );
 }

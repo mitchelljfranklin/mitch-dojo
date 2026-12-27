@@ -55,6 +55,7 @@ export default async function LearningHomePage() {
   return (
     <LearningPageView
       page={page}
+      currentRanks={ranks}
       beforeContent={
         <LearnerHomeDashboard
           studentName={context.activeStudentName ?? context.email}

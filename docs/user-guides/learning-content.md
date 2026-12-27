@@ -145,3 +145,12 @@ The home page keeps its editable content and constrained layout, with a learner 
 - **Your schedule** — the next upcoming class and a link to `/learn/schedule`, shown only when the Schedule page is published and unlocked for the active student. It is hidden when no schedule page is visible, and never bypasses the schedule page's rank rules.
 
 Locked menu items show the lock icon plus a visible line naming the rank they need (for example "Available at Red Belt (Karate)"), so the requirement is readable without hovering; the mobile menu uses the same rule.
+
+## Learner content pages
+
+Each `/learn/<slug>` page keeps the calm reading layout (the Markdown renderer and editor directives are unchanged) with a few context additions:
+
+- **Header context** — the page header shows an estimated read time (about 200 words per minute) and badges for the page's access state: *All levels* for open pages, or the required belt/discipline for each rule. Pages with rules also show a **Who this is for** callout naming the requirements, the "selected students may be granted early access" note, and the learner's current rank.
+- **Video** — an optional top video sits in a figure with a caption noting that captions can be turned on in the YouTube player; its iframe title carries the page title.
+- **Previous / Next** — a bottom navigation moves between the current page's visible, unlocked sibling content pages in menu order (home links go to `/learn`) so learners can progress without returning to the menu.
+- **Locked page** — when a page is locked the gate states the required rank and discipline, the learner's current rank, guidance to ask an instructor what they need for the next grading, and quick links to unlocked pages that are available now, plus the link back to learning.
