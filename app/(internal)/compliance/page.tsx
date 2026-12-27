@@ -1,15 +1,13 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
+import { ShieldCheck } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { PageHeader } from "@/components/page-header";
+import { SectionCard } from "@/components/section-card";
+import { EmptyState } from "@/components/empty-state";
+import { StatCard } from "@/components/stat-card";
 import { requirePermission } from "@/lib/auth";
 import { listOutstandingAgreements } from "@/lib/db/agreements";
 import { PERMISSIONS } from "@/lib/permissions";
@@ -33,72 +31,67 @@ export default async function CompliancePage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">
-          {translate("title")}
-        </h1>
-        <p className="text-muted-foreground text-sm">{translate("subtitle")}</p>
-      </div>
+      <PageHeader
+        icon={ShieldCheck}
+        title={translate("title")}
+        description={translate("subtitle")}
+      />
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <Card>
-          <CardHeader className="pb-2">
-            <CardDescription>{translate("stats.students")}</CardDescription>
-            <CardTitle className="text-3xl">{students.length}</CardTitle>
-          </CardHeader>
-        </Card>
-        <Card>
-          <CardHeader className="pb-2">
-            <CardDescription>{translate("stats.signatures")}</CardDescription>
-            <CardTitle className="text-3xl">{outstandingSignatures}</CardTitle>
-          </CardHeader>
-        </Card>
+        <StatCard
+          label={translate("stats.students")}
+          value={students.length}
+          tone="accent"
+        />
+        <StatCard
+          label={translate("stats.signatures")}
+          value={outstandingSignatures}
+          tone="warning"
+        />
       </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>{translate("card.title")}</CardTitle>
-          <CardDescription>{translate("card.description")}</CardDescription>
-        </CardHeader>
-        <CardContent>
-          {students.length === 0 ? (
-            <p className="text-muted-foreground text-sm">
-              {translate("card.empty")}
-            </p>
-          ) : (
-            <div className="flex flex-col divide-y">
-              {students.map((student) => (
-                <div
-                  key={student.studentId}
-                  className="flex flex-col gap-2 py-3 sm:flex-row sm:items-start sm:justify-between"
+      <SectionCard
+        title={translate("card.title")}
+        description={translate("card.description")}
+      >
+        {students.length === 0 ? (
+          <EmptyState
+            icon="compliance"
+            title={translate("card.empty")}
+            description=""
+            compact
+          />
+        ) : (
+          <div className="flex flex-col divide-y">
+            {students.map((student) => (
+              <div
+                key={student.studentId}
+                className="flex flex-col gap-2 py-3 sm:flex-row sm:items-start sm:justify-between"
+              >
+                <Link
+                  href={`/students/${student.studentId}`}
+                  className="font-medium hover:underline"
                 >
-                  <Link
-                    href={`/students/${student.studentId}`}
-                    className="font-medium hover:underline"
-                  >
-                    {student.lastName}, {student.firstName}
-                  </Link>
-                  <div className="flex flex-wrap gap-2">
-                    {student.outstanding.map((document) => (
-                      <Badge
-                        key={document.documentId}
-                        variant={
-                          document.reSignRequired ? "secondary" : "outline"
-                        }
-                      >
-                        {document.title}
-                        {document.reSignRequired
-                          ? translate("card.reSign")
-                          : ""}
-                      </Badge>
-                    ))}
-                  </div>
+                  {student.lastName}, {student.firstName}
+                </Link>
+                <div className="flex flex-wrap gap-2">
+                  {student.outstanding.map((document) => (
+                    <Badge
+                      key={document.documentId}
+                      variant={
+                        document.reSignRequired ? "secondary" : "outline"
+                      }
+                    >
+                      {document.title}
+                      {document.reSignRequired ? translate("card.reSign") : ""}
+                    </Badge>
+                  ))}
                 </div>
-              ))}
-            </div>
-          )}
-        </CardContent>
-      </Card>
+              </div>
+            ))}
+          </div>
+        )}
+      </SectionCard>
     </div>
   );
 }
