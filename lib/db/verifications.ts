@@ -156,9 +156,13 @@ export async function getTrainerVerificationView(
     const status = record
       ? verificationStatus(record.expiresAt, now, windowDays)
       : "MISSING";
-    if (status === "EXPIRED") expired++;
-    else if (status === "EXPIRING") expiring++;
-    else if (status === "MISSING" && type.required) missing++;
+    // Readiness counts required credentials only; optional credentials stay
+    // visible as status rows/chips but never mark a trainer needing attention.
+    if (type.required) {
+      if (status === "EXPIRED") expired++;
+      else if (status === "EXPIRING") expiring++;
+      else if (status === "MISSING") missing++;
+    }
 
     return {
       typeId: type.id,
@@ -180,21 +184,26 @@ export async function getTrainerVerificationView(
   return { rows, summary: { expired, expiring, missing } };
 }
 
-// Batch summary per trainer, for list badges/filters.
+// Batch summary per trainer, for list badges/filters. Counts only active,
+// required credential types: disabled types are retired and optional types
+// remain visible in the per-type chips but never mark a trainer as needing
+// attention. Callers restrict readiness totals/filters to active trainers.
 export async function getVerificationSummaries(
   windowDays: number = DEFAULT_WINDOW_DAYS,
   now: Date = new Date(),
 ): Promise<
   Map<string, { expired: number; expiring: number; missing: number }>
 > {
-  const [types, records] = await Promise.all([
+  const [types, records, trainers] = await Promise.all([
     prisma.verificationType.findMany({
-      where: { isActive: true },
-      select: { id: true, required: true },
+      where: { isActive: true, required: true },
+      select: { id: true },
     }),
     prisma.trainerVerification.findMany({
+      where: { type: { isActive: true, required: true } },
       select: { trainerId: true, typeId: true, expiresAt: true },
     }),
+    prisma.trainer.findMany({ select: { id: true } }),
   ]);
 
   const summaries = new Map<
@@ -217,7 +226,6 @@ export async function getVerificationSummaries(
   }
 
   // Missing required types: trainers with no record for a required type.
-  const trainers = await prisma.trainer.findMany({ select: { id: true } });
   for (const trainer of trainers) {
     const summary = summaries.get(trainer.id) ?? {
       expired: 0,
@@ -225,7 +233,6 @@ export async function getVerificationSummaries(
       missing: 0,
     };
     for (const type of types) {
-      if (!type.required) continue;
       if (!seen.has(`${trainer.id}|${type.id}`)) summary.missing++;
     }
     summaries.set(trainer.id, summary);
@@ -253,6 +260,7 @@ export async function getVerificationBadges(
       select: { id: true, name: true, required: true },
     }),
     prisma.trainerVerification.findMany({
+      where: { type: { isActive: true } },
       select: { trainerId: true, typeId: true, expiresAt: true },
     }),
     prisma.trainer.findMany({ select: { id: true } }),

@@ -57,7 +57,12 @@ import { TrainerVerifications } from "./trainer-verifications";
 import {
   parseTrainerStatusFilter,
   parseTrainerVerificationFilter,
+  type TrainerVerificationFilter,
 } from "@/lib/schemas/trainer";
+import {
+  matchesTrainerVerificationFilter,
+  summarizeVerificationReadiness,
+} from "@/lib/trainer-readiness";
 import { cn } from "@/lib/utils";
 
 export type TrainerView = {
@@ -460,37 +465,22 @@ export function TrainersManager({
       }
       if (values.status === "active" && !trainer.isActive) return false;
       if (values.status === "inactive" && trainer.isActive) return false;
-      const { expired, expiring, missing } = trainer.verifications;
       if (
-        values.verification === "attention" &&
-        expired + expiring + missing === 0
+        !matchesTrainerVerificationFilter(
+          trainer,
+          values.verification as TrainerVerificationFilter,
+        )
       ) {
-        return false;
-      }
-      if (values.verification === "expired" && expired === 0) return false;
-      if (values.verification === "expiring" && expiring === 0) return false;
-      if (values.verification === "missing" && missing === 0) return false;
-      if (values.verification === "valid" && expired + expiring + missing > 0) {
         return false;
       }
       return true;
     });
   }, [trainers, query, values.status, values.verification]);
 
-  const readiness = useMemo(() => {
-    let expired = 0;
-    let expiring = 0;
-    let missing = 0;
-    let attention = 0;
-    for (const trainer of trainers) {
-      const counts = trainer.verifications;
-      expired += counts.expired;
-      expiring += counts.expiring;
-      missing += counts.missing;
-      if (counts.expired + counts.expiring + counts.missing > 0) attention += 1;
-    }
-    return { expired, expiring, missing, attention };
-  }, [trainers]);
+  const readiness = useMemo(
+    () => summarizeVerificationReadiness(trainers),
+    [trainers],
+  );
 
   const editingTrainer =
     editing && editing !== "new"
