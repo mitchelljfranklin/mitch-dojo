@@ -115,7 +115,7 @@ export default async function CourseDetailPage({
     (session) => session.status === "CANCELLED",
   ).length;
   const editsHref = `/classes/${course.id}/edit#weekly-times`;
-  const allSessionsHref = `/attendance?course=${encodeURIComponent(course.name)}`;
+  const allSessionsHref = `/attendance?courseId=${course.id}`;
 
   return (
     <div className="flex flex-col gap-6">

@@ -924,7 +924,9 @@
       "scheduled": "预定",
       "cancelled": "取消",
       "filter": "筛选",
-      "clear": "清除"
+      "clear": "清除",
+      "presets": "Presets",
+      "presetsAria": "Date range presets"
     },
     "empty": {
       "title": "此窗口中没有会话",
@@ -941,7 +943,15 @@
       "openSheet": "打开表",
       "notMarked": "未标记",
       "markedSummary": "{marked} 标记· {trained} 训练有素的",
-      "noStudents": "未分配学员。"
+      "noStudents": "未分配学员。",
+      "today": "Today",
+      "cancelledByBreak": "Cancelled · {name}",
+      "cancelledManually": "Cancelled manually",
+      "viewBreak": "View break",
+      "notApplicable": "Not applicable",
+      "progressAria": "{marked} of {eligible} eligible students marked",
+      "progressSummary": "{marked} of {eligible} marked · {trained} trained",
+      "markAttendance": "Mark attendance"
     },
     "status": {
       "PRESENT": "展示",
@@ -1035,6 +1045,18 @@
       "dateInvalid": "请输入有效日期（YYYY-MM-DD）。",
       "courseRequired": "课程为必填项。",
       "invalidValue": "请检查该值后重试。"
+    },
+    "needsMarking": {
+      "banner": "{count, plural, one {# scheduled session needs marking} other {# scheduled sessions need marking}}",
+      "show": "Show sessions",
+      "active": "Showing sessions needing marking — scheduled sessions with no attendance recorded.",
+      "clear": "Clear filter"
+    },
+    "presets": {
+      "today": "Today",
+      "thisWeek": "This week",
+      "last4weeks": "Last 4 weeks",
+      "next7days": "Next 7 days"
     }
   },
   "Belts": {

@@ -233,7 +233,10 @@ commits.
   eligible roster/progress/primary Mark attendance/break reason/All sessions,
   weekly slot location/bookable/capacity/edit, schedule-health callout, roster
   snapshot rail and trainer/location cards.
-- [ ] Attendance browser
+- [x] Attendance browser - URL date presets (Today/This week/Last 4
+  weeks/Next 7 days), needs-marking banner + filter, marked/eligible roster
+  progress, primary Mark attendance, cancelled break name + View break,
+  ensureUpcomingSessions and courseId deep link from class detail.
 - [ ] Session attendance workspace
 - [ ] Belts & gradings
 - [ ] Discipline detail

@@ -165,6 +165,7 @@ export type SessionFilters = {
   courseNameContains?: string;
   locationId?: string;
   status?: string;
+  needsMarking?: boolean;
   fromDate?: Date;
   toDate?: Date;
   page?: number;
@@ -185,6 +186,7 @@ export type SessionListItem = {
   marked: number;
   trained: number;
   eligible: number;
+  cancelledByBreakId: string | null;
   cancelledByBreakName: string | null;
 };
 
@@ -204,6 +206,10 @@ export async function listSessions(
     if (status === "SCHEDULED" || status === "CANCELLED") {
       where.status = status;
     }
+  }
+  if (filters?.needsMarking) {
+    where.status = "SCHEDULED";
+    where.attendance = { none: {} };
   }
   const courseName = filters?.courseNameContains?.trim().toLowerCase();
   if (courseName) {
@@ -244,7 +250,7 @@ export async function listSessions(
           },
         },
         location: { select: { name: true } },
-        cancelledByBreak: { select: { name: true } },
+        cancelledByBreak: { select: { id: true, name: true } },
       },
     }),
     prisma.classSession.count({ where }),
@@ -304,6 +310,7 @@ export async function listSessions(
       eligibleCounts.get(
         `${session.locationId}|${session.course.disciplineId}`,
       ) ?? 0,
+    cancelledByBreakId: session.cancelledByBreak?.id ?? null,
     cancelledByBreakName: session.cancelledByBreak?.name ?? null,
   }));
 

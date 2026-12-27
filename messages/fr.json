@@ -924,7 +924,9 @@
       "scheduled": "Programmé",
       "cancelled": "Annulé",
       "filter": "Filtre",
-      "clear": "Clair"
+      "clear": "Clair",
+      "presets": "Presets",
+      "presetsAria": "Date range presets"
     },
     "empty": {
       "title": "Aucune session dans cette fenêtre",
@@ -941,7 +943,15 @@
       "openSheet": "Feuille ouverte",
       "notMarked": "Non marqué",
       "markedSummary": "{marked} marqué · {trained} qualifié",
-      "noStudents": "Aucun élève assigné."
+      "noStudents": "Aucun élève assigné.",
+      "today": "Today",
+      "cancelledByBreak": "Cancelled · {name}",
+      "cancelledManually": "Cancelled manually",
+      "viewBreak": "View break",
+      "notApplicable": "Not applicable",
+      "progressAria": "{marked} of {eligible} eligible students marked",
+      "progressSummary": "{marked} of {eligible} marked · {trained} trained",
+      "markAttendance": "Mark attendance"
     },
     "status": {
       "PRESENT": "Présent",
@@ -1035,6 +1045,18 @@
       "dateInvalid": "Saisissez une date valide (AAAA-MM-JJ).",
       "courseRequired": "Le cours est requis.",
       "invalidValue": "Vérifiez la valeur et réessayez."
+    },
+    "needsMarking": {
+      "banner": "{count, plural, one {# scheduled session needs marking} other {# scheduled sessions need marking}}",
+      "show": "Show sessions",
+      "active": "Showing sessions needing marking — scheduled sessions with no attendance recorded.",
+      "clear": "Clear filter"
+    },
+    "presets": {
+      "today": "Today",
+      "thisWeek": "This week",
+      "last4weeks": "Last 4 weeks",
+      "next7days": "Next 7 days"
     }
   },
   "Belts": {

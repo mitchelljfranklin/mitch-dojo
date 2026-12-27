@@ -924,7 +924,9 @@
       "scheduled": "अनुसूचित",
       "cancelled": "रद्द कर दिया गया",
       "filter": "फ़िल्टर",
-      "clear": "स्पष्ट"
+      "clear": "स्पष्ट",
+      "presets": "Presets",
+      "presetsAria": "Date range presets"
     },
     "empty": {
       "title": "इस विंडो में कोई सत्र नहीं",
@@ -941,7 +943,15 @@
       "openSheet": "खुली शीट",
       "notMarked": "अंकित नहीं",
       "markedSummary": "{marked} चिह्नित · {trained} प्रशिक्षित",
-      "noStudents": "कोई छात्र नियुक्त नहीं।"
+      "noStudents": "कोई छात्र नियुक्त नहीं।",
+      "today": "Today",
+      "cancelledByBreak": "Cancelled · {name}",
+      "cancelledManually": "Cancelled manually",
+      "viewBreak": "View break",
+      "notApplicable": "Not applicable",
+      "progressAria": "{marked} of {eligible} eligible students marked",
+      "progressSummary": "{marked} of {eligible} marked · {trained} trained",
+      "markAttendance": "Mark attendance"
     },
     "status": {
       "PRESENT": "उपस्थित",
@@ -1035,6 +1045,18 @@
       "dateInvalid": "मान्य तारीख़ दर्ज करें (YYYY-MM-DD)।",
       "courseRequired": "कोर्स आवश्यक है।",
       "invalidValue": "मान जाँचें और फिर से प्रयास करें।"
+    },
+    "needsMarking": {
+      "banner": "{count, plural, one {# scheduled session needs marking} other {# scheduled sessions need marking}}",
+      "show": "Show sessions",
+      "active": "Showing sessions needing marking — scheduled sessions with no attendance recorded.",
+      "clear": "Clear filter"
+    },
+    "presets": {
+      "today": "Today",
+      "thisWeek": "This week",
+      "last4weeks": "Last 4 weeks",
+      "next7days": "Next 7 days"
     }
   },
   "Belts": {

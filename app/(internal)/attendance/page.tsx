@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { getFormatter, getTranslations } from "next-intl/server";
 import {
+  CalendarClock,
   ClipboardCheck,
   ExternalLink,
   RotateCcw,
@@ -22,7 +23,9 @@ import {
 } from "@/components/ui/table";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { EmptyState } from "@/components/empty-state";
+import { InfoCallout } from "@/components/info-callout";
 import { PageHeader } from "@/components/page-header";
+import { ProgressBar } from "@/components/progress-bar";
 import { FilterBar, FilterField } from "@/components/filter-bar";
 import { DataTableShell, TableFrame } from "@/components/data-table-shell";
 import { Pagination } from "@/components/pagination";
@@ -35,7 +38,12 @@ import {
   calendarDateUtcStart,
   localCalendarDateIso,
 } from "@/lib/calendar-date";
-import { listSessions } from "@/lib/db/sessions";
+import {
+  ATTENDANCE_PRESETS,
+  getAttendancePresetRange,
+  parseAttendancePreset,
+} from "@/lib/attendance-presets";
+import { ensureUpcomingSessions, listSessions } from "@/lib/db/sessions";
 import { listAssignableLocations } from "@/lib/db/locations";
 
 export const dynamic = "force-dynamic";
@@ -50,6 +58,7 @@ const PAGE_SIZE = 25;
 // list, recent history one click away. Time-travel beyond that via dates.
 const DEFAULT_FROM_DAYS = -27;
 const DEFAULT_TO_DAYS = 14;
+const NEEDS_MARKING_LOOKBACK_DAYS = -29;
 
 type AttendancePageProps = {
   searchParams: Promise<Record<string, string | undefined>>;
@@ -64,21 +73,38 @@ export default async function AttendancePage({
 }: AttendancePageProps) {
   const user = await requirePermission(PERMISSIONS.ATTENDANCE_VIEW);
   const canMark = hasPermission(user.permissions, PERMISSIONS.ATTENDANCE_MARK);
+  const canManageBreaks = hasPermission(
+    user.permissions,
+    PERMISSIONS.LOCATIONS_EDIT,
+  );
   const translate = await getTranslations("Attendance");
   const translateImport = await getTranslations("Attendance.import");
   const formatter = await getFormatter();
 
+  await ensureUpcomingSessions();
+
   const query = await searchParams;
+  const presetKey = parseAttendancePreset(query.preset);
+  const presetRange = presetKey
+    ? getAttendancePresetRange(presetKey)
+    : undefined;
+  const needsMarking = query.needsMarking === "1";
   const fromParam = query.from?.trim() ?? "";
   const toParam = query.to?.trim() ?? "";
-  const from = isValidIsoDateString(fromParam)
-    ? fromParam
-    : isoDaysFromToday(DEFAULT_FROM_DAYS);
-  const to = isValidIsoDateString(toParam)
-    ? toParam
-    : isoDaysFromToday(DEFAULT_TO_DAYS);
-  // The course filter matches the discipline select on the booking page in
-  // spirit — here we list courses directly (they are few in a single dojo).
+  const from =
+    !presetRange && isValidIsoDateString(fromParam)
+      ? fromParam
+      : (presetRange?.from ??
+        (needsMarking
+          ? isoDaysFromToday(NEEDS_MARKING_LOOKBACK_DAYS)
+          : isoDaysFromToday(DEFAULT_FROM_DAYS)));
+  const to =
+    !presetRange && isValidIsoDateString(toParam)
+      ? toParam
+      : (presetRange?.to ??
+        (needsMarking
+          ? isoDaysFromToday(0)
+          : isoDaysFromToday(DEFAULT_TO_DAYS)));
   const locations = await listAssignableLocations();
   const requestedLocationId = parseIdParam(query.location);
   const location =
@@ -92,23 +118,45 @@ export default async function AttendancePage({
       : "";
   const statusFilter = statusInput || undefined;
   const page = parsePageParam(query.page);
-
+  const courseId = parseIdParam(query.courseId) ?? undefined;
   const courseName = query.course?.trim() ?? "";
-  const result = await listSessions({
-    fromDate: calendarDateUtcStart(from),
-    toDate: calendarDateUtcStart(to),
-    courseNameContains: courseName || undefined,
-    locationId: location || undefined,
-    status: statusFilter,
-    page,
-    pageSize: PAGE_SIZE,
-  });
+
+  const todayIso = isoDaysFromToday(0);
+  const [result, needsMarkingCountResult] = await Promise.all([
+    listSessions({
+      fromDate: calendarDateUtcStart(from),
+      toDate: calendarDateUtcStart(to),
+      courseId,
+      courseNameContains: courseName || undefined,
+      locationId: location || undefined,
+      status: statusFilter,
+      needsMarking,
+      page,
+      pageSize: PAGE_SIZE,
+    }),
+    listSessions({
+      fromDate: calendarDateUtcStart(
+        isoDaysFromToday(NEEDS_MARKING_LOOKBACK_DAYS),
+      ),
+      toDate: calendarDateUtcStart(todayIso),
+      courseId,
+      courseNameContains: courseName || undefined,
+      locationId: location || undefined,
+      needsMarking: true,
+      page: 1,
+      pageSize: 1,
+    }),
+  ]);
+  const needsMarkingCount = needsMarkingCountResult.totalCount;
   const hasFilters =
     (Boolean(fromParam) && isValidIsoDateString(fromParam)) ||
     (Boolean(toParam) && isValidIsoDateString(toParam)) ||
+    Boolean(presetKey) ||
     Boolean(courseName) ||
+    Boolean(courseId) ||
     Boolean(location) ||
-    Boolean(statusInput);
+    Boolean(statusInput) ||
+    needsMarking;
   const formatDay = (value: Date) =>
     formatter.dateTime(value, {
       day: "2-digit",
@@ -116,6 +164,47 @@ export default async function AttendancePage({
       year: "numeric",
       timeZone: "UTC",
     });
+  const formatTime = (value: string) => {
+    const [hours, minutes] = value.split(":").map(Number);
+    return formatter.dateTime(
+      new Date(Date.UTC(2000, 0, 1, hours ?? 0, minutes ?? 0)),
+      { hour: "numeric", minute: "2-digit", timeZone: "UTC" },
+    );
+  };
+
+  const baseFilterParams = () => {
+    const params = new URLSearchParams();
+    if (location) params.set("location", location);
+    if (courseName) params.set("course", courseName);
+    if (courseId) params.set("courseId", courseId);
+    if (statusInput) params.set("status", statusInput);
+    return params;
+  };
+  const presetHref = (key: string) => {
+    const params = baseFilterParams();
+    params.set("preset", key);
+    if (needsMarking) params.set("needsMarking", "1");
+    return `/attendance?${params.toString()}`;
+  };
+  const needsMarkingHref = () => {
+    const params = baseFilterParams();
+    if (needsMarking) {
+      if (presetKey) params.set("preset", presetKey);
+      else {
+        if (fromParam && isValidIsoDateString(fromParam)) {
+          params.set("from", fromParam);
+        }
+        if (toParam && isValidIsoDateString(toParam)) {
+          params.set("to", toParam);
+        }
+      }
+    } else {
+      params.set("needsMarking", "1");
+    }
+    return params.toString()
+      ? `/attendance?${params.toString()}`
+      : "/attendance";
+  };
 
   return (
     <div className="flex flex-col gap-6">
@@ -136,8 +225,71 @@ export default async function AttendancePage({
         }
       />
 
+      {needsMarkingCount > 0 && !needsMarking ? (
+        <InfoCallout tone="warning" icon={<CalendarClock className="size-4" />}>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <span>
+              {translate("needsMarking.banner", {
+                count: needsMarkingCount,
+              })}
+            </span>
+            <Button asChild size="sm" variant="outline">
+              <Link href={needsMarkingHref()}>
+                <ClipboardCheck aria-hidden="true" className="size-4" />
+                {translate("needsMarking.show")}
+              </Link>
+            </Button>
+          </div>
+        </InfoCallout>
+      ) : null}
+      {needsMarking ? (
+        <InfoCallout tone="info" icon={<CalendarClock className="size-4" />}>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <span>{translate("needsMarking.active")}</span>
+            <Button asChild size="sm" variant="outline">
+              <Link href={needsMarkingHref()}>
+                <RotateCcw aria-hidden="true" className="size-4" />
+                {translate("needsMarking.clear")}
+              </Link>
+            </Button>
+          </div>
+        </InfoCallout>
+      ) : null}
+
       <form>
+        {courseId ? (
+          <input type="hidden" name="courseId" value={courseId} />
+        ) : null}
+        {needsMarking ? (
+          <input type="hidden" name="needsMarking" value="1" />
+        ) : null}
         <FilterBar>
+          <FilterField
+            label={translate("filters.presets")}
+            className="shrink-0"
+          >
+            <div
+              className="flex flex-wrap items-center gap-1"
+              role="group"
+              aria-label={translate("filters.presetsAria")}
+            >
+              {ATTENDANCE_PRESETS.map((key) => (
+                <Button
+                  key={key}
+                  asChild
+                  size="sm"
+                  variant={key === presetKey ? "default" : "outline"}
+                >
+                  <Link
+                    href={presetHref(key)}
+                    aria-current={key === presetKey ? "page" : undefined}
+                  >
+                    {translate(`presets.${key}`)}
+                  </Link>
+                </Button>
+              ))}
+            </div>
+          </FilterField>
           <FilterField
             label={translate("filters.from")}
             htmlFor="attendance-from"
@@ -284,55 +436,157 @@ export default async function AttendancePage({
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {result.sessions.map((session) => (
-                  <TableRow key={session.id}>
-                    <TableCell className="text-sm font-medium whitespace-nowrap tabular-nums">
-                      {formatDay(session.date)}
-                    </TableCell>
-                    <TableCell className="text-muted-foreground hidden font-mono text-xs sm:table-cell">
-                      {session.startTime}–{session.endTime}
-                    </TableCell>
-                    <TableCell className="text-sm" dir="auto">
-                      {session.courseName}
-                    </TableCell>
-                    <TableCell className="hidden text-sm md:table-cell">
-                      {session.locationName}
-                    </TableCell>
-                    <TableCell className="text-muted-foreground hidden text-sm lg:table-cell">
-                      {session.trainerName ?? "—"}
-                    </TableCell>
-                    <TableCell>
-                      <Badge
-                        variant="secondary"
-                        className={
-                          session.status === "CANCELLED"
-                            ? "bg-muted text-muted-foreground text-xs"
-                            : "bg-info/10 text-info-text text-xs"
-                        }
-                      >
-                        {session.status === "CANCELLED"
-                          ? translate("status.cancelled")
-                          : translate("status.scheduled")}
-                      </Badge>
-                    </TableCell>
-                    <TableCell className="text-muted-foreground hidden text-xs sm:table-cell">
-                      {session.marked === 0
-                        ? translate("table.notMarked")
-                        : translate("table.markedSummary", {
-                            marked: session.marked,
-                            trained: session.trained,
-                          })}
-                    </TableCell>
-                    <TableCell>
-                      <Button asChild variant="outline" size="sm">
-                        <Link href={`/sessions/${session.id}`}>
-                          <ExternalLink aria-hidden="true" className="size-4" />
-                          {translate("table.openSheet")}
-                        </Link>
-                      </Button>
-                    </TableCell>
-                  </TableRow>
-                ))}
+                {result.sessions.map((session) => {
+                  const isCancelled = session.status === "CANCELLED";
+                  const progressPercent =
+                    session.eligible > 0
+                      ? Math.min(
+                          100,
+                          Math.round((session.marked / session.eligible) * 100),
+                        )
+                      : session.marked > 0
+                        ? 100
+                        : 0;
+                  const isToday =
+                    localCalendarDateIso(session.date) === todayIso;
+                  return (
+                    <TableRow key={session.id}>
+                      <TableCell className="text-sm font-medium whitespace-nowrap tabular-nums">
+                        {formatDay(session.date)}
+                        {isToday ? (
+                          <Badge
+                            variant="secondary"
+                            className="bg-primary/10 text-primary-text ms-2 text-xs"
+                          >
+                            {translate("table.today")}
+                          </Badge>
+                        ) : null}
+                      </TableCell>
+                      <TableCell className="text-muted-foreground hidden font-mono text-xs sm:table-cell">
+                        {formatTime(session.startTime)}–
+                        {formatTime(session.endTime)}
+                      </TableCell>
+                      <TableCell className="text-sm" dir="auto">
+                        {session.courseName}
+                      </TableCell>
+                      <TableCell className="hidden text-sm md:table-cell">
+                        {session.locationName}
+                      </TableCell>
+                      <TableCell className="text-muted-foreground hidden text-sm lg:table-cell">
+                        {session.trainerName ?? "—"}
+                      </TableCell>
+                      <TableCell>
+                        <div className="flex flex-col gap-1">
+                          <Badge
+                            variant="secondary"
+                            className={
+                              isCancelled
+                                ? "bg-muted text-muted-foreground w-fit text-xs"
+                                : "bg-info/10 text-info-text w-fit text-xs"
+                            }
+                          >
+                            {isCancelled
+                              ? translate("status.cancelled")
+                              : translate("status.scheduled")}
+                          </Badge>
+                          {isCancelled ? (
+                            <span
+                              className="text-muted-foreground text-xs"
+                              dir="auto"
+                            >
+                              {session.cancelledByBreakName
+                                ? translate("table.cancelledByBreak", {
+                                    name: session.cancelledByBreakName,
+                                  })
+                                : translate("table.cancelledManually")}
+                            </span>
+                          ) : null}
+                          {isCancelled &&
+                          session.cancelledByBreakId &&
+                          canManageBreaks ? (
+                            <Link
+                              href="/admin/breaks"
+                              className="text-primary-text text-xs hover:underline"
+                            >
+                              {translate("table.viewBreak")}
+                            </Link>
+                          ) : null}
+                        </div>
+                      </TableCell>
+                      <TableCell className="hidden text-xs sm:table-cell">
+                        {isCancelled ? (
+                          <span className="text-muted-foreground">
+                            {translate("table.notApplicable")}
+                          </span>
+                        ) : (
+                          <div className="flex min-w-32 flex-col gap-1">
+                            <ProgressBar
+                              value={progressPercent}
+                              tone={
+                                session.marked === 0
+                                  ? "info"
+                                  : session.marked >= session.eligible &&
+                                      session.eligible > 0
+                                    ? "success"
+                                    : "accent"
+                              }
+                              label={translate("table.progressAria", {
+                                marked: session.marked,
+                                eligible: session.eligible,
+                              })}
+                            />
+                            <span className="text-muted-foreground text-xs tabular-nums">
+                              {translate("table.progressSummary", {
+                                marked: session.marked,
+                                eligible: session.eligible,
+                                trained: session.trained,
+                              })}
+                            </span>
+                          </div>
+                        )}
+                      </TableCell>
+                      <TableCell>
+                        {isCancelled ? (
+                          <Button asChild variant="outline" size="sm">
+                            <Link href={`/sessions/${session.id}`}>
+                              <ExternalLink
+                                aria-hidden="true"
+                                className="size-4"
+                              />
+                              {translate("table.openSheet")}
+                            </Link>
+                          </Button>
+                        ) : canMark ? (
+                          <Button
+                            asChild
+                            variant={
+                              session.marked === 0 ? "default" : "outline"
+                            }
+                            size="sm"
+                          >
+                            <Link href={`/sessions/${session.id}`}>
+                              <ClipboardCheck
+                                aria-hidden="true"
+                                className="size-4"
+                              />
+                              {translate("table.markAttendance")}
+                            </Link>
+                          </Button>
+                        ) : (
+                          <Button asChild variant="outline" size="sm">
+                            <Link href={`/sessions/${session.id}`}>
+                              <ExternalLink
+                                aria-hidden="true"
+                                className="size-4"
+                              />
+                              {translate("table.openSheet")}
+                            </Link>
+                          </Button>
+                        )}
+                      </TableCell>
+                    </TableRow>
+                  );
+                })}
               </TableBody>
             </Table>
           </TableFrame>

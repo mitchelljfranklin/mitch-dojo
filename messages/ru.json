@@ -924,7 +924,9 @@
       "scheduled": "Запланировано",
       "cancelled": "Отменено",
       "filter": "Фильтр",
-      "clear": "Прозрачный"
+      "clear": "Прозрачный",
+      "presets": "Presets",
+      "presetsAria": "Date range presets"
     },
     "empty": {
       "title": "В этом окне нет сеансов",
@@ -941,7 +943,15 @@
       "openSheet": "Открыть лист",
       "notMarked": "Не отмечено",
       "markedSummary": "{marked} отмеченный · {trained} обученный",
-      "noStudents": "Ученики не назначены."
+      "noStudents": "Ученики не назначены.",
+      "today": "Today",
+      "cancelledByBreak": "Cancelled · {name}",
+      "cancelledManually": "Cancelled manually",
+      "viewBreak": "View break",
+      "notApplicable": "Not applicable",
+      "progressAria": "{marked} of {eligible} eligible students marked",
+      "progressSummary": "{marked} of {eligible} marked · {trained} trained",
+      "markAttendance": "Mark attendance"
     },
     "status": {
       "PRESENT": "Подарок",
@@ -1035,6 +1045,18 @@
       "dateInvalid": "Введите корректную дату (ГГГГ-ММ-ДД).",
       "courseRequired": "Курс обязателен.",
       "invalidValue": "Проверьте значение и попробуйте снова."
+    },
+    "needsMarking": {
+      "banner": "{count, plural, one {# scheduled session needs marking} other {# scheduled sessions need marking}}",
+      "show": "Show sessions",
+      "active": "Showing sessions needing marking — scheduled sessions with no attendance recorded.",
+      "clear": "Clear filter"
+    },
+    "presets": {
+      "today": "Today",
+      "thisWeek": "This week",
+      "last4weeks": "Last 4 weeks",
+      "next7days": "Next 7 days"
     }
   },
   "Belts": {

@@ -924,7 +924,9 @@
       "scheduled": "예정됨",
       "cancelled": "취소",
       "filter": "필터",
-      "clear": "분명한"
+      "clear": "분명한",
+      "presets": "Presets",
+      "presetsAria": "Date range presets"
     },
     "empty": {
       "title": "이 기간에는 세션이 없습니다.",
@@ -941,7 +943,15 @@
       "openSheet": "시트 열기",
       "notMarked": "표시되지 않음",
       "markedSummary": "{marked} 표시된 · {trained} 훈련받은",
-      "noStudents": "배정된 학생이 없습니다."
+      "noStudents": "배정된 학생이 없습니다.",
+      "today": "Today",
+      "cancelledByBreak": "Cancelled · {name}",
+      "cancelledManually": "Cancelled manually",
+      "viewBreak": "View break",
+      "notApplicable": "Not applicable",
+      "progressAria": "{marked} of {eligible} eligible students marked",
+      "progressSummary": "{marked} of {eligible} marked · {trained} trained",
+      "markAttendance": "Mark attendance"
     },
     "status": {
       "PRESENT": "현재의",
@@ -1035,6 +1045,18 @@
       "dateInvalid": "유효한 날짜(YYYY-MM-DD)를 입력하세요.",
       "courseRequired": "과정은 필수입니다.",
       "invalidValue": "값을 확인한 후 다시 시도하세요."
+    },
+    "needsMarking": {
+      "banner": "{count, plural, one {# scheduled session needs marking} other {# scheduled sessions need marking}}",
+      "show": "Show sessions",
+      "active": "Showing sessions needing marking — scheduled sessions with no attendance recorded.",
+      "clear": "Clear filter"
+    },
+    "presets": {
+      "today": "Today",
+      "thisWeek": "This week",
+      "last4weeks": "Last 4 weeks",
+      "next7days": "Next 7 days"
     }
   },
   "Belts": {

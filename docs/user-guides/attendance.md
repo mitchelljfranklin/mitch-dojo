@@ -4,9 +4,9 @@ Attendance drives everything downstream — belt eligibility, retention analytic
 
 ## The attendance browser
 
-**Sidebar → Attendance** lists **every session — past and upcoming** — in one filterable table. The default window covers the last 4 weeks plus the next 2 (today's classes on top); adjust the **from/to dates** to travel further back, and filter by course name, location, or status.
+**Sidebar → Attendance** lists **every session - past and upcoming** - in one filterable table. The default window covers the last 4 weeks plus the next 2 (today's classes on top); adjust the **from/to dates**, use one-tap **Today / This week / Last 4 weeks / Next 7 days** presets (URL-backed, preserving location, course and status filters), and filter by course name, location, or status. Opening Attendance also generates upcoming sessions so the future window is populated.
 
-Each row shows the date, time, course, location, trainer, status, and how many students were **marked** and **trained** — a quick attendance dashboard. **Open sheet** jumps to that session's attendance sheet, however old it is.
+A **needs marking** banner counts scheduled sessions from the last 30 days up to today with no attendance recorded and offers a one-click filter to show just those sessions. Cancelled sessions show the break name (or "cancelled manually") instead of a marking action; staff with `locations:edit` get a **View break** link. Each row shows date, time, course, location, trainer, status, a small marked/eligible roster progress bar with trained count, and a primary **Mark attendance** action when the user has `attendance:mark` (otherwise **Open sheet**). Cancelled rows are excluded from marking and only offer the read-only sheet.
 
 ## Taking attendance
 

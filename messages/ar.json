@@ -924,7 +924,9 @@
       "scheduled": "المقرر",
       "cancelled": "تم الإلغاء",
       "filter": "فلتر",
-      "clear": "واضح"
+      "clear": "واضح",
+      "presets": "Presets",
+      "presetsAria": "Date range presets"
     },
     "empty": {
       "title": "لا توجد جلسات في هذه النافذة",
@@ -941,7 +943,15 @@
       "openSheet": "ورقة مفتوحة",
       "notMarked": "لم يتم وضع علامة",
       "markedSummary": "{marked} ملحوظ · {trained} تدريب",
-      "noStudents": "لا طلاب معينون."
+      "noStudents": "لا طلاب معينون.",
+      "today": "Today",
+      "cancelledByBreak": "Cancelled · {name}",
+      "cancelledManually": "Cancelled manually",
+      "viewBreak": "View break",
+      "notApplicable": "Not applicable",
+      "progressAria": "{marked} of {eligible} eligible students marked",
+      "progressSummary": "{marked} of {eligible} marked · {trained} trained",
+      "markAttendance": "Mark attendance"
     },
     "status": {
       "PRESENT": "حاضر",
@@ -1035,6 +1045,18 @@
       "dateInvalid": "أدخل تاريخًا صالحًا (YYYY-MM-DD).",
       "courseRequired": "الدورة مطلوبة.",
       "invalidValue": "تحقق من القيمة وحاول مرة أخرى."
+    },
+    "needsMarking": {
+      "banner": "{count, plural, one {# scheduled session needs marking} other {# scheduled sessions need marking}}",
+      "show": "Show sessions",
+      "active": "Showing sessions needing marking — scheduled sessions with no attendance recorded.",
+      "clear": "Clear filter"
+    },
+    "presets": {
+      "today": "Today",
+      "thisWeek": "This week",
+      "last4weeks": "Last 4 weeks",
+      "next7days": "Next 7 days"
     }
   },
   "Belts": {

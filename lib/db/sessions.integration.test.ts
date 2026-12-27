@@ -238,6 +238,44 @@ describe.skipIf(!hasTestDatabase)("listSessions", () => {
     await prisma.trainingTime.delete({ where: { id: trainingTime.id } });
   });
 
+  it("filters sessions needing marking to scheduled sessions with no attendance", async () => {
+    const unmarked = await prisma.classSession.create({
+      data: {
+        courseId,
+        locationId,
+        date: daysFromToday(-4),
+        startTime: "20:00",
+        endTime: "21:00",
+      },
+    });
+    const marked = await prisma.classSession.create({
+      data: {
+        courseId,
+        locationId,
+        date: daysFromToday(-4),
+        startTime: "20:30",
+        endTime: "21:30",
+      },
+    });
+    await prisma.attendance.create({
+      data: { sessionId: marked.id, studentId, status: "ABSENT" },
+    });
+
+    const result = await listSessions({
+      needsMarking: true,
+      fromDate: daysFromToday(-7),
+      toDate: daysFromToday(0),
+      pageSize: 100,
+    });
+    expect(result.sessions.some((row) => row.id === unmarked.id)).toBe(true);
+    expect(result.sessions.some((row) => row.id === marked.id)).toBe(false);
+
+    await prisma.attendance.deleteMany({ where: { sessionId: marked.id } });
+    await prisma.classSession.deleteMany({
+      where: { id: { in: [unmarked.id, marked.id] } },
+    });
+  });
+
   it("filters by location and excludes out-of-range dates", async () => {
     const result = await listSessions({
       courseId,

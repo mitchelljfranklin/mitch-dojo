@@ -924,7 +924,9 @@
       "scheduled": "予定されている",
       "cancelled": "キャンセル",
       "filter": "フィルター",
-      "clear": "クリア"
+      "clear": "クリア",
+      "presets": "Presets",
+      "presetsAria": "Date range presets"
     },
     "empty": {
       "title": "このウィンドウにはセッションがありません",
@@ -941,7 +943,15 @@
       "openSheet": "オープンシート",
       "notMarked": "マークなし",
       "markedSummary": "{marked} マーク付き・ {trained} 訓練された",
-      "noStudents": "担当生徒がいません。"
+      "noStudents": "担当生徒がいません。",
+      "today": "Today",
+      "cancelledByBreak": "Cancelled · {name}",
+      "cancelledManually": "Cancelled manually",
+      "viewBreak": "View break",
+      "notApplicable": "Not applicable",
+      "progressAria": "{marked} of {eligible} eligible students marked",
+      "progressSummary": "{marked} of {eligible} marked · {trained} trained",
+      "markAttendance": "Mark attendance"
     },
     "status": {
       "PRESENT": "現在",
@@ -1035,6 +1045,18 @@
       "dateInvalid": "有効な日付（YYYY-MM-DD）を入力してください。",
       "courseRequired": "コースは必須です。",
       "invalidValue": "値を確認してもう一度お試しください。"
+    },
+    "needsMarking": {
+      "banner": "{count, plural, one {# scheduled session needs marking} other {# scheduled sessions need marking}}",
+      "show": "Show sessions",
+      "active": "Showing sessions needing marking — scheduled sessions with no attendance recorded.",
+      "clear": "Clear filter"
+    },
+    "presets": {
+      "today": "Today",
+      "thisWeek": "This week",
+      "last4weeks": "Last 4 weeks",
+      "next7days": "Next 7 days"
     }
   },
   "Belts": {
