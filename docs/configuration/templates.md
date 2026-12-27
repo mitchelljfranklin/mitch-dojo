@@ -46,9 +46,13 @@ Tokens work in both subjects and bodies and are replaced at send time:
 | `{{resetUrl}}` | Password reset | One-time reset link |
 | `{{expiresIn}}` | Password reset | Link validity window |
 
+## Editing templates
+
+The Templates screen groups the nine editable templates by occasion (reminders, booking, grading, agreement) in a picker beside a single template editor. Available tokens are listed for the selected template as click-to-insert chips — clicking one inserts it into the subject or body at the cursor, so you never need to type `{{...}}` by hand. A live sample preview renders the current subject and body with the school's real organization name and sample token values. **Reset defaults** (confirmed) restores every editable template to the built-in schema defaults. The editor saves only the template you are viewing.
+
 ## Sample-send
 
-Pick a template, enter a recipient, and send — the email goes out through your configured SMTP with real token replacement. Check the result on the [Email log](./email-log): a `SENT` row confirms the whole pipeline, and a `FAILED` row shows the SMTP error.
+Pick a template in the picker, enter a recipient, and send — the email goes out through your configured SMTP with real token replacement, using the selected template, the real organization name as `{{appName}}`, and sample values for the other tokens. Check the result on the [Email log](./email-log): a `SENT` row confirms the whole pipeline, and a `FAILED` row shows the SMTP error.
 
 ::: tip Retry regenerates tokens
 Retrying a failed send re-computes tokens from current data — a retried class reminder reflects the session's latest time, and a retried portal-link send issues a **fresh** magic link.

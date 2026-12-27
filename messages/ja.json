@@ -1937,7 +1937,7 @@
       "saving": "保存中...",
       "save": "メールテンプレートを保存する",
       "sampleTitle": "サンプルリマインダーを送信する",
-      "sampleHint": "設定された SMTP 経由でサンプルの授業リマインダー電子メールを 1 つ送信します。これにより、テンプレートが正しくレンダリングされることを確認できます。",
+      "sampleHint": "Sends one sample of the selected template through your configured SMTP with the real organization name and sample token values.",
       "recipient": "受信者",
       "sending": "送信中...",
       "send": "サンプルを送る",
@@ -1947,9 +1947,42 @@
         "saved": "メールテンプレートが保存されました。",
         "sampleSent": "サンプルリマインダーが送信されました。",
         "invalidRecipient": "有効な受信者の電子メール アドレスを入力してください。",
-        "sampleFailed": "送信に失敗しました — 電子メールのログを確認してください。最も一般的な原因: SMTP が設定されていない。"
+        "sampleFailed": "送信に失敗しました — 電子メールのログを確認してください。最も一般的な原因: SMTP が設定されていない。",
+        "reset": "Email templates reset to defaults."
       },
-      "recipientPlaceholder": "office@example.com"
+      "recipientPlaceholder": "office@example.com",
+      "pickerTitle": "Email templates",
+      "pickerHint": "Choose a template to edit. Each email is sent only by its own trigger; tokens resolve from real data at send time.",
+      "groups": {
+        "reminders": "Reminders",
+        "booking": "Booking",
+        "grading": "Grading",
+        "agreement": "Agreement"
+      },
+      "names": {
+        "classReminder": "Class reminder",
+        "paymentReminder": "Payment reminder",
+        "birthday": "Birthday email",
+        "trialFollowUp": "Trial follow-up",
+        "verificationReminder": "Verification reminder",
+        "booking": "Booking confirmation",
+        "bookingStaff": "New-booking alert (staff)",
+        "gradingInvite": "Grading invitation",
+        "agreementReminder": "Agreement reminder"
+      },
+      "groupingError": "This template group could not be loaded.",
+      "tokenTitle": "Available tokens",
+      "tokenHint": "Only tokens this template actually receives are listed. Click one to insert it into the subject or body at the cursor.",
+      "previewTitle": "Live sample preview",
+      "previewDescription": "Rendered with the real organization name and sample token values from your current edits.",
+      "previewSubject": "Subject",
+      "previewBody": "Body",
+      "reset": "Reset defaults",
+      "resetTitle": "Reset all email templates to defaults?",
+      "resetDescription": "This replaces every editable template subject and body with the built-in defaults. Your current copy will be lost.",
+      "resetConfirm": "Reset templates",
+      "resetting": "Resetting...",
+      "sampleFor": "Template: {name}"
     },
     "campaigns": {
       "metaTitle": "[object Object] — キャンペーン",

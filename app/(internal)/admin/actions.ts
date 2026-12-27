@@ -22,6 +22,7 @@ import {
 } from "@/lib/db/agreements";
 import {
   getAppearanceSettings,
+  getOrganizationSettings,
   getEmailSettings,
   getStorageSettings,
   getSsoSettings,
@@ -41,11 +42,18 @@ import {
 } from "@/lib/settings";
 import {
   appearanceSettingsSchema,
+  emailTemplateSchema,
   organizationSettingsSchema,
   storageSettingsSchema,
   membershipsSettingsSchema,
   communicationsSettingsSchema,
+  type EmailTemplateSettings,
 } from "@/lib/settings/schema";
+import {
+  EDITABLE_TEMPLATE_KEYS,
+  buildSampleTemplateTokens,
+  isEditableTemplateKey,
+} from "@/lib/settings/email-templates";
 import { storage } from "@/lib/storage";
 import {
   isDangerousUploadMime,
@@ -548,40 +556,20 @@ export async function saveEmailTemplatesAction(
   await requirePermission(PERMISSIONS.COMMUNICATIONS_EDIT);
   const translate = await getTranslations("Admin.templates.errors");
 
-  const templates = {
-    classReminderSubject: String(formData.get("classReminderSubject") ?? ""),
-    classReminderBody: String(formData.get("classReminderBody") ?? ""),
-    paymentReminderSubject: String(
-      formData.get("paymentReminderSubject") ?? "",
-    ),
-    paymentReminderBody: String(formData.get("paymentReminderBody") ?? ""),
-    birthdaySubject: String(formData.get("birthdaySubject") ?? ""),
-    birthdayBody: String(formData.get("birthdayBody") ?? ""),
-    bookingSubject: String(formData.get("bookingSubject") ?? ""),
-    bookingBody: String(formData.get("bookingBody") ?? ""),
-    bookingStaffSubject: String(formData.get("bookingStaffSubject") ?? ""),
-    bookingStaffBody: String(formData.get("bookingStaffBody") ?? ""),
-    gradingInviteSubject: String(formData.get("gradingInviteSubject") ?? ""),
-    gradingInviteBody: String(formData.get("gradingInviteBody") ?? ""),
-    trialFollowUpSubject: String(formData.get("trialFollowUpSubject") ?? ""),
-    trialFollowUpBody: String(formData.get("trialFollowUpBody") ?? ""),
-    agreementReminderSubject: String(
-      formData.get("agreementReminderSubject") ?? "",
-    ),
-    agreementReminderBody: String(formData.get("agreementReminderBody") ?? ""),
-    verificationReminderSubject: String(
-      formData.get("verificationReminderSubject") ?? "",
-    ),
-    verificationReminderBody: String(
-      formData.get("verificationReminderBody") ?? "",
-    ),
-  };
+  const templates: Partial<Record<keyof EmailTemplateSettings, string>> = {};
+  for (const key of EDITABLE_TEMPLATE_KEYS) {
+    for (const suffix of ["Subject", "Body"] as const) {
+      const fieldName = `${key}${suffix}` as keyof EmailTemplateSettings;
+      if (!formData.has(fieldName)) continue;
+      templates[fieldName] = String(formData.get(fieldName) ?? "");
+    }
+  }
 
   // An empty subject or body would be sent as a blank email — reject it.
   const empty = Object.entries(templates).find(
-    ([, value]) => value.trim().length === 0,
+    ([, value]) => (value ?? "").trim().length === 0,
   );
-  if (empty) {
+  if (empty || Object.keys(templates).length === 0) {
     return {
       ok: false,
       message: translate("empty"),
@@ -601,6 +589,34 @@ export async function saveEmailTemplatesAction(
   return { ok: true, message: translate("saved") };
 }
 
+export async function resetEmailTemplatesAction(
+  previousState: SettingsActionState,
+  formData: FormData,
+): Promise<SettingsActionState> {
+  void previousState;
+  void formData;
+  const user = await requirePermission(PERMISSIONS.COMMUNICATIONS_EDIT);
+  const translate = await getTranslations("Admin.templates.errors");
+  const defaults = emailTemplateSchema.parse({});
+  const templateDefaults: Partial<Record<keyof EmailTemplateSettings, string>> =
+    {};
+  for (const key of EDITABLE_TEMPLATE_KEYS) {
+    const subjectName = `${key}Subject` as keyof EmailTemplateSettings;
+    const bodyName = `${key}Body` as keyof EmailTemplateSettings;
+    templateDefaults[subjectName] = defaults[subjectName];
+    templateDefaults[bodyName] = defaults[bodyName];
+  }
+
+  await updateEmailTemplateFields(templateDefaults);
+  await logAudit(
+    user.id,
+    AUDIT_ACTIONS.UPDATE_SETTINGS,
+    "Setting",
+    "email-templates.reset",
+  );
+  return { ok: true, message: translate("reset") };
+}
+
 // Sends one sample email through the real SMTP transport so the admin can
 // verify templates render correctly before enabling reminders.
 export async function sendCommunicationSampleAction(
@@ -615,14 +631,24 @@ export async function sendCommunicationSampleAction(
     return { ok: false, message: translate("invalidRecipient") };
   }
 
+  const templateKeyRaw = String(formData.get("templateKey") ?? "classReminder");
+  const templateKey = isEditableTemplateKey(templateKeyRaw)
+    ? templateKeyRaw
+    : "classReminder";
+
   const { sendEmail } = await import("@/lib/email/mailer");
   const translateEmail = await getTranslations("Email");
-  const result = await sendEmail(recipientRaw, "classReminder", {
+  const organization = await getOrganizationSettings();
+  const tokens = buildSampleTemplateTokens(templateKey, organization.name, {
     studentName: translateEmail("sampleStudent"),
     className: translateEmail("sampleClass"),
     classTime: translateEmail("sampleClassTime"),
-    appName: String(formData.get("appName") ?? "mitch-dojo"),
+    bookingFor: translateEmail("bookingStaff.childWithGuardian", {
+      guardian: translateEmail("sampleStudent"),
+    }),
+    contact: "sample@example.com",
   });
+  const result = await sendEmail(recipientRaw, templateKey, tokens);
 
   if (result.ok) {
     const user = await getCurrentUser();

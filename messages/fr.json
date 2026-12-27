@@ -1937,7 +1937,7 @@
       "saving": "Économie...",
       "save": "Enregistrer les modèles d'e-mails",
       "sampleTitle": "Envoyer un exemple de rappel",
-      "sampleHint": "Envoie un exemple d'e-mail de rappel de cours via votre SMTP configuré afin que vous puissiez vérifier le rendu correct des modèles.",
+      "sampleHint": "Sends one sample of the selected template through your configured SMTP with the real organization name and sample token values.",
       "recipient": "Destinataire",
       "sending": "Envoi...",
       "send": "Envoyer un échantillon",
@@ -1947,9 +1947,42 @@
         "saved": "Modèles d'e-mails enregistrés.",
         "sampleSent": "Exemple de rappel envoyé.",
         "invalidRecipient": "Saisissez une adresse e-mail de destinataire valide.",
-        "sampleFailed": "Échec de l'envoi : vérifiez le journal des e-mails. Cause la plus courante : SMTP non configuré."
+        "sampleFailed": "Échec de l'envoi : vérifiez le journal des e-mails. Cause la plus courante : SMTP non configuré.",
+        "reset": "Email templates reset to defaults."
       },
-      "recipientPlaceholder": "office@example.com"
+      "recipientPlaceholder": "office@example.com",
+      "pickerTitle": "Email templates",
+      "pickerHint": "Choose a template to edit. Each email is sent only by its own trigger; tokens resolve from real data at send time.",
+      "groups": {
+        "reminders": "Reminders",
+        "booking": "Booking",
+        "grading": "Grading",
+        "agreement": "Agreement"
+      },
+      "names": {
+        "classReminder": "Class reminder",
+        "paymentReminder": "Payment reminder",
+        "birthday": "Birthday email",
+        "trialFollowUp": "Trial follow-up",
+        "verificationReminder": "Verification reminder",
+        "booking": "Booking confirmation",
+        "bookingStaff": "New-booking alert (staff)",
+        "gradingInvite": "Grading invitation",
+        "agreementReminder": "Agreement reminder"
+      },
+      "groupingError": "This template group could not be loaded.",
+      "tokenTitle": "Available tokens",
+      "tokenHint": "Only tokens this template actually receives are listed. Click one to insert it into the subject or body at the cursor.",
+      "previewTitle": "Live sample preview",
+      "previewDescription": "Rendered with the real organization name and sample token values from your current edits.",
+      "previewSubject": "Subject",
+      "previewBody": "Body",
+      "reset": "Reset defaults",
+      "resetTitle": "Reset all email templates to defaults?",
+      "resetDescription": "This replaces every editable template subject and body with the built-in defaults. Your current copy will be lost.",
+      "resetConfirm": "Reset templates",
+      "resetting": "Resetting...",
+      "sampleFor": "Template: {name}"
     },
     "campaigns": {
       "metaTitle": "[object Object] — Campagnes",

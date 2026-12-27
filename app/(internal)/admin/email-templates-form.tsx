@@ -1,95 +1,154 @@
 "use client";
 
-import { useActionState } from "react";
+import {
+  startTransition,
+  useActionState,
+  useRef,
+  useState,
+  type RefObject,
+} from "react";
 import { useTranslations } from "next-intl";
-import { Save, Send } from "lucide-react";
+import { RotateCcw, Save, Send } from "lucide-react";
 
 import { ActionForm } from "@/components/action-form";
+import { ConfirmDialog } from "@/components/confirm-dialog";
+import { InfoCallout } from "@/components/info-callout";
+import { SectionCard } from "@/components/section-card";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
 import { SubmitButton } from "@/components/ui/submit-button";
-import { FormField } from "@/components/ui/form-field";
 import { Textarea } from "@/components/ui/textarea";
+import { useActionFeedback } from "@/hooks/use-action-feedback";
 import {
+  applySampleTemplateData,
+  getTemplateDefinition,
+  insertTokenAtSelection,
+  isEditableTemplateKey,
+  TEMPLATE_DEFINITIONS,
+  TEMPLATE_GROUPS,
+  type EditableTemplateKey,
+} from "@/lib/settings/email-templates";
+
+import {
+  resetEmailTemplatesAction,
   saveEmailTemplatesAction,
   sendCommunicationSampleAction,
 } from "./actions";
-import { useActionFeedback } from "@/hooks/use-action-feedback";
+
+type TemplateValues = {
+  classReminderSubject: string;
+  classReminderBody: string;
+  paymentReminderSubject: string;
+  paymentReminderBody: string;
+  birthdaySubject: string;
+  birthdayBody: string;
+  bookingSubject: string;
+  bookingBody: string;
+  bookingStaffSubject: string;
+  bookingStaffBody: string;
+  gradingInviteSubject: string;
+  gradingInviteBody: string;
+  trialFollowUpSubject: string;
+  trialFollowUpBody: string;
+  agreementReminderSubject: string;
+  agreementReminderBody: string;
+  verificationReminderSubject: string;
+  verificationReminderBody: string;
+};
 
 type EmailTemplatesFormProps = {
-  templates: {
-    classReminderSubject: string;
-    classReminderBody: string;
-    paymentReminderSubject: string;
-    paymentReminderBody: string;
-    birthdaySubject: string;
-    birthdayBody: string;
-    bookingSubject: string;
-    bookingBody: string;
-    bookingStaffSubject: string;
-    bookingStaffBody: string;
-    gradingInviteSubject: string;
-    gradingInviteBody: string;
-    trialFollowUpSubject: string;
-    trialFollowUpBody: string;
-    agreementReminderSubject: string;
-    agreementReminderBody: string;
-    verificationReminderSubject: string;
-    verificationReminderBody: string;
-  };
+  templates: TemplateValues;
+  organizationName: string;
+  initialTemplate?: string;
 };
 
 type SettingsActionState = { ok: boolean; message: string } | undefined;
 
-const TEMPLATE_FIELDS = [
-  {
-    key: "classReminder",
-    placeholders: "{{studentName}}, {{className}}, {{classTime}}, {{appName}}",
-  },
-  {
-    key: "paymentReminder",
-    placeholders:
-      "{{studentName}}, {{invoiceNumber}}, {{dueDate}}, {{appName}}",
-  },
-  {
-    key: "birthday",
-    placeholders: "{{studentName}}, {{appName}}",
-  },
-  {
-    key: "booking",
-    placeholders: "{{studentName}}, {{className}}, {{classTime}}, {{appName}}",
-  },
-  {
-    key: "bookingStaff",
-    placeholders:
-      "{{studentName}}, {{bookingFor}}, {{contact}}, {{className}}, {{classTime}}, {{appName}}",
-  },
-  {
-    key: "gradingInvite",
-    placeholders:
-      "{{studentName}}, {{disciplineName}}, {{eventName}}, {{eventDate}}, {{appName}}",
-  },
-  {
-    key: "trialFollowUp",
-    placeholders: "{{studentName}}, {{trialDays}}, {{appName}}",
-  },
-  {
-    key: "agreementReminder",
-    placeholders: "{{studentName}}, {{documentTitle}}, {{appName}}",
-  },
-  {
-    key: "verificationReminder",
-    placeholders:
-      "{{trainerName}}, {{verificationName}}, {{expiryDate}}, {{appName}}",
-  },
-] as const;
-
 export function EmailTemplatesForm(props: EmailTemplatesFormProps) {
+  const translate = useTranslations("Admin.templates");
+  const fallbackTemplate: EditableTemplateKey =
+    props.initialTemplate && isEditableTemplateKey(props.initialTemplate)
+      ? props.initialTemplate
+      : "classReminder";
+  const [selectedTemplate, setSelectedTemplate] =
+    useState<EditableTemplateKey>(fallbackTemplate);
   const fingerprint = JSON.stringify(props);
-  return <EmailTemplatesFormInner key={fingerprint} {...props} />;
+
+  return (
+    <div className="grid gap-4 lg:grid-cols-[240px_minmax(0,1fr)] lg:items-start">
+      <SectionCard
+        title={translate("pickerTitle")}
+        description={translate("pickerHint")}
+      >
+        <nav
+          className="flex flex-col gap-4"
+          aria-label={translate("pickerTitle")}
+        >
+          {TEMPLATE_GROUPS.map((group) => (
+            <div key={group} className="flex flex-col gap-1.5">
+              <p className="text-muted-foreground font-subtext tracking-label text-xs font-bold uppercase">
+                {translate(`groups.${group}`)}
+              </p>
+              <ul className="flex flex-col gap-1">
+                {TEMPLATE_DEFINITIONS.filter(
+                  (template) => template.group === group,
+                ).map((template) => {
+                  const selected = template.key === selectedTemplate;
+                  return (
+                    <li key={template.key}>
+                      <button
+                        type="button"
+                        aria-pressed={selected}
+                        onClick={() => setSelectedTemplate(template.key)}
+                        className={
+                          selected
+                            ? "bg-primary/10 text-primary-text focus-visible:ring-ring/50 w-full rounded-lg px-3 py-2 text-start text-sm font-semibold outline-none focus-visible:ring-2"
+                            : "hover:bg-accent focus-visible:ring-ring/50 text-muted-foreground w-full rounded-lg px-3 py-2 text-start text-sm outline-none focus-visible:ring-2"
+                        }
+                      >
+                        {translate(`names.${template.key}`)}
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          ))}
+        </nav>
+      </SectionCard>
+
+      <EmailTemplateEditor
+        key={`${fingerprint}:${selectedTemplate}`}
+        selectedTemplate={selectedTemplate}
+        templates={props.templates}
+        organizationName={props.organizationName}
+      />
+    </div>
+  );
 }
 
-function EmailTemplatesFormInner({ templates }: EmailTemplatesFormProps) {
+function EmailTemplateEditor({
+  selectedTemplate,
+  templates,
+  organizationName,
+}: {
+  selectedTemplate: EditableTemplateKey;
+  templates: TemplateValues;
+  organizationName: string;
+}) {
   const translate = useTranslations("Admin.templates");
+  const subjectName = `${selectedTemplate}Subject` as const;
+  const bodyName = `${selectedTemplate}Body` as const;
+  const definition = getTemplateDefinition(selectedTemplate);
+
+  const [subject, setSubject] = useState(templates[subjectName]);
+  const [body, setBody] = useState(templates[bodyName]);
+  const [lastFocused, setLastFocused] = useState<"subject" | "body">("body");
+  const subjectRef = useRef<HTMLInputElement>(null);
+  const bodyRef = useRef<HTMLTextAreaElement>(null);
+
   const [state, formAction, isPending] = useActionState<
     SettingsActionState,
     FormData
@@ -102,29 +161,70 @@ function EmailTemplatesFormInner({ templates }: EmailTemplatesFormProps) {
   >(sendCommunicationSampleAction, undefined);
   useActionFeedback(testState);
 
+  const [resetState, resetAction, isResetting] = useActionState<
+    SettingsActionState,
+    FormData
+  >(resetEmailTemplatesAction, undefined);
+  useActionFeedback(resetState);
+
+  function insertToken(token: string) {
+    const targetRef: RefObject<HTMLInputElement | HTMLTextAreaElement | null> =
+      lastFocused === "subject" ? subjectRef : bodyRef;
+    const target = targetRef.current;
+    const currentValue = lastFocused === "subject" ? subject : body;
+    const selectionStart = target?.selectionStart ?? currentValue.length;
+    const selectionEnd = target?.selectionEnd ?? currentValue.length;
+    const result = insertTokenAtSelection(
+      currentValue,
+      token,
+      selectionStart,
+      selectionEnd,
+    );
+    if (lastFocused === "subject") {
+      setSubject(result.value);
+    } else {
+      setBody(result.value);
+    }
+    window.requestAnimationFrame(() => {
+      target?.focus();
+      target?.setSelectionRange(result.cursor, result.cursor);
+    });
+  }
+
+  const templateName = translate(`names.${selectedTemplate}`);
+  const previewSubject = applySampleTemplateData(subject, organizationName);
+  const previewBody = applySampleTemplateData(body, organizationName);
+
   return (
-    <div className="flex flex-col gap-8">
-      <ActionForm action={formAction} className="flex flex-col gap-6">
-        <div className="grid gap-6 lg:grid-cols-2">
-          {TEMPLATE_FIELDS.map((template) => {
-            const subjectName = `${template.key}Subject` as const;
-            const bodyName = `${template.key}Body` as const;
-            return (
-              <div
-                key={template.key}
-                className="border-border/60 flex min-w-0 flex-col gap-4 rounded-lg border p-4"
-              >
+    <div className="flex min-w-0 flex-col gap-4">
+      <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_340px] xl:items-start">
+        <div className="flex min-w-0 flex-col gap-4">
+          <ActionForm action={formAction} className="flex flex-col gap-4">
+            <SectionCard
+              title={templateName}
+              actions={
+                <Badge variant="secondary">
+                  {translate(`groups.${definition.group}`)}
+                </Badge>
+              }
+            >
+              <div className="flex flex-col gap-4">
                 <FormField
                   label={translate(`labels.${subjectName}`)}
                   htmlFor={subjectName}
                   helpText={translate("placeholders", {
-                    fields: template.placeholders,
+                    fields: definition.tokens
+                      .map((token) => `{{${token}}}`)
+                      .join(", "),
                   })}
                 >
                   <Input
+                    ref={subjectRef}
                     id={subjectName}
                     name={subjectName}
-                    defaultValue={templates[subjectName]}
+                    value={subject}
+                    onChange={(event) => setSubject(event.target.value)}
+                    onFocus={() => setLastFocused("subject")}
                   />
                 </FormField>
                 <FormField
@@ -132,85 +232,175 @@ function EmailTemplatesFormInner({ templates }: EmailTemplatesFormProps) {
                   htmlFor={bodyName}
                 >
                   <Textarea
+                    ref={bodyRef}
                     id={bodyName}
                     name={bodyName}
-                    rows={4}
-                    defaultValue={templates[bodyName]}
+                    rows={8}
+                    value={body}
+                    onChange={(event) => setBody(event.target.value)}
+                    onFocus={() => setLastFocused("body")}
                   />
                 </FormField>
+                <div className="flex flex-col gap-2">
+                  <p className="text-sm font-semibold">
+                    {translate("tokenTitle")}
+                  </p>
+                  <p className="text-muted-foreground text-xs">
+                    {translate("tokenHint")}
+                  </p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {definition.tokens.map((token) => (
+                      <Button
+                        key={token}
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        className="font-mono text-xs"
+                        onClick={() => insertToken(token)}
+                      >
+                        {`{{${token}}}`}
+                      </Button>
+                    ))}
+                  </div>
+                </div>
               </div>
-            );
-          })}
-        </div>
+            </SectionCard>
 
-        {state && !state.ok ? (
-          <p className="text-destructive-text text-sm" role="alert">
-            {state.message}
-          </p>
-        ) : null}
-        {state && state.ok ? (
-          <p className="text-success-text text-sm" role="status">
-            {state.message}
-          </p>
-        ) : null}
-        <div className="border-border/60 flex items-center justify-end gap-2 border-t pt-4">
-          <SubmitButton
-            type="submit"
-            pending={isPending}
-            disabled={isPending}
-            icon={<Save aria-hidden="true" className="size-4" />}
-          >
-            {isPending ? translate("saving") : translate("save")}
-          </SubmitButton>
-        </div>
-      </ActionForm>
+            {state && !state.ok ? (
+              <p className="text-destructive-text text-sm" role="alert">
+                {state.message}
+              </p>
+            ) : null}
+            {state && state.ok ? (
+              <p className="text-success-text text-sm" role="status">
+                {state.message}
+              </p>
+            ) : null}
+            {resetState && !resetState.ok ? (
+              <p className="text-destructive-text text-sm" role="alert">
+                {resetState.message}
+              </p>
+            ) : null}
+            {resetState && resetState.ok ? (
+              <p className="text-success-text text-sm" role="status">
+                {resetState.message}
+              </p>
+            ) : null}
+            <div className="border-border/60 flex flex-wrap items-center justify-end gap-2 border-t pt-4">
+              <ConfirmDialog
+                title={translate("resetTitle")}
+                description={translate("resetDescription")}
+                confirmLabel={translate("resetConfirm")}
+                onConfirm={() => {
+                  startTransition(() => {
+                    resetAction(new FormData());
+                  });
+                }}
+                confirmDisabled={isResetting || isPending}
+              >
+                <Button
+                  type="button"
+                  variant="ghost"
+                  disabled={isResetting || isPending}
+                >
+                  <RotateCcw aria-hidden="true" className="size-4" />
+                  {isResetting ? translate("resetting") : translate("reset")}
+                </Button>
+              </ConfirmDialog>
+              <SubmitButton
+                type="submit"
+                pending={isPending}
+                disabled={isPending}
+                icon={<Save aria-hidden="true" className="size-4" />}
+              >
+                {isPending ? translate("saving") : translate("save")}
+              </SubmitButton>
+            </div>
+          </ActionForm>
 
-      <ActionForm
-        action={testAction}
-        className="border-border/60 flex max-w-md flex-col gap-4 border-t pt-6"
-      >
-        <div>
-          <h3 className="text-sm font-semibold">{translate("sampleTitle")}</h3>
-          <p className="text-muted-foreground text-xs">
-            {translate("sampleHint")}
-          </p>
-        </div>
-        <div className="flex flex-wrap items-end gap-2">
-          <div className="min-w-0 flex-1">
-            <FormField
-              label={translate("recipient")}
-              htmlFor="sample-recipient"
+          <ActionForm action={testAction}>
+            <SectionCard
+              title={translate("sampleTitle")}
+              description={translate("sampleHint")}
             >
-              <Input
-                id="sample-recipient"
-                name="recipient"
-                type="email"
-                placeholder={translate("recipientPlaceholder")}
-                required
-              />
-            </FormField>
-          </div>
-          <SubmitButton
-            type="submit"
-            variant="outline"
-            pending={isTesting}
-            disabled={isTesting}
-            icon={<Send aria-hidden="true" className="size-4" />}
-          >
-            {isTesting ? translate("sending") : translate("send")}
-          </SubmitButton>
+              <div className="flex max-w-xl flex-col gap-3">
+                <InfoCallout tone="info">
+                  {translate("sampleFor", { name: templateName })}
+                </InfoCallout>
+                <input
+                  type="hidden"
+                  name="templateKey"
+                  value={selectedTemplate}
+                />
+                <div className="flex flex-wrap items-end gap-2">
+                  <div className="min-w-0 flex-1">
+                    <FormField
+                      label={translate("recipient")}
+                      htmlFor="sample-recipient"
+                    >
+                      <Input
+                        id="sample-recipient"
+                        name="recipient"
+                        type="email"
+                        placeholder={translate("recipientPlaceholder")}
+                        required
+                      />
+                    </FormField>
+                  </div>
+                  <SubmitButton
+                    type="submit"
+                    variant="outline"
+                    pending={isTesting}
+                    disabled={isTesting}
+                    icon={<Send aria-hidden="true" className="size-4" />}
+                  >
+                    {isTesting ? translate("sending") : translate("send")}
+                  </SubmitButton>
+                </div>
+                {testState && !testState.ok ? (
+                  <p className="text-destructive-text text-sm" role="alert">
+                    {testState.message}
+                  </p>
+                ) : null}
+                {testState && testState.ok ? (
+                  <p className="text-success-text text-sm" role="status">
+                    {testState.message}
+                  </p>
+                ) : null}
+              </div>
+            </SectionCard>
+          </ActionForm>
         </div>
-        {testState && !testState.ok ? (
-          <p className="text-destructive-text text-sm" role="alert">
-            {testState.message}
-          </p>
-        ) : null}
-        {testState && testState.ok ? (
-          <p className="text-success-text text-sm" role="status">
-            {testState.message}
-          </p>
-        ) : null}
-      </ActionForm>
+
+        <aside className="min-w-0">
+          <SectionCard
+            title={translate("previewTitle")}
+            description={translate("previewDescription")}
+          >
+            <div className="flex flex-col gap-4 text-sm">
+              <div className="flex flex-col gap-1">
+                <p className="text-muted-foreground font-subtext tracking-label text-xs font-bold uppercase">
+                  {translate("previewSubject")}
+                </p>
+                <p className="font-semibold break-words" dir="auto">
+                  {previewSubject}
+                </p>
+              </div>
+              <div className="flex flex-col gap-1">
+                <p className="text-muted-foreground font-subtext tracking-label text-xs font-bold uppercase">
+                  {translate("previewBody")}
+                </p>
+                <p
+                  className="bg-muted/40 border-border/60 rounded-lg border p-3 break-words whitespace-pre-wrap"
+                  dir="auto"
+                >
+                  {previewBody}
+                </p>
+              </div>
+            </div>
+          </SectionCard>
+        </aside>
+      </div>
     </div>
   );
 }
