@@ -2,17 +2,16 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
+import { Award } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { FlashToast } from "@/components/flash-toast";
 import { PageHeader } from "@/components/page-header";
-import { Award } from "lucide-react";
 import { requirePermission } from "@/lib/auth";
 import { PERMISSIONS, hasPermission } from "@/lib/permissions";
-import { getDisciplineProgress } from "@/lib/db/belts";
-import { getDisciplineWithBelts } from "@/lib/db/belts";
+import { getDisciplineProgress, getDisciplineWithBelts } from "@/lib/db/belts";
 
 import { BeltLadderManager } from "./belt-ladder-manager";
 import { ProgressTable } from "./progress-table";
@@ -47,6 +46,14 @@ export default async function DisciplineProgressPage({
     notFound();
   }
 
+  const belts = progress.belts.map((belt) => ({
+    id: belt.id,
+    name: belt.name,
+    colorHex: belt.colorHex,
+    order: belt.order,
+    requiredTrainings: belt.requiredTrainings,
+  }));
+
   return (
     <div className="flex flex-col gap-6">
       <Breadcrumbs
@@ -70,7 +77,10 @@ export default async function DisciplineProgressPage({
               })}
             </Badge>
             {progress.discipline.isActive ? null : (
-              <Badge variant="outline">
+              <Badge
+                variant="secondary"
+                className="bg-muted text-muted-foreground"
+              >
                 {translate("discipline.inactive")}
               </Badge>
             )}
@@ -79,36 +89,30 @@ export default async function DisciplineProgressPage({
         actions={
           <Button asChild variant="outline">
             <Link href={`/belts/${disciplineId}/gradings`}>
+              <Award aria-hidden="true" className="size-4" />
               {translate("discipline.gradings")}
             </Link>
           </Button>
         }
       />
 
-      <BeltLadderManager
-        disciplineId={disciplineId}
-        belts={progress.belts.map((belt) => ({
-          id: belt.id,
-          name: belt.name,
-          colorHex: belt.colorHex,
-          order: belt.order,
-          requiredTrainings: belt.requiredTrainings,
-        }))}
-        canEdit={canEdit}
-      />
-
-      <ProgressTable
-        disciplineId={disciplineId}
-        belts={progress.belts.map((belt) => ({
-          id: belt.id,
-          name: belt.name,
-          colorHex: belt.colorHex,
-          order: belt.order,
-          requiredTrainings: belt.requiredTrainings,
-        }))}
-        rows={progress.rows}
-        canEdit={canEdit}
-      />
+      <div className="grid gap-4 lg:grid-cols-5 lg:items-start">
+        <div className="lg:col-span-3">
+          <ProgressTable
+            disciplineId={disciplineId}
+            belts={belts}
+            rows={progress.rows}
+            canEdit={canEdit}
+          />
+        </div>
+        <div className="lg:col-span-2">
+          <BeltLadderManager
+            disciplineId={disciplineId}
+            belts={belts}
+            canEdit={canEdit}
+          />
+        </div>
+      </div>
     </div>
   );
 }

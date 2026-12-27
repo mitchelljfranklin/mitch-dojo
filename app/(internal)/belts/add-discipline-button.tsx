@@ -2,10 +2,12 @@
 
 import { useActionState } from "react";
 import { useTranslations } from "next-intl";
+import { Check, Plus, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FormField } from "@/components/ui/form-field";
+import { SubmitButton } from "@/components/ui/submit-button";
 import {
   Sheet,
   SheetContent,
@@ -23,23 +25,76 @@ type BeltActionState =
 
 const initialState: BeltActionState = undefined;
 
-export function AddDisciplineButton() {
+function AddDisciplineForm({ onClose }: { onClose: () => void }) {
   const translate = useTranslations("Belts");
-  const { open, setOpen, close, onOpenChange, triggerRef } = useActionSheet();
   const [state, formAction, isPending] = useActionState<
     BeltActionState,
     FormData
   >(createDisciplineAction, initialState);
   useActionFeedback(state);
 
-  // The sheet stays open after a successful save and shows the success
-  // message; closing is an explicit user action (event handler, not a
-  // setState-in-effect, which the lint rules forbid).
   const saved = state !== undefined && "ok" in state && state.ok;
 
   return (
+    <form action={formAction} className="flex flex-1 flex-col gap-4 px-4">
+      <FormField label={translate("sheet.name")} htmlFor="discipline-name">
+        <Input
+          id="discipline-name"
+          name="name"
+          required
+          maxLength={80}
+          placeholder={translate("sheet.namePlaceholder")}
+        />
+      </FormField>
+      {state && "error" in state ? (
+        <p className="text-destructive-text text-sm" role="alert">
+          {state.error}
+        </p>
+      ) : null}
+      {saved && state && "message" in state ? (
+        <p className="text-success-text text-sm" role="status">
+          {state.message}
+        </p>
+      ) : null}
+      <SheetFooter className="px-0">
+        {saved ? (
+          <Button type="button" onClick={onClose}>
+            <Check aria-hidden="true" className="size-4" />
+            {translate("sheet.done")}
+          </Button>
+        ) : (
+          <SubmitButton
+            disabled={isPending}
+            pending={isPending}
+            icon={<Plus aria-hidden="true" className="size-4" />}
+          >
+            {isPending
+              ? translate("sheet.creating")
+              : translate("sheet.create")}
+          </SubmitButton>
+        )}
+        <Button type="button" variant="outline" onClick={onClose}>
+          <X aria-hidden="true" className="size-4" />
+          {translate("sheet.cancel")}
+        </Button>
+      </SheetFooter>
+    </form>
+  );
+}
+
+export function AddDisciplineButton() {
+  const translate = useTranslations("Belts");
+  const { open, setOpen, close, onOpenChange, triggerRef } = useActionSheet();
+
+  return (
     <>
-      <Button size="sm" ref={triggerRef} onClick={() => setOpen(true)}>
+      <Button
+        type="button"
+        size="sm"
+        ref={triggerRef}
+        onClick={() => setOpen(true)}
+      >
+        <Plus aria-hidden="true" className="size-4" />
         {translate("actions.newDiscipline")}
       </Button>
       <Sheet open={open} onOpenChange={onOpenChange}>
@@ -50,46 +105,7 @@ export function AddDisciplineButton() {
               {translate("sheet.newDescription")}
             </SheetDescription>
           </SheetHeader>
-          <form action={formAction} className="flex flex-1 flex-col gap-4 px-4">
-            <FormField
-              label={translate("sheet.name")}
-              htmlFor="discipline-name"
-            >
-              <Input
-                id="discipline-name"
-                name="name"
-                required
-                maxLength={80}
-                placeholder={translate("sheet.namePlaceholder")}
-              />
-            </FormField>
-            {state && "error" in state ? (
-              <p className="text-destructive-text px-4 text-sm" role="alert">
-                {state.error}
-              </p>
-            ) : null}
-            {saved && state && "message" in state ? (
-              <p className="text-success-text px-4 text-sm" role="status">
-                {state.message}
-              </p>
-            ) : null}
-            <SheetFooter className="px-4">
-              {saved ? (
-                <Button type="button" onClick={close}>
-                  {translate("sheet.done")}
-                </Button>
-              ) : (
-                <Button type="submit" disabled={isPending}>
-                  {isPending
-                    ? translate("sheet.creating")
-                    : translate("sheet.create")}
-                </Button>
-              )}
-              <Button type="button" variant="outline" onClick={close}>
-                {translate("sheet.cancel")}
-              </Button>
-            </SheetFooter>
-          </form>
+          <AddDisciplineForm key={open ? "open" : "closed"} onClose={close} />
         </SheetContent>
       </Sheet>
     </>

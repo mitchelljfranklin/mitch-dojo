@@ -1,19 +1,18 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { getFormatter, getTranslations } from "next-intl/server";
+import { CalendarDays, GraduationCap, Plus } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { PageHeader } from "@/components/page-header";
 import { EmptyState } from "@/components/empty-state";
-import { Link as UiLink } from "@/components/ui/link";
+import { SectionCard } from "@/components/section-card";
 import { requirePermission } from "@/lib/auth";
 import { PERMISSIONS, hasPermission } from "@/lib/permissions";
 import { ensureUpcomingSessions, getWeeklySchedule } from "@/lib/db/sessions";
 import { WEEKDAY_ORDER } from "@/lib/schemas/course";
-import { CalendarDays } from "lucide-react";
 
 export const dynamic = "force-dynamic";
 
@@ -77,6 +76,7 @@ export default async function SchedulePage() {
         actions={
           <Button asChild variant="outline">
             <Link href="/classes">
+              <GraduationCap aria-hidden="true" className="size-4" />
               {translateClasses("actions.viewCourses")}
             </Link>
           </Button>
@@ -90,9 +90,12 @@ export default async function SchedulePage() {
           description={translate("emptyDescription")}
           action={
             canEdit ? (
-              <UiLink href="/classes/new">
-                {translateClasses("actions.createCourse")}
-              </UiLink>
+              <Button asChild>
+                <Link href="/classes/new">
+                  <Plus aria-hidden="true" className="size-4" />
+                  {translateClasses("actions.new")}
+                </Link>
+              </Button>
             ) : undefined
           }
         />
@@ -103,48 +106,50 @@ export default async function SchedulePage() {
               a.startTime.localeCompare(b.startTime),
             );
             return (
-              <Card key={weekday} className="flex flex-col">
-                <CardHeader className="pb-2">
-                  <CardTitle className="text-base">
-                    {translateClasses(`weekdays.${weekday}`)}
-                  </CardTitle>
-                  <p className="text-muted-foreground text-xs">
-                    {daySlots.length === 0
-                      ? translate("noClasses")
-                      : translate("classCount", { count: daySlots.length })}
-                  </p>
-                </CardHeader>
-                <CardContent className="flex flex-1 flex-col gap-2">
-                  {daySlots.map((slot) => (
-                    <Link
-                      key={`${slot.courseId}-${slot.startTime}`}
-                      href={`/classes/${slot.courseId}`}
-                      className={`hover:bg-accent/40 rounded-md border p-2 transition-colors ${
-                        slot.isActive ? "" : "opacity-60"
-                      }`}
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="font-mono text-xs font-medium">
-                          {formatTime(slot.startTime, formatter)}–
-                          {formatTime(slot.endTime, formatter)}
-                        </span>
-                        {slot.isActive ? null : (
-                          <Badge variant="outline" className="text-xs">
-                            {translate("inactive")}
-                          </Badge>
-                        )}
-                      </div>
-                      <p className="mt-1 truncate text-sm font-medium">
-                        {slot.courseName}
-                      </p>
-                      <p className="text-muted-foreground truncate text-xs">
-                        {slot.locationName}
-                        {slot.trainerName ? ` · ${slot.trainerName}` : ""}
-                      </p>
-                    </Link>
-                  ))}
-                </CardContent>
-              </Card>
+              <SectionCard
+                key={weekday}
+                className="flex h-full flex-col"
+                flush={daySlots.length === 0}
+                title={translateClasses(`weekdays.${weekday}`)}
+                description={
+                  daySlots.length === 0
+                    ? translate("noClasses")
+                    : translate("classCount", { count: daySlots.length })
+                }
+              >
+                {daySlots.length > 0 ? (
+                  <div className="flex flex-col gap-2">
+                    {daySlots.map((slot) => (
+                      <Link
+                        key={`${slot.courseId}-${slot.startTime}`}
+                        href={`/classes/${slot.courseId}`}
+                        className={`hover:bg-accent/40 focus-visible:ring-ring rounded-lg border p-3 transition-colors focus-visible:ring-2 focus-visible:outline-none ${
+                          slot.isActive ? "" : "opacity-60"
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-mono text-xs font-medium">
+                            {formatTime(slot.startTime, formatter)}–
+                            {formatTime(slot.endTime, formatter)}
+                          </span>
+                          {slot.isActive ? null : (
+                            <Badge variant="outline" className="text-xs">
+                              {translate("inactive")}
+                            </Badge>
+                          )}
+                        </div>
+                        <p className="mt-1 truncate text-sm font-medium">
+                          {slot.courseName}
+                        </p>
+                        <p className="text-muted-foreground truncate text-xs">
+                          {slot.locationName}
+                          {slot.trainerName ? ` · ${slot.trainerName}` : ""}
+                        </p>
+                      </Link>
+                    ))}
+                  </div>
+                ) : null}
+              </SectionCard>
             );
           })}
         </div>

@@ -1,12 +1,19 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getFormatter, getTranslations } from "next-intl/server";
+import {
+  ClipboardCheck,
+  GraduationCap,
+  Pencil,
+  RotateCcw,
+  Trash2,
+  X,
+} from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { SectionCard } from "@/components/section-card";
 import { PageHeader } from "@/components/page-header";
-import { GraduationCap } from "lucide-react";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { FlashToast } from "@/components/flash-toast";
@@ -95,7 +102,12 @@ export default async function CourseDetailPage({
               </span>
             )}
             {course.isActive ? null : (
-              <Badge variant="outline">{translateDetail("inactive")}</Badge>
+              <Badge
+                variant="secondary"
+                className="bg-muted text-muted-foreground"
+              >
+                {translateDetail("inactive")}
+              </Badge>
             )}
           </>
         }
@@ -104,6 +116,7 @@ export default async function CourseDetailPage({
             <>
               <Button asChild variant="outline">
                 <Link href={`/classes/${course.id}/edit`}>
+                  <Pencil aria-hidden="true" className="size-4" />
                   {translateDetail("edit")}
                 </Link>
               </Button>
@@ -121,6 +134,7 @@ export default async function CourseDetailPage({
                   formId={`delete-course-${course.id}`}
                 >
                   <Button type="button" variant="destructive">
+                    <Trash2 aria-hidden="true" className="size-4" />
                     {translateDetail("delete")}
                   </Button>
                 </ConfirmDialog>
@@ -130,63 +144,31 @@ export default async function CourseDetailPage({
         }
       />
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid gap-4 lg:grid-cols-3 lg:items-start">
         <SectionCard
-          title={translateDetail("weeklyTitle")}
-          description={translateDetail("weeklyDescription")}
-        >
-          <div className="flex flex-col gap-2">
-            {course.trainingTimes.length === 0 ? (
-              <p className="text-muted-foreground text-sm">
-                {translateDetail("noWeekly")}
-              </p>
-            ) : (
-              course.trainingTimes.map((slot) => (
-                <div
-                  key={slot.id}
-                  className="flex items-center justify-between gap-4 rounded-md border p-2 text-sm"
-                >
-                  <span className="font-medium">
-                    {translate(`weekdays.${slot.weekday}`)}
-                  </span>
-                  <span className="flex items-center gap-2">
-                    {!slot.trialBookable ? (
-                      <Badge variant="outline">
-                        {translateDetail("notTrial")}
-                      </Badge>
-                    ) : null}
-                    <span className="text-muted-foreground font-mono text-xs">
-                      {slot.startTime} – {slot.endTime}
-                    </span>
-                  </span>
-                </div>
-              ))
-            )}
-          </div>
-        </SectionCard>
-
-        <SectionCard
+          className="lg:col-span-2"
           title={translateDetail("upcomingTitle")}
           description={translateDetail("upcomingDescription")}
         >
-          <div className="flex flex-col gap-2">
-            {upcoming.sessions.length === 0 ? (
-              <p className="text-muted-foreground text-sm">
-                {translateDetail("noUpcoming")}
-              </p>
-            ) : (
-              upcoming.sessions.map((session) => {
+          {upcoming.sessions.length === 0 ? (
+            <p className="text-muted-foreground text-sm">
+              {translateDetail("noUpcoming")}
+            </p>
+          ) : (
+            <div className="divide-border flex flex-col divide-y rounded-lg border">
+              {upcoming.sessions.map((session) => {
                 const counts = attendanceCounts.get(session.id) ?? {
                   total: 0,
                   trained: 0,
                 };
+                const isCancelled = session.status === "CANCELLED";
                 return (
                   <div
                     key={session.id}
-                    className="flex flex-wrap items-center justify-between gap-2 rounded-md border p-2 text-sm"
+                    className="flex flex-wrap items-center justify-between gap-3 p-3 text-sm"
                   >
-                    <div className="flex min-w-0 flex-col">
-                      <span>
+                    <div className="flex min-w-0 flex-col gap-0.5">
+                      <span className="font-medium tabular-nums">
                         {formatDay(session.date)} ·{" "}
                         <span className="font-mono text-xs">
                           {session.startTime}–{session.endTime}
@@ -203,9 +185,25 @@ export default async function CourseDetailPage({
                       </span>
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
+                      <Badge
+                        variant="secondary"
+                        className={
+                          isCancelled
+                            ? "bg-muted text-muted-foreground text-xs"
+                            : "bg-info/10 text-info-text text-xs"
+                        }
+                      >
+                        {isCancelled
+                          ? translateDetail("cancelled")
+                          : translateDetail("scheduled")}
+                      </Badge>
                       {canViewAttendance ? (
                         <Button asChild size="sm" variant="outline">
                           <Link href={`/sessions/${session.id}`}>
+                            <ClipboardCheck
+                              aria-hidden="true"
+                              className="size-4"
+                            />
                             {translateDetail("attendance")}
                           </Link>
                         </Button>
@@ -225,50 +223,67 @@ export default async function CourseDetailPage({
                           <input
                             type="hidden"
                             name="status"
-                            value={
-                              session.status === "CANCELLED"
-                                ? "SCHEDULED"
-                                : "CANCELLED"
-                            }
+                            value={isCancelled ? "SCHEDULED" : "CANCELLED"}
                           />
                           <Button
                             type="submit"
                             size="sm"
-                            variant={
-                              session.status === "CANCELLED"
-                                ? "secondary"
-                                : "ghost"
-                            }
-                            className={
-                              session.status === "CANCELLED"
-                                ? ""
-                                : "text-destructive-text"
-                            }
+                            variant={isCancelled ? "secondary" : "outline"}
                           >
-                            {session.status === "CANCELLED"
+                            {isCancelled ? (
+                              <RotateCcw
+                                aria-hidden="true"
+                                className="size-4"
+                              />
+                            ) : (
+                              <X aria-hidden="true" className="size-4" />
+                            )}
+                            {isCancelled
                               ? translateDetail("restore")
                               : translateDetail("cancel")}
                           </Button>
                         </form>
-                      ) : (
-                        <Badge
-                          variant={
-                            session.status === "CANCELLED"
-                              ? "destructive"
-                              : "outline"
-                          }
-                        >
-                          {session.status === "CANCELLED"
-                            ? translateDetail("cancelled")
-                            : translateDetail("scheduled")}
-                        </Badge>
-                      )}
+                      ) : null}
                     </div>
                   </div>
                 );
-              })
-            )}
-          </div>
+              })}
+            </div>
+          )}
+        </SectionCard>
+
+        <SectionCard
+          title={translateDetail("weeklyTitle")}
+          description={translateDetail("weeklyDescription")}
+        >
+          {course.trainingTimes.length === 0 ? (
+            <p className="text-muted-foreground text-sm">
+              {translateDetail("noWeekly")}
+            </p>
+          ) : (
+            <div className="divide-border flex flex-col divide-y rounded-lg border">
+              {course.trainingTimes.map((slot) => (
+                <div
+                  key={slot.id}
+                  className="flex flex-wrap items-center justify-between gap-2 p-3 text-sm"
+                >
+                  <span className="font-medium">
+                    {translate(`weekdays.${slot.weekday}`)}
+                  </span>
+                  <span className="flex flex-wrap items-center gap-2">
+                    {!slot.trialBookable ? (
+                      <Badge variant="outline">
+                        {translateDetail("notTrial")}
+                      </Badge>
+                    ) : null}
+                    <span className="text-muted-foreground font-mono text-xs">
+                      {slot.startTime} – {slot.endTime}
+                    </span>
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
         </SectionCard>
       </div>
     </div>

@@ -3,11 +3,13 @@
 import { ActionForm } from "@/components/action-form";
 import { useActionState, useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
+import { Plus, Save, Trash2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { FormField } from "@/components/ui/form-field";
+import { SubmitButton } from "@/components/ui/submit-button";
 import { Textarea } from "@/components/ui/textarea";
 import {
   Select,
@@ -255,6 +257,7 @@ function CourseFormInner({
             </p>
           </div>
           <Button type="button" variant="secondary" size="sm" onClick={addSlot}>
+            <Plus aria-hidden="true" className="size-4" />
             {translate("addSlot")}
           </Button>
         </div>
@@ -268,7 +271,7 @@ function CourseFormInner({
                 onChange={(event) =>
                   updateSlot(index, { weekday: Number(event.target.value) })
                 }
-                className="border-input bg-background h-9 w-36 rounded-md border px-3 text-sm"
+                className="border-input bg-background focus-visible:border-ring focus-visible:ring-ring/50 h-9 w-36 rounded-md border px-3 text-sm focus-visible:ring-[3px] focus-visible:outline-none"
               >
                 {WEEKDAY_ORDER.map((weekday) => (
                   <option key={weekday} value={weekday}>
@@ -342,8 +345,8 @@ function CourseFormInner({
                 size="sm"
                 className="text-destructive-text"
                 onClick={() => removeSlot(index)}
-                disabled={slots.length === 0}
               >
+                <Trash2 aria-hidden="true" className="size-4" />
                 {translate("remove")}
               </Button>
             </div>
@@ -368,9 +371,13 @@ function CourseFormInner({
       ) : null}
 
       <div className="flex items-center gap-3">
-        <Button type="submit" disabled={isPending}>
+        <SubmitButton
+          disabled={isPending}
+          pending={isPending}
+          icon={<Save aria-hidden="true" className="size-4" />}
+        >
           {isPending ? translate("saving") : submitLabel}
-        </Button>
+        </SubmitButton>
       </div>
     </ActionForm>
   );

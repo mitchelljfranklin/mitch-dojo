@@ -2,10 +2,12 @@
 
 import { useActionState } from "react";
 import { useTranslations } from "next-intl";
+import { Plus, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FormField } from "@/components/ui/form-field";
+import { SubmitButton } from "@/components/ui/submit-button";
 import {
   Select,
   SelectContent,
@@ -55,6 +57,7 @@ export function NewGradingEventSheet({
   return (
     <>
       <Button type="button" ref={triggerRef} onClick={() => setOpen(true)}>
+        <Plus aria-hidden="true" className="size-4" />
         {translate("newGrading")}
       </Button>
       <Sheet open={open} onOpenChange={onOpenChange}>
@@ -125,12 +128,17 @@ export function NewGradingEventSheet({
               </p>
             ) : null}
             <SheetFooter className="px-0">
-              <Button type="submit" disabled={isPending}>
+              <SubmitButton
+                pending={isPending}
+                disabled={isPending}
+                icon={<Plus aria-hidden="true" className="size-4" />}
+              >
                 {isPending
                   ? translate("sheet.creating")
                   : translate("sheet.create")}
-              </Button>
+              </SubmitButton>
               <Button type="button" variant="outline" onClick={close}>
+                <X aria-hidden="true" className="size-4" />
                 {translate("sheet.cancel")}
               </Button>
             </SheetFooter>

@@ -2,9 +2,11 @@
 
 import { useActionState } from "react";
 import { useTranslations } from "next-intl";
+import { CheckCircle2, Save } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { SubmitButton } from "@/components/ui/submit-button";
 import { useActionFeedback } from "@/hooks/use-action-feedback";
 import {
   saveAttendanceAction,
@@ -14,6 +16,7 @@ import {
   ATTENDANCE_STATUSES,
   type AttendanceStatusValue,
 } from "@/lib/schemas/attendance";
+import { cn } from "@/lib/utils";
 
 export type AttendanceStudent = {
   studentId: string;
@@ -29,18 +32,29 @@ type AttendanceFormProps = {
   students: AttendanceStudent[];
 };
 
+const SELECT_CLASS =
+  "border-input bg-background focus-visible:border-ring focus-visible:ring-ring/50 h-9 w-full rounded-md border px-3 text-sm focus-visible:ring-[3px] focus-visible:outline-none sm:w-44";
+
 function statusClass(status: AttendanceStatusValue | null): string {
   switch (status) {
     case "PRESENT":
-      return "bg-success/15 text-success-text border-success/30";
+      return "border-success/30 bg-success/10 text-success-text";
     case "LATE":
-      return "bg-warning/15 text-warning-text border-warning/30";
+      return "border-warning/30 bg-warning/10 text-warning-text";
     case "EXCUSED":
+      return "border-border bg-muted text-muted-foreground";
     case "ABSENT":
-      return "bg-destructive/10 text-destructive-text border-destructive/30";
+      return "border-destructive/30 bg-destructive/10 text-destructive-text";
     default:
       return "";
   }
+}
+
+function applyStatusClass(select: HTMLSelectElement) {
+  select.className = cn(
+    SELECT_CLASS,
+    statusClass(select.value as AttendanceStatusValue),
+  );
 }
 
 export function AttendanceForm({
@@ -65,7 +79,10 @@ export function AttendanceForm({
       const select = form.elements.namedItem(
         `s_${student.studentId}`,
       ) as HTMLSelectElement | null;
-      if (select) select.value = "PRESENT";
+      if (select) {
+        select.value = "PRESENT";
+        applyStatusClass(select);
+      }
     }
   }
 
@@ -90,19 +107,24 @@ export function AttendanceForm({
             size="sm"
             onClick={markAllPresent}
           >
+            <CheckCircle2 aria-hidden="true" className="size-4" />
             {translate("markAllPresent")}
           </Button>
-          <Button type="submit" disabled={isPending}>
+          <SubmitButton
+            pending={isPending}
+            disabled={isPending}
+            icon={<Save aria-hidden="true" className="size-4" />}
+          >
             {isPending ? translate("saving") : translate("save")}
-          </Button>
+          </SubmitButton>
         </div>
       ) : null}
 
-      <div className="flex flex-col divide-y rounded-lg border">
+      <div className="divide-border flex flex-col divide-y rounded-lg border">
         {students.map((student) => (
           <div
             key={student.studentId}
-            className="flex flex-wrap items-center justify-between gap-2 p-3"
+            className="flex flex-col gap-3 p-3 sm:flex-row sm:items-center sm:justify-between"
           >
             <div className="flex min-w-0 items-center gap-3">
               {student.photoKey ? (
@@ -112,15 +134,15 @@ export function AttendanceForm({
                   className="size-8 shrink-0 rounded-full object-cover"
                 />
               ) : (
-                <span className="bg-muted text-muted-foreground size-8 shrink-0 rounded-full text-center text-xs leading-8">
+                <span className="bg-muted text-muted-foreground grid size-8 shrink-0 place-items-center rounded-full text-xs font-medium">
                   {student.name.charAt(0)}
                 </span>
               )}
-              <span className="truncate text-sm font-medium">
+              <span className="truncate text-sm font-medium" dir="auto">
                 {student.name}
               </span>
               {student.source === "CHECKIN" ? (
-                <Badge variant="secondary" className="text-xs">
+                <Badge variant="secondary" className="shrink-0 text-xs">
                   {translate("qr")}
                 </Badge>
               ) : null}
@@ -131,7 +153,8 @@ export function AttendanceForm({
                 aria-label={translate("attendanceAria", { name: student.name })}
                 name={`s_${student.studentId}`}
                 defaultValue={student.status ?? "ABSENT"}
-                className={`border-input bg-background h-9 rounded-md border px-3 text-sm ${statusClass(student.status)}`}
+                onChange={(event) => applyStatusClass(event.currentTarget)}
+                className={cn(SELECT_CLASS, statusClass(student.status))}
               >
                 {ATTENDANCE_STATUSES.map((status) => (
                   <option key={status} value={status}>
@@ -142,7 +165,10 @@ export function AttendanceForm({
             ) : (
               <Badge
                 variant={student.status ? "secondary" : "outline"}
-                className={statusClass(student.status)}
+                className={cn(
+                  "text-xs",
+                  student.status ? statusClass(student.status) : "",
+                )}
               >
                 {student.status
                   ? translateStatus(student.status)

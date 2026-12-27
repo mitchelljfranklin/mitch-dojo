@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { getFormatter, getTranslations } from "next-intl/server";
+import { Award, ExternalLink } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -15,12 +16,10 @@ import {
 } from "@/components/ui/table";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { PageHeader } from "@/components/page-header";
-import { SectionCard } from "@/components/section-card";
-import { TableFrame } from "@/components/data-table-shell";
+import { DataTableShell, TableFrame } from "@/components/data-table-shell";
 import { EmptyState } from "@/components/empty-state";
-import { Award } from "lucide-react";
 import { requirePermission } from "@/lib/auth";
-import { PERMISSIONS } from "@/lib/permissions";
+import { PERMISSIONS, hasPermission } from "@/lib/permissions";
 import { getDiscipline } from "@/lib/db/belts";
 import { listGradingEvents } from "@/lib/db/gradings";
 import { listAssignableLocations } from "@/lib/db/locations";
@@ -39,7 +38,8 @@ type GradingsPageProps = {
 };
 
 export default async function GradingsPage({ params }: GradingsPageProps) {
-  await requirePermission(PERMISSIONS.BELTS_VIEW);
+  const user = await requirePermission(PERMISSIONS.BELTS_VIEW);
+  const canEdit = hasPermission(user.permissions, PERMISSIONS.BELTS_EDIT);
   const translate = await getTranslations("Belts.gradings");
   const translateBelts = await getTranslations("Belts");
   const formatter = await getFormatter();
@@ -74,37 +74,45 @@ export default async function GradingsPage({ params }: GradingsPageProps) {
         title={translate("title", { name: discipline.name })}
         description={translate("subtitle")}
         actions={
-          <NewGradingEventSheet
-            disciplineId={disciplineId}
-            disciplineName={discipline.name}
-            locations={locations.map((location) => ({
-              id: location.id,
-              name: location.name,
-            }))}
-          />
+          canEdit ? (
+            <NewGradingEventSheet
+              disciplineId={disciplineId}
+              disciplineName={discipline.name}
+              locations={locations.map((location) => ({
+                id: location.id,
+                name: location.name,
+              }))}
+            />
+          ) : undefined
         }
       />
 
-      <SectionCard
+      <DataTableShell
         title={translate("eventsTitle")}
         description={translate("eventsDescription")}
       >
         {events.length === 0 ? (
-          <EmptyState
-            icon="belts"
-            title={translate("empty")}
-            description=""
-            compact
-          />
+          <div className="p-6">
+            <EmptyState
+              icon="belts"
+              title={translate("empty")}
+              description=""
+              compact
+            />
+          </div>
         ) : (
-          <TableFrame>
+          <TableFrame embedded>
             <Table>
               <TableHeader>
                 <TableRow>
                   <TableHead>{translate("table.date")}</TableHead>
                   <TableHead>{translate("table.name")}</TableHead>
-                  <TableHead>{translate("table.location")}</TableHead>
-                  <TableHead>{translate("table.promoted")}</TableHead>
+                  <TableHead className="hidden md:table-cell">
+                    {translate("table.location")}
+                  </TableHead>
+                  <TableHead className="hidden sm:table-cell">
+                    {translate("table.promoted")}
+                  </TableHead>
                   <TableHead>{translate("table.status")}</TableHead>
                   <TableHead>
                     <span className="sr-only">{translate("table.open")}</span>
@@ -114,20 +122,25 @@ export default async function GradingsPage({ params }: GradingsPageProps) {
               <TableBody>
                 {events.map((event) => (
                   <TableRow key={event.id}>
-                    <TableCell className="text-sm font-medium">
+                    <TableCell className="text-sm font-medium whitespace-nowrap tabular-nums">
                       {formatDay(event.date)}
                     </TableCell>
-                    <TableCell className="text-sm">{event.name}</TableCell>
-                    <TableCell className="text-muted-foreground text-sm">
+                    <TableCell className="text-sm" dir="auto">
+                      {event.name}
+                    </TableCell>
+                    <TableCell className="hidden text-sm md:table-cell">
                       {event.locationName ?? "—"}
                     </TableCell>
-                    <TableCell className="text-sm">
+                    <TableCell className="hidden text-sm tabular-nums sm:table-cell">
                       {event.promotedCount}/{event.studentCount}
                     </TableCell>
                     <TableCell>
                       <Badge
-                        variant={
-                          event.status === "OPEN" ? "secondary" : "outline"
+                        variant="secondary"
+                        className={
+                          event.status === "OPEN"
+                            ? "bg-info/10 text-info-text text-xs"
+                            : "bg-muted text-muted-foreground text-xs"
                         }
                       >
                         {translate(`status.${event.status}`)}
@@ -138,6 +151,7 @@ export default async function GradingsPage({ params }: GradingsPageProps) {
                         <Link
                           href={`/belts/${disciplineId}/gradings/${event.id}`}
                         >
+                          <ExternalLink aria-hidden="true" className="size-4" />
                           {translate("table.open")}
                         </Link>
                       </Button>
@@ -148,7 +162,7 @@ export default async function GradingsPage({ params }: GradingsPageProps) {
             </Table>
           </TableFrame>
         )}
-      </SectionCard>
+      </DataTableShell>
     </div>
   );
 }

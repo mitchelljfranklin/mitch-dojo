@@ -2,13 +2,15 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { getFormatter, getTranslations } from "next-intl/server";
+import { ArrowLeft, ClipboardCheck, Download, Users } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Link as UiLink } from "@/components/ui/link";
 import { PageHeader } from "@/components/page-header";
 import { SectionCard } from "@/components/section-card";
-import { ClipboardCheck } from "lucide-react";
 import { Breadcrumbs } from "@/components/breadcrumbs";
+import { EmptyState } from "@/components/empty-state";
 import { requirePermission } from "@/lib/auth";
 import { PERMISSIONS, hasPermission } from "@/lib/permissions";
 import { getSessionRoster } from "@/lib/db/attendance";
@@ -53,6 +55,31 @@ export default async function SessionAttendancePage({
     year: "numeric",
     timeZone: "UTC",
   });
+  const isCancelled = session.status === "CANCELLED";
+  const statusBadge = (
+    <Badge
+      variant="secondary"
+      className={
+        isCancelled
+          ? "bg-muted text-muted-foreground text-xs"
+          : "bg-info/10 text-info-text text-xs"
+      }
+    >
+      {isCancelled
+        ? translateAttendance("status.cancelled")
+        : translateAttendance("status.scheduled")}
+    </Badge>
+  );
+  const description =
+    roster.length === 0
+      ? undefined
+      : canMark
+        ? includeAll
+          ? translate("markAll")
+          : translate("markDiscipline", {
+              discipline: session.disciplineName,
+            })
+        : translate("readOnly");
 
   return (
     <div className="flex flex-col gap-6">
@@ -74,9 +101,7 @@ export default async function SessionAttendancePage({
             <span className="text-muted-foreground font-mono text-xs">
               {session.startTime}–{session.endTime}
             </span>
-            {session.status === "CANCELLED" ? (
-              <Badge variant="destructive">{translate("cancelled")}</Badge>
-            ) : null}
+            {statusBadge}
             {session.trainerName ? (
               <span className="text-muted-foreground text-xs">
                 {translate("trainer", { name: session.trainerName })}
@@ -87,28 +112,20 @@ export default async function SessionAttendancePage({
         actions={
           <>
             <Button asChild variant="outline">
-              <Link
-                href={
-                  includeAll
-                    ? `/sessions/${session.id}`
-                    : `/sessions/${session.id}?scope=all`
-                }
-              >
-                {includeAll
-                  ? translate("showDiscipline")
-                  : translate("showEveryone")}
-              </Link>
-            </Button>
-            <Button asChild variant="outline">
               <a
                 href={`/api/sessions/${session.id}/attendance-pdf${includeAll ? "?scope=all" : ""}`}
                 download
               >
+                <Download aria-hidden="true" className="size-4" />
                 {translate("downloadPdf")}
               </a>
             </Button>
             <Button asChild variant="outline">
               <Link href={`/classes/${session.courseId}`}>
+                <ArrowLeft
+                  aria-hidden="true"
+                  className="size-4 rtl:rotate-180"
+                />
                 {translate("backToCourse")}
               </Link>
             </Button>
@@ -116,46 +133,102 @@ export default async function SessionAttendancePage({
         }
       />
 
-      <SectionCard
-        title={translate("attendanceTitle")}
-        description={
-          roster.length === 0
-            ? includeAll
-              ? translate("emptyAll", { location: session.locationName })
-              : translate("emptyDiscipline", {
-                  discipline: session.disciplineName,
-                  location: session.locationName,
-                })
-            : canMark
-              ? includeAll
-                ? translate("markAll")
-                : translate("markDiscipline", {
-                    discipline: session.disciplineName,
-                  })
-              : translate("readOnly")
-        }
-      >
-        {roster.length > 0 ? (
-          <AttendanceForm
-            sessionId={session.id}
-            canMark={canMark}
-            students={roster.map((entry) => ({
-              studentId: entry.studentId,
-              name: `${entry.firstName} ${entry.lastName}`,
-              photoKey: entry.photoKey,
-              status: entry.status,
-              source: entry.source,
-            }))}
-          />
-        ) : (
-          <p className="text-muted-foreground text-sm">
-            {translate("assignHint", {
-              discipline: session.disciplineName,
-              location: session.locationName,
-            })}
-          </p>
-        )}
-      </SectionCard>
+      <div className="grid gap-4 lg:grid-cols-3 lg:items-start">
+        <SectionCard
+          className="lg:col-span-2"
+          title={translate("attendanceTitle")}
+          description={description}
+          actions={
+            <Button asChild variant="outline" size="sm">
+              <Link
+                href={
+                  includeAll
+                    ? `/sessions/${session.id}`
+                    : `/sessions/${session.id}?scope=all`
+                }
+              >
+                <Users aria-hidden="true" className="size-4" />
+                {includeAll
+                  ? translate("showDiscipline")
+                  : translate("showEveryone")}
+              </Link>
+            </Button>
+          }
+        >
+          {roster.length > 0 ? (
+            <AttendanceForm
+              sessionId={session.id}
+              canMark={canMark}
+              students={roster.map((entry) => ({
+                studentId: entry.studentId,
+                name: `${entry.firstName} ${entry.lastName}`,
+                photoKey: entry.photoKey,
+                status: entry.status,
+                source: entry.source,
+              }))}
+            />
+          ) : (
+            <EmptyState
+              icon="attendance"
+              compact
+              title={
+                includeAll
+                  ? translate("emptyAll", { location: session.locationName })
+                  : translate("emptyDiscipline", {
+                      discipline: session.disciplineName,
+                      location: session.locationName,
+                    })
+              }
+              description={translate("assignHint", {
+                discipline: session.disciplineName,
+                location: session.locationName,
+              })}
+            />
+          )}
+        </SectionCard>
+
+        <SectionCard
+          title={formattedDate}
+          description={
+            session.trainerName
+              ? translate("trainer", { name: session.trainerName })
+              : undefined
+          }
+        >
+          <dl className="flex flex-col gap-3 text-sm">
+            <div className="flex items-start justify-between gap-3">
+              <dt className="text-muted-foreground">
+                {translateAttendance("table.course")}
+              </dt>
+              <dd className="text-end font-medium" dir="auto">
+                <UiLink href={`/classes/${session.courseId}`}>
+                  {session.courseName}
+                </UiLink>
+              </dd>
+            </div>
+            <div className="flex items-start justify-between gap-3">
+              <dt className="text-muted-foreground">
+                {translateAttendance("table.time")}
+              </dt>
+              <dd className="text-end font-mono text-xs">
+                {session.startTime}–{session.endTime}
+              </dd>
+            </div>
+            <div className="flex items-start justify-between gap-3">
+              <dt className="text-muted-foreground">
+                {translateAttendance("table.location")}
+              </dt>
+              <dd className="text-end font-medium">{session.locationName}</dd>
+            </div>
+            <div className="flex items-start justify-between gap-3">
+              <dt className="text-muted-foreground">
+                {translateAttendance("table.status")}
+              </dt>
+              <dd className="text-end">{statusBadge}</dd>
+            </div>
+          </dl>
+        </SectionCard>
+      </div>
     </div>
   );
 }

@@ -2,6 +2,7 @@ import { Breadcrumbs } from "@/components/breadcrumbs";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { ClipboardCheck } from "lucide-react";
+import { InfoCallout } from "@/components/info-callout";
 import { PageHeader } from "@/components/page-header";
 import { SectionCard } from "@/components/section-card";
 import { requirePermission } from "@/lib/auth";
@@ -30,14 +31,19 @@ export default async function ImportAttendancePage() {
         ]}
       />
       <PageHeader icon={ClipboardCheck} title={translate("title")} />
-      <SectionCard
-        title={translate("cardTitle")}
-        description={translate("cardDescription")}
-      >
-        <div className="flex max-w-3xl flex-col gap-4">
-          <div className="text-sm">
-            <p className="mb-2 font-medium">{translate("columns")}</p>
-            <ul className="text-muted-foreground list-disc ps-5 text-xs">
+      <div className="grid gap-4 lg:grid-cols-3 lg:items-start">
+        <SectionCard
+          className="lg:col-span-2"
+          title={translate("cardTitle")}
+          description={translate("cardDescription")}
+        >
+          <div className="max-w-xl">
+            <AttendanceImportForm />
+          </div>
+        </SectionCard>
+        <SectionCard title={translate("columns")}>
+          <div className="flex flex-col gap-4">
+            <ul className="text-muted-foreground flex list-disc flex-col gap-1.5 ps-5 text-sm">
               <li>
                 <code>Date</code> — {translate("dateLine")}
               </li>
@@ -51,13 +57,10 @@ export default async function ImportAttendancePage() {
                 <code>Status</code> — {translate("statusLine")}
               </li>
             </ul>
-            <p className="text-muted-foreground mt-2 text-xs">
-              {translate("note")}
-            </p>
+            <InfoCallout tone="neutral">{translate("note")}</InfoCallout>
           </div>
-          <AttendanceImportForm />
-        </div>
-      </SectionCard>
+        </SectionCard>
+      </div>
     </div>
   );
 }

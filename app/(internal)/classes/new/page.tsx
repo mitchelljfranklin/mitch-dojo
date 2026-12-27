@@ -42,7 +42,7 @@ export default async function NewCoursePage() {
         description={translate("page.createDescription")}
       />
       <SectionCard title={translate("page.detailsTitle")}>
-        <div className="max-w-3xl">
+        <div className="max-w-2xl">
           <CourseForm
             action={createCourseAction}
             locations={locations}

@@ -1,14 +1,15 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { useActionState } from "react";
+import { useEffect, useState, useActionState } from "react";
 import { useTranslations } from "next-intl";
+import { Pencil, Plus, Save, Trash2, X } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FormField } from "@/components/ui/form-field";
 import { Label } from "@/components/ui/label";
+import { SubmitButton } from "@/components/ui/submit-button";
 import {
   Sheet,
   SheetContent,
@@ -18,6 +19,7 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { ConfirmDialog } from "@/components/confirm-dialog";
+import { EmptyState } from "@/components/empty-state";
 import { SectionCard } from "@/components/section-card";
 import {
   createBeltLevelAction,
@@ -78,7 +80,7 @@ function BeltFields({
               type="color"
               value={normalizeHexForPicker(color)}
               onChange={(event) => setColor(event.target.value.toUpperCase())}
-              className="h-9 w-14 cursor-pointer rounded border p-1"
+              className="border-input h-9 w-14 cursor-pointer rounded border p-1"
               aria-label={translate("colourPalette")}
             />
             <Input
@@ -156,15 +158,20 @@ function NewBeltForm({
       <input type="hidden" name="disciplineId" value={disciplineId} />
       <BeltFields defaultOrder={nextOrder} />
       {state && "error" in state ? (
-        <p className="text-destructive-text px-4 text-sm" role="alert">
+        <p className="text-destructive-text text-sm" role="alert">
           {state.error}
         </p>
       ) : null}
-      <SheetFooter className="px-4">
-        <Button type="submit" disabled={isPending}>
+      <SheetFooter className="px-0">
+        <SubmitButton
+          disabled={isPending}
+          pending={isPending}
+          icon={<Plus aria-hidden="true" className="size-4" />}
+        >
           {isPending ? translate("adding") : translate("addSubmit")}
-        </Button>
+        </SubmitButton>
         <Button type="button" variant="outline" onClick={onClose}>
+          <X aria-hidden="true" className="size-4" />
           {translate("cancel")}
         </Button>
       </SheetFooter>
@@ -222,21 +229,24 @@ function EditBeltForm({
             formId={`delete-belt-${belt.id}`}
           >
             <Button type="button" size="sm" variant="destructive">
+              <Trash2 aria-hidden="true" className="size-4" />
               {translate("remove")}
             </Button>
           </ConfirmDialog>
         </form>
       </div>
 
-      <SheetFooter className="px-4">
-        <Button
-          type="submit"
+      <SheetFooter className="px-0">
+        <SubmitButton
           form={`edit-belt-${belt.id}`}
           disabled={isPending}
+          pending={isPending}
+          icon={<Save aria-hidden="true" className="size-4" />}
         >
           {isPending ? translate("saving") : translate("save")}
-        </Button>
+        </SubmitButton>
         <Button type="button" variant="outline" onClick={onClose}>
+          <X aria-hidden="true" className="size-4" />
           {translate("cancel")}
         </Button>
       </SheetFooter>
@@ -271,22 +281,28 @@ export function BeltLadderManager({
       actions={
         canEdit ? (
           <Button size="sm" onClick={() => setEditing("new")}>
+            <Plus aria-hidden="true" className="size-4" />
             {translate("add")}
           </Button>
         ) : undefined
       }
     >
       {belts.length === 0 ? (
-        <p className="text-muted-foreground text-sm">{translate("empty")}</p>
+        <EmptyState
+          icon="belts"
+          compact
+          title={translate("title")}
+          description={translate("empty")}
+        />
       ) : (
-        <div className="flex flex-col divide-y rounded-lg border">
+        <div className="divide-border flex flex-col divide-y rounded-lg border">
           {belts.map((belt) => {
             const rowContent = (
               <>
                 <div className="flex min-w-0 items-center gap-3">
                   <span
                     aria-hidden="true"
-                    className="h-4 w-8 shrink-0 rounded-full border border-black/20"
+                    className="border-border h-4 w-8 shrink-0 rounded-full border"
                     style={{ backgroundColor: belt.colorHex }}
                   />
                   <span className="truncate text-sm font-medium">
@@ -296,24 +312,35 @@ export function BeltLadderManager({
                     {translate("order", { order: belt.order })}
                   </span>
                 </div>
-                <Badge variant="secondary" className="text-xs">
-                  {translate("trainings", { count: belt.requiredTrainings })}
-                </Badge>
+                <span className="flex shrink-0 items-center gap-2">
+                  <Badge variant="secondary" className="text-xs">
+                    {translate("trainings", {
+                      count: belt.requiredTrainings,
+                    })}
+                  </Badge>
+                  {canEdit ? (
+                    <Pencil
+                      aria-hidden="true"
+                      className="text-muted-foreground size-4"
+                    />
+                  ) : null}
+                </span>
               </>
             );
             const rowClass =
-              "flex items-center justify-between gap-3 p-3 text-start";
+              "flex items-center justify-between gap-3 p-3 text-start text-sm";
             // Read-only roles get a static row, not a disabled button
             // (hidden, never greyed — see AGENTS.md).
             return canEdit ? (
-              <button
+              <Button
                 key={belt.id}
                 type="button"
+                variant="ghost"
                 onClick={() => setEditing(belt)}
-                className={`hover:bg-muted/50 ${rowClass}`}
+                className={`${rowClass} h-auto w-full rounded-none font-normal whitespace-normal`}
               >
                 {rowContent}
-              </button>
+              </Button>
             ) : (
               <div key={belt.id} className={rowClass}>
                 {rowContent}

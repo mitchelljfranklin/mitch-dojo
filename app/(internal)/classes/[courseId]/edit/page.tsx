@@ -55,7 +55,7 @@ export default async function EditCoursePage({ params }: EditCoursePageProps) {
         description={translate("page.editDescription")}
       />
       <SectionCard title={translate("page.detailsTitle")}>
-        <div className="max-w-3xl">
+        <div className="max-w-2xl">
           <CourseForm
             action={updateCourseAction}
             courseId={course.id}

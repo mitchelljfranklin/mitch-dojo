@@ -2,11 +2,12 @@
 
 import { useActionState } from "react";
 import { useTranslations } from "next-intl";
+import { Check, Plus, Save, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FormField } from "@/components/ui/form-field";
-import { Label } from "@/components/ui/label";
+import { SubmitButton } from "@/components/ui/submit-button";
 import {
   Sheet,
   SheetContent,
@@ -32,6 +33,107 @@ export type BackfillCourse = {
 
 const initialState: PastAttendanceState = undefined;
 
+const selectClassName =
+  "border-input bg-background focus-visible:border-ring focus-visible:ring-ring/50 h-9 w-full rounded-md border px-3 text-sm focus-visible:ring-[3px] focus-visible:outline-none";
+
+function PastAttendanceForm({
+  studentId,
+  courses,
+  onClose,
+}: {
+  studentId: string;
+  courses: BackfillCourse[];
+  onClose: () => void;
+}) {
+  const translate = useTranslations("Attendance.past");
+  const translateStatus = useTranslations("Attendance.status");
+  const [state, formAction, isPending] = useActionState<
+    PastAttendanceState,
+    FormData
+  >(addPastAttendanceAction, initialState);
+  useActionFeedback(state);
+
+  const saved = state !== undefined && "ok" in state && state.ok;
+
+  return (
+    <form action={formAction} className="flex flex-1 flex-col gap-4 px-4">
+      <input type="hidden" name="studentId" value={studentId} />
+      <FormField
+        label={translate("course")}
+        htmlFor="backfill-course"
+        helpText={courses.length === 0 ? translate("noCourses") : undefined}
+      >
+        <select
+          id="backfill-course"
+          name="courseId"
+          required
+          className={selectClassName}
+        >
+          {courses.map((course) => (
+            <option key={course.id} value={course.id}>
+              {course.name} ({course.locationName})
+              {course.isActive ? "" : translate("inactive")}
+            </option>
+          ))}
+        </select>
+      </FormField>
+      <FormField label={translate("date")} htmlFor="backfill-date">
+        <Input
+          id="backfill-date"
+          name="date"
+          type="date"
+          required
+          max={new Date().toISOString().slice(0, 10)}
+        />
+      </FormField>
+      <FormField label={translate("status")} htmlFor="backfill-status">
+        <select
+          id="backfill-status"
+          name="status"
+          defaultValue="PRESENT"
+          className={selectClassName}
+        >
+          {ATTENDANCE_STATUSES.map((status) => (
+            <option key={status} value={status}>
+              {translateStatus(status)}
+            </option>
+          ))}
+        </select>
+      </FormField>
+      {state && "error" in state ? (
+        <p className="text-destructive-text text-sm" role="alert">
+          {state.error}
+        </p>
+      ) : null}
+      {saved && state && "message" in state ? (
+        <p className="text-success-text text-sm" role="status">
+          {state.message} {translate("savedHint")}
+        </p>
+      ) : null}
+      <SheetFooter className="px-0">
+        {saved ? (
+          <Button type="button" onClick={onClose}>
+            <Check aria-hidden="true" className="size-4" />
+            {translate("done")}
+          </Button>
+        ) : (
+          <SubmitButton
+            disabled={isPending}
+            pending={isPending}
+            icon={<Save aria-hidden="true" className="size-4" />}
+          >
+            {isPending ? translate("saving") : translate("save")}
+          </SubmitButton>
+        )}
+        <Button type="button" variant="outline" onClick={onClose}>
+          <X aria-hidden="true" className="size-4" />
+          {translate("cancel")}
+        </Button>
+      </SheetFooter>
+    </form>
+  );
+}
+
 export function PastAttendanceSheet({
   studentId,
   studentName,
@@ -44,18 +146,7 @@ export function PastAttendanceSheet({
   canMark: boolean;
 }) {
   const translate = useTranslations("Attendance.past");
-  const translateStatus = useTranslations("Attendance.status");
   const { open, setOpen, close, onOpenChange, triggerRef } = useActionSheet();
-  const [state, formAction, isPending] = useActionState<
-    PastAttendanceState,
-    FormData
-  >(addPastAttendanceAction, initialState);
-  useActionFeedback(state);
-
-  // The sheet stays open after a successful save and shows the success
-  // message; closing is an explicit user action (event handler, not a
-  // setState-in-effect, which the lint rules forbid).
-  const saved = state !== undefined && "ok" in state && state.ok;
 
   if (!canMark) return null;
 
@@ -68,6 +159,7 @@ export function PastAttendanceSheet({
         ref={triggerRef}
         onClick={() => setOpen(true)}
       >
+        <Plus aria-hidden="true" className="size-4" />
         {translate("button")}
       </Button>
 
@@ -78,78 +170,12 @@ export function PastAttendanceSheet({
             {translate("description", { name: studentName })}
           </SheetDescription>
         </SheetHeader>
-        <form action={formAction} className="flex flex-1 flex-col gap-4 px-4">
-          <input type="hidden" name="studentId" value={studentId} />
-          <div className="grid gap-2">
-            <Label htmlFor="backfill-course">{translate("course")}</Label>
-            <select
-              id="backfill-course"
-              name="courseId"
-              required
-              className="border-input bg-background h-9 rounded-md border px-3 text-sm"
-            >
-              {courses.map((course) => (
-                <option key={course.id} value={course.id}>
-                  {course.name} ({course.locationName})
-                  {course.isActive ? "" : translate("inactive")}
-                </option>
-              ))}
-            </select>
-            {courses.length === 0 ? (
-              <p className="text-muted-foreground text-xs">
-                {translate("noCourses")}
-              </p>
-            ) : null}
-          </div>
-          <FormField label={translate("date")} htmlFor="backfill-date">
-            <Input
-              id="backfill-date"
-              name="date"
-              type="date"
-              required
-              max={new Date().toISOString().slice(0, 10)}
-            />
-          </FormField>
-          <div className="grid gap-2">
-            <Label htmlFor="backfill-status">{translate("status")}</Label>
-            <select
-              id="backfill-status"
-              name="status"
-              defaultValue="PRESENT"
-              className="border-input bg-background h-9 rounded-md border px-3 text-sm"
-            >
-              {ATTENDANCE_STATUSES.map((status) => (
-                <option key={status} value={status}>
-                  {translateStatus(status)}
-                </option>
-              ))}
-            </select>
-          </div>
-          {state && "error" in state ? (
-            <p className="text-destructive-text text-sm" role="alert">
-              {state.error}
-            </p>
-          ) : null}
-          {saved && state && "message" in state ? (
-            <p className="text-success-text text-sm" role="status">
-              {state.message} {translate("savedHint")}
-            </p>
-          ) : null}
-          <SheetFooter className="px-0">
-            {saved ? (
-              <Button type="button" onClick={close}>
-                {translate("done")}
-              </Button>
-            ) : (
-              <Button type="submit" disabled={isPending}>
-                {isPending ? translate("saving") : translate("save")}
-              </Button>
-            )}
-            <Button type="button" variant="outline" onClick={close}>
-              {translate("cancel")}
-            </Button>
-          </SheetFooter>
-        </form>
+        <PastAttendanceForm
+          key={open ? "open" : "closed"}
+          studentId={studentId}
+          courses={courses}
+          onClose={close}
+        />
       </SheetContent>
     </Sheet>
   );

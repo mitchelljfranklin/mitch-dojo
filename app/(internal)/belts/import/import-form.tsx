@@ -2,11 +2,11 @@
 
 import { useActionState, useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
+import { Upload } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FormField } from "@/components/ui/form-field";
-import { Label } from "@/components/ui/label";
+import { SubmitButton } from "@/components/ui/submit-button";
 import {
   importBeltHistoryAction,
   type BeltImportState,
@@ -41,17 +41,17 @@ export function BeltImportForm({
       onReset={(event) => event.preventDefault()}
       className="flex flex-col gap-3"
     >
-      <div className="grid gap-2">
-        <Label htmlFor="belt-import-discipline">
-          {translate("discipline")}
-        </Label>
+      <FormField
+        label={translate("discipline")}
+        htmlFor="belt-import-discipline"
+      >
         <select
           id="belt-import-discipline"
           name="disciplineId"
           required
           value={disciplineId}
           onChange={(event) => setDisciplineId(event.target.value)}
-          className="border-input bg-background h-9 rounded-md border px-3 text-sm"
+          className="border-input bg-background focus-visible:border-ring focus-visible:ring-ring/50 h-9 w-full rounded-md border px-3 text-sm focus-visible:ring-[3px] focus-visible:outline-none"
         >
           {disciplines.map((discipline) => (
             <option key={discipline.id} value={discipline.id}>
@@ -59,7 +59,7 @@ export function BeltImportForm({
             </option>
           ))}
         </select>
-      </div>
+      </FormField>
       <FormField label={translate("csvFile")} htmlFor="belt-import-file">
         <Input
           ref={fileInputRef}
@@ -82,9 +82,13 @@ export function BeltImportForm({
         </p>
       ) : null}
       <div>
-        <Button type="submit" disabled={isPending}>
+        <SubmitButton
+          pending={isPending}
+          disabled={isPending}
+          icon={<Upload aria-hidden="true" className="size-4" />}
+        >
           {isPending ? translate("importing") : translate("submit")}
-        </Button>
+        </SubmitButton>
       </div>
     </form>
   );

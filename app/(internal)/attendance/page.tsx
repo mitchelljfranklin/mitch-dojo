@@ -1,7 +1,13 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { getFormatter, getTranslations } from "next-intl/server";
-import { ClipboardCheck } from "lucide-react";
+import {
+  ClipboardCheck,
+  ExternalLink,
+  RotateCcw,
+  SlidersHorizontal,
+  Upload,
+} from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -17,13 +23,12 @@ import {
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { EmptyState } from "@/components/empty-state";
 import { PageHeader } from "@/components/page-header";
-import { SectionCard } from "@/components/section-card";
 import { FilterBar, FilterField } from "@/components/filter-bar";
-import { TableFrame } from "@/components/data-table-shell";
+import { DataTableShell, TableFrame } from "@/components/data-table-shell";
 import { Pagination } from "@/components/pagination";
 import { AutoSubmitSelect } from "@/components/auto-submit-select";
 import { requirePermission } from "@/lib/auth";
-import { PERMISSIONS } from "@/lib/permissions";
+import { PERMISSIONS, hasPermission } from "@/lib/permissions";
 import { parsePageParam } from "@/lib/query-params";
 import { isValidIsoDateString } from "@/lib/utils";
 import { listSessions } from "@/lib/db/sessions";
@@ -55,8 +60,10 @@ function isoDaysFromToday(days: number): string {
 export default async function AttendancePage({
   searchParams,
 }: AttendancePageProps) {
-  await requirePermission(PERMISSIONS.ATTENDANCE_VIEW);
+  const user = await requirePermission(PERMISSIONS.ATTENDANCE_VIEW);
+  const canMark = hasPermission(user.permissions, PERMISSIONS.ATTENDANCE_MARK);
   const translate = await getTranslations("Attendance");
+  const translateImport = await getTranslations("Attendance.import");
   const formatter = await getFormatter();
 
   const query = await searchParams;
@@ -90,6 +97,12 @@ export default async function AttendancePage({
     page,
     pageSize: PAGE_SIZE,
   });
+  const hasFilters =
+    (Boolean(fromParam) && isValidIsoDateString(fromParam)) ||
+    (Boolean(toParam) && isValidIsoDateString(toParam)) ||
+    Boolean(courseName) ||
+    Boolean(location) ||
+    Boolean(statusInput);
   const formatDay = (value: Date) =>
     formatter.dateTime(value, {
       day: "2-digit",
@@ -105,187 +118,210 @@ export default async function AttendancePage({
         icon={ClipboardCheck}
         title={translate("title")}
         description={translate("subtitle")}
+        actions={
+          canMark ? (
+            <Button asChild variant="outline">
+              <Link href="/attendance/import">
+                <Upload aria-hidden="true" className="size-4" />
+                {translateImport("breadcrumb")}
+              </Link>
+            </Button>
+          ) : null
+        }
       />
 
-      <SectionCard
-        title={translate("sessionsTitle")}
-        description={translate("sessionsDescription")}
-      >
-        <div className="flex flex-col gap-4">
-          <FilterBar embedded>
-            <form className="flex flex-wrap items-end gap-3">
-              <FilterField
-                label={translate("filters.from")}
-                htmlFor="attendance-from"
-              >
-                <Input
-                  id="attendance-from"
-                  name="from"
-                  type="date"
-                  defaultValue={from}
-                  className="w-36"
-                />
-              </FilterField>
-              <FilterField
-                label={translate("filters.to")}
-                htmlFor="attendance-to"
-              >
-                <Input
-                  id="attendance-to"
-                  name="to"
-                  type="date"
-                  defaultValue={to}
-                  className="w-36"
-                />
-              </FilterField>
-              <FilterField
-                label={translate("filters.course")}
-                htmlFor="attendance-course"
-              >
-                <Input
-                  id="attendance-course"
-                  name="course"
-                  placeholder={translate("filters.coursePlaceholder")}
-                  defaultValue={query.course ?? ""}
-                  className="w-44"
-                />
-              </FilterField>
-              <FilterField
-                label={translate("filters.location")}
-                htmlFor="attendance-location"
-              >
-                <AutoSubmitSelect
-                  name="location"
-                  id="attendance-location"
-                  defaultValue={location || "ALL"}
-                  options={[
-                    { value: "ALL", label: translate("filters.allLocations") },
-                    ...locations.map((entry) => ({
-                      value: entry.id,
-                      label: entry.name,
-                    })),
-                  ]}
-                />
-              </FilterField>
-              <FilterField
-                label={translate("filters.status")}
-                htmlFor="attendance-status"
-              >
-                <AutoSubmitSelect
-                  name="status"
-                  id="attendance-status"
-                  defaultValue={statusInput || "ALL"}
-                  options={[
-                    { value: "ALL", label: translate("filters.allStatuses") },
-                    {
-                      value: "SCHEDULED",
-                      label: translate("filters.scheduled"),
-                    },
-                    {
-                      value: "CANCELLED",
-                      label: translate("filters.cancelled"),
-                    },
-                  ]}
-                />
-              </FilterField>
-              <Button type="submit" size="sm" variant="outline">
-                {translate("filters.filter")}
-              </Button>
-              <Link
-                href="/attendance"
-                className="text-muted-foreground pb-2 text-sm hover:underline"
-              >
+      <form>
+        <FilterBar>
+          <FilterField
+            label={translate("filters.from")}
+            htmlFor="attendance-from"
+          >
+            <Input
+              id="attendance-from"
+              name="from"
+              type="date"
+              defaultValue={from}
+              className="w-36"
+            />
+          </FilterField>
+          <FilterField label={translate("filters.to")} htmlFor="attendance-to">
+            <Input
+              id="attendance-to"
+              name="to"
+              type="date"
+              defaultValue={to}
+              className="w-36"
+            />
+          </FilterField>
+          <FilterField
+            label={translate("filters.course")}
+            htmlFor="attendance-course"
+          >
+            <Input
+              id="attendance-course"
+              name="course"
+              placeholder={translate("filters.coursePlaceholder")}
+              defaultValue={query.course ?? ""}
+              className="w-44"
+            />
+          </FilterField>
+          <FilterField
+            label={translate("filters.location")}
+            htmlFor="attendance-location"
+          >
+            <AutoSubmitSelect
+              name="location"
+              id="attendance-location"
+              defaultValue={location || "ALL"}
+              options={[
+                { value: "ALL", label: translate("filters.allLocations") },
+                ...locations.map((entry) => ({
+                  value: entry.id,
+                  label: entry.name,
+                })),
+              ]}
+            />
+          </FilterField>
+          <FilterField
+            label={translate("filters.status")}
+            htmlFor="attendance-status"
+          >
+            <AutoSubmitSelect
+              name="status"
+              id="attendance-status"
+              defaultValue={statusInput || "ALL"}
+              options={[
+                { value: "ALL", label: translate("filters.allStatuses") },
+                {
+                  value: "SCHEDULED",
+                  label: translate("filters.scheduled"),
+                },
+                {
+                  value: "CANCELLED",
+                  label: translate("filters.cancelled"),
+                },
+              ]}
+            />
+          </FilterField>
+          <Button type="submit" size="sm" variant="outline">
+            <SlidersHorizontal aria-hidden="true" className="size-4" />
+            {translate("filters.filter")}
+          </Button>
+          {hasFilters ? (
+            <Button asChild variant="ghost" size="sm">
+              <Link href="/attendance">
+                <RotateCcw aria-hidden="true" className="size-4" />
                 {translate("filters.clear")}
               </Link>
-            </form>
-          </FilterBar>
+            </Button>
+          ) : null}
+        </FilterBar>
+      </form>
 
-          {result.sessions.length === 0 ? (
+      <DataTableShell
+        title={translate("sessionsTitle")}
+        description={translate("sessionsDescription")}
+        footer={
+          result.sessions.length > 0 ? (
+            <Pagination
+              page={page}
+              pageSize={PAGE_SIZE}
+              totalCount={result.totalCount}
+            />
+          ) : undefined
+        }
+      >
+        {result.sessions.length === 0 ? (
+          <div className="p-6">
             <EmptyState
               icon="sessions"
               title={translate("empty.title")}
               description={translate("empty.description")}
+              compact
             />
-          ) : (
-            <>
-              <TableFrame>
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>{translate("table.date")}</TableHead>
-                      <TableHead>{translate("table.time")}</TableHead>
-                      <TableHead>{translate("table.course")}</TableHead>
-                      <TableHead>{translate("table.location")}</TableHead>
-                      <TableHead>{translate("table.trainer")}</TableHead>
-                      <TableHead>{translate("table.status")}</TableHead>
-                      <TableHead>{translate("table.marked")}</TableHead>
-                      <TableHead>
-                        <span className="sr-only">
+          </div>
+        ) : (
+          <TableFrame embedded>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>{translate("table.date")}</TableHead>
+                  <TableHead className="hidden sm:table-cell">
+                    {translate("table.time")}
+                  </TableHead>
+                  <TableHead>{translate("table.course")}</TableHead>
+                  <TableHead className="hidden md:table-cell">
+                    {translate("table.location")}
+                  </TableHead>
+                  <TableHead className="hidden lg:table-cell">
+                    {translate("table.trainer")}
+                  </TableHead>
+                  <TableHead>{translate("table.status")}</TableHead>
+                  <TableHead className="hidden sm:table-cell">
+                    {translate("table.marked")}
+                  </TableHead>
+                  <TableHead>
+                    <span className="sr-only">
+                      {translate("table.openSheet")}
+                    </span>
+                  </TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {result.sessions.map((session) => (
+                  <TableRow key={session.id}>
+                    <TableCell className="text-sm font-medium whitespace-nowrap tabular-nums">
+                      {formatDay(session.date)}
+                    </TableCell>
+                    <TableCell className="text-muted-foreground hidden font-mono text-xs sm:table-cell">
+                      {session.startTime}–{session.endTime}
+                    </TableCell>
+                    <TableCell className="text-sm" dir="auto">
+                      {session.courseName}
+                    </TableCell>
+                    <TableCell className="hidden text-sm md:table-cell">
+                      {session.locationName}
+                    </TableCell>
+                    <TableCell className="text-muted-foreground hidden text-sm lg:table-cell">
+                      {session.trainerName ?? "—"}
+                    </TableCell>
+                    <TableCell>
+                      <Badge
+                        variant="secondary"
+                        className={
+                          session.status === "CANCELLED"
+                            ? "bg-muted text-muted-foreground text-xs"
+                            : "bg-info/10 text-info-text text-xs"
+                        }
+                      >
+                        {session.status === "CANCELLED"
+                          ? translate("status.cancelled")
+                          : translate("status.scheduled")}
+                      </Badge>
+                    </TableCell>
+                    <TableCell className="text-muted-foreground hidden text-xs sm:table-cell">
+                      {session.marked === 0
+                        ? translate("table.notMarked")
+                        : translate("table.markedSummary", {
+                            marked: session.marked,
+                            trained: session.trained,
+                          })}
+                    </TableCell>
+                    <TableCell>
+                      <Button asChild variant="outline" size="sm">
+                        <Link href={`/sessions/${session.id}`}>
+                          <ExternalLink aria-hidden="true" className="size-4" />
                           {translate("table.openSheet")}
-                        </span>
-                      </TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {result.sessions.map((session) => (
-                      <TableRow key={session.id}>
-                        <TableCell className="text-sm font-medium">
-                          {formatDay(session.date)}
-                        </TableCell>
-                        <TableCell className="text-muted-foreground font-mono text-xs">
-                          {session.startTime}–{session.endTime}
-                        </TableCell>
-                        <TableCell className="text-sm">
-                          {session.courseName}
-                        </TableCell>
-                        <TableCell className="text-sm">
-                          {session.locationName}
-                        </TableCell>
-                        <TableCell className="text-muted-foreground text-sm">
-                          {session.trainerName ?? "—"}
-                        </TableCell>
-                        <TableCell>
-                          <Badge
-                            variant={
-                              session.status === "CANCELLED"
-                                ? "destructive"
-                                : "outline"
-                            }
-                          >
-                            {session.status === "CANCELLED"
-                              ? translate("status.cancelled")
-                              : translate("status.scheduled")}
-                          </Badge>
-                        </TableCell>
-                        <TableCell className="text-muted-foreground text-xs">
-                          {session.marked === 0
-                            ? translate("table.notMarked")
-                            : translate("table.markedSummary", {
-                                marked: session.marked,
-                                trained: session.trained,
-                              })}
-                        </TableCell>
-                        <TableCell>
-                          <Button asChild variant="outline" size="sm">
-                            <Link href={`/sessions/${session.id}`}>
-                              {translate("table.openSheet")}
-                            </Link>
-                          </Button>
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </TableFrame>
-              <Pagination
-                page={page}
-                pageSize={PAGE_SIZE}
-                totalCount={result.totalCount}
-              />
-            </>
-          )}
-        </div>
-      </SectionCard>
+                        </Link>
+                      </Button>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </TableFrame>
+        )}
+      </DataTableShell>
     </div>
   );
 }

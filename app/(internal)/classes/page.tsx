@@ -1,11 +1,16 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import { GraduationCap } from "lucide-react";
+import {
+  CalendarDays,
+  GraduationCap,
+  Plus,
+  RotateCcw,
+  Upload,
+} from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { AutoSubmitSelect } from "@/components/auto-submit-select";
 import { PageHeader } from "@/components/page-header";
@@ -14,6 +19,7 @@ import { FilterSearchBar } from "@/components/filter-search-bar";
 import { UrlListPager } from "@/components/url-list-pager";
 import { EmptyState } from "@/components/empty-state";
 import { Pagination } from "@/components/pagination";
+import { SectionCard } from "@/components/section-card";
 import { requirePermission } from "@/lib/auth";
 import { PERMISSIONS, hasPermission } from "@/lib/permissions";
 import { parsePageParam } from "@/lib/query-params";
@@ -48,7 +54,8 @@ export default async function ClassesPage({ searchParams }: ClassesPageProps) {
   );
 
   const query = await searchParams;
-  const sort = (query.sort as CourseSort) || "name";
+  const sort: CourseSort =
+    query.sort === "location" || query.sort === "newest" ? query.sort : "name";
   const page = parsePageParam(query.page);
   const { courses, totalCount, pageSize } = await listCourses({
     query: query.query,
@@ -76,19 +83,24 @@ export default async function ClassesPage({ searchParams }: ClassesPageProps) {
           <>
             <Button asChild variant="outline">
               <Link href="/classes/schedule">
+                <CalendarDays aria-hidden="true" className="size-4" />
                 {translate("actions.schedule")}
               </Link>
             </Button>
             {canImportAttendance ? (
               <Button asChild variant="outline">
                 <Link href="/attendance/import">
+                  <Upload aria-hidden="true" className="size-4" />
                   {translate("actions.importAttendance")}
                 </Link>
               </Button>
             ) : null}
             {canEdit ? (
               <Button asChild>
-                <Link href="/classes/new">{translate("actions.new")}</Link>
+                <Link href="/classes/new">
+                  <Plus aria-hidden="true" className="size-4" />
+                  {translate("actions.new")}
+                </Link>
               </Button>
             ) : null}
           </>
@@ -164,7 +176,10 @@ export default async function ClassesPage({ searchParams }: ClassesPageProps) {
               </FilterField>
               {hasFilters ? (
                 <Button asChild variant="ghost" size="sm">
-                  <Link href="/classes">{translate("filters.clear")}</Link>
+                  <Link href="/classes">
+                    <RotateCcw aria-hidden="true" className="size-4" />
+                    {translate("filters.clear")}
+                  </Link>
                 </Button>
               ) : null}
               <UrlListPager
@@ -194,7 +209,10 @@ export default async function ClassesPage({ searchParams }: ClassesPageProps) {
             action={
               canEdit ? (
                 <Button asChild>
-                  <Link href="/classes/new">{translate("actions.new")}</Link>
+                  <Link href="/classes/new">
+                    <Plus aria-hidden="true" className="size-4" />
+                    {translate("actions.new")}
+                  </Link>
                 </Button>
               ) : undefined
             }
@@ -203,33 +221,36 @@ export default async function ClassesPage({ searchParams }: ClassesPageProps) {
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {courses.map((course) => (
-            <Link key={course.id} href={`/classes/${course.id}`}>
-              <Card className="hover:bg-accent/40 h-full transition-colors">
-                <CardHeader>
-                  <div className="flex items-start justify-between gap-2">
-                    <CardTitle className="truncate">{course.name}</CardTitle>
-                    {course.isActive ? null : (
-                      <Badge variant="outline" className="shrink-0">
-                        {translate("card.inactive")}
-                      </Badge>
-                    )}
-                  </div>
-                  <p className="text-muted-foreground truncate text-xs">
-                    {course.locationName}
-                    {course.trainerName ? ` · ${course.trainerName}` : ""}
-                  </p>
-                </CardHeader>
-                <CardContent className="text-muted-foreground text-xs">
+            <Link
+              key={course.id}
+              href={`/classes/${course.id}`}
+              className="focus-visible:ring-ring block h-full rounded-xl focus-visible:ring-2 focus-visible:outline-none"
+            >
+              <SectionCard
+                className="hover:bg-accent/40 h-full transition-colors"
+                title={course.name}
+                description={`${course.locationName}${
+                  course.trainerName ? ` · ${course.trainerName}` : ""
+                }`}
+                actions={
+                  course.isActive ? undefined : (
+                    <Badge variant="outline" className="shrink-0">
+                      {translate("card.inactive")}
+                    </Badge>
+                  )
+                }
+              >
+                <div className="text-muted-foreground flex flex-col gap-2 text-sm">
                   {course.description ? (
                     <p className="line-clamp-2">{course.description}</p>
                   ) : null}
-                  <span className="mt-2 block">
+                  <span className="text-xs">
                     {translate("card.weeklySlots", {
                       count: course.weeklySlotCount,
                     })}
                   </span>
-                </CardContent>
-              </Card>
+                </div>
+              </SectionCard>
             </Link>
           ))}
         </div>

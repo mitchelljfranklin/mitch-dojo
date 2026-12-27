@@ -1,8 +1,8 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { useActionState } from "react";
+import { useMemo, useState, useActionState } from "react";
 import { useTranslations } from "next-intl";
+import { Award, Check, RotateCcw, X } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -10,8 +10,10 @@ import { SectionCard } from "@/components/section-card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { FormField } from "@/components/ui/form-field";
-import { Label } from "@/components/ui/label";
+import { SubmitButton } from "@/components/ui/submit-button";
 import { Textarea } from "@/components/ui/textarea";
+import { EmptyState } from "@/components/empty-state";
+import { FilterBar, FilterField } from "@/components/filter-bar";
 import {
   Sheet,
   SheetContent,
@@ -37,6 +39,9 @@ type ProgressTableProps = {
 
 const initialState: BeltActionState = undefined;
 
+const selectClassName =
+  "border-input bg-background focus-visible:border-ring focus-visible:ring-ring/50 h-9 w-full rounded-md border px-3 text-sm focus-visible:ring-[3px] focus-visible:outline-none";
+
 function BeltChip({
   name,
   colorHex,
@@ -45,11 +50,11 @@ function BeltChip({
   colorHex: string | null;
 }) {
   return (
-    <span className="flex items-center gap-2 text-sm">
+    <span className="bg-card border-border/60 inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-xs font-medium">
       {colorHex ? (
         <span
           aria-hidden="true"
-          className="h-3 w-6 shrink-0 rounded-full border border-black/20"
+          className="border-border size-3 shrink-0 rounded-full border"
           style={{ backgroundColor: colorHex }}
         />
       ) : null}
@@ -114,43 +119,58 @@ export function ProgressTable({
       description={translate("description")}
     >
       {rows.length === 0 ? (
-        <p className="text-muted-foreground pb-2 text-sm">
-          {translate("empty")}
-        </p>
+        <EmptyState
+          icon="students"
+          compact
+          title={translate("title")}
+          description={translate("empty")}
+        />
       ) : (
-        <>
-          <div className="mb-3 flex flex-wrap items-end gap-2">
-            <Input
-              aria-label={translate("searchAria")}
-              placeholder={translate("searchPlaceholder")}
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              className="h-9 w-52"
-            />
-            <select
-              aria-label={translate("beltAria")}
-              value={beltFilter}
-              onChange={(event) => setBeltFilter(event.target.value)}
-              className="border-input bg-background h-9 rounded-md border px-3 text-sm"
+        <div className="flex flex-col gap-4">
+          <FilterBar embedded>
+            <FilterField
+              label={translate("searchAria")}
+              htmlFor="progress-search"
             >
-              <option value="ALL">{translate("allBelts")}</option>
-              <option value="UNRANKED">{translate("unranked")}</option>
-              {belts.map((belt) => (
-                <option key={belt.id} value={belt.id}>
-                  {belt.name}
-                </option>
-              ))}
-            </select>
-            <select
-              aria-label={translate("eligibilityAria")}
-              value={eligibilityFilter}
-              onChange={(event) => setEligibilityFilter(event.target.value)}
-              className="border-input bg-background h-9 rounded-md border px-3 text-sm"
+              <Input
+                id="progress-search"
+                placeholder={translate("searchPlaceholder")}
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                className="h-9 w-52"
+              />
+            </FilterField>
+            <FilterField label={translate("beltAria")} htmlFor="progress-belt">
+              <select
+                id="progress-belt"
+                value={beltFilter}
+                onChange={(event) => setBeltFilter(event.target.value)}
+                className={selectClassName}
+              >
+                <option value="ALL">{translate("allBelts")}</option>
+                <option value="UNRANKED">{translate("unranked")}</option>
+                {belts.map((belt) => (
+                  <option key={belt.id} value={belt.id}>
+                    {belt.name}
+                  </option>
+                ))}
+              </select>
+            </FilterField>
+            <FilterField
+              label={translate("eligibilityAria")}
+              htmlFor="progress-eligibility"
             >
-              <option value="ALL">{translate("allStudents")}</option>
-              <option value="ELIGIBLE">{translate("eligible")}</option>
-              <option value="NEEDS">{translate("needs")}</option>
-            </select>
+              <select
+                id="progress-eligibility"
+                value={eligibilityFilter}
+                onChange={(event) => setEligibilityFilter(event.target.value)}
+                className={selectClassName}
+              >
+                <option value="ALL">{translate("allStudents")}</option>
+                <option value="ELIGIBLE">{translate("eligible")}</option>
+                <option value="NEEDS">{translate("needs")}</option>
+              </select>
+            </FilterField>
             {filtersActive ? (
               <Button
                 type="button"
@@ -162,32 +182,37 @@ export function ProgressTable({
                   setEligibilityFilter("ALL");
                 }}
               >
+                <RotateCcw aria-hidden="true" className="size-4" />
                 {translate("clear")}
               </Button>
             ) : null}
-          </div>
+          </FilterBar>
+
           {filteredRows.length === 0 ? (
-            <p className="text-muted-foreground pb-2 text-sm">
-              {translate("none")}
-            </p>
+            <EmptyState
+              icon="students"
+              compact
+              title={translate("none")}
+              description=""
+            />
           ) : (
             <>
               {filtersActive && filteredRows.length < rows.length ? (
-                <p className="text-muted-foreground mb-2 text-xs">
+                <p className="text-muted-foreground text-xs tabular-nums">
                   {translate("showing", {
                     filtered: filteredRows.length,
                     total: rows.length,
                   })}
                 </p>
               ) : null}
-              <div className="flex flex-col divide-y rounded-lg border">
+              <div className="divide-border flex flex-col divide-y rounded-lg border">
                 {filteredRows.map((row) => (
                   <div
                     key={row.studentId}
-                    className="flex flex-wrap items-center justify-between gap-2 p-3"
+                    className="flex flex-wrap items-center justify-between gap-3 p-3"
                   >
                     <div className="flex min-w-0 flex-col">
-                      <span className="truncate text-sm font-medium">
+                      <span className="truncate text-sm font-medium" dir="auto">
                         {row.name}
                       </span>
                       <span className="text-muted-foreground text-xs">
@@ -210,20 +235,27 @@ export function ProgressTable({
                         </Badge>
                       )}
                       {row.nextBeltName && row.requiredTrainings !== null ? (
-                        <Badge
-                          variant={row.isEligible ? "default" : "outline"}
-                          className="text-xs"
-                        >
-                          {row.isEligible
-                            ? translate("eligibleBadge", {
-                                belt: row.nextBeltName,
-                              })
-                            : translate("progressBadge", {
-                                belt: row.nextBeltName,
-                                current: row.trainingsTotal,
-                                required: row.requiredTrainings,
-                              })}
-                        </Badge>
+                        row.isEligible ? (
+                          <Badge
+                            variant="secondary"
+                            className="bg-success/10 text-success-text text-xs"
+                          >
+                            {translate("eligibleBadge", {
+                              belt: row.nextBeltName,
+                            })}
+                          </Badge>
+                        ) : (
+                          <Badge
+                            variant="outline"
+                            className="text-xs tabular-nums"
+                          >
+                            {translate("progressBadge", {
+                              belt: row.nextBeltName,
+                              current: row.trainingsTotal,
+                              required: row.requiredTrainings,
+                            })}
+                          </Badge>
+                        )
                       ) : null}
                       {canEdit ? (
                         <Button
@@ -235,6 +267,7 @@ export function ProgressTable({
                             setDefaultBeltId(defaultBeltIdFor(row, belts));
                           }}
                         >
+                          <Award aria-hidden="true" className="size-4" />
                           {translate("promote")}
                         </Button>
                       ) : null}
@@ -244,7 +277,7 @@ export function ProgressTable({
               </div>
             </>
           )}
-        </>
+        </div>
       )}
 
       <Sheet
@@ -330,8 +363,11 @@ function PromotionSheet({
       <form action={formAction} className="flex flex-1 flex-col gap-4 px-4">
         <input type="hidden" name="studentId" value={student.studentId} />
         <input type="hidden" name="disciplineId" value={disciplineId} />
-        <div className="grid gap-2">
-          <Label htmlFor="promotion-belt">{translate("belt")}</Label>
+        <FormField
+          label={translate("belt")}
+          htmlFor="promotion-belt"
+          helpText={translate("skipHint")}
+        >
           {/* Uncontrolled with a mount-time default: React 19 resets forms
               after every action, which would revert a controlled select to
               the browser default between attempts. */}
@@ -340,7 +376,7 @@ function PromotionSheet({
             name="beltRangeEntryId"
             defaultValue={defaultBeltId}
             onChange={(event) => setSelectedBeltId(event.target.value)}
-            className="border-input bg-background h-9 rounded-md border px-3 text-sm"
+            className={selectClassName}
             required
           >
             {belts.map((belt) => (
@@ -352,10 +388,7 @@ function PromotionSheet({
               </option>
             ))}
           </select>
-          <p className="text-muted-foreground text-xs">
-            {translate("skipHint")}
-          </p>
-        </div>
+        </FormField>
         {isFirstBelt ? (
           <FormField
             label={translate("credit")}
@@ -399,14 +432,16 @@ function PromotionSheet({
           />
         </FormField>
         {needsOverride ? (
-          <label className="border-warning/40 bg-warning/10 flex items-start gap-2 rounded-md border p-3 text-sm">
+          <label className="border-warning/30 bg-warning/10 flex items-start gap-2 rounded-xl border p-3 text-sm">
             <Checkbox
               name="overrideEligibility"
               defaultChecked={false}
               className="mt-0.5"
             />
             <span>
-              <span className="font-medium">{translate("override")}</span>
+              <span className="text-warning-text font-medium">
+                {translate("override")}
+              </span>
               <span className="text-muted-foreground block text-xs">
                 {translate("overrideHint", {
                   current: effectiveTrainings,
@@ -430,14 +465,20 @@ function PromotionSheet({
         <SheetFooter className="px-0">
           {promotionSaved ? (
             <Button type="button" onClick={onClose}>
+              <Check aria-hidden="true" className="size-4" />
               {translate("done")}
             </Button>
           ) : (
-            <Button type="submit" disabled={isPending}>
+            <SubmitButton
+              pending={isPending}
+              disabled={isPending}
+              icon={<Award aria-hidden="true" className="size-4" />}
+            >
               {isPending ? translate("recording") : translate("record")}
-            </Button>
+            </SubmitButton>
           )}
           <Button type="button" variant="outline" onClick={onClose}>
+            <X aria-hidden="true" className="size-4" />
             {translate("cancel")}
           </Button>
         </SheetFooter>

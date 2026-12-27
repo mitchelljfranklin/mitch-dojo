@@ -1,13 +1,14 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { getFormatter, getTranslations } from "next-intl/server";
+import { Award, CheckCircle2, RotateCcw, Send, X } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/page-header";
 import { SectionCard } from "@/components/section-card";
-import { Award } from "lucide-react";
 import { Breadcrumbs } from "@/components/breadcrumbs";
+import { EmptyState } from "@/components/empty-state";
 import { FlashToast } from "@/components/flash-toast";
 import { requirePermission } from "@/lib/auth";
 import { PERMISSIONS, hasPermission } from "@/lib/permissions";
@@ -76,7 +77,7 @@ export default async function GradingEventPage({
         meta={
           <>
             <Badge variant="outline">{event.discipline.name}</Badge>
-            <span className="text-muted-foreground text-sm">
+            <span className="text-muted-foreground text-sm tabular-nums">
               {formattedDate}
             </span>
             {event.location ? (
@@ -84,7 +85,14 @@ export default async function GradingEventPage({
                 {event.location.name}
               </span>
             ) : null}
-            <Badge variant={isOpen ? "secondary" : "outline"}>
+            <Badge
+              variant="secondary"
+              className={
+                isOpen
+                  ? "bg-info/10 text-info-text text-xs"
+                  : "bg-muted text-muted-foreground text-xs"
+              }
+            >
               {translate(`status.${event.status}`)}
             </Badge>
           </>
@@ -95,12 +103,14 @@ export default async function GradingEventPage({
               <form action={sendGradingInvitesAction}>
                 <input type="hidden" name="eventId" value={event.id} />
                 <Button type="submit" variant="outline">
+                  <Send aria-hidden="true" className="size-4" />
                   {translateEvent("emailInvites")}
                 </Button>
               </form>
               <form action={closeGradingEventAction}>
                 <input type="hidden" name="eventId" value={event.id} />
                 <Button type="submit" variant="outline">
+                  <CheckCircle2 aria-hidden="true" className="size-4" />
                   {translateEvent("close")}
                 </Button>
               </form>
@@ -113,19 +123,22 @@ export default async function GradingEventPage({
         title={translateEvent("studentsTitle")}
         description={translateEvent("studentsDescription")}
       >
-        <div className="flex flex-col gap-2">
-          {event.students.length === 0 ? (
-            <p className="text-muted-foreground text-sm">
-              {translateEvent("empty")}
-            </p>
-          ) : (
-            event.students.map((row) => (
+        {event.students.length === 0 ? (
+          <EmptyState
+            icon="belts"
+            compact
+            title={translateEvent("empty")}
+            description=""
+          />
+        ) : (
+          <div className="divide-border flex flex-col divide-y rounded-lg border">
+            {event.students.map((row) => (
               <div
                 key={row.id}
-                className="flex flex-wrap items-center justify-between gap-2 rounded-md border p-2 text-sm"
+                className="flex flex-wrap items-center justify-between gap-3 p-3 text-sm"
               >
-                <div className="flex flex-col">
-                  <span className="font-medium">
+                <div className="flex min-w-0 flex-col">
+                  <span className="font-medium" dir="auto">
                     {row.student.firstName} {row.student.lastName}
                   </span>
                   <span className="text-muted-foreground text-xs">
@@ -134,9 +147,16 @@ export default async function GradingEventPage({
                     })}
                   </span>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <Badge
-                    variant={row.outcome === "PROMOTED" ? "default" : "outline"}
+                    variant="secondary"
+                    className={
+                      row.outcome === "PROMOTED"
+                        ? "bg-success/10 text-success-text text-xs"
+                        : row.outcome === "ABSENT"
+                          ? "bg-warning/10 text-warning-text text-xs"
+                          : "bg-info/10 text-info-text text-xs"
+                    }
                   >
                     {translateEvent(`outcomes.${row.outcome}`)}
                   </Badge>
@@ -160,6 +180,7 @@ export default async function GradingEventPage({
                             value="PROMOTED"
                           />
                           <Button type="submit" size="sm">
+                            <Award aria-hidden="true" className="size-4" />
                             {translateEvent("promote")}
                           </Button>
                         </form>
@@ -178,6 +199,7 @@ export default async function GradingEventPage({
                           />
                           <input type="hidden" name="outcome" value="ABSENT" />
                           <Button type="submit" size="sm" variant="ghost">
+                            <X aria-hidden="true" className="size-4" />
                             {translateEvent("absent")}
                           </Button>
                         </form>
@@ -195,6 +217,7 @@ export default async function GradingEventPage({
                           />
                           <input type="hidden" name="outcome" value="PENDING" />
                           <Button type="submit" size="sm" variant="ghost">
+                            <RotateCcw aria-hidden="true" className="size-4" />
                             {translateEvent("reset")}
                           </Button>
                         </form>
@@ -203,9 +226,9 @@ export default async function GradingEventPage({
                   ) : null}
                 </div>
               </div>
-            ))
-          )}
-        </div>
+            ))}
+          </div>
+        )}
       </SectionCard>
     </div>
   );
