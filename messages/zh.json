@@ -1295,7 +1295,9 @@
         "open": "打开",
         "selectAll": "选择所有未结发票",
         "selectInvoice": "选择发票 {number}",
-        "actions": "操作"
+        "actions": "操作",
+        "pdf": "PDF",
+        "remind": "Send reminder"
       },
       "selected": "{count, plural, one {# 已选择发票} other {# 已选择发票}}",
       "clear": "清除",
@@ -1315,7 +1317,9 @@
         "invalidDate": "输入有效的付款日期。",
         "nothing": "没有什么可记录的——这些发票已经结清了。",
         "recorded": "已录制 {recorded, plural, one {# 支付} other {# 付款}}{skipped, plural, =0 {} other {; # 跳过}}.",
-        "recordedPayment": "已记录付款。"
+        "recordedPayment": "已记录付款。",
+        "sendReminder": "Send reminder",
+        "sending": "Sending…"
       },
       "new": {
         "button": "新发票",
@@ -1394,7 +1398,29 @@
         "CARD_TERMINAL": "卡终端",
         "OTHER": "其他"
       },
-      "emptyFirst": "还没有发票。"
+      "emptyFirst": "还没有发票。",
+      "exportCsv": "Export CSV",
+      "overdue": {
+        "title": "Overdue",
+        "summary": "{amount} overdue across {count, plural, one {# member} other {# members}} · oldest {days, plural, one {# day} other {# days}} overdue."
+      },
+      "tabs": {
+        "aria": "Filter invoices by status",
+        "all": "All"
+      },
+      "reminder": {
+        "sent": "Payment reminder sent.",
+        "invalid": "Choose an invoice to remind.",
+        "notFound": "That invoice no longer exists.",
+        "notOpen": "Only open invoices can receive a reminder.",
+        "noBalance": "This invoice has no outstanding balance.",
+        "noRecipient": "The student has no email or guardian email on file.",
+        "smtpNotConfigured": "SMTP is not configured. Set it up in Admin → Email first.",
+        "failed": "The reminder could not be sent. Check the email log for details.",
+        "selectOne": "Select at least one open invoice.",
+        "bulkNone": "No reminders sent — {count, plural, one {# invoice is} other {# invoices are}} not eligible.",
+        "bulkSent": "Sent {sent, plural, one {# reminder} other {# reminders}}{skipped, plural, =0 {} other {; # skipped}}{failed, plural, =0 {} other {; # failed}}."
+      }
     },
     "import": {
       "metaTitle": "导入入学人数",

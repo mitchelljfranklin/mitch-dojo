@@ -49,19 +49,27 @@ Invoices live at **Memberships → Invoices**, with a direct **Invoices** entry 
 - **Location tagging (optional)** — tag an invoice to a location for per-location revenue on the Analytics page. Recurring invoices stay school-wide and count only towards "All locations".
 - **Void** — voided invoices stay visible with a `VOID` status; they are never deleted.
 
+## Invoices list
+
+The invoices list opens with an **Overdue** callout (total balance, members affected, oldest overdue days) when anything is past due. **Status tabs** — All, Open, Overdue, Paid and Void — show live counts and work as URL filters alongside search and location, preserving the other filters. **Export CSV** downloads the invoices matching the current filters (requires `memberships:view`).
+
+Each open invoice row offers **Record payment**, **Send reminder**, **PDF**, and **View** actions. **Send reminder** emails the student (or guardian fallback) using the school's Payment reminder template and requires SMTP to be configured; it is audit-logged. Manual reminders use their own log namespace (`payment-manual:…`), so sending one never consumes the scheduler's due-soon or overdue reminder keys and those automated reminders still fire on schedule.
+
 ## Recording payments
 
-Open an invoice (click its **#** or the **Open** button on the list) and record a payment: amount, date, and method (cash, transfer, terminal). The invoice's balance updates and its status reflects paid/partial/overdue. Full payment history is kept on the invoice, and **Download PDF** produces a branded, printable invoice (line items, payment history, balance due).
+Open an invoice (click its **#** or the **View** button on the list) and record a payment: amount, date, and method (cash, transfer, terminal). The invoice's balance updates and its status reflects paid/partial/overdue. Full payment history is kept on the invoice, and **Download PDF** produces a branded, printable invoice (line items, payment history, balance due).
 
 ### Recording several at once
 
 When a batch of members pays the same way (e.g. ten people paid cash at the desk), use **bulk payment**:
 
-1. On **Invoices**, tick the checkboxes of the open invoices (use the header checkbox to select all on the page).
+1. On **Invoices**, tick the checkboxes of the open invoices (use the header checkbox to select all on the page). Only OPEN invoices with a remaining balance can be selected; the sticky selection bar shows the count.
 2. Click **Record payment**.
 3. Choose the method and date, then confirm.
 
 Each selected invoice is settled for its **full outstanding balance** — a part-paid invoice is topped up to zero. Already-settled invoices are skipped. Every payment is audit-logged individually.
+
+The same selection bar offers **Send reminder** to email every eligible selected invoice at once (ineligible or already-settled ones are skipped and reported).
 
 ::: tip Partial payments
 Record multiple payments against one invoice — a deposit now, the rest next week. The balance and status track each one.

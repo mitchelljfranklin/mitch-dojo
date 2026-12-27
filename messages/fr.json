@@ -1295,7 +1295,9 @@
         "open": "Ouvrir",
         "selectAll": "Sélectionnez toutes les factures ouvertes",
         "selectInvoice": "Sélectionnez la facture {number}",
-        "actions": "Actions"
+        "actions": "Actions",
+        "pdf": "PDF",
+        "remind": "Send reminder"
       },
       "selected": "{count, plural, one {# facture sélectionnée} other {# factures sélectionnées}}",
       "clear": "Clair",
@@ -1315,7 +1317,9 @@
         "invalidDate": "Entrez une date de paiement valide.",
         "nothing": "Rien à enregistrer, ces factures sont déjà réglées.",
         "recorded": "Enregistré {recorded, plural, one {# paiement} other {# paiements}}{skipped, plural, =0 {} other {; # ignoré}}.",
-        "recordedPayment": "Paiement enregistré."
+        "recordedPayment": "Paiement enregistré.",
+        "sendReminder": "Send reminder",
+        "sending": "Sending…"
       },
       "new": {
         "button": "Nouvelle facture",
@@ -1394,7 +1398,29 @@
         "CARD_TERMINAL": "Terminal de carte",
         "OTHER": "Autre"
       },
-      "emptyFirst": "Aucune facture pour l'instant."
+      "emptyFirst": "Aucune facture pour l'instant.",
+      "exportCsv": "Export CSV",
+      "overdue": {
+        "title": "Overdue",
+        "summary": "{amount} overdue across {count, plural, one {# member} other {# members}} · oldest {days, plural, one {# day} other {# days}} overdue."
+      },
+      "tabs": {
+        "aria": "Filter invoices by status",
+        "all": "All"
+      },
+      "reminder": {
+        "sent": "Payment reminder sent.",
+        "invalid": "Choose an invoice to remind.",
+        "notFound": "That invoice no longer exists.",
+        "notOpen": "Only open invoices can receive a reminder.",
+        "noBalance": "This invoice has no outstanding balance.",
+        "noRecipient": "The student has no email or guardian email on file.",
+        "smtpNotConfigured": "SMTP is not configured. Set it up in Admin → Email first.",
+        "failed": "The reminder could not be sent. Check the email log for details.",
+        "selectOne": "Select at least one open invoice.",
+        "bulkNone": "No reminders sent — {count, plural, one {# invoice is} other {# invoices are}} not eligible.",
+        "bulkSent": "Sent {sent, plural, one {# reminder} other {# reminders}}{skipped, plural, =0 {} other {; # skipped}}{failed, plural, =0 {} other {; # failed}}."
+      }
     },
     "import": {
       "metaTitle": "Importer les inscriptions",

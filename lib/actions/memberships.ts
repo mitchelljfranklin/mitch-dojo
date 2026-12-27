@@ -27,14 +27,17 @@ import {
   deletePayment,
 } from "@/lib/db/memberships";
 import { logAudit, AUDIT_ACTIONS } from "@/lib/db/audit";
+import { sendManualPaymentReminder } from "@/lib/email/payment-reminder";
 import { getMembershipsSettings } from "@/lib/settings";
 import { prisma } from "@/lib/prisma";
 import { getField, isValidIsoDateString } from "@/lib/utils";
 import { parseCsvWithHeaders } from "@/lib/csv-parser";
 import { findStudentForImport } from "@/lib/db/students";
 import {
+  bulkInvoiceReminderSchema,
   enrollmentCsvRowSchema,
   enrollmentSchema,
+  invoiceReminderSchema,
   invoiceSchema,
   membershipPlanSchema,
   paymentSchema,
@@ -720,5 +723,113 @@ export async function recordBulkPaymentsAction(
       recorded: result.recorded,
       skipped: result.skipped,
     }),
+  };
+}
+
+// --------------- manual payment reminders ---------------
+
+function reminderErrorMessageKey(outcome: string): string {
+  switch (outcome) {
+    case "not_found":
+      return "notFound";
+    case "not_open":
+      return "notOpen";
+    case "no_balance":
+      return "noBalance";
+    case "no_recipient":
+      return "noRecipient";
+    case "smtp_not_configured":
+      return "smtpNotConfigured";
+    default:
+      return "failed";
+  }
+}
+
+// Feeds useActionState — must not revalidatePath (see AGENTS.md).
+export async function sendInvoiceReminderAction(
+  _previousState: MembershipActionState,
+  formData: FormData,
+): Promise<MembershipActionState> {
+  const user = await requirePermission(PERMISSIONS.MEMBERSHIPS_EDIT);
+  const translate = await getTranslations("Memberships.invoices.reminder");
+  const parsed = invoiceReminderSchema.safeParse({
+    invoiceId: getField(formData, "invoiceId"),
+  });
+  if (!parsed.success) {
+    return { error: translate("invalid") };
+  }
+
+  const result = await sendManualPaymentReminder(parsed.data.invoiceId, {
+    sentById: user.id,
+  });
+  await logAudit(
+    user.id,
+    AUDIT_ACTIONS.SEND_PAYMENT_REMINDER,
+    "Invoice",
+    parsed.data.invoiceId,
+    { manual: true, outcome: result.outcome },
+  );
+
+  if (result.outcome === "sent") {
+    return { ok: true, message: translate("sent") };
+  }
+  return { error: translate(reminderErrorMessageKey(result.outcome)) };
+}
+
+// Feeds useActionState — must not revalidatePath (see AGENTS.md).
+export async function sendInvoiceReminderBulkAction(
+  _previousState: MembershipActionState,
+  formData: FormData,
+): Promise<MembershipActionState> {
+  const user = await requirePermission(PERMISSIONS.MEMBERSHIPS_EDIT);
+  const translate = await getTranslations("Memberships.invoices.reminder");
+  const parsed = bulkInvoiceReminderSchema.safeParse({
+    invoiceIds: formData.getAll("invoiceIds").map(String).filter(Boolean),
+  });
+  if (!parsed.success) {
+    return { error: translate("selectOne") };
+  }
+
+  const uniqueIds = [...new Set(parsed.data.invoiceIds)];
+  let sent = 0;
+  let skipped = 0;
+  let failed = 0;
+  let smtpBlocked = false;
+
+  for (let index = 0; index < uniqueIds.length; index++) {
+    const invoiceId = uniqueIds[index];
+    const result = await sendManualPaymentReminder(invoiceId, {
+      sentById: user.id,
+    });
+    await logAudit(
+      user.id,
+      AUDIT_ACTIONS.SEND_PAYMENT_REMINDER,
+      "Invoice",
+      invoiceId,
+      { manual: true, bulk: true, outcome: result.outcome },
+    );
+    if (result.outcome === "sent") {
+      sent++;
+    } else if (result.outcome === "failed") {
+      failed++;
+    } else if (result.outcome === "smtp_not_configured") {
+      smtpBlocked = true;
+      skipped += uniqueIds.length - index - 1;
+      break;
+    } else {
+      skipped++;
+    }
+  }
+
+  if (smtpBlocked) {
+    return { error: translate("smtpNotConfigured") };
+  }
+  if (sent === 0) {
+    if (failed > 0) return { error: translate("failed") };
+    return { error: translate("bulkNone", { count: skipped }) };
+  }
+  return {
+    ok: true,
+    message: translate("bulkSent", { sent, skipped, failed }),
   };
 }

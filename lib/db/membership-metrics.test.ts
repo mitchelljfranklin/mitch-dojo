@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  countOverdueDays,
   estimateMonthlyRecurringCents,
   normalizedMonthlyCents,
 } from "./membership-metrics";
@@ -22,6 +23,15 @@ describe("normalizedMonthlyCents", () => {
   it("returns zero when the billing period is missing", () => {
     expect(normalizedMonthlyCents(5000, null)).toBe(0);
     expect(normalizedMonthlyCents(5000, undefined)).toBe(0);
+  });
+});
+
+describe("countOverdueDays", () => {
+  it("counts whole days past the due date", () => {
+    const today = new Date(Date.UTC(2026, 11, 27));
+    expect(countOverdueDays(new Date(Date.UTC(2026, 11, 15)), today)).toBe(12);
+    expect(countOverdueDays(today, today)).toBe(0);
+    expect(countOverdueDays(new Date(Date.UTC(2026, 11, 28)), today)).toBe(0);
   });
 });
 

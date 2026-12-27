@@ -1295,7 +1295,9 @@
         "open": "खुला",
         "selectAll": "सभी खुले चालान का चयन करें",
         "selectInvoice": "चालान चुनें {number}",
-        "actions": "क्रियाएँ"
+        "actions": "क्रियाएँ",
+        "pdf": "PDF",
+        "remind": "Send reminder"
       },
       "selected": "{count, plural, one {# चालान चयनित} other {# चालान चयनित}}",
       "clear": "स्पष्ट",
@@ -1315,7 +1317,9 @@
         "invalidDate": "वैध भुगतान तिथि दर्ज करें.",
         "nothing": "रिकॉर्ड करने के लिए कुछ भी नहीं - उन चालानों का निपटान पहले ही किया जा चुका है।",
         "recorded": "रिकॉर्डेड {recorded, plural, one {# भुगतान} other {# भुगतान}}{skipped, plural, =0 {} other {; # को छोड़ दिया}}.",
-        "recordedPayment": "भुगतान दर्ज किया गया."
+        "recordedPayment": "भुगतान दर्ज किया गया.",
+        "sendReminder": "Send reminder",
+        "sending": "Sending…"
       },
       "new": {
         "button": "नया चालान",
@@ -1394,7 +1398,29 @@
         "CARD_TERMINAL": "कार्ड टर्मिनल",
         "OTHER": "अन्य"
       },
-      "emptyFirst": "अभी तक कोई चालान नहीं।"
+      "emptyFirst": "अभी तक कोई चालान नहीं।",
+      "exportCsv": "Export CSV",
+      "overdue": {
+        "title": "Overdue",
+        "summary": "{amount} overdue across {count, plural, one {# member} other {# members}} · oldest {days, plural, one {# day} other {# days}} overdue."
+      },
+      "tabs": {
+        "aria": "Filter invoices by status",
+        "all": "All"
+      },
+      "reminder": {
+        "sent": "Payment reminder sent.",
+        "invalid": "Choose an invoice to remind.",
+        "notFound": "That invoice no longer exists.",
+        "notOpen": "Only open invoices can receive a reminder.",
+        "noBalance": "This invoice has no outstanding balance.",
+        "noRecipient": "The student has no email or guardian email on file.",
+        "smtpNotConfigured": "SMTP is not configured. Set it up in Admin → Email first.",
+        "failed": "The reminder could not be sent. Check the email log for details.",
+        "selectOne": "Select at least one open invoice.",
+        "bulkNone": "No reminders sent — {count, plural, one {# invoice is} other {# invoices are}} not eligible.",
+        "bulkSent": "Sent {sent, plural, one {# reminder} other {# reminders}}{skipped, plural, =0 {} other {; # skipped}}{failed, plural, =0 {} other {; # failed}}."
+      }
     },
     "import": {
       "metaTitle": "नामांकन आयात करें",

@@ -6,7 +6,10 @@ import {
   TRAINED_STATUSES,
   type AttendanceStatusValue,
 } from "@/lib/schemas/attendance";
-import { estimateMonthlyRecurringCents } from "./membership-metrics";
+import {
+  countOverdueDays,
+  estimateMonthlyRecurringCents,
+} from "./membership-metrics";
 
 type PlanTypeValue = "RECURRING" | "ITEM";
 type BillingPeriodValue = "WEEKLY" | "MONTHLY" | "QUARTERLY" | "YEARLY";
@@ -610,18 +613,23 @@ export type InvoiceListFilters = {
   locationId?: string;
 };
 
-export async function listInvoices(
+export type InvoiceListBaseFilters = {
+  studentId?: string;
+  studentName?: string;
+  locationId?: string;
+};
+
+function buildInvoiceWhere(
   filters: InvoiceListFilters,
-  page = 1,
-  pageSize = 25,
-): Promise<{ rows: InvoiceListRow[]; total: number }> {
+  today: Date,
+): Prisma.InvoiceWhereInput {
   const where: Prisma.InvoiceWhereInput = {};
   if (filters.studentId) where.studentId = filters.studentId;
   if (filters.status) where.status = filters.status;
   if (filters.locationId) where.locationId = filters.locationId;
   if (filters.overdueOnly) {
     where.status = "OPEN";
-    where.dueDate = { lt: startOfToday() };
+    where.dueDate = { lt: today };
   }
   if (filters.studentName && filters.studentName.trim().length > 0) {
     const nameQuery = filters.studentName.trim();
@@ -632,16 +640,38 @@ export async function listInvoices(
       ],
     };
   }
+  return where;
+}
 
+const INVOICE_LIST_INCLUDE = {
+  student: { select: { id: true, firstName: true, lastName: true } },
+  location: { select: { id: true, name: true } },
+  items: { select: { quantity: true, unitPriceCents: true } },
+  payments: { select: { amountCents: true } },
+} satisfies Prisma.InvoiceInclude;
+
+function mapInvoiceRow(
+  invoice: Prisma.InvoiceGetPayload<{ include: typeof INVOICE_LIST_INCLUDE }>,
+  today: Date,
+): InvoiceListRow {
+  return {
+    ...invoice,
+    financials: computeInvoiceFinancials(invoice),
+    isOverdue: invoice.status === "OPEN" && invoice.dueDate < today,
+  };
+}
+
+export async function listInvoices(
+  filters: InvoiceListFilters,
+  page = 1,
+  pageSize = 25,
+): Promise<{ rows: InvoiceListRow[]; total: number }> {
+  const today = startOfToday();
+  const where = buildInvoiceWhere(filters, today);
   const [rows, total] = await Promise.all([
     prisma.invoice.findMany({
       where,
-      include: {
-        student: { select: { id: true, firstName: true, lastName: true } },
-        location: { select: { id: true, name: true } },
-        items: { select: { quantity: true, unitPriceCents: true } },
-        payments: { select: { amountCents: true } },
-      },
+      include: INVOICE_LIST_INCLUDE,
       orderBy: [{ issueDate: "desc" }, { number: "desc" }],
       skip: (page - 1) * pageSize,
       take: pageSize,
@@ -649,14 +679,97 @@ export async function listInvoices(
     prisma.invoice.count({ where }),
   ]);
 
-  const today = startOfToday();
   return {
-    rows: rows.map((invoice) => ({
-      ...invoice,
-      financials: computeInvoiceFinancials(invoice),
-      isOverdue: invoice.status === "OPEN" && invoice.dueDate < today,
-    })),
+    rows: rows.map((invoice) => mapInvoiceRow(invoice, today)),
     total,
+  };
+}
+
+export async function listInvoicesForExport(
+  filters: InvoiceListFilters,
+  now: Date = new Date(),
+): Promise<InvoiceListRow[]> {
+  const today = startOfToday(now);
+  const rows = await prisma.invoice.findMany({
+    where: buildInvoiceWhere(filters, today),
+    include: INVOICE_LIST_INCLUDE,
+    orderBy: [{ issueDate: "desc" }, { number: "desc" }],
+  });
+  return rows.map((invoice) => mapInvoiceRow(invoice, today));
+}
+
+export type InvoiceStatusCounts = {
+  all: number;
+  open: number;
+  overdue: number;
+  paid: number;
+  void: number;
+};
+
+export async function getInvoiceStatusCounts(
+  filters: InvoiceListBaseFilters,
+  now: Date = new Date(),
+): Promise<InvoiceStatusCounts> {
+  const today = startOfToday(now);
+  const base = buildInvoiceWhere(filters, today);
+  const [all, open, overdue, paid, voidCount] = await Promise.all([
+    prisma.invoice.count({ where: base }),
+    prisma.invoice.count({ where: { ...base, status: "OPEN" } }),
+    prisma.invoice.count({
+      where: { ...base, status: "OPEN", dueDate: { lt: today } },
+    }),
+    prisma.invoice.count({ where: { ...base, status: "PAID" } }),
+    prisma.invoice.count({ where: { ...base, status: "VOID" } }),
+  ]);
+  return { all, open, overdue, paid, void: voidCount };
+}
+
+export type OverdueInvoiceBreakdown = {
+  invoiceCount: number;
+  memberCount: number;
+  totalBalanceCents: number;
+  oldestDaysOverdue: number;
+};
+
+export async function getOverdueInvoiceBreakdown(
+  filters: InvoiceListBaseFilters = {},
+  now: Date = new Date(),
+): Promise<OverdueInvoiceBreakdown> {
+  const today = startOfToday(now);
+  const base = buildInvoiceWhere(filters, today);
+  const invoices = await prisma.invoice.findMany({
+    where: {
+      ...base,
+      status: "OPEN",
+      dueDate: { lt: today },
+    },
+    select: {
+      studentId: true,
+      dueDate: true,
+      items: { select: { quantity: true, unitPriceCents: true } },
+      payments: { select: { amountCents: true } },
+    },
+  });
+
+  const memberIds = new Set<string>();
+  let invoiceCount = 0;
+  let totalBalanceCents = 0;
+  let oldestDaysOverdue = 0;
+  for (const invoice of invoices) {
+    const balanceCents = computeInvoiceFinancials(invoice).balanceCents;
+    if (balanceCents <= 0) continue;
+    invoiceCount += 1;
+    totalBalanceCents += balanceCents;
+    memberIds.add(invoice.studentId);
+    const daysOverdue = countOverdueDays(invoice.dueDate, today);
+    if (daysOverdue > oldestDaysOverdue) oldestDaysOverdue = daysOverdue;
+  }
+
+  return {
+    invoiceCount,
+    memberCount: memberIds.size,
+    totalBalanceCents,
+    oldestDaysOverdue,
   };
 }
 

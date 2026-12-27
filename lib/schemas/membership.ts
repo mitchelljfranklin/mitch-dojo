@@ -90,6 +90,14 @@ export const paymentSchema = z.object({
 
 export type PaymentInput = z.infer<typeof paymentSchema>;
 
+export const invoiceReminderSchema = z.object({
+  invoiceId: z.string().trim().min(1).max(64),
+});
+
+export const bulkInvoiceReminderSchema = z.object({
+  invoiceIds: z.array(z.string().trim().min(1).max(64)).min(1).max(200),
+});
+
 // CSV row for the enrollment import. The student is matched by email (or
 // first + last name) and the plan by exact name; the start date defaults to
 // today when left blank.

@@ -85,6 +85,7 @@ export const AUDIT_ACTION_LABELS: Record<string, string> = {
   RECORD_PAYMENT: "Recorded payment",
   DELETE_PAYMENT: "Deleted payment",
   GENERATE_INVOICES: "Generated recurring invoices",
+  SEND_PAYMENT_REMINDER: "Sent payment reminder",
   WEBSITE_BOOKING: "Website trial booking",
   UPDATE_TRIAL_STAGE: "Updated trial stage",
   SEND_PORTAL_LINK: "Sent portal link",

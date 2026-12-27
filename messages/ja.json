@@ -1295,7 +1295,9 @@
         "open": "開ける",
         "selectAll": "未処理の請求書をすべて選択します",
         "selectInvoice": "請求書の選択 {number}",
-        "actions": "操作"
+        "actions": "操作",
+        "pdf": "PDF",
+        "remind": "Send reminder"
       },
       "selected": "{count, plural, one {# 請求書が選択されました} other {# 選択された請求書}}",
       "clear": "クリア",
@@ -1315,7 +1317,9 @@
         "invalidDate": "有効な支払い日を入力してください。",
         "nothing": "記録するものは何もありません。請求書はすでに決済されています。",
         "recorded": "録音済み {recorded, plural, one {# 支払い} other {# 支払い}}{skipped, plural, =0 {} other {; # スキップしました}}.",
-        "recordedPayment": "支払いが記録されました。"
+        "recordedPayment": "支払いが記録されました。",
+        "sendReminder": "Send reminder",
+        "sending": "Sending…"
       },
       "new": {
         "button": "新しい請求書",
@@ -1394,7 +1398,29 @@
         "CARD_TERMINAL": "カード端末",
         "OTHER": "他の"
       },
-      "emptyFirst": "請求書はまだありません。"
+      "emptyFirst": "請求書はまだありません。",
+      "exportCsv": "Export CSV",
+      "overdue": {
+        "title": "Overdue",
+        "summary": "{amount} overdue across {count, plural, one {# member} other {# members}} · oldest {days, plural, one {# day} other {# days}} overdue."
+      },
+      "tabs": {
+        "aria": "Filter invoices by status",
+        "all": "All"
+      },
+      "reminder": {
+        "sent": "Payment reminder sent.",
+        "invalid": "Choose an invoice to remind.",
+        "notFound": "That invoice no longer exists.",
+        "notOpen": "Only open invoices can receive a reminder.",
+        "noBalance": "This invoice has no outstanding balance.",
+        "noRecipient": "The student has no email or guardian email on file.",
+        "smtpNotConfigured": "SMTP is not configured. Set it up in Admin → Email first.",
+        "failed": "The reminder could not be sent. Check the email log for details.",
+        "selectOne": "Select at least one open invoice.",
+        "bulkNone": "No reminders sent — {count, plural, one {# invoice is} other {# invoices are}} not eligible.",
+        "bulkSent": "Sent {sent, plural, one {# reminder} other {# reminders}}{skipped, plural, =0 {} other {; # skipped}}{failed, plural, =0 {} other {; # failed}}."
+      }
     },
     "import": {
       "metaTitle": "登録のインポート",

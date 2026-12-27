@@ -25,6 +25,11 @@ export function normalizedMonthlyCents(
   }
 }
 
+export function countOverdueDays(dueDate: Date, today: Date): number {
+  if (dueDate >= today) return 0;
+  return Math.floor((today.getTime() - dueDate.getTime()) / 86_400_000);
+}
+
 export type RecurringEnrollmentPrice = {
   plan: {
     priceCents: number;
