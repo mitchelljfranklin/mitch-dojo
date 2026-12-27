@@ -302,8 +302,8 @@ describe.skipIf(!hasTestDatabase)("grading events", () => {
       await expect(
         setGradingOutcome(tempEvent.id, studentId, "PROMOTED", null),
       ).rejects.toThrow("closed");
-      expect(
-        await markGradingStudentsAbsent(tempEvent.id, [studentId]),
+      await expect(
+        markGradingStudentsAbsent(tempEvent.id, [studentId]),
       ).rejects.toThrow("closed");
       // Closing an already-closed event is an idempotent no-op.
       await expect(closeGradingEvent(tempEvent.id)).resolves.toBeUndefined();
