@@ -535,51 +535,31 @@ export type LearningPageNeighbors = {
   next: LearningPageLink | null;
 };
 
-function toPageLink(page: {
-  id: string;
-  title: string;
-  slug: string | null;
-  isHome: boolean;
-}): LearningPageLink | null {
-  if (!page.slug) return null;
-  return {
-    id: page.id,
-    title: page.title,
-    slug: page.slug,
-    isHome: page.isHome,
-  };
-}
-
-// Previous/next among the current page's visible, unlocked sibling content
-// pages, in the same sort order the menu uses.
+// Previous/next among the current page's visible, unlocked content pages in
+// rendered menu order. Uses the menu itself so unlisted (showInMenu=false)
+// pages are skipped and children promoted out of the home page are included
+// exactly where the learner sees them.
 export async function getLearningPageNeighbors(
   studentId: string,
   pageId: string,
 ): Promise<LearningPageNeighbors> {
-  const snapshot = await getLearningAccessSnapshot(studentId);
-  const current = snapshot.pages.find((page) => page.id === pageId);
-  if (!current) return { previous: null, next: null };
-
-  const siblings = snapshot.pages
-    .filter(
-      (page) =>
-        page.parentId === current.parentId &&
-        page.status === "PUBLISHED" &&
-        page.kind === "CONTENT" &&
-        page.slug !== null &&
-        snapshot.effective.get(page.id)?.state === "VISIBLE",
-    )
-    .sort((left, right) =>
-      left.sortOrder === right.sortOrder
-        ? left.title.localeCompare(right.title)
-        : left.sortOrder - right.sortOrder,
-    );
-  const index = siblings.findIndex((page) => page.id === pageId);
+  const menu = await getLearningMenu(studentId);
+  const pages = flattenVisibleContent(menu).filter(
+    (node) => node.slug !== null,
+  );
+  const index = pages.findIndex((node) => node.id === pageId);
   if (index === -1) return { previous: null, next: null };
 
+  const toLink = (node: (typeof pages)[number]): LearningPageLink => ({
+    id: node.id,
+    title: node.title,
+    slug: node.slug as string,
+    isHome: false,
+  });
+
   return {
-    previous: index > 0 ? toPageLink(siblings[index - 1]) : null,
-    next: index < siblings.length - 1 ? toPageLink(siblings[index + 1]) : null,
+    previous: index > 0 ? toLink(pages[index - 1]) : null,
+    next: index < pages.length - 1 ? toLink(pages[index + 1]) : null,
   };
 }
 

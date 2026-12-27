@@ -84,7 +84,7 @@ export function LearnerLoginForm({
       <div
         role="group"
         aria-label={translate("modeLabel")}
-        className="grid grid-cols-2 gap-2"
+        className="grid gap-2 sm:grid-cols-2"
       >
         <Button
           type="button"
@@ -92,6 +92,7 @@ export function LearnerLoginForm({
           variant={mode === "password" ? "default" : "outline"}
           aria-pressed={mode === "password"}
           onClick={() => setMode("password")}
+          className="h-auto min-h-8 py-1.5 leading-tight whitespace-normal"
         >
           {translate("modePassword")}
         </Button>
@@ -101,6 +102,7 @@ export function LearnerLoginForm({
           variant={mode === "magic" ? "default" : "outline"}
           aria-pressed={mode === "magic"}
           onClick={() => setMode("magic")}
+          className="h-auto min-h-8 py-1.5 leading-tight whitespace-normal"
         >
           {translate("modeMagic")}
         </Button>

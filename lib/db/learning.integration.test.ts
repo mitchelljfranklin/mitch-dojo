@@ -6,11 +6,14 @@ import { createDiscipline, deleteDiscipline } from "@/lib/db/belts";
 import { createStudent, deleteStudent } from "@/lib/db/students";
 import {
   getHomeLearningPage,
+  getLearnerRankSummaries,
   getLearningMenu,
   getLearningPageAccess,
   getLearningPageBySlug,
+  getLearningPageNeighbors,
   getPublishedLearningPageByKind,
   listAdminLearningPages,
+  listUnlockedLearningPages,
 } from "@/lib/db/learning";
 
 const hasTestDatabase = Boolean(process.env.TEST_DATABASE_URL);
@@ -367,5 +370,65 @@ describe.skipIf(!hasTestDatabase)("learning content access", () => {
     expect(red?.rules[0]?.minimumBeltName).toBe("Red");
     expect(red?.status).toBe("PUBLISHED");
     expect(whitePageId).toBeTruthy();
+  });
+
+  it("orders neighbours by the rendered menu and lists unlocked pages, ranks", async () => {
+    const ranks = await getLearnerRankSummaries(studentId);
+    expect(ranks).toEqual([
+      {
+        disciplineId: karateId,
+        disciplineName: `Learning Karate ${suffix}`,
+        beltName: "Yellow",
+      },
+    ]);
+
+    // Menu order: home child (promoted to root) then White Belt inside the group.
+    const unlocked = await listUnlockedLearningPages(studentId);
+    expect(unlocked.map((page) => page.id)).toEqual([
+      homeChildPageId,
+      whitePageId,
+    ]);
+    expect(
+      (await listUnlockedLearningPages(studentId, 1)).map((p) => p.id),
+    ).toEqual([homeChildPageId]);
+
+    const homeChildNeighbors = await getLearningPageNeighbors(
+      studentId,
+      homeChildPageId,
+    );
+    expect(homeChildNeighbors.previous).toBeNull();
+    expect(homeChildNeighbors.next?.id).toBe(whitePageId);
+
+    const whiteNeighbors = await getLearningPageNeighbors(
+      studentId,
+      whitePageId,
+    );
+    expect(whiteNeighbors.previous?.id).toBe(homeChildPageId);
+    expect(whiteNeighbors.next).toBeNull();
+
+    // Unlisted pages (showInMenu=false) are excluded from menu order.
+    const unlisted = await prisma.learningPage.create({
+      data: {
+        kind: "CONTENT",
+        title: `Unlisted ${suffix}`,
+        slug: `unlisted-${suffix}`,
+        bodyMarkdown: "Hidden from menu",
+        status: "PUBLISHED",
+        showInMenu: false,
+        sortOrder: 0,
+        publishedAt: new Date(),
+      },
+    });
+    try {
+      expect(
+        (await listUnlockedLearningPages(studentId)).map((p) => p.id),
+      ).not.toContain(unlisted.id);
+      const neighbors = await getLearningPageNeighbors(studentId, whitePageId);
+      expect(neighbors.next).toBeNull();
+    } finally {
+      await prisma.learningPage
+        .delete({ where: { id: unlisted.id } })
+        .catch(() => undefined);
+    }
   });
 });

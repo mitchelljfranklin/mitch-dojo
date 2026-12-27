@@ -4,12 +4,17 @@ import { getTranslations } from "next-intl/server";
 
 import { LearningScheduleView } from "@/components/learning/learning-schedule";
 import { LockedPage } from "@/components/learning/locked-page";
-import { getPublishedLearningPageByKind } from "@/lib/db/learning";
+import {
+  getLearnerRankSummaries,
+  getPublishedLearningPageByKind,
+  listUnlockedLearningPages,
+} from "@/lib/db/learning";
 import {
   getLearnerSchedule,
   getLearnerScheduleContext,
 } from "@/lib/db/schedule";
 import { getLearningContext } from "@/lib/learning/context";
+import { formatLearnerRanks } from "@/lib/learning/ranks";
 
 export const dynamic = "force-dynamic";
 
@@ -45,7 +50,24 @@ export default async function LearningSchedulePage() {
   if (!page || page.access.state === "HIDDEN") notFound();
 
   if (page.access.state === "LOCKED") {
-    return <LockedPage title={page.title} required={page.access.required} />;
+    const translate = await getTranslations("LearningUI.page");
+    const [ranks, unlockedPages] = await Promise.all([
+      getLearnerRankSummaries(context.activeStudentId),
+      listUnlockedLearningPages(context.activeStudentId),
+    ]);
+    return (
+      <LockedPage
+        title={page.title}
+        required={page.access.required}
+        currentRankLabel={formatLearnerRanks(ranks, {
+          entry: (discipline, belt) =>
+            translate("rankEntry", { discipline, belt }),
+          entryNoBelt: (discipline) =>
+            translate("rankEntryNoBelt", { discipline }),
+        })}
+        unlockedPages={unlockedPages}
+      />
+    );
   }
 
   const [schedule, scheduleContext] = await Promise.all([

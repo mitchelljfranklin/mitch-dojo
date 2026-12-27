@@ -14,7 +14,11 @@ import {
 } from "@/lib/db/learning";
 import { getLearnerUpcomingSessions } from "@/lib/db/schedule";
 import { getLearningContext } from "@/lib/learning/context";
-import { findFirstVisibleContent } from "@/lib/learning/tree";
+import { formatLearnerRanks } from "@/lib/learning/ranks";
+import {
+  findFirstVisibleContent,
+  flattenVisibleContent,
+} from "@/lib/learning/tree";
 
 export const dynamic = "force-dynamic";
 
@@ -31,8 +35,9 @@ export default async function LearningHomePage() {
     getPublishedLearningPageByKind(studentId, "SCHEDULE"),
   ]);
 
+  const translate = await getTranslations("LearningUI.page");
+
   if (!page) {
-    const translate = await getTranslations("LearningUI.page");
     return (
       <PageHeader
         icon={BookOpen}
@@ -43,7 +48,28 @@ export default async function LearningHomePage() {
   }
 
   if (page.access.state === "LOCKED") {
-    return <LockedPage title={page.title} required={page.access.required} />;
+    const unlockedPages = flattenVisibleContent(menu)
+      .filter((node) => node.slug !== null)
+      .slice(0, 4)
+      .map((node) => ({
+        id: node.id,
+        title: node.title,
+        slug: node.slug as string,
+        isHome: false,
+      }));
+    return (
+      <LockedPage
+        title={page.title}
+        required={page.access.required}
+        currentRankLabel={formatLearnerRanks(ranks, {
+          entry: (discipline, belt) =>
+            translate("rankEntry", { discipline, belt }),
+          entryNoBelt: (discipline) =>
+            translate("rankEntryNoBelt", { discipline }),
+        })}
+        unlockedPages={unlockedPages}
+      />
+    );
   }
 
   const scheduleVisible = schedulePage?.access.state === "VISIBLE";

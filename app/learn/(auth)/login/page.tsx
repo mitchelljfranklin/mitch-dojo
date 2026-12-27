@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
+import { InfoCallout } from "@/components/info-callout";
 import { getLearnerSession } from "@/lib/learner-auth";
 import { getSsoSettings } from "@/lib/settings";
 
@@ -76,26 +77,30 @@ export default async function LearnerLoginPage({
       title={translate("title")}
       description={translate("subtitle")}
     >
-      {query.reset ? (
-        <p className="text-success-text mb-4 text-sm" role="status">
-          {translate("resetDone")}
-        </p>
-      ) : null}
-      {query.invited ? (
-        <p className="text-success-text mb-4 text-sm" role="status">
-          {translate("inviteDone")}
-        </p>
-      ) : null}
-      {query.error === "magic" ? (
-        <p className="text-destructive-text mb-4 text-sm" role="alert">
-          {translate("magicInvalid")}
-        </p>
-      ) : null}
-      {query.error && query.error !== "magic" ? (
-        <p className="text-destructive-text mb-4 text-sm" role="alert">
-          {translate("ssoFailed")}
-        </p>
-      ) : null}
+      <div className="flex flex-col gap-4">
+        {query.reset ? (
+          <div role="status">
+            <InfoCallout tone="info">{translate("resetDone")}</InfoCallout>
+          </div>
+        ) : null}
+        {query.invited ? (
+          <div role="status">
+            <InfoCallout tone="info">{translate("inviteDone")}</InfoCallout>
+          </div>
+        ) : null}
+        {query.error === "magic" ? (
+          <div role="alert">
+            <InfoCallout tone="warning">
+              {translate("magicInvalid")}
+            </InfoCallout>
+          </div>
+        ) : null}
+        {query.error && query.error !== "magic" ? (
+          <div role="alert">
+            <InfoCallout tone="warning">{translate("ssoFailed")}</InfoCallout>
+          </div>
+        ) : null}
+      </div>
 
       <LearnerLoginForm
         next={next}

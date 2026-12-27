@@ -13,6 +13,7 @@ import type {
   LearningPageNeighbors,
   LearningPageRow,
 } from "@/lib/db/learning";
+import { formatLearnerRanks } from "@/lib/learning/ranks";
 import { estimateReadMinutes } from "@/lib/learning/read-time";
 
 function pageHref(link: { slug: string; isHome: boolean }): string {
@@ -43,21 +44,14 @@ export async function LearningPageView({
           discipline: rule.discipline.name,
         }),
   );
-  const currentRankLabel =
-    currentRanks && currentRanks.length > 0
-      ? currentRanks
-          .map((rank) =>
-            rank.beltName
-              ? translate("rankEntry", {
-                  discipline: rank.disciplineName,
-                  belt: rank.beltName,
-                })
-              : translate("rankEntryNoBelt", {
-                  discipline: rank.disciplineName,
-                }),
-          )
-          .join(" · ")
-      : null;
+  const currentRankLabel = currentRanks
+    ? formatLearnerRanks(currentRanks, {
+        entry: (discipline, belt) =>
+          translate("rankEntry", { discipline, belt }),
+        entryNoBelt: (discipline) =>
+          translate("rankEntryNoBelt", { discipline }),
+      })
+    : null;
 
   return (
     <article className="flex flex-col gap-5">

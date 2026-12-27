@@ -6,6 +6,7 @@ import { useActionState } from "react";
 import { useTranslations } from "next-intl";
 import { CheckCircle2 } from "lucide-react";
 
+import { InfoCallout } from "@/components/info-callout";
 import { Input } from "@/components/ui/input";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { FormField } from "@/components/ui/form-field";
@@ -76,9 +77,9 @@ export function InviteAcceptForm({
       ) : null}
 
       {state && "error" in state ? (
-        <p className="text-destructive-text text-sm" role="alert">
-          {state.error}
-        </p>
+        <div role="alert">
+          <InfoCallout tone="warning">{state.error}</InfoCallout>
+        </div>
       ) : null}
 
       <SubmitButton
