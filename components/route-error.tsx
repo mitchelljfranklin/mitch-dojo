@@ -14,6 +14,7 @@ export function RouteError({
   fullHeight = false,
   headingLevel = 1,
   liveAlert = "alert",
+  className,
 }: {
   title: string;
   description: string;
@@ -23,6 +24,7 @@ export function RouteError({
   fullHeight?: boolean;
   headingLevel?: 1 | 2;
   liveAlert?: "alert" | "status";
+  className?: string;
 }) {
   const Heading = headingLevel === 2 ? "h2" : "h1";
   return (
@@ -32,6 +34,7 @@ export function RouteError({
       className={cn(
         "flex flex-col items-center justify-center gap-4 p-8 text-center",
         fullHeight ? "min-h-svh" : "min-h-64",
+        className,
       )}
     >
       <Heading className="text-2xl font-semibold tracking-tight">

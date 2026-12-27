@@ -1,6 +1,8 @@
 import ReactMarkdown, { type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
 
+import { cn } from "@/lib/utils";
+
 const components: Components = {
   a: ({ href, children, ...props }) => {
     const external = href?.startsWith("http");
@@ -60,11 +62,20 @@ const components: Components = {
   ),
 };
 
-export function MarkdownContent({ markdown }: { markdown: string }) {
+export function MarkdownContent({
+  markdown,
+  className,
+}: {
+  markdown: string;
+  className?: string;
+}) {
   return (
     <div
       dir="auto"
-      className="prose prose-sm dark:prose-invert max-w-none break-words"
+      className={cn(
+        "prose prose-sm dark:prose-invert max-w-none break-words",
+        className,
+      )}
     >
       <ReactMarkdown remarkPlugins={[remarkGfm]} components={components}>
         {markdown}

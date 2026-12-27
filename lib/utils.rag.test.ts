@@ -36,6 +36,16 @@ describe("RAG score helpers", () => {
     expect(ScoreThresholds.amber).toBe(0.6);
   });
 
+  it("honours custom score thresholds", () => {
+    const thresholds = { green: 0.7, amber: 0.4 };
+    expect(ragTextClass(0.75, thresholds)).toBe("text-[var(--rag-green-text)]");
+    expect(ragTextClass(0.5, thresholds)).toBe("text-[var(--rag-amber-text)]");
+    expect(ragTextClass(0.3, thresholds)).toBe("text-[var(--rag-red-text)]");
+    expect(ragTintClass(0.75, thresholds)).toBe(
+      "bg-[var(--rag-green)]/10 text-[var(--rag-green-text)]",
+    );
+  });
+
   it("maps incident severity to the RAG tint palette (higher is worse)", () => {
     expect(incidentSeverityTintClass("SERIOUS")).toBe(
       "bg-[var(--rag-red)]/10 text-[var(--rag-red-text)]",

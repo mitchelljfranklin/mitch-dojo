@@ -168,6 +168,8 @@ export function StatCard({
 type ScoreStatCardProps = {
   label: string;
   score: number | null;
+  icon?: React.ReactNode;
+  tone?: StatTone;
   note?: string;
   thresholds?: { green: number; amber: number };
 };
@@ -175,29 +177,36 @@ type ScoreStatCardProps = {
 export function ScoreStatCard({
   label,
   score,
+  icon,
+  tone = "neutral",
   note,
   thresholds = ScoreThresholds,
 }: ScoreStatCardProps) {
   const percent = score !== null ? Math.round(score * 100) : null;
-  const usesDefaultThresholds =
-    thresholds.green === ScoreThresholds.green &&
-    thresholds.amber === ScoreThresholds.amber;
-  const tone = usesDefaultThresholds
-    ? ragTextClass(score)
-    : score === null
-      ? "text-muted-foreground"
-      : score >= thresholds.green
-        ? "text-[var(--rag-green-text)]"
-        : score >= thresholds.amber
-          ? "text-[var(--rag-amber-text)]"
-          : "text-[var(--rag-red-text)]";
 
   return (
     <div className="bg-card border-border/60 rounded-xl border p-6 shadow-sm">
-      <span className="text-muted-foreground font-subtext tracking-label text-xs font-bold uppercase">
-        {label}
-      </span>
-      <p className={cn("text-2xl font-semibold tabular-nums", tone)}>
+      <div className="flex items-start justify-between gap-2">
+        <span className="text-muted-foreground font-subtext tracking-label text-xs font-bold uppercase">
+          {label}
+        </span>
+        {icon ? (
+          <span
+            className={cn(
+              "grid size-8 shrink-0 place-items-center rounded-lg",
+              ICON_TILE[tone],
+            )}
+          >
+            {icon}
+          </span>
+        ) : null}
+      </div>
+      <p
+        className={cn(
+          "text-2xl font-semibold tabular-nums",
+          ragTextClass(score, thresholds),
+        )}
+      >
         {percent !== null ? `${percent}%` : "—"}
       </p>
       {note ? <p className="text-muted-foreground text-xs">{note}</p> : null}
