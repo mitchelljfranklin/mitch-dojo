@@ -1,4 +1,12 @@
-import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  afterAll,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
 import type { Prisma } from "../../prisma/generated/prisma/client";
 
 import { prisma } from "@/lib/prisma";
@@ -48,9 +56,7 @@ let savedEmailRows: {
   value: Prisma.InputJsonValue;
   isSecret: boolean;
 }[] = [];
-let savedCommunications: Awaited<
-  ReturnType<typeof getCommunicationsSettings>
->;
+let savedCommunications: Awaited<ReturnType<typeof getCommunicationsSettings>>;
 
 function form(studentIdValue: string): FormData {
   const data = new FormData();
@@ -60,9 +66,7 @@ function form(studentIdValue: string): FormData {
 
 function todayBirthday(): Date {
   const now = new Date();
-  return new Date(
-    Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()),
-  );
+  return new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));
 }
 
 beforeAll(async () => {
@@ -200,16 +204,12 @@ describe.skipIf(!hasTestDatabase)("sendBirthdayWishAction", () => {
 
     const celebrationsAfterSend = await getCelebrations();
     expect(
-      celebrationsAfterSend.birthdays.find(
-        (row) => row.studentId === studentId,
-      )?.wishSent,
+      celebrationsAfterSend.birthdays.find((row) => row.studentId === studentId)
+        ?.wishSent,
     ).toBe(true);
 
     // Dedupe: a SENT log blocks another send this year.
-    const duplicate = await sendBirthdayWishAction(
-      undefined,
-      form(studentId),
-    );
+    const duplicate = await sendBirthdayWishAction(undefined, form(studentId));
     expect(duplicate && "error" in duplicate).toBe(true);
     expect(
       await prisma.notificationLog.count({ where: { assessmentId: dedupKey } }),
@@ -221,10 +221,7 @@ describe.skipIf(!hasTestDatabase)("sendBirthdayWishAction", () => {
       where: { id: studentId },
       data: { emailOptOut: true },
     });
-    const optedOut = await sendBirthdayWishAction(
-      undefined,
-      form(studentId),
-    );
+    const optedOut = await sendBirthdayWishAction(undefined, form(studentId));
     expect(optedOut && "error" in optedOut).toBe(true);
 
     await prisma.student.update({
@@ -234,10 +231,7 @@ describe.skipIf(!hasTestDatabase)("sendBirthdayWishAction", () => {
         dateOfBirth: new Date(Date.UTC(2000, 0, 1)),
       },
     });
-    const notToday = await sendBirthdayWishAction(
-      undefined,
-      form(studentId),
-    );
+    const notToday = await sendBirthdayWishAction(undefined, form(studentId));
     expect(notToday && "error" in notToday).toBe(true);
 
     expect(
@@ -259,10 +253,7 @@ describe.skipIf(!hasTestDatabase)("sendBirthdayWishAction", () => {
     });
 
     await updateCommunicationsSettings({ birthdayEmailsEnabled: false });
-    const disabled = await sendBirthdayWishAction(
-      undefined,
-      form(studentId),
-    );
+    const disabled = await sendBirthdayWishAction(undefined, form(studentId));
     expect(disabled && "error" in disabled).toBe(true);
 
     const celebrations = await getCelebrations();

@@ -78,10 +78,6 @@ export function AttendanceForm({
   const translateAttendance = useTranslations("Attendance");
   const translateForm = useTranslations("Attendance.form");
   const translateStatus = useTranslations("Attendance.status");
-  const [state, formAction, isPending] = useActionState<
-    AttendanceActionState,
-    FormData
-  >(saveAttendanceAction, undefined);
   const [statuses, setStatuses] = useState<
     Record<string, AttendanceStatusOrNull>
   >(() =>
@@ -91,6 +87,16 @@ export function AttendanceForm({
   );
   const [notes, setNotes] = useState(initialNotes);
   const [searchQuery, setSearchQuery] = useState("");
+  const [state, formAction, isPending] = useActionState<
+    AttendanceActionState,
+    FormData
+  >(async (previousState, formData) => {
+    const result = await saveAttendanceAction(previousState, formData);
+    if (result?.ok) {
+      setNotes((current) => current.trim());
+    }
+    return result;
+  }, undefined);
   useActionFeedback(state);
 
   const initialStatuses = useMemo(
@@ -107,11 +113,6 @@ export function AttendanceForm({
         (statuses[student.studentId] ?? null) !==
         (initialStatuses[student.studentId] ?? null),
     );
-
-  useEffect(() => {
-    if (!state?.ok) return;
-    setNotes((current) => current.trim());
-  }, [state]);
 
   useEffect(() => {
     if (!dirty) return;

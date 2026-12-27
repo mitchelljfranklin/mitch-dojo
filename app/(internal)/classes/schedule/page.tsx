@@ -153,11 +153,7 @@ export default async function SchedulePage({
     const items = itemsByWeekday.get(day.weekday) ?? [];
     for (const item of items) {
       const cancellation = cancellationMap.get(
-        cancelledSessionKey(
-          item.slot.courseId,
-          day.date,
-          item.slot.startTime,
-        ),
+        cancelledSessionKey(item.slot.courseId, day.date, item.slot.startTime),
       );
       if (cancellation) {
         item.cancelled = true;

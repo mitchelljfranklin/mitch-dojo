@@ -29,15 +29,15 @@ afterAll(() => {
 describe("schedule week helpers", () => {
   it("starts weeks on Monday across the UTC calendar date", () => {
     // 2026-12-27 is a Sunday; the Monday of that week is 2026-12-21.
-    expect(
-      weekIso(startOfWeekMonday(calendarDateUtcStart("2026-12-27"))),
-    ).toBe("2026-12-21");
-    expect(
-      weekIso(startOfWeekMonday(calendarDateUtcStart("2026-12-23"))),
-    ).toBe("2026-12-21");
-    expect(
-      weekIso(startOfWeekMonday(calendarDateUtcStart("2026-12-21"))),
-    ).toBe("2026-12-21");
+    expect(weekIso(startOfWeekMonday(calendarDateUtcStart("2026-12-27")))).toBe(
+      "2026-12-21",
+    );
+    expect(weekIso(startOfWeekMonday(calendarDateUtcStart("2026-12-23")))).toBe(
+      "2026-12-21",
+    );
+    expect(weekIso(startOfWeekMonday(calendarDateUtcStart("2026-12-21")))).toBe(
+      "2026-12-21",
+    );
   });
 
   it("parses valid week anchors as UTC Mondays and falls back for invalid input", () => {

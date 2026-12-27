@@ -128,7 +128,9 @@ describe.skipIf(!hasTestDatabase)("saveAttendanceAction", () => {
     const result = await saveAttendanceAction(undefined, form);
     expect(result?.ok).toBe(false);
     expect(
-      await prisma.attendance.count({ where: { sessionId: cancelledSessionId } }),
+      await prisma.attendance.count({
+        where: { sessionId: cancelledSessionId },
+      }),
     ).toBe(0);
     const session = await prisma.classSession.findUniqueOrThrow({
       where: { id: cancelledSessionId },

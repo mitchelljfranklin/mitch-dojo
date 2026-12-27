@@ -449,10 +449,7 @@ export async function getRevenueReport(
   let outstandingCents = 0;
   let outstandingInvoices = 0;
   for (const invoice of openInvoices) {
-    const balance = Math.max(
-      0,
-      computeInvoiceFinancials(invoice).balanceCents,
-    );
+    const balance = Math.max(0, computeInvoiceFinancials(invoice).balanceCents);
     if (balance <= 0) continue;
     outstandingCents += balance;
     outstandingInvoices += 1;

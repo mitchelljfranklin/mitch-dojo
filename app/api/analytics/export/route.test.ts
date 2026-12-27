@@ -49,7 +49,9 @@ describe("analytics CSV export location validation", () => {
 
   it("passes valid locations and falls back to all locations for unknown ids", async () => {
     const valid = await GET(
-      new Request("http://localhost/api/analytics/export?range=30d&location=loc-2"),
+      new Request(
+        "http://localhost/api/analytics/export?range=30d&location=loc-2",
+      ),
     );
     expect(valid.status).toBe(200);
     expect(mocks.getAnalyticsOverview).toHaveBeenLastCalledWith(
