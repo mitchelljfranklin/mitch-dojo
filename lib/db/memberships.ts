@@ -512,9 +512,16 @@ export function computeInvoiceFinancials(invoice: {
   return { totalCents, paidCents, balanceCents: totalCents - paidCents };
 }
 
+export type CreateInvoiceLineItem = {
+  description: string;
+  quantity: number;
+  unitPriceCents: number;
+};
+
 export type CreateInvoiceInput = {
   studentId: string;
-  planId: string;
+  planId?: string | null;
+  items?: CreateInvoiceLineItem[];
   issueDate: Date;
   dueDate: Date;
   notes: string | null;
@@ -524,15 +531,32 @@ export type CreateInvoiceInput = {
 };
 
 export async function createInvoice(input: CreateInvoiceInput) {
-  const plan = await prisma.membershipPlan.findUnique({
-    where: { id: input.planId },
-  });
-  if (!plan) {
-    throw new Error("That plan no longer exists.");
+  let lineItems = input.items?.filter((item) => item.quantity > 0) ?? [];
+  if (lineItems.length === 0) {
+    if (!input.planId) {
+      throw new Error("Add at least one line item.");
+    }
+    const plan = await prisma.membershipPlan.findUnique({
+      where: { id: input.planId },
+    });
+    if (!plan) {
+      throw new Error("That plan no longer exists.");
+    }
+    lineItems = [
+      {
+        description: plan.name,
+        quantity: 1,
+        unitPriceCents: plan.priceCents,
+      },
+    ];
   }
 
   const { taxRatePercent, taxLabel: label } = await getMembershipsSettings();
-  const taxCents = Math.round(plan.priceCents * (taxRatePercent / 100));
+  const subtotalCents = lineItems.reduce(
+    (sum, item) => sum + item.quantity * item.unitPriceCents,
+    0,
+  );
+  const taxCents = Math.round(subtotalCents * (taxRatePercent / 100));
 
   return createInvoiceWithNumberRetry((number) =>
     prisma.invoice.create({
@@ -549,11 +573,11 @@ export async function createInvoice(input: CreateInvoiceInput) {
         notes: input.notes,
         createdById: input.createdById ?? null,
         items: {
-          create: {
-            description: plan.name,
-            quantity: 1,
-            unitPriceCents: plan.priceCents,
-          },
+          create: lineItems.map((item) => ({
+            description: item.description,
+            quantity: item.quantity,
+            unitPriceCents: item.unitPriceCents,
+          })),
         },
       },
     }),

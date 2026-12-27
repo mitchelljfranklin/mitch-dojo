@@ -80,12 +80,46 @@ export const enrollmentSchema = z.object({
 
 export type EnrollmentInput = z.infer<typeof enrollmentSchema>;
 
-export const invoiceSchema = z.object({
-  studentId: z.string().min(1, "Choose a student"),
-  planId: z.string().min(1, "Choose a plan"),
-  dueDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Enter a valid due date"),
-  notes: z.string().trim().max(500).optional().default(""),
+export const invoiceLineItemSchema = z.object({
+  description: z
+    .string()
+    .trim()
+    .min(1, "Enter an item description")
+    .max(200, "Keep the description to 200 characters or fewer"),
+  quantity: z.coerce
+    .number()
+    .int("Quantity must be a whole number")
+    .min(1, "Quantity must be at least 1")
+    .max(999, "Quantity must be 999 or fewer"),
+  unitPrice: priceInputSchema.refine((cents) => cents > 0, {
+    message: "Unit price must be greater than zero",
+  }),
 });
+
+export type InvoiceLineItemInput = z.infer<typeof invoiceLineItemSchema>;
+
+export const invoiceSchema = z
+  .object({
+    studentId: z.string().trim().min(1, "Choose a student"),
+    planId: z.string().trim().optional().default(""),
+    issueDate: z
+      .string()
+      .regex(/^\d{4}-\d{2}-\d{2}$/, "Enter a valid issue date")
+      .refine(isValidCalendarDate, "Enter a valid issue date"),
+    dueDate: z
+      .string()
+      .regex(/^\d{4}-\d{2}-\d{2}$/, "Enter a valid due date")
+      .refine(isValidCalendarDate, "Enter a valid due date"),
+    notes: z.string().trim().max(500).optional().default(""),
+    items: z
+      .array(invoiceLineItemSchema)
+      .min(1, "Add at least one line item")
+      .max(50, "An invoice can have at most 50 line items"),
+  })
+  .refine((invoice) => invoice.dueDate >= invoice.issueDate, {
+    message: "Due date cannot be before the issue date",
+    path: ["dueDate"],
+  });
 
 export type InvoiceInput = z.infer<typeof invoiceSchema>;
 

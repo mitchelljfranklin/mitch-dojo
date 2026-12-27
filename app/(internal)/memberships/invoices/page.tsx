@@ -48,7 +48,8 @@ export default async function InvoicesPage({
 }: InvoicesPageProps) {
   const user = await requirePermission(PERMISSIONS.MEMBERSHIPS_VIEW);
   const canEdit = hasPermission(user.permissions, PERMISSIONS.MEMBERSHIPS_EDIT);
-  const { currency } = await getMembershipsSettings();
+  const membershipsSettings = await getMembershipsSettings();
+  const { currency } = membershipsSettings;
   const translate = await getTranslations("Memberships.invoices");
   const translateMemberships = await getTranslations("Memberships");
   const formatter = await getFormatter();
@@ -185,6 +186,9 @@ export default async function InvoicesPage({
                 students={invoiceStudents}
                 plans={invoicePlans}
                 locations={invoiceLocations}
+                invoiceDueDays={membershipsSettings.invoiceDueDays}
+                taxRatePercent={membershipsSettings.taxRatePercent}
+                taxLabel={membershipsSettings.taxLabel}
               />
             ) : null}
           </>

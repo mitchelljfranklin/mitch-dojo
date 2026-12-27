@@ -200,13 +200,36 @@ export type StudentListResult = {
 };
 
 export async function listInvoiceableStudents(): Promise<
-  { id: string; firstName: string; lastName: string }[]
+  {
+    id: string;
+    firstName: string;
+    lastName: string;
+    activePlan: { id: string; name: string; priceCents: number } | null;
+  }[]
 > {
-  return prisma.student.findMany({
+  const students = await prisma.student.findMany({
     where: { status: { in: ["ACTIVE", "TRIAL"] } },
-    select: { id: true, firstName: true, lastName: true },
+    select: {
+      id: true,
+      firstName: true,
+      lastName: true,
+      enrollments: {
+        where: { status: "ACTIVE" },
+        orderBy: [{ startDate: "desc" }],
+        take: 1,
+        select: {
+          plan: { select: { id: true, name: true, priceCents: true } },
+        },
+      },
+    },
     orderBy: [{ lastName: "asc" }, { firstName: "asc" }],
   });
+  return students.map((student) => ({
+    id: student.id,
+    firstName: student.firstName,
+    lastName: student.lastName,
+    activePlan: student.enrollments[0]?.plan ?? null,
+  }));
 }
 
 export async function listStudents(

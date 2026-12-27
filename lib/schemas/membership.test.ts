@@ -5,6 +5,7 @@ import {
   bulkPaymentSchema,
   enrollmentCsvRowSchema,
   enrollmentSchema,
+  invoiceSchema,
   membershipPlanSchema,
   paymentSchema,
   priceInputSchema,
@@ -211,6 +212,56 @@ describe("payment reference rules", () => {
         method: "CASH",
         paidAt: "2026-12-27",
         reference: "r".repeat(121),
+      }).success,
+    ).toBe(false);
+  });
+});
+
+describe("invoiceSchema", () => {
+  const base = {
+    studentId: "s1",
+    planId: "p1",
+    issueDate: "2026-12-27",
+    dueDate: "2027-01-10",
+    notes: "",
+    items: [{ description: "Grading fee", quantity: "1", unitPrice: "65.00" }],
+  };
+
+  it("accepts manual line items and converts prices to cents", () => {
+    const result = invoiceSchema.safeParse(base);
+    expect(result.success).toBe(true);
+    if (result.success) {
+      expect(result.data.items[0]).toEqual({
+        description: "Grading fee",
+        quantity: 1,
+        unitPrice: 6500,
+      });
+    }
+  });
+
+  it("rejects empty items, bad quantities, zero prices and due before issue", () => {
+    expect(invoiceSchema.safeParse({ ...base, items: [] }).success).toBe(false);
+    expect(
+      invoiceSchema.safeParse({
+        ...base,
+        items: [{ description: "Fee", quantity: "0", unitPrice: "10" }],
+      }).success,
+    ).toBe(false);
+    expect(
+      invoiceSchema.safeParse({
+        ...base,
+        items: [{ description: "Fee", quantity: "1", unitPrice: "0" }],
+      }).success,
+    ).toBe(false);
+    expect(
+      invoiceSchema.safeParse({ ...base, dueDate: "2026-12-01" }).success,
+    ).toBe(false);
+    expect(
+      invoiceSchema.safeParse({
+        ...base,
+        items: [
+          { description: "x".repeat(201), quantity: "1", unitPrice: "10" },
+        ],
       }).success,
     ).toBe(false);
   });

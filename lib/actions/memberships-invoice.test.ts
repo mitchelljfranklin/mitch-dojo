@@ -1,0 +1,149 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const mocks = vi.hoisted(() => ({
+  requirePermission: vi.fn(),
+  getTranslations: vi.fn(async () => (key: string) => key),
+  createInvoice: vi.fn(),
+  logAudit: vi.fn(),
+  prisma: {
+    student: { findUnique: vi.fn() },
+    location: { findUnique: vi.fn() },
+  },
+}));
+
+vi.mock("@/lib/auth", () => ({
+  requirePermission: mocks.requirePermission,
+  getCurrentUser: vi.fn(async () => ({ id: "staff-1" })),
+}));
+vi.mock("next-intl/server", () => ({
+  getTranslations: mocks.getTranslations,
+}));
+vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
+vi.mock("next/navigation", () => ({ redirect: vi.fn() }));
+vi.mock("@/lib/prisma", () => ({ prisma: mocks.prisma }));
+vi.mock("@/lib/db/memberships", () => ({
+  createMembershipPlan: vi.fn(),
+  deleteMembershipPlan: vi.fn(),
+  enrollStudent: vi.fn(),
+  endEnrollment: vi.fn(),
+  generateDueInvoices: vi.fn(),
+  listMembershipPlans: vi.fn(),
+  pauseEnrollment: vi.fn(),
+  recordBulkPayments: vi.fn(),
+  recordPayment: vi.fn(),
+  resumeEnrollment: vi.fn(),
+  setMembershipPlanActive: vi.fn(),
+  startOfToday: vi.fn(),
+  updateMembershipPlan: vi.fn(),
+  voidInvoice: vi.fn(),
+  createInvoice: mocks.createInvoice,
+  deletePayment: vi.fn(),
+}));
+vi.mock("@/lib/db/audit", () => ({
+  logAudit: mocks.logAudit,
+  AUDIT_ACTIONS: { CREATE_INVOICE: "CREATE_INVOICE" },
+}));
+vi.mock("@/lib/settings", () => ({
+  getMembershipsSettings: vi.fn(),
+}));
+vi.mock("@/lib/email/payment-reminder", () => ({
+  sendManualPaymentReminder: vi.fn(),
+}));
+vi.mock("@/lib/db/students", () => ({ findStudentForImport: vi.fn() }));
+
+const { createInvoiceAction } = await import("./memberships");
+
+function form(
+  fields: Record<string, string>,
+  items: { description: string; quantity: string; unitPrice: string }[],
+): FormData {
+  const data = new FormData();
+  for (const [key, value] of Object.entries(fields)) data.append(key, value);
+  for (const item of items) {
+    data.append("itemDescription", item.description);
+    data.append("itemQuantity", item.quantity);
+    data.append("itemUnitPrice", item.unitPrice);
+  }
+  return data;
+}
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  mocks.requirePermission.mockResolvedValue({ id: "staff-1" });
+  mocks.prisma.student.findUnique.mockResolvedValue({ id: "s1" });
+  mocks.prisma.location.findUnique.mockResolvedValue({ id: "loc1" });
+  mocks.createInvoice.mockResolvedValue({ id: "inv1", number: 9045 });
+  mocks.logAudit.mockResolvedValue(undefined);
+});
+
+describe("createInvoiceAction", () => {
+  it("returns field errors for invalid line items and dates", async () => {
+    const result = await createInvoiceAction(
+      undefined,
+      form(
+        {
+          studentId: "s1",
+          issueDate: "2026-12-27",
+          dueDate: "2026-12-01",
+        },
+        [{ description: "", quantity: "0", unitPrice: "0" }],
+      ),
+    );
+    expect(mocks.createInvoice).not.toHaveBeenCalled();
+    expect(result).toMatchObject({
+      fieldErrors: {
+        "items.0.description": "itemDescriptionRequired",
+        "items.0.quantity": "quantityInvalid",
+        "items.0.unitPrice": "priceInvalid",
+        dueDate: "dueBeforeIssue",
+      },
+    });
+  });
+
+  it("creates a manual invoice from items with issue/due dates and no plan", async () => {
+    const result = await createInvoiceAction(
+      undefined,
+      form(
+        {
+          studentId: "s1",
+          planId: "NONE",
+          issueDate: "2026-12-27",
+          dueDate: "2027-01-10",
+          locationId: "loc1",
+          notes: "Grading fee",
+        },
+        [
+          {
+            description: "Karate grading fee",
+            quantity: "2",
+            unitPrice: "32.50",
+          },
+        ],
+      ),
+    );
+    expect(result).toEqual({ ok: true, message: "created" });
+    expect(mocks.createInvoice).toHaveBeenCalledWith(
+      expect.objectContaining({
+        studentId: "s1",
+        planId: null,
+        items: [
+          {
+            description: "Karate grading fee",
+            quantity: 2,
+            unitPriceCents: 3250,
+          },
+        ],
+        issueDate: new Date("2026-12-27T00:00:00.000Z"),
+        dueDate: new Date("2027-01-10T00:00:00.000Z"),
+        locationId: "loc1",
+      }),
+    );
+    expect(mocks.logAudit).toHaveBeenCalledWith(
+      "staff-1",
+      "CREATE_INVOICE",
+      "Invoice",
+      "#9045",
+      { studentId: "s1", planId: null, itemCount: 1 },
+    );
+  });
+});

@@ -46,7 +46,9 @@ import {
 } from "@/lib/schemas/membership";
 
 export type MembershipActionState =
-  { error: string } | { ok: true; message: string } | undefined;
+  | { error: string; fieldErrors?: Record<string, string> }
+  | { ok: true; message: string }
+  | undefined;
 
 function isUniqueNameError(error: unknown): boolean {
   return error instanceof Error && error.message.includes("Unique constraint");
@@ -336,6 +338,50 @@ export async function resumeEnrollmentAction(formData: FormData) {
 
 // --------------- invoices ---------------
 
+function invoiceIssueMessage(
+  issue: { path: readonly PropertyKey[]; message: string },
+  translate: (key: string) => string,
+): { field: string; message: string } {
+  const [first, second, third] = issue.path;
+  if (first === "items") {
+    if (typeof second === "number" && typeof third === "string") {
+      const key =
+        third === "description"
+          ? issue.message.includes("200")
+            ? "itemDescriptionTooLong"
+            : "itemDescriptionRequired"
+          : third === "quantity"
+            ? "quantityInvalid"
+            : "priceInvalid";
+      return { field: `items.${second}.${third}`, message: translate(key) };
+    }
+    return {
+      field: "items",
+      message: issue.message.includes("50")
+        ? translate("tooManyItems")
+        : translate("itemsRequired"),
+    };
+  }
+  if (first === "studentId") {
+    return { field: "studentId", message: translate("studentRequired") };
+  }
+  if (first === "issueDate") {
+    return { field: "issueDate", message: translate("issueInvalid") };
+  }
+  if (first === "dueDate") {
+    return {
+      field: "dueDate",
+      message: issue.message.includes("before")
+        ? translate("dueBeforeIssue")
+        : translate("dueInvalid"),
+    };
+  }
+  if (first === "notes") {
+    return { field: "notes", message: translate("notesTooLong") };
+  }
+  return { field: String(first ?? "form"), message: translate("invalid") };
+}
+
 // Feeds useActionState — must not revalidatePath (see AGENTS.md).
 export async function createInvoiceAction(
   previousState: MembershipActionState,
@@ -344,14 +390,48 @@ export async function createInvoiceAction(
   const user = await requirePermission(PERMISSIONS.MEMBERSHIPS_EDIT);
   const translate = await getTranslations("Memberships.invoices.new");
 
+  const descriptions = formData.getAll("itemDescription").map(String);
+  const quantities = formData.getAll("itemQuantity").map(String);
+  const prices = formData.getAll("itemUnitPrice").map(String);
+  const items = descriptions.map((description, index) => ({
+    description,
+    quantity: quantities[index] ?? "1",
+    unitPrice: prices[index] ?? "",
+  }));
+  const planRaw = getField(formData, "planId");
+
   const parsed = invoiceSchema.safeParse({
     studentId: getField(formData, "studentId"),
-    planId: getField(formData, "planId"),
+    planId: planRaw === "NONE" ? "" : planRaw,
+    issueDate: getField(formData, "issueDate"),
     dueDate: getField(formData, "dueDate"),
     notes: getField(formData, "notes") ?? "",
+    items,
   });
   if (!parsed.success) {
-    return { error: translate("invalid") };
+    const fieldErrors: Record<string, string> = {};
+    let firstMessage = translate("invalid");
+    for (const issue of parsed.error.issues) {
+      const mapped = invoiceIssueMessage(issue, translate);
+      if (!(mapped.field in fieldErrors)) {
+        fieldErrors[mapped.field] = mapped.message;
+      }
+      if (firstMessage === translate("invalid")) {
+        firstMessage = mapped.message;
+      }
+    }
+    return { error: firstMessage, fieldErrors };
+  }
+
+  const student = await prisma.student.findUnique({
+    where: { id: parsed.data.studentId },
+    select: { id: true },
+  });
+  if (!student) {
+    return {
+      error: translate("studentMissing"),
+      fieldErrors: { studentId: translate("studentMissing") },
+    };
   }
 
   // Optional location: "SCHOOL_WIDE" is the picker's no-location value.
@@ -364,14 +444,22 @@ export async function createInvoiceAction(
       select: { id: true },
     });
     if (!location) {
-      return { error: translate("locationMissing") };
+      return {
+        error: translate("locationMissing"),
+        fieldErrors: { locationId: translate("locationMissing") },
+      };
     }
   }
 
   const invoice = await createInvoice({
     studentId: parsed.data.studentId,
-    planId: parsed.data.planId,
-    issueDate: startOfToday(),
+    planId: parsed.data.planId.length > 0 ? parsed.data.planId : null,
+    items: parsed.data.items.map((item) => ({
+      description: item.description,
+      quantity: item.quantity,
+      unitPriceCents: item.unitPrice,
+    })),
+    issueDate: calendarDateUtcStart(parsed.data.issueDate),
     dueDate: calendarDateUtcStart(parsed.data.dueDate),
     notes: parsed.data.notes.length > 0 ? parsed.data.notes : null,
     locationId,
@@ -383,7 +471,11 @@ export async function createInvoiceAction(
     AUDIT_ACTIONS.CREATE_INVOICE,
     "Invoice",
     `#${invoice.number}`,
-    { studentId: parsed.data.studentId, planId: parsed.data.planId },
+    {
+      studentId: parsed.data.studentId,
+      planId: parsed.data.planId.length > 0 ? parsed.data.planId : null,
+      itemCount: parsed.data.items.length,
+    },
   );
   return {
     ok: true,

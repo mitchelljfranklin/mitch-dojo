@@ -27,6 +27,7 @@ type ComboboxProps = {
   placeholder: string;
   emptyText: string;
   value?: string;
+  onValueChange?: (value: string) => void;
   required?: boolean;
   className?: string;
   id?: string;
@@ -40,6 +41,7 @@ export function Combobox({
   placeholder,
   emptyText,
   value: defaultValue,
+  onValueChange,
   required,
   className,
   id,
@@ -83,6 +85,7 @@ export function Combobox({
                     value={option.label}
                     onSelect={() => {
                       setSelectedId(option.id);
+                      onValueChange?.(option.id);
                       setOpen(false);
                     }}
                   >
