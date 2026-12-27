@@ -2223,7 +2223,41 @@
         "retried": "L'e-mail a été réessayé avec succès.",
         "retentionSaved": "Conservation du journal des e-mails enregistrée."
       },
-      "emptyFirst": "Aucun e-mail envoyé pour l'instant."
+      "emptyFirst": "Aucun e-mail envoyé pour l'instant.",
+      "summary": {
+        "failed24h": "Failed in 24h",
+        "failed24hNote": "Recent delivery failures",
+        "failedTotal": "Failed total",
+        "failedTotalNote": "All failed sends",
+        "sentTotal": "Sent",
+        "sentTotalNote": "All delivered sends"
+      },
+      "tabs": {
+        "aria": "Filter emails by status",
+        "all": "All"
+      },
+      "toggle": {
+        "expand": "Show details for {recipient}",
+        "collapse": "Hide details for {recipient}"
+      },
+      "entry": {
+        "title": "Selected entry",
+        "dedupKey": "Dedup key",
+        "none": "—",
+        "sentBy": "Sent by",
+        "recipient": "Recipient",
+        "subject": "Subject",
+        "type": "Type",
+        "sentAt": "Sent at",
+        "error": "Full error",
+        "noError": "No error recorded."
+      },
+      "notRetryable": {
+        "prefix": "Not retryable here",
+        "reset": "Reset links are single-use — ask the user to request a new reset.",
+        "booking": "Booking details only exist in the booking — contact the prospect directly.",
+        "unsupported": "This email type cannot be rebuilt automatically."
+      }
     },
     "memberships": {
       "metaTitle": "[object Object] — Adhésions",

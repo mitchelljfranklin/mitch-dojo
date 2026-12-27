@@ -33,6 +33,17 @@ export const RETRYABLE_EMAIL_LOG_TYPES = new Set<string>([
   "TEST",
 ]);
 
+export type EmailLogNonRetryableReason = "reset" | "booking" | "unsupported";
+
+export function emailLogNonRetryableReason(
+  type: string,
+): EmailLogNonRetryableReason | null {
+  if (RETRYABLE_EMAIL_LOG_TYPES.has(type)) return null;
+  if (type === "RESET") return "reset";
+  if (type === "BOOKING") return "booking";
+  return "unsupported";
+}
+
 export type EmailLogEntry = {
   id: string;
   type: string;

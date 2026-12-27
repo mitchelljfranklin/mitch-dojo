@@ -3,12 +3,14 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { PageHeader } from "@/components/page-header";
 import { SectionCard } from "@/components/section-card";
-import { Inbox } from "lucide-react";
+import { StatCard } from "@/components/stat-card";
+import { CheckCircle2, Inbox, TriangleAlert, XCircle } from "lucide-react";
 
 import { PageSkeleton } from "@/components/page-skeleton";
 import { FlashToast } from "@/components/flash-toast";
 import { requirePermission } from "@/lib/auth";
 import { PERMISSIONS, hasPermission } from "@/lib/permissions";
+import { getEmailLogSummary } from "@/lib/db/email-log";
 import { getEmailLogRetention } from "@/lib/settings";
 
 import { EmailLogContent } from "../email-log-content";
@@ -30,8 +32,11 @@ export default async function AdminEmailLogPage({
   const user = await requirePermission(PERMISSIONS.AUDIT_VIEW);
   const canRetry = hasPermission(user.permissions, PERMISSIONS.SETTINGS_MANAGE);
   const translate = await getTranslations("Admin.emailLog");
-  const emailLogRetention = await getEmailLogRetention();
   const query = await searchParams;
+  const [emailLogRetention, summary] = await Promise.all([
+    getEmailLogRetention(),
+    getEmailLogSummary(),
+  ]);
 
   return (
     <div className="flex flex-col gap-6">
@@ -43,6 +48,30 @@ export default async function AdminEmailLogPage({
         title={translate("title")}
         description={translate("subtitle")}
       />
+
+      <div className="grid gap-4 sm:grid-cols-3">
+        <StatCard
+          label={translate("summary.failed24h")}
+          value={summary.failedLast24h}
+          note={translate("summary.failed24hNote")}
+          tone="warning"
+          icon={<TriangleAlert aria-hidden="true" className="size-4" />}
+        />
+        <StatCard
+          label={translate("summary.failedTotal")}
+          value={summary.failedTotal}
+          note={translate("summary.failedTotalNote")}
+          tone="danger"
+          icon={<XCircle aria-hidden="true" className="size-4" />}
+        />
+        <StatCard
+          label={translate("summary.sentTotal")}
+          value={summary.sentTotal}
+          note={translate("summary.sentTotalNote")}
+          tone="success"
+          icon={<CheckCircle2 aria-hidden="true" className="size-4" />}
+        />
+      </div>
 
       <SectionCard
         title={translate("cardTitle")}

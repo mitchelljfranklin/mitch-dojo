@@ -32,11 +32,11 @@ export type EmailLogFilters = {
   toDate?: string;
 };
 
-export async function listEmailLogs(
+export type EmailLogBaseFilters = Omit<EmailLogFilters, "status">;
+
+function buildEmailLogWhere(
   filters: EmailLogFilters,
-  page = 1,
-  pageSize = 10,
-): Promise<{ rows: EmailLogEntry[]; total: number }> {
+): Prisma.NotificationLogWhereInput {
   const where: Prisma.NotificationLogWhereInput = {};
   if (
     filters.status &&
@@ -60,6 +60,15 @@ export async function listEmailLogs(
   if (from) where.sentAt = { ...(where.sentAt as object), gte: from };
   const to = parseDateParam(filters.toDate, true);
   if (to) where.sentAt = { ...(where.sentAt as object), lte: to };
+  return where;
+}
+
+export async function listEmailLogs(
+  filters: EmailLogFilters,
+  page = 1,
+  pageSize = 10,
+): Promise<{ rows: EmailLogEntry[]; total: number }> {
+  const where = buildEmailLogWhere(filters);
 
   const safePage = parsePageParam(page);
   const safePageSize = parsePageSizeParam(pageSize, 10);
@@ -117,4 +126,39 @@ export async function getFailedEmailCount(
   return prisma.notificationLog.count({
     where: { status: "FAILED", sentAt: { gte: since } },
   });
+}
+
+export type EmailLogSummary = {
+  failedLast24h: number;
+  failedTotal: number;
+  sentTotal: number;
+};
+
+export async function getEmailLogSummary(
+  now: Date = new Date(),
+): Promise<EmailLogSummary> {
+  const [failedLast24h, failedTotal, sentTotal] = await Promise.all([
+    getFailedEmailCount(now),
+    prisma.notificationLog.count({ where: { status: "FAILED" } }),
+    prisma.notificationLog.count({ where: { status: "SENT" } }),
+  ]);
+  return { failedLast24h, failedTotal, sentTotal };
+}
+
+export type EmailLogStatusCounts = {
+  all: number;
+  failed: number;
+  sent: number;
+};
+
+export async function getEmailLogStatusCounts(
+  filters: EmailLogBaseFilters,
+): Promise<EmailLogStatusCounts> {
+  const base = buildEmailLogWhere(filters);
+  const [all, failed, sent] = await Promise.all([
+    prisma.notificationLog.count({ where: base }),
+    prisma.notificationLog.count({ where: { ...base, status: "FAILED" } }),
+    prisma.notificationLog.count({ where: { ...base, status: "SENT" } }),
+  ]);
+  return { all, failed, sent };
 }
