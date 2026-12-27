@@ -1,18 +1,11 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { getFormatter, getTranslations } from "next-intl/server";
+import { ClipboardCheck } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import {
   Table,
   TableBody,
@@ -23,6 +16,10 @@ import {
 } from "@/components/ui/table";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { EmptyState } from "@/components/empty-state";
+import { PageHeader } from "@/components/page-header";
+import { SectionCard } from "@/components/section-card";
+import { FilterBar, FilterField } from "@/components/filter-bar";
+import { TableFrame } from "@/components/data-table-shell";
 import { Pagination } from "@/components/pagination";
 import { AutoSubmitSelect } from "@/components/auto-submit-select";
 import { requirePermission } from "@/lib/auth";
@@ -31,7 +28,6 @@ import { parsePageParam } from "@/lib/query-params";
 import { isValidIsoDateString } from "@/lib/utils";
 import { listSessions } from "@/lib/db/sessions";
 import { listAssignableLocations } from "@/lib/db/locations";
-import { listDisciplines } from "@/lib/db/belts";
 
 export const dynamic = "force-dynamic";
 
@@ -82,10 +78,7 @@ export default async function AttendancePage({
 
   // The course filter matches the discipline select on the booking page in
   // spirit — here we list courses directly (they are few in a single dojo).
-  const [locations, disciplines] = await Promise.all([
-    listAssignableLocations(),
-    listDisciplines(),
-  ]);
+  const locations = await listAssignableLocations();
 
   const courseName = query.course?.trim() ?? "";
   const result = await listSessions({
@@ -108,96 +101,104 @@ export default async function AttendancePage({
   return (
     <div className="flex flex-col gap-6">
       <Breadcrumbs segments={[{ label: translate("title") }]} />
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">
-          {translate("title")}
-        </h1>
-        <p className="text-muted-foreground text-sm">{translate("subtitle")}</p>
-      </div>
+      <PageHeader
+        icon={ClipboardCheck}
+        title={translate("title")}
+        description={translate("subtitle")}
+      />
 
-      <Card>
-        <CardHeader>
-          <CardTitle>{translate("sessionsTitle")}</CardTitle>
-          <CardDescription>{translate("sessionsDescription")}</CardDescription>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-4">
-          <form className="flex flex-wrap items-end gap-3">
-            <div className="grid gap-2">
-              <Label htmlFor="attendance-from">
-                {translate("filters.from")}
-              </Label>
-              <Input
-                id="attendance-from"
-                name="from"
-                type="date"
-                defaultValue={from}
-                className="w-36"
-              />
-            </div>
-            <div className="grid gap-2">
-              <Label htmlFor="attendance-to">{translate("filters.to")}</Label>
-              <Input
-                id="attendance-to"
-                name="to"
-                type="date"
-                defaultValue={to}
-                className="w-36"
-              />
-            </div>
-            <div className="grid gap-2">
-              <Label htmlFor="attendance-course">
-                {translate("filters.course")}
-              </Label>
-              <Input
-                id="attendance-course"
-                name="course"
-                placeholder={translate("filters.coursePlaceholder")}
-                defaultValue={query.course ?? ""}
-                className="w-44"
-              />
-            </div>
-            <div className="grid w-44 gap-2">
-              <Label htmlFor="attendance-location">
-                {translate("filters.location")}
-              </Label>
-              <AutoSubmitSelect
-                name="location"
-                id="attendance-location"
-                defaultValue={location || "ALL"}
-                options={[
-                  { value: "ALL", label: translate("filters.allLocations") },
-                  ...locations.map((entry) => ({
-                    value: entry.id,
-                    label: entry.name,
-                  })),
-                ]}
-              />
-            </div>
-            <div className="grid w-40 gap-2">
-              <Label htmlFor="attendance-status">
-                {translate("filters.status")}
-              </Label>
-              <AutoSubmitSelect
-                name="status"
-                id="attendance-status"
-                defaultValue={statusInput || "ALL"}
-                options={[
-                  { value: "ALL", label: translate("filters.allStatuses") },
-                  { value: "SCHEDULED", label: translate("filters.scheduled") },
-                  { value: "CANCELLED", label: translate("filters.cancelled") },
-                ]}
-              />
-            </div>
-            <Button type="submit" size="sm" variant="outline">
-              {translate("filters.filter")}
-            </Button>
-            <Link
-              href="/attendance"
-              className="text-muted-foreground pb-2 text-sm hover:underline"
-            >
-              {translate("filters.clear")}
-            </Link>
-          </form>
+      <SectionCard
+        title={translate("sessionsTitle")}
+        description={translate("sessionsDescription")}
+      >
+        <div className="flex flex-col gap-4">
+          <FilterBar embedded>
+            <form className="flex flex-wrap items-end gap-3">
+              <FilterField
+                label={translate("filters.from")}
+                htmlFor="attendance-from"
+              >
+                <Input
+                  id="attendance-from"
+                  name="from"
+                  type="date"
+                  defaultValue={from}
+                  className="w-36"
+                />
+              </FilterField>
+              <FilterField
+                label={translate("filters.to")}
+                htmlFor="attendance-to"
+              >
+                <Input
+                  id="attendance-to"
+                  name="to"
+                  type="date"
+                  defaultValue={to}
+                  className="w-36"
+                />
+              </FilterField>
+              <FilterField
+                label={translate("filters.course")}
+                htmlFor="attendance-course"
+              >
+                <Input
+                  id="attendance-course"
+                  name="course"
+                  placeholder={translate("filters.coursePlaceholder")}
+                  defaultValue={query.course ?? ""}
+                  className="w-44"
+                />
+              </FilterField>
+              <FilterField
+                label={translate("filters.location")}
+                htmlFor="attendance-location"
+              >
+                <AutoSubmitSelect
+                  name="location"
+                  id="attendance-location"
+                  defaultValue={location || "ALL"}
+                  options={[
+                    { value: "ALL", label: translate("filters.allLocations") },
+                    ...locations.map((entry) => ({
+                      value: entry.id,
+                      label: entry.name,
+                    })),
+                  ]}
+                />
+              </FilterField>
+              <FilterField
+                label={translate("filters.status")}
+                htmlFor="attendance-status"
+              >
+                <AutoSubmitSelect
+                  name="status"
+                  id="attendance-status"
+                  defaultValue={statusInput || "ALL"}
+                  options={[
+                    { value: "ALL", label: translate("filters.allStatuses") },
+                    {
+                      value: "SCHEDULED",
+                      label: translate("filters.scheduled"),
+                    },
+                    {
+                      value: "CANCELLED",
+                      label: translate("filters.cancelled"),
+                    },
+                  ]}
+                />
+              </FilterField>
+              <Button type="submit" size="sm" variant="outline">
+                {translate("filters.filter")}
+              </Button>
+              <Link
+                href="/attendance"
+                className="text-muted-foreground pb-2 text-sm hover:underline"
+              >
+                {translate("filters.clear")}
+              </Link>
+            </form>
+          </FilterBar>
 
           {result.sessions.length === 0 ? (
             <EmptyState
@@ -207,7 +208,7 @@ export default async function AttendancePage({
             />
           ) : (
             <>
-              <div className="rounded-lg border">
+              <TableFrame>
                 <Table>
                   <TableHeader>
                     <TableRow>
@@ -275,7 +276,7 @@ export default async function AttendancePage({
                     ))}
                   </TableBody>
                 </Table>
-              </div>
+              </TableFrame>
               <Pagination
                 page={page}
                 pageSize={PAGE_SIZE}
@@ -283,8 +284,8 @@ export default async function AttendancePage({
               />
             </>
           )}
-        </CardContent>
-      </Card>
+        </div>
+      </SectionCard>
     </div>
   );
 }
