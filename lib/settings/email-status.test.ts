@@ -1,16 +1,17 @@
 import { describe, expect, it } from "vitest";
 
-import { isSmtpConfigured, smtpStatus } from "./email-status";
+import { isSmtpConfigured, normalizeSmtpHost } from "./email-status";
 
 describe("SMTP status helpers", () => {
-  it("treats blank hosts as not configured", () => {
+  it("treats blank and whitespace-only hosts as not configured", () => {
     expect(isSmtpConfigured("")).toBe(false);
     expect(isSmtpConfigured("   ")).toBe(false);
-    expect(smtpStatus("")).toBe("notConfigured");
+    expect(normalizeSmtpHost("")).toBe("");
+    expect(normalizeSmtpHost("   ")).toBe("");
   });
 
-  it("treats a saved host as configured", () => {
-    expect(isSmtpConfigured("smtp.example.com")).toBe(true);
-    expect(smtpStatus("smtp.example.com")).toBe("configured");
+  it("trims a saved host consistently", () => {
+    expect(isSmtpConfigured(" smtp.example.com ")).toBe(true);
+    expect(normalizeSmtpHost(" smtp.example.com ")).toBe("smtp.example.com");
   });
 });

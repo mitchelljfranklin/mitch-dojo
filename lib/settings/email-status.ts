@@ -1,7 +1,7 @@
-export function isSmtpConfigured(host: string): boolean {
-  return host.trim().length > 0;
+export function normalizeSmtpHost(host: string): string {
+  return host.trim();
 }
 
-export function smtpStatus(host: string): "configured" | "notConfigured" {
-  return isSmtpConfigured(host) ? "configured" : "notConfigured";
+export function isSmtpConfigured(host: string): boolean {
+  return normalizeSmtpHost(host).length > 0;
 }

@@ -96,7 +96,11 @@ export default async function AdminDocumentsPage() {
                       {document.title}
                     </span>
                     <Badge variant="secondary">v{document.version}</Badge>
-                    {document.enabled ? null : (
+                    {document.enabled ? (
+                      <Badge className="bg-success/10 text-success-text">
+                        {translate("enabled")}
+                      </Badge>
+                    ) : (
                       <Badge variant="outline">{translate("disabled")}</Badge>
                     )}
                   </h2>
@@ -110,10 +114,14 @@ export default async function AdminDocumentsPage() {
                       </span>
                     ) : null}
                     <span className="tabular-nums">
-                      {translate("signatureSummary", {
-                        current: document.currentSignatureCount,
-                        stale: document.staleSignatureCount,
+                      {translate("signatureCount", {
+                        count: document.signatureCount,
                       })}
+                      {document.staleSignatureCount > 0
+                        ? ` · ${translate("staleSignatureCount", {
+                            count: document.staleSignatureCount,
+                          })}`
+                        : null}
                     </span>
                   </div>
                 </div>
