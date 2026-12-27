@@ -53,7 +53,7 @@ Below the rules, **Specific students** grants the page to named students regardl
 
 ## Preview
 
-The page editor and preview use the standard page header with breadcrumbs/back links, status badges, and icon-led actions such as **Preview**, **Publish**, and **Set as home** (shown only when it applies). **Preview** opens the page as a selected active student and shows whether it is visible, locked, or hidden. Drafts render with a draft badge. The editor warns about limited YouTube embeds with a callout, and **Remove unused images** asks for confirmation before cleaning up uploads.
+The page editor and preview use the standard page header with breadcrumbs/back links, status badges, and icon-led actions such as **Preview**, **Publish**, and **Set as home** (shown only when it applies). The editor header is sticky and carries a **Save page** action alongside the page status actions; the form is split into **Page details**, **Page body**, **Who can open this page** and **Specific students** cards, with Save also available at the bottom of the form. Editing any field, the Markdown body, rules or student grants shows an **Unsaved changes** badge and warns before leaving the page (reload, tab close or in-app navigation). Read-only viewers see a callout explaining why the page cannot be edited instead of disabled fields. **Preview** opens the page as a selected active student and shows whether it is visible, locked, or hidden. Drafts render with a draft badge. The editor warns about limited YouTube embeds with a callout, and **Remove unused images** asks for confirmation before cleaning up uploads.
 
 ## Images
 

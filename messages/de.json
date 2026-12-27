@@ -3369,7 +3369,15 @@
     "grantsNoMatch": "Keine Schüler entsprechen dem Filter.",
     "grantsCount": "{count, plural, one {# Schüler ausgewählt} other {# Schüler ausgewählt}}",
     "grantCount": "{count} grants",
-    "grantCountOne": "{count} grant"
+    "grantCountOne": "{count} grant",
+    "sectionDetailsTitle": "Page details",
+    "sectionDetailsDescription": "Title, placement and menu display for this page.",
+    "sectionBodyTitle": "Page body",
+    "sectionBodyDescription": "The main content learners read on this page.",
+    "unsavedChanges": "Unsaved changes",
+    "unsavedLeave": "You have unsaved changes. Leave this page anyway?",
+    "readOnlyTitle": "Read-only",
+    "savedChangesNote": "All changes saved."
   },
   "LearningUI": {
     "nav": {

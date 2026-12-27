@@ -2,15 +2,17 @@
 
 import { ActionForm } from "@/components/action-form";
 
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
-import { Save } from "lucide-react";
+import { Lock, Save } from "lucide-react";
 
 import { InfoCallout } from "@/components/info-callout";
 import { MarkdownContent } from "@/components/learning/markdown-content";
 import { MarkdownEditor } from "@/components/learning/markdown-editor";
 import { LearningRulesEditor } from "@/components/learning/learning-rules-editor";
 import { LearningStudentGrantsEditor } from "@/components/learning/learning-student-grants-editor";
+import { SectionCard } from "@/components/section-card";
+import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { FormField } from "@/components/ui/form-field";
@@ -72,13 +74,53 @@ export function LearningPageEditor({
   const [summary, setSummary] = useState(page.summary ?? "");
   const [showInMenu, setShowInMenu] = useState(page.showInMenu);
   const [videoUrl, setVideoUrl] = useState(page.videoId ?? "");
+  const [dirty, setDirty] = useState(false);
+
+  function markDirty() {
+    setDirty(true);
+  }
+
+  useEffect(() => {
+    if (!dirty) return;
+    const handleBeforeUnload = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = "";
+    };
+    const handleDocumentClick = (event: MouseEvent) => {
+      if (event.defaultPrevented) return;
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+        return;
+      }
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      const anchor = target.closest("a[href]");
+      if (!anchor) return;
+      const href = anchor.getAttribute("href");
+      if (!href || href.startsWith("#")) return;
+      if (anchor.getAttribute("target") === "_blank") return;
+      if (!window.confirm(translate("unsavedLeave"))) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+    };
+    window.addEventListener("beforeunload", handleBeforeUnload);
+    document.addEventListener("click", handleDocumentClick, true);
+    return () => {
+      window.removeEventListener("beforeunload", handleBeforeUnload);
+      document.removeEventListener("click", handleDocumentClick, true);
+    };
+  }, [dirty, translate]);
 
   if (!canEdit) {
     return (
       <div className="flex flex-col gap-4">
-        <p className="text-muted-foreground rounded-md border p-3 text-sm">
+        <InfoCallout
+          tone="neutral"
+          title={translate("readOnlyTitle")}
+          icon={<Lock className="size-4" />}
+        >
           {translate("readOnlyPublished")}
-        </p>
+        </InfoCallout>
         {page.summary ? (
           <p className="text-muted-foreground text-sm" dir="auto">
             {page.summary}
@@ -95,10 +137,29 @@ export function LearningPageEditor({
     );
   }
   return (
-    <ActionForm action={formAction} className="flex flex-col gap-6">
+    <ActionForm
+      id="learning-page-form"
+      action={formAction}
+      className="flex flex-col gap-6"
+    >
       <input type="hidden" name="pageId" value={page.id} />
 
-      <div className="flex justify-end">
+      <div className="bg-background/95 supports-[backdrop-filter]:bg-background/80 sticky top-2 z-10 flex flex-wrap items-center justify-between gap-2 rounded-lg border px-3 py-2 backdrop-blur">
+        <div
+          className="flex items-center gap-2"
+          role="status"
+          aria-live="polite"
+        >
+          {dirty ? (
+            <Badge className="bg-warning/10 text-warning-text">
+              {translate("unsavedChanges")}
+            </Badge>
+          ) : (
+            <span className="text-muted-foreground text-xs">
+              {translate("savedChangesNote")}
+            </span>
+          )}
+        </div>
         <SubmitButton
           type="submit"
           pending={isPending}
@@ -109,176 +170,228 @@ export function LearningPageEditor({
         </SubmitButton>
       </div>
 
-      <div className="grid gap-3 md:grid-cols-2">
-        <FormField label={translate("form.title")} htmlFor="page-title">
-          <Input
-            id="page-title"
-            name="title"
-            dir="auto"
-            value={title}
-            onChange={(event) => setTitle(event.target.value)}
-            required
-            maxLength={160}
-          />
-        </FormField>
-        <FormField
-          label={translate("form.menuLabel")}
-          htmlFor="page-menu-label"
-          helpText={translate("form.menuLabelHint")}
-        >
-          <Input
-            id="page-menu-label"
-            name="menuLabel"
-            dir="auto"
-            value={menuLabel}
-            onChange={(event) => setMenuLabel(event.target.value)}
-            maxLength={80}
-          />
-        </FormField>
-        <FormField label={translate("form.kind")} htmlFor="page-kind">
-          <select
-            id="page-kind"
-            name="kind"
-            className="border-input bg-background focus-visible:border-ring focus-visible:ring-ring/50 h-9 w-full rounded-md border px-2 text-sm outline-none focus-visible:ring-2"
-            value={kind}
-            onChange={(event) =>
-              setKind(event.target.value as "CONTENT" | "GROUP" | "SCHEDULE")
-            }
-          >
-            <option value="CONTENT">{translate("form.kindContent")}</option>
-            <option value="GROUP">{translate("form.kindGroup")}</option>
-            <option value="SCHEDULE">{translate("form.kindSchedule")}</option>
-          </select>
-        </FormField>
-        <FormField label={translate("form.parent")} htmlFor="page-parent">
-          <select
-            id="page-parent"
-            name="parentId"
-            className="border-input bg-background focus-visible:border-ring focus-visible:ring-ring/50 h-9 w-full rounded-md border px-2 text-sm outline-none focus-visible:ring-2"
-            value={parentId}
-            onChange={(event) => setParentId(event.target.value)}
-          >
-            <option value="">{translate("form.parentNone")}</option>
-            {parents.map((parent) => (
-              <option key={parent.id} value={parent.id} dir="auto">
-                {"— ".repeat(parent.depth)}
-                {parent.title}
-              </option>
-            ))}
-          </select>
-        </FormField>
-        <FormField
-          label={translate("form.slug")}
-          htmlFor="page-slug"
-          helpText={translate("form.slugHint")}
-        >
-          <Input
-            id="page-slug"
-            name="slug"
-            dir="ltr"
-            value={slug}
-            onChange={(event) => setSlug(event.target.value)}
-            disabled={kind !== "CONTENT"}
-            maxLength={120}
-            placeholder={translate("form.slugPlaceholder")}
-          />
-        </FormField>
-        <FormField label={translate("form.sortOrder")} htmlFor="page-sort">
-          <Input
-            id="page-sort"
-            name="sortOrder"
-            type="number"
-            min={0}
-            max={10_000}
-            value={sortOrder}
-            onChange={(event) => setSortOrder(event.target.value)}
-          />
-        </FormField>
-      </div>
+      <SectionCard
+        title={translate("sectionDetailsTitle")}
+        description={translate("sectionDetailsDescription")}
+      >
+        <div className="flex flex-col gap-4">
+          <div className="grid gap-3 md:grid-cols-2">
+            <FormField label={translate("form.title")} htmlFor="page-title">
+              <Input
+                id="page-title"
+                name="title"
+                dir="auto"
+                value={title}
+                onChange={(event) => {
+                  markDirty();
+                  setTitle(event.target.value);
+                }}
+                required
+                maxLength={160}
+              />
+            </FormField>
+            <FormField
+              label={translate("form.menuLabel")}
+              htmlFor="page-menu-label"
+              helpText={translate("form.menuLabelHint")}
+            >
+              <Input
+                id="page-menu-label"
+                name="menuLabel"
+                dir="auto"
+                value={menuLabel}
+                onChange={(event) => {
+                  markDirty();
+                  setMenuLabel(event.target.value);
+                }}
+                maxLength={80}
+              />
+            </FormField>
+            <FormField label={translate("form.kind")} htmlFor="page-kind">
+              <select
+                id="page-kind"
+                name="kind"
+                className="border-input bg-background focus-visible:border-ring focus-visible:ring-ring/50 h-9 w-full rounded-md border px-2 text-sm outline-none focus-visible:ring-2"
+                value={kind}
+                onChange={(event) => {
+                  markDirty();
+                  setKind(
+                    event.target.value as "CONTENT" | "GROUP" | "SCHEDULE",
+                  );
+                }}
+              >
+                <option value="CONTENT">{translate("form.kindContent")}</option>
+                <option value="GROUP">{translate("form.kindGroup")}</option>
+                <option value="SCHEDULE">
+                  {translate("form.kindSchedule")}
+                </option>
+              </select>
+            </FormField>
+            <FormField label={translate("form.parent")} htmlFor="page-parent">
+              <select
+                id="page-parent"
+                name="parentId"
+                className="border-input bg-background focus-visible:border-ring focus-visible:ring-ring/50 h-9 w-full rounded-md border px-2 text-sm outline-none focus-visible:ring-2"
+                value={parentId}
+                onChange={(event) => {
+                  markDirty();
+                  setParentId(event.target.value);
+                }}
+              >
+                <option value="">{translate("form.parentNone")}</option>
+                {parents.map((parent) => (
+                  <option key={parent.id} value={parent.id} dir="auto">
+                    {"— ".repeat(parent.depth)}
+                    {parent.title}
+                  </option>
+                ))}
+              </select>
+            </FormField>
+            <FormField
+              label={translate("form.slug")}
+              htmlFor="page-slug"
+              helpText={translate("form.slugHint")}
+            >
+              <Input
+                id="page-slug"
+                name="slug"
+                dir="ltr"
+                value={slug}
+                onChange={(event) => {
+                  markDirty();
+                  setSlug(event.target.value);
+                }}
+                disabled={kind !== "CONTENT"}
+                maxLength={120}
+                placeholder={translate("form.slugPlaceholder")}
+              />
+            </FormField>
+            <FormField label={translate("form.sortOrder")} htmlFor="page-sort">
+              <Input
+                id="page-sort"
+                name="sortOrder"
+                type="number"
+                min={0}
+                max={10_000}
+                value={sortOrder}
+                onChange={(event) => {
+                  markDirty();
+                  setSortOrder(event.target.value);
+                }}
+              />
+            </FormField>
+          </div>
 
-      <FormField label={translate("form.summary")} htmlFor="page-summary">
-        <Input
-          id="page-summary"
-          name="summary"
-          dir="auto"
-          value={summary}
-          onChange={(event) => setSummary(event.target.value)}
-          maxLength={300}
-        />
-      </FormField>
-
-      <label className="flex w-fit items-center gap-2 text-sm">
-        <Checkbox
-          name="showInMenu"
-          checked={showInMenu}
-          onCheckedChange={(checked) => setShowInMenu(checked === true)}
-        />
-        {translate("form.showInMenu")}
-      </label>
-
-      {kind === "CONTENT" ? (
-        <FormField
-          label={translate("form.body")}
-          helpText={translate("form.bodyHint")}
-        >
-          {(controlProps) => (
-            <MarkdownEditor
-              pageId={page.id}
-              name="bodyMarkdown"
-              defaultValue={page.bodyMarkdown}
-              ariaLabel={translate("form.body")}
-              ariaDescribedBy={controlProps["aria-describedby"]}
-            />
-          )}
-        </FormField>
-      ) : kind === "SCHEDULE" ? (
-        <div className="grid gap-1">
-          <p className="text-muted-foreground rounded-md border p-3 text-sm">
-            {translate("form.scheduleNote")}
-          </p>
-          <input type="hidden" name="bodyMarkdown" value={page.bodyMarkdown} />
-        </div>
-      ) : (
-        <input type="hidden" name="bodyMarkdown" value={page.bodyMarkdown} />
-      )}
-
-      {kind === "CONTENT" ? (
-        <div className="grid gap-1.5">
-          <FormField
-            label={translate("form.video")}
-            htmlFor="page-video"
-            helpText={translate("form.videoHint")}
-          >
+          <FormField label={translate("form.summary")} htmlFor="page-summary">
             <Input
-              id="page-video"
-              name="videoUrl"
-              dir="ltr"
-              value={videoUrl}
-              onChange={(event) => setVideoUrl(event.target.value)}
+              id="page-summary"
+              name="summary"
+              dir="auto"
+              value={summary}
+              onChange={(event) => {
+                markDirty();
+                setSummary(event.target.value);
+              }}
               maxLength={300}
-              placeholder={translate("form.videoPlaceholder")}
             />
           </FormField>
-          <InfoCallout tone="warning">
-            {translate("form.videoWarning")}
-          </InfoCallout>
+
+          <label className="flex w-fit items-center gap-2 text-sm">
+            <Checkbox
+              name="showInMenu"
+              checked={showInMenu}
+              onCheckedChange={(checked) => {
+                markDirty();
+                setShowInMenu(checked === true);
+              }}
+            />
+            {translate("form.showInMenu")}
+          </label>
+
+          {kind === "CONTENT" ? (
+            <div className="grid gap-1.5">
+              <FormField
+                label={translate("form.video")}
+                htmlFor="page-video"
+                helpText={translate("form.videoHint")}
+              >
+                <Input
+                  id="page-video"
+                  name="videoUrl"
+                  dir="ltr"
+                  value={videoUrl}
+                  onChange={(event) => {
+                    markDirty();
+                    setVideoUrl(event.target.value);
+                  }}
+                  maxLength={300}
+                  placeholder={translate("form.videoPlaceholder")}
+                />
+              </FormField>
+              <InfoCallout tone="warning">
+                {translate("form.videoWarning")}
+              </InfoCallout>
+            </div>
+          ) : (
+            <input type="hidden" name="videoUrl" value={page.videoId ?? ""} />
+          )}
         </div>
-      ) : (
-        <input type="hidden" name="videoUrl" value={page.videoId ?? ""} />
-      )}
+      </SectionCard>
 
-      <LearningRulesEditor
-        disciplines={disciplines}
-        initialRules={page.rules.map((rule) => ({
-          disciplineId: rule.disciplineId,
-          minimumBeltId: rule.minimumBeltId,
-        }))}
-      />
+      <SectionCard
+        title={translate("sectionBodyTitle")}
+        description={translate("sectionBodyDescription")}
+      >
+        {kind === "CONTENT" ? (
+          <FormField
+            label={translate("form.body")}
+            helpText={translate("form.bodyHint")}
+          >
+            {(controlProps) => (
+              <MarkdownEditor
+                pageId={page.id}
+                name="bodyMarkdown"
+                defaultValue={page.bodyMarkdown}
+                ariaLabel={translate("form.body")}
+                ariaDescribedBy={controlProps["aria-describedby"]}
+                onChange={() => markDirty()}
+              />
+            )}
+          </FormField>
+        ) : kind === "SCHEDULE" ? (
+          <div className="grid gap-1">
+            <p className="text-muted-foreground rounded-md border p-3 text-sm">
+              {translate("form.scheduleNote")}
+            </p>
+            <input
+              type="hidden"
+              name="bodyMarkdown"
+              value={page.bodyMarkdown}
+            />
+          </div>
+        ) : (
+          <input type="hidden" name="bodyMarkdown" value={page.bodyMarkdown} />
+        )}
+      </SectionCard>
 
-      <LearningStudentGrantsEditor
-        students={students}
-        initialStudentIds={page.grantedStudentIds}
-      />
+      <SectionCard id="rules" className="scroll-mt-24">
+        <LearningRulesEditor
+          disciplines={disciplines}
+          initialRules={page.rules.map((rule) => ({
+            disciplineId: rule.disciplineId,
+            minimumBeltId: rule.minimumBeltId,
+          }))}
+          onDirtyChange={markDirty}
+        />
+      </SectionCard>
+
+      <SectionCard id="grants" className="scroll-mt-24">
+        <LearningStudentGrantsEditor
+          students={students}
+          initialStudentIds={page.grantedStudentIds}
+          onDirtyChange={markDirty}
+        />
+      </SectionCard>
 
       {state && "error" in state ? (
         <p className="text-destructive-text text-sm" role="alert">

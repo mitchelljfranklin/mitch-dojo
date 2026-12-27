@@ -13,6 +13,7 @@ import { CleanupLearningAssetsButton } from "@/components/learning/cleanup-learn
 import { DeleteLearningPageButton } from "@/components/learning/delete-learning-page-button";
 import { LearningPageEditor } from "@/components/learning/learning-page-editor";
 import { LearningPageStatusButton } from "@/components/learning/learning-page-status-button";
+import { LearningHeaderSaveButton } from "@/components/learning/learning-header-save-button";
 import { setLearningHomePageAction } from "@/lib/actions/learning";
 import { hasPermission, PERMISSIONS } from "@/lib/permissions";
 import { requirePermission } from "@/lib/auth";
@@ -74,75 +75,83 @@ export default async function AdminLearningEditorPage({ params }: PageProps) {
           { label: page.title },
         ]}
       />
-      <PageHeader
-        icon={Eye}
-        title={page.title}
-        meta={
-          <div className="flex flex-wrap items-center gap-1.5">
-            <Badge
-              variant={page.status === "PUBLISHED" ? "secondary" : "outline"}
-            >
-              {page.status === "PUBLISHED"
-                ? translate("publishedBadge")
-                : translate("draftBadge")}
-            </Badge>
-            <Badge variant="outline">
-              {page.kind === "GROUP"
-                ? translate("groupBadge")
-                : page.kind === "SCHEDULE"
-                  ? translate("scheduleBadge")
-                  : translate("pageBadge")}
-            </Badge>
-            {page.isHome ? <Badge>{translate("homeBadge")}</Badge> : null}
-            {page.updatedByName ? (
-              <span className="text-muted-foreground text-xs">
-                {translate("lastUpdatedBy", { name: page.updatedByName })}
-              </span>
-            ) : null}
-          </div>
-        }
-        actions={
-          <>
-            <Button asChild size="sm" variant="outline">
-              <Link href={`/admin/learning/preview/${page.id}`}>
-                <Eye className="size-4" aria-hidden="true" />
-                {translate("preview")}
-              </Link>
-            </Button>
-            {canEdit && unusedAssets.length > 0 ? (
-              <CleanupLearningAssetsButton
-                pageId={page.id}
-                count={unusedAssets.length}
-                savedMarkdown={page.bodyMarkdown}
-              />
-            ) : null}
-            {canManage ? (
-              <>
-                <LearningPageStatusButton
+      <div className="bg-background/95 supports-[backdrop-filter]:bg-background/80 rounded-header sticky top-0 z-30 backdrop-blur">
+        <PageHeader
+          icon={Eye}
+          title={page.title}
+          meta={
+            <div className="flex flex-wrap items-center gap-1.5">
+              <Badge
+                variant={page.status === "PUBLISHED" ? "secondary" : "outline"}
+              >
+                {page.status === "PUBLISHED"
+                  ? translate("publishedBadge")
+                  : translate("draftBadge")}
+              </Badge>
+              <Badge variant="outline">
+                {page.kind === "GROUP"
+                  ? translate("groupBadge")
+                  : page.kind === "SCHEDULE"
+                    ? translate("scheduleBadge")
+                    : translate("pageBadge")}
+              </Badge>
+              {page.isHome ? <Badge>{translate("homeBadge")}</Badge> : null}
+              {page.updatedByName ? (
+                <span className="text-muted-foreground text-xs">
+                  {translate("lastUpdatedBy", { name: page.updatedByName })}
+                </span>
+              ) : null}
+            </div>
+          }
+          actions={
+            <>
+              {canEdit ? (
+                <LearningHeaderSaveButton formId="learning-page-form" />
+              ) : null}
+              <Button asChild size="sm" variant="outline">
+                <Link href={`/admin/learning/preview/${page.id}`}>
+                  <Eye className="size-4" aria-hidden="true" />
+                  {translate("preview")}
+                </Link>
+              </Button>
+              {canEdit && unusedAssets.length > 0 ? (
+                <CleanupLearningAssetsButton
                   pageId={page.id}
-                  published={page.status === "PUBLISHED"}
+                  count={unusedAssets.length}
+                  savedMarkdown={page.bodyMarkdown}
                 />
-                {page.kind === "CONTENT" &&
-                page.status === "PUBLISHED" &&
-                !page.isHome ? (
-                  <form action={setLearningHomePageAction}>
-                    <input type="hidden" name="pageId" value={page.id} />
-                    <SubmitButton
-                      type="submit"
-                      size="sm"
-                      variant="outline"
-                      icon={<House className="size-4" aria-hidden="true" />}
-                    >
-                      {translate("setHome")}
-                    </SubmitButton>
-                  </form>
-                ) : null}
-                <DeleteLearningPageButton pageId={page.id} title={page.title} />
-              </>
-            ) : null}
-          </>
-        }
-      />
+              ) : null}
+              {canManage ? (
+                <>
+                  <LearningPageStatusButton
+                    pageId={page.id}
+                    published={page.status === "PUBLISHED"}
+                  />
+                  {page.kind === "CONTENT" &&
+                  page.status === "PUBLISHED" &&
+                  !page.isHome ? (
+                    <form action={setLearningHomePageAction}>
+                      <input type="hidden" name="pageId" value={page.id} />
+                      <SubmitButton
+                        type="submit"
+                        size="sm"
+                        variant="outline"
+                        icon={<House className="size-4" aria-hidden="true" />}
+                      >
+                        {translate("setHome")}
+                      </SubmitButton>
+                    </form>
+                  ) : null}
+                  <DeleteLearningPageButton
+                    pageId={page.id}
+                    title={page.title}
+                  />
+                </>
+              ) : null}
+            </>
+          }
+        />
+      </div>
 
       <LearningPageEditor
         key={page.updatedAt.toISOString()}

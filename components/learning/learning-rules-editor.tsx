@@ -21,9 +21,11 @@ type RuleRow = {
 export function LearningRulesEditor({
   disciplines,
   initialRules,
+  onDirtyChange,
 }: {
   disciplines: DisciplineOption[];
   initialRules: { disciplineId: string; minimumBeltId: string | null }[];
+  onDirtyChange?: () => void;
 }) {
   const translate = useTranslations("AdminLearning");
   const [rows, setRows] = useState<RuleRow[]>(
@@ -43,6 +45,7 @@ export function LearningRulesEditor({
   );
 
   function updateRow(index: number, update: Partial<RuleRow>) {
+    onDirtyChange?.();
     setRows((current) =>
       current.map((row, rowIndex) =>
         rowIndex === index ? { ...row, ...update } : row,
@@ -121,11 +124,12 @@ export function LearningRulesEditor({
               type="button"
               variant="ghost"
               size="sm"
-              onClick={() =>
+              onClick={() => {
+                onDirtyChange?.();
                 setRows((current) =>
                   current.filter((_, rowIndex) => rowIndex !== index),
-                )
-              }
+                );
+              }}
             >
               <Trash2 className="size-4" aria-hidden="true" />
               {translate("removeRule")}
@@ -139,12 +143,13 @@ export function LearningRulesEditor({
           type="button"
           variant="outline"
           size="sm"
-          onClick={() =>
+          onClick={() => {
+            onDirtyChange?.();
             setRows((current) => [
               ...current,
               { disciplineId: "", minimumBeltId: "" },
-            ])
-          }
+            ]);
+          }}
         >
           <Plus className="size-4" aria-hidden="true" />
           {translate("addRule")}
