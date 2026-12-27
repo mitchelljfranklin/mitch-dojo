@@ -1,14 +1,13 @@
 "use client";
 
 import { ActionForm } from "@/components/action-form";
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { FormField } from "@/components/ui/form-field";
-import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import {
   Select,
@@ -38,7 +37,9 @@ export type CourseFormValues = {
 };
 
 export type CourseFormState =
-  { error: string } | { ok: true; message: string } | undefined;
+  | { error: string; fieldErrors?: Record<string, string> }
+  | { ok: true; message: string }
+  | undefined;
 
 type CourseFormAction = (
   state: CourseFormState,
@@ -102,6 +103,23 @@ function CourseFormInner({
   >(action, undefined);
   useActionFeedback(state);
 
+  const fieldErrors = state && "error" in state ? state.fieldErrors : undefined;
+  const fieldError = (field: string) => fieldErrors?.[field];
+
+  useEffect(() => {
+    if (!state || !("error" in state) || !state.fieldErrors) return;
+    const firstField = Object.keys(state.fieldErrors)[0];
+    if (!firstField) return;
+    const target =
+      document.getElementById(firstField) ??
+      document.querySelector<HTMLElement>(
+        firstField === "trainingTimes"
+          ? '[name="slotStartTime"]'
+          : `[name="${firstField}"]`,
+      );
+    target?.focus();
+  }, [state]);
+
   const [slots, setSlots] = useState<SlotRow[]>(
     values?.trainingTimes.length
       ? values.trainingTimes.map((slot) => ({
@@ -133,7 +151,11 @@ function CourseFormInner({
       ) : null}
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <FormField label={translate("name")} htmlFor="course-name">
+        <FormField
+          label={translate("name")}
+          htmlFor="course-name"
+          error={fieldError("name")}
+        >
           <Input
             id="course-name"
             name="name"
@@ -142,60 +164,70 @@ function CourseFormInner({
             maxLength={80}
           />
         </FormField>
-        <div className="grid gap-2">
-          <Label htmlFor="course-location">{translate("location")}</Label>
-          <Select name="locationId" defaultValue={values?.locationId ?? ""}>
-            <SelectTrigger id="course-location">
-              <SelectValue placeholder={translate("chooseLocation")} />
-            </SelectTrigger>
-            <SelectContent>
-              {locations.map((location) => (
-                <SelectItem key={location.id} value={location.id}>
-                  {location.name}
-                  {location.isActive ? null : translate("inactiveSuffix")}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          <p className="text-muted-foreground text-xs">
-            {translate("locationHint")}
-          </p>
-        </div>
-        <div className="grid gap-2">
-          <Label htmlFor="course-discipline">{translate("discipline")}</Label>
-          <Select name="disciplineId" defaultValue={values?.disciplineId ?? ""}>
-            <SelectTrigger id="course-discipline">
-              <SelectValue placeholder={translate("chooseDiscipline")} />
-            </SelectTrigger>
-            <SelectContent>
-              {disciplines.map((discipline) => (
-                <SelectItem key={discipline.id} value={discipline.id}>
-                  {discipline.name}
-                  {discipline.isActive ? null : translate("inactiveSuffix")}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          <p className="text-muted-foreground text-xs">
-            {translate("disciplineHint")}
-          </p>
-        </div>
-        <div className="grid gap-2">
-          <Label htmlFor="course-trainer">{translate("trainer")}</Label>
-          <Select name="trainerId" defaultValue={values?.trainerId ?? ""}>
-            <SelectTrigger id="course-trainer">
-              <SelectValue placeholder={translate("noTrainer")} />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="">{translate("noTrainer")}</SelectItem>
-              {trainers.map((trainer) => (
-                <SelectItem key={trainer.id} value={trainer.id}>
-                  {trainer.name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
+        <FormField
+          label={translate("location")}
+          htmlFor="course-location"
+          helpText={translate("locationHint")}
+          error={fieldError("locationId")}
+        >
+          {(controlProps) => (
+            <Select name="locationId" defaultValue={values?.locationId ?? ""}>
+              <SelectTrigger {...controlProps}>
+                <SelectValue placeholder={translate("chooseLocation")} />
+              </SelectTrigger>
+              <SelectContent>
+                {locations.map((location) => (
+                  <SelectItem key={location.id} value={location.id}>
+                    {location.name}
+                    {location.isActive ? null : translate("inactiveSuffix")}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          )}
+        </FormField>
+        <FormField
+          label={translate("discipline")}
+          htmlFor="course-discipline"
+          helpText={translate("disciplineHint")}
+          error={fieldError("disciplineId")}
+        >
+          {(controlProps) => (
+            <Select
+              name="disciplineId"
+              defaultValue={values?.disciplineId ?? ""}
+            >
+              <SelectTrigger {...controlProps}>
+                <SelectValue placeholder={translate("chooseDiscipline")} />
+              </SelectTrigger>
+              <SelectContent>
+                {disciplines.map((discipline) => (
+                  <SelectItem key={discipline.id} value={discipline.id}>
+                    {discipline.name}
+                    {discipline.isActive ? null : translate("inactiveSuffix")}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          )}
+        </FormField>
+        <FormField label={translate("trainer")} htmlFor="course-trainer">
+          {(controlProps) => (
+            <Select name="trainerId" defaultValue={values?.trainerId ?? ""}>
+              <SelectTrigger {...controlProps}>
+                <SelectValue placeholder={translate("noTrainer")} />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="">{translate("noTrainer")}</SelectItem>
+                {trainers.map((trainer) => (
+                  <SelectItem key={trainer.id} value={trainer.id}>
+                    {trainer.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          )}
+        </FormField>
         <label className="flex items-center gap-2 self-end text-sm">
           <Checkbox
             name="isActive"
@@ -322,6 +354,11 @@ function CourseFormInner({
             </p>
           ) : null}
         </div>
+        {fieldError("trainingTimes") ? (
+          <p className="text-destructive-text mt-2 text-xs" role="alert">
+            {fieldError("trainingTimes")}
+          </p>
+        ) : null}
       </div>
 
       {state && "error" in state ? (

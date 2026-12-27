@@ -230,7 +230,14 @@
     "startsBodyBefore": "脚手架处于活动状态：身份验证、角色、设置、审核日志和调度程序正在运行。使用命令面板（",
     "startsBodyAfter": ") 在页面之间跳转。",
     "or": "或者",
-    "styleGuide": "查看组件样式指南 →"
+    "styleGuide": "查看组件样式指南 →",
+    "stats": {
+      "activeStudents": "活跃学员",
+      "openTrials": "进行中的试听",
+      "classesToday": "今日课程",
+      "overduePayments": "逾期发票",
+      "attendanceRate": "出勤率"
+    }
   },
   "Students": {
     "metaTitle": "学生",
@@ -740,7 +747,11 @@
     "errors": {
       "invalid": "检查课程详细信息并重试。",
       "duplicateSlot": "包含该日期和开始时间的每周时段已存在。",
-      "updated": "课程已更新。"
+      "updated": "课程已更新。",
+      "nameRequired": "课程名称为必填项",
+      "locationRequired": "请为此课程选择地点",
+      "disciplineRequired": "请为此课程选择项目",
+      "timesInvalid": "每节课的开始时间必须早于结束时间"
     }
   },
   "Attendance": {
@@ -1601,7 +1612,11 @@
       "student": "学生",
       "attended": "出席",
       "eligible": "有资格的",
-      "rate": "速度"
+      "rate": "速度",
+      "distribution": "出勤率分布",
+      "bandHigh": "85% 及以上",
+      "bandMedium": "60–84%",
+      "bandLow": "低于 60%"
     },
     "birthdays": {
       "title": "这个月的生日",
@@ -1630,6 +1645,14 @@
       "billing": "计费",
       "enrollments": "入学人数",
       "monthly": "每月"
+    },
+    "stats": {
+      "averageAttendance": "平均出勤率",
+      "averageAttendanceNote": "最近 {days} 天",
+      "collected": "已收款",
+      "collectedNote": "最近 {months} 个月",
+      "recurring": "月度经常性收入",
+      "recurringNote": "{count, plural, one {# 个有效报名} other {# 个有效报名}}"
     }
   },
   "Profile": {

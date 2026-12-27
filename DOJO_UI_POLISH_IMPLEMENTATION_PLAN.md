@@ -292,3 +292,34 @@ shared composites not yet wired into a production list; the learning markdown
 renderer keeps its pre-existing video title and callout palette by decision;
 Playwright e2e requires a `*test*` database URL and was not run against the
 dev database.
+
+### Follow-up resolution (open review items + e2e)
+
+- **Composites wired in production:** `FilterSearchBar` + `ListPager`
+  (via `components/url-list-pager.tsx`) in the Students and Classes filter
+  bars; `DataTableColumnHeader` for sortable Student/Joined headers in the
+  Students table (URL `sort` stays in sync with the sort select);
+  `StackedProgressBar` (attendance rate distribution) and `ScoreStatCard`
+  (average attendance) on Reports.
+- **Per-page max-w wrappers removed** from the form pages (students new/edit/
+  import, classes new/edit, attendance/belt import, profile); the form fields
+  are now capped inside the card instead.
+- **FormField Select adoption completed** for all 25 `Label` + `Select` blocks
+  using the render-prop API (control props go on `SelectTrigger`);
+  `FormField.label`/`helpText` accept nodes (fixes the trainer linked-account
+  label).
+- **Field-level inline errors + first-invalid focus** added to the Student and
+  Course forms: actions return `fieldErrors` alongside the summary error, the
+  form renders per-field errors via `FormField` and focuses the first flagged
+  control.
+- **Dashboard stat grid added:** active students, open trials, classes today,
+  overdue invoices (permission-gated) and a `ScoreStatCard` attendance rate,
+  backed by existing db helpers; translation keys added to all 12 catalogs.
+- **Toast/modal overlap fixed:** the Sonner toaster sits below the modal layer
+  (`zIndex: 40`) so bottom-right toasts never intercept sheet footer actions.
+- **Playwright e2e** ran against a dedicated `mitch_dojo_test` database:
+  **59 passed, 0 failed** (chromium + sso-serial). Test-isolation fixes:
+  history-import belt CSV targets the no-discipline kid; compliance/sso specs
+  updated for SectionCard/`data-slot` and heading level; rbac-viewer sidebar
+  link matched exactly. The suite expects a fresh test database (repeat runs
+  accumulate scratch students, pushing the Students list fixtures off page 1).

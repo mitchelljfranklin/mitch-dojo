@@ -230,7 +230,14 @@
     "startsBodyBefore": "The scaffold is live: authentication, roles, settings, audit log, and the scheduler are running. Use the command palette (",
     "startsBodyAfter": ") to jump between pages.",
     "or": "or",
-    "styleGuide": "View the component style guide →"
+    "styleGuide": "View the component style guide →",
+    "stats": {
+      "activeStudents": "Active students",
+      "openTrials": "Open trials",
+      "classesToday": "Classes today",
+      "overduePayments": "Overdue invoices",
+      "attendanceRate": "Attendance rate"
+    }
   },
   "Students": {
     "metaTitle": "Students",
@@ -740,7 +747,11 @@
     "errors": {
       "invalid": "Check the course details and try again.",
       "duplicateSlot": "A weekly slot with that day and start time already exists.",
-      "updated": "Course updated."
+      "updated": "Course updated.",
+      "nameRequired": "Course name is required",
+      "locationRequired": "Choose a location for this course",
+      "disciplineRequired": "Choose a discipline for this course",
+      "timesInvalid": "Each class needs a start time before its end time"
     }
   },
   "Attendance": {
@@ -1601,7 +1612,11 @@
       "student": "Student",
       "attended": "Attended",
       "eligible": "Eligible",
-      "rate": "Rate"
+      "rate": "Rate",
+      "distribution": "Attendance rate distribution",
+      "bandHigh": "85% and above",
+      "bandMedium": "60–84%",
+      "bandLow": "Below 60%"
     },
     "birthdays": {
       "title": "Birthdays this month",
@@ -1630,6 +1645,14 @@
       "billing": "Billing",
       "enrollments": "Enrollments",
       "monthly": "Monthly"
+    },
+    "stats": {
+      "averageAttendance": "Average attendance",
+      "averageAttendanceNote": "Last {days} days",
+      "collected": "Collected",
+      "collectedNote": "Last {months} months",
+      "recurring": "Monthly recurring",
+      "recurringNote": "{count, plural, one {# active enrollment} other {# active enrollments}}"
     }
   },
   "Profile": {

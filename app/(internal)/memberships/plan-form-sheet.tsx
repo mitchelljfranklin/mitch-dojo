@@ -142,26 +142,28 @@ export function PlanFormSheet({ mode, currency, plan }: PlanFormSheetProps) {
             </div>
             {planType === "RECURRING" ? (
               <>
-                <div className="grid gap-2">
-                  <Label htmlFor="plan-billing-period">
-                    {translate("plan.billingPeriod")}
-                  </Label>
-                  <Select
-                    name="billingPeriod"
-                    defaultValue={plan?.billingPeriod ?? "MONTHLY"}
-                  >
-                    <SelectTrigger id="plan-billing-period">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {BILLING_PERIODS.map((period) => (
-                        <SelectItem key={period} value={period}>
-                          {translate(`billingPeriod.${period}`)}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
+                <FormField
+                  label={translate("plan.billingPeriod")}
+                  htmlFor="plan-billing-period"
+                >
+                  {(controlProps) => (
+                    <Select
+                      name="billingPeriod"
+                      defaultValue={plan?.billingPeriod ?? "MONTHLY"}
+                    >
+                      <SelectTrigger {...controlProps}>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {BILLING_PERIODS.map((period) => (
+                          <SelectItem key={period} value={period}>
+                            {translate(`billingPeriod.${period}`)}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  )}
+                </FormField>
                 <label className="flex flex-col gap-2 rounded-md border p-3 text-sm">
                   <span className="flex items-center gap-2">
                     <Checkbox

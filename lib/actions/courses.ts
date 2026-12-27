@@ -14,7 +14,31 @@ import { courseFormSchema } from "@/lib/schemas/course";
 import { Prisma } from "../../prisma/generated/prisma/client";
 
 export type CourseFormState =
-  { error: string } | { ok: true; message: string } | undefined;
+  | { error: string; fieldErrors?: Record<string, string> }
+  | { ok: true; message: string }
+  | undefined;
+
+function courseValidationError(
+  issues: { path: readonly PropertyKey[]; message: string }[],
+  translate: (key: string) => string,
+): { error: string; fieldErrors: Record<string, string> } {
+  const fieldErrors: Record<string, string> = {};
+  for (const issue of issues) {
+    const field = issue.path[0];
+    if (typeof field !== "string" || field in fieldErrors) continue;
+    fieldErrors[field] =
+      field === "name"
+        ? translate("nameRequired")
+        : field === "locationId"
+          ? translate("locationRequired")
+          : field === "disciplineId"
+            ? translate("disciplineRequired")
+            : field === "trainingTimes"
+              ? translate("timesInvalid")
+              : translate("invalid");
+  }
+  return { error: translate("invalid"), fieldErrors };
+}
 
 function parseCourseInput(formData: FormData) {
   const rawSlots: {
@@ -79,7 +103,7 @@ export async function createCourseAction(
 
   const parsed = parseCourseInput(formData);
   if (!parsed.success) {
-    return { error: translate("invalid") };
+    return courseValidationError(parsed.error.issues, translate);
   }
 
   let courseId: string;
@@ -89,6 +113,7 @@ export async function createCourseAction(
     if (isDuplicateSlotError(error)) {
       return {
         error: translate("duplicateSlot"),
+        fieldErrors: { trainingTimes: translate("duplicateSlot") },
       };
     }
     throw error;
@@ -113,7 +138,7 @@ export async function updateCourseAction(
 
   const parsed = parseCourseInput(formData);
   if (!parsed.success) {
-    return { error: translate("invalid") };
+    return courseValidationError(parsed.error.issues, translate);
   }
 
   try {
@@ -122,6 +147,7 @@ export async function updateCourseAction(
     if (isDuplicateSlotError(error)) {
       return {
         error: translate("duplicateSlot"),
+        fieldErrors: { trainingTimes: translate("duplicateSlot") },
       };
     }
     throw error;

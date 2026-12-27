@@ -8,7 +8,6 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { FormField } from "@/components/ui/form-field";
-import { Label } from "@/components/ui/label";
 import {
   Select,
   SelectContent,
@@ -86,59 +85,65 @@ export function IncidentEditForm({
             required
           />
         </FormField>
-        <div className="grid gap-2">
-          <Label htmlFor="severity">{translateForm("severity")}</Label>
-          <Select name="severity" defaultValue={severity}>
-            <SelectTrigger id="severity">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {INCIDENT_SEVERITIES.map((value) => (
-                <SelectItem key={value} value={value}>
-                  {translate(`severity.${value}`)}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
+        <FormField label={translateForm("severity")} htmlFor="severity">
+          {(controlProps) => (
+            <Select name="severity" defaultValue={severity}>
+              <SelectTrigger {...controlProps}>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {INCIDENT_SEVERITIES.map((value) => (
+                  <SelectItem key={value} value={value}>
+                    {translate(`severity.${value}`)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          )}
+        </FormField>
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
-        <div className="grid gap-2">
-          <Label htmlFor="studentId">{translateForm("student")}</Label>
-          <Select name="studentId" defaultValue={studentId || INCIDENT_NONE}>
-            <SelectTrigger id="studentId">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value={INCIDENT_NONE}>
-                {translateForm("noStudent")}
-              </SelectItem>
-              {students.map((student) => (
-                <SelectItem key={student.id} value={student.id}>
-                  {student.name}
+        <FormField label={translateForm("student")} htmlFor="studentId">
+          {(controlProps) => (
+            <Select name="studentId" defaultValue={studentId || INCIDENT_NONE}>
+              <SelectTrigger {...controlProps}>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value={INCIDENT_NONE}>
+                  {translateForm("noStudent")}
                 </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-        <div className="grid gap-2">
-          <Label htmlFor="locationId">{translateForm("location")}</Label>
-          <Select name="locationId" defaultValue={locationId || INCIDENT_NONE}>
-            <SelectTrigger id="locationId">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value={INCIDENT_NONE}>
-                {translateForm("noLocation")}
-              </SelectItem>
-              {locations.map((location) => (
-                <SelectItem key={location.id} value={location.id}>
-                  {location.name}
+                {students.map((student) => (
+                  <SelectItem key={student.id} value={student.id}>
+                    {student.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          )}
+        </FormField>
+        <FormField label={translateForm("location")} htmlFor="locationId">
+          {(controlProps) => (
+            <Select
+              name="locationId"
+              defaultValue={locationId || INCIDENT_NONE}
+            >
+              <SelectTrigger {...controlProps}>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value={INCIDENT_NONE}>
+                  {translateForm("noLocation")}
                 </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
+                {locations.map((location) => (
+                  <SelectItem key={location.id} value={location.id}>
+                    {location.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          )}
+        </FormField>
       </div>
       <FormField label={translateForm("what")} htmlFor="description">
         <Textarea

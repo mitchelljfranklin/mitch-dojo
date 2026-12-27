@@ -48,7 +48,7 @@ test.describe("compliance (medical + agreements)", () => {
     // Scope to the "Add a document" card — the per-document edit forms also
     // carry "Title" fields.
     const addCard = page
-      .locator('[data-slot="card"]')
+      .locator('[data-slot="section-card"]')
       .filter({ hasText: "Add a document" });
     await addCard.locator('input[name="title"]').fill(`Safety E2E ${suffix}`);
     await addCard

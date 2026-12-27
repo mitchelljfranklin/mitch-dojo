@@ -230,7 +230,14 @@
     "startsBodyBefore": "La base ya está activa: autenticación, roles, ajustes, registro de auditoría y programador en marcha. Usa la paleta de comandos (",
     "startsBodyAfter": ") para saltar entre páginas.",
     "or": "o",
-    "styleGuide": "Ver la guía de componentes →"
+    "styleGuide": "Ver la guía de componentes →",
+    "stats": {
+      "activeStudents": "Estudiantes activos",
+      "openTrials": "Pruebas abiertas",
+      "classesToday": "Clases hoy",
+      "overduePayments": "Facturas vencidas",
+      "attendanceRate": "Tasa de asistencia"
+    }
   },
   "Students": {
     "metaTitle": "Alumnos",
@@ -740,7 +747,11 @@
     "errors": {
       "invalid": "Revisa los datos del curso e inténtalo de nuevo.",
       "duplicateSlot": "Ya existe una franja semanal con ese día y hora de inicio.",
-      "updated": "Curso actualizado."
+      "updated": "Curso actualizado.",
+      "nameRequired": "El nombre del curso es obligatorio",
+      "locationRequired": "Elige una ubicación para este curso",
+      "disciplineRequired": "Elige una disciplina para este curso",
+      "timesInvalid": "Cada clase necesita una hora de inicio anterior a su hora de fin"
     }
   },
   "Attendance": {
@@ -1601,7 +1612,11 @@
       "student": "Alumno",
       "attended": "Asistió",
       "eligible": "Elegibles",
-      "rate": "Tasa"
+      "rate": "Tasa",
+      "distribution": "Distribución de tasas de asistencia",
+      "bandHigh": "85% o más",
+      "bandMedium": "60–84%",
+      "bandLow": "Menos del 60%"
     },
     "birthdays": {
       "title": "Cumpleaños este mes",
@@ -1630,6 +1645,14 @@
       "billing": "Facturación",
       "enrollments": "Inscripciones",
       "monthly": "Mensual"
+    },
+    "stats": {
+      "averageAttendance": "Asistencia media",
+      "averageAttendanceNote": "Últimos {days} días",
+      "collected": "Cobrado",
+      "collectedNote": "Últimos {months} meses",
+      "recurring": "Recurrente mensual",
+      "recurringNote": "{count, plural, one {# inscripción activa} other {# inscripciones activas}}"
     }
   },
   "Profile": {

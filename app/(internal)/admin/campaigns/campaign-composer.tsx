@@ -74,21 +74,22 @@ export function CampaignComposer({
             placeholder={translate("subjectPlaceholder")}
           />
         </FormField>
-        <div className="grid gap-2">
-          <Label htmlFor="campaign-audience">{translate("audience")}</Label>
-          <Select value={audience} onValueChange={setAudience}>
-            <SelectTrigger id="campaign-audience">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {AUDIENCE_VALUES.map((value) => (
-                <SelectItem key={value} value={value}>
-                  {translate(`audiences.${value}`)}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
+        <FormField label={translate("audience")} htmlFor="campaign-audience">
+          {(controlProps) => (
+            <Select value={audience} onValueChange={setAudience}>
+              <SelectTrigger {...controlProps}>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {AUDIENCE_VALUES.map((value) => (
+                  <SelectItem key={value} value={value}>
+                    {translate(`audiences.${value}`)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          )}
+        </FormField>
         {needsRef ? (
           <div className="grid gap-2">
             <Label htmlFor="campaign-ref">{translate("target")}</Label>

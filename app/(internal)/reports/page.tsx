@@ -16,9 +16,12 @@ import { PageHeader } from "@/components/page-header";
 import { SectionCard } from "@/components/section-card";
 import { TableFrame } from "@/components/data-table-shell";
 import { EmptyState } from "@/components/empty-state";
+import { StackedProgressBar } from "@/components/progress-bar";
+import { ScoreStatCard, StatCard } from "@/components/stat-card";
 import { requirePermission } from "@/lib/auth";
 import { PERMISSIONS } from "@/lib/permissions";
 import { getMembershipsSettings } from "@/lib/settings";
+import { ScoreThresholds } from "@/lib/utils";
 import {
   getAttendanceRates,
   getCelebrations,
@@ -53,6 +56,17 @@ export default async function ReportsPage() {
   const formatPercent = (ratio: number) =>
     formatter.number(ratio, { style: "percent", maximumFractionDigits: 0 });
 
+  const attendanceBands = { high: 0, medium: 0, low: 0 };
+  for (const row of attendance.rows) {
+    if (row.ratePercent === null) continue;
+    const score = row.ratePercent / 100;
+    if (score >= ScoreThresholds.green) attendanceBands.high += 1;
+    else if (score >= ScoreThresholds.amber) attendanceBands.medium += 1;
+    else attendanceBands.low += 1;
+  }
+  const ratedCount =
+    attendanceBands.high + attendanceBands.medium + attendanceBands.low;
+
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
@@ -60,6 +74,38 @@ export default async function ReportsPage() {
         title={translate("title")}
         description={translate("subtitle")}
       />
+
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <ScoreStatCard
+          label={translate("stats.averageAttendance")}
+          score={
+            attendance.averageRatePercent !== null
+              ? attendance.averageRatePercent / 100
+              : null
+          }
+          note={translate("stats.averageAttendanceNote", {
+            days: ATTENDANCE_WINDOW_DAYS,
+          })}
+        />
+        <StatCard
+          label={translate("stats.collected")}
+          value={revenue.totalCollectedCents / 100}
+          formattedValue={formatMoney(revenue.totalCollectedCents)}
+          tone="success"
+          note={translate("stats.collectedNote", {
+            months: REVENUE_WINDOW_MONTHS,
+          })}
+        />
+        <StatCard
+          label={translate("stats.recurring")}
+          value={revenue.recurring.monthlyCents / 100}
+          formattedValue={formatMoney(revenue.recurring.monthlyCents)}
+          tone="accent"
+          note={translate("stats.recurringNote", {
+            count: revenue.recurring.activeEnrollments,
+          })}
+        />
+      </div>
 
       <SectionCard
         title={translate("attendance.title")}
@@ -91,45 +137,83 @@ export default async function ReportsPage() {
             compact
           />
         ) : (
-          <TableFrame>
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>{translate("attendance.student")}</TableHead>
-                  <TableHead className="text-end">
-                    {translate("attendance.attended")}
-                  </TableHead>
-                  <TableHead className="text-end">
-                    {translate("attendance.eligible")}
-                  </TableHead>
-                  <TableHead className="text-end">
-                    {translate("attendance.rate")}
-                  </TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {attendance.rows.map((row) => (
-                  <TableRow key={row.studentId}>
-                    <TableCell>
-                      <Link
-                        href={`/students/${row.studentId}`}
-                        className="hover:underline"
-                      >
-                        {row.name}
-                      </Link>
-                    </TableCell>
-                    <TableCell className="text-end">{row.attended}</TableCell>
-                    <TableCell className="text-end">{row.eligible}</TableCell>
-                    <TableCell className="text-end">
-                      {row.ratePercent === null
-                        ? "—"
-                        : formatPercent(row.ratePercent / 100)}
-                    </TableCell>
+          <div className="flex flex-col gap-4">
+            {ratedCount > 0 ? (
+              <div className="flex flex-col gap-2">
+                <StackedProgressBar
+                  label={translate("attendance.distribution")}
+                  segments={[
+                    {
+                      value: attendanceBands.high,
+                      tone: "rag-green",
+                      label: translate("attendance.bandHigh"),
+                    },
+                    {
+                      value: attendanceBands.medium,
+                      tone: "rag-amber",
+                      label: translate("attendance.bandMedium"),
+                    },
+                    {
+                      value: attendanceBands.low,
+                      tone: "rag-red",
+                      label: translate("attendance.bandLow"),
+                    },
+                  ]}
+                />
+                <div className="text-muted-foreground flex flex-wrap gap-x-4 gap-y-1 text-xs">
+                  <span>
+                    {translate("attendance.bandHigh")}: {attendanceBands.high}
+                  </span>
+                  <span>
+                    {translate("attendance.bandMedium")}:{" "}
+                    {attendanceBands.medium}
+                  </span>
+                  <span>
+                    {translate("attendance.bandLow")}: {attendanceBands.low}
+                  </span>
+                </div>
+              </div>
+            ) : null}
+            <TableFrame>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>{translate("attendance.student")}</TableHead>
+                    <TableHead className="text-end">
+                      {translate("attendance.attended")}
+                    </TableHead>
+                    <TableHead className="text-end">
+                      {translate("attendance.eligible")}
+                    </TableHead>
+                    <TableHead className="text-end">
+                      {translate("attendance.rate")}
+                    </TableHead>
                   </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </TableFrame>
+                </TableHeader>
+                <TableBody>
+                  {attendance.rows.map((row) => (
+                    <TableRow key={row.studentId}>
+                      <TableCell>
+                        <Link
+                          href={`/students/${row.studentId}`}
+                          className="hover:underline"
+                        >
+                          {row.name}
+                        </Link>
+                      </TableCell>
+                      <TableCell className="text-end">{row.attended}</TableCell>
+                      <TableCell className="text-end">{row.eligible}</TableCell>
+                      <TableCell className="text-end">
+                        {row.ratePercent === null
+                          ? "—"
+                          : formatPercent(row.ratePercent / 100)}
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </TableFrame>
+          </div>
         )}
       </SectionCard>
 

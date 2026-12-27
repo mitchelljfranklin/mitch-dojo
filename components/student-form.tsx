@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 
 import { ActionForm } from "@/components/action-form";
@@ -61,7 +61,9 @@ export type StudentFormValues = {
 };
 
 export type StudentFormState =
-  { error: string } | { ok: true; message: string } | undefined;
+  | { error: string; fieldErrors?: Record<string, string> }
+  | { ok: true; message: string }
+  | undefined;
 
 // Stored relationship values stay in English; only the label is translated.
 const RELATIONSHIP_MESSAGE_KEYS: Record<GuardianRelationship, string> = {
@@ -131,6 +133,21 @@ function StudentFormInner({
   >(action, undefined);
   useActionFeedback(state);
 
+  const fieldErrors = state && "error" in state ? state.fieldErrors : undefined;
+  const fieldError = (field: string) => fieldErrors?.[field];
+
+  // Move focus to the first field the server flagged so keyboard users land on
+  // the control that needs fixing.
+  useEffect(() => {
+    if (!state || !("error" in state) || !state.fieldErrors) return;
+    const firstField = Object.keys(state.fieldErrors)[0];
+    if (!firstField) return;
+    const target =
+      document.getElementById(firstField) ??
+      document.querySelector<HTMLElement>(`[name="${firstField}"]`);
+    target?.focus();
+  }, [state]);
+
   const [selectedLocationIds, setSelectedLocationIds] = useState<string[]>(
     values?.locationIds ?? [],
   );
@@ -167,7 +184,11 @@ function StudentFormInner({
       <input type="hidden" name="removePhoto" value="false" />
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <FormField label={translate("firstName")} htmlFor="firstName">
+        <FormField
+          label={translate("firstName")}
+          htmlFor="firstName"
+          error={fieldError("firstName")}
+        >
           <Input
             id="firstName"
             name="firstName"
@@ -175,7 +196,11 @@ function StudentFormInner({
             required
           />
         </FormField>
-        <FormField label={translate("lastName")} htmlFor="lastName">
+        <FormField
+          label={translate("lastName")}
+          htmlFor="lastName"
+          error={fieldError("lastName")}
+        >
           <Input
             id="lastName"
             name="lastName"
@@ -183,7 +208,11 @@ function StudentFormInner({
             required
           />
         </FormField>
-        <FormField label={translate("email")} htmlFor="email">
+        <FormField
+          label={translate("email")}
+          htmlFor="email"
+          error={fieldError("email")}
+        >
           <Input
             id="email"
             name="email"
@@ -285,7 +314,11 @@ function StudentFormInner({
               defaultValue={values?.guardianName ?? ""}
             />
           </FormField>
-          <FormField label={translate("email")} htmlFor="guardianEmail">
+          <FormField
+            label={translate("email")}
+            htmlFor="guardianEmail"
+            error={fieldError("guardianEmail")}
+          >
             <Input
               id="guardianEmail"
               name="guardianEmail"
@@ -428,25 +461,35 @@ function StudentFormInner({
               {translate("noLocations")}
             </p>
           ) : null}
+          {fieldError("locationIds") ? (
+            <p className="text-destructive-text text-xs" role="alert">
+              {fieldError("locationIds")}
+            </p>
+          ) : null}
         </div>
-        <div className="mt-4 grid max-w-xs gap-2">
-          <Label htmlFor="primaryLocationId">{translate("primary")}</Label>
-          <select
-            id="primaryLocationId"
-            name="primaryLocationId"
-            value={primaryLocationId}
-            onChange={(event) => setPrimaryLocationId(event.target.value)}
-            className="border-input bg-background h-9 rounded-md border px-3 text-sm"
+        <div className="mt-4 max-w-xs">
+          <FormField
+            label={translate("primary")}
+            htmlFor="primaryLocationId"
+            error={fieldError("primaryLocationId")}
           >
-            <option value="">{translate("choose")}</option>
-            {locations
-              .filter((location) => selectedLocationIds.includes(location.id))
-              .map((location) => (
-                <option key={location.id} value={location.id}>
-                  {location.name}
-                </option>
-              ))}
-          </select>
+            <select
+              id="primaryLocationId"
+              name="primaryLocationId"
+              value={primaryLocationId}
+              onChange={(event) => setPrimaryLocationId(event.target.value)}
+              className="border-input bg-background h-9 rounded-md border px-3 text-sm"
+            >
+              <option value="">{translate("choose")}</option>
+              {locations
+                .filter((location) => selectedLocationIds.includes(location.id))
+                .map((location) => (
+                  <option key={location.id} value={location.id}>
+                    {location.name}
+                  </option>
+                ))}
+            </select>
+          </FormField>
         </div>
       </div>
 
@@ -487,6 +530,11 @@ function StudentFormInner({
         {disciplines.length === 0 ? (
           <p className="text-muted-foreground text-sm">
             {translate("noDisciplines")}
+          </p>
+        ) : null}
+        {fieldError("disciplineIds") ? (
+          <p className="text-destructive-text mt-2 text-xs" role="alert">
+            {fieldError("disciplineIds")}
           </p>
         ) : null}
       </div>

@@ -1,22 +1,35 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { getFormatter, getTranslations } from "next-intl/server";
-import { LayoutDashboard } from "lucide-react";
+import {
+  CalendarDays,
+  LayoutDashboard,
+  Receipt,
+  Target,
+  Users,
+} from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Link as UiLink } from "@/components/ui/link";
 import { PageHeader } from "@/components/page-header";
 import { SectionCard } from "@/components/section-card";
+import { ScoreStatCard, StatCard } from "@/components/stat-card";
 import { requireUser } from "@/lib/auth";
 import { PERMISSIONS, hasPermission } from "@/lib/permissions";
 import { getFailedEmailCount } from "@/lib/db/email-log";
-import { listOverdueStudents } from "@/lib/db/memberships";
+import { listInvoices, listOverdueStudents } from "@/lib/db/memberships";
+import { getAttendanceRates } from "@/lib/db/reports";
+import { ensureUpcomingSessions, listSessions } from "@/lib/db/sessions";
+import { listStudents } from "@/lib/db/students";
+import { listTrials } from "@/lib/db/trials";
 import {
   getMembershipsSettings,
   getOrganizationSettings,
 } from "@/lib/settings";
 
 export const dynamic = "force-dynamic";
+
+const ATTENDANCE_WINDOW_DAYS = 30;
 
 export async function generateMetadata(): Promise<Metadata> {
   const translate = await getTranslations("Dashboard");
@@ -36,11 +49,70 @@ export default async function DashboardPage() {
     PERMISSIONS.MEMBERSHIPS_VIEW,
   );
   const canViewAudit = hasPermission(user.permissions, PERMISSIONS.AUDIT_VIEW);
-  const overdue = canViewMemberships ? await listOverdueStudents(5) : [];
-  const { currency } = canViewMemberships
-    ? await getMembershipsSettings()
-    : { currency: "USD" };
-  const failedEmails = canViewAudit ? await getFailedEmailCount() : 0;
+  const canViewStudents = hasPermission(
+    user.permissions,
+    PERMISSIONS.STUDENTS_VIEW,
+  );
+  const canViewClasses = hasPermission(
+    user.permissions,
+    PERMISSIONS.CLASSES_VIEW,
+  );
+  const canViewAnalytics = hasPermission(
+    user.permissions,
+    PERMISSIONS.ANALYTICS_VIEW,
+  );
+
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  const [
+    overdue,
+    memberships,
+    failedEmails,
+    activeStudentsResult,
+    trialRows,
+    classesToday,
+    overdueInvoices,
+    attendanceRates,
+  ] = await Promise.all([
+    canViewMemberships ? listOverdueStudents(5) : Promise.resolve([]),
+    canViewMemberships
+      ? getMembershipsSettings()
+      : Promise.resolve({ currency: "USD" }),
+    canViewAudit ? getFailedEmailCount() : Promise.resolve(0),
+    canViewStudents
+      ? listStudents({ status: "ACTIVE", page: 1, pageSize: 1 })
+      : Promise.resolve(null),
+    canViewStudents ? listTrials() : Promise.resolve(null),
+    canViewClasses
+      ? ensureUpcomingSessions().then(() =>
+          listSessions({
+            fromDate: today,
+            toDate: today,
+            page: 1,
+            pageSize: 10,
+          }),
+        )
+      : Promise.resolve(null),
+    canViewMemberships
+      ? listInvoices({ overdueOnly: true }, 1, 1)
+      : Promise.resolve(null),
+    canViewAnalytics
+      ? getAttendanceRates(ATTENDANCE_WINDOW_DAYS)
+      : Promise.resolve(null),
+  ]);
+
+  const { currency } = memberships;
+  const activeStudents = activeStudentsResult?.totalCount ?? 0;
+  const openTrials =
+    trialRows?.rows.filter(
+      (row) => row.stage !== "CONVERTED" && row.stage !== "LOST",
+    ).length ?? 0;
+  const todayClasses = classesToday?.totalCount ?? 0;
+  const overdueCount = overdueInvoices?.total ?? 0;
+  const averageAttendance = attendanceRates?.averageRatePercent ?? null;
+  const hasStats =
+    canViewStudents || canViewClasses || canViewMemberships || canViewAnalytics;
 
   const money = (cents: number) => {
     try {
@@ -67,6 +139,54 @@ export default async function DashboardPage() {
         }
         description={translate("overview", { org: organization.name })}
       />
+
+      {hasStats ? (
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+          {canViewStudents ? (
+            <>
+              <StatCard
+                label={translate("stats.activeStudents")}
+                value={activeStudents}
+                tone="accent"
+                icon={<Users className="size-4" aria-hidden="true" />}
+                href="/students?status=ACTIVE"
+              />
+              <StatCard
+                label={translate("stats.openTrials")}
+                value={openTrials}
+                tone="info"
+                icon={<Target className="size-4" aria-hidden="true" />}
+                href="/trials"
+              />
+            </>
+          ) : null}
+          {canViewClasses ? (
+            <StatCard
+              label={translate("stats.classesToday")}
+              value={todayClasses}
+              icon={<CalendarDays className="size-4" aria-hidden="true" />}
+              href="/classes/schedule"
+            />
+          ) : null}
+          {canViewMemberships ? (
+            <StatCard
+              label={translate("stats.overduePayments")}
+              value={overdueCount}
+              tone={overdueCount > 0 ? "danger" : "neutral"}
+              icon={<Receipt className="size-4" aria-hidden="true" />}
+              href="/memberships/invoices?status=OVERDUE"
+            />
+          ) : null}
+          {canViewAnalytics ? (
+            <ScoreStatCard
+              label={translate("stats.attendanceRate")}
+              score={
+                averageAttendance !== null ? averageAttendance / 100 : null
+              }
+            />
+          ) : null}
+        </div>
+      ) : null}
 
       {canViewAudit && failedEmails > 0 ? (
         <Link

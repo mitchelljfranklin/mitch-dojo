@@ -7,7 +7,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { AutoSubmitSelect } from "@/components/auto-submit-select";
 import { PageHeader } from "@/components/page-header";
-import { FilterBar, FilterField } from "@/components/filter-bar";
+import { FilterField } from "@/components/filter-bar";
+import { FilterSearchBar } from "@/components/filter-search-bar";
+import { UrlListPager } from "@/components/url-list-pager";
 import { EmptyState } from "@/components/empty-state";
 import { Link as UiLink } from "@/components/ui/link";
 import { Pagination } from "@/components/pagination";
@@ -107,75 +109,83 @@ export default async function StudentsPage({
         }
       />
 
-      <FilterBar>
-        <form className="flex flex-wrap items-end gap-3">
-          <FilterField label={translate("filters.search")} htmlFor="query">
-            <Input
-              id="query"
-              name="query"
-              placeholder={translate("filters.searchPlaceholder")}
-              defaultValue={query.query ?? ""}
-              className="w-48"
-            />
-          </FilterField>
-          <FilterField label={translate("filters.status")} htmlFor="status">
-            <AutoSubmitSelect
-              name="status"
-              defaultValue={statusFilter ?? ""}
-              key={`status-${statusFilter ?? ""}`}
-              emptyOptionLabel={translate("filters.anyStatus")}
-              id="status"
-              className="w-36"
-              ariaLabel={translate("filters.statusAria")}
-              options={STUDENT_STATUSES.map((status) => ({
-                value: status,
-                label: translate(`status.${status}`),
-              }))}
-            />
-          </FilterField>
-          <FilterField
-            label={translate("filters.location")}
-            htmlFor="locationId"
-          >
-            <AutoSubmitSelect
-              name="locationId"
-              defaultValue={locationFilter ?? ""}
-              key={`location-${locationFilter ?? ""}`}
-              emptyOptionLabel={translate("filters.allLocations")}
-              id="locationId"
-              className="w-44"
-              ariaLabel={translate("filters.locationAria")}
-              options={locations.map((location) => ({
-                value: location.id,
-                label: location.name,
-              }))}
-            />
-          </FilterField>
-          <FilterField label={translate("filters.sort")} htmlFor="sort">
-            <AutoSubmitSelect
-              name="sort"
-              defaultValue={sort}
-              id="sort"
-              className="w-44"
-              ariaLabel={translate("filters.sortAria")}
-              options={(Object.keys(SORT_LABEL_KEYS) as StudentSort[]).map(
-                (value) => ({
-                  value,
-                  label: translate(`sort.${SORT_LABEL_KEYS[value]}`),
-                }),
-              )}
-            />
-          </FilterField>
-          <Button type="submit" variant="secondary" size="sm">
-            {translate("filters.filter")}
-          </Button>
-          {hasFilters ? (
-            <Button asChild variant="ghost" size="sm">
-              <Link href="/students">{translate("filters.clear")}</Link>
-            </Button>
-          ) : null}
-        </form>
-      </FilterBar>
+      <form>
+        <FilterSearchBar
+          buttonLabel={translate("filters.filter")}
+          search={
+            <FilterField label={translate("filters.search")} htmlFor="query">
+              <Input
+                id="query"
+                name="query"
+                placeholder={translate("filters.searchPlaceholder")}
+                defaultValue={query.query ?? ""}
+                className="w-48"
+              />
+            </FilterField>
+          }
+          trailing={
+            <>
+              <FilterField label={translate("filters.status")} htmlFor="status">
+                <AutoSubmitSelect
+                  name="status"
+                  defaultValue={statusFilter ?? ""}
+                  key={`status-${statusFilter ?? ""}`}
+                  emptyOptionLabel={translate("filters.anyStatus")}
+                  id="status"
+                  className="w-36"
+                  ariaLabel={translate("filters.statusAria")}
+                  options={STUDENT_STATUSES.map((status) => ({
+                    value: status,
+                    label: translate(`status.${status}`),
+                  }))}
+                />
+              </FilterField>
+              <FilterField
+                label={translate("filters.location")}
+                htmlFor="locationId"
+              >
+                <AutoSubmitSelect
+                  name="locationId"
+                  defaultValue={locationFilter ?? ""}
+                  key={`location-${locationFilter ?? ""}`}
+                  emptyOptionLabel={translate("filters.allLocations")}
+                  id="locationId"
+                  className="w-44"
+                  ariaLabel={translate("filters.locationAria")}
+                  options={locations.map((location) => ({
+                    value: location.id,
+                    label: location.name,
+                  }))}
+                />
+              </FilterField>
+              <FilterField label={translate("filters.sort")} htmlFor="sort">
+                <AutoSubmitSelect
+                  name="sort"
+                  defaultValue={sort}
+                  id="sort"
+                  className="w-44"
+                  ariaLabel={translate("filters.sortAria")}
+                  options={(Object.keys(SORT_LABEL_KEYS) as StudentSort[]).map(
+                    (value) => ({
+                      value,
+                      label: translate(`sort.${SORT_LABEL_KEYS[value]}`),
+                    }),
+                  )}
+                />
+              </FilterField>
+              {hasFilters ? (
+                <Button asChild variant="ghost" size="sm">
+                  <Link href="/students">{translate("filters.clear")}</Link>
+                </Button>
+              ) : null}
+              <UrlListPager
+                page={page}
+                totalPages={Math.max(1, Math.ceil(totalCount / pageSize))}
+              />
+            </>
+          }
+        />
+      </form>
 
       {students.length === 0 ? (
         hasFilters ? (
@@ -223,6 +233,7 @@ export default async function StudentsPage({
             page={page}
             pageSize={pageSize}
             totalCount={totalCount}
+            sort={sort}
             canEdit={canEdit}
             canBill={canBill}
             disciplines={disciplines.map((discipline) => ({

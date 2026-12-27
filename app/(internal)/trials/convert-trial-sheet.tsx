@@ -7,7 +7,7 @@ import { useFormatter, useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Label } from "@/components/ui/label";
+import { FormField } from "@/components/ui/form-field";
 import {
   Select,
   SelectContent,
@@ -91,38 +91,40 @@ export function ConvertTrialSheet({
 
             {canBill && plans.length > 0 ? (
               <>
-                <div className="grid gap-2">
-                  <Label htmlFor={`convert-plan-${studentId}`}>
-                    {translate("plan")}
-                  </Label>
-                  <Select
-                    name="planId"
-                    value={planId}
-                    onValueChange={setPlanId}
-                  >
-                    <SelectTrigger id={`convert-plan-${studentId}`}>
-                      <SelectValue placeholder={translate("noEnrollment")} />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {plans.map((plan) => (
-                        <SelectItem key={plan.id} value={plan.id}>
-                          {plan.name} —{" "}
-                          {formatter.number(plan.priceCents / 100, {
-                            style: "currency",
-                            currency,
-                          })}
-                          {plan.billingPeriod
-                            ? translate("periodSuffix", {
-                                period: translateMemberships(
-                                  `billingPeriod.${plan.billingPeriod}`,
-                                ).toLowerCase(),
-                              })
-                            : ""}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
+                <FormField
+                  label={translate("plan")}
+                  htmlFor={`convert-plan-${studentId}`}
+                >
+                  {(controlProps) => (
+                    <Select
+                      name="planId"
+                      value={planId}
+                      onValueChange={setPlanId}
+                    >
+                      <SelectTrigger {...controlProps}>
+                        <SelectValue placeholder={translate("noEnrollment")} />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {plans.map((plan) => (
+                          <SelectItem key={plan.id} value={plan.id}>
+                            {plan.name} —{" "}
+                            {formatter.number(plan.priceCents / 100, {
+                              style: "currency",
+                              currency,
+                            })}
+                            {plan.billingPeriod
+                              ? translate("periodSuffix", {
+                                  period: translateMemberships(
+                                    `billingPeriod.${plan.billingPeriod}`,
+                                  ).toLowerCase(),
+                                })
+                              : ""}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  )}
+                </FormField>
                 <label className="flex w-fit items-center gap-2 text-sm">
                   <Checkbox name="createFirstInvoice" disabled={!planId} />
                   {translate("createInvoice")}

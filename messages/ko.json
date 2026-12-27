@@ -230,7 +230,14 @@
     "startsBodyBefore": "스캐폴드는 실시간입니다. 인증, 역할, 설정, 감사 로그 및 스케줄러가 실행 중입니다. 명령 팔레트(",
     "startsBodyAfter": ") 페이지 사이를 이동합니다.",
     "or": "또는",
-    "styleGuide": "구성요소 스타일 가이드 보기 →"
+    "styleGuide": "구성요소 스타일 가이드 보기 →",
+    "stats": {
+      "activeStudents": "활성 학생",
+      "openTrials": "진행 중인 체험",
+      "classesToday": "오늘 수업",
+      "overduePayments": "연체 청구서",
+      "attendanceRate": "출석률"
+    }
   },
   "Students": {
     "metaTitle": "학생",
@@ -740,7 +747,11 @@
     "errors": {
       "invalid": "강좌 세부정보를 확인하신 후 다시 시도해 주세요.",
       "duplicateSlot": "해당 날짜와 시작 시간이 포함된 주간 슬롯이 이미 존재합니다.",
-      "updated": "강좌가 업데이트되었습니다."
+      "updated": "강좌가 업데이트되었습니다.",
+      "nameRequired": "과정 이름은 필수입니다",
+      "locationRequired": "이 과정의 장소를 선택하세요",
+      "disciplineRequired": "이 과정의 종목을 선택하세요",
+      "timesInvalid": "각 수업은 시작 시간이 종료 시간보다 빨라야 합니다"
     }
   },
   "Attendance": {
@@ -1601,7 +1612,11 @@
       "student": "학생",
       "attended": "참석",
       "eligible": "자격이 있는",
-      "rate": "비율"
+      "rate": "비율",
+      "distribution": "출석률 분포",
+      "bandHigh": "85% 이상",
+      "bandMedium": "60–84%",
+      "bandLow": "60% 미만"
     },
     "birthdays": {
       "title": "이번 달 생일",
@@ -1630,6 +1645,14 @@
       "billing": "청구",
       "enrollments": "등록",
       "monthly": "월간 간행물"
+    },
+    "stats": {
+      "averageAttendance": "평균 출석률",
+      "averageAttendanceNote": "최근 {days}일",
+      "collected": "수납액",
+      "collectedNote": "최근 {months}개월",
+      "recurring": "월 반복 매출",
+      "recurringNote": "{count, plural, one {활성 등록 #건} other {활성 등록 #건}}"
     }
   },
   "Profile": {

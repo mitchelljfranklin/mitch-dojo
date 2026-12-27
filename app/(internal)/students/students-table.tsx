@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { useActionState } from "react";
 import { useFormatter, useTranslations } from "next-intl";
@@ -8,6 +9,7 @@ import { useFormatter, useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import { DataTableColumnHeader } from "@/components/data-table-column-header";
 import {
   Table,
   TableBody,
@@ -17,6 +19,8 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { STUDENT_STATUSES, type StudentStatus } from "@/lib/schemas/student";
+import type { StudentSort } from "@/lib/db/students";
+import { updateQueryString } from "@/lib/query-string";
 import {
   bulkAssignDisciplinesAction,
   bulkEnrollAction,
@@ -54,6 +58,7 @@ type StudentsTableProps = {
   page: number;
   pageSize: number;
   totalCount: number;
+  sort: StudentSort;
   canEdit: boolean;
   canBill: boolean;
   disciplines: BulkOption[];
@@ -65,11 +70,15 @@ export function StudentsTable({
   page,
   pageSize,
   totalCount,
+  sort,
   canEdit,
   canBill,
   disciplines,
   plans,
 }: StudentsTableProps) {
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
   const translate = useTranslations("Students");
   const formatter = useFormatter();
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
@@ -108,6 +117,22 @@ export function StudentsTable({
     students.length > 0 &&
     students.every((student) => selectedIds.has(student.id));
 
+  function handleSort(column: string, direction: "asc" | "desc") {
+    const nextSort: StudentSort =
+      column === "name"
+        ? direction === "asc"
+          ? "name"
+          : "name-desc"
+        : direction === "asc"
+          ? "oldest"
+          : "newest";
+    const queryString = updateQueryString(searchParams.toString(), {
+      sort: nextSort,
+      page: null,
+    });
+    router.push(queryString ? `${pathname}?${queryString}` : pathname);
+  }
+
   function toggleAll() {
     if (allPageSelected) {
       setSelectedIds(new Set());
@@ -143,10 +168,30 @@ export function StudentsTable({
                   />
                 </TableHead>
               ) : null}
-              <TableHead>{translate("table.student")}</TableHead>
+              <DataTableColumnHeader
+                column="name"
+                label={translate("table.student")}
+                sortKey={
+                  sort === "name" || sort === "name-desc" ? "name" : null
+                }
+                sortDirection={
+                  sort === "name-desc" ? "desc" : sort === "name" ? "asc" : null
+                }
+                onSort={handleSort}
+              />
               <TableHead>{translate("table.status")}</TableHead>
               <TableHead>{translate("table.homeDojo")}</TableHead>
-              <TableHead>{translate("table.joined")}</TableHead>
+              <DataTableColumnHeader
+                column="joined"
+                label={translate("table.joined")}
+                sortKey={
+                  sort === "newest" || sort === "oldest" ? "joined" : null
+                }
+                sortDirection={
+                  sort === "oldest" ? "asc" : sort === "newest" ? "desc" : null
+                }
+                onSort={handleSort}
+              />
             </TableRow>
           </TableHeader>
           <TableBody>

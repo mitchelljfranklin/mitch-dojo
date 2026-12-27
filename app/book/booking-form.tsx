@@ -95,22 +95,25 @@ function BookingFormFields({
           />
         </div>
 
-        <div className="grid gap-2">
-          <Label htmlFor="booking-for">{translate("whoFor")}</Label>
-          <Select
-            name="bookingFor"
-            defaultValue="adult"
-            onValueChange={(value) => setBookingFor(value as "adult" | "child")}
-          >
-            <SelectTrigger id="booking-for">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="adult">{translate("myself")}</SelectItem>
-              <SelectItem value="child">{translate("child")}</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
+        <FormField label={translate("whoFor")} htmlFor="booking-for">
+          {(controlProps) => (
+            <Select
+              name="bookingFor"
+              defaultValue="adult"
+              onValueChange={(value) =>
+                setBookingFor(value as "adult" | "child")
+              }
+            >
+              <SelectTrigger {...controlProps}>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="adult">{translate("myself")}</SelectItem>
+                <SelectItem value="child">{translate("child")}</SelectItem>
+              </SelectContent>
+            </Select>
+          )}
+        </FormField>
 
         <div className="grid gap-4 sm:grid-cols-2">
           <FormField
@@ -173,81 +176,89 @@ function BookingFormFields({
             : translate("contactNoteAdult")}
         </p>
 
-        <div className="grid gap-2">
-          <Label htmlFor="booking-location">{translate("location")}</Label>
-          <Select name="locationId" required onValueChange={setLocationId}>
-            <SelectTrigger id="booking-location">
-              <SelectValue placeholder={translate("chooseLocation")} />
-            </SelectTrigger>
-            <SelectContent>
-              {locations.map((location) => (
-                <SelectItem key={location.id} value={location.id}>
-                  {location.name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-        <div className="grid gap-2">
-          <Label htmlFor="booking-discipline">{translate("martialArt")}</Label>
-          <Select name="disciplineId" required onValueChange={setDisciplineId}>
-            <SelectTrigger id="booking-discipline">
-              <SelectValue placeholder={translate("chooseMartialArt")} />
-            </SelectTrigger>
-            <SelectContent>
-              {disciplines.map((discipline) => (
-                <SelectItem key={discipline.id} value={discipline.id}>
-                  {discipline.name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-        <div className="grid gap-2">
-          <Label htmlFor="booking-session">{translate("preferredClass")}</Label>
-          <Select name="session" defaultValue="">
-            <SelectTrigger id="booking-session">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="">{translate("noPreference")}</SelectItem>
-              {matchingSessions.map((session) => {
-                const dateLabel = formatter.dateTime(
-                  new Date(`${session.date}T00:00:00Z`),
-                  {
-                    weekday: "short",
-                    day: "numeric",
-                    month: "short",
-                    timeZone: "UTC",
-                  },
-                );
-                const label = session.full
-                  ? translate("classOptionFull", {
-                      courseName: session.courseName,
-                      date: dateLabel,
-                      time: session.startTime,
-                    })
-                  : translate("classOption", {
-                      courseName: session.courseName,
-                      date: dateLabel,
-                      time: session.startTime,
-                    });
-                return (
-                  <SelectItem
-                    key={session.id}
-                    value={`${session.id}|${session.courseName}|${session.date}|${session.startTime}`}
-                    disabled={session.full}
-                  >
-                    {label}
+        <FormField label={translate("location")} htmlFor="booking-location">
+          {(controlProps) => (
+            <Select name="locationId" required onValueChange={setLocationId}>
+              <SelectTrigger {...controlProps}>
+                <SelectValue placeholder={translate("chooseLocation")} />
+              </SelectTrigger>
+              <SelectContent>
+                {locations.map((location) => (
+                  <SelectItem key={location.id} value={location.id}>
+                    {location.name}
                   </SelectItem>
-                );
-              })}
-            </SelectContent>
-          </Select>
-          <p className="text-muted-foreground text-xs">
-            {translate("sessionNote")}
-          </p>
-        </div>
+                ))}
+              </SelectContent>
+            </Select>
+          )}
+        </FormField>
+        <FormField label={translate("martialArt")} htmlFor="booking-discipline">
+          {(controlProps) => (
+            <Select
+              name="disciplineId"
+              required
+              onValueChange={setDisciplineId}
+            >
+              <SelectTrigger {...controlProps}>
+                <SelectValue placeholder={translate("chooseMartialArt")} />
+              </SelectTrigger>
+              <SelectContent>
+                {disciplines.map((discipline) => (
+                  <SelectItem key={discipline.id} value={discipline.id}>
+                    {discipline.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          )}
+        </FormField>
+        <FormField
+          label={translate("preferredClass")}
+          htmlFor="booking-session"
+          helpText={translate("sessionNote")}
+        >
+          {(controlProps) => (
+            <Select name="session" defaultValue="">
+              <SelectTrigger {...controlProps}>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="">{translate("noPreference")}</SelectItem>
+                {matchingSessions.map((session) => {
+                  const dateLabel = formatter.dateTime(
+                    new Date(`${session.date}T00:00:00Z`),
+                    {
+                      weekday: "short",
+                      day: "numeric",
+                      month: "short",
+                      timeZone: "UTC",
+                    },
+                  );
+                  const label = session.full
+                    ? translate("classOptionFull", {
+                        courseName: session.courseName,
+                        date: dateLabel,
+                        time: session.startTime,
+                      })
+                    : translate("classOption", {
+                        courseName: session.courseName,
+                        date: dateLabel,
+                        time: session.startTime,
+                      });
+                  return (
+                    <SelectItem
+                      key={session.id}
+                      value={`${session.id}|${session.courseName}|${session.date}|${session.startTime}`}
+                      disabled={session.full}
+                    >
+                      {label}
+                    </SelectItem>
+                  );
+                })}
+              </SelectContent>
+            </Select>
+          )}
+        </FormField>
 
         <Button type="submit" size="lg" disabled={pending}>
           {pending ? (

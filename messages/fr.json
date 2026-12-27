@@ -230,7 +230,14 @@
     "startsBodyBefore": "L'échafaudage est en direct : l'authentification, les rôles, les paramètres, le journal d'audit et le planificateur sont en cours d'exécution. Utilisez la palette de commandes (",
     "startsBodyAfter": ") pour passer d'une page à l'autre.",
     "or": "ou",
-    "styleGuide": "Afficher le guide de style des composants →"
+    "styleGuide": "Afficher le guide de style des composants →",
+    "stats": {
+      "activeStudents": "Élèves actifs",
+      "openTrials": "Cours d'essai en cours",
+      "classesToday": "Cours aujourd'hui",
+      "overduePayments": "Factures en retard",
+      "attendanceRate": "Taux de présence"
+    }
   },
   "Students": {
     "metaTitle": "Élèves",
@@ -740,7 +747,11 @@
     "errors": {
       "invalid": "Vérifiez les détails du cours et réessayez.",
       "duplicateSlot": "Un créneau hebdomadaire avec ce jour et cette heure de début existe déjà.",
-      "updated": "Cours mis à jour."
+      "updated": "Cours mis à jour.",
+      "nameRequired": "Le nom du cours est obligatoire",
+      "locationRequired": "Choisissez un lieu pour ce cours",
+      "disciplineRequired": "Choisissez une discipline pour ce cours",
+      "timesInvalid": "Chaque cours doit avoir une heure de début avant son heure de fin"
     }
   },
   "Attendance": {
@@ -1601,7 +1612,11 @@
       "student": "Étudiant",
       "attended": "Participé",
       "eligible": "Admissible",
-      "rate": "Taux"
+      "rate": "Taux",
+      "distribution": "Répartition des taux de présence",
+      "bandHigh": "85 % et plus",
+      "bandMedium": "60–84 %",
+      "bandLow": "Moins de 60 %"
     },
     "birthdays": {
       "title": "Anniversaires ce mois-ci",
@@ -1630,6 +1645,14 @@
       "billing": "Facturation",
       "enrollments": "Inscriptions",
       "monthly": "Mensuel"
+    },
+    "stats": {
+      "averageAttendance": "Présence moyenne",
+      "averageAttendanceNote": "{days} derniers jours",
+      "collected": "Encaissé",
+      "collectedNote": "{months} derniers mois",
+      "recurring": "Récurrent mensuel",
+      "recurringNote": "{count, plural, one {# inscription active} other {# inscriptions actives}}"
     }
   },
   "Profile": {

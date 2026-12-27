@@ -73,7 +73,7 @@ test.describe("history import", () => {
 
     const csv = [
       "FirstName,LastName,Belt,AwardedAt,Notes",
-      `E2E,Attend Kid,Advanced,${isoDaysAgo(30)},Grading day`,
+      `E2E,NoDiscipline Kid,Advanced,${isoDaysAgo(30)},Grading day`,
     ].join("\n");
     const csvPath = join(tmpdir(), "mitch-dojo-belt-import.csv");
     await writeFile(csvPath, csv, "utf8");
@@ -87,7 +87,7 @@ test.describe("history import", () => {
     ).toBeVisible();
 
     await page.goto("/students");
-    await page.getByText("E2E Attend Kid").first().click();
+    await page.getByText("E2E NoDiscipline Kid").first().click();
     await page.waitForURL("**/students/*");
     await expect(page.getByText("Belt progression")).toBeVisible();
     await expect(page.getByText("Advanced").first()).toBeVisible();

@@ -12,8 +12,12 @@ test.describe("rbac viewer", () => {
 
     await page.waitForURL("**/dashboard");
     await expect(page.getByRole("link", { name: "Settings" })).toHaveCount(0);
-    await expect(page.getByRole("link", { name: "Students" })).toBeVisible();
-    await expect(page.getByRole("link", { name: "Schedule" })).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: "Students", exact: true }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: "Schedule", exact: true }),
+    ).toBeVisible();
 
     // Direct navigation to the admin area bounces back to the dashboard.
     await page.goto("/admin");

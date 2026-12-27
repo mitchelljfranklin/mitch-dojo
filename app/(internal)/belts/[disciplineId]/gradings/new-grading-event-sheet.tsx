@@ -6,7 +6,6 @@ import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FormField } from "@/components/ui/form-field";
-import { Label } from "@/components/ui/label";
 import {
   Select,
   SelectContent,
@@ -95,23 +94,27 @@ export function NewGradingEventSheet({
               />
             </FormField>
             {locations.length > 0 ? (
-              <div className="grid gap-2">
-                <Label htmlFor="grading-location">
-                  {translate("sheet.location")}
-                </Label>
-                <Select name="locationId">
-                  <SelectTrigger id="grading-location">
-                    <SelectValue placeholder={translate("sheet.noLocation")} />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {locations.map((location) => (
-                      <SelectItem key={location.id} value={location.id}>
-                        {location.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
+              <FormField
+                label={translate("sheet.location")}
+                htmlFor="grading-location"
+              >
+                {(controlProps) => (
+                  <Select name="locationId">
+                    <SelectTrigger {...controlProps}>
+                      <SelectValue
+                        placeholder={translate("sheet.noLocation")}
+                      />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {locations.map((location) => (
+                        <SelectItem key={location.id} value={location.id}>
+                          {location.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                )}
+              </FormField>
             ) : null}
             <FormField label={translate("sheet.notes")} htmlFor="grading-notes">
               <Textarea id="grading-notes" name="notes" rows={2} />

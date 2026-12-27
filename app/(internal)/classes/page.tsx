@@ -9,7 +9,9 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { AutoSubmitSelect } from "@/components/auto-submit-select";
 import { PageHeader } from "@/components/page-header";
-import { FilterBar, FilterField } from "@/components/filter-bar";
+import { FilterField } from "@/components/filter-bar";
+import { FilterSearchBar } from "@/components/filter-search-bar";
+import { UrlListPager } from "@/components/url-list-pager";
 import { EmptyState } from "@/components/empty-state";
 import { Pagination } from "@/components/pagination";
 import { requirePermission } from "@/lib/auth";
@@ -93,75 +95,86 @@ export default async function ClassesPage({ searchParams }: ClassesPageProps) {
         }
       />
 
-      <FilterBar>
-        <form className="flex flex-wrap items-end gap-3">
-          <FilterField label={translate("filters.search")} htmlFor="query">
-            <Input
-              id="query"
-              name="query"
-              placeholder={translate("filters.searchPlaceholder")}
-              defaultValue={query.query ?? ""}
-              className="w-48"
-            />
-          </FilterField>
-          <FilterField
-            label={translate("filters.location")}
-            htmlFor="locationId"
-          >
-            <AutoSubmitSelect
-              name="locationId"
-              defaultValue={query.locationId ?? ""}
-              key={`location-${query.locationId ?? ""}`}
-              emptyOptionLabel={translate("filters.allLocations")}
-              id="locationId"
-              className="w-44"
-              ariaLabel={translate("filters.locationAria")}
-              options={locations.map((location) => ({
-                value: location.id,
-                label: location.name,
-              }))}
-            />
-          </FilterField>
-          <FilterField label={translate("filters.trainer")} htmlFor="trainerId">
-            <AutoSubmitSelect
-              name="trainerId"
-              defaultValue={query.trainerId ?? ""}
-              key={`trainer-${query.trainerId ?? ""}`}
-              emptyOptionLabel={translate("filters.anyTrainer")}
-              id="trainerId"
-              className="w-44"
-              ariaLabel={translate("filters.trainerAria")}
-              options={trainers.map((trainer) => ({
-                value: trainer.id,
-                label: trainer.name,
-              }))}
-            />
-          </FilterField>
-          <FilterField label={translate("filters.sort")} htmlFor="sort">
-            <AutoSubmitSelect
-              name="sort"
-              defaultValue={sort}
-              id="sort"
-              className="w-44"
-              ariaLabel={translate("filters.sortAria")}
-              options={(Object.keys(SORT_LABEL_KEYS) as CourseSort[]).map(
-                (value) => ({
-                  value,
-                  label: translate(`sort.${SORT_LABEL_KEYS[value]}`),
-                }),
-              )}
-            />
-          </FilterField>
-          <Button type="submit" variant="secondary" size="sm">
-            {translate("filters.filter")}
-          </Button>
-          {hasFilters ? (
-            <Button asChild variant="ghost" size="sm">
-              <Link href="/classes">{translate("filters.clear")}</Link>
-            </Button>
-          ) : null}
-        </form>
-      </FilterBar>
+      <form>
+        <FilterSearchBar
+          buttonLabel={translate("filters.filter")}
+          search={
+            <FilterField label={translate("filters.search")} htmlFor="query">
+              <Input
+                id="query"
+                name="query"
+                placeholder={translate("filters.searchPlaceholder")}
+                defaultValue={query.query ?? ""}
+                className="w-48"
+              />
+            </FilterField>
+          }
+          trailing={
+            <>
+              <FilterField
+                label={translate("filters.location")}
+                htmlFor="locationId"
+              >
+                <AutoSubmitSelect
+                  name="locationId"
+                  defaultValue={query.locationId ?? ""}
+                  key={`location-${query.locationId ?? ""}`}
+                  emptyOptionLabel={translate("filters.allLocations")}
+                  id="locationId"
+                  className="w-44"
+                  ariaLabel={translate("filters.locationAria")}
+                  options={locations.map((location) => ({
+                    value: location.id,
+                    label: location.name,
+                  }))}
+                />
+              </FilterField>
+              <FilterField
+                label={translate("filters.trainer")}
+                htmlFor="trainerId"
+              >
+                <AutoSubmitSelect
+                  name="trainerId"
+                  defaultValue={query.trainerId ?? ""}
+                  key={`trainer-${query.trainerId ?? ""}`}
+                  emptyOptionLabel={translate("filters.anyTrainer")}
+                  id="trainerId"
+                  className="w-44"
+                  ariaLabel={translate("filters.trainerAria")}
+                  options={trainers.map((trainer) => ({
+                    value: trainer.id,
+                    label: trainer.name,
+                  }))}
+                />
+              </FilterField>
+              <FilterField label={translate("filters.sort")} htmlFor="sort">
+                <AutoSubmitSelect
+                  name="sort"
+                  defaultValue={sort}
+                  id="sort"
+                  className="w-44"
+                  ariaLabel={translate("filters.sortAria")}
+                  options={(Object.keys(SORT_LABEL_KEYS) as CourseSort[]).map(
+                    (value) => ({
+                      value,
+                      label: translate(`sort.${SORT_LABEL_KEYS[value]}`),
+                    }),
+                  )}
+                />
+              </FilterField>
+              {hasFilters ? (
+                <Button asChild variant="ghost" size="sm">
+                  <Link href="/classes">{translate("filters.clear")}</Link>
+                </Button>
+              ) : null}
+              <UrlListPager
+                page={page}
+                totalPages={Math.max(1, Math.ceil(totalCount / pageSize))}
+              />
+            </>
+          }
+        />
+      </form>
 
       {courses.length === 0 ? (
         hasFilters ? (

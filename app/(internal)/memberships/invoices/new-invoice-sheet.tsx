@@ -7,7 +7,6 @@ import { useFormatter, useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FormField } from "@/components/ui/form-field";
-import { Label } from "@/components/ui/label";
 import {
   Select,
   SelectContent,
@@ -96,41 +95,43 @@ export function NewInvoiceSheet({
             action={formAction}
             className="flex flex-1 flex-col gap-4 px-4"
           >
-            <div className="grid gap-2">
-              <Label htmlFor="invoice-student">{translate("student")}</Label>
-              <Select name="studentId" required>
-                <SelectTrigger id="invoice-student">
-                  <SelectValue placeholder={translate("chooseStudent")} />
-                </SelectTrigger>
-                <SelectContent>
-                  {students.map((student) => (
-                    <SelectItem key={student.id} value={student.id}>
-                      {student.firstName} {student.lastName}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="grid gap-2">
-              <Label htmlFor="invoice-plan">{translate("plan")}</Label>
-              <Select name="planId" required>
-                <SelectTrigger id="invoice-plan">
-                  <SelectValue placeholder={translate("choosePlan")} />
-                </SelectTrigger>
-                <SelectContent>
-                  {plans.map((plan) => (
-                    <SelectItem key={plan.id} value={plan.id}>
-                      {plan.name} (
-                      {formatter.number(plan.priceCents / 100, {
-                        style: "currency",
-                        currency,
-                      })}
-                      )
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
+            <FormField label={translate("student")} htmlFor="invoice-student">
+              {(controlProps) => (
+                <Select name="studentId" required>
+                  <SelectTrigger {...controlProps}>
+                    <SelectValue placeholder={translate("chooseStudent")} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {students.map((student) => (
+                      <SelectItem key={student.id} value={student.id}>
+                        {student.firstName} {student.lastName}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              )}
+            </FormField>
+            <FormField label={translate("plan")} htmlFor="invoice-plan">
+              {(controlProps) => (
+                <Select name="planId" required>
+                  <SelectTrigger {...controlProps}>
+                    <SelectValue placeholder={translate("choosePlan")} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {plans.map((plan) => (
+                      <SelectItem key={plan.id} value={plan.id}>
+                        {plan.name} (
+                        {formatter.number(plan.priceCents / 100, {
+                          style: "currency",
+                          currency,
+                        })}
+                        )
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              )}
+            </FormField>
             <FormField label={translate("due")} htmlFor="invoice-due">
               <Input
                 id="invoice-due"
@@ -140,27 +141,29 @@ export function NewInvoiceSheet({
                 defaultValue={todayIsoDate()}
               />
             </FormField>
-            <div className="grid gap-2">
-              <Label htmlFor="invoice-location">{translate("location")}</Label>
-              <Select name="locationId" defaultValue="SCHOOL_WIDE">
-                <SelectTrigger id="invoice-location">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="SCHOOL_WIDE">
-                    {translate("schoolWide")}
-                  </SelectItem>
-                  {locations.map((location) => (
-                    <SelectItem key={location.id} value={location.id}>
-                      {location.name}
+            <FormField
+              label={translate("location")}
+              htmlFor="invoice-location"
+              helpText={translate("locationHint")}
+            >
+              {(controlProps) => (
+                <Select name="locationId" defaultValue="SCHOOL_WIDE">
+                  <SelectTrigger {...controlProps}>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="SCHOOL_WIDE">
+                      {translate("schoolWide")}
                     </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              <p className="text-muted-foreground text-xs">
-                {translate("locationHint")}
-              </p>
-            </div>
+                    {locations.map((location) => (
+                      <SelectItem key={location.id} value={location.id}>
+                        {location.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              )}
+            </FormField>
             <FormField label={translate("notes")} htmlFor="invoice-notes">
               <Textarea
                 id="invoice-notes"

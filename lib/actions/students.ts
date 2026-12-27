@@ -48,18 +48,19 @@ import {
 } from "../../prisma/generated/prisma/client";
 
 export type StudentFormState =
-  { error: string } | { ok: true; message: string } | undefined;
+  | { error: string; fieldErrors?: Record<string, string> }
+  | { ok: true; message: string }
+  | undefined;
 
 type TranslateError = (key: string) => string;
 
 // Zod stops at the first issue for these single-field rules; map its path to a
 // specific translated message so the form can say what is actually missing.
-function studentErrorMessage(
-  issues: { path: readonly PropertyKey[]; message: string }[],
+function studentIssueMessage(
+  issue: { path: readonly PropertyKey[]; message: string },
   translate: TranslateError,
 ): string {
-  const first = issues[0];
-  const field = first?.path[0];
+  const field = issue.path[0];
   switch (field) {
     case "firstName":
       return translate("firstNameRequired");
@@ -71,7 +72,7 @@ function studentErrorMessage(
     case "locationIds":
       return translate("locationRequired");
     case "primaryLocationId":
-      return first.message.includes("one of the assigned locations")
+      return issue.message.includes("one of the assigned locations")
         ? translate("primaryMismatch")
         : translate("primaryRequired");
     case "disciplineIds":
@@ -79,6 +80,23 @@ function studentErrorMessage(
     default:
       return translate("invalid");
   }
+}
+
+function studentValidationError(
+  issues: { path: readonly PropertyKey[]; message: string }[],
+  translate: TranslateError,
+): { error: string; fieldErrors: Record<string, string> } {
+  const fieldErrors: Record<string, string> = {};
+  for (const issue of issues) {
+    const field = issue.path[0];
+    if (typeof field !== "string" || field in fieldErrors) continue;
+    fieldErrors[field] = studentIssueMessage(issue, translate);
+  }
+  const first = issues[0];
+  return {
+    error: first ? studentIssueMessage(first, translate) : translate("invalid"),
+    fieldErrors,
+  };
 }
 
 function parseStudentInput(formData: FormData) {
@@ -196,7 +214,7 @@ export async function createStudentAction(
 
   const parsed = parseStudentInput(formData);
   if (!parsed.success) {
-    return { error: studentErrorMessage(parsed.error.issues, translate) };
+    return studentValidationError(parsed.error.issues, translate);
   }
 
   // Medical PHI is gated by students:medical on the WRITE side too: without
@@ -215,7 +233,10 @@ export async function createStudentAction(
     studentId = await createStudent(data);
   } catch (error: unknown) {
     if (isDuplicateEmailError(error)) {
-      return { error: translate("duplicateEmail") };
+      return {
+        error: translate("duplicateEmail"),
+        fieldErrors: { email: translate("duplicateEmail") },
+      };
     }
     throw error;
   }
@@ -242,7 +263,7 @@ export async function updateStudentAction(
 
   const parsed = parseStudentInput(formData);
   if (!parsed.success) {
-    return { error: studentErrorMessage(parsed.error.issues, translate) };
+    return studentValidationError(parsed.error.issues, translate);
   }
 
   const existing = await prisma.student.findUnique({
@@ -270,7 +291,10 @@ export async function updateStudentAction(
     await updateStudent(studentId, data);
   } catch (error: unknown) {
     if (isDuplicateEmailError(error)) {
-      return { error: translate("duplicateEmail") };
+      return {
+        error: translate("duplicateEmail"),
+        fieldErrors: { email: translate("duplicateEmail") },
+      };
     }
     throw error;
   }

@@ -98,21 +98,22 @@ function NewUserForm({
           required
         />
       </FormField>
-      <div className="grid gap-2">
-        <Label htmlFor="new-role">{translate("role")}</Label>
-        <Select name="roleId" defaultValue={defaultRole?.id}>
-          <SelectTrigger id="new-role">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {roles.map((role) => (
-              <SelectItem key={role.id} value={role.id}>
-                {roleLabel(role.name)}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </div>
+      <FormField label={translate("role")} htmlFor="new-role">
+        {(controlProps) => (
+          <Select name="roleId" defaultValue={defaultRole?.id}>
+            <SelectTrigger {...controlProps}>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {roles.map((role) => (
+                <SelectItem key={role.id} value={role.id}>
+                  {roleLabel(role.name)}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        )}
+      </FormField>
       <SheetFooter className="px-0">
         <Button type="submit" disabled={isPending}>
           {isPending ? translate("creating") : translate("create")}

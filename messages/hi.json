@@ -230,7 +230,14 @@
     "startsBodyBefore": "मचान लाइव है: प्रमाणीकरण, भूमिकाएँ, सेटिंग्स, ऑडिट लॉग और शेड्यूलर चल रहे हैं। कमांड पैलेट का उपयोग करें (",
     "startsBodyAfter": ") पृष्ठों के बीच कूदने के लिए।",
     "or": "या",
-    "styleGuide": "घटक शैली मार्गदर्शिका देखें →"
+    "styleGuide": "घटक शैली मार्गदर्शिका देखें →",
+    "stats": {
+      "activeStudents": "सक्रिय छात्र",
+      "openTrials": "खुली ट्रायल",
+      "classesToday": "आज की कक्षाएँ",
+      "overduePayments": "अतिदेय चालान",
+      "attendanceRate": "उपस्थिति दर"
+    }
   },
   "Students": {
     "metaTitle": "छात्र",
@@ -740,7 +747,11 @@
     "errors": {
       "invalid": "पाठ्यक्रम विवरण जांचें और पुनः प्रयास करें।",
       "duplicateSlot": "उस दिन और प्रारंभ समय के साथ एक साप्ताहिक स्लॉट पहले से मौजूद है।",
-      "updated": "पाठ्यक्रम अद्यतन किया गया।"
+      "updated": "पाठ्यक्रम अद्यतन किया गया।",
+      "nameRequired": "कोर्स का नाम आवश्यक है",
+      "locationRequired": "इस कोर्स के लिए स्थान चुनें",
+      "disciplineRequired": "इस कोर्स के लिए अनुशासन चुनें",
+      "timesInvalid": "प्रत्येक कक्षा का प्रारंभ समय उसके समाप्ति समय से पहले होना चाहिए"
     }
   },
   "Attendance": {
@@ -1601,7 +1612,11 @@
       "student": "विद्यार्थी",
       "attended": "में भाग लिया",
       "eligible": "योग्य",
-      "rate": "दर"
+      "rate": "दर",
+      "distribution": "उपस्थिति दर वितरण",
+      "bandHigh": "85% और अधिक",
+      "bandMedium": "60–84%",
+      "bandLow": "60% से कम"
     },
     "birthdays": {
       "title": "इस महीने जन्मदिन",
@@ -1630,6 +1645,14 @@
       "billing": "बिलिंग",
       "enrollments": "नामांकन",
       "monthly": "महीने के"
+    },
+    "stats": {
+      "averageAttendance": "औसत उपस्थिति",
+      "averageAttendanceNote": "पिछले {days} दिन",
+      "collected": "प्राप्त",
+      "collectedNote": "पिछले {months} महीने",
+      "recurring": "मासिक आवर्ती",
+      "recurringNote": "{count, plural, one {# सक्रिय नामांकन} other {# सक्रिय नामांकन}}"
     }
   },
   "Profile": {

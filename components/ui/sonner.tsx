@@ -39,6 +39,9 @@ const Toaster = ({ ...props }: ToasterProps) => {
           "--error-text": "var(--toast-error-fg)",
           "--error-border": "var(--toast-error-bg)",
           "--border-radius": "var(--radius)",
+          // Below the modal/sheet layer (z-50) so a bottom-right toast never
+          // covers or intercepts a sheet footer action button.
+          zIndex: 40,
         } as React.CSSProperties
       }
       {...props}

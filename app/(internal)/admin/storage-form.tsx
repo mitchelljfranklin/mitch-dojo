@@ -6,7 +6,6 @@ import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FormField } from "@/components/ui/form-field";
-import { Label } from "@/components/ui/label";
 import {
   Select,
   SelectContent,
@@ -48,26 +47,30 @@ function StorageFormInner({ defaults }: StorageFormProps) {
     <div className="flex flex-col gap-6">
       <form action={formAction} className="grid gap-6">
         <div className="grid gap-4 sm:max-w-md">
-          <div className="grid gap-2">
-            <Label htmlFor="storage-provider">{translate("provider")}</Label>
-            <Select
-              key={defaults.provider}
-              name="provider"
-              defaultValue={defaults.provider}
-            >
-              <SelectTrigger id="storage-provider">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="local">{translate("localDisk")}</SelectItem>
-                <SelectItem value="s3">{translate("s3")}</SelectItem>
-                <SelectItem value="azure">{translate("azure")}</SelectItem>
-              </SelectContent>
-            </Select>
-            <p className="text-muted-foreground text-xs">
-              {translate("providerHint")}
-            </p>
-          </div>
+          <FormField
+            label={translate("provider")}
+            htmlFor="storage-provider"
+            helpText={translate("providerHint")}
+          >
+            {(controlProps) => (
+              <Select
+                key={defaults.provider}
+                name="provider"
+                defaultValue={defaults.provider}
+              >
+                <SelectTrigger {...controlProps}>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="local">
+                    {translate("localDisk")}
+                  </SelectItem>
+                  <SelectItem value="s3">{translate("s3")}</SelectItem>
+                  <SelectItem value="azure">{translate("azure")}</SelectItem>
+                </SelectContent>
+              </Select>
+            )}
+          </FormField>
         </div>
 
         <Separator />

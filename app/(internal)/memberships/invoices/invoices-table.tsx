@@ -10,7 +10,6 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { FormField } from "@/components/ui/form-field";
-import { Label } from "@/components/ui/label";
 import {
   Select,
   SelectContent,
@@ -265,21 +264,22 @@ export function InvoicesTable({
             {[...selected].map((id) => (
               <input key={id} type="hidden" name="invoiceIds" value={id} />
             ))}
-            <div className="grid gap-2">
-              <Label htmlFor="bulk-method">{translate("bulk.method")}</Label>
-              <Select name="method" defaultValue="CASH">
-                <SelectTrigger id="bulk-method">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {PAYMENT_METHODS.map((method) => (
-                    <SelectItem key={method} value={method}>
-                      {translate(`paymentMethod.${method}`)}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
+            <FormField label={translate("bulk.method")} htmlFor="bulk-method">
+              {(controlProps) => (
+                <Select name="method" defaultValue="CASH">
+                  <SelectTrigger {...controlProps}>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {PAYMENT_METHODS.map((method) => (
+                      <SelectItem key={method} value={method}>
+                        {translate(`paymentMethod.${method}`)}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              )}
+            </FormField>
             <FormField label={translate("bulk.date")} htmlFor="bulk-paidAt">
               <Input
                 id="bulk-paidAt"

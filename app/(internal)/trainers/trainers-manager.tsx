@@ -111,28 +111,34 @@ function TrainerFields({
           defaultValue={trainer?.bio ?? ""}
         />
       </FormField>
-      <div className="grid gap-2">
-        <Label htmlFor="trainer-user">
-          {translate("linkedAccount")}{" "}
-          <span className="text-muted-foreground font-normal">
-            {translate("optional")}
-          </span>
-        </Label>
-        <Select name="userId" defaultValue={trainer?.userId ?? ""}>
-          <SelectTrigger id="trainer-user">
-            <SelectValue placeholder={translate("noAccount")} />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="">{translate("noAccount")}</SelectItem>
-            {userOptions.map((user) => (
-              <SelectItem key={user.id} value={user.id}>
-                {user.name} ({user.email})
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        <p className="text-muted-foreground text-xs">{translate("linkHint")}</p>
-      </div>
+      <FormField
+        label={
+          <>
+            {translate("linkedAccount")}{" "}
+            <span className="text-muted-foreground font-normal">
+              {translate("optional")}
+            </span>
+          </>
+        }
+        htmlFor="trainer-user"
+        helpText={translate("linkHint")}
+      >
+        {(controlProps) => (
+          <Select name="userId" defaultValue={trainer?.userId ?? ""}>
+            <SelectTrigger {...controlProps}>
+              <SelectValue placeholder={translate("noAccount")} />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="">{translate("noAccount")}</SelectItem>
+              {userOptions.map((user) => (
+                <SelectItem key={user.id} value={user.id}>
+                  {user.name} ({user.email})
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        )}
+      </FormField>
       <label className="flex w-fit items-center gap-2 text-sm">
         <Checkbox
           name="isActive"

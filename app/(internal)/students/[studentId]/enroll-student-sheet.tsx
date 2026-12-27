@@ -80,19 +80,21 @@ export function EnrollStudentSheet({
           >
             <input type="hidden" name="studentId" value={studentId} />
             <FormField label={translate("plan")} htmlFor="enroll-plan">
-              <Select name="planId" required>
-                <SelectTrigger id="enroll-plan">
-                  <SelectValue placeholder={translate("choosePlan")} />
-                </SelectTrigger>
-                <SelectContent>
-                  {plans.map((plan) => (
-                    <SelectItem key={plan.id} value={plan.id}>
-                      {plan.name}
-                      {plan.planType === "ITEM" ? translate("oneOff") : ""}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              {(controlProps) => (
+                <Select name="planId" required>
+                  <SelectTrigger {...controlProps}>
+                    <SelectValue placeholder={translate("choosePlan")} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {plans.map((plan) => (
+                      <SelectItem key={plan.id} value={plan.id}>
+                        {plan.name}
+                        {plan.planType === "ITEM" ? translate("oneOff") : ""}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              )}
             </FormField>
             <FormField
               label={translate("start")}

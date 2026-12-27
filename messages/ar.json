@@ -230,7 +230,14 @@
     "startsBodyBefore": "السقالة نشطة: المصادقة والأدوار والإعدادات وسجل التدقيق والمجدول قيد التشغيل. استخدم لوحة الأوامر (",
     "startsBodyAfter": ") للتنقل بين الصفحات.",
     "or": "أو",
-    "styleGuide": "عرض دليل نمط المكون →"
+    "styleGuide": "عرض دليل نمط المكون →",
+    "stats": {
+      "activeStudents": "الطلاب النشطون",
+      "openTrials": "التجارب المفتوحة",
+      "classesToday": "حصص اليوم",
+      "overduePayments": "الفواتير المتأخرة",
+      "attendanceRate": "معدل الحضور"
+    }
   },
   "Students": {
     "metaTitle": "الطلاب",
@@ -740,7 +747,11 @@
     "errors": {
       "invalid": "تحقق من تفاصيل الدورة وحاول مرة أخرى.",
       "duplicateSlot": "هناك فترة أسبوعية تتضمن ذلك اليوم ووقت البدء موجودة بالفعل.",
-      "updated": "تم تحديث الدورة."
+      "updated": "تم تحديث الدورة.",
+      "nameRequired": "اسم الدورة مطلوب",
+      "locationRequired": "اختر موقعًا لهذه الدورة",
+      "disciplineRequired": "اختر تخصصًا لهذه الدورة",
+      "timesInvalid": "يجب أن يكون وقت بدء كل حصة قبل وقت انتهائها"
     }
   },
   "Attendance": {
@@ -1601,7 +1612,11 @@
       "student": "طالب",
       "attended": "حضر",
       "eligible": "صالح",
-      "rate": "معدل"
+      "rate": "معدل",
+      "distribution": "توزيع معدلات الحضور",
+      "bandHigh": "85% فأكثر",
+      "bandMedium": "60–84%",
+      "bandLow": "أقل من 60%"
     },
     "birthdays": {
       "title": "أعياد الميلاد هذا الشهر",
@@ -1630,6 +1645,14 @@
       "billing": "الفواتير",
       "enrollments": "التسجيلات",
       "monthly": "شهريا"
+    },
+    "stats": {
+      "averageAttendance": "متوسط الحضور",
+      "averageAttendanceNote": "آخر {days} يومًا",
+      "collected": "المحصّل",
+      "collectedNote": "آخر {months} أشهر",
+      "recurring": "متكرر شهري",
+      "recurringNote": "{count, plural, one {# تسجيل نشط} other {# تسجيلات نشطة}}"
     }
   },
   "Profile": {

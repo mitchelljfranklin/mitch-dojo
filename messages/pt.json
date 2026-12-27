@@ -230,7 +230,14 @@
     "startsBodyBefore": "O scaffold está ativo: autenticação, funções, configurações, log de auditoria e o agendador estão em execução. Use a paleta de comandos (",
     "startsBodyAfter": ") para pular entre as páginas.",
     "or": "ou",
-    "styleGuide": "Veja o guia de estilo de componente →"
+    "styleGuide": "Veja o guia de estilo de componente →",
+    "stats": {
+      "activeStudents": "Alunos ativos",
+      "openTrials": "Aulas experimentais abertas",
+      "classesToday": "Aulas hoje",
+      "overduePayments": "Faturas vencidas",
+      "attendanceRate": "Taxa de presença"
+    }
   },
   "Students": {
     "metaTitle": "Alunos",
@@ -740,7 +747,11 @@
     "errors": {
       "invalid": "Verifique os detalhes do curso e tente novamente.",
       "duplicateSlot": "Já existe um intervalo semanal com esse dia e horário de início.",
-      "updated": "Curso atualizado."
+      "updated": "Curso atualizado.",
+      "nameRequired": "O nome do curso é obrigatório",
+      "locationRequired": "Escolha um local para este curso",
+      "disciplineRequired": "Escolha uma disciplina para este curso",
+      "timesInvalid": "Cada aula precisa de um horário de início anterior ao término"
     }
   },
   "Attendance": {
@@ -1601,7 +1612,11 @@
       "student": "Estudante",
       "attended": "Participou",
       "eligible": "Elegível",
-      "rate": "Avaliar"
+      "rate": "Avaliar",
+      "distribution": "Distribuição das taxas de presença",
+      "bandHigh": "85% ou mais",
+      "bandMedium": "60–84%",
+      "bandLow": "Abaixo de 60%"
     },
     "birthdays": {
       "title": "Aniversariantes este mês",
@@ -1630,6 +1645,14 @@
       "billing": "Cobrança",
       "enrollments": "Inscrições",
       "monthly": "Mensal"
+    },
+    "stats": {
+      "averageAttendance": "Presença média",
+      "averageAttendanceNote": "Últimos {days} dias",
+      "collected": "Recebido",
+      "collectedNote": "Últimos {months} meses",
+      "recurring": "Recorrente mensal",
+      "recurringNote": "{count, plural, one {# matrícula ativa} other {# matrículas ativas}}"
     }
   },
   "Profile": {

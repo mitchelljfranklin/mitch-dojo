@@ -230,7 +230,14 @@
     "startsBodyBefore": "スキャフォールドはライブです。認証、ロール、設定、監査ログ、およびスケジューラが実行されています。コマンド パレットを使用します (",
     "startsBodyAfter": ") ページ間をジャンプします。",
     "or": "または",
-    "styleGuide": "コンポーネントのスタイルガイドを表示 →"
+    "styleGuide": "コンポーネントのスタイルガイドを表示 →",
+    "stats": {
+      "activeStudents": "在籍生徒数",
+      "openTrials": "進行中の体験",
+      "classesToday": "本日のクラス",
+      "overduePayments": "期限切れの請求書",
+      "attendanceRate": "出席率"
+    }
   },
   "Students": {
     "metaTitle": "生徒",
@@ -740,7 +747,11 @@
     "errors": {
       "invalid": "コースの詳細を確認して、もう一度お試しください。",
       "duplicateSlot": "その日と開始時間が設定された週ごとのスロットがすでに存在します。",
-      "updated": "コースを更新しました。"
+      "updated": "コースを更新しました。",
+      "nameRequired": "コース名は必須です",
+      "locationRequired": "このコースの場所を選択してください",
+      "disciplineRequired": "このコースの種目を選択してください",
+      "timesInvalid": "各クラスは開始時刻が終了時刻より前である必要があります"
     }
   },
   "Attendance": {
@@ -1601,7 +1612,11 @@
       "student": "学生",
       "attended": "出席しました",
       "eligible": "適格",
-      "rate": "レート"
+      "rate": "レート",
+      "distribution": "出席率の分布",
+      "bandHigh": "85% 以上",
+      "bandMedium": "60～84%",
+      "bandLow": "60% 未満"
     },
     "birthdays": {
       "title": "今月のお誕生日",
@@ -1630,6 +1645,14 @@
       "billing": "請求する",
       "enrollments": "登録数",
       "monthly": "毎月"
+    },
+    "stats": {
+      "averageAttendance": "平均出席率",
+      "averageAttendanceNote": "過去 {days} 日間",
+      "collected": "回収額",
+      "collectedNote": "過去 {months} か月",
+      "recurring": "月次継続収入",
+      "recurringNote": "{count, plural, one {# 件の有効な登録} other {# 件の有効な登録}}"
     }
   },
   "Profile": {

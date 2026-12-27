@@ -230,7 +230,14 @@
     "startsBodyBefore": "Das Gerüst ist live: Authentifizierung, Rollen, Einstellungen, Audit-Protokoll und der Scheduler werden ausgeführt. Verwenden Sie die Befehlspalette (",
     "startsBodyAfter": "), um zwischen den Seiten zu springen.",
     "or": "oder",
-    "styleGuide": "Sehen Sie sich den Komponenten-Styleguide an →"
+    "styleGuide": "Sehen Sie sich den Komponenten-Styleguide an →",
+    "stats": {
+      "activeStudents": "Aktive Schüler",
+      "openTrials": "Offene Probetrainings",
+      "classesToday": "Kurse heute",
+      "overduePayments": "Überfällige Rechnungen",
+      "attendanceRate": "Anwesenheitsquote"
+    }
   },
   "Students": {
     "metaTitle": "Schüler",
@@ -740,7 +747,11 @@
     "errors": {
       "invalid": "Überprüfen Sie die Kursdetails und versuchen Sie es erneut.",
       "duplicateSlot": "Ein wöchentlicher Slot mit diesem Tag und dieser Startzeit ist bereits vorhanden.",
-      "updated": "Kurs aktualisiert."
+      "updated": "Kurs aktualisiert.",
+      "nameRequired": "Kursname ist erforderlich",
+      "locationRequired": "Wählen Sie einen Standort für diesen Kurs",
+      "disciplineRequired": "Wählen Sie eine Disziplin für diesen Kurs",
+      "timesInvalid": "Jede Stunde braucht eine Startzeit vor ihrer Endzeit"
     }
   },
   "Attendance": {
@@ -1601,7 +1612,11 @@
       "student": "Student",
       "attended": "Besucht",
       "eligible": "Berechtigt",
-      "rate": "Rate"
+      "rate": "Rate",
+      "distribution": "Verteilung der Anwesenheitsquoten",
+      "bandHigh": "85 % und mehr",
+      "bandMedium": "60–84 %",
+      "bandLow": "Unter 60 %"
     },
     "birthdays": {
       "title": "Geburtstage in diesem Monat",
@@ -1630,6 +1645,14 @@
       "billing": "Abrechnung",
       "enrollments": "Anmeldungen",
       "monthly": "Monatlich"
+    },
+    "stats": {
+      "averageAttendance": "Durchschnittliche Anwesenheit",
+      "averageAttendanceNote": "Letzte {days} Tage",
+      "collected": "Eingezogen",
+      "collectedNote": "Letzte {months} Monate",
+      "recurring": "Monatlich wiederkehrend",
+      "recurringNote": "{count, plural, one {# aktive Anmeldung} other {# aktive Anmeldungen}}"
     }
   },
   "Profile": {

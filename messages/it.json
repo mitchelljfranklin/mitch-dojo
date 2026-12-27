@@ -230,7 +230,14 @@
     "startsBodyBefore": "L'impalcatura è attiva: autenticazione, ruoli, impostazioni, registro di controllo e pianificazione sono in esecuzione. Utilizzare la tavolozza dei comandi (",
     "startsBodyAfter": ") per passare da una pagina all'altra.",
     "or": "O",
-    "styleGuide": "Visualizza la guida allo stile dei componenti →"
+    "styleGuide": "Visualizza la guida allo stile dei componenti →",
+    "stats": {
+      "activeStudents": "Studenti attivi",
+      "openTrials": "Prove aperte",
+      "classesToday": "Lezioni oggi",
+      "overduePayments": "Fatture scadute",
+      "attendanceRate": "Tasso di presenza"
+    }
   },
   "Students": {
     "metaTitle": "Studenti",
@@ -740,7 +747,11 @@
     "errors": {
       "invalid": "Controlla i dettagli del corso e riprova.",
       "duplicateSlot": "Esiste già uno slot settimanale con quel giorno e quell'ora di inizio.",
-      "updated": "Corso aggiornato."
+      "updated": "Corso aggiornato.",
+      "nameRequired": "Il nome del corso è obbligatorio",
+      "locationRequired": "Scegli una sede per questo corso",
+      "disciplineRequired": "Scegli una disciplina per questo corso",
+      "timesInvalid": "Ogni lezione richiede un'ora di inizio precedente all'ora di fine"
     }
   },
   "Attendance": {
@@ -1601,7 +1612,11 @@
       "student": "Studente",
       "attended": "Ho partecipato",
       "eligible": "Idoneo",
-      "rate": "Valutare"
+      "rate": "Valutare",
+      "distribution": "Distribuzione dei tassi di presenza",
+      "bandHigh": "85% e oltre",
+      "bandMedium": "60–84%",
+      "bandLow": "Sotto il 60%"
     },
     "birthdays": {
       "title": "Compleanni questo mese",
@@ -1630,6 +1645,14 @@
       "billing": "Fatturazione",
       "enrollments": "Iscrizioni",
       "monthly": "Mensile"
+    },
+    "stats": {
+      "averageAttendance": "Presenza media",
+      "averageAttendanceNote": "Ultimi {days} giorni",
+      "collected": "Incassato",
+      "collectedNote": "Ultimi {months} mesi",
+      "recurring": "Ricorrente mensile",
+      "recurringNote": "{count, plural, one {# iscrizione attiva} other {# iscrizioni attive}}"
     }
   },
   "Profile": {

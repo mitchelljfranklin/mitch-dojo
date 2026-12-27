@@ -33,7 +33,7 @@ function ProfileFormInner({ name, email, hasLocalPassword }: ProfileFormProps) {
   useActionFeedback(state);
 
   return (
-    <ActionForm action={formAction} className="flex flex-col gap-6">
+    <ActionForm action={formAction} className="flex max-w-3xl flex-col gap-6">
       <SectionCard
         title={translate("account.title")}
         description={translate("account.description")}

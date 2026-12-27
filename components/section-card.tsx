@@ -26,6 +26,7 @@ export function SectionCard({
   return (
     <section
       id={id}
+      data-slot="section-card"
       className={cn(
         "bg-card border-border/60 overflow-hidden rounded-xl border shadow-sm",
         className,

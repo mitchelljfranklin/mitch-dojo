@@ -7,7 +7,6 @@ import { useFormatter, useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FormField } from "@/components/ui/form-field";
-import { Label } from "@/components/ui/label";
 import {
   Select,
   SelectContent,
@@ -101,21 +100,22 @@ export function RecordPaymentSheet({
                 defaultValue={(balanceCents / 100).toFixed(2)}
               />
             </FormField>
-            <div className="grid gap-2">
-              <Label htmlFor="payment-method">{translate("method")}</Label>
-              <Select name="method" defaultValue="CASH">
-                <SelectTrigger id="payment-method">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {PAYMENT_METHODS.map((method) => (
-                    <SelectItem key={method} value={method}>
-                      {translateInvoices(`paymentMethod.${method}`)}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
+            <FormField label={translate("method")} htmlFor="payment-method">
+              {(controlProps) => (
+                <Select name="method" defaultValue="CASH">
+                  <SelectTrigger {...controlProps}>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {PAYMENT_METHODS.map((method) => (
+                      <SelectItem key={method} value={method}>
+                        {translateInvoices(`paymentMethod.${method}`)}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              )}
+            </FormField>
             <FormField label={translate("date")} htmlFor="payment-date">
               <Input
                 id="payment-date"

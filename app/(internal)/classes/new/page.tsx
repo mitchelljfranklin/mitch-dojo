@@ -29,7 +29,7 @@ export default async function NewCoursePage() {
   ]);
 
   return (
-    <div className="flex max-w-3xl flex-col gap-6">
+    <div className="flex flex-col gap-6">
       <Breadcrumbs
         segments={[
           { label: translate("title"), href: "/classes" },
@@ -42,20 +42,22 @@ export default async function NewCoursePage() {
         description={translate("page.createDescription")}
       />
       <SectionCard title={translate("page.detailsTitle")}>
-        <CourseForm
-          action={createCourseAction}
-          locations={locations}
-          disciplines={disciplines.map((discipline) => ({
-            id: discipline.id,
-            name: discipline.name,
-            isActive: discipline.isActive,
-          }))}
-          trainers={trainers.map((trainer) => ({
-            id: trainer.id,
-            name: trainer.name,
-          }))}
-          submitLabel={translate("form.create")}
-        />
+        <div className="max-w-3xl">
+          <CourseForm
+            action={createCourseAction}
+            locations={locations}
+            disciplines={disciplines.map((discipline) => ({
+              id: discipline.id,
+              name: discipline.name,
+              isActive: discipline.isActive,
+            }))}
+            trainers={trainers.map((trainer) => ({
+              id: trainer.id,
+              name: trainer.name,
+            }))}
+            submitLabel={translate("form.create")}
+          />
+        </div>
       </SectionCard>
     </div>
   );

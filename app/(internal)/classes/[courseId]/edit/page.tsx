@@ -41,7 +41,7 @@ export default async function EditCoursePage({ params }: EditCoursePageProps) {
   }
 
   return (
-    <div className="flex max-w-3xl flex-col gap-6">
+    <div className="flex flex-col gap-6">
       <Breadcrumbs
         segments={[
           { label: translate("title"), href: "/classes" },
@@ -55,36 +55,38 @@ export default async function EditCoursePage({ params }: EditCoursePageProps) {
         description={translate("page.editDescription")}
       />
       <SectionCard title={translate("page.detailsTitle")}>
-        <CourseForm
-          action={updateCourseAction}
-          courseId={course.id}
-          locations={locations}
-          disciplines={disciplines.map((discipline) => ({
-            id: discipline.id,
-            name: discipline.name,
-            isActive: discipline.isActive,
-          }))}
-          trainers={trainers.map((trainer) => ({
-            id: trainer.id,
-            name: trainer.name,
-          }))}
-          submitLabel={translate("form.save")}
-          values={{
-            name: course.name,
-            description: course.description,
-            locationId: course.locationId,
-            disciplineId: course.disciplineId,
-            trainerId: course.trainerId,
-            isActive: course.isActive,
-            trainingTimes: course.trainingTimes.map((slot) => ({
-              weekday: slot.weekday,
-              startTime: slot.startTime,
-              endTime: slot.endTime,
-              trialBookable: slot.trialBookable,
-              capacity: slot.capacity,
-            })),
-          }}
-        />
+        <div className="max-w-3xl">
+          <CourseForm
+            action={updateCourseAction}
+            courseId={course.id}
+            locations={locations}
+            disciplines={disciplines.map((discipline) => ({
+              id: discipline.id,
+              name: discipline.name,
+              isActive: discipline.isActive,
+            }))}
+            trainers={trainers.map((trainer) => ({
+              id: trainer.id,
+              name: trainer.name,
+            }))}
+            submitLabel={translate("form.save")}
+            values={{
+              name: course.name,
+              description: course.description,
+              locationId: course.locationId,
+              disciplineId: course.disciplineId,
+              trainerId: course.trainerId,
+              isActive: course.isActive,
+              trainingTimes: course.trainingTimes.map((slot) => ({
+                weekday: slot.weekday,
+                startTime: slot.startTime,
+                endTime: slot.endTime,
+                trialBookable: slot.trialBookable,
+                capacity: slot.capacity,
+              })),
+            }}
+          />
+        </div>
       </SectionCard>
     </div>
   );

@@ -35,7 +35,7 @@ export default async function NewStudentPage() {
   ]);
 
   return (
-    <div className="flex max-w-3xl flex-col gap-6">
+    <div className="flex flex-col gap-6">
       <Breadcrumbs
         segments={[
           { label: translate("title"), href: "/students" },
@@ -48,18 +48,20 @@ export default async function NewStudentPage() {
         description={translate("form.createDescription")}
       />
       <SectionCard title={translate("form.detailsTitle")}>
-        <StudentForm
-          action={createStudentAction}
-          locations={locations}
-          disciplines={disciplines}
-          households={households}
-          defaultCountry={organization.defaultCountry}
-          submitLabel={translate("form.create")}
-          canViewMedical={hasPermission(
-            user.permissions,
-            PERMISSIONS.STUDENTS_MEDICAL,
-          )}
-        />
+        <div className="max-w-3xl">
+          <StudentForm
+            action={createStudentAction}
+            locations={locations}
+            disciplines={disciplines}
+            households={households}
+            defaultCountry={organization.defaultCountry}
+            submitLabel={translate("form.create")}
+            canViewMedical={hasPermission(
+              user.permissions,
+              PERMISSIONS.STUDENTS_MEDICAL,
+            )}
+          />
+        </div>
       </SectionCard>
     </div>
   );
