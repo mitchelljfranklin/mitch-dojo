@@ -13,18 +13,25 @@ export function HealthActions({
   diagnostics: Record<string, unknown>;
 }) {
   const translate = useTranslations("Admin.health");
+  const translateCommon = useTranslations("Common");
   const router = useRouter();
-  const [copied, setCopied] = useState(false);
+  const [status, setStatus] = useState<"idle" | "copied" | "failed">("idle");
 
   async function copyDiagnostics() {
     try {
       await navigator.clipboard.writeText(JSON.stringify(diagnostics, null, 2));
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 1500);
+      setStatus("copied");
+      window.setTimeout(
+        () => setStatus((current) => (current === "copied" ? "idle" : current)),
+        1500,
+      );
     } catch {
-      setCopied(false);
+      setStatus("failed");
     }
   }
+
+  const copied = status === "copied";
+  const failed = status === "failed";
 
   return (
     <div className="flex flex-wrap items-center gap-2">
@@ -42,14 +49,26 @@ export function HealthActions({
         variant="outline"
         size="sm"
         onClick={copyDiagnostics}
+        title={failed ? translate("diagnosticsCopyFailed") : undefined}
       >
         {copied ? (
           <Check aria-hidden="true" className="size-4" />
         ) : (
           <ClipboardCopy aria-hidden="true" className="size-4" />
         )}
-        {copied ? translate("diagnosticsCopied") : translate("copyDiagnostics")}
+        {copied
+          ? translate("diagnosticsCopied")
+          : failed
+            ? translateCommon("copyFailedShort")
+            : translate("copyDiagnostics")}
       </Button>
+      <span role="status" aria-live="polite" className="sr-only">
+        {copied
+          ? translate("diagnosticsCopied")
+          : failed
+            ? translate("diagnosticsCopyFailed")
+            : ""}
+      </span>
     </div>
   );
 }

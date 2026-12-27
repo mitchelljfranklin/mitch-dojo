@@ -94,8 +94,18 @@
       },
       "duplicateMessage": "すでに存在します - スキップされます。",
       "previewFailed": "このファイルを検証できませんでした。形式を確認して再試行してください。",
-      "importFailed": "インポートを完了できませんでした。もう一度試してください。"
-    }
+      "importFailed": "インポートを完了できませんでした。もう一度試してください。",
+      "skippedDuplicates": "Skipped (duplicates)"
+    },
+    "copyFailed": "Could not copy — copy it manually.",
+    "statTrendUp": "Trending up",
+    "statTrendDown": "Trending down",
+    "statTrendStable": "No change",
+    "ragGood": "On track",
+    "ragWarning": "Needs attention",
+    "ragRisk": "At risk",
+    "copyFailedShort": "Copy failed",
+    "commandPaletteShortcut": "Ctrl K"
   },
   "Metadata": {
     "description": "オープンソースの道場管理ソフトウェア"
@@ -727,7 +737,7 @@
     "enroll": {
       "button": "プランに登録する",
       "title": "プランに登録する",
-      "description": "メンバーシップは学校全体に適用され、1 つのサブスクリプションで学生のトレーニングすべてがカバーされます。",
+      "description": "Enroll the student in a membership plan. Recurring plans bill on their own schedule; one-off plans are used for manual charges.",
       "plan": "プラン",
       "choosePlan": "プランを選択してください",
       "oneOff": " (一回限り)",
@@ -787,7 +797,7 @@
     "households": {
       "metaTitle": "世帯",
       "title": "世帯",
-      "subtitle": "1 つの家族連絡先の下で兄弟をグループ化します。記録から学生を世帯に割り当てます (編集フォーム)。",
+      "subtitle": "Group siblings under one family contact. Manage members here or from a student's record (edit form).",
       "allTitle": "全世帯",
       "allDescription": "学生が世帯に加わると、兄弟の連絡先が継承されます。",
       "empty": "まだ世帯はありません。",
@@ -795,7 +805,7 @@
       "members": "{count, plural, one {# メンバー} other {# メンバー}}",
       "newButton": "新しい世帯",
       "newTitle": "新しい世帯",
-      "newDescription": "1 つの家族連絡先の下で兄弟をグループ化します。編集フォームから学生をそれに割り当てます。",
+      "newDescription": "Group siblings under one family contact. Add existing students to the household here, or assign them later from a student's edit form.",
       "name": "世帯名 *",
       "namePlaceholder": "例えばザ・スミス",
       "contactName": "連絡先名",
@@ -814,9 +824,9 @@
       "deleteTitle": "世帯を削除しますか?",
       "deleteDescription": "{name} 削除されます。会員は学生の記録を保管します。",
       "delete": "消去",
-      "tipBefore": "ヒント: 生徒を自分の家族から世帯に割り当てます。",
+      "tipBefore": "Tip: add students to a household here, or assign a student from their",
       "tipLink": "記録",
-      "tipAfter": "の編集フォーム。",
+      "tipAfter": "'s Edit form.",
       "errorInvalid": "世帯名と有効な連絡先メール アドレスを入力します。",
       "errorNotFound": "世帯が見つかりません。",
       "created": "世帯が作成されました。",
@@ -866,7 +876,9 @@
       "portalAccessTitle": "ポータルアクセス",
       "portalAccessBody": "世帯ポータルへの招待により、保護者は世帯内の現在および将来のすべての子供を閲覧できます。",
       "viewHouseholds": "世帯を表示する",
-      "errorStudents": "選択した 1 人以上の生徒はもう存在しません。更新して再試行してください。"
+      "errorStudents": "選択した 1 人以上の生徒はもう存在しません。更新して再試行してください。",
+      "errorName": "Enter a household name.",
+      "errorContactEmail": "Enter a valid email address."
     },
     "import": {
       "metaTitle": "学生をインポートする",
@@ -1090,7 +1102,8 @@
       "scheduleCheckTitle": "スケジュール確認",
       "scheduleCheckConflicts": "{trainer} 持っています {count, plural, one {# 重複スロット} other {重複するスロットの数}} このスケジュールで。",
       "scheduleCheckClear": "トレーナーの競合は見つかりませんでした {trainer} で {location}.",
-      "previewNoDetails": "場所、分野、トレーナーを選択してください"
+      "previewNoDetails": "場所、分野、トレーナーを選択してください",
+      "slotRemove": "Remove slot {index}"
     },
     "page": {
       "newTitle": "新コース",
@@ -1874,12 +1887,15 @@
         "referenceRequiredLabel": "参考*",
         "referenceBankHelp": "銀行振込の場合は必須 - 振込参照を入力します。",
         "referenceBankPlaceholder": "銀行振込に関するお問い合わせ先",
-        "referenceRequired": "銀行振込の場合の参照先を入力します。"
+        "referenceRequired": "銀行振込の場合の参照先を入力します。",
+        "referencePlaceholder": "Optional — e.g. receipt number",
+        "confirmTitle": "Send payment reminders?",
+        "confirmDescription": "Send a reminder email for {count, plural, one {# invoice} other {# invoices}}?"
       },
       "new": {
         "button": "新しい請求書",
         "title": "新しい請求書",
-        "description": "プランを手動で請求します。1 回限りのアイテムまたは定期的なサイクルを早期に実行します。",
+        "description": "Description",
         "student": "学生",
         "chooseStudent": "生徒を選択してください",
         "plan": "プラン",
@@ -1937,7 +1953,10 @@
         "submitAmount": "請求書の作成 · {amount}",
         "remove": "削除",
         "noStudents": "一致する生徒がいません。",
-        "descriptionPlaceholder": "例:空手の昇級料 — 紫帯"
+        "descriptionPlaceholder": "例:空手の昇級料 — 紫帯",
+        "subtitle": "Manual invoice · not linked to recurring enrollment",
+        "itemDescriptionLabel": "Description",
+        "unitPricePlaceholder": "0.00"
       },
       "detail": {
         "metaTitle": "請求書",
@@ -2004,7 +2023,7 @@
         "method": "方法",
         "date": "支払日",
         "reference": "参照",
-        "referencePlaceholder": "オプション — 例:銀行振込のご案内",
+        "referencePlaceholder": "Optional — e.g. receipt number",
         "recording": "録音中...",
         "record": "支払いの記録",
         "done": "終わり",
@@ -3058,7 +3077,9 @@
       "sampleFor": "テンプレート: {name}",
       "tokenTarget": "挿入先: {field}",
       "sampleSavedNote": "このテンプレートの保存されたバージョンを送信します。まず編集内容を保存してテストします。",
-      "unsavedSwitch": "このテンプレートには保存されていない変更があります。それらを破棄して切り替えますか？"
+      "unsavedSwitch": "このテンプレートには保存されていない変更があります。それらを破棄して切り替えますか？",
+      "unsavedSwitchTitle": "Discard unsaved changes?",
+      "unsavedSwitchConfirm": "Discard changes"
     },
     "campaigns": {
       "metaTitle": "[object Object] — キャンペーン",
@@ -3196,7 +3217,9 @@
         "rawTokensNote": "保存されたメッセージをトークンそのままの形で表示します。生徒・アプリ・場所のトークンは送信時に受信者ごとに置き換えられます。",
         "recipientsList": "受信者",
         "draftRecipients": "下書きをキューに入れると、これらの受信者にメールが送信されます。送信開始後に配信状態が表示されます。",
-        "noRecipients": "この対象者に一致する送信可能な受信者はいません。"
+        "noRecipients": "この対象者に一致する送信可能な受信者はいません。",
+        "queueConfirmTitle": "Queue this campaign?",
+        "queueConfirmDescription": "This will email {count, plural, one {# recipient} other {# recipients}}. Sending begins on the next scheduler run and cannot be undone."
       }
     },
     "emailLog": {
@@ -3664,7 +3687,8 @@
       "summaryErrors": "{errors, plural, one {# チェックには注意が必要です} other {# 個のチェックに注意が必要です}}.",
       "summaryWarnings": "{warnings, plural, one {# 警告} other {# 件の警告}}.",
       "summaryErrorsAndWarnings": "{errors, plural, one {# チェックには注意が必要です} other {# 個のチェックに注意が必要です}} そして {warnings, plural, one {# 警告} other {# 件の警告}}.",
-      "openPage": "開く {page}"
+      "openPage": "開く {page}",
+      "diagnosticsCopyFailed": "Could not copy diagnostics."
     },
     "audit": {
       "metaTitle": "[object Object] — 監査",
@@ -4512,7 +4536,8 @@
         "searchPlaceholder": "設定を見つけます。 「SMTP」、「通貨」、「契約」…",
         "empty": "検索に一致する管理セクションはありません。",
         "clear": "検索をクリア",
-        "restricted": "役割認識: 権限により、どの管理者カードとサイドバー セクションが表示されるかが制御されます。自分の役割で開くことができるセクションのみが表示されます。"
+        "restricted": "役割認識: 権限により、どの管理者カードとサイドバー セクションが表示されるかが制御されます。自分の役割で開くことができるセクションのみが表示されます。",
+        "resultCount": "{count, plural, one {# section shown} other {# sections shown}}"
       },
       "hints": {
         "smtpConfigured": "SMTPが設定されています",
@@ -4694,7 +4719,8 @@
         "subtitle": "家族世帯を作る"
       }
     },
-    "description": "ページを検索して移動します。"
+    "description": "ページを検索して移動します。",
+    "searchLabel": "Search pages"
   },
   "Book": {
     "metaTitle": "無料体験クラスを予約する",
@@ -4883,7 +4909,9 @@
     "rateLimited": "試行回数が多すぎます - しばらく待ってから再試行してください。",
     "failed": "チェックインできませんでした。もう一度試すか、フロントデスクにお問い合わせください。",
     "notOnList": "このリストに載っていませんか?フロントデスクでチェックインしてください。この名簿には、現役の学生とトライアルの学生が表示されています。 {location} 誰が訓練するか {discipline}.",
-    "staffMarked": "スタッフによる録音済み"
+    "staffMarked": "スタッフによる録音済み",
+    "checkedInAnnouncement": "{name} checked in.",
+    "undoneAnnouncement": "{name} check-in undone."
   },
   "AdminLearning": {
     "metaTitle": "管理 - 学習",
@@ -5074,7 +5102,9 @@
     "tryOtherStatesAs": "としてプレビュー {name}",
     "previewRankSummary": "ランク: {summary}",
     "previewRankEnrolled": "登録済み",
-    "previewNoRanks": "規律なし"
+    "previewNoRanks": "規律なし",
+    "unsavedLeaveTitle": "Discard unsaved changes?",
+    "unsavedLeaveConfirm": "Leave page"
   },
   "LearningUI": {
     "nav": {

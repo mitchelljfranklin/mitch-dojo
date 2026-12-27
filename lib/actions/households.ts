@@ -27,7 +27,11 @@ export type HouseholdActionState =
     }
   | undefined;
 
-function parseHousehold(formData: FormData): HouseholdInputData | null {
+function parseHousehold(
+  formData: FormData,
+):
+  | { data: HouseholdInputData; fieldErrors?: undefined }
+  | { data?: undefined; fieldErrors: Record<string, string> } {
   const parsed = householdSchema.safeParse({
     name: getField(formData, "name"),
     contactName: getField(formData, "contactName"),
@@ -36,7 +40,27 @@ function parseHousehold(formData: FormData): HouseholdInputData | null {
     notes: getField(formData, "notes"),
     studentIds: formData.getAll("studentIds").map(String).filter(Boolean),
   });
-  return parsed.success ? parsed.data : null;
+  if (parsed.success) return { data: parsed.data };
+  const fieldErrors: Record<string, string> = {};
+  for (const issue of parsed.error.issues) {
+    const field = String(issue.path[0] ?? "");
+    if (field && !fieldErrors[field]) fieldErrors[field] = issue.message;
+  }
+  return { fieldErrors };
+}
+
+function mapHouseholdFieldErrors(
+  fieldErrors: Record<string, string>,
+  translate: (key: "errorName" | "errorContactEmail") => string,
+): Record<string, string> {
+  const mapped: Record<string, string> = {};
+  for (const [field, message] of Object.entries(fieldErrors)) {
+    if (field === "name") mapped[field] = translate("errorName");
+    else if (field === "contactEmail")
+      mapped[field] = translate("errorContactEmail");
+    else mapped[field] = message;
+  }
+  return mapped;
 }
 
 function householdInput(input: HouseholdInputData) {
@@ -58,10 +82,12 @@ export async function createHouseholdAction(
     PERMISSIONS.STUDENTS_CREATE,
   ]);
   const translate = await getTranslations("Students.households");
-  const input = parseHousehold(formData);
-  if (!input) {
-    return { error: translate("errorInvalid") };
+  const parsed = parseHousehold(formData);
+  if (!parsed.data) {
+    const fieldErrors = mapHouseholdFieldErrors(parsed.fieldErrors, translate);
+    return { error: translate("errorInvalid"), fieldErrors };
   }
+  const input = parsed.data;
 
   const canEdit = hasPermission(actor.permissions, PERMISSIONS.STUDENTS_EDIT);
   const syncRoster =
@@ -107,10 +133,12 @@ export async function updateHouseholdAction(
   if (!householdId) {
     return { error: translate("errorNotFound") };
   }
-  const input = parseHousehold(formData);
-  if (!input) {
-    return { error: translate("errorInvalid") };
+  const parsed = parseHousehold(formData);
+  if (!parsed.data) {
+    const fieldErrors = mapHouseholdFieldErrors(parsed.fieldErrors, translate);
+    return { error: translate("errorInvalid"), fieldErrors };
   }
+  const input = parsed.data;
   const previous = await getHouseholdById(householdId);
   if (!previous) {
     return { error: translate("errorNotFound") };

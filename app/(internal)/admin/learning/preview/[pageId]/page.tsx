@@ -172,7 +172,11 @@ export default async function LearningPreviewPage({
 
           <LearningPreviewShell menu={menu} studentName={studentName}>
             {page.status === "PUBLISHED" && access?.state === "LOCKED" ? (
-              <LockedPage title={page.title} required={access.required} />
+              <LockedPage
+                title={page.title}
+                required={access.required}
+                preview
+              />
             ) : (
               <div className="flex flex-col gap-4">
                 {page.status === "PUBLISHED" && access?.state === "HIDDEN" ? (
@@ -187,6 +191,7 @@ export default async function LearningPreviewPage({
                     schedule={schedule}
                     context={scheduleContext}
                     showDownload={false}
+                    embedded
                   />
                 ) : (
                   <>

@@ -1,8 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useActionState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useFormatter, useTranslations } from "next-intl";
 import {
   CheckCircle2,
@@ -37,6 +38,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { ActionForm } from "@/components/action-form";
+import { ConfirmDialog } from "@/components/confirm-dialog";
 import { SectionCard } from "@/components/section-card";
 import { TableFrame } from "@/components/data-table-shell";
 import { SubmitButton } from "@/components/ui/submit-button";
@@ -144,6 +146,7 @@ export function InvoicesTable({
   const selected = pruneInvoiceSelection(selectedState, selectableIds);
   const allSelected =
     selectableIds.length > 0 && selectableIds.every((id) => selected.has(id));
+  const someSelected = selected.size > 0 && !allSelected;
   const selectedIds = [...selected].sort();
 
   function toggleAll(checked: boolean) {
@@ -159,7 +162,7 @@ export function InvoicesTable({
   return (
     <div className="flex flex-col gap-3">
       {canEdit && selected.size > 0 ? (
-        <div className="bg-card/95 border-primary/40 sticky top-2 z-20 flex flex-wrap items-center justify-between gap-3 rounded-xl border p-3 shadow-sm backdrop-blur">
+        <div className="bg-card/95 border-primary/40 sticky top-[calc(var(--app-header-height)+0.5rem)] z-[9] flex flex-wrap items-center justify-between gap-3 rounded-xl border p-3 shadow-sm backdrop-blur">
           <span className="text-sm font-medium" aria-live="polite">
             {translate("selected", { count: selected.size })}
           </span>
@@ -198,7 +201,13 @@ export function InvoicesTable({
                   <TableHead className="w-10">
                     <Checkbox
                       aria-label={translate("table.selectAll")}
-                      checked={allSelected}
+                      checked={
+                        allSelected
+                          ? true
+                          : someSelected
+                            ? "indeterminate"
+                            : false
+                      }
                       onCheckedChange={(checked) => toggleAll(checked === true)}
                       disabled={selectableIds.length === 0}
                     />
@@ -399,21 +408,33 @@ function BulkReminderForm({
     if (saved) onSent();
   }, [saved, onSent]);
 
+  const formId = `bulk-reminder-${selectedIds[0] ?? "empty"}`;
   return (
-    <ActionForm action={formAction}>
+    <ActionForm action={formAction} id={formId}>
       {selectedIds.map((id) => (
         <input key={id} type="hidden" name="invoiceIds" value={id} />
       ))}
-      <SubmitButton
-        type="submit"
-        size="sm"
-        variant="outline"
-        pending={isPending}
-        disabled={isPending || selectedIds.length === 0}
-        icon={<Send aria-hidden="true" className="size-4" />}
+      <ConfirmDialog
+        title={translate("bulk.confirmTitle")}
+        description={translate("bulk.confirmDescription", {
+          count: selectedIds.length,
+        })}
+        confirmLabel={translate("bulk.sendReminder")}
+        variant="default"
+        formId={formId}
       >
-        {isPending ? translate("bulk.sending") : translate("bulk.sendReminder")}
-      </SubmitButton>
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          disabled={isPending || selectedIds.length === 0}
+        >
+          <Send aria-hidden="true" className="size-4" />
+          {isPending
+            ? translate("bulk.sending")
+            : translate("bulk.sendReminder")}
+        </Button>
+      </ConfirmDialog>
     </ActionForm>
   );
 }
@@ -430,12 +451,23 @@ function BulkPaymentForm({
   onCancel: () => void;
 }) {
   const translate = useTranslations("Memberships.invoices");
+  const router = useRouter();
   const [state, formAction, isPending] = useActionState<
     MembershipActionState,
     FormData
   >(recordBulkPaymentsAction, undefined);
-  useActionFeedback(state);
+  useActionFeedback(state, { refresh: false });
   const saved = state !== undefined && "ok" in state && state.ok;
+  const savedRef = useRef(false);
+  useEffect(() => {
+    savedRef.current = saved;
+  }, [saved]);
+  useEffect(
+    () => () => {
+      if (savedRef.current) router.refresh();
+    },
+    [router],
+  );
   const [method, setMethod] = useState<PaymentMethod>("CASH");
   const bankTransfer = method === "BANK_TRANSFER";
 

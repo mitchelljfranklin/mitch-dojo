@@ -1079,7 +1079,7 @@ function PortalNotice({
 async function PortalShell({ children }: { children: React.ReactNode }) {
   const translate = await getTranslations("Portal");
   return (
-    <div className="mx-auto w-full max-w-4xl p-4 sm:p-6" id="main-content">
+    <main className="mx-auto w-full max-w-4xl p-4 sm:p-6" id="main-content">
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <BrandMark />
         <div className="flex flex-wrap items-center gap-2">
@@ -1093,6 +1093,6 @@ async function PortalShell({ children }: { children: React.ReactNode }) {
         </div>
       </div>
       {children}
-    </div>
+    </main>
   );
 }

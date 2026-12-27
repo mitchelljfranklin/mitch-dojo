@@ -286,6 +286,7 @@ function NewInvoiceForm({
               label={translate("location")}
               htmlFor="invoice-location"
               error={fieldError("locationId")}
+              helpText={translate("locationHint")}
             >
               {(controlProps) => (
                 <Select name="locationId" defaultValue="SCHOOL_WIDE">
@@ -306,9 +307,6 @@ function NewInvoiceForm({
               )}
             </FormField>
           </div>
-          <p className="text-muted-foreground -mt-2 text-xs">
-            {translate("locationHint")}
-          </p>
 
           <FormField
             label={translate("planOptional")}
@@ -416,13 +414,15 @@ function NewInvoiceForm({
               </p>
             ) : null}
             {items.map((item, index) => (
-              <div
+              <fieldset
                 key={item.key}
-                className="flex flex-col gap-2 rounded-lg border p-3"
-                aria-label={translate("itemNumber", { index: index + 1 })}
+                className="flex min-w-0 flex-col gap-2 rounded-lg border p-3"
               >
+                <legend className="sr-only">
+                  {translate("itemNumber", { index: index + 1 })}
+                </legend>
                 <FormField
-                  label={translate("description")}
+                  label={translate("itemDescriptionLabel")}
                   htmlFor={`item-${item.key}-description`}
                   error={fieldError(`items.${index}.description`)}
                 >
@@ -471,7 +471,7 @@ function NewInvoiceForm({
                       inputMode="decimal"
                       required
                       value={item.unitPrice}
-                      placeholder="0.00"
+                      placeholder={translate("unitPricePlaceholder")}
                       onChange={(event) =>
                         updateItem(item.key, { unitPrice: event.target.value })
                       }
@@ -490,7 +490,7 @@ function NewInvoiceForm({
                     {translate("remove")}
                   </Button>
                 </div>
-              </div>
+              </fieldset>
             ))}
           </div>
 
@@ -664,7 +664,7 @@ export function NewInvoiceSheet({
         <SheetContent className="w-full overflow-y-auto sm:max-w-3xl">
           <SheetHeader>
             <SheetTitle>{translate("title")}</SheetTitle>
-            <SheetDescription>{translate("description")}</SheetDescription>
+            <SheetDescription>{translate("subtitle")}</SheetDescription>
           </SheetHeader>
           <NewInvoiceForm
             key={open ? "open" : "closed"}

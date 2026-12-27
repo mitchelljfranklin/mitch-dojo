@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { useActionState } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 
@@ -112,6 +112,7 @@ type StudentsTableProps = {
   canBill: boolean;
   disciplines: BulkOption[];
   plans: BulkOption[];
+  pagination?: ReactNode;
 };
 
 export function StudentsTable({
@@ -127,6 +128,7 @@ export function StudentsTable({
   canBill,
   disciplines,
   plans,
+  pagination,
 }: StudentsTableProps) {
   const router = useRouter();
   const pathname = usePathname();
@@ -182,6 +184,9 @@ export function StudentsTable({
   const allPageSelected =
     students.length > 0 &&
     students.every((student) => selectedIds.has(student.id));
+  const somePageSelected = students.some((student) =>
+    selectedIds.has(student.id),
+  );
 
   function handleSort(column: string, direction: "asc" | "desc") {
     const nextSort: StudentSort =
@@ -220,7 +225,12 @@ export function StudentsTable({
   }
 
   return (
-    <div className="relative">
+    <div
+      className={cn(
+        "relative",
+        canEdit && selectedCount > 0 && "pb-64 sm:pb-36",
+      )}
+    >
       <DataTableShell
         title={translate("table.allTitle")}
         description={translate("table.showing", {
@@ -438,7 +448,13 @@ export function StudentsTable({
                     <TableHead className="w-10">
                       <Checkbox
                         aria-label={translate("table.selectAll")}
-                        checked={allPageSelected}
+                        checked={
+                          allPageSelected
+                            ? true
+                            : somePageSelected
+                              ? "indeterminate"
+                              : false
+                        }
                         onCheckedChange={toggleAll}
                       />
                     </TableHead>
@@ -659,14 +675,18 @@ export function StudentsTable({
           </TableFrame>
         )}
       </DataTableShell>
+      {pagination}
 
       {canEdit && selectedCount > 0 ? (
-        <div className="bg-background fixed inset-x-0 bottom-0 z-40 border-t shadow-lg">
+        <div className="bg-background fixed inset-x-0 bottom-0 z-40 max-h-[45vh] overflow-y-auto border-t shadow-lg sm:max-h-none sm:overflow-visible">
           <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-3 px-4 py-3">
             <span className="text-sm font-medium">
               {translate("table.selected", { count: selectedCount })}
             </span>
-            <form action={statusAction} className="flex items-center gap-2">
+            <form
+              action={statusAction}
+              className="flex flex-wrap items-center gap-2"
+            >
               {Array.from(selectedIds).map((id) => (
                 <input key={id} type="hidden" name="ids" value={id} />
               ))}
@@ -701,7 +721,7 @@ export function StudentsTable({
             {disciplines.length > 0 ? (
               <form
                 action={disciplinesAction}
-                className="flex items-center gap-2"
+                className="flex flex-wrap items-center gap-2"
               >
                 {Array.from(selectedIds).map((id) => (
                   <input key={id} type="hidden" name="ids" value={id} />
@@ -736,7 +756,10 @@ export function StudentsTable({
               </form>
             ) : null}
             {canBill && plans.length > 0 ? (
-              <form action={enrollAction} className="flex items-center gap-2">
+              <form
+                action={enrollAction}
+                className="flex flex-wrap items-center gap-2"
+              >
                 {Array.from(selectedIds).map((id) => (
                   <input key={id} type="hidden" name="ids" value={id} />
                 ))}

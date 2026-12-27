@@ -89,7 +89,7 @@ export default async function AdminLocationsPage({
           </SettingsSection>
         </div>
 
-        <aside className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-4">
+        <aside className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-[calc(var(--app-header-height)+1rem)]">
           <SectionCard
             title={translate("closures.title")}
             actions={

@@ -69,7 +69,7 @@ function LocationFields({ location }: { location?: LocationView }) {
   const translate = useTranslations("Admin.locations.form");
   return (
     <>
-      <FormField label={translate("name")} htmlFor="location-name">
+      <FormField label={`${translate("name")} *`} htmlFor="location-name">
         <Input
           id="location-name"
           name="name"

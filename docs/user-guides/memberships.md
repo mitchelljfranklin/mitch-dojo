@@ -1,6 +1,6 @@
-# Memberships & Payments
+﻿# Memberships & Payments
 
-Plans, enrollments, invoices, and manual payment recording. Online gateways (Stripe/SEPA/PayPal) are a planned later phase — recording payments by hand covers how most small dojos actually bill.
+Plans, enrollments, invoices, and manual payment recording. Online gateways (Stripe/SEPA/PayPal) are a planned later phase â€” recording payments by hand covers how most small dojos actually bill.
 
 ## Plans & enrollments
 
@@ -8,19 +8,19 @@ A **plan** defines a recurring membership - name, price, and billing period (e.g
 
 The page opens with a summary strip: **Est. MRR** (normalised monthly value of active recurring enrollments), **Active members** (distinct students on active recurring plans), **Paused holds** (with the nearest resume date) and **Outstanding** (open-invoice balance plus overdue count). Below the plans table, **Next billing run** shows whether auto-generation is on, the invoice due window, and the next enrollments due with their amounts.
 
-The **New plan** / **Edit** sheet explains the consequences of each plan type (recurring generates invoices each period with an optional attendance-gated toggle — first invoice after enrolling always bills; one-off hides period/gate and is billed manually), shows a live plan preview card (name, description, active/inactive badge, type/period/price and gated hint), lets you set the **Active** toggle when creating or editing (persisted), and validates fields inline. Plans with any enrollment (active or historical) show why delete is unavailable so you disable them instead.
+The **New plan** / **Edit** sheet explains the consequences of each plan type (recurring generates invoices each period with an optional attendance-gated toggle â€” first invoice after enrolling always bills; one-off hides period/gate and is billed manually), shows a live plan preview card (name, description, active/inactive badge, type/period/price and gated hint), lets you set the **Active** toggle when creating or editing (persisted), and validates fields inline. Plans with any enrollment (active or historical) show why delete is unavailable so you disable them instead.
 
-Recurring plans show a **Disable**/**Enable** toggle; inactive plans (of either type) stay visible with an **Inactive** badge so you can re-enable them. Active one-off plans show **Edit** and **Delete** only (no deactivate toggle). **Delete** is only offered when a plan has never had any enrollments - plans with active or historical enrollments show a disabled Delete with the reason and must be disabled instead (the server enforces the same rule).
+Every plan â€” recurring or one-off â€” shows **Disable**/**Enable**; inactive plans stay visible with an **Inactive** badge so you can re-enable them. **Delete** is only offered when a plan has never had any enrollments - plans with active or historical enrollments show a disabled Delete with the reason and must be disabled instead (the server enforces the same rule).
 
 ### Charge only with attendance
 
 Some plans bill whether the member trains or not; others should only charge when the member actually turned up. The plan's **Charge only with attendance** checkbox (edit the plan) makes recurring invoices **attendance-gated**:
 
 - Each cycle, the invoice generates only if the member has at least one **trained session** (Present or Late) since the previous invoice.
-- No attendance → the cycle is **skipped, not charged** — and billing simply resumes at the next cycle date once they train again.
-- The **first invoice** after enrolling always bills (the dojo chose to enroll them; there's no previous period to check). **Existing active enrollments on a one-off plan that is switched to recurring while Charge only with attendance is on are the exception** — their gate is anchored at the switch date, so members who haven't trained since aren't billed for the first post-switch cycle.
+- No attendance â†’ the cycle is **skipped, not charged** â€” and billing simply resumes at the next cycle date once they train again.
+- The **first invoice** after enrolling always bills (the dojo chose to enroll them; there's no previous period to check). **Existing active enrollments on a one-off plan that is switched to recurring while Charge only with attendance is on are the exception** â€” their gate is anchored at the switch date, so members who haven't trained since aren't billed for the first post-switch cycle.
 - Plans with the flag show an **Attendance-gated** badge on the plans table, and the student's enrollment card shows an **Only if trained** badge.
-- The setting applies to **future cycles** — invoices already generated are untouched. Turning it on for an existing plan starts gating from the next cycle.
+- The setting applies to **future cycles** â€” invoices already generated are untouched. Turning it on for an existing plan starts gating from the next cycle.
 
 When a cycle is skipped, nothing is charged for it and no invoice exists to pay; the manual **Generate now** button reports how many cycles were skipped, and the scheduler logs the same.
 
@@ -28,13 +28,13 @@ When a cycle is skipped, nothing is charged for it and no invoice exists to pay;
 
 Injured, travelling, or taking a break? **Pause** an enrollment from the student's record instead of ending it. A paused membership:
 
-- **Stops billing** — no invoices are generated while it's on hold.
+- **Stops billing** â€” no invoices are generated while it's on hold.
 - Can carry an optional **reason** and a **resume date**; when that date arrives the scheduler resumes it automatically, or you can **Resume** manually.
-- **Never back-bills** — resuming moves the next invoice to the resume date (a hold that spanned a due date simply skips that cycle).
+- **Never back-bills** â€” resuming moves the next invoice to the resume date (a hold that spanned a due date simply skips that cycle).
 
 ## Importing enrollments
 
-**Memberships → Import** bulk-enrolls existing students from a CSV (requires `memberships:edit`). Columns: `Email, FirstName, LastName, Plan, StartDate`:
+**Memberships â†’ Import** bulk-enrolls existing students from a CSV (requires `memberships:edit`). Columns: `Email, FirstName, LastName, Plan, StartDate`:
 
 - Match the student by **Email**, or by **FirstName + LastName** when no email is given.
 - **Plan** must match an existing plan name exactly.
@@ -44,22 +44,22 @@ Injured, travelling, or taking a break? **Pause** an enrollment from the student
 
 ## Invoices
 
-Invoices live at **Memberships → Invoices**, with a direct **Invoices** entry in the sidebar's Management group. With auto-generation on ([Memberships settings](../configuration/memberships)), the scheduler generates invoices for active enrollments on each billing cycle:
+Invoices live at **Memberships â†’ Invoices**, with a direct **Invoices** entry in the sidebar's Management group. With auto-generation on ([Memberships settings](../configuration/memberships)), the scheduler generates invoices for active enrollments on each billing cycle:
 
-- **Due date** — configurable window after generation (default 14 days).
-- **Tax / GST** — when a rate is set in [Memberships settings](../configuration/memberships), new invoices include a tax line (subtotal, tax, total). The rate is captured at creation, so later changes don't alter issued invoices.
-- **Location tagging (optional)** — tag an invoice to a location for per-location revenue on the Analytics page. Recurring invoices stay school-wide and count only towards "All locations".
-- **Void** — voided invoices stay visible with a `VOID` status; they are never deleted.
+- **Due date** â€” configurable window after generation (default 14 days).
+- **Tax / GST** â€” when a rate is set in [Memberships settings](../configuration/memberships), new invoices include a tax line (subtotal, tax, total). The rate is captured at creation, so later changes don't alter issued invoices.
+- **Location tagging (optional)** â€” tag an invoice to a location for per-location revenue on the Analytics page. Recurring invoices stay school-wide and count only towards "All locations".
+- **Void** â€” voided invoices stay visible with a `VOID` status; they are never deleted.
 
 ## Invoices list
 
-The invoices list opens with an **Overdue** callout (total balance, members affected, oldest overdue days) when anything is past due. **Status tabs** — All, Open, Overdue, Paid and Void — show live counts and work as URL filters alongside search and location, preserving the other filters. **Export CSV** downloads the invoices matching the current filters (requires `memberships:view`).
+The invoices list opens with an **Overdue** callout (total balance, members affected, oldest overdue days) when anything is past due. **Status tabs** â€” All, Open, Overdue, Paid and Void â€” show live counts and work as URL filters alongside search and location, preserving the other filters. **Export CSV** downloads the invoices matching the current filters (requires `memberships:view`).
 
-Each open invoice row offers **Record payment**, **Send reminder**, **PDF**, and **View** actions. **Send reminder** emails the student (or guardian fallback) using the school's Payment reminder template and requires SMTP to be configured; it is audit-logged. Manual reminders use their own log namespace (`payment-manual:…`), so sending one never consumes the scheduler's due-soon or overdue reminder keys and those automated reminders still fire on schedule.
+Each open invoice row offers **Record payment**, **Send reminder**, **PDF**, and **View** actions. **Send reminder** emails the student (or guardian fallback) using the school's Payment reminder template and requires SMTP to be configured; it is audit-logged. Manual reminders use their own log namespace (`payment-manual:â€¦`), so sending one never consumes the scheduler's due-soon or overdue reminder keys and those automated reminders still fire on schedule.
 
 ## Manual invoices
 
-**New invoice** on **Memberships → Invoices** composes a manual invoice not linked to a recurring enrollment. Pick a student from the searchable student picker (optional location), set the **issue date** (defaults to today) and **due date** (defaults to issue date + your invoice due-days setting; it tracks the issue date until you edit the due date manually), and build one or more **line items** (description, quantity, unit price - add/remove rows, max 50 items, quantity 1-999). Selecting a plan fills a line item from its current price, and **Copy from plan** prefills from the selected student's active plan when one exists (or the selected plan). The live invoice preview shows billed-to, dates, lines, subtotal, tax and total; **Create invoice** shows the total in its label. Invoice numbers are assigned automatically, tax rate/label are snapshotted from Membership settings at issue time, and validation errors appear inline on the failing field/row (including the location field) and focus jumps to the first invalid field.
+**New invoice** on **Memberships â†’ Invoices** composes a manual invoice not linked to a recurring enrollment. Pick a student from the searchable student picker (optional location), set the **issue date** (defaults to today) and **due date** (defaults to issue date + your invoice due-days setting; it tracks the issue date until you edit the due date manually), and build one or more **line items** (description, quantity, unit price - add/remove rows, max 50 items, quantity 1-999). Selecting a plan fills a line item from its current price, and **Copy from plan** prefills from the selected student's active plan when one exists (or the selected plan). The live invoice preview shows billed-to, dates, lines, subtotal, tax and total; **Create invoice** shows the total in its label. Invoice numbers are assigned automatically, tax rate/label are snapshotted from Membership settings at issue time, and validation errors appear inline on the failing field/row (including the location field) and focus jumps to the first invalid field.
 
 ## Recording payments
 
@@ -78,7 +78,7 @@ Each selected invoice is settled for its **full outstanding balance** - a part-p
 The same selection bar offers **Send reminder** to email every eligible selected invoice at once (ineligible or already-settled ones are skipped and reported).
 
 ::: tip Partial payments
-Record multiple payments against one invoice — a deposit now, the rest next week. The balance and status track each one.
+Record multiple payments against one invoice â€” a deposit now, the rest next week. The balance and status track each one.
 :::
 
 ## Overdue handling

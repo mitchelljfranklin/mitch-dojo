@@ -493,6 +493,9 @@ function CourseFormFields({
                           variant="ghost"
                           size="sm"
                           className="text-destructive-text"
+                          aria-label={translate("slotRemove", {
+                            index: index + 1,
+                          })}
                           onClick={() => removeSlot(index)}
                         >
                           <Trash2 aria-hidden="true" className="size-4" />

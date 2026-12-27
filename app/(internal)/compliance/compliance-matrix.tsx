@@ -106,6 +106,7 @@ export function ComplianceMatrix({
   const allSelected =
     selectableIds.length > 0 &&
     selectableIds.every((id) => selectedIds.has(id));
+  const someSelected = selectedIds.size > 0 && !allSelected;
   const selectedCount = selectedIds.size;
 
   function toggleAll() {
@@ -211,7 +212,13 @@ export function ComplianceMatrix({
                 <TableHead className="bg-card sticky top-0 z-10 w-10">
                   <Checkbox
                     aria-label={translate("matrix.selectAll")}
-                    checked={allSelected}
+                    checked={
+                      allSelected
+                        ? true
+                        : someSelected
+                          ? "indeterminate"
+                          : false
+                    }
                     disabled={selectableIds.length === 0}
                     onCheckedChange={toggleAll}
                   />

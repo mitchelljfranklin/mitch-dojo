@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState, type RefObject } from "react";
+import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { useFormStatus } from "react-dom";
 import { useFormatter, useTranslations } from "next-intl";
 import {
@@ -129,6 +129,18 @@ function BookingFormFields({
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [stepError, setStepError] = useState<string | null>(null);
+  const stepHeadingRefs = useRef<Record<StepValue, HTMLHeadingElement | null>>({
+    class: null,
+    details: null,
+    review: null,
+  });
+  const previousStepRef = useRef(step);
+
+  useEffect(() => {
+    if (previousStepRef.current === step) return;
+    previousStepRef.current = step;
+    stepHeadingRefs.current[step]?.focus();
+  }, [step]);
 
   const forChild = bookingFor === "child";
   const stepIndex = STEPS.findIndex((item) => item.value === step);
@@ -188,6 +200,10 @@ function BookingFormFields({
   function goToDetails() {
     if (!locationId || !disciplineId) {
       setStepError(translate("chooseOptionsFirst"));
+      (locationId
+        ? document.getElementById("booking-discipline")
+        : document.getElementById("booking-location")
+      )?.focus();
       return;
     }
     setStepError(null);
@@ -288,7 +304,13 @@ function BookingFormFields({
         </Stepper>
 
         <div hidden={step !== "class"} className="flex flex-col gap-4">
-          <h2 className="text-base font-semibold">
+          <h2
+            ref={(node) => {
+              stepHeadingRefs.current.class = node;
+            }}
+            tabIndex={-1}
+            className="text-base font-semibold outline-none"
+          >
             {translate("stepClassTitle")}
           </h2>
           <div className="grid gap-4 sm:grid-cols-2">
@@ -499,7 +521,13 @@ function BookingFormFields({
         </div>
 
         <div hidden={step !== "details"} className="flex flex-col gap-4">
-          <h2 className="text-base font-semibold">
+          <h2
+            ref={(node) => {
+              stepHeadingRefs.current.details = node;
+            }}
+            tabIndex={-1}
+            className="text-base font-semibold outline-none"
+          >
             {translate("stepDetailsTitle")}
           </h2>
           <FormField label={translate("whoFor")} htmlFor="booking-for">
@@ -661,7 +689,13 @@ function BookingFormFields({
         </div>
 
         <div hidden={step !== "review"} className="flex flex-col gap-4">
-          <h2 className="text-base font-semibold">
+          <h2
+            ref={(node) => {
+              stepHeadingRefs.current.review = node;
+            }}
+            tabIndex={-1}
+            className="text-base font-semibold outline-none"
+          >
             {translate("stepReviewTitle")}
           </h2>
           <dl className="divide-y rounded-lg border text-sm">

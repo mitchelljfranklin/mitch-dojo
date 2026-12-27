@@ -11,6 +11,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { CommandPaletteShortcut } from "@/components/command-palette-shortcut";
 import { PERMISSIONS, hasPermission, type Permission } from "@/lib/permissions";
 import { getVisibleCreateMenuActions } from "@/lib/create-menu-actions";
 import {
@@ -46,7 +47,7 @@ const ALL_ITEMS: PaletteItem[] = [
   {
     key: "createPayment",
     href: "/memberships/invoices?status=OPEN",
-    permission: PERMISSIONS.MEMBERSHIPS_VIEW,
+    permission: PERMISSIONS.MEMBERSHIPS_EDIT,
   },
   {
     key: "createIncident",
@@ -139,7 +140,7 @@ const ALL_ITEMS: PaletteItem[] = [
   {
     key: "adminTemplates",
     href: "/admin/templates",
-    permission: PERMISSIONS.SETTINGS_MANAGE,
+    permission: PERMISSIONS.COMMUNICATIONS_EDIT,
   },
   {
     key: "adminAudit",
@@ -252,6 +253,13 @@ export function KeyboardShortcuts({ permissions }: CommandPaletteProps) {
   }, [query, filteredItems.length]);
 
   useEffect(() => {
+    if (!open) return;
+    document
+      .getElementById(`command-item-${safeIndex}`)
+      ?.scrollIntoView({ block: "nearest" });
+  }, [open, safeIndex]);
+
+  useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
       const editableTarget = isEditableEventTarget(event.target);
       const richTextTarget = isRichTextTarget(event.target);
@@ -354,20 +362,6 @@ export function KeyboardShortcuts({ permissions }: CommandPaletteProps) {
         }
         return;
       }
-
-      // Trap Tab inside the dialog.
-      if (event.key === "Tab") {
-        event.preventDefault();
-        if (event.shiftKey) {
-          inputRef.current?.focus();
-        } else if (filteredItems.length > 0) {
-          const el = document.getElementById(
-            `command-item-${safeIndex}`,
-          ) as HTMLElement | null;
-          el?.focus();
-        }
-        return;
-      }
     }
 
     window.addEventListener("keydown", onKeyDown);
@@ -390,6 +384,7 @@ export function KeyboardShortcuts({ permissions }: CommandPaletteProps) {
           <Input
             ref={inputRef}
             type="text"
+            aria-label={translate("searchLabel")}
             placeholder={translate("searchPlaceholder")}
             value={query}
             onChange={(event) => setQuery(event.target.value)}
@@ -451,9 +446,7 @@ export function KeyboardShortcuts({ permissions }: CommandPaletteProps) {
             {translate("close")}
           </span>
           <span>
-            <kbd className="bg-muted rounded px-1.5 py-0.5 font-mono text-xs">
-              ⌘K
-            </kbd>{" "}
+            <CommandPaletteShortcut className="bg-muted rounded px-1.5 py-0.5 font-mono text-xs" />{" "}
             {translate("or")}{" "}
             <kbd className="bg-muted rounded px-1.5 py-0.5 font-mono text-xs">
               ?

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useActionState } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import {
   ArrowLeft,
   ArrowRight,
@@ -36,6 +36,7 @@ import {
   CAMPAIGN_TOKEN_KEYS,
   replaceCampaignTokens,
 } from "@/lib/campaign-tokens";
+import { localeDirection } from "@/lib/i18n/config";
 import { cn } from "@/lib/utils";
 
 type Option = { id: string; name: string };
@@ -68,6 +69,17 @@ const AUDIENCE_ICONS: Record<AudienceValue, typeof Users> = {
   OVERDUE: Receipt,
 };
 
+function localeName(locale: string, displayLocale: string): string {
+  try {
+    return (
+      new Intl.DisplayNames([displayLocale], { type: "language" }).of(locale) ??
+      locale
+    );
+  } catch {
+    return locale;
+  }
+}
+
 function needsAudienceRef(audience: AudienceValue): boolean {
   return (
     audience === "LOCATION" ||
@@ -94,6 +106,8 @@ function CampaignForm({
 }) {
   const translate = useTranslations("Admin.campaigns");
   const translateErrors = useTranslations("Admin.campaigns.errors");
+  const activeLocale = useLocale();
+  const isRtl = localeDirection(activeLocale) === "rtl";
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [audienceType, setAudienceType] = useState<AudienceValue>("ALL");
   const [audienceRefId, setAudienceRefId] = useState("");
@@ -106,6 +120,10 @@ function CampaignForm({
   const [previewError, setPreviewError] = useState<string | null>(null);
   const [stepError, setStepError] = useState<string | null>(null);
   const bodyRef = useRef<HTMLTextAreaElement>(null);
+  const subjectRef = useRef<HTMLInputElement>(null);
+  const stepHeadingRef = useRef<HTMLHeadingElement>(null);
+  const previousStepRef = useRef(step);
+  const audienceButtonsRef = useRef<Array<HTMLButtonElement | null>>([]);
 
   const refOptions =
     audienceType === "LOCATION"
@@ -154,6 +172,12 @@ function CampaignForm({
     };
   }, [audienceType, audienceRefId, requiresRef, translate]);
 
+  useEffect(() => {
+    if (previousStepRef.current === step) return;
+    previousStepRef.current = step;
+    stepHeadingRef.current?.focus();
+  }, [step]);
+
   function selectAudience(next: AudienceValue) {
     setAudienceType(next);
     setAudienceRefId("");
@@ -163,9 +187,33 @@ function CampaignForm({
     setPreviewLoading(false);
   }
 
+  function handleAudienceKeyDown(
+    event: React.KeyboardEvent<HTMLButtonElement>,
+    index: number,
+  ) {
+    const forwardKey = isRtl ? "ArrowLeft" : "ArrowRight";
+    const backwardKey = isRtl ? "ArrowRight" : "ArrowLeft";
+    let nextIndex: number | null = null;
+    if (event.key === forwardKey || event.key === "ArrowDown") {
+      nextIndex = (index + 1) % AUDIENCE_VALUES.length;
+    } else if (event.key === backwardKey || event.key === "ArrowUp") {
+      nextIndex =
+        (index - 1 + AUDIENCE_VALUES.length) % AUDIENCE_VALUES.length;
+    } else if (event.key === "Home") {
+      nextIndex = 0;
+    } else if (event.key === "End") {
+      nextIndex = AUDIENCE_VALUES.length - 1;
+    }
+    if (nextIndex === null) return;
+    event.preventDefault();
+    selectAudience(AUDIENCE_VALUES[nextIndex]!);
+    requestAnimationFrame(() => audienceButtonsRef.current[nextIndex]?.focus());
+  }
+
   function goToContent() {
     if (requiresRef && !audienceRefId) {
       setStepError(translateErrors("target"));
+      document.getElementById("campaign-ref")?.focus();
       return;
     }
     setStepError(null);
@@ -175,10 +223,12 @@ function CampaignForm({
   function goToReview() {
     if (subject.trim().length === 0) {
       setStepError(translate("composer.subjectRequired"));
+      subjectRef.current?.focus();
       return;
     }
     if (body.trim().length === 0) {
       setStepError(translate("composer.bodyRequired"));
+      bodyRef.current?.focus();
       return;
     }
     setStepError(null);
@@ -291,7 +341,11 @@ function CampaignForm({
           {step === 1 ? (
             <div className="flex flex-col gap-4">
               <div>
-                <h2 className="mb-2 text-sm font-semibold">
+                <h2
+                  ref={stepHeadingRef}
+                  tabIndex={-1}
+                  className="mb-2 text-sm font-semibold outline-none"
+                >
                   {translate("composer.chooseAudience")}
                 </h2>
                 <div
@@ -299,15 +353,22 @@ function CampaignForm({
                   aria-label={translate("audience")}
                   className="grid gap-3 sm:grid-cols-2"
                 >
-                  {AUDIENCE_VALUES.map((value) => {
+                  {AUDIENCE_VALUES.map((value, index) => {
                     const Icon = AUDIENCE_ICONS[value];
                     const selected = audienceType === value;
                     return (
                       <button
                         key={value}
+                        ref={(node) => {
+                          audienceButtonsRef.current[index] = node;
+                        }}
                         type="button"
                         role="radio"
                         aria-checked={selected}
+                        tabIndex={selected ? 0 : -1}
+                        onKeyDown={(event) =>
+                          handleAudienceKeyDown(event, index)
+                        }
                         onClick={() => selectAudience(value)}
                         className={cn(
                           "focus-visible:ring-ring/50 flex items-start gap-3 rounded-lg border p-3 text-start outline-none focus-visible:ring-2",
@@ -430,11 +491,15 @@ function CampaignForm({
 
           {step === 2 ? (
             <div className="flex flex-col gap-4">
+              <h2 ref={stepHeadingRef} tabIndex={-1} className="sr-only">
+                {translate("steps.content")}
+              </h2>
               <FormField
                 label={translate("subject")}
                 htmlFor="campaign-subject"
               >
                 <Input
+                  ref={subjectRef}
                   id="campaign-subject"
                   required
                   maxLength={150}
@@ -532,6 +597,9 @@ function CampaignForm({
 
           {step === 3 ? (
             <div className="flex flex-col gap-4">
+              <h2 ref={stepHeadingRef} tabIndex={-1} className="sr-only">
+                {translate("steps.review")}
+              </h2>
               <dl className="grid gap-3 text-sm sm:grid-cols-2">
                 <div>
                   <dt className="text-muted-foreground font-subtext tracking-label text-xs font-bold uppercase">
@@ -641,7 +709,7 @@ function CampaignForm({
         </SectionCard>
       </div>
 
-      <aside className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-4">
+      <aside className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-[calc(var(--app-header-height)+1rem)]">
         <SectionCard title={translate("livePreview.title")}>
           <div className="overflow-hidden rounded-lg border">
             <div className="border-b p-3">
@@ -669,7 +737,7 @@ function CampaignForm({
             </div>
             <div className="bg-muted/30 border-t px-3 py-2 text-xs">
               <span className="text-muted-foreground" dir="auto">
-                {schoolName} · {defaultLocale}
+                {schoolName} · {localeName(defaultLocale, activeLocale)}
               </span>
             </div>
           </div>

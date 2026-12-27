@@ -3,9 +3,11 @@
 import { ActionForm } from "@/components/action-form";
 
 import { useActionState, useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Lock, Save } from "lucide-react";
 
+import { ConfirmDialog } from "@/components/confirm-dialog";
 import { InfoCallout } from "@/components/info-callout";
 import { useLearningEditorSaveState } from "@/components/learning/learning-editor-save-state";
 import { MarkdownContent } from "@/components/learning/markdown-content";
@@ -58,6 +60,8 @@ export function LearningPageEditor({
   canEdit: boolean;
 }) {
   const translate = useTranslations("AdminLearning");
+  const router = useRouter();
+  const [pendingLeaveHref, setPendingLeaveHref] = useState<string | null>(null);
   const [state, formAction, isPending] = useActionState<
     LearningActionState,
     FormData
@@ -106,10 +110,9 @@ export function LearningPageEditor({
       const href = anchor.getAttribute("href");
       if (!href || href.startsWith("#")) return;
       if (anchor.getAttribute("target") === "_blank") return;
-      if (!window.confirm(translate("unsavedLeave"))) {
-        event.preventDefault();
-        event.stopPropagation();
-      }
+      event.preventDefault();
+      event.stopPropagation();
+      setPendingLeaveHref(href);
     };
     window.addEventListener("beforeunload", handleBeforeUnload);
     document.addEventListener("click", handleDocumentClick, true);
@@ -117,7 +120,7 @@ export function LearningPageEditor({
       window.removeEventListener("beforeunload", handleBeforeUnload);
       document.removeEventListener("click", handleDocumentClick, true);
     };
-  }, [dirty, translate]);
+  }, [dirty]);
 
   if (!canEdit) {
     return (
@@ -428,6 +431,27 @@ export function LearningPageEditor({
           {isPending ? translate("form.saving") : translate("form.save")}
         </SubmitButton>
       </div>
+      <ConfirmDialog
+        open={pendingLeaveHref !== null}
+        onOpenChange={(open) => {
+          if (!open) setPendingLeaveHref(null);
+        }}
+        title={translate("unsavedLeaveTitle")}
+        description={translate("unsavedLeave")}
+        confirmLabel={translate("unsavedLeaveConfirm")}
+        variant="default"
+        onConfirm={() => {
+          const href = pendingLeaveHref;
+          setPendingLeaveHref(null);
+          if (!href) return;
+          setDirty(false);
+          if (href.startsWith("/")) {
+            router.push(href);
+          } else {
+            window.location.assign(href);
+          }
+        }}
+      />
     </ActionForm>
   );
 }

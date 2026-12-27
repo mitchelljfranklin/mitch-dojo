@@ -17,9 +17,9 @@ describe("global create menu permissions", () => {
     expect(keysFor([])).toEqual([]);
   });
 
-  it("gates the payment action on the invoices destination view permission", () => {
-    expect(keysFor([PERMISSIONS.MEMBERSHIPS_VIEW])).toEqual(["payment"]);
-    expect(keysFor([PERMISSIONS.MEMBERSHIPS_EDIT])).toEqual([]);
+  it("gates the payment action on memberships edit permission", () => {
+    expect(keysFor([PERMISSIONS.MEMBERSHIPS_VIEW])).toEqual([]);
+    expect(keysFor([PERMISSIONS.MEMBERSHIPS_EDIT])).toEqual(["payment"]);
   });
 
   it("requires both incident view and manage for the incident action", () => {
@@ -38,6 +38,7 @@ describe("global create menu shortcuts and household action", () => {
       PERMISSIONS.STUDENTS_CREATE,
       PERMISSIONS.CLASSES_EDIT,
       PERMISSIONS.MEMBERSHIPS_VIEW,
+      PERMISSIONS.MEMBERSHIPS_EDIT,
       PERMISSIONS.INCIDENTS_VIEW,
       PERMISSIONS.INCIDENTS_MANAGE,
     ])

@@ -66,7 +66,7 @@ export default async function AdminLearningPage({
       {canAuthor ? (
         <SectionCard
           id="new-page"
-          className="scroll-mt-4"
+          className="scroll-mt-[calc(var(--app-header-height)+1rem)]"
           title={translate("newTitle")}
           description={translate("newDescription")}
         >
@@ -80,7 +80,7 @@ export default async function AdminLearningPage({
 
       <SectionCard
         id="page-tree"
-        className="scroll-mt-4"
+        className="scroll-mt-[calc(var(--app-header-height)+1rem)]"
         title={translate("treeTitle")}
         description={translate("treeDescription")}
       >

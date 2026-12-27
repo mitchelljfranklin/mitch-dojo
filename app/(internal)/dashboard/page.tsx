@@ -16,6 +16,7 @@ import {
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { CommandPaletteShortcut } from "@/components/command-palette-shortcut";
 import { Link as UiLink } from "@/components/ui/link";
 import { EmptyState } from "@/components/empty-state";
 import { PageHeader } from "@/components/page-header";
@@ -1196,10 +1197,7 @@ export default async function DashboardPage() {
         >
           <p className="text-muted-foreground text-sm">
             {translate("startsBodyBefore")}
-            <kbd className="bg-muted rounded px-1.5 py-0.5 font-mono text-xs">
-              Ctrl K
-            </kbd>{" "}
-            {translate("or")}{" "}
+            <CommandPaletteShortcut /> {translate("or")}{" "}
             <kbd className="bg-muted rounded px-1.5 py-0.5 font-mono text-xs">
               ?
             </kbd>

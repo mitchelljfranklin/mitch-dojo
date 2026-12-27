@@ -59,7 +59,7 @@ export default async function BookPage({ searchParams }: BookPageProps) {
   const clientIp = getClientIp(requestHeaders);
   if (!rateLimit("booking-page", clientIp, BOOKING_PAGE_LOADS_PER_MIN)) {
     return (
-      <div
+      <main
         className="mx-auto flex min-h-svh w-full max-w-md flex-col justify-center p-6"
         id="main-content"
       >
@@ -78,7 +78,7 @@ export default async function BookPage({ searchParams }: BookPageProps) {
         >
           <></>
         </SectionCard>
-      </div>
+      </main>
     );
   }
 
@@ -101,7 +101,7 @@ export default async function BookPage({ searchParams }: BookPageProps) {
   const confirmationEmailSent = isBooked && query.confirmEmail === "1";
 
   return (
-    <div className="mx-auto w-full max-w-4xl p-4 sm:p-6" id="main-content">
+    <main className="mx-auto w-full max-w-4xl p-4 sm:p-6" id="main-content">
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <BrandMark />
         <LocaleSwitcher />
@@ -250,6 +250,6 @@ export default async function BookPage({ searchParams }: BookPageProps) {
           </SectionCard>
         </div>
       </div>
-    </div>
+    </main>
   );
 }

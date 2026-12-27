@@ -7,7 +7,7 @@ export default function LearnLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div
+    <main
       id="main-content"
       className="mx-auto flex min-h-svh w-full max-w-3xl flex-col p-4 sm:p-6"
     >
@@ -16,6 +16,6 @@ export default function LearnLayout({
         <LocaleSwitcher />
       </div>
       {children}
-    </div>
+    </main>
   );
 }

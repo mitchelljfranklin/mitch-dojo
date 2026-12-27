@@ -94,8 +94,18 @@
       },
       "duplicateMessage": "Existe déjà – sera ignoré.",
       "previewFailed": "Impossible de valider ce fichier. Vérifiez le format et réessayez.",
-      "importFailed": "L'importation n'a pas pu être terminée. Veuillez réessayer."
-    }
+      "importFailed": "L'importation n'a pas pu être terminée. Veuillez réessayer.",
+      "skippedDuplicates": "Skipped (duplicates)"
+    },
+    "copyFailed": "Could not copy — copy it manually.",
+    "statTrendUp": "Trending up",
+    "statTrendDown": "Trending down",
+    "statTrendStable": "No change",
+    "ragGood": "On track",
+    "ragWarning": "Needs attention",
+    "ragRisk": "At risk",
+    "copyFailedShort": "Copy failed",
+    "commandPaletteShortcut": "Ctrl K"
   },
   "Metadata": {
     "description": "Logiciel de gestion de dojo open source"
@@ -727,7 +737,7 @@
     "enroll": {
       "button": "S'inscrire au plan",
       "title": "S'inscrire au plan",
-      "description": "Les adhésions s'appliquent à l'ensemble de l'école : un abonnement couvre toute la formation de l'étudiant.",
+      "description": "Enroll the student in a membership plan. Recurring plans bill on their own schedule; one-off plans are used for manual charges.",
       "plan": "Plan",
       "choosePlan": "Choisissez un forfait",
       "oneOff": " (unique)",
@@ -787,7 +797,7 @@
     "households": {
       "metaTitle": "Foyers",
       "title": "Foyers",
-      "subtitle": "Regroupez les frères et sœurs sous un seul contact familial. Affectez un élève à un foyer à partir de son dossier (formulaire de modification).",
+      "subtitle": "Group siblings under one family contact. Manage members here or from a student's record (edit form).",
       "allTitle": "Tous les ménages",
       "allDescription": "Le contact entre frères et sœurs est hérité lorsqu'un étudiant rejoint un foyer.",
       "empty": "Aucun foyer pour l'instant.",
@@ -795,7 +805,7 @@
       "members": "{count, plural, one {# membre} other {# membres}}",
       "newButton": "Nouveau ménage",
       "newTitle": "Nouveau ménage",
-      "newDescription": "Regroupez les frères et sœurs sous un seul contact familial. Attribuez-y les étudiants à partir de leur formulaire d’édition.",
+      "newDescription": "Group siblings under one family contact. Add existing students to the household here, or assign them later from a student's edit form.",
       "name": "Nom du ménage *",
       "namePlaceholder": "par ex. Les Forgerons",
       "contactName": "Nom du contact",
@@ -814,9 +824,9 @@
       "deleteTitle": "Supprimer le foyer ?",
       "deleteDescription": "{name} sera supprimé. Les membres conservent leurs dossiers étudiants.",
       "delete": "Supprimer",
-      "tipBefore": "Astuce : affectez un élève à un foyer de son",
+      "tipBefore": "Tip: add students to a household here, or assign a student from their",
       "tipLink": "enregistrer",
-      "tipAfter": "Le formulaire Modifier de .",
+      "tipAfter": "'s Edit form.",
       "errorInvalid": "Entrez un nom de famille et une adresse e-mail de contact valide.",
       "errorNotFound": "Ménage introuvable.",
       "created": "Ménage créé.",
@@ -866,7 +876,9 @@
       "portalAccessTitle": "Accès au portail",
       "portalAccessBody": "Une invitation sur le portail du foyer permet au tuteur de voir chaque enfant actuel et futur du foyer.",
       "viewHouseholds": "Afficher les ménages",
-      "errorStudents": "Un ou plusieurs étudiants sélectionnés n'existent plus. Actualisez et réessayez."
+      "errorStudents": "Un ou plusieurs étudiants sélectionnés n'existent plus. Actualisez et réessayez.",
+      "errorName": "Enter a household name.",
+      "errorContactEmail": "Enter a valid email address."
     },
     "import": {
       "metaTitle": "Importer des étudiants",
@@ -1090,7 +1102,8 @@
       "scheduleCheckTitle": "Vérification du calendrier",
       "scheduleCheckConflicts": "{trainer} a {count, plural, one {# emplacement superposé} other {# emplacements superposés}} sur cet horaire.",
       "scheduleCheckClear": "Aucun conflit trouvé pour l'entraîneur {trainer} à {location}.",
-      "previewNoDetails": "Choisissez le lieu, la discipline et l'entraîneur"
+      "previewNoDetails": "Choisissez le lieu, la discipline et l'entraîneur",
+      "slotRemove": "Remove slot {index}"
     },
     "page": {
       "newTitle": "Nouveau cours",
@@ -1874,12 +1887,15 @@
         "referenceRequiredLabel": "Référence *",
         "referenceBankHelp": "Obligatoire pour les virements bancaires - saisissez la référence du virement.",
         "referenceBankPlaceholder": "Référence du virement bancaire",
-        "referenceRequired": "Saisissez une référence pour les virements bancaires."
+        "referenceRequired": "Saisissez une référence pour les virements bancaires.",
+        "referencePlaceholder": "Optional — e.g. receipt number",
+        "confirmTitle": "Send payment reminders?",
+        "confirmDescription": "Send a reminder email for {count, plural, one {# invoice} other {# invoices}}?"
       },
       "new": {
         "button": "Nouvelle facture",
         "title": "Nouvelle facture",
-        "description": "Facturez un plan manuellement : des éléments ponctuels ou un cycle récurrent sont exécutés plus tôt.",
+        "description": "Description",
         "student": "Étudiant",
         "chooseStudent": "Choisissez un étudiant",
         "plan": "Plan",
@@ -1937,7 +1953,10 @@
         "submitAmount": "Créer une facture · {amount}",
         "remove": "Supprimer",
         "noStudents": "Aucun étudiant correspondant.",
-        "descriptionPlaceholder": "par ex. Frais de notation en karaté – ceinture violette"
+        "descriptionPlaceholder": "par ex. Frais de notation en karaté – ceinture violette",
+        "subtitle": "Manual invoice · not linked to recurring enrollment",
+        "itemDescriptionLabel": "Description",
+        "unitPricePlaceholder": "0.00"
       },
       "detail": {
         "metaTitle": "Facture",
@@ -2004,7 +2023,7 @@
         "method": "Méthode",
         "date": "Date de paiement",
         "reference": "Référence",
-        "referencePlaceholder": "Facultatif — par ex. référence du virement bancaire",
+        "referencePlaceholder": "Optional — e.g. receipt number",
         "recording": "Enregistrement...",
         "record": "Enregistrer le paiement",
         "done": "Fait",
@@ -3058,7 +3077,9 @@
       "sampleFor": "Modèle : {name}",
       "tokenTarget": "Insérer dans : {field}",
       "sampleSavedNote": "Envoie la version enregistrée de ce modèle. Enregistrez d'abord vos modifications pour les tester.",
-      "unsavedSwitch": "Vous avez des modifications non enregistrées dans ce modèle. Les jeter et changer ?"
+      "unsavedSwitch": "Vous avez des modifications non enregistrées dans ce modèle. Les jeter et changer ?",
+      "unsavedSwitchTitle": "Discard unsaved changes?",
+      "unsavedSwitchConfirm": "Discard changes"
     },
     "campaigns": {
       "metaTitle": "[object Object] — Campagnes",
@@ -3196,7 +3217,9 @@
         "rawTokensNote": "Affiche le message enregistré avec les jetons tels quels. Les jetons élève, application et lieu sont renseignés pour chaque destinataire lors de l'envoi.",
         "recipientsList": "Destinataires",
         "draftRecipients": "Ces destinataires recevront l'e-mail une fois le brouillon mis en file. Le statut de livraison apparaît au début de l'envoi.",
-        "noRecipients": "Aucun destinataire joignable ne correspond à cette audience."
+        "noRecipients": "Aucun destinataire joignable ne correspond à cette audience.",
+        "queueConfirmTitle": "Queue this campaign?",
+        "queueConfirmDescription": "This will email {count, plural, one {# recipient} other {# recipients}}. Sending begins on the next scheduler run and cannot be undone."
       }
     },
     "emailLog": {
@@ -3664,7 +3687,8 @@
       "summaryErrors": "{errors, plural, one {# le chèque nécessite votre attention} other {# chèques nécessitent une attention particulière}}.",
       "summaryWarnings": "{warnings, plural, one {# avertissement} other {# avertissements}}.",
       "summaryErrorsAndWarnings": "{errors, plural, one {# le chèque nécessite votre attention} other {# chèques nécessitent une attention particulière}} et {warnings, plural, one {# avertissement} other {# avertissements}}.",
-      "openPage": "Ouvert {page}"
+      "openPage": "Ouvert {page}",
+      "diagnosticsCopyFailed": "Could not copy diagnostics."
     },
     "audit": {
       "metaTitle": "[object Object] — Audit",
@@ -4512,7 +4536,8 @@
         "searchPlaceholder": "Recherchez un paramètre, par ex. \"SMTP\", \"devise\", \"accord\"…",
         "empty": "Aucune section d'administration ne correspond à votre recherche.",
         "clear": "Effacer la recherche",
-        "restricted": "Conscient des rôles : les autorisations contrôlent les cartes d'administration et les sections de la barre latérale qui apparaissent. Vous ne voyez que les sections que votre rôle peut ouvrir."
+        "restricted": "Conscient des rôles : les autorisations contrôlent les cartes d'administration et les sections de la barre latérale qui apparaissent. Vous ne voyez que les sections que votre rôle peut ouvrir.",
+        "resultCount": "{count, plural, one {# section shown} other {# sections shown}}"
       },
       "hints": {
         "smtpConfigured": "SMTP configuré",
@@ -4694,7 +4719,8 @@
         "subtitle": "Créer un foyer familial"
       }
     },
-    "description": "Recherchez des pages et accédez-y."
+    "description": "Recherchez des pages et accédez-y.",
+    "searchLabel": "Search pages"
   },
   "Book": {
     "metaTitle": "Réservez un cours d'essai gratuit",
@@ -4883,7 +4909,9 @@
     "rateLimited": "Trop de tentatives : veuillez patienter un moment et réessayer.",
     "failed": "Impossible de s'enregistrer. Veuillez réessayer ou contacter la réception.",
     "notOnList": "Vous n'êtes pas sur cette liste ? Enregistrez-vous à la réception - cette liste montre les étudiants actifs et d'essai à {location} qui s'entraîne {discipline}.",
-    "staffMarked": "Déjà enregistré par le personnel"
+    "staffMarked": "Déjà enregistré par le personnel",
+    "checkedInAnnouncement": "{name} checked in.",
+    "undoneAnnouncement": "{name} check-in undone."
   },
   "AdminLearning": {
     "metaTitle": "Admin - Apprentissage",
@@ -5074,7 +5102,9 @@
     "tryOtherStatesAs": "Aperçu en tant que {name}",
     "previewRankSummary": "Rangs : {summary}",
     "previewRankEnrolled": "inscrit",
-    "previewNoRanks": "Aucune discipline"
+    "previewNoRanks": "Aucune discipline",
+    "unsavedLeaveTitle": "Discard unsaved changes?",
+    "unsavedLeaveConfirm": "Leave page"
   },
   "LearningUI": {
     "nav": {

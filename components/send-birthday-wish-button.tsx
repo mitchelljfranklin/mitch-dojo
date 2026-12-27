@@ -36,7 +36,8 @@ export function SendBirthdayWishButton({
         pending={isPending}
         disabled={isPending}
         icon={<Send aria-hidden="true" className="size-4" />}
-        aria-label={translate("aria", { name: studentName })}
+        aria-label={`${translate("button")} — ${studentName}`}
+        title={translate("aria", { name: studentName })}
       >
         {translate("button")}
       </SubmitButton>

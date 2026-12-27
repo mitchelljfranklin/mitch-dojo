@@ -20,7 +20,7 @@ export default async function AuthLayout({
         <div className="bg-primary/5 absolute -end-32 -top-32 size-96 rounded-full blur-3xl" />
         <div className="bg-primary/5 absolute -start-32 -bottom-32 size-64 rounded-full blur-3xl" />
       </div>
-      <div className="relative w-full max-w-md" id="main-content">
+      <main className="relative w-full max-w-md" id="main-content">
         <div className="mb-4 flex flex-col items-center text-center">
           <BrandMark />
           <p className="text-muted-foreground -mt-2 text-sm">
@@ -28,7 +28,7 @@ export default async function AuthLayout({
           </p>
         </div>
         {children}
-      </div>
+      </main>
     </div>
   );
 }

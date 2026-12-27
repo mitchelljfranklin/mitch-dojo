@@ -237,7 +237,7 @@ export default async function AnalyticsPage({
         }
       />
 
-      <div className="bg-background/95 sticky top-[var(--app-header-height)] z-10 rounded-xl">
+      <div className="bg-background/95 sticky top-[var(--app-header-height)] z-10 rounded-xl print:hidden">
         <form>
           <input type="hidden" name="range" value={rangeKey} />
           <FilterBar>

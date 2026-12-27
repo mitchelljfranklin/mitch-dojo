@@ -45,7 +45,7 @@ export default async function CheckinPage({
   const clientIp = getClientIp(requestHeaders);
   if (!rateLimit("checkin-page", clientIp, CHECKIN_PAGE_LOADS_PER_MIN)) {
     return (
-      <div
+      <main
         className="mx-auto flex min-h-svh w-full max-w-md flex-col justify-center p-6"
         id="main-content"
       >
@@ -64,7 +64,7 @@ export default async function CheckinPage({
         >
           <></>
         </SectionCard>
-      </div>
+      </main>
     );
   }
 
@@ -79,7 +79,7 @@ export default async function CheckinPage({
   return (
     // Kiosk mode drops the brand chrome and goes edge-to-edge so the roster
     // fills a front-desk tablet.
-    <div
+    <main
       id="main-content"
       className={
         kiosk
@@ -188,6 +188,6 @@ export default async function CheckinPage({
           ))}
         </div>
       )}
-    </div>
+    </main>
   );
 }

@@ -94,8 +94,18 @@
       },
       "duplicateMessage": "Already exists — will be skipped.",
       "previewFailed": "Could not validate this file. Check the format and try again.",
-      "importFailed": "The import could not be completed. Please try again."
-    }
+      "importFailed": "The import could not be completed. Please try again.",
+      "skippedDuplicates": "Skipped (duplicates)"
+    },
+    "copyFailed": "Could not copy — copy it manually.",
+    "statTrendUp": "Trending up",
+    "statTrendDown": "Trending down",
+    "statTrendStable": "No change",
+    "ragGood": "On track",
+    "ragWarning": "Needs attention",
+    "ragRisk": "At risk",
+    "copyFailedShort": "Copy failed",
+    "commandPaletteShortcut": "Ctrl K"
   },
   "Metadata": {
     "description": "Open-source dojo management software"
@@ -727,7 +737,7 @@
     "enroll": {
       "button": "Enroll in plan",
       "title": "Enroll in plan",
-      "description": "Memberships are school-wide — one subscription covers all of the student's training.",
+      "description": "Enroll the student in a membership plan. Recurring plans bill on their own schedule; one-off plans are used for manual charges.",
       "plan": "Plan",
       "choosePlan": "Choose a plan",
       "oneOff": " (one-off)",
@@ -787,7 +797,7 @@
     "households": {
       "metaTitle": "Households",
       "title": "Households",
-      "subtitle": "Group siblings under one family contact. Assign a student to a household from their record (edit form).",
+      "subtitle": "Group siblings under one family contact. Manage members here or from a student's record (edit form).",
       "allTitle": "All households",
       "allDescription": "Sibling contact is inherited when a student joins a household.",
       "empty": "No households yet.",
@@ -795,7 +805,7 @@
       "members": "{count, plural, one {# member} other {# members}}",
       "newButton": "New household",
       "newTitle": "New household",
-      "newDescription": "Group siblings under one family contact. Assign students to it from their edit form.",
+      "newDescription": "Group siblings under one family contact. Add existing students to the household here, or assign them later from a student's edit form.",
       "name": "Household name *",
       "namePlaceholder": "e.g. The Smiths",
       "contactName": "Contact name",
@@ -814,7 +824,7 @@
       "deleteTitle": "Delete household?",
       "deleteDescription": "{name} will be removed. Members keep their student records.",
       "delete": "Delete",
-      "tipBefore": "Tip: assign a student to a household from their",
+      "tipBefore": "Tip: add students to a household here, or assign a student from their",
       "tipLink": "record",
       "tipAfter": "'s Edit form.",
       "errorInvalid": "Enter a household name and a valid contact email.",
@@ -866,7 +876,9 @@
       "portalAccessTitle": "Portal access",
       "portalAccessBody": "A household portal invite lets the guardian view every current and future child in the household.",
       "viewHouseholds": "View households",
-      "errorStudents": "One or more selected students no longer exist. Refresh and try again."
+      "errorStudents": "One or more selected students no longer exist. Refresh and try again.",
+      "errorName": "Enter a household name.",
+      "errorContactEmail": "Enter a valid email address."
     },
     "import": {
       "metaTitle": "Import students",
@@ -1090,7 +1102,8 @@
       "scheduleCheckTitle": "Schedule check",
       "scheduleCheckConflicts": "{trainer} has {count, plural, one {# overlapping slot} other {# overlapping slots}} on this schedule.",
       "scheduleCheckClear": "No conflicts found for trainer {trainer} at {location}.",
-      "previewNoDetails": "Choose location, discipline and trainer"
+      "previewNoDetails": "Choose location, discipline and trainer",
+      "slotRemove": "Remove slot {index}"
     },
     "page": {
       "newTitle": "New course",
@@ -1874,7 +1887,10 @@
         "referenceRequiredLabel": "Reference *",
         "referenceBankHelp": "Required for bank transfers - enter the transfer reference.",
         "referenceBankPlaceholder": "Bank transfer reference",
-        "referenceRequired": "Enter a reference for bank transfers."
+        "referenceRequired": "Enter a reference for bank transfers.",
+        "referencePlaceholder": "Optional — e.g. receipt number",
+        "confirmTitle": "Send payment reminders?",
+        "confirmDescription": "Send a reminder email for {count, plural, one {# invoice} other {# invoices}}?"
       },
       "new": {
         "button": "New invoice",
@@ -1937,7 +1953,10 @@
         "submitAmount": "Create invoice · {amount}",
         "remove": "Remove",
         "noStudents": "No matching students.",
-        "descriptionPlaceholder": "e.g. Karate grading fee — purple belt"
+        "descriptionPlaceholder": "e.g. Karate grading fee — purple belt",
+        "subtitle": "Manual invoice · not linked to recurring enrollment",
+        "itemDescriptionLabel": "Description",
+        "unitPricePlaceholder": "0.00"
       },
       "detail": {
         "metaTitle": "Invoice",
@@ -2004,7 +2023,7 @@
         "method": "Method",
         "date": "Payment date",
         "reference": "Reference",
-        "referencePlaceholder": "Optional — e.g. bank transfer reference",
+        "referencePlaceholder": "Optional — e.g. receipt number",
         "recording": "Recording...",
         "record": "Record payment",
         "done": "Done",
@@ -3058,7 +3077,9 @@
       "sampleFor": "Template: {name}",
       "tokenTarget": "Inserting into: {field}",
       "sampleSavedNote": "Sends the saved version of this template. Save your edits first to test them.",
-      "unsavedSwitch": "You have unsaved changes in this template. Discard them and switch?"
+      "unsavedSwitch": "You have unsaved changes in this template. Discard them and switch?",
+      "unsavedSwitchTitle": "Discard unsaved changes?",
+      "unsavedSwitchConfirm": "Discard changes"
     },
     "campaigns": {
       "metaTitle": "Admin — Campaigns",
@@ -3196,7 +3217,9 @@
         "rawTokensNote": "Shows the saved message with tokens as written. Student, app and location tokens are filled in per recipient when the campaign is sent.",
         "recipientsList": "Recipients",
         "draftRecipients": "These recipients will be emailed once the draft is queued. Delivery status appears after sending starts.",
-        "noRecipients": "No reachable recipients match this audience."
+        "noRecipients": "No reachable recipients match this audience.",
+        "queueConfirmTitle": "Queue this campaign?",
+        "queueConfirmDescription": "This will email {count, plural, one {# recipient} other {# recipients}}. Sending begins on the next scheduler run and cannot be undone."
       }
     },
     "emailLog": {
@@ -3664,7 +3687,8 @@
       "summaryErrors": "{errors, plural, one {# check needs attention} other {# checks need attention}}.",
       "summaryWarnings": "{warnings, plural, one {# warning} other {# warnings}}.",
       "summaryErrorsAndWarnings": "{errors, plural, one {# check needs attention} other {# checks need attention}} and {warnings, plural, one {# warning} other {# warnings}}.",
-      "openPage": "Open {page}"
+      "openPage": "Open {page}",
+      "diagnosticsCopyFailed": "Could not copy diagnostics."
     },
     "audit": {
       "metaTitle": "Admin — Audit log",
@@ -4512,7 +4536,8 @@
         "searchPlaceholder": "Find a setting, e.g. \"SMTP\", \"currency\", \"agreement\"…",
         "empty": "No admin sections match your search.",
         "clear": "Clear search",
-        "restricted": "Role-aware: permissions control which Admin cards and sidebar sections appear. You only see sections your role can open."
+        "restricted": "Role-aware: permissions control which Admin cards and sidebar sections appear. You only see sections your role can open.",
+        "resultCount": "{count, plural, one {# section shown} other {# sections shown}}"
       },
       "hints": {
         "smtpConfigured": "SMTP configured",
@@ -4694,7 +4719,8 @@
         "subtitle": "Create a family household"
       }
     },
-    "description": "Search pages and jump to them."
+    "description": "Search pages and jump to them.",
+    "searchLabel": "Search pages"
   },
   "Book": {
     "metaTitle": "Book a free trial class",
@@ -4883,7 +4909,9 @@
     "rateLimited": "Too many attempts — please wait a moment and try again.",
     "failed": "Could not check in — please try again or see the front desk.",
     "notOnList": "Not on this list? Check in at the front desk — this roster shows active and trial students at {location} who train {discipline}.",
-    "staffMarked": "Already recorded by staff"
+    "staffMarked": "Already recorded by staff",
+    "checkedInAnnouncement": "{name} checked in.",
+    "undoneAnnouncement": "{name} check-in undone."
   },
   "AdminLearning": {
     "metaTitle": "Admin - Learning",
@@ -5074,7 +5102,9 @@
     "tryOtherStatesAs": "Preview as {name}",
     "previewRankSummary": "Ranks: {summary}",
     "previewRankEnrolled": "enrolled",
-    "previewNoRanks": "No disciplines"
+    "previewNoRanks": "No disciplines",
+    "unsavedLeaveTitle": "Discard unsaved changes?",
+    "unsavedLeaveConfirm": "Leave page"
   },
   "LearningUI": {
     "nav": {

@@ -296,9 +296,14 @@ function StudentFormFields({
     if (!state || !("error" in state) || !state.fieldErrors) return;
     const firstField = Object.keys(state.fieldErrors)[0];
     if (!firstField) return;
-    const target =
-      document.getElementById(firstField) ??
-      document.querySelector<HTMLElement>(`[name="${firstField}"]`);
+    const groupHeadings: Record<string, string> = {
+      locationIds: "student-locations-heading",
+      disciplineIds: "student-disciplines-heading",
+    };
+    const target = groupHeadings[firstField]
+      ? document.getElementById(groupHeadings[firstField])
+      : (document.getElementById(firstField) ??
+        document.querySelector<HTMLElement>(`[name="${firstField}"]`));
     target?.focus();
   }, [state]);
 
@@ -612,7 +617,11 @@ function StudentFormFields({
             title={translate("sections.locations")}
             description={translate("sections.locationsHint")}
           >
-            <h3 className="text-sm font-medium">
+            <h3
+              id="student-locations-heading"
+              tabIndex={-1}
+              className="text-sm font-medium outline-none"
+            >
               {translate("locationsLabel")}
             </h3>
             <p className="text-muted-foreground mb-2 text-xs">
@@ -690,7 +699,11 @@ function StudentFormFields({
             </div>
 
             <div className="border-border/60 mt-4 border-t pt-4">
-              <h3 className="text-sm font-medium">
+              <h3
+                id="student-disciplines-heading"
+                tabIndex={-1}
+                className="text-sm font-medium outline-none"
+              >
                 {translate("disciplinesLabel")}
               </h3>
               <p className="text-muted-foreground mb-2 text-xs">

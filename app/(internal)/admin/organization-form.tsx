@@ -252,7 +252,7 @@ function OrganizationFormInner({
         </SettingsSection>
       </div>
 
-      <aside className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-4">
+      <aside className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-[calc(var(--app-header-height)+1rem)]">
         <SectionCard title={translate("preview.title")}>
           <div className="bg-muted/20 rounded-xl border p-4">
             <p

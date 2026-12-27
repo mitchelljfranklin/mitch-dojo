@@ -38,6 +38,11 @@ export function AdminHomeDirectory({
   const translate = useTranslations("Admin.home.directory");
   const [query, setQuery] = useState("");
   const normalized = query.trim().toLowerCase();
+  const visibleCount = useMemo(
+    () =>
+      groups.reduce((total, group) => total + group.sections.length, 0),
+    [groups],
+  );
 
   const filteredGroups = useMemo(() => {
     if (!normalized) return groups;
@@ -55,6 +60,10 @@ export function AdminHomeDirectory({
       }))
       .filter((group) => group.sections.length > 0);
   }, [groups, normalized]);
+  const resultCount = filteredGroups.reduce(
+    (total, group) => total + group.sections.length,
+    0,
+  );
 
   return (
     <SectionCard
@@ -76,6 +85,11 @@ export function AdminHomeDirectory({
             className="ps-9"
           />
         </div>
+        <p className="sr-only" role="status" aria-live="polite">
+          {translate("resultCount", {
+            count: normalized ? resultCount : visibleCount,
+          })}
+        </p>
 
         {filteredGroups.length === 0 ? (
           <EmptyState

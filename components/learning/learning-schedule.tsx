@@ -23,6 +23,7 @@ export async function LearningScheduleView({
   context,
   showDownload = true,
   calendarHref = "/api/learn/calendar",
+  embedded = false,
 }: {
   title: string;
   summary: string | null;
@@ -30,6 +31,7 @@ export async function LearningScheduleView({
   context?: LearnerScheduleContext | null;
   showDownload?: boolean;
   calendarHref?: string;
+  embedded?: boolean;
 }) {
   const translate = await getTranslations("LearningUI.schedule");
   const formatter = await getFormatter();
@@ -47,21 +49,44 @@ export async function LearningScheduleView({
 
   return (
     <article className="flex flex-col gap-6">
-      <PageHeader
-        icon={CalendarDays}
-        title={title}
-        description={summary ?? undefined}
-        actions={
-          showDownload ? (
-            <Button asChild size="sm" variant="outline">
-              <a href={calendarHref} download>
-                <Download className="size-4" aria-hidden />
-                {translate("download")}
-              </a>
-            </Button>
-          ) : undefined
-        }
-      />
+      {embedded ? (
+        <div className="flex flex-col gap-1">
+          <h2 className="text-xl font-semibold tracking-tight" dir="auto">
+            {title}
+          </h2>
+          {summary ? (
+            <p className="text-muted-foreground text-sm" dir="auto">
+              {summary}
+            </p>
+          ) : null}
+          {showDownload ? (
+            <div>
+              <Button asChild size="sm" variant="outline">
+                <a href={calendarHref} download>
+                  <Download className="size-4" aria-hidden />
+                  {translate("download")}
+                </a>
+              </Button>
+            </div>
+          ) : null}
+        </div>
+      ) : (
+        <PageHeader
+          icon={CalendarDays}
+          title={title}
+          description={summary ?? undefined}
+          actions={
+            showDownload ? (
+              <Button asChild size="sm" variant="outline">
+                <a href={calendarHref} download>
+                  <Download className="size-4" aria-hidden />
+                  {translate("download")}
+                </a>
+              </Button>
+            ) : undefined
+          }
+        />
+      )}
 
       {contextLine ? (
         <p

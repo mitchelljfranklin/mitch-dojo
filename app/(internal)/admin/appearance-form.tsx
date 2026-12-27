@@ -502,7 +502,7 @@ function AppearanceFormInner({
                   </FormField>
                   {hasLogoDark ? (
                     <div className="flex flex-wrap items-center gap-3">
-                      <span className="border-border inline-flex w-fit rounded-lg border bg-black/90 p-1.5">
+                      <span className="border-border inline-flex w-fit rounded-lg border bg-[var(--logo-preview-surface)] p-1.5">
                         <img
                           src={`/api/brand/logo?variant=dark&v=${logoDarkKey}`}
                           alt={translate("logoDark.currentAlt")}
@@ -847,7 +847,11 @@ function AppearanceFormInner({
                 isDarkPreview && "dark",
               )}
             >
-              <div className="bg-card flex flex-col gap-3 rounded-lg border p-4 shadow-sm">
+              <div
+                role="img"
+                aria-label={translate("previewTitle")}
+                className="bg-card flex flex-col gap-3 rounded-lg border p-4 shadow-sm"
+              >
                 <div className="flex items-center gap-3">
                   <span className="bg-primary text-primary-foreground grid size-10 shrink-0 place-items-center rounded-xl text-sm font-bold">
                     {organizationName.charAt(0).toUpperCase() || "D"}

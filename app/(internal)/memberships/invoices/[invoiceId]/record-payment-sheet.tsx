@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState, useRef, useState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { useFormatter, useTranslations } from "next-intl";
 import { CheckCircle2, CreditCard, X } from "lucide-react";
 
@@ -29,7 +30,7 @@ import {
   type PaymentMethod,
 } from "@/lib/schemas/membership";
 import { useActionFeedback } from "@/hooks/use-action-feedback";
-import { useActionSheet } from "@/hooks/use-action-sheet";
+import { focusMainContent, useActionSheet } from "@/hooks/use-action-sheet";
 
 export type RecentPaymentView = {
   id: string;
@@ -82,12 +83,26 @@ function RecordPaymentForm({
   const translate = useTranslations("Memberships.invoices.record");
   const translateInvoices = useTranslations("Memberships.invoices");
   const formatter = useFormatter();
+  const router = useRouter();
   const [state, formAction, isPending] = useActionState<
     MembershipActionState,
     FormData
   >(recordPaymentAction, undefined);
-  useActionFeedback(state);
+  useActionFeedback(state, { refresh: false });
   const saved = state !== undefined && "ok" in state && state.ok;
+  const savedRef = useRef(false);
+  useEffect(() => {
+    savedRef.current = saved;
+  }, [saved]);
+  useEffect(
+    () => () => {
+      if (savedRef.current) {
+        router.refresh();
+        focusMainContent();
+      }
+    },
+    [router],
+  );
   const amountInputRef = useRef<HTMLInputElement>(null);
   const [amount, setAmount] = useState((balanceCents / 100).toFixed(2));
   const [quickChoice, setQuickChoice] = useState<"full" | "half" | "other">(
@@ -379,6 +394,24 @@ export function RecordPaymentSheet({
   const translate = useTranslations("Memberships.invoices.record");
   const formatter = useFormatter();
   const { open, setOpen, close, onOpenChange, triggerRef } = useActionSheet();
+  const [snapshot, setSnapshot] = useState<{
+    currency: string;
+    invoiceId: string;
+    invoiceNumber: number;
+    balanceCents: number;
+    totalCents?: number;
+    paidCents?: number;
+    recentPayments?: RecentPaymentView[];
+  } | null>(null);
+  const active = snapshot ?? {
+    currency,
+    invoiceId,
+    invoiceNumber,
+    balanceCents,
+    totalCents,
+    paidCents,
+    recentPayments,
+  };
 
   return (
     <>
@@ -387,7 +420,18 @@ export function RecordPaymentSheet({
         variant={triggerVariant}
         size={triggerSize}
         className={triggerClassName}
-        onClick={() => setOpen(true)}
+        onClick={() => {
+          setSnapshot({
+            currency,
+            invoiceId,
+            invoiceNumber,
+            balanceCents,
+            totalCents,
+            paidCents,
+            recentPayments,
+          });
+          setOpen(true);
+        }}
       >
         <CreditCard aria-hidden="true" className="size-4" />
         {translate("record")}
@@ -396,26 +440,26 @@ export function RecordPaymentSheet({
         <SheetContent className="w-full overflow-y-auto sm:max-w-md">
           <SheetHeader>
             <SheetTitle>
-              {translate("title", { number: invoiceNumber })}
+              {translate("title", { number: active.invoiceNumber })}
             </SheetTitle>
             <SheetDescription>
               {translate("balance", {
-                amount: formatter.number(balanceCents / 100, {
+                amount: formatter.number(active.balanceCents / 100, {
                   style: "currency",
-                  currency,
+                  currency: active.currency,
                 }),
               })}
             </SheetDescription>
           </SheetHeader>
           <RecordPaymentForm
-            key={`${open ? "open" : "closed"}:${invoiceId}`}
-            currency={currency}
-            invoiceId={invoiceId}
-            invoiceNumber={invoiceNumber}
-            balanceCents={balanceCents}
-            totalCents={totalCents}
-            paidCents={paidCents}
-            recentPayments={recentPayments}
+            key={`${open ? "open" : "closed"}:${active.invoiceId}`}
+            currency={active.currency}
+            invoiceId={active.invoiceId}
+            invoiceNumber={active.invoiceNumber}
+            balanceCents={active.balanceCents}
+            totalCents={active.totalCents}
+            paidCents={active.paidCents}
+            recentPayments={active.recentPayments}
             onClose={close}
           />
         </SheetContent>
