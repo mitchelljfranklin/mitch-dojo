@@ -72,7 +72,10 @@ export async function createCampaignAction(
   const intentParsed = campaignIntentSchema.safeParse(
     getField(formData, "intent") || "QUEUE",
   );
-  const intent = intentParsed.success ? intentParsed.data : "QUEUE";
+  if (!intentParsed.success) {
+    return { error: translate("invalidIntent") };
+  }
+  const intent = intentParsed.data;
 
   const { audienceType } = parsed.data;
   const needsRef =

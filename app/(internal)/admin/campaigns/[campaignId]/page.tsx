@@ -48,10 +48,10 @@ export default async function AdminCampaignDetailPage({
   if (!campaign) {
     notFound();
   }
-  const deliveryRows = await getCampaignDeliveryRows(
-    campaign.id,
-    campaign.recipients,
-  );
+  const isDraft = campaign.status === "DRAFT";
+  const deliveryRows = isDraft
+    ? []
+    : await getCampaignDeliveryRows(campaign.id, campaign.recipients);
 
   const formatDateTime = (value: Date) =>
     formatter.dateTime(value, {
@@ -136,7 +136,7 @@ export default async function AdminCampaignDetailPage({
         }
       />
 
-      {campaign.status === "DRAFT" ? (
+      {isDraft ? (
         <InfoCallout tone="neutral">
           {translateDetail("draftNotice")}
         </InfoCallout>
@@ -144,75 +144,98 @@ export default async function AdminCampaignDetailPage({
 
       <div className="grid gap-4 lg:grid-cols-3 lg:items-start">
         <div className="flex min-w-0 flex-col gap-4 lg:col-span-2">
-          <SectionCard title={translateDetail("message")}>
+          <SectionCard
+            title={translateDetail("message")}
+            description={translateDetail("rawTokensNote")}
+          >
             <p className="text-sm break-words whitespace-pre-wrap" dir="auto">
               {campaign.body}
             </p>
           </SectionCard>
 
-          <SectionCard
-            title={translateDetail("delivery")}
-            description={
-              campaign.status === "DRAFT"
-                ? translateDetail("noDelivery")
-                : undefined
-            }
-            flush
-          >
-            {deliveryRows.length === 0 ? (
-              <p className="text-muted-foreground p-6 text-sm">
-                {translateDetail("noDelivery")}
-              </p>
-            ) : (
-              <TableFrame embedded>
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>
-                        {translateDetail("columns.recipient")}
-                      </TableHead>
-                      <TableHead>{translateDetail("columns.status")}</TableHead>
-                      <TableHead className="hidden md:table-cell">
-                        {translateDetail("columns.sentAt")}
-                      </TableHead>
-                      <TableHead className="hidden lg:table-cell">
-                        {translateDetail("columns.error")}
-                      </TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {deliveryRows.map((row) => (
-                      <TableRow key={row.email}>
-                        <TableCell className="text-xs break-all" dir="auto">
-                          {row.email}
-                        </TableCell>
-                        <TableCell>
-                          <Badge
-                            variant="secondary"
-                            className={
-                              row.status === "SENT"
-                                ? "bg-success/10 text-success-text"
-                                : row.status === "FAILED"
-                                  ? "bg-destructive/10 text-destructive-text"
-                                  : "bg-muted text-muted-foreground"
-                            }
-                          >
-                            {translateDetail(`recipientStatus.${row.status}`)}
-                          </Badge>
-                        </TableCell>
-                        <TableCell className="text-muted-foreground hidden text-xs tabular-nums md:table-cell">
-                          {row.sentAt ? formatDateTime(row.sentAt) : "—"}
-                        </TableCell>
-                        <TableCell className="text-muted-foreground hidden max-w-64 truncate text-xs lg:table-cell">
-                          {row.errorMessage ?? ""}
-                        </TableCell>
+          {isDraft ? (
+            <SectionCard
+              title={translateDetail("recipientsList")}
+              description={translateDetail("draftRecipients")}
+              flush
+            >
+              {campaign.recipients.length === 0 ? (
+                <p className="text-muted-foreground p-6 text-sm">
+                  {translateDetail("noRecipients")}
+                </p>
+              ) : (
+                <ul className="divide-border/60 divide-y">
+                  {campaign.recipients.map((recipient) => (
+                    <li
+                      key={recipient.email}
+                      className="px-6 py-2.5 font-mono text-xs break-all"
+                      dir="auto"
+                    >
+                      {recipient.email}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </SectionCard>
+          ) : (
+            <SectionCard title={translateDetail("delivery")} flush>
+              {deliveryRows.length === 0 ? (
+                <p className="text-muted-foreground p-6 text-sm">
+                  {translateDetail("noDelivery")}
+                </p>
+              ) : (
+                <TableFrame embedded>
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>
+                          {translateDetail("columns.recipient")}
+                        </TableHead>
+                        <TableHead>
+                          {translateDetail("columns.status")}
+                        </TableHead>
+                        <TableHead className="hidden md:table-cell">
+                          {translateDetail("columns.sentAt")}
+                        </TableHead>
+                        <TableHead className="hidden lg:table-cell">
+                          {translateDetail("columns.error")}
+                        </TableHead>
                       </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </TableFrame>
-            )}
-          </SectionCard>
+                    </TableHeader>
+                    <TableBody>
+                      {deliveryRows.map((row) => (
+                        <TableRow key={row.email}>
+                          <TableCell className="text-xs break-all" dir="auto">
+                            {row.email}
+                          </TableCell>
+                          <TableCell>
+                            <Badge
+                              variant="secondary"
+                              className={
+                                row.status === "SENT"
+                                  ? "bg-success/10 text-success-text"
+                                  : row.status === "FAILED"
+                                    ? "bg-destructive/10 text-destructive-text"
+                                    : "bg-muted text-muted-foreground"
+                              }
+                            >
+                              {translateDetail(`recipientStatus.${row.status}`)}
+                            </Badge>
+                          </TableCell>
+                          <TableCell className="text-muted-foreground hidden text-xs tabular-nums md:table-cell">
+                            {row.sentAt ? formatDateTime(row.sentAt) : "—"}
+                          </TableCell>
+                          <TableCell className="text-muted-foreground hidden max-w-64 truncate text-xs lg:table-cell">
+                            {row.errorMessage ?? ""}
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </TableFrame>
+              )}
+            </SectionCard>
+          )}
         </div>
 
         <aside className="flex flex-col gap-4">

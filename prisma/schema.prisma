@@ -1049,10 +1049,10 @@ enum CampaignAudience {
 }
 
 enum CampaignStatus {
-  DRAFT
   QUEUED
   SENDING
   SENT
+  DRAFT
 }
 
 model EmailCampaign {
