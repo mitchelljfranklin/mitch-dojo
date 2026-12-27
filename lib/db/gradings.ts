@@ -7,6 +7,33 @@ import { formatDateUtc } from "@/lib/utils";
 // A grading day: the eligible students are snapshotted at creation with their
 // next belt as the target, then outcomes are recorded (which award the belt).
 
+export type EligibleGradingCandidate = {
+  studentId: string;
+  name: string;
+  currentBeltName: string | null;
+  nextBeltName: string;
+  trainingsTotal: number;
+  requiredTrainings: number | null;
+};
+
+// The exact snapshot createGradingEvent will invite (eligible students with a
+// next belt target in this discipline).
+export async function listEligibleGradingCandidates(
+  disciplineId: string,
+): Promise<EligibleGradingCandidate[]> {
+  const { rows } = await getDisciplineProgress(disciplineId);
+  return rows
+    .filter((row) => row.isEligible && row.nextBeltName)
+    .map((row) => ({
+      studentId: row.studentId,
+      name: row.name,
+      currentBeltName: row.currentBeltName,
+      nextBeltName: row.nextBeltName!,
+      trainingsTotal: row.trainingsTotal,
+      requiredTrainings: row.requiredTrainings,
+    }));
+}
+
 export async function createGradingEvent(input: {
   disciplineId: string;
   name: string;

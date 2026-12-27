@@ -1416,12 +1416,29 @@
         "creating": "Criando...",
         "create": "Criar avaliação",
         "cancel": "Cancelar",
-        "time": "Time (optional)"
+        "time": "Time (optional)",
+        "nameHint": "Shown on the grading event and invitations.",
+        "dateHint": "Defaults to today; the grading date is used when promotions are awarded.",
+        "locationHint": "Optional — leave as No location for a shared or unbranded venue.",
+        "notesHint": "Grading-day instructions shown on the event.",
+        "notesPlaceholder": "Registration closes one week before. Bring grading book and belt.",
+        "snapshotTitle": "Snapshot",
+        "snapshotBody": "{count, plural, one {# student will be invited and snapshotted onto the event.} other {# students will be invited and snapshotted onto the event.}} Eligibility is calculated from cumulative trained attendance plus belt credit.",
+        "eligibleTitle": "Eligible candidates",
+        "eligibleSnapshotNote": "Snapshot created at event creation",
+        "eligible": "Eligible",
+        "unranked": "Unranked",
+        "trainingsRatio": "{current} / {required}",
+        "trainingsCount": "{current} trainings",
+        "noEligibleTitle": "No students are eligible yet",
+        "noEligibleBody": "Students become eligible when their cumulative trained attendance plus belt credit reaches the next belt requirement. Review the Progression tab to see who is close.",
+        "reviewProgression": "Review progression"
       },
       "errors": {
         "nameRequired": "O nome da classificação é obrigatório.",
         "invalidDate": "Introduza uma data de classificação válida.",
-        "invalidTime": "Enter a valid time (HH:MM)."
+        "invalidTime": "Enter a valid time (HH:MM).",
+        "noEligible": "No students are currently eligible for the next belt in this discipline."
       },
       "created": "Classificação criada.",
       "event": {

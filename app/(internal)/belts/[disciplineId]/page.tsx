@@ -77,6 +77,16 @@ export default async function DisciplineProgressPage({
     requiredTrainings: belt.requiredTrainings,
   }));
   const eligibleCount = progress.rows.filter((row) => row.isEligible).length;
+  const gradingCandidates = progress.rows
+    .filter((row) => row.isEligible && row.nextBeltName)
+    .map((row) => ({
+      studentId: row.studentId,
+      name: row.name,
+      currentBeltName: row.currentBeltName,
+      nextBeltName: row.nextBeltName!,
+      trainingsTotal: row.trainingsTotal,
+      requiredTrainings: row.requiredTrainings,
+    }));
   const openEvents = events
     .filter((event) => event.status === "OPEN")
     .map((event) => ({ id: event.id, name: event.name }));
@@ -170,6 +180,7 @@ export default async function DisciplineProgressPage({
                   id: location.id,
                   name: location.name,
                 }))}
+                candidates={gradingCandidates}
               />
             ) : null}
           </>

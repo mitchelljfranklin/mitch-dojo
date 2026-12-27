@@ -10,6 +10,7 @@ import {
   addStudentToGradingEvent,
   closeGradingEvent,
   createGradingEvent,
+  listEligibleGradingCandidates,
   markGradingStudentsAbsent,
   resendGradingInvite,
   sendGradingInvites,
@@ -52,12 +53,18 @@ export async function createGradingEventAction(
     return { error: translate("errors.invalidTime") };
   }
 
+  const candidates = await listEligibleGradingCandidates(disciplineId);
+  if (candidates.length === 0) {
+    return { error: translate("errors.noEligible") };
+  }
+
   const { id } = await createGradingEvent({
     disciplineId,
     name,
     date: new Date(date),
     time: time.length > 0 ? time : null,
-    locationId: locationId.length > 0 ? locationId : null,
+    locationId:
+      locationId.length > 0 && locationId !== "none" ? locationId : null,
     notes: notes.length > 0 ? notes : null,
     createdById: actor.id,
   });
