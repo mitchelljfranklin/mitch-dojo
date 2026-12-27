@@ -190,6 +190,7 @@ export default async function IncidentsPage({
               <NewIncidentSheet
                 students={options.students}
                 locations={options.locations}
+                reportedByName={user.name ?? user.email ?? ""}
               />
             ) : null}
           </>

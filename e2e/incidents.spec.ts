@@ -39,6 +39,7 @@ test.describe("incidents", () => {
     const dialog = page.getByRole("dialog");
     await dialog.getByLabel("Title").fill(incidentTitle);
     await dialog.getByLabel("Time (optional)").fill("19:42");
+    await dialog.getByRole("radio", { name: /Moderate/ }).click();
     await dialog.getByLabel("What happened").fill("E2E test incident body.");
     await dialog.getByLabel("Medical attention was required").check();
     await dialog.getByRole("button", { name: "Log incident" }).click();

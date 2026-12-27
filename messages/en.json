@@ -2404,17 +2404,36 @@
       "medical": "Medical attention was required",
       "actions": "Actions taken (optional)",
       "invalid": "Check the incident details and try again.",
-      "time": "Time (optional)"
+      "time": "Time (optional)",
+      "titleHelp": "Required — shown in the accident book and register.",
+      "dateHelp": "Defaults to today.",
+      "studentHint": "Optional — leave blank for visitor or facility incidents.",
+      "locationHint": "Optional — choose a dojo site when relevant.",
+      "severityHint": "Pick the severity that matches the outcome and follow-up.",
+      "reportedBy": "Reported by",
+      "reportedByHelp": "Recorded from your signed-in account.",
+      "medicalHint": "Flags the incident for priority follow-up.",
+      "whatPlaceholder": "Describe what happened, who was involved and where…",
+      "severityDescriptions": {
+        "MINOR": "First aid / no time off",
+        "MODERATE": "Treatment / modified training",
+        "SERIOUS": "Medical referral / urgent"
+      },
+      "whatHappensTitle": "What happens next",
+      "whatHappensBody": "The new incident opens in Open status, appears in the Incident register and dashboard attention queue, and writes an audit-log entry.",
+      "phiReminderTitle": "PHI reminder",
+      "phiReminderBody": "Incident details are gated by incidents:view / incidents:manage; avoid unnecessary medical detail in the public notes fields."
     },
     "new": {
       "button": "Log incident",
-      "title": "Log an incident",
-      "description": "Record what happened while it is fresh. Open incidents stay on the list until you close them.",
+      "title": "New incident",
+      "description": "Log an accident, injury or safety observation while it is fresh.",
       "saving": "Saving...",
       "submit": "Log incident",
       "done": "Done",
       "cancel": "Cancel",
-      "logged": "Incident logged."
+      "logged": "Incident logged.",
+      "savedHint": "Close this sheet and add the closing note later from the record."
     },
     "edit": {
       "saving": "Saving...",

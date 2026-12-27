@@ -1,13 +1,22 @@
 "use client";
 
-import { useActionState, useCallback, useEffect } from "react";
+import { useActionState, useCallback, useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { CheckCircle2, Plus, X } from "lucide-react";
+import {
+  CheckCircle2,
+  Info,
+  Plus,
+  ShieldAlert,
+  UserRound,
+  X,
+} from "lucide-react";
 
 import { ActionForm } from "@/components/action-form";
+import { InfoCallout } from "@/components/info-callout";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Combobox } from "@/components/ui/combobox";
 import { Input } from "@/components/ui/input";
 import { FormField } from "@/components/ui/form-field";
 import {
@@ -21,7 +30,6 @@ import {
   Sheet,
   SheetContent,
   SheetDescription,
-  SheetFooter,
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
@@ -33,7 +41,12 @@ import {
   type IncidentActionState,
   createIncidentAction,
 } from "@/lib/actions/incidents";
-import { INCIDENT_NONE, INCIDENT_SEVERITIES } from "@/lib/schemas/incident";
+import {
+  INCIDENT_NONE,
+  INCIDENT_SEVERITIES,
+  type IncidentSeverityValue,
+} from "@/lib/schemas/incident";
+import { cn, incidentSeverityTintClass } from "@/lib/utils";
 
 type Option = { id: string; name: string };
 
@@ -47,10 +60,12 @@ function todayIsoDate(): string {
 function NewIncidentForm({
   students,
   locations,
+  reportedByName,
   onClose,
 }: {
   students: Option[];
   locations: Option[];
+  reportedByName: string;
   onClose: () => void;
 }) {
   const translate = useTranslations("Incidents");
@@ -62,10 +77,19 @@ function NewIncidentForm({
   >(createIncidentAction, undefined);
   useActionFeedback(state);
   const saved = state !== undefined && "ok" in state && state.ok;
+  const [severity, setSeverity] = useState<IncidentSeverityValue>("MINOR");
+  const [medicalAttention, setMedicalAttention] = useState(false);
 
   return (
-    <ActionForm action={formAction} className="flex flex-1 flex-col gap-4 px-4">
-      <FormField label={translateForm("title")} htmlFor="incident-title">
+    <ActionForm
+      action={formAction}
+      className="flex flex-1 flex-col gap-4 overflow-y-auto px-4 pb-4"
+    >
+      <FormField
+        label={translateForm("title")}
+        htmlFor="incident-title"
+        helpText={translateForm("titleHelp")}
+      >
         <Input
           id="incident-title"
           name="title"
@@ -76,7 +100,11 @@ function NewIncidentForm({
         />
       </FormField>
       <div className="grid gap-4 sm:grid-cols-3">
-        <FormField label={translateForm("date")} htmlFor="incident-occurredAt">
+        <FormField
+          label={translateForm("date")}
+          htmlFor="incident-occurredAt"
+          helpText={translateForm("dateHelp")}
+        >
           <Input
             id="incident-occurredAt"
             name="occurredAt"
@@ -92,48 +120,52 @@ function NewIncidentForm({
           <Input id="incident-occurredTime" name="occurredTime" type="time" />
         </FormField>
         <FormField
-          label={translateForm("severity")}
-          htmlFor="incident-severity"
+          label={translateForm("reportedBy")}
+          htmlFor="incident-reported-by"
+          helpText={translateForm("reportedByHelp")}
         >
-          {(controlProps) => (
-            <Select name="severity" defaultValue="MINOR">
-              <SelectTrigger {...controlProps}>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {INCIDENT_SEVERITIES.map((severity) => (
-                  <SelectItem key={severity} value={severity}>
-                    {translate(`severity.${severity}`)}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          )}
+          <div className="relative">
+            <UserRound
+              aria-hidden="true"
+              className="text-muted-foreground pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2"
+            />
+            <Input
+              id="incident-reported-by"
+              readOnly
+              value={reportedByName}
+              className="ps-9"
+            />
+          </div>
         </FormField>
       </div>
+
       <div className="grid gap-4 sm:grid-cols-2">
-        <FormField label={translateForm("student")} htmlFor="incident-student">
+        <FormField
+          label={translateForm("student")}
+          htmlFor="incident-student"
+          helpText={translateForm("studentHint")}
+        >
           {(controlProps) => (
-            <Select name="studentId" defaultValue={INCIDENT_NONE}>
-              <SelectTrigger {...controlProps}>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value={INCIDENT_NONE}>
-                  {translateForm("noStudent")}
-                </SelectItem>
-                {students.map((student) => (
-                  <SelectItem key={student.id} value={student.id}>
-                    <span dir="auto">{student.name}</span>
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            <Combobox
+              name="studentId"
+              value={INCIDENT_NONE}
+              options={[
+                { id: INCIDENT_NONE, label: translateForm("noStudent") },
+                ...students.map((student) => ({
+                  id: student.id,
+                  label: student.name,
+                })),
+              ]}
+              placeholder={translateForm("student")}
+              emptyText={translateForm("noStudent")}
+              {...controlProps}
+            />
           )}
         </FormField>
         <FormField
           label={translateForm("location")}
           htmlFor="incident-location"
+          helpText={translateForm("locationHint")}
         >
           {(controlProps) => (
             <Select name="locationId" defaultValue={INCIDENT_NONE}>
@@ -154,6 +186,48 @@ function NewIncidentForm({
           )}
         </FormField>
       </div>
+
+      <div className="flex flex-col gap-2">
+        <input type="hidden" name="severity" value={severity} />
+        <p className="text-sm font-medium" id="incident-severity-label">
+          {translateForm("severity")}
+        </p>
+        <p className="text-muted-foreground text-xs">
+          {translateForm("severityHint")}
+        </p>
+        <div
+          role="radiogroup"
+          aria-labelledby="incident-severity-label"
+          className="grid gap-2 sm:grid-cols-3"
+        >
+          {INCIDENT_SEVERITIES.map((value) => {
+            const selected = severity === value;
+            return (
+              <button
+                key={value}
+                type="button"
+                role="radio"
+                aria-checked={selected}
+                onClick={() => setSeverity(value)}
+                className={cn(
+                  "focus-visible:ring-ring/50 rounded-xl border p-3 text-start text-sm outline-none focus-visible:ring-2",
+                  selected
+                    ? cn("border-transparent", incidentSeverityTintClass(value))
+                    : "hover:bg-accent/40",
+                )}
+              >
+                <span className="block font-medium">
+                  {translate(`severity.${value}`)}
+                </span>
+                <span className="text-muted-foreground mt-0.5 block text-xs">
+                  {translateForm(`severityDescriptions.${value}`)}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
       <FormField label={translateForm("what")} htmlFor="incident-description">
         <Textarea
           id="incident-description"
@@ -161,6 +235,7 @@ function NewIncidentForm({
           dir="auto"
           rows={4}
           required
+          placeholder={translateForm("whatPlaceholder")}
         />
       </FormField>
       <FormField label={translateForm("injury")} htmlFor="incident-injury">
@@ -178,9 +253,32 @@ function NewIncidentForm({
         >
           <Input id="incident-treatment" name="treatmentGiven" dir="auto" />
         </FormField>
-        <label className="flex w-fit items-center gap-2 self-end text-sm">
-          <Checkbox name="medicalAttentionRequired" />
-          {translateForm("medical")}
+        <label
+          className={cn(
+            "flex items-start gap-2 self-end rounded-xl border p-3 text-sm",
+            medicalAttention && "border-warning/40 bg-warning/10",
+          )}
+        >
+          <Checkbox
+            name="medicalAttentionRequired"
+            aria-label={translateForm("medical")}
+            checked={medicalAttention}
+            onCheckedChange={(checked) => setMedicalAttention(checked === true)}
+            className="mt-0.5"
+          />
+          <span>
+            <span
+              className={cn(
+                "block font-medium",
+                medicalAttention && "text-warning-text",
+              )}
+            >
+              {translateForm("medical")}
+            </span>
+            <span className="text-muted-foreground block text-xs">
+              {translateForm("medicalHint")}
+            </span>
+          </span>
         </label>
       </div>
       <FormField label={translateForm("actions")} htmlFor="incident-actions">
@@ -191,6 +289,22 @@ function NewIncidentForm({
           rows={2}
         />
       </FormField>
+
+      <InfoCallout
+        tone="info"
+        title={translateForm("whatHappensTitle")}
+        icon={<Info className="size-4" />}
+      >
+        {translateForm("whatHappensBody")}
+      </InfoCallout>
+      <InfoCallout
+        tone="warning"
+        title={translateForm("phiReminderTitle")}
+        icon={<ShieldAlert className="size-4" />}
+      >
+        {translateForm("phiReminderBody")}
+      </InfoCallout>
+
       {state && "error" in state ? (
         <p className="text-destructive-text text-sm" role="alert">
           {state.error}
@@ -198,10 +312,14 @@ function NewIncidentForm({
       ) : null}
       {saved && state && "message" in state ? (
         <p className="text-success-text text-sm" role="status">
-          {state.message}
+          {state.message} {translateNew("savedHint")}
         </p>
       ) : null}
-      <SheetFooter className="px-0">
+      <div className="bg-background sticky bottom-0 mt-auto flex flex-wrap items-center justify-end gap-2 border-t pt-4">
+        <Button type="button" variant="outline" onClick={onClose}>
+          <X aria-hidden="true" className="size-4" />
+          {translateNew("cancel")}
+        </Button>
         {saved ? (
           <Button type="button" onClick={onClose}>
             <CheckCircle2 aria-hidden="true" className="size-4" />
@@ -217,11 +335,7 @@ function NewIncidentForm({
             {isPending ? translateNew("saving") : translateNew("submit")}
           </SubmitButton>
         )}
-        <Button type="button" variant="outline" onClick={onClose}>
-          <X aria-hidden="true" className="size-4" />
-          {translateNew("cancel")}
-        </Button>
-      </SheetFooter>
+      </div>
     </ActionForm>
   );
 }
@@ -229,9 +343,11 @@ function NewIncidentForm({
 export function NewIncidentSheet({
   students,
   locations,
+  reportedByName,
 }: {
   students: Option[];
   locations: Option[];
+  reportedByName: string;
 }) {
   const translateNew = useTranslations("Incidents.new");
   const { open, setOpen, close, onOpenChange, triggerRef } = useActionSheet();
@@ -274,7 +390,7 @@ export function NewIncidentSheet({
         {translateNew("button")}
       </Button>
       <Sheet open={open} onOpenChange={handleOpenChange}>
-        <SheetContent className="w-full overflow-y-auto sm:max-w-lg">
+        <SheetContent className="w-full overflow-y-auto sm:max-w-xl">
           <SheetHeader>
             <SheetTitle>{translateNew("title")}</SheetTitle>
             <SheetDescription>{translateNew("description")}</SheetDescription>
@@ -283,6 +399,7 @@ export function NewIncidentSheet({
             key={open ? "open" : "closed"}
             students={students}
             locations={locations}
+            reportedByName={reportedByName}
             onClose={closeSheet}
           />
         </SheetContent>

@@ -2404,7 +2404,25 @@
       "medical": "Требовалась медицинская помощь",
       "actions": "Предпринятые действия (необязательно)",
       "invalid": "Проверьте сведения об инциденте и повторите попытку.",
-      "time": "Time (optional)"
+      "time": "Time (optional)",
+      "titleHelp": "Required — shown in the accident book and register.",
+      "dateHelp": "Defaults to today.",
+      "studentHint": "Optional — leave blank for visitor or facility incidents.",
+      "locationHint": "Optional — choose a dojo site when relevant.",
+      "severityHint": "Pick the severity that matches the outcome and follow-up.",
+      "reportedBy": "Reported by",
+      "reportedByHelp": "Recorded from your signed-in account.",
+      "medicalHint": "Flags the incident for priority follow-up.",
+      "whatPlaceholder": "Describe what happened, who was involved and where…",
+      "severityDescriptions": {
+        "MINOR": "First aid / no time off",
+        "MODERATE": "Treatment / modified training",
+        "SERIOUS": "Medical referral / urgent"
+      },
+      "whatHappensTitle": "What happens next",
+      "whatHappensBody": "The new incident opens in Open status, appears in the Incident register and dashboard attention queue, and writes an audit-log entry.",
+      "phiReminderTitle": "PHI reminder",
+      "phiReminderBody": "Incident details are gated by incidents:view / incidents:manage; avoid unnecessary medical detail in the public notes fields."
     },
     "new": {
       "button": "Записать инцидент",
@@ -2414,7 +2432,8 @@
       "submit": "Записать инцидент",
       "done": "Сделанный",
       "cancel": "Отмена",
-      "logged": "Инцидент зарегистрирован."
+      "logged": "Инцидент зарегистрирован.",
+      "savedHint": "Close this sheet and add the closing note later from the record."
     },
     "edit": {
       "saving": "Сохранение...",
