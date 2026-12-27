@@ -13,6 +13,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { PageHeader } from "@/components/page-header";
+import { PrintButton } from "@/components/print-button";
 import { SectionCard } from "@/components/section-card";
 import { TableFrame } from "@/components/data-table-shell";
 import { EmptyState } from "@/components/empty-state";
@@ -73,6 +74,7 @@ export default async function ReportsPage() {
         icon={FileBarChart}
         title={translate("title")}
         description={translate("subtitle")}
+        actions={<PrintButton />}
       />
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -180,7 +182,7 @@ export default async function ReportsPage() {
                   </div>
                 </div>
               ) : null}
-              <TableFrame>
+              <TableFrame embedded>
                 <Table>
                   <TableHeader>
                     <TableRow>
@@ -200,7 +202,10 @@ export default async function ReportsPage() {
                     {attendance.rows.map((row) => (
                       <TableRow key={row.studentId}>
                         <TableCell>
-                          <UiLink href={`/students/${row.studentId}`}>
+                          <UiLink
+                            href={`/students/${row.studentId}`}
+                            dir="auto"
+                          >
                             {row.name}
                           </UiLink>
                         </TableCell>
@@ -363,7 +368,7 @@ export default async function ReportsPage() {
                 {translate("revenue.noPayments")}
               </p>
             ) : (
-              <TableFrame>
+              <TableFrame embedded>
                 <Table>
                   <TableHeader>
                     <TableRow>
@@ -379,7 +384,7 @@ export default async function ReportsPage() {
                   <TableBody>
                     {revenue.byPlan.map((row) => (
                       <TableRow key={row.planId ?? "other"}>
-                        <TableCell>{row.planName}</TableCell>
+                        <TableCell dir="auto">{row.planName}</TableCell>
                         <TableCell className="text-end tabular-nums">
                           {row.payments}
                         </TableCell>
@@ -399,7 +404,7 @@ export default async function ReportsPage() {
               <h3 className="mb-2 text-sm font-medium">
                 {translate("revenue.recurringByPlan")}
               </h3>
-              <TableFrame>
+              <TableFrame embedded>
                 <Table>
                   <TableHeader>
                     <TableRow>
@@ -416,7 +421,7 @@ export default async function ReportsPage() {
                   <TableBody>
                     {revenue.recurring.byPlan.map((row) => (
                       <TableRow key={row.planId}>
-                        <TableCell>{row.planName}</TableCell>
+                        <TableCell dir="auto">{row.planName}</TableCell>
                         <TableCell>
                           {row.billingPeriod
                             ? translateMemberships(

@@ -370,7 +370,7 @@ function CourseFormInner({
         </p>
       ) : null}
 
-      <div className="flex items-center gap-3">
+      <div className="border-border/60 flex items-center justify-end gap-3 border-t pt-4">
         <SubmitButton
           disabled={isPending}
           pending={isPending}

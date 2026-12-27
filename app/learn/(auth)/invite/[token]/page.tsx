@@ -92,7 +92,7 @@ export default async function LearnerInvitePage({ params }: InvitePageProps) {
           />
         ) : (
           <div className="flex flex-col gap-3">
-            <p className="text-muted-foreground text-sm">
+            <p className="text-muted-foreground text-sm" dir="auto">
               {translate("wrongAccount", { email: session.email })}
             </p>
             <form action={learnerSignOutAction}>

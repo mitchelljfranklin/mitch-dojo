@@ -1,5 +1,7 @@
 "use client";
 
+import { ActionForm } from "@/components/action-form";
+
 import { useActionState } from "react";
 import { useTranslations } from "next-intl";
 import { Check, Plus, X } from "lucide-react";
@@ -36,7 +38,7 @@ function AddDisciplineForm({ onClose }: { onClose: () => void }) {
   const saved = state !== undefined && "ok" in state && state.ok;
 
   return (
-    <form action={formAction} className="flex flex-1 flex-col gap-4 px-4">
+    <ActionForm action={formAction} className="flex flex-1 flex-col gap-4 px-4">
       <FormField label={translate("sheet.name")} htmlFor="discipline-name">
         <Input
           id="discipline-name"
@@ -78,7 +80,7 @@ function AddDisciplineForm({ onClose }: { onClose: () => void }) {
           {translate("sheet.cancel")}
         </Button>
       </SheetFooter>
-    </form>
+    </ActionForm>
   );
 }
 

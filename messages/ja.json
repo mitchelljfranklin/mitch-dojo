@@ -34,7 +34,11 @@
     "skipToContent": "コンテンツにスキップ",
     "step": "ステップ {number}:",
     "removeConfirmTitle": "この項目を削除しますか？",
-    "removeConfirmDescription": "この操作は元に戻せません。"
+    "removeConfirmDescription": "この操作は元に戻せません。",
+    "done": "完了",
+    "print": "印刷",
+    "clearSearch": "検索をクリア",
+    "clearFilters": "フィルターをクリア"
   },
   "Metadata": {
     "description": "オープンソースの道場管理ソフトウェア"
@@ -420,7 +424,9 @@
         "legalGuardian": "法定後見人",
         "carer": "介護者",
         "other": "他の"
-      }
+      },
+      "removePhotoTitle": "写真を削除しますか？",
+      "removePhotoDescription": "保存すると生徒の現在の写真が削除されます。"
     },
     "detail": {
       "studentsCrumb": "学生",
@@ -571,7 +577,9 @@
       "resume": "再開日 (オプション)",
       "resumeNote": "手動で再開するには空白のままにします。",
       "submit": "メンバーシップを一時停止する",
-      "cancel": "キャンセル"
+      "cancel": "キャンセル",
+      "success": "会員を一時停止しました。",
+      "error": "その会員を一時停止できませんでした。"
     },
     "attachments": {
       "title": "添付ファイル",
@@ -798,7 +806,9 @@
       "restore": "復元する",
       "cancel": "キャンセル",
       "cancelled": "キャンセル",
-      "scheduled": "予定されている"
+      "scheduled": "予定されている",
+      "cancelTitle": "このセッションをキャンセルしますか？",
+      "cancelDescription": "{date} のセッションをキャンセル済みにします。後で復元できます。"
     },
     "errors": {
       "invalid": "コースの詳細を確認して、もう一度お試しください。",
@@ -1098,7 +1108,9 @@
         },
         "promote": "推進する",
         "absent": "不在",
-        "reset": "リセット"
+        "reset": "リセット",
+        "closeTitle": "この審査を閉じますか？",
+        "closeDescription": "閉じると審査がロックされ、最終結果が記録されます。この画面からは再開できません。"
       }
     },
     "import": {
@@ -1239,7 +1251,8 @@
         "paid": "有料",
         "void": "空所",
         "locationAria": "請求書を場所でフィルタリングする",
-        "allLocations": "すべての場所"
+        "allLocations": "すべての場所",
+        "clear": "フィルターをクリア"
       },
       "status": {
         "OPEN": "開ける",
@@ -1257,7 +1270,8 @@
         "balance": "バランス",
         "open": "開ける",
         "selectAll": "未処理の請求書をすべて選択します",
-        "selectInvoice": "請求書の選択 {number}"
+        "selectInvoice": "請求書の選択 {number}",
+        "actions": "操作"
       },
       "selected": "{count, plural, one {# 請求書が選択されました} other {# 選択された請求書}}",
       "clear": "クリア",
@@ -1355,7 +1369,8 @@
         "BANK_TRANSFER": "銀行振込",
         "CARD_TERMINAL": "カード端末",
         "OTHER": "他の"
-      }
+      },
+      "emptyFirst": "請求書はまだありません。"
     },
     "import": {
       "metaTitle": "登録のインポート",
@@ -1398,7 +1413,8 @@
       "conversionRate": "コンバージョン率"
     },
     "filters": {
-      "all": "全て"
+      "all": "全て",
+      "open": "進行中のパイプライン"
     },
     "stages": {
       "NEW": "新しい",
@@ -1421,7 +1437,8 @@
       "movePlaceholder": "に移動します…",
       "apply": "適用する",
       "noLocation": "場所がありません",
-      "days": "{count}d"
+      "days": "{count}d",
+      "emptyFiltered": "この段階の体験はありません。"
     },
     "convert": {
       "button": "変換する",
@@ -1522,7 +1539,9 @@
       "tooLarge": "ドキュメントが大きすぎます (最大 20 MB)。",
       "fileType": "ファイルの種類。{extension} は許可されていません。",
       "fileContent": "ファイルの内容が拡張子と一致しません。",
-      "invalid": "検証の詳細を確認して、再試行してください。"
+      "invalid": "検証の詳細を確認して、再試行してください。",
+      "loadError": "資格情報を読み込めませんでした。",
+      "retry": "再試行"
     }
   },
   "Compliance": {
@@ -1558,7 +1577,8 @@
       "location": "位置",
       "severity": "重大度",
       "status": "状態",
-      "view": "ビュー"
+      "view": "ビュー",
+      "actions": "操作"
     },
     "severity": {
       "MINOR": "マイナー",
@@ -1660,7 +1680,8 @@
       "revenueTitle": "収益 — 過去 6 か月",
       "revenueDescription": "支払いは月ごとに記録されます（現金ベース）。",
       "revenueEmpty": "この期間にはまだ支払いが記録されていません。",
-      "collected": "集めた"
+      "collected": "集めた",
+      "period": "期間"
     }
   },
   "Reports": {
@@ -1999,7 +2020,8 @@
         "missingRecord": "元の受信者または関連レコードはもう存在しません。この電子メールは再試行できません。",
         "retried": "電子メールが正常に再試行されました。",
         "retentionSaved": "メールログの保存が保存されました。"
-      }
+      },
+      "emptyFirst": "まだメールは送信されていません。"
     },
     "memberships": {
       "metaTitle": "[object Object] — 会員",
@@ -2688,7 +2710,8 @@
         "inactive": "非アクティブ",
         "addTitle": "場所を追加",
         "addDescription": "生徒が割り当てられる道場の場所を作成します。",
-        "assigned": "{count, plural, one {# 割り当てられた学生} other {# 割り当てられた生徒}}"
+        "assigned": "{count, plural, one {# 割り当てられた学生} other {# 割り当てられた生徒}}",
+        "clearSearch": "検索をクリア"
       },
       "form": {
         "name": "名前",
@@ -2872,7 +2895,8 @@
         "label": "管理者 · スケジュール設定",
         "subtitle": "スケジューラーとリマインダー"
       }
-    }
+    },
+    "description": "ページを検索して移動します。"
   },
   "Book": {
     "metaTitle": "無料体験クラスを予約する",
@@ -2949,7 +2973,9 @@
       "submitting": "サインイン中…",
       "tooMany": "試行回数が多すぎます。しばらく待ってから、もう一度試してください。",
       "invalid": "メールアドレスまたはパスワードが無効です。",
-      "ssoWith": "サインインするには {provider}"
+      "ssoWith": "サインインするには {provider}",
+      "resetSuccess": "パスワードをリセットしました。新しいパスワードでサインインしてください。",
+      "updatedSuccess": "アカウントを更新しました。もう一度サインインしてください。"
     },
     "forgot": {
       "title": "パスワードをお忘れですか",
@@ -3008,7 +3034,8 @@
     "tapToCheckIn": "自分の名前をタップしてチェックインします",
     "noStudents": "割り当てられた生徒はいません。",
     "kioskEnter": "キオスクモード",
-    "kioskExit": "キオスクを出る"
+    "kioskExit": "キオスクを出る",
+    "checkedIn": "チェックイン済み"
   },
   "AdminLearning": {
     "metaTitle": "管理 - 学習",
@@ -3366,7 +3393,12 @@
       "none": "まだ請求書はありません。",
       "paid": "有料",
       "due": "期限 {date}",
-      "outstanding": "並外れた"
+      "outstanding": "並外れた",
+      "open": "未払い",
+      "overdue": "延滞",
+      "void": "無効",
+      "pdf": "請求書PDF",
+      "downloadPdfAria": "請求書PDF — #{number}"
     },
     "details": {
       "title": "あなたの詳細",
@@ -3381,7 +3413,8 @@
       "updated": "更新されました - 新しいバージョンに署名してください",
       "needed": "署名が必要です",
       "signedBy": "署名済み {name} の上 {date}.",
-      "download": "PDFをダウンロード"
+      "download": "PDFをダウンロード",
+      "downloadAria": "PDFをダウンロード — {title}"
     },
     "statuses": {
       "student": {

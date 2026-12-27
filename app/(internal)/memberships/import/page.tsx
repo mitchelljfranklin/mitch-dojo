@@ -5,6 +5,7 @@ import { ArrowLeft, Wallet } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Breadcrumbs } from "@/components/breadcrumbs";
+import { InfoCallout } from "@/components/info-callout";
 import { PageHeader } from "@/components/page-header";
 import { SectionCard } from "@/components/section-card";
 import { requirePermission } from "@/lib/auth";
@@ -84,8 +85,8 @@ export default async function ImportEnrollmentsPage() {
                     strong: (chunks) => <strong>{chunks}</strong>,
                   })}
                 </li>
-                <li>{translate("skipLine")}</li>
               </ul>
+              <InfoCallout tone="neutral">{translate("skipLine")}</InfoCallout>
             </div>
           </SectionCard>
         </aside>

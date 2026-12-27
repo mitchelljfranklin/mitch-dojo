@@ -1,11 +1,13 @@
 "use client";
 
+import { ActionForm } from "@/components/action-form";
+
 import { useActionState } from "react";
 import { useTranslations } from "next-intl";
 import { Save } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { SubmitButton } from "@/components/ui/submit-button";
 import { FormField } from "@/components/ui/form-field";
 import { useActionFeedback } from "@/hooks/use-action-feedback";
 
@@ -38,7 +40,7 @@ export function RetentionForm({
   useActionFeedback(state);
 
   return (
-    <form action={formAction} className="flex flex-col gap-4">
+    <ActionForm action={formAction} className="flex flex-col gap-4">
       <div className="max-w-md">
         <FormField label={label} htmlFor={fieldName} helpText={help}>
           <Input
@@ -62,11 +64,16 @@ export function RetentionForm({
         </p>
       ) : null}
       <div className="border-border/60 flex items-center justify-end gap-2 border-t pt-4">
-        <Button type="submit" disabled={isPending} size="sm">
-          <Save aria-hidden="true" className="size-4" />
+        <SubmitButton
+          type="submit"
+          pending={isPending}
+          disabled={isPending}
+          size="sm"
+          icon={<Save aria-hidden="true" className="size-4" />}
+        >
           {isPending ? translate("saving") : translate("save")}
-        </Button>
+        </SubmitButton>
       </div>
-    </form>
+    </ActionForm>
   );
 }

@@ -35,7 +35,10 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { ActionForm } from "@/components/action-form";
+import { SubmitButton } from "@/components/ui/submit-button";
 import { useActionFeedback } from "@/hooks/use-action-feedback";
+import { useActionSheet } from "@/hooks/use-action-sheet";
 import {
   type MembershipActionState,
   recordBulkPaymentsAction,
@@ -82,7 +85,13 @@ export function InvoicesTable({
   const translate = useTranslations("Memberships.invoices");
   const formatter = useFormatter();
   const [selected, setSelected] = useState<Set<string>>(new Set());
-  const [sheetOpen, setSheetOpen] = useState(false);
+  const {
+    open: sheetOpen,
+    setOpen: setSheetOpen,
+    close: closeSheet,
+    onOpenChange: onSheetOpenChange,
+    triggerRef: sheetTriggerRef,
+  } = useActionSheet();
 
   const formatDate = (value: string) =>
     formatter.dateTime(new Date(value), {
@@ -96,14 +105,6 @@ export function InvoicesTable({
       style: "currency",
       currency: displayCurrency,
     });
-
-  const [state, formAction, isPending] = useActionState<
-    MembershipActionState,
-    FormData
-  >(recordBulkPaymentsAction, undefined);
-  useActionFeedback(state);
-
-  const saved = state !== undefined && "ok" in state && state.ok;
 
   const selectableIds = rows.filter(isSelectable).map((row) => row.id);
   const allSelected =
@@ -138,7 +139,11 @@ export function InvoicesTable({
               <X aria-hidden="true" className="size-4" />
               {translate("clear")}
             </Button>
-            <Button size="sm" onClick={() => setSheetOpen(true)}>
+            <Button
+              ref={sheetTriggerRef}
+              size="sm"
+              onClick={() => setSheetOpen(true)}
+            >
               <CreditCard aria-hidden="true" className="size-4" />
               {translate("recordPayment")}
             </Button>
@@ -174,7 +179,9 @@ export function InvoicesTable({
             <TableHead className="text-end">
               {translate("table.balance")}
             </TableHead>
-            <TableHead />
+            <TableHead>
+              <span className="sr-only">{translate("table.actions")}</span>
+            </TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -248,104 +255,115 @@ export function InvoicesTable({
         </TableBody>
       </Table>
 
-      <Sheet
-        open={sheetOpen}
-        onOpenChange={(next) => {
-          if (!next) {
-            setSheetOpen(false);
-            if (saved) setSelected(new Set());
-          }
-        }}
-      >
+      <Sheet open={sheetOpen} onOpenChange={onSheetOpenChange}>
         <SheetContent className="w-full overflow-y-auto sm:max-w-md">
           <SheetHeader>
             <SheetTitle>{translate("bulk.title")}</SheetTitle>
             <SheetDescription>{translate("bulk.description")}</SheetDescription>
           </SheetHeader>
-          <form
-            key={sheetOpen ? "open" : "closed"}
-            action={formAction}
-            className="flex flex-1 flex-col gap-4 px-4"
-          >
-            {[...selected].map((id) => (
-              <input key={id} type="hidden" name="invoiceIds" value={id} />
-            ))}
-            <FormField label={translate("bulk.method")} htmlFor="bulk-method">
-              {(controlProps) => (
-                <Select name="method" defaultValue="CASH">
-                  <SelectTrigger {...controlProps}>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {PAYMENT_METHODS.map((method) => (
-                      <SelectItem key={method} value={method}>
-                        {translate(`paymentMethod.${method}`)}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              )}
-            </FormField>
-            <FormField label={translate("bulk.date")} htmlFor="bulk-paidAt">
-              <Input
-                id="bulk-paidAt"
-                name="paidAt"
-                type="date"
-                required
-                defaultValue={todayIsoDate()}
-              />
-            </FormField>
-            <FormField
-              label={translate("bulk.reference")}
-              htmlFor="bulk-reference"
-            >
-              <Input id="bulk-reference" name="reference" maxLength={120} />
-            </FormField>
-            {state && "error" in state ? (
-              <p className="text-destructive-text text-sm" role="alert">
-                {state.error}
-              </p>
-            ) : null}
-            {saved && state && "message" in state ? (
-              <p className="text-success-text text-sm" role="status">
-                {state.message}
-              </p>
-            ) : null}
-            <SheetFooter className="px-0">
-              {saved ? (
-                <Button
-                  type="button"
-                  onClick={() => {
-                    setSelected(new Set());
-                    setSheetOpen(false);
-                  }}
-                >
-                  <CheckCircle2 aria-hidden="true" className="size-4" />
-                  {translate("bulk.done")}
-                </Button>
-              ) : (
-                <Button
-                  type="submit"
-                  disabled={isPending || selected.size === 0}
-                >
-                  <CreditCard aria-hidden="true" className="size-4" />
-                  {isPending
-                    ? translate("bulk.recording")
-                    : translate("bulk.record", { count: selected.size })}
-                </Button>
-              )}
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => setSheetOpen(false)}
-              >
-                <X aria-hidden="true" className="size-4" />
-                {translate("bulk.cancel")}
-              </Button>
-            </SheetFooter>
-          </form>
+          <BulkPaymentForm
+            key={`${sheetOpen ? "open" : "closed"}:${[...selected].sort().join(",")}`}
+            selectedIds={[...selected]}
+            onDone={() => {
+              setSelected(new Set());
+              closeSheet();
+            }}
+            onCancel={closeSheet}
+          />
         </SheetContent>
       </Sheet>
     </div>
+  );
+}
+
+function BulkPaymentForm({
+  selectedIds,
+  onDone,
+  onCancel,
+}: {
+  selectedIds: string[];
+  onDone: () => void;
+  onCancel: () => void;
+}) {
+  const translate = useTranslations("Memberships.invoices");
+  const [state, formAction, isPending] = useActionState<
+    MembershipActionState,
+    FormData
+  >(recordBulkPaymentsAction, undefined);
+  useActionFeedback(state);
+  const saved = state !== undefined && "ok" in state && state.ok;
+
+  return (
+    <ActionForm action={formAction} className="flex flex-1 flex-col gap-4 px-4">
+      {selectedIds.map((id) => (
+        <input key={id} type="hidden" name="invoiceIds" value={id} />
+      ))}
+      <FormField label={translate("bulk.method")} htmlFor="bulk-method">
+        {(controlProps) => (
+          <Select name="method" defaultValue="CASH">
+            <SelectTrigger {...controlProps}>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {PAYMENT_METHODS.map((method) => (
+                <SelectItem key={method} value={method}>
+                  {translate(`paymentMethod.${method}`)}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        )}
+      </FormField>
+      <FormField label={translate("bulk.date")} htmlFor="bulk-paidAt">
+        <Input
+          id="bulk-paidAt"
+          name="paidAt"
+          type="date"
+          required
+          defaultValue={todayIsoDate()}
+        />
+      </FormField>
+      <FormField label={translate("bulk.reference")} htmlFor="bulk-reference">
+        <Input
+          id="bulk-reference"
+          name="reference"
+          dir="auto"
+          maxLength={120}
+        />
+      </FormField>
+      {state && "error" in state ? (
+        <p className="text-destructive-text text-sm" role="alert">
+          {state.error}
+        </p>
+      ) : null}
+      {saved && state && "message" in state ? (
+        <p className="text-success-text text-sm" role="status">
+          {state.message}
+        </p>
+      ) : null}
+      <SheetFooter className="px-0">
+        {saved ? (
+          <Button type="button" onClick={onDone}>
+            <CheckCircle2 aria-hidden="true" className="size-4" />
+            {translate("bulk.done")}
+          </Button>
+        ) : (
+          <SubmitButton
+            type="submit"
+            pending={isPending}
+            disabled={isPending || selectedIds.length === 0}
+            icon={<CreditCard aria-hidden="true" className="size-4" />}
+          >
+            {isPending
+              ? translate("bulk.recording")
+              : translate("bulk.record", { count: selectedIds.length })}
+          </SubmitButton>
+        )}
+        <Button type="button" variant="outline" onClick={onCancel}>
+          <X aria-hidden="true" className="size-4" />
+          {translate("bulk.cancel")}
+        </Button>
+      </SheetFooter>
+    </ActionForm>
   );
 }

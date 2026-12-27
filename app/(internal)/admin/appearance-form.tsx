@@ -698,7 +698,7 @@ function AppearanceFormInner({
                 </div>
                 <div
                   className={cn(
-                    "text-muted-foreground mx-auto rounded-md border border-dashed p-2 text-center text-[11px]",
+                    "text-muted-foreground mx-auto rounded-md border border-dashed p-2 text-center text-xs",
                     PREVIEW_WIDTH_CLASS[widthValue],
                   )}
                 >

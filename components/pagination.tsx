@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -46,6 +47,13 @@ export function Pagination({
 
   if (totalCount === 0) return null;
 
+  const previousIcon = (
+    <ChevronLeft className="size-4 rtl:rotate-180" aria-hidden="true" />
+  );
+  const nextIcon = (
+    <ChevronRight className="size-4 rtl:rotate-180" aria-hidden="true" />
+  );
+
   const previousButton = (disabled: boolean) =>
     onPageChange ? (
       <Button
@@ -54,15 +62,18 @@ export function Pagination({
         disabled={disabled}
         onClick={() => goTo(clampedPage - 1)}
       >
+        {previousIcon}
         {translate("previous")}
       </Button>
     ) : disabled ? (
       <Button variant="outline" size="sm" disabled>
+        {previousIcon}
         {translate("previous")}
       </Button>
     ) : (
       <Button asChild variant="outline" size="sm">
         <Link href={hrefForPage(clampedPage - 1)} rel="prev">
+          {previousIcon}
           {translate("previous")}
         </Link>
       </Button>
@@ -77,15 +88,18 @@ export function Pagination({
         onClick={() => goTo(clampedPage + 1)}
       >
         {translate("next")}
+        {nextIcon}
       </Button>
     ) : disabled ? (
       <Button variant="outline" size="sm" disabled>
         {translate("next")}
+        {nextIcon}
       </Button>
     ) : (
       <Button asChild variant="outline" size="sm">
         <Link href={hrefForPage(clampedPage + 1)} rel="next">
           {translate("next")}
+          {nextIcon}
         </Link>
       </Button>
     );

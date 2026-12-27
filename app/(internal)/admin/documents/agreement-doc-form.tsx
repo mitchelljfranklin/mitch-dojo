@@ -4,14 +4,16 @@ import { useActionState } from "react";
 import { useTranslations } from "next-intl";
 import { Plus, Save } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
+import { ActionForm } from "@/components/action-form";
 import { Input } from "@/components/ui/input";
+import { SubmitButton } from "@/components/ui/submit-button";
 import { FormField } from "@/components/ui/form-field";
 import { saveAgreementDocumentAction } from "../actions";
 import { useActionFeedback } from "@/hooks/use-action-feedback";
 import { MarkdownBodyField } from "./markdown-body-field";
 
-type SettingsActionState = { ok: boolean; message: string } | undefined;
+type SettingsActionState =
+  { ok: boolean; message: string; resetToken?: string } | undefined;
 
 type AgreementDocFormProps = {
   documentId: string;
@@ -39,7 +41,7 @@ function AgreementDocFormInner({
   useActionFeedback(state);
 
   return (
-    <form action={formAction} className="flex flex-col gap-4">
+    <ActionForm action={formAction} className="flex flex-col gap-4">
       <input type="hidden" name="documentId" value={documentId} />
       <FormField
         label={translate("title")}
@@ -49,6 +51,7 @@ function AgreementDocFormInner({
         <Input
           id={`title-${documentId}`}
           name="title"
+          dir="auto"
           defaultValue={title}
           maxLength={120}
           className="max-w-md"
@@ -74,15 +77,25 @@ function AgreementDocFormInner({
           {state.message}
         </p>
       ) : null}
-      <div>
-        <Button type="submit" size="sm" disabled={isPending}>
-          <Save aria-hidden="true" className="size-4" />
+      {state && state.ok ? (
+        <p className="text-success-text text-sm" role="status">
+          {state.message}
+        </p>
+      ) : null}
+      <div className="border-border/60 flex justify-end border-t pt-4">
+        <SubmitButton
+          type="submit"
+          size="sm"
+          pending={isPending}
+          disabled={isPending}
+          icon={<Save aria-hidden="true" className="size-4" />}
+        >
           {isPending
             ? translate("saving")
             : translate("saveVersion", { version: version + 1 })}
-        </Button>
+        </SubmitButton>
       </div>
-    </form>
+    </ActionForm>
   );
 }
 
@@ -94,12 +107,21 @@ export function AddDocumentForm() {
   >(saveAgreementDocumentAction, undefined);
   useActionFeedback(state);
 
+  const resetKey =
+    state && "resetToken" in state && state.resetToken
+      ? state.resetToken
+      : "new-document";
   return (
-    <form action={formAction} className="flex flex-col gap-4">
+    <ActionForm
+      key={resetKey}
+      action={formAction}
+      className="flex flex-col gap-4"
+    >
       <FormField label={translate("title")} htmlFor="new-document-title">
         <Input
           id="new-document-title"
           name="title"
+          dir="auto"
           required
           maxLength={120}
           placeholder={translate("newTitlePlaceholder")}
@@ -122,17 +144,18 @@ export function AddDocumentForm() {
           {state.message}
         </p>
       ) : null}
-      <div>
-        <Button
+      <div className="border-border/60 flex justify-end border-t pt-4">
+        <SubmitButton
           type="submit"
           size="sm"
           variant="secondary"
+          pending={isPending}
           disabled={isPending}
+          icon={<Plus aria-hidden="true" className="size-4" />}
         >
-          <Plus aria-hidden="true" className="size-4" />
           {isPending ? translate("adding") : translate("add")}
-        </Button>
+        </SubmitButton>
       </div>
-    </form>
+    </ActionForm>
   );
 }

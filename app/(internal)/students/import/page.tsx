@@ -28,7 +28,7 @@ export default async function ImportStudentsPage() {
       <Breadcrumbs
         segments={[
           { label: translateStudents("title"), href: "/students" },
-          { label: translate("submit") },
+          { label: translate("title") },
         ]}
       />
       <PageHeader icon={Users} title={translate("title")} />

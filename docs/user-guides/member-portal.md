@@ -34,7 +34,7 @@ Anyone with the link can see that student's data. Tokens are scoped to one stude
 
 The portal lets the member edit only their **own contact details** — email, phone, address, emergency contact, and guardian details — plus their **email preference**. Identity fields (name, date of birth, status, photo, medical) and everything else (progress, invoices) stay staff-managed. Contact edits and preference changes are **audit-logged** and rate-limited; portal access (account or link) is re-checked server-side on every write.
 
-Members can also **download PDFs** of their own invoices and agreements from the portal. Downloads are access-authorized: an account or link can only fetch documents belonging to a student it grants. A signed agreement downloads as the signed copy — the exact version the member signed, with their name and signing date — not a blank fresh form.
+Saving contact details or email preferences shows a confirmation toast (or an inline validation error) and refreshes the saved values in the form. Invoice rows show a semantic status badge (Open, Overdue, Paid, or Void) alongside the balance, with due dates shown as calendar dates. Members can also **download PDFs** of their own invoices and agreements from the portal. Downloads are access-authorized: an account or link can only fetch documents belonging to a student it grants. A signed agreement downloads as the signed copy — the exact version the member signed, with their name and signing date — not a blank fresh form.
 
 ## Email preferences
 

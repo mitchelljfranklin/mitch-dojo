@@ -74,6 +74,7 @@ export default async function IncidentsPage({
       day: "2-digit",
       month: "short",
       year: "numeric",
+      timeZone: "UTC",
     });
 
   return (
@@ -150,7 +151,11 @@ export default async function IncidentsPage({
                   </TableHead>
                   <TableHead>{translate("table.severity")}</TableHead>
                   <TableHead>{translate("table.status")}</TableHead>
-                  <TableHead />
+                  <TableHead className="text-end">
+                    <span className="sr-only">
+                      {translate("table.actions")}
+                    </span>
+                  </TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>

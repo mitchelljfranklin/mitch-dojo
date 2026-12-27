@@ -5,6 +5,8 @@ import { Award, CheckCircle2, RotateCcw, Send, X } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { ConfirmDialog } from "@/components/confirm-dialog";
+import { SubmitButton } from "@/components/ui/submit-button";
 import { PageHeader } from "@/components/page-header";
 import { SectionCard } from "@/components/section-card";
 import { Breadcrumbs } from "@/components/breadcrumbs";
@@ -102,17 +104,30 @@ export default async function GradingEventPage({
             <>
               <form action={sendGradingInvitesAction}>
                 <input type="hidden" name="eventId" value={event.id} />
-                <Button type="submit" variant="outline">
-                  <Send aria-hidden="true" className="size-4" />
+                <SubmitButton
+                  type="submit"
+                  variant="outline"
+                  icon={<Send aria-hidden="true" className="size-4" />}
+                >
                   {translateEvent("emailInvites")}
-                </Button>
+                </SubmitButton>
               </form>
-              <form action={closeGradingEventAction}>
+              <form
+                id={`close-grading-${event.id}`}
+                action={closeGradingEventAction}
+              >
                 <input type="hidden" name="eventId" value={event.id} />
-                <Button type="submit" variant="outline">
-                  <CheckCircle2 aria-hidden="true" className="size-4" />
-                  {translateEvent("close")}
-                </Button>
+                <ConfirmDialog
+                  title={translateEvent("closeTitle")}
+                  description={translateEvent("closeDescription")}
+                  confirmLabel={translateEvent("close")}
+                  formId={`close-grading-${event.id}`}
+                >
+                  <Button type="button" variant="outline">
+                    <CheckCircle2 aria-hidden="true" className="size-4" />
+                    {translateEvent("close")}
+                  </Button>
+                </ConfirmDialog>
               </form>
             </>
           ) : undefined
@@ -179,10 +194,15 @@ export default async function GradingEventPage({
                             name="outcome"
                             value="PROMOTED"
                           />
-                          <Button type="submit" size="sm">
-                            <Award aria-hidden="true" className="size-4" />
+                          <SubmitButton
+                            type="submit"
+                            size="sm"
+                            icon={
+                              <Award aria-hidden="true" className="size-4" />
+                            }
+                          >
                             {translateEvent("promote")}
-                          </Button>
+                          </SubmitButton>
                         </form>
                       ) : null}
                       {row.outcome !== "ABSENT" ? (
@@ -198,10 +218,14 @@ export default async function GradingEventPage({
                             value={row.student.id}
                           />
                           <input type="hidden" name="outcome" value="ABSENT" />
-                          <Button type="submit" size="sm" variant="ghost">
-                            <X aria-hidden="true" className="size-4" />
+                          <SubmitButton
+                            type="submit"
+                            size="sm"
+                            variant="ghost"
+                            icon={<X aria-hidden="true" className="size-4" />}
+                          >
                             {translateEvent("absent")}
-                          </Button>
+                          </SubmitButton>
                         </form>
                       ) : (
                         <form action={recordGradingOutcomeAction}>
@@ -216,10 +240,19 @@ export default async function GradingEventPage({
                             value={row.student.id}
                           />
                           <input type="hidden" name="outcome" value="PENDING" />
-                          <Button type="submit" size="sm" variant="ghost">
-                            <RotateCcw aria-hidden="true" className="size-4" />
+                          <SubmitButton
+                            type="submit"
+                            size="sm"
+                            variant="ghost"
+                            icon={
+                              <RotateCcw
+                                aria-hidden="true"
+                                className="size-4"
+                              />
+                            }
+                          >
                             {translateEvent("reset")}
-                          </Button>
+                          </SubmitButton>
                         </form>
                       )}
                     </>

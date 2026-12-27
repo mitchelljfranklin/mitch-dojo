@@ -1,12 +1,14 @@
 "use client";
 
+import { ActionForm } from "@/components/action-form";
+
 import { useActionState } from "react";
 import { useTranslations } from "next-intl";
-import { Loader2, Send } from "lucide-react";
+import { Send } from "lucide-react";
 
 import { Link } from "@/components/ui/link";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { SubmitButton } from "@/components/ui/submit-button";
 import { FormField } from "@/components/ui/form-field";
 import {
   type ForgotPasswordState,
@@ -23,7 +25,7 @@ export function ForgotPasswordForm() {
   );
 
   return (
-    <form action={formAction} className="grid gap-4">
+    <ActionForm action={formAction} className="grid gap-4">
       {state?.ok ? (
         <p className="text-success-text text-sm" role="status">
           {state.message}
@@ -44,19 +46,18 @@ export function ForgotPasswordForm() {
               {state.message}
             </p>
           ) : null}
-          <Button type="submit" disabled={isPending}>
-            {isPending ? (
-              <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-            ) : (
-              <Send className="size-4" aria-hidden="true" />
-            )}
+          <SubmitButton
+            type="submit"
+            pending={isPending}
+            icon={<Send className="size-4" aria-hidden="true" />}
+          >
             {isPending ? translate("submitting") : translate("submit")}
-          </Button>
+          </SubmitButton>
         </>
       )}
       <Link href="/login" variant="muted" className="text-center text-xs">
         {translate("back")}
       </Link>
-    </form>
+    </ActionForm>
   );
 }

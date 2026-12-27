@@ -603,7 +603,7 @@ export default async function StudentDetailPage({
                     <Link
                       key={incident.id}
                       href={`/incidents/${incident.id}`}
-                      className="hover:bg-accent focus-visible:ring-ring flex flex-wrap items-center justify-between gap-2 rounded-md border p-3 text-sm outline-none focus-visible:ring-2"
+                      className="hover:bg-accent focus-visible:ring-ring/50 flex flex-wrap items-center justify-between gap-2 rounded-md border p-3 text-sm outline-none focus-visible:ring-2"
                     >
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="font-medium" dir="auto">
@@ -846,7 +846,7 @@ export default async function StudentDetailPage({
                         <Link
                           key={invoice.id}
                           href={`/memberships/invoices/${invoice.id}`}
-                          className="hover:bg-accent/40 focus-visible:ring-ring flex flex-wrap items-center justify-between gap-2 rounded-md border p-2 text-sm outline-none focus-visible:ring-2"
+                          className="hover:bg-accent/40 focus-visible:ring-ring/50 flex flex-wrap items-center justify-between gap-2 rounded-md border p-2 text-sm outline-none focus-visible:ring-2"
                         >
                           <span className="font-mono text-xs">
                             #{invoice.number}

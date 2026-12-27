@@ -48,51 +48,70 @@ export function RevenueChart({ data }: RevenueChartProps) {
           compact
         />
       ) : (
-        <div
-          className="h-72 w-full"
-          role="img"
-          aria-label={`${translate("revenueTitle")}. ${translate("revenueDescription")}`}
-        >
-          <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={data} margin={{ top: 8, right: 8, left: -8 }}>
-              <CartesianGrid
-                strokeDasharray="3 3"
-                vertical={false}
-                stroke="var(--color-border)"
-              />
-              <XAxis
-                dataKey="label"
-                tickLine={false}
-                axisLine={false}
-                fontSize={11}
-                tick={{ fill: "var(--color-muted-foreground)" }}
-              />
-              <YAxis
-                allowDecimals={false}
-                tickLine={false}
-                axisLine={false}
-                fontSize={11}
-                tick={{ fill: "var(--color-muted-foreground)" }}
-                tickFormatter={(value: number) => formatMoney(value)}
-              />
-              <Tooltip
-                formatter={(value) => formatMoney(Number(value))}
-                contentStyle={{
-                  backgroundColor: "var(--color-popover)",
-                  borderColor: "var(--color-border)",
-                  color: "var(--color-popover-foreground)",
-                }}
-                labelStyle={{ color: "var(--color-foreground)" }}
-              />
-              <Bar
-                dataKey="collected"
-                name={translate("collected")}
-                fill="var(--color-chart-1)"
-                radius={[4, 4, 0, 0]}
-              />
-            </BarChart>
-          </ResponsiveContainer>
-        </div>
+        <>
+          <div
+            className="h-72 w-full"
+            role="img"
+            aria-label={`${translate("revenueTitle")}. ${translate("revenueDescription")}`}
+          >
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={data} margin={{ top: 8, right: 8, left: -8 }}>
+                <CartesianGrid
+                  strokeDasharray="3 3"
+                  vertical={false}
+                  stroke="var(--color-border)"
+                />
+                <XAxis
+                  dataKey="label"
+                  tickLine={false}
+                  axisLine={false}
+                  fontSize={11}
+                  tick={{ fill: "var(--color-muted-foreground)" }}
+                />
+                <YAxis
+                  allowDecimals={false}
+                  tickLine={false}
+                  axisLine={false}
+                  fontSize={11}
+                  tick={{ fill: "var(--color-muted-foreground)" }}
+                  tickFormatter={(value: number) => formatMoney(value)}
+                />
+                <Tooltip
+                  formatter={(value) => formatMoney(Number(value))}
+                  contentStyle={{
+                    backgroundColor: "var(--color-popover)",
+                    borderColor: "var(--color-border)",
+                    color: "var(--color-popover-foreground)",
+                  }}
+                  labelStyle={{ color: "var(--color-foreground)" }}
+                />
+                <Bar
+                  dataKey="collected"
+                  name={translate("collected")}
+                  fill="var(--color-chart-1)"
+                  radius={[4, 4, 0, 0]}
+                />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+          <table className="sr-only">
+            <caption>{translate("revenueTitle")}</caption>
+            <thead>
+              <tr>
+                <th>{translate("period")}</th>
+                <th>{translate("collected")}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {data.map((point) => (
+                <tr key={point.label}>
+                  <th>{point.label}</th>
+                  <td>{formatMoney(point.collected)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </>
       )}
     </SectionCard>
   );

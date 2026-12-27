@@ -20,7 +20,7 @@ export function LearnAuthCard({
               {title}
             </h1>
             {description ? (
-              <p className="text-muted-foreground mt-0.5 text-sm">
+              <p className="text-muted-foreground mt-0.5 text-sm" dir="auto">
                 {description}
               </p>
             ) : null}

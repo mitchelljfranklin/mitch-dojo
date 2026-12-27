@@ -1,11 +1,13 @@
 "use client";
 
+import { ActionForm } from "@/components/action-form";
+
 import { useActionState } from "react";
 import { useTranslations } from "next-intl";
-import { Loader2, Save } from "lucide-react";
+import { Save } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { SubmitButton } from "@/components/ui/submit-button";
 import { FormField } from "@/components/ui/form-field";
 import {
   changeLearnerPasswordAction,
@@ -20,7 +22,7 @@ export function ChangePasswordForm({ hasPassword }: { hasPassword: boolean }) {
   >(changeLearnerPasswordAction, undefined);
 
   return (
-    <form action={formAction} className="flex flex-col gap-3">
+    <ActionForm action={formAction} className="flex flex-col gap-3">
       {hasPassword ? (
         <FormField
           label={translate("currentPassword")}
@@ -76,15 +78,15 @@ export function ChangePasswordForm({ hasPassword }: { hasPassword: boolean }) {
         </p>
       ) : null}
       <div>
-        <Button type="submit" size="sm" disabled={isPending}>
-          {isPending ? (
-            <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-          ) : (
-            <Save className="size-4" aria-hidden="true" />
-          )}
+        <SubmitButton
+          type="submit"
+          size="sm"
+          pending={isPending}
+          icon={<Save className="size-4" aria-hidden="true" />}
+        >
           {isPending ? translate("saving") : translate("savePassword")}
-        </Button>
+        </SubmitButton>
       </div>
-    </form>
+    </ActionForm>
   );
 }

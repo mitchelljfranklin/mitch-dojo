@@ -688,6 +688,7 @@ export async function saveAgreementDocumentAction(
     ok: true,
     message:
       version === 0 ? translate("added") : translate("saved", { version }),
+    resetToken: `${Date.now()}-${Math.random().toString(36).slice(2)}`,
   };
 }
 

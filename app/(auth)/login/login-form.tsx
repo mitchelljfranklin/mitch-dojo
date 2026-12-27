@@ -1,11 +1,13 @@
 "use client";
 
+import { ActionForm } from "@/components/action-form";
+
 import { useActionState } from "react";
 import { useTranslations } from "next-intl";
-import { Loader2, LogIn } from "lucide-react";
+import { LogIn } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { SubmitButton } from "@/components/ui/submit-button";
 import { FormField } from "@/components/ui/form-field";
 
 import { authenticate, type LoginState } from "./actions";
@@ -20,7 +22,7 @@ export function LoginForm() {
   );
 
   return (
-    <form action={formAction} className="grid gap-4">
+    <ActionForm action={formAction} className="grid gap-4">
       <FormField label={translate("email")} htmlFor="email">
         <Input
           id="email"
@@ -44,14 +46,13 @@ export function LoginForm() {
           {state.error}
         </p>
       ) : null}
-      <Button type="submit" disabled={isPending}>
-        {isPending ? (
-          <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-        ) : (
-          <LogIn className="size-4" aria-hidden="true" />
-        )}
+      <SubmitButton
+        type="submit"
+        pending={isPending}
+        icon={<LogIn className="size-4" aria-hidden="true" />}
+      >
         {isPending ? translate("submitting") : translate("submit")}
-      </Button>
-    </form>
+      </SubmitButton>
+    </ActionForm>
   );
 }

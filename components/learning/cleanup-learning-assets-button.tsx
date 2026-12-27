@@ -2,6 +2,7 @@
 
 import { useActionState, useRef } from "react";
 import { useTranslations } from "next-intl";
+import { Trash2 } from "lucide-react";
 
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { Button } from "@/components/ui/button";
@@ -58,9 +59,20 @@ export function CleanupLearningAssetsButton({
         formId={formId}
       >
         <Button type="button" size="sm" variant="outline" disabled={isPending}>
+          <Trash2 className="size-4" aria-hidden="true" />
           {translate("cleanupCount", { count })}
         </Button>
       </ConfirmDialog>
+      {state && "error" in state ? (
+        <p className="text-destructive-text mt-1 text-xs" role="alert">
+          {state.error}
+        </p>
+      ) : null}
+      {state && "ok" in state && state.ok ? (
+        <p className="text-success-text mt-1 text-xs" role="status">
+          {state.message}
+        </p>
+      ) : null}
     </form>
   );
 }

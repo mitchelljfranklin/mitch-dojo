@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 
+import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
@@ -64,6 +65,7 @@ export function LearningStudentGrantsEditor({
       <Input
         value={filter}
         onChange={(event) => setFilter(event.target.value)}
+        dir="auto"
         placeholder={translate("grantsFilter")}
         aria-label={translate("grantsFilter")}
       />
@@ -77,12 +79,15 @@ export function LearningStudentGrantsEditor({
           visibleStudents.map((student) => (
             <li key={student.id}>
               <label className="flex cursor-pointer items-center gap-2 p-2 text-sm">
-                <input
-                  type="checkbox"
+                <Checkbox
                   checked={selected.has(student.id)}
-                  onChange={(event) => toggle(student.id, event.target.checked)}
+                  onCheckedChange={(checked) =>
+                    toggle(student.id, checked === true)
+                  }
                 />
-                {student.firstName} {student.lastName}
+                <span dir="auto">
+                  {student.firstName} {student.lastName}
+                </span>
               </label>
             </li>
           ))

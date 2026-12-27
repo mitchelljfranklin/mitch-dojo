@@ -151,7 +151,7 @@ export function StatCard({
     return (
       <Link
         href={href}
-        className="bg-card border-border/60 focus-visible:ring-ring block rounded-xl border p-6 shadow-sm outline-none focus-visible:ring-2"
+        className="bg-card border-border/60 focus-visible:ring-ring/50 block rounded-xl border p-6 shadow-sm outline-none focus-visible:ring-2"
       >
         {body}
       </Link>

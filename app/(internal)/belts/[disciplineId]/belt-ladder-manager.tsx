@@ -4,6 +4,7 @@ import { useEffect, useState, useActionState } from "react";
 import { useTranslations } from "next-intl";
 import { Pencil, Plus, Save, Trash2, X } from "lucide-react";
 
+import { ActionForm } from "@/components/action-form";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -154,7 +155,7 @@ function NewBeltForm({
   }, [state, onClose]);
 
   return (
-    <form action={formAction} className="flex flex-1 flex-col gap-4 px-4">
+    <ActionForm action={formAction} className="flex flex-1 flex-col gap-4 px-4">
       <input type="hidden" name="disciplineId" value={disciplineId} />
       <BeltFields defaultOrder={nextOrder} />
       {state && "error" in state ? (
@@ -175,7 +176,7 @@ function NewBeltForm({
           {translate("cancel")}
         </Button>
       </SheetFooter>
-    </form>
+    </ActionForm>
   );
 }
 
@@ -203,14 +204,14 @@ function EditBeltForm({
 
   return (
     <div className="flex flex-1 flex-col gap-6 px-4">
-      <form
+      <ActionForm
         id={`edit-belt-${belt.id}`}
         action={formAction}
         className="flex flex-col gap-4"
       >
         <input type="hidden" name="beltLevelId" value={belt.id} />
         <BeltFields belt={belt} defaultOrder={belt.order} />
-      </form>
+      </ActionForm>
       {state && "error" in state ? (
         <p className="text-destructive-text text-sm" role="alert">
           {state.error}
@@ -305,7 +306,7 @@ export function BeltLadderManager({
                     className="border-border h-4 w-8 shrink-0 rounded-full border"
                     style={{ backgroundColor: belt.colorHex }}
                   />
-                  <span className="truncate text-sm font-medium">
+                  <span className="truncate text-sm font-medium" dir="auto">
                     {belt.name}
                   </span>
                   <span className="text-muted-foreground text-xs">

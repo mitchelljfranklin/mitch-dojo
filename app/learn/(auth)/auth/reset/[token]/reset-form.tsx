@@ -1,11 +1,13 @@
 "use client";
 
+import { ActionForm } from "@/components/action-form";
+
 import { useActionState } from "react";
 import { useTranslations } from "next-intl";
-import { KeyRound, Loader2 } from "lucide-react";
+import { KeyRound } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { SubmitButton } from "@/components/ui/submit-button";
 import { FormField } from "@/components/ui/form-field";
 import {
   resetLearnerPasswordAction,
@@ -20,7 +22,7 @@ export function ResetPasswordForm({ token }: { token: string }) {
   >(resetLearnerPasswordAction, undefined);
 
   return (
-    <form action={formAction} className="flex flex-col gap-3">
+    <ActionForm action={formAction} className="flex flex-col gap-3">
       <input type="hidden" name="token" value={token} />
       <FormField label={translate("password")} htmlFor="reset-password">
         <Input
@@ -50,14 +52,13 @@ export function ResetPasswordForm({ token }: { token: string }) {
           {state.error}
         </p>
       ) : null}
-      <Button type="submit" disabled={isPending}>
-        {isPending ? (
-          <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-        ) : (
-          <KeyRound className="size-4" aria-hidden="true" />
-        )}
+      <SubmitButton
+        type="submit"
+        pending={isPending}
+        icon={<KeyRound className="size-4" aria-hidden="true" />}
+      >
         {isPending ? translate("saving") : translate("save")}
-      </Button>
-    </form>
+      </SubmitButton>
+    </ActionForm>
   );
 }

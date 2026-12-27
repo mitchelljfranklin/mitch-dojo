@@ -1,8 +1,11 @@
-import Link from "next/link";
+import { ArrowDown, ArrowUp, House, Plus } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 
+import { EmptyState } from "@/components/empty-state";
+import { Link } from "@/components/ui/link";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { SubmitButton } from "@/components/ui/submit-button";
 import {
   moveLearningPageAction,
   setLearningHomePageAction,
@@ -22,14 +25,21 @@ function MoveButton({
     <form action={moveLearningPageAction}>
       <input type="hidden" name="pageId" value={pageId} />
       <input type="hidden" name="direction" value={direction} />
-      <Button
+      <SubmitButton
         type="submit"
         size="sm"
         variant="ghost"
         className="h-7 px-2 text-xs"
+        icon={
+          direction === "up" ? (
+            <ArrowUp className="size-3.5" aria-hidden="true" />
+          ) : (
+            <ArrowDown className="size-3.5" aria-hidden="true" />
+          )
+        }
       >
         {label}
-      </Button>
+      </SubmitButton>
     </form>
   );
 }
@@ -72,17 +82,20 @@ function TreeRows({
   if (children.length === 0) return null;
 
   return (
-    <ul className="flex flex-col gap-1">
+    <ul
+      className={
+        depth > 0 ? "flex flex-col gap-1 border-s ps-4" : "flex flex-col gap-1"
+      }
+    >
       {children.map((page) => (
         <li key={page.id}>
-          <div
-            className="flex flex-wrap items-center justify-between gap-2 rounded-md border p-2"
-            style={{ marginLeft: depth * 20 }}
-          >
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border p-2">
             <div className="flex min-w-0 flex-col gap-1">
               <Link
                 href={`/admin/learning/${page.id}`}
+                variant="unstyled"
                 className="truncate text-sm font-medium hover:underline"
+                dir="auto"
               >
                 {page.title}
               </Link>
@@ -122,20 +135,22 @@ function TreeRows({
                   direction="down"
                   label={labels.down}
                 />
-                <form action={setLearningHomePageAction}>
-                  <input type="hidden" name="pageId" value={page.id} />
-                  <Button
-                    type="submit"
-                    size="sm"
-                    variant="ghost"
-                    className="h-7 px-2 text-xs"
-                    disabled={
-                      page.kind !== "CONTENT" || page.status !== "PUBLISHED"
-                    }
-                  >
-                    {labels.setHome}
-                  </Button>
-                </form>
+                {page.kind === "CONTENT" &&
+                page.status === "PUBLISHED" &&
+                !page.isHome ? (
+                  <form action={setLearningHomePageAction}>
+                    <input type="hidden" name="pageId" value={page.id} />
+                    <SubmitButton
+                      type="submit"
+                      size="sm"
+                      variant="ghost"
+                      className="h-7 px-2 text-xs"
+                      icon={<House className="size-3.5" aria-hidden="true" />}
+                    >
+                      {labels.setHome}
+                    </SubmitButton>
+                  </form>
+                ) : null}
                 <Button
                   asChild
                   size="sm"
@@ -144,8 +159,10 @@ function TreeRows({
                 >
                   <Link
                     href={`/admin/learning?parentId=${page.id}#new-page`}
+                    variant="unstyled"
                     aria-label={`${labels.addChild}: ${page.title}`}
                   >
+                    <Plus className="size-3.5" aria-hidden="true" />
                     {labels.addChild}
                   </Link>
                 </Button>
@@ -175,7 +192,12 @@ export async function LearningPageTree({
   const translate = await getTranslations("AdminLearning");
   if (pages.length === 0) {
     return (
-      <p className="text-muted-foreground text-sm">{translate("empty")}</p>
+      <EmptyState
+        compact
+        icon="documents"
+        title={translate("empty")}
+        description=""
+      />
     );
   }
   const labels: TreeLabels = {

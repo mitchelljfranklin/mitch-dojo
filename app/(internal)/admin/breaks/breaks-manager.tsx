@@ -5,6 +5,7 @@ import { useActionState } from "react";
 import { useTranslations } from "next-intl";
 import { Plus, Save, Trash2, X } from "lucide-react";
 
+import { ActionForm } from "@/components/action-form";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/confirm-dialog";
@@ -61,6 +62,7 @@ function BreakFields({
         <Input
           id="break-name"
           name="name"
+          dir="auto"
           placeholder={translate("namePlaceholder")}
           defaultValue={entry?.name}
           required
@@ -73,7 +75,7 @@ function BreakFields({
           id="break-location"
           name="locationId"
           defaultValue={entry?.locationId ?? ""}
-          className="border-input bg-background h-9 w-full rounded-md border px-3 text-sm shadow-xs"
+          className="border-input bg-background focus-visible:border-ring focus-visible:ring-ring/50 h-9 w-full rounded-md border px-3 text-sm outline-none focus-visible:ring-2"
         >
           <option value="">{translate("allLocations")}</option>
           {locations.map((location) => (
@@ -140,7 +142,7 @@ function NewBreakForm({
   }, [state, onClose]);
 
   return (
-    <form action={formAction} className="flex flex-1 flex-col gap-4 px-4">
+    <ActionForm action={formAction} className="flex flex-1 flex-col gap-4 px-4">
       <BreakFields locations={locations} />
       {state && "error" in state ? (
         <p className="text-destructive-text text-sm" role="alert">
@@ -148,16 +150,20 @@ function NewBreakForm({
         </p>
       ) : null}
       <SheetFooter className="px-0">
-        <Button type="submit" disabled={isPending}>
-          <Plus aria-hidden="true" className="size-4" />
+        <SubmitButton
+          type="submit"
+          pending={isPending}
+          disabled={isPending}
+          icon={<Plus aria-hidden="true" className="size-4" />}
+        >
           {isPending ? translate("creating") : translate("create")}
-        </Button>
+        </SubmitButton>
         <Button type="button" variant="outline" onClick={onClose}>
           <X aria-hidden="true" className="size-4" />
           {translate("cancel")}
         </Button>
       </SheetFooter>
-    </form>
+    </ActionForm>
   );
 }
 
@@ -177,16 +183,22 @@ function EditBreakForm({
   );
   useActionFeedback(state);
 
+  useEffect(() => {
+    if (state && "ok" in state && state.ok) {
+      onClose();
+    }
+  }, [state, onClose]);
+
   return (
     <div className="flex flex-1 flex-col gap-4 px-4">
-      <form
+      <ActionForm
         id={`edit-break-${entry.id}`}
         action={formAction}
         className="flex flex-col gap-4"
       >
         <input type="hidden" name="breakId" value={entry.id} />
         <BreakFields entry={entry} locations={locations} />
-      </form>
+      </ActionForm>
       {state && "error" in state ? (
         <p className="text-destructive-text text-sm" role="alert">
           {state.error}
@@ -254,7 +266,9 @@ function BreakList({
           className="hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:ring-ring/50 flex flex-wrap items-center justify-between gap-2 p-3 text-start outline-none focus-visible:ring-2"
         >
           <div className="flex min-w-0 flex-col">
-            <span className="text-sm font-medium">{entry.name}</span>
+            <span className="text-sm font-medium" dir="auto">
+              {entry.name}
+            </span>
             <span className="text-muted-foreground text-xs">
               {entry.locationName ?? translate("allLocations")} ·{" "}
               {entry.dateRange}
@@ -312,6 +326,12 @@ export function CalendarBreaksManager({
           icon="sessions"
           title={translate("empty")}
           description={translate("addDescription")}
+          action={
+            <Button size="sm" onClick={() => setEditing("new")}>
+              <Plus aria-hidden="true" className="size-4" />
+              {translate("new")}
+            </Button>
+          }
         />
       ) : (
         <div className="grid gap-4 lg:grid-cols-2">

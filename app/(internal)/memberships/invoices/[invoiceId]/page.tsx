@@ -308,7 +308,7 @@ export default async function InvoiceDetailPage({
                 {invoice.student.firstName} {invoice.student.lastName}
               </UiLink>
               {invoice.student.email ? (
-                <span className="text-muted-foreground">
+                <span className="text-muted-foreground" dir="auto">
                   {invoice.student.email}
                 </span>
               ) : null}

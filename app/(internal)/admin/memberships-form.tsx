@@ -1,11 +1,13 @@
 "use client";
 
+import { ActionForm } from "@/components/action-form";
+
 import { useActionState } from "react";
 import { useTranslations } from "next-intl";
 import { Save } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import { SubmitButton } from "@/components/ui/submit-button";
 import { Input } from "@/components/ui/input";
 import { FormField } from "@/components/ui/form-field";
 import { saveMembershipsSettings } from "./actions";
@@ -45,7 +47,7 @@ function MembershipsFormInner({
   useActionFeedback(state);
 
   return (
-    <form action={formAction} className="grid gap-6 sm:grid-cols-2">
+    <ActionForm action={formAction} className="grid gap-6 sm:grid-cols-2">
       <FormField
         label={translate("currency")}
         htmlFor="currency"
@@ -158,11 +160,15 @@ function MembershipsFormInner({
         </p>
       ) : null}
       <div className="border-border/60 flex items-center justify-end gap-2 border-t pt-4 sm:col-span-2">
-        <Button type="submit" disabled={isPending}>
-          <Save aria-hidden="true" className="size-4" />
+        <SubmitButton
+          type="submit"
+          pending={isPending}
+          disabled={isPending}
+          icon={<Save aria-hidden="true" className="size-4" />}
+        >
           {isPending ? translate("saving") : translate("save")}
-        </Button>
+        </SubmitButton>
       </div>
-    </form>
+    </ActionForm>
   );
 }

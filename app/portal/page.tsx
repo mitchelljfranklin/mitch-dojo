@@ -28,6 +28,7 @@ import {
   getPortalUpcomingSessions,
 } from "@/lib/db/portal";
 import { getPortalAccess } from "@/lib/portal-access";
+import { todayCalendarDateUtc } from "@/lib/calendar-date";
 import { getStudentAgreementStatuses } from "@/lib/db/agreements";
 import { PortalAgreementSignForm } from "./agreement-sign-form";
 import { PortalContactForm, PortalPreferencesForm } from "./contact-form";
@@ -180,6 +181,7 @@ export default async function PortalPage({ searchParams }: PortalPageProps) {
       month: "short",
       year: "numeric",
     });
+  const todayUtc = todayCalendarDateUtc();
   const money = (cents: number) => {
     try {
       return formatter.number(cents / 100, { style: "currency", currency });
@@ -223,7 +225,7 @@ export default async function PortalPage({ searchParams }: PortalPageProps) {
                 {translate(`statuses.student.${student.status}`)}
               </Badge>
               {student.locations.map((link) => (
-                <Badge key={link.locationId} variant="outline">
+                <Badge key={link.locationId} variant="outline" dir="auto">
                   {link.location.name}
                 </Badge>
               ))}
@@ -269,7 +271,9 @@ export default async function PortalPage({ searchParams }: PortalPageProps) {
                   aria-current={child.id === activeChildId ? "page" : undefined}
                 >
                   <UserRound className="size-4" aria-hidden="true" />
-                  {child.firstName} {child.lastName}
+                  <span dir="auto">
+                    {child.firstName} {child.lastName}
+                  </span>
                 </Link>
               </Button>
             ))}
@@ -299,7 +303,9 @@ export default async function PortalPage({ searchParams }: PortalPageProps) {
                       className="border-border h-3 w-6 shrink-0 rounded-full border"
                       style={{ backgroundColor: belt.colorHex }}
                     />
-                    <span className="font-medium">{belt.beltName}</span>
+                    <span className="font-medium" dir="auto">
+                      {belt.beltName}
+                    </span>
                     <span className="text-muted-foreground text-xs">
                       {translate("progress.since", {
                         date: formatDay(belt.awardedAt),
@@ -327,8 +333,13 @@ export default async function PortalPage({ searchParams }: PortalPageProps) {
                     className="flex items-start justify-between gap-3 rounded-md border p-3 text-sm"
                   >
                     <div className="flex min-w-0 flex-col">
-                      <span className="font-medium">{session.courseName}</span>
-                      <span className="text-muted-foreground text-xs">
+                      <span className="font-medium" dir="auto">
+                        {session.courseName}
+                      </span>
+                      <span
+                        className="text-muted-foreground text-xs"
+                        dir="auto"
+                      >
                         {formatDay(session.date)} ·{" "}
                         {formatter.dateTime(session.date, {
                           weekday: "short",
@@ -338,7 +349,10 @@ export default async function PortalPage({ searchParams }: PortalPageProps) {
                         {session.trainerName ? ` · ${session.trainerName}` : ""}
                       </span>
                     </div>
-                    <span className="text-muted-foreground shrink-0 text-end text-xs">
+                    <span
+                      className="text-muted-foreground shrink-0 text-end text-xs"
+                      dir="auto"
+                    >
                       {session.locationName}
                     </span>
                   </div>
@@ -363,7 +377,7 @@ export default async function PortalPage({ searchParams }: PortalPageProps) {
                     className="flex items-center justify-between gap-3 rounded-md border p-3 text-sm"
                   >
                     <div className="flex min-w-0 flex-col">
-                      <span>{row.courseName}</span>
+                      <span dir="auto">{row.courseName}</span>
                       <span className="text-muted-foreground text-xs">
                         {formatDay(row.date)}
                       </span>
@@ -399,40 +413,70 @@ export default async function PortalPage({ searchParams }: PortalPageProps) {
                 </p>
               ) : (
                 <>
-                  {invoices.rows.slice(0, 5).map((invoice) => (
-                    <div
-                      key={invoice.id}
-                      className="flex flex-wrap items-center justify-between gap-2 rounded-md border p-3 text-sm"
-                    >
-                      <div className="flex flex-col">
-                        <span className="font-mono text-xs">
-                          #{invoice.number}
-                        </span>
-                        <span className="text-muted-foreground text-xs">
-                          {translate("account.due", {
-                            date: formatLocalDay(invoice.dueDate),
-                          })}
-                        </span>
+                  {invoices.rows.slice(0, 5).map((invoice) => {
+                    const isOverdue =
+                      invoice.status === "OPEN" &&
+                      invoice.dueDate.getTime() < todayUtc.getTime();
+                    const statusLabel =
+                      invoice.status === "PAID"
+                        ? translate("account.paid")
+                        : invoice.status === "VOID"
+                          ? translate("account.void")
+                          : isOverdue
+                            ? translate("account.overdue")
+                            : translate("account.open");
+                    const statusTone =
+                      invoice.status === "PAID"
+                        ? "bg-success/10 text-success-text"
+                        : invoice.status === "VOID"
+                          ? "bg-muted text-muted-foreground"
+                          : isOverdue
+                            ? "bg-warning/10 text-warning-text"
+                            : "bg-info/10 text-info-text";
+                    const balanceCents = invoice.totalCents - invoice.paidCents;
+                    return (
+                      <div
+                        key={invoice.id}
+                        className="flex flex-wrap items-center justify-between gap-2 rounded-md border p-3 text-sm"
+                      >
+                        <div className="flex flex-col">
+                          <span className="font-mono text-xs">
+                            #{invoice.number}
+                          </span>
+                          <span className="text-muted-foreground text-xs">
+                            {translate("account.due", {
+                              date: formatDay(invoice.dueDate),
+                            })}
+                          </span>
+                        </div>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <Badge
+                            variant="secondary"
+                            className={cn("text-xs", statusTone)}
+                          >
+                            {statusLabel}
+                          </Badge>
+                          {invoice.status === "OPEN" && balanceCents > 0 ? (
+                            <span className="text-xs font-medium tabular-nums">
+                              {money(balanceCents)}
+                            </span>
+                          ) : null}
+                          <Button asChild variant="link" size="xs">
+                            <a
+                              href={`/portal/invoice/${invoice.id}`}
+                              download
+                              aria-label={translate("account.downloadPdfAria", {
+                                number: invoice.number,
+                              })}
+                            >
+                              <Download className="size-4" aria-hidden="true" />
+                              {translate("account.pdf")}
+                            </a>
+                          </Button>
+                        </div>
                       </div>
-                      <div className="flex items-center gap-2">
-                        <Badge
-                          variant={
-                            invoice.status === "PAID" ? "secondary" : "default"
-                          }
-                        >
-                          {invoice.status === "PAID"
-                            ? translate("account.paid")
-                            : money(invoice.totalCents - invoice.paidCents)}
-                        </Badge>
-                        <Button asChild variant="link" size="xs">
-                          <a href={`/portal/invoice/${invoice.id}`} download>
-                            <Download className="size-4" aria-hidden="true" />
-                            PDF
-                          </a>
-                        </Button>
-                      </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                   {invoices.outstandingCents > 0 ? (
                     <div className="flex justify-between border-t pt-2 text-sm font-medium">
                       <span>{translate("account.outstanding")}</span>
@@ -483,7 +527,9 @@ export default async function PortalPage({ searchParams }: PortalPageProps) {
                   className="rounded-lg border p-4 text-sm"
                 >
                   <summary className="flex cursor-pointer flex-wrap items-center gap-2">
-                    <span className="font-medium">{status.title}</span>
+                    <span className="font-medium" dir="auto">
+                      {status.title}
+                    </span>
                     {status.signed && !status.reSignRequired ? (
                       <Badge variant="secondary">
                         {translate("documents.signed", {
@@ -509,7 +555,7 @@ export default async function PortalPage({ searchParams }: PortalPageProps) {
                   <div className="mt-3 flex flex-col gap-3">
                     <MarkdownContent markdown={status.bodyMarkdown} />
                     {status.signed && !status.reSignRequired ? (
-                      <p className="text-muted-foreground text-xs">
+                      <p className="text-muted-foreground text-xs" dir="auto">
                         {translate("documents.signedBy", {
                           name: status.signedByName ?? "",
                           date: formatLocalDay(status.signedAt!),
@@ -531,6 +577,9 @@ export default async function PortalPage({ searchParams }: PortalPageProps) {
                       <a
                         href={`/portal/agreement/${status.documentId}?studentId=${activeChildId}`}
                         download
+                        aria-label={translate("documents.downloadAria", {
+                          title: status.title,
+                        })}
                       >
                         <Download className="size-4" aria-hidden="true" />
                         {translate("documents.download")}

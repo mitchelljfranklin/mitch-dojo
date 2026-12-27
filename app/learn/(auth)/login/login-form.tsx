@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { useActionState, useState } from "react";
 import { useTranslations } from "next-intl";
-import { ArrowRight, Loader2, LogIn, LogOut, Send } from "lucide-react";
+import { ArrowRight, LogIn, LogOut, Send } from "lucide-react";
 
+import { ActionForm } from "@/components/action-form";
 import { Button } from "@/components/ui/button";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { Input } from "@/components/ui/input";
@@ -52,7 +53,7 @@ export function LearnerLoginForm({
   if (signedInEmail) {
     return (
       <div className="flex flex-col gap-4">
-        <p className="text-sm">
+        <p className="text-sm" dir="auto">
           {translate("signedInAs", { email: signedInEmail })}
         </p>
         <div className="flex flex-wrap gap-2">
@@ -78,13 +79,14 @@ export function LearnerLoginForm({
 
   return (
     <div className="flex flex-col gap-5">
-      <form action={formAction} className="flex flex-col gap-3">
+      <ActionForm action={formAction} className="flex flex-col gap-3">
         <input type="hidden" name="next" value={next} />
         <FormField label={translate("email")} htmlFor="learner-email">
           <Input
             id="learner-email"
             name="email"
             type="email"
+            dir="auto"
             autoComplete="email"
             value={email}
             onChange={(event) => setEmail(event.target.value)}
@@ -105,14 +107,13 @@ export function LearnerLoginForm({
             {state.error}
           </p>
         ) : null}
-        <Button type="submit" disabled={isPending}>
-          {isPending ? (
-            <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-          ) : (
-            <LogIn className="size-4" aria-hidden="true" />
-          )}
+        <SubmitButton
+          type="submit"
+          pending={isPending}
+          icon={<LogIn className="size-4" aria-hidden="true" />}
+        >
           {isPending ? translate("signingIn") : translate("signIn")}
-        </Button>
+        </SubmitButton>
         <div className="flex justify-end">
           <TextLink
             href="/learn/auth/forgot"
@@ -122,13 +123,13 @@ export function LearnerLoginForm({
             {translate("forgot")}
           </TextLink>
         </div>
-      </form>
+      </ActionForm>
 
       <details className="rounded-lg border p-3">
         <summary className="cursor-pointer text-sm font-medium">
           {translate("magicTitle")}
         </summary>
-        <form action={magicAction} className="mt-3 flex flex-col gap-3">
+        <ActionForm action={magicAction} className="mt-3 flex flex-col gap-3">
           <p className="text-muted-foreground text-xs">
             {translate("magicHint")}
           </p>
@@ -137,6 +138,7 @@ export function LearnerLoginForm({
               id="learner-magic-email"
               name="email"
               type="email"
+              dir="auto"
               autoComplete="email"
               value={magicEmail}
               onChange={(event) => setMagicEmail(event.target.value)}
@@ -153,20 +155,16 @@ export function LearnerLoginForm({
               {magicState.message}
             </p>
           ) : null}
-          <Button
+          <SubmitButton
             type="submit"
             size="sm"
             variant="secondary"
-            disabled={isMagicPending}
+            pending={isMagicPending}
+            icon={<Send className="size-4" aria-hidden="true" />}
           >
-            {isMagicPending ? (
-              <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-            ) : (
-              <Send className="size-4" aria-hidden="true" />
-            )}
             {isMagicPending ? translate("sending") : translate("magicSend")}
-          </Button>
-        </form>
+          </SubmitButton>
+        </ActionForm>
       </details>
 
       {ssoButtons.length > 0 ? (

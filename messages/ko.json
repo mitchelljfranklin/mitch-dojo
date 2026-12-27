@@ -34,7 +34,11 @@
     "skipToContent": "콘텐츠로 건너뛰기",
     "step": "단계 {number}:",
     "removeConfirmTitle": "이 항목을 제거하시겠습니까?",
-    "removeConfirmDescription": "이 작업은 되돌릴 수 없습니다."
+    "removeConfirmDescription": "이 작업은 되돌릴 수 없습니다.",
+    "done": "완료",
+    "print": "인쇄",
+    "clearSearch": "검색 지우기",
+    "clearFilters": "필터 지우기"
   },
   "Metadata": {
     "description": "오픈 소스 도장 관리 소프트웨어"
@@ -420,7 +424,9 @@
         "legalGuardian": "법적 보호자",
         "carer": "간병인",
         "other": "다른"
-      }
+      },
+      "removePhotoTitle": "사진을 제거하시겠습니까?",
+      "removePhotoDescription": "저장하면 학생의 현재 사진이 제거됩니다."
     },
     "detail": {
       "studentsCrumb": "재학생",
@@ -571,7 +577,9 @@
       "resume": "재개 날짜(선택사항)",
       "resumeNote": "수동으로 재개하려면 비워 두세요.",
       "submit": "멤버십 일시중지",
-      "cancel": "취소"
+      "cancel": "취소",
+      "success": "회원이 일시정지되었습니다.",
+      "error": "해당 회원을 일시정지할 수 없습니다."
     },
     "attachments": {
       "title": "첨부파일",
@@ -798,7 +806,9 @@
       "restore": "복원하다",
       "cancel": "취소",
       "cancelled": "취소",
-      "scheduled": "예정됨"
+      "scheduled": "예정됨",
+      "cancelTitle": "이 세션을 취소하시겠습니까?",
+      "cancelDescription": "{date} 세션이 취소됨으로 표시됩니다. 나중에 복원할 수 있습니다."
     },
     "errors": {
       "invalid": "강좌 세부정보를 확인하신 후 다시 시도해 주세요.",
@@ -1098,7 +1108,9 @@
         },
         "promote": "홍보하다",
         "absent": "결석한",
-        "reset": "다시 놓기"
+        "reset": "다시 놓기",
+        "closeTitle": "이 심사를 마감하시겠습니까?",
+        "closeDescription": "마감하면 심사가 잠기고 최종 결과가 기록됩니다. 이 화면에서는 다시 열 수 없습니다."
       }
     },
     "import": {
@@ -1239,7 +1251,8 @@
         "paid": "유급의",
         "void": "무효의",
         "locationAria": "위치별로 송장 필터링",
-        "allLocations": "모든 위치"
+        "allLocations": "모든 위치",
+        "clear": "필터 지우기"
       },
       "status": {
         "OPEN": "열려 있는",
@@ -1257,7 +1270,8 @@
         "balance": "균형",
         "open": "열려 있는",
         "selectAll": "미결제 송장을 모두 선택하세요.",
-        "selectInvoice": "송장 선택 {number}"
+        "selectInvoice": "송장 선택 {number}",
+        "actions": "작업"
       },
       "selected": "{count, plural, one {# 선택한 송장} other {# 선택한 송장}}",
       "clear": "분명한",
@@ -1355,7 +1369,8 @@
         "BANK_TRANSFER": "은행 송금",
         "CARD_TERMINAL": "카드단말기",
         "OTHER": "다른"
-      }
+      },
+      "emptyFirst": "아직 청구서가 없습니다."
     },
     "import": {
       "metaTitle": "등록 가져오기",
@@ -1398,7 +1413,8 @@
       "conversionRate": "전환율"
     },
     "filters": {
-      "all": "모두"
+      "all": "모두",
+      "open": "진행 중인 파이프라인"
     },
     "stages": {
       "NEW": "새로운",
@@ -1421,7 +1437,8 @@
       "movePlaceholder": "다음으로 이동…",
       "apply": "적용하다",
       "noLocation": "위치 없음",
-      "days": "{count}디"
+      "days": "{count}디",
+      "emptyFiltered": "이 단계의 체험 신청이 없습니다."
     },
     "convert": {
       "button": "전환하다",
@@ -1522,7 +1539,9 @@
       "tooLarge": "문서가 너무 큽니다(최대 20MB).",
       "fileType": "파일 형식.{extension} 허용되지 않습니다.",
       "fileContent": "파일 내용이 확장자와 일치하지 않습니다.",
-      "invalid": "인증 세부정보를 확인하고 다시 시도하세요."
+      "invalid": "인증 세부정보를 확인하고 다시 시도하세요.",
+      "loadError": "인증 정보를 불러올 수 없습니다.",
+      "retry": "다시 시도"
     }
   },
   "Compliance": {
@@ -1558,7 +1577,8 @@
       "location": "위치",
       "severity": "심각성",
       "status": "상태",
-      "view": "보다"
+      "view": "보다",
+      "actions": "작업"
     },
     "severity": {
       "MINOR": "미성년자",
@@ -1660,7 +1680,8 @@
       "revenueTitle": "수익 — 지난 6개월",
       "revenueDescription": "매월 기록되는 지불금(현금 기준)입니다.",
       "revenueEmpty": "이 기간에는 아직 결제 내역이 기록되지 않았습니다.",
-      "collected": "모은"
+      "collected": "모은",
+      "period": "기간"
     }
   },
   "Reports": {
@@ -1999,7 +2020,8 @@
         "missingRecord": "원래 수신자 또는 관련 기록이 더 이상 존재하지 않습니다. 이 이메일을 다시 시도할 수 없습니다.",
         "retried": "이메일이 성공적으로 재시도되었습니다.",
         "retentionSaved": "이메일 로그 보관이 저장되었습니다."
-      }
+      },
+      "emptyFirst": "아직 보낸 이메일이 없습니다."
     },
     "memberships": {
       "metaTitle": "[object Object] — 회원권",
@@ -2688,7 +2710,8 @@
         "inactive": "비활성",
         "addTitle": "위치 추가",
         "addDescription": "학생들이 배정될 수 있는 도장 위치를 ​​만듭니다.",
-        "assigned": "{count, plural, one {# 할당된 학생} other {# 할당된 학생}}"
+        "assigned": "{count, plural, one {# 할당된 학생} other {# 할당된 학생}}",
+        "clearSearch": "검색 지우기"
       },
       "form": {
         "name": "이름",
@@ -2872,7 +2895,8 @@
         "label": "관리 · 일정",
         "subtitle": "스케줄러 및 알림"
       }
-    }
+    },
+    "description": "페이지를 검색해 이동합니다."
   },
   "Book": {
     "metaTitle": "무료 평가판 수업 예약",
@@ -2949,7 +2973,9 @@
       "submitting": "로그인 중…",
       "tooMany": "시도 횟수가 너무 많습니다. 잠시 후에 다시 시도해 주세요.",
       "invalid": "이메일이나 비밀번호가 잘못되었습니다.",
-      "ssoWith": "다음으로 로그인 {provider}"
+      "ssoWith": "다음으로 로그인 {provider}",
+      "resetSuccess": "비밀번호가 재설정되었습니다. 새 비밀번호로 로그인하세요.",
+      "updatedSuccess": "계정이 업데이트되었습니다. 다시 로그인하세요."
     },
     "forgot": {
       "title": "비밀번호를 잊으셨나요?",
@@ -3008,7 +3034,8 @@
     "tapToCheckIn": "이름을 탭하여 체크인하세요",
     "noStudents": "할당된 학생이 없습니다.",
     "kioskEnter": "키오스크 모드",
-    "kioskExit": "키오스크 출구"
+    "kioskExit": "키오스크 출구",
+    "checkedIn": "체크인됨"
   },
   "AdminLearning": {
     "metaTitle": "관리 - 학습",
@@ -3366,7 +3393,12 @@
       "none": "아직 인보이스가 없습니다.",
       "paid": "유급의",
       "due": "~로 인한 {date}",
-      "outstanding": "뛰어난"
+      "outstanding": "뛰어난",
+      "open": "미결",
+      "overdue": "연체",
+      "void": "무효",
+      "pdf": "청구서 PDF",
+      "downloadPdfAria": "청구서 PDF — #{number}"
     },
     "details": {
       "title": "귀하의 세부 정보",
@@ -3381,7 +3413,8 @@
       "updated": "업데이트됨 - 새 버전에 서명하세요.",
       "needed": "서명 필요",
       "signedBy": "서명자 {name} ~에 {date}.",
-      "download": "PDF 다운로드"
+      "download": "PDF 다운로드",
+      "downloadAria": "PDF 다운로드 — {title}"
     },
     "statuses": {
       "student": {

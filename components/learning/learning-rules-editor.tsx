@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
+import { Plus, Trash2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -78,7 +79,7 @@ export function LearningRulesEditor({
               </Label>
               <select
                 id={`rule-discipline-${index}`}
-                className="border-input bg-background h-9 rounded-md border px-2 text-sm"
+                className="border-input bg-background focus-visible:border-ring focus-visible:ring-ring/50 h-9 w-full rounded-md border px-2 text-sm outline-none focus-visible:ring-2"
                 value={row.disciplineId}
                 onChange={(event) =>
                   updateRow(index, {
@@ -89,7 +90,7 @@ export function LearningRulesEditor({
               >
                 <option value="">{translate("chooseDiscipline")}</option>
                 {disciplines.map((candidate) => (
-                  <option key={candidate.id} value={candidate.id}>
+                  <option key={candidate.id} value={candidate.id} dir="auto">
                     {candidate.name}
                   </option>
                 ))}
@@ -101,7 +102,7 @@ export function LearningRulesEditor({
               </Label>
               <select
                 id={`rule-belt-${index}`}
-                className="border-input bg-background h-9 rounded-md border px-2 text-sm"
+                className="border-input bg-background focus-visible:border-ring focus-visible:ring-ring/50 h-9 w-full rounded-md border px-2 text-sm outline-none focus-visible:ring-2 disabled:opacity-60"
                 value={row.minimumBeltId}
                 disabled={!discipline}
                 onChange={(event) =>
@@ -110,7 +111,7 @@ export function LearningRulesEditor({
               >
                 <option value="">{translate("anyRank")}</option>
                 {(discipline?.beltRangeEntries ?? []).map((belt) => (
-                  <option key={belt.id} value={belt.id}>
+                  <option key={belt.id} value={belt.id} dir="auto">
                     {belt.name}
                   </option>
                 ))}
@@ -126,6 +127,7 @@ export function LearningRulesEditor({
                 )
               }
             >
+              <Trash2 className="size-4" aria-hidden="true" />
               {translate("removeRule")}
             </Button>
           </div>
@@ -144,6 +146,7 @@ export function LearningRulesEditor({
             ])
           }
         >
+          <Plus className="size-4" aria-hidden="true" />
           {translate("addRule")}
         </Button>
       </div>

@@ -1,11 +1,13 @@
 "use client";
 
+import { ActionForm } from "@/components/action-form";
+
 import { useActionState } from "react";
 import { useTranslations } from "next-intl";
-import { CheckCircle2, Loader2 } from "lucide-react";
+import { CheckCircle2 } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { SubmitButton } from "@/components/ui/submit-button";
 import { FormField } from "@/components/ui/form-field";
 import {
   acceptLearnerInviteAction,
@@ -30,7 +32,7 @@ export function InviteAcceptForm({
   >(acceptLearnerInviteAction, undefined);
 
   return (
-    <form action={formAction} className="flex flex-col gap-3">
+    <ActionForm action={formAction} className="flex flex-col gap-3">
       <input type="hidden" name="token" value={token} />
       {mode === "create" ? (
         <>
@@ -38,6 +40,7 @@ export function InviteAcceptForm({
             <Input
               id="invite-name"
               name="name"
+              dir="auto"
               defaultValue={defaultName}
               maxLength={120}
               autoComplete="name"
@@ -78,18 +81,17 @@ export function InviteAcceptForm({
         </p>
       ) : null}
 
-      <Button type="submit" disabled={isPending}>
-        {isPending ? (
-          <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-        ) : (
-          <CheckCircle2 className="size-4" aria-hidden="true" />
-        )}
+      <SubmitButton
+        type="submit"
+        pending={isPending}
+        icon={<CheckCircle2 className="size-4" aria-hidden="true" />}
+      >
         {isPending
           ? translate("accepting")
           : mode === "create"
             ? translate("accept")
             : translate("link")}
-      </Button>
-    </form>
+      </SubmitButton>
+    </ActionForm>
   );
 }

@@ -7,7 +7,7 @@ The students list is the heart of Mitch‑Dojo — everyone who trains (or has t
 Each student has:
 
 - **Identity** — first/last name, email, phone, date of birth, structured address (line, city, state, postcode, country)
-- **Photo** — shown on the record, attendance sheets, and progression pages
+- **Photo** - shown on the record, attendance sheets, and progression pages; removing a photo is confirmed and takes effect when you save the student
 - **Contacts** — guardian (name, email, phone, and their **relationship** to the student) and emergency contact; emails fall back to the guardian when the student has no address
 - **Status** — `TRIAL` → `ACTIVE` → `INACTIVE` / `ALUMNI`
 - **Disciplines** — at least one (e.g. Karate, Jujitsu); progression tables only show discipline-assigned students

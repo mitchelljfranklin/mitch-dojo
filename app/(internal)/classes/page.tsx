@@ -224,7 +224,7 @@ export default async function ClassesPage({ searchParams }: ClassesPageProps) {
             <Link
               key={course.id}
               href={`/classes/${course.id}`}
-              className="focus-visible:ring-ring block h-full rounded-xl focus-visible:ring-2 focus-visible:outline-none"
+              className="focus-visible:ring-ring/50 block h-full rounded-xl focus-visible:ring-2 focus-visible:outline-none"
             >
               <SectionCard
                 className="hover:bg-accent/40 h-full transition-colors"

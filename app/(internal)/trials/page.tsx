@@ -5,6 +5,7 @@ import {
   Activity,
   CheckCircle2,
   ExternalLink,
+  RotateCcw,
   Target,
   TrendingUp,
 } from "lucide-react";
@@ -113,10 +114,10 @@ export default async function TrialsPage({ searchParams }: TrialsPageProps) {
             <Link
               href="/trials"
               aria-current={stageFilter ? undefined : "page"}
-              className="focus-visible:ring-ring rounded-full outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
+              className="focus-visible:ring-ring/50 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
             >
               <Badge variant={stageFilter ? "outline" : "default"}>
-                {translate("filters.all")}
+                {translate("filters.open")}
               </Badge>
             </Link>
             {STAGE_ORDER.map((stage) => (
@@ -124,7 +125,7 @@ export default async function TrialsPage({ searchParams }: TrialsPageProps) {
                 key={stage}
                 href={`/trials?stage=${stage}`}
                 aria-current={stageFilter === stage ? "page" : undefined}
-                className="focus-visible:ring-ring rounded-full outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
+                className="focus-visible:ring-ring/50 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
               >
                 <Badge variant={stageFilter === stage ? "default" : "outline"}>
                   {translate(`stages.${stage}`)}
@@ -145,9 +146,23 @@ export default async function TrialsPage({ searchParams }: TrialsPageProps) {
             {visible.length === 0 ? (
               <EmptyState
                 icon="trials"
-                title={translate("pipeline.empty")}
+                title={
+                  stageFilter
+                    ? translate("pipeline.emptyFiltered")
+                    : translate("pipeline.empty")
+                }
                 description=""
                 compact
+                action={
+                  stageFilter ? (
+                    <Button asChild size="sm" variant="outline">
+                      <Link href="/trials">
+                        <RotateCcw aria-hidden="true" className="size-4" />
+                        {translate("filters.all")}
+                      </Link>
+                    </Button>
+                  ) : undefined
+                }
               />
             ) : (
               <TableFrame embedded>
@@ -233,7 +248,7 @@ export default async function TrialsPage({ searchParams }: TrialsPageProps) {
                                     defaultValue=""
                                     required
                                     aria-label={translate("pipeline.moveTo")}
-                                    className="border-input bg-background h-8 rounded-md border px-2 text-xs"
+                                    className="border-input bg-background focus-visible:border-ring focus-visible:ring-ring/50 h-8 rounded-md border px-2 text-xs outline-none focus-visible:ring-2"
                                   >
                                     <option value="" disabled>
                                       {translate("pipeline.movePlaceholder")}

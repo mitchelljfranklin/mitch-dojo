@@ -181,6 +181,13 @@ export default async function IncidentDetailPage({
           {canManage && options ? (
             <SectionCard title={translate("editTitle")}>
               <IncidentEditForm
+                key={JSON.stringify([
+                  incident.id,
+                  incident.title,
+                  incident.occurredAt,
+                  incident.severity,
+                  incident.description,
+                ])}
                 incidentId={incident.id}
                 title={incident.title}
                 occurredAt={incident.occurredAt.toISOString().slice(0, 10)}

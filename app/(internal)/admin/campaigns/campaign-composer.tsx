@@ -1,11 +1,13 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { ActionForm } from "@/components/action-form";
+
+import { useActionState, useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Send } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
 import { SectionCard } from "@/components/section-card";
+import { SubmitButton } from "@/components/ui/submit-button";
 import { Input } from "@/components/ui/input";
 import { FormField } from "@/components/ui/form-field";
 import {
@@ -49,6 +51,10 @@ export function CampaignComposer({
     FormData
   >(createCampaignAction, undefined);
   useActionFeedback(state);
+  const formRef = useRef<HTMLFormElement>(null);
+  useEffect(() => {
+    if (state && "ok" in state && state.ok) formRef.current?.reset();
+  }, [state]);
 
   const [audience, setAudience] = useState("ALL");
   const refOptions =
@@ -63,7 +69,11 @@ export function CampaignComposer({
 
   return (
     <SectionCard title={translate("composerTitle")}>
-      <form action={formAction} className="grid gap-4 sm:grid-cols-2">
+      <ActionForm
+        ref={formRef}
+        action={formAction}
+        className="grid gap-4 sm:grid-cols-2"
+      >
         <input type="hidden" name="audienceType" value={audience} />
         <FormField label={translate("subject")} htmlFor="campaign-subject">
           <Input
@@ -97,7 +107,7 @@ export function CampaignComposer({
               name="audienceRefId"
               required
               defaultValue=""
-              className="border-input bg-background h-9 w-full rounded-md border px-3 text-sm shadow-xs"
+              className="border-input bg-background focus-visible:border-ring focus-visible:ring-ring/50 h-9 w-full rounded-md border px-3 text-sm outline-none focus-visible:ring-2"
             >
               <option value="" disabled>
                 {translate("choose")}
@@ -140,12 +150,16 @@ export function CampaignComposer({
           </p>
         ) : null}
         <div className="border-border/60 flex items-center justify-end gap-2 border-t pt-4 sm:col-span-2">
-          <Button type="submit" disabled={isPending}>
-            <Send aria-hidden="true" className="size-4" />
+          <SubmitButton
+            type="submit"
+            pending={isPending}
+            disabled={isPending}
+            icon={<Send aria-hidden="true" className="size-4" />}
+          >
             {isPending ? translate("queueing") : translate("queue")}
-          </Button>
+          </SubmitButton>
         </div>
-      </form>
+      </ActionForm>
     </SectionCard>
   );
 }

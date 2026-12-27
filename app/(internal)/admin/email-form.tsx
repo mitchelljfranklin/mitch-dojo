@@ -1,11 +1,13 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { ActionForm } from "@/components/action-form";
+
+import { useActionState, useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Save } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { SubmitButton } from "@/components/ui/submit-button";
 import { FormField } from "@/components/ui/form-field";
 
 import { saveEmailSettings, type SettingsActionState } from "./actions";
@@ -53,6 +55,10 @@ function EmailFormInner({
     initialState,
   );
   useActionFeedback(state);
+  const formRef = useRef<HTMLFormElement>(null);
+  useEffect(() => {
+    if (state?.ok) formRef.current?.reset();
+  }, [state]);
 
   const [authType, setAuthType] = useState(smtpAuthType || "basic");
   const [oauth2Provider, setOauth2Provider] = useState(
@@ -62,7 +68,11 @@ function EmailFormInner({
   const isMicrosoft = oauth2Provider === "microsoft";
 
   return (
-    <form action={formAction} className="flex flex-col gap-8">
+    <ActionForm
+      ref={formRef}
+      action={formAction}
+      className="flex flex-col gap-8"
+    >
       <div className="grid gap-4 sm:grid-cols-2">
         <FormField label={translate("host")} htmlFor="smtp-host">
           <Input id="smtp-host" name="smtpHost" defaultValue={smtpHost} />
@@ -91,7 +101,7 @@ function EmailFormInner({
             name="smtpAuthType"
             value={authType}
             onChange={(event) => setAuthType(event.target.value)}
-            className="border-input bg-background h-9 w-full rounded-md border px-3 text-sm shadow-xs"
+            className="border-input bg-background focus-visible:border-ring focus-visible:ring-ring/50 h-9 w-full rounded-md border px-3 text-sm outline-none focus-visible:ring-2"
           >
             <option value="basic">{translate("authBasic")}</option>
             <option value="oauth2">{translate("authOAuth2")}</option>
@@ -109,7 +119,7 @@ function EmailFormInner({
                 name="smtpOAuth2Provider"
                 value={oauth2Provider}
                 onChange={(event) => setOauth2Provider(event.target.value)}
-                className="border-input bg-background h-9 w-full rounded-md border px-3 text-sm shadow-xs"
+                className="border-input bg-background focus-visible:border-ring focus-visible:ring-ring/50 h-9 w-full rounded-md border px-3 text-sm outline-none focus-visible:ring-2"
               >
                 <option value="google">{translate("oauthGoogle")}</option>
                 <option value="microsoft">{translate("oauthMicrosoft")}</option>
@@ -233,12 +243,27 @@ function EmailFormInner({
         </FormField>
       </div>
 
+      {state && !state.ok ? (
+        <p className="text-destructive-text text-sm" role="alert">
+          {state.message}
+        </p>
+      ) : null}
+      {state && state.ok ? (
+        <p className="text-success-text text-sm" role="status">
+          {state.message}
+        </p>
+      ) : null}
       <div className="border-border/60 flex items-center justify-end gap-2 border-t pt-4">
-        <Button type="submit" disabled={isPending} size="sm">
-          <Save aria-hidden="true" className="size-4" />
+        <SubmitButton
+          type="submit"
+          pending={isPending}
+          disabled={isPending}
+          size="sm"
+          icon={<Save aria-hidden="true" className="size-4" />}
+        >
           {isPending ? translate("saving") : translate("save")}
-        </Button>
+        </SubmitButton>
       </div>
-    </form>
+    </ActionForm>
   );
 }

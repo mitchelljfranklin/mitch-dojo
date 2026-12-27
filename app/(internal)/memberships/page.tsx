@@ -126,8 +126,12 @@ export default async function MembershipsPage({
                     <TableRow>
                       <TableHead>{translate("table.plan")}</TableHead>
                       <TableHead>{translate("table.type")}</TableHead>
-                      <TableHead>{translate("table.price")}</TableHead>
-                      <TableHead>{translate("table.activeMembers")}</TableHead>
+                      <TableHead className="text-end">
+                        {translate("table.price")}
+                      </TableHead>
+                      <TableHead className="text-end">
+                        {translate("table.activeMembers")}
+                      </TableHead>
                       {canEdit ? (
                         <TableHead className="w-40">
                           {translate("table.actions")}
@@ -179,10 +183,10 @@ export default async function MembershipsPage({
                             </Badge>
                           )}
                         </TableCell>
-                        <TableCell className="tabular-nums">
+                        <TableCell className="text-end tabular-nums">
                           {money(plan.priceCents)}
                         </TableCell>
-                        <TableCell className="tabular-nums">
+                        <TableCell className="text-end tabular-nums">
                           {plan._count.enrollments}
                         </TableCell>
                         {canEdit ? (

@@ -31,4 +31,4 @@ Courses, sessions, and students all reference locations. Prefer deactivating ove
 
 ## Public check-in per location
 
-Each location gets its own QR check-in page — see [Attendance & Check-in](./attendance).
+Each location gets its own QR check-in page - see [Attendance & Check-in](./attendance). Regenerating the QR asks for confirmation because it invalidates previously printed codes; the image updates once the new token is saved.

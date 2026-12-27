@@ -28,6 +28,8 @@ Recorded payments over the last 6 months (the same collection basis as the Analy
 
 The estimate reflects **plan prices × active enrollments**, not invoices actually collected — pair it with the collected figure for a full picture.
 
+Use the **Print** button in the page header for a print-friendly browser printout; per-card CSV exports stay beside each report.
+
 ## Exports
 
 | Report | CSV |

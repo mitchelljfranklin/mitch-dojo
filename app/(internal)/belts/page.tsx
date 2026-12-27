@@ -85,7 +85,7 @@ export default async function BeltsPage({ searchParams }: BeltsPageProps) {
                   <h2 className="min-w-0 truncate text-base font-semibold">
                     <Link
                       href={`/belts/${discipline.id}`}
-                      className="focus-visible:ring-ring rounded-sm hover:underline focus-visible:ring-2 focus-visible:outline-none"
+                      className="focus-visible:ring-ring/50 rounded-sm hover:underline focus-visible:ring-2 focus-visible:outline-none"
                       dir="auto"
                     >
                       {discipline.name}

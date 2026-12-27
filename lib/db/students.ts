@@ -111,6 +111,16 @@ export type StudentListResult = {
   pageSize: number;
 };
 
+export async function listInvoiceableStudents(): Promise<
+  { id: string; firstName: string; lastName: string }[]
+> {
+  return prisma.student.findMany({
+    where: { status: { in: ["ACTIVE", "TRIAL"] } },
+    select: { id: true, firstName: true, lastName: true },
+    orderBy: [{ lastName: "asc" }, { firstName: "asc" }],
+  });
+}
+
 export async function listStudents(
   filters?: StudentListFilters,
 ): Promise<StudentListResult> {

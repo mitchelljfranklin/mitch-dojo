@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Eye, RefreshCw } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 
+import { Breadcrumbs } from "@/components/breadcrumbs";
+import { PageHeader } from "@/components/page-header";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { FormField } from "@/components/ui/form-field";
 import { InfoCallout } from "@/components/info-callout";
 import { LockedPage } from "@/components/learning/locked-page";
 import { LearningScheduleView } from "@/components/learning/learning-schedule";
@@ -30,9 +33,14 @@ export async function generateMetadata({
   params,
 }: PageProps): Promise<Metadata> {
   const { pageId } = await params;
-  const page = await getAdminLearningPage(pageId);
+  const [page, translate] = await Promise.all([
+    getAdminLearningPage(pageId),
+    getTranslations("AdminLearning"),
+  ]);
   return {
-    title: page ? `Preview - ${page.title}` : "Preview",
+    title: page
+      ? translate("previewTitle", { title: page.title })
+      : translate("preview"),
     robots: { index: false, follow: false },
   };
 }
@@ -63,55 +71,67 @@ export default async function LearningPreviewPage({
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <Link
-            href={`/admin/learning/${page.id}`}
-            className="text-muted-foreground text-xs underline"
-          >
-            {translate("backToEditor")}
-          </Link>
-          <h1 className="text-2xl font-semibold tracking-tight">
-            {translate("previewTitle", { title: page.title })}
-          </h1>
-        </div>
-        <form method="get" className="flex items-end gap-2">
-          <label className="grid gap-1 text-xs">
-            {translate("previewStudent")}
-            <select
-              name="studentId"
-              defaultValue={selected?.id ?? ""}
-              className="border-input bg-background h-8 rounded-md border px-2 text-sm"
+      <Breadcrumbs
+        segments={[
+          {
+            label: translate("backToEditor"),
+            href: `/admin/learning/${page.id}`,
+          },
+          { label: translate("preview") },
+        ]}
+      />
+      <PageHeader
+        icon={Eye}
+        title={translate("previewTitle", { title: page.title })}
+        meta={
+          <div className="flex flex-wrap items-center gap-2">
+            {page.status === "DRAFT" ? (
+              <Badge variant="outline">{translate("previewDraft")}</Badge>
+            ) : null}
+            {access ? (
+              <Badge
+                variant={access.state === "VISIBLE" ? "secondary" : "outline"}
+              >
+                {access.state === "VISIBLE"
+                  ? translate("previewVisible")
+                  : access.state === "LOCKED"
+                    ? translate("previewLocked")
+                    : translate("previewHidden")}
+              </Badge>
+            ) : (
+              <Badge variant="outline">{translate("previewNoStudent")}</Badge>
+            )}
+          </div>
+        }
+        actions={
+          <form method="get" className="flex items-end gap-2">
+            <FormField
+              label={translate("previewStudent")}
+              htmlFor="preview-student"
             >
-              {students.map((student) => (
-                <option key={student.id} value={student.id}>
-                  {student.firstName} {student.lastName}
-                </option>
-              ))}
-            </select>
-          </label>
-          <Button type="submit" size="sm" variant="outline">
-            {translate("previewUpdate")}
-          </Button>
-        </form>
-      </div>
-
-      <div className="flex flex-wrap items-center gap-2">
-        {page.status === "DRAFT" ? (
-          <Badge variant="outline">{translate("previewDraft")}</Badge>
-        ) : null}
-        {access ? (
-          <Badge variant={access.state === "VISIBLE" ? "secondary" : "outline"}>
-            {access.state === "VISIBLE"
-              ? translate("previewVisible")
-              : access.state === "LOCKED"
-                ? translate("previewLocked")
-                : translate("previewHidden")}
-          </Badge>
-        ) : (
-          <Badge variant="outline">{translate("previewNoStudent")}</Badge>
-        )}
-      </div>
+              {(controlProps) => (
+                <select
+                  {...controlProps}
+                  name="studentId"
+                  dir="auto"
+                  defaultValue={selected?.id ?? ""}
+                  className="border-input bg-background focus-visible:border-ring focus-visible:ring-ring/50 h-8 max-w-48 rounded-md border px-2 text-sm outline-none focus-visible:ring-2"
+                >
+                  {students.map((student) => (
+                    <option key={student.id} value={student.id} dir="auto">
+                      {student.firstName} {student.lastName}
+                    </option>
+                  ))}
+                </select>
+              )}
+            </FormField>
+            <Button type="submit" size="sm" variant="outline">
+              <RefreshCw className="size-4" aria-hidden="true" />
+              {translate("previewUpdate")}
+            </Button>
+          </form>
+        }
+      />
 
       {page.status === "PUBLISHED" && access?.state === "LOCKED" ? (
         <LockedPage title={page.title} required={access.required} />
@@ -132,11 +152,11 @@ export default async function LearningPreviewPage({
           ) : (
             <>
               <div>
-                <h2 className="text-xl font-semibold tracking-tight">
+                <h2 className="text-xl font-semibold tracking-tight" dir="auto">
                   {page.title}
                 </h2>
                 {page.summary ? (
-                  <p className="text-muted-foreground mt-1 text-sm">
+                  <p className="text-muted-foreground mt-1 text-sm" dir="auto">
                     {page.summary}
                   </p>
                 ) : null}

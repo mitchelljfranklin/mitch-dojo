@@ -1,5 +1,8 @@
 "use client";
 
+import { ActionForm } from "@/components/action-form";
+import { localCalendarDateIso } from "@/lib/calendar-date";
+
 import { useMemo, useState, useActionState } from "react";
 import { useTranslations } from "next-intl";
 import { Award, Check, RotateCcw, X } from "lucide-react";
@@ -194,6 +197,23 @@ export function ProgressTable({
               compact
               title={translate("none")}
               description=""
+              action={
+                filtersActive ? (
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={() => {
+                      setQuery("");
+                      setBeltFilter("ALL");
+                      setEligibilityFilter("ALL");
+                    }}
+                  >
+                    <RotateCcw aria-hidden="true" className="size-4" />
+                    {translate("clear")}
+                  </Button>
+                ) : undefined
+              }
             />
           ) : (
             <>
@@ -360,7 +380,10 @@ function PromotionSheet({
           })}
         </SheetDescription>
       </SheetHeader>
-      <form action={formAction} className="flex flex-1 flex-col gap-4 px-4">
+      <ActionForm
+        action={formAction}
+        className="flex flex-1 flex-col gap-4 px-4"
+      >
         <input type="hidden" name="studentId" value={student.studentId} />
         <input type="hidden" name="disciplineId" value={disciplineId} />
         <FormField
@@ -419,7 +442,7 @@ function PromotionSheet({
             id="promotion-date"
             name="awardedAt"
             type="date"
-            defaultValue={new Date().toISOString().slice(0, 10)}
+            defaultValue={localCalendarDateIso()}
             required
           />
         </FormField>
@@ -482,7 +505,7 @@ function PromotionSheet({
             {translate("cancel")}
           </Button>
         </SheetFooter>
-      </form>
+      </ActionForm>
     </SheetContent>
   );
 }

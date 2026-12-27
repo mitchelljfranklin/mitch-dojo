@@ -94,10 +94,13 @@ export default async function BookPage({ searchParams }: BookPageProps) {
             <div className="bg-primary/10 text-primary-text grid size-10 place-items-center rounded-xl">
               <CalendarDays className="size-5" aria-hidden="true" />
             </div>
-            <h1 className="text-2xl font-semibold tracking-tight">
+            <h1 className="text-2xl font-semibold tracking-tight" dir="auto">
               {appearance.bookingHeadline}
             </h1>
-            <p className="text-muted-foreground text-sm leading-relaxed">
+            <p
+              className="text-muted-foreground text-sm leading-relaxed"
+              dir="auto"
+            >
               {appearance.bookingDescription}
             </p>
           </div>

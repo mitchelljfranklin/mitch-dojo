@@ -220,7 +220,7 @@ export async function listSessions(
     }
     if (validTo) {
       const end = new Date(validTo);
-      end.setDate(end.getDate() + 1);
+      end.setUTCDate(end.getUTCDate() + 1);
       where.date.lt = end;
     }
   }

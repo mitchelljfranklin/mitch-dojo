@@ -1,9 +1,10 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect, useRef } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import { Paperclip, Trash2, Upload } from "lucide-react";
 
+import { ActionForm } from "@/components/action-form";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { FormField } from "@/components/ui/form-field";
@@ -45,6 +46,10 @@ export function StudentAttachments({
     undefined,
   );
   useActionFeedback(state);
+  const formRef = useRef<HTMLFormElement>(null);
+  useEffect(() => {
+    if (state?.ok) formRef.current?.reset();
+  }, [state]);
 
   return (
     <SectionCard title={translate("title")}>
@@ -59,7 +64,7 @@ export function StudentAttachments({
                 <div className="flex min-w-0 flex-col">
                   <a
                     href={`/api/attachments/${attachment.id}`}
-                    className="focus-visible:ring-ring inline-flex items-center gap-1.5 truncate text-sm hover:underline focus-visible:ring-2 focus-visible:outline-none"
+                    className="focus-visible:ring-ring/50 inline-flex items-center gap-1.5 truncate text-sm hover:underline focus-visible:ring-2 focus-visible:outline-none"
                   >
                     <Paperclip
                       aria-hidden="true"
@@ -110,7 +115,11 @@ export function StudentAttachments({
           <p className="text-muted-foreground text-sm">{translate("none")}</p>
         )}
 
-        <form action={formAction} className="flex flex-wrap items-end gap-2">
+        <ActionForm
+          ref={formRef}
+          action={formAction}
+          className="flex flex-wrap items-end gap-2"
+        >
           <input type="hidden" name="studentId" value={studentId} />
           <FormField label={translate("addFile")} htmlFor="attachment-file">
             <Input
@@ -141,7 +150,7 @@ export function StudentAttachments({
           >
             {isPending ? translate("uploading") : translate("upload")}
           </SubmitButton>
-        </form>
+        </ActionForm>
         {state && !state.ok ? (
           <p className="text-destructive-text text-sm" role="alert">
             {state.message}

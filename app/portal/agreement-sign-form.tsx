@@ -3,12 +3,13 @@
 import { useActionState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { Loader2, PenLine } from "lucide-react";
+import { PenLine } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
+import { ActionForm } from "@/components/action-form";
 import { Checkbox } from "@/components/ui/checkbox";
 import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
+import { SubmitButton } from "@/components/ui/submit-button";
 import { signPortalAgreementAction } from "./sign-action";
 
 type PortalAgreementSignFormProps = {
@@ -42,7 +43,7 @@ export function PortalAgreementSignForm({
   }, [state, router]);
 
   return (
-    <form action={formAction} className="mt-3 flex flex-col gap-3">
+    <ActionForm action={formAction} className="mt-3 flex flex-col gap-3">
       <input type="hidden" name="documentId" value={documentId} />
       <input type="hidden" name="studentId" value={studentId} />
       <label className="flex items-start gap-2 text-sm">
@@ -56,6 +57,7 @@ export function PortalAgreementSignForm({
         <Input
           id={`signer-${documentId}`}
           name="signedByName"
+          dir="auto"
           required
           maxLength={60}
           placeholder={translate("namePlaceholder")}
@@ -67,17 +69,17 @@ export function PortalAgreementSignForm({
         </p>
       ) : null}
       <div>
-        <Button type="submit" size="sm" disabled={isPending}>
-          {isPending ? (
-            <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-          ) : (
-            <PenLine className="size-4" aria-hidden="true" />
-          )}
+        <SubmitButton
+          type="submit"
+          size="sm"
+          pending={isPending}
+          icon={<PenLine className="size-4" aria-hidden="true" />}
+        >
           {isPending
             ? translate("submitting")
             : translate("submit", { document: documentLabel })}
-        </Button>
+        </SubmitButton>
       </div>
-    </form>
+    </ActionForm>
   );
 }

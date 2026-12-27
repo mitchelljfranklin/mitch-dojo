@@ -5,6 +5,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages, getTranslations } from "next-intl/server";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
+import { Toaster } from "@/components/ui/sonner";
 import { ThemeTokens } from "@/lib/theme-tokens";
 import { localeDirection } from "@/lib/i18n/config";
 import { getAppearanceSettings, getOrganizationSettings } from "@/lib/settings";
@@ -88,6 +89,7 @@ export default async function RootLayout({
           >
             <ThemeTokens />
             {children}
+            <Toaster />
           </ThemeProvider>
         </NextIntlClientProvider>
       </body>

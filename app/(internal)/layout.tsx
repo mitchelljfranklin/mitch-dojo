@@ -16,7 +16,6 @@ import { UserMenu } from "@/components/user-menu";
 import { PageMain } from "@/components/page-main";
 import { ScrollToTop } from "@/components/scroll-to-top";
 import { ScrollLockFix } from "@/components/scroll-lock-fix";
-import { Toaster } from "@/components/ui/sonner";
 import { KeyboardShortcuts } from "@/components/keyboard-shortcuts";
 import { IdleTimer } from "@/components/idle-timer";
 import { requireUser } from "@/lib/auth";
@@ -83,7 +82,6 @@ export default async function InternalLayout({
           <ScrollToTop />
         </SidebarInset>
       </SidebarProvider>
-      <Toaster />
     </>
   );
 }

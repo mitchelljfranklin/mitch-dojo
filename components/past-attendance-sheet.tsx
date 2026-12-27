@@ -1,5 +1,8 @@
 "use client";
 
+import { ActionForm } from "@/components/action-form";
+import { localCalendarDateIso } from "@/lib/calendar-date";
+
 import { useActionState } from "react";
 import { useTranslations } from "next-intl";
 import { Check, Plus, Save, X } from "lucide-react";
@@ -56,7 +59,7 @@ function PastAttendanceForm({
   const saved = state !== undefined && "ok" in state && state.ok;
 
   return (
-    <form action={formAction} className="flex flex-1 flex-col gap-4 px-4">
+    <ActionForm action={formAction} className="flex flex-1 flex-col gap-4 px-4">
       <input type="hidden" name="studentId" value={studentId} />
       <FormField
         label={translate("course")}
@@ -83,7 +86,7 @@ function PastAttendanceForm({
           name="date"
           type="date"
           required
-          max={new Date().toISOString().slice(0, 10)}
+          max={localCalendarDateIso()}
         />
       </FormField>
       <FormField label={translate("status")} htmlFor="backfill-status">
@@ -130,7 +133,7 @@ function PastAttendanceForm({
           {translate("cancel")}
         </Button>
       </SheetFooter>
-    </form>
+    </ActionForm>
   );
 }
 

@@ -2,7 +2,9 @@
 
 import { useActionState } from "react";
 import { useTranslations } from "next-intl";
+import { Trash2 } from "lucide-react";
 
+import { ActionForm } from "@/components/action-form";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { Button } from "@/components/ui/button";
 import {
@@ -25,7 +27,7 @@ export function DeleteLearningPageButton({
   const formId = `delete-learning-page-${pageId}`;
 
   return (
-    <form id={formId} action={formAction}>
+    <ActionForm id={formId} action={formAction}>
       <input type="hidden" name="pageId" value={pageId} />
       <ConfirmDialog
         title={translate("deleteTitle")}
@@ -39,6 +41,7 @@ export function DeleteLearningPageButton({
           variant="destructive"
           disabled={isPending}
         >
+          <Trash2 className="size-4" aria-hidden="true" />
           {translate("delete")}
         </Button>
       </ConfirmDialog>
@@ -47,6 +50,6 @@ export function DeleteLearningPageButton({
           {state.error}
         </p>
       ) : null}
-    </form>
+    </ActionForm>
   );
 }

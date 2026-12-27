@@ -1,6 +1,8 @@
 "use client";
 
-import { useActionState } from "react";
+import { ActionForm } from "@/components/action-form";
+
+import { useActionState, useEffect, useRef } from "react";
 import { useTranslations } from "next-intl";
 import { Upload } from "lucide-react";
 
@@ -20,9 +22,17 @@ export function StudentImportForm() {
     FormData
   >(importStudentsAction, undefined);
   useActionFeedback(state);
+  const formRef = useRef<HTMLFormElement>(null);
+  useEffect(() => {
+    if (state && "ok" in state && state.ok) formRef.current?.reset();
+  }, [state]);
 
   return (
-    <form action={formAction} className="flex flex-col gap-3">
+    <ActionForm
+      ref={formRef}
+      action={formAction}
+      className="flex flex-col gap-3"
+    >
       <FormField label={translate("csvFile")} htmlFor="import-file">
         <Input
           id="import-file"
@@ -53,6 +63,6 @@ export function StudentImportForm() {
           {isPending ? translate("importing") : translate("submit")}
         </SubmitButton>
       </div>
-    </form>
+    </ActionForm>
   );
 }

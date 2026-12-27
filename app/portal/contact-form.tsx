@@ -2,12 +2,13 @@
 
 import { useActionState } from "react";
 import { useTranslations } from "next-intl";
-import { Loader2, Save } from "lucide-react";
+import { Save } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
+import { ActionForm } from "@/components/action-form";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { FormField } from "@/components/ui/form-field";
+import { SubmitButton } from "@/components/ui/submit-button";
 import { useActionFeedback } from "@/hooks/use-action-feedback";
 import { type PortalContact } from "@/lib/db/portal";
 
@@ -18,6 +19,11 @@ import {
 } from "./contact-actions";
 
 export function PortalContactForm({ contact }: { contact: PortalContact }) {
+  const fingerprint = JSON.stringify(contact);
+  return <PortalContactFormInner key={fingerprint} contact={contact} />;
+}
+
+function PortalContactFormInner({ contact }: { contact: PortalContact }) {
   const translate = useTranslations("Portal.contact");
   const [state, formAction, isPending] = useActionState<
     PortalContactState,
@@ -26,7 +32,7 @@ export function PortalContactForm({ contact }: { contact: PortalContact }) {
   useActionFeedback(state);
 
   return (
-    <form action={formAction} className="grid gap-4">
+    <ActionForm action={formAction} className="grid gap-4">
       <input type="hidden" name="studentId" value={contact.studentId} />
       <div className="grid gap-4 sm:grid-cols-2">
         <FormField label={translate("email")} htmlFor="email">
@@ -34,31 +40,49 @@ export function PortalContactForm({ contact }: { contact: PortalContact }) {
             id="email"
             name="email"
             type="email"
+            dir="auto"
             defaultValue={contact.email ?? ""}
           />
         </FormField>
         <FormField label={translate("phone")} htmlFor="phone">
-          <Input id="phone" name="phone" defaultValue={contact.phone ?? ""} />
+          <Input
+            id="phone"
+            name="phone"
+            dir="auto"
+            defaultValue={contact.phone ?? ""}
+          />
         </FormField>
       </div>
       <FormField label={translate("address")} htmlFor="addressLine">
         <Input
           id="addressLine"
           name="addressLine"
+          dir="auto"
           defaultValue={contact.addressLine ?? ""}
         />
       </FormField>
       <div className="grid gap-4 sm:grid-cols-3">
         <FormField label={translate("city")} htmlFor="city">
-          <Input id="city" name="city" defaultValue={contact.city ?? ""} />
+          <Input
+            id="city"
+            name="city"
+            dir="auto"
+            defaultValue={contact.city ?? ""}
+          />
         </FormField>
         <FormField label={translate("state")} htmlFor="state">
-          <Input id="state" name="state" defaultValue={contact.state ?? ""} />
+          <Input
+            id="state"
+            name="state"
+            dir="auto"
+            defaultValue={contact.state ?? ""}
+          />
         </FormField>
         <FormField label={translate("postcode")} htmlFor="postcode">
           <Input
             id="postcode"
             name="postcode"
+            dir="auto"
             defaultValue={contact.postcode ?? ""}
           />
         </FormField>
@@ -80,6 +104,7 @@ export function PortalContactForm({ contact }: { contact: PortalContact }) {
           <Input
             id="emergencyContactName"
             name="emergencyContactName"
+            dir="auto"
             defaultValue={contact.emergencyContactName ?? ""}
           />
         </FormField>
@@ -90,6 +115,7 @@ export function PortalContactForm({ contact }: { contact: PortalContact }) {
           <Input
             id="emergencyContactPhone"
             name="emergencyContactPhone"
+            dir="auto"
             defaultValue={contact.emergencyContactPhone ?? ""}
           />
         </FormField>
@@ -99,6 +125,7 @@ export function PortalContactForm({ contact }: { contact: PortalContact }) {
           <Input
             id="guardianName"
             name="guardianName"
+            dir="auto"
             defaultValue={contact.guardianName ?? ""}
           />
         </FormField>
@@ -109,6 +136,7 @@ export function PortalContactForm({ contact }: { contact: PortalContact }) {
           <Input
             id="guardianRelationship"
             name="guardianRelationship"
+            dir="auto"
             defaultValue={contact.guardianRelationship ?? ""}
           />
         </FormField>
@@ -119,6 +147,7 @@ export function PortalContactForm({ contact }: { contact: PortalContact }) {
             id="guardianEmail"
             name="guardianEmail"
             type="email"
+            dir="auto"
             defaultValue={contact.guardianEmail ?? ""}
           />
         </FormField>
@@ -126,25 +155,42 @@ export function PortalContactForm({ contact }: { contact: PortalContact }) {
           <Input
             id="guardianPhone"
             name="guardianPhone"
+            dir="auto"
             defaultValue={contact.guardianPhone ?? ""}
           />
         </FormField>
       </div>
       <div>
-        <Button type="submit" disabled={isPending}>
-          {isPending ? (
-            <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-          ) : (
-            <Save className="size-4" aria-hidden="true" />
-          )}
+        <SubmitButton
+          type="submit"
+          pending={isPending}
+          icon={<Save className="size-4" aria-hidden="true" />}
+        >
           {isPending ? translate("saving") : translate("save")}
-        </Button>
+        </SubmitButton>
       </div>
-    </form>
+    </ActionForm>
   );
 }
 
 export function PortalPreferencesForm({
+  studentId,
+  emailOptOut,
+}: {
+  studentId: string;
+  emailOptOut: boolean;
+}) {
+  const fingerprint = JSON.stringify([studentId, emailOptOut]);
+  return (
+    <PortalPreferencesFormInner
+      key={fingerprint}
+      studentId={studentId}
+      emailOptOut={emailOptOut}
+    />
+  );
+}
+
+function PortalPreferencesFormInner({
   studentId,
   emailOptOut,
 }: {
@@ -159,7 +205,7 @@ export function PortalPreferencesForm({
   useActionFeedback(state);
 
   return (
-    <form action={formAction} className="grid gap-3">
+    <ActionForm action={formAction} className="grid gap-3">
       <input type="hidden" name="studentId" value={studentId} />
       <label className="flex w-fit items-start gap-2 text-sm">
         <Checkbox
@@ -171,15 +217,15 @@ export function PortalPreferencesForm({
       </label>
       <p className="text-muted-foreground text-xs">{translate("note")}</p>
       <div>
-        <Button type="submit" variant="outline" disabled={isPending}>
-          {isPending ? (
-            <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-          ) : (
-            <Save className="size-4" aria-hidden="true" />
-          )}
+        <SubmitButton
+          type="submit"
+          variant="outline"
+          pending={isPending}
+          icon={<Save className="size-4" aria-hidden="true" />}
+        >
           {isPending ? translate("saving") : translate("save")}
-        </Button>
+        </SubmitButton>
       </div>
-    </form>
+    </ActionForm>
   );
 }

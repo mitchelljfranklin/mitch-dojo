@@ -1,11 +1,13 @@
 "use client";
 
-import { useActionState } from "react";
+import { ActionForm } from "@/components/action-form";
+
+import { useActionState, useEffect, useRef } from "react";
 import { useTranslations } from "next-intl";
 import { Upload } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { SubmitButton } from "@/components/ui/submit-button";
 import { FormField } from "@/components/ui/form-field";
 import { useActionFeedback } from "@/hooks/use-action-feedback";
 import {
@@ -20,9 +22,17 @@ export function EnrollmentImportForm() {
     FormData
   >(importEnrollmentsAction, undefined);
   useActionFeedback(state);
+  const formRef = useRef<HTMLFormElement>(null);
+  useEffect(() => {
+    if (state && "ok" in state && state.ok) formRef.current?.reset();
+  }, [state]);
 
   return (
-    <form action={formAction} className="flex max-w-xl flex-col gap-3">
+    <ActionForm
+      ref={formRef}
+      action={formAction}
+      className="flex max-w-xl flex-col gap-3"
+    >
       <FormField label={translate("csvFile")} htmlFor="enrollment-import-file">
         <Input
           id="enrollment-import-file"
@@ -33,12 +43,26 @@ export function EnrollmentImportForm() {
           className="cursor-pointer"
         />
       </FormField>
+      {state && "error" in state ? (
+        <p className="text-destructive-text text-sm" role="alert">
+          {state.error}
+        </p>
+      ) : null}
+      {state && "ok" in state && state.ok && state.message ? (
+        <p className="text-success-text text-sm" role="status">
+          {state.message}
+        </p>
+      ) : null}
       <div>
-        <Button type="submit" disabled={isPending}>
-          <Upload aria-hidden="true" className="size-4" />
+        <SubmitButton
+          type="submit"
+          pending={isPending}
+          disabled={isPending}
+          icon={<Upload aria-hidden="true" className="size-4" />}
+        >
           {isPending ? translate("importing") : translate("submit")}
-        </Button>
+        </SubmitButton>
       </div>
-    </form>
+    </ActionForm>
   );
 }

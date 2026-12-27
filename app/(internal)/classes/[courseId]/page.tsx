@@ -15,6 +15,7 @@ import { Button } from "@/components/ui/button";
 import { SectionCard } from "@/components/section-card";
 import { PageHeader } from "@/components/page-header";
 import { ConfirmDialog } from "@/components/confirm-dialog";
+import { SubmitButton } from "@/components/ui/submit-button";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { FlashToast } from "@/components/flash-toast";
 import {
@@ -26,6 +27,7 @@ import { PERMISSIONS, hasPermission } from "@/lib/permissions";
 import { getCourse } from "@/lib/db/courses";
 import { ensureUpcomingSessions, listSessions } from "@/lib/db/sessions";
 import { getAttendanceCountsBySession } from "@/lib/db/attendance";
+import { todayCalendarDateUtc } from "@/lib/calendar-date";
 
 export const dynamic = "force-dynamic";
 
@@ -56,8 +58,7 @@ export default async function CourseDetailPage({
   }
 
   await ensureUpcomingSessions();
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
+  const today = todayCalendarDateUtc();
   const upcoming = await listSessions({
     courseId: course.id,
     fromDate: today,
@@ -209,40 +210,75 @@ export default async function CourseDetailPage({
                         </Button>
                       ) : null}
                       {canEdit ? (
-                        <form action={setSessionStatusAction}>
-                          <input
-                            type="hidden"
-                            name="sessionId"
-                            value={session.id}
-                          />
-                          <input
-                            type="hidden"
-                            name="courseId"
-                            value={course.id}
-                          />
-                          <input
-                            type="hidden"
-                            name="status"
-                            value={isCancelled ? "SCHEDULED" : "CANCELLED"}
-                          />
-                          <Button
-                            type="submit"
-                            size="sm"
-                            variant={isCancelled ? "secondary" : "outline"}
+                        isCancelled ? (
+                          <form action={setSessionStatusAction}>
+                            <input
+                              type="hidden"
+                              name="sessionId"
+                              value={session.id}
+                            />
+                            <input
+                              type="hidden"
+                              name="courseId"
+                              value={course.id}
+                            />
+                            <input
+                              type="hidden"
+                              name="status"
+                              value="SCHEDULED"
+                            />
+                            <SubmitButton
+                              type="submit"
+                              size="sm"
+                              variant="secondary"
+                              icon={
+                                <RotateCcw
+                                  aria-hidden="true"
+                                  className="size-4"
+                                />
+                              }
+                            >
+                              {translateDetail("restore")}
+                            </SubmitButton>
+                          </form>
+                        ) : (
+                          <form
+                            id={`cancel-session-${session.id}`}
+                            action={setSessionStatusAction}
                           >
-                            {isCancelled ? (
-                              <RotateCcw
-                                aria-hidden="true"
-                                className="size-4"
-                              />
-                            ) : (
-                              <X aria-hidden="true" className="size-4" />
-                            )}
-                            {isCancelled
-                              ? translateDetail("restore")
-                              : translateDetail("cancel")}
-                          </Button>
-                        </form>
+                            <input
+                              type="hidden"
+                              name="sessionId"
+                              value={session.id}
+                            />
+                            <input
+                              type="hidden"
+                              name="courseId"
+                              value={course.id}
+                            />
+                            <input
+                              type="hidden"
+                              name="status"
+                              value="CANCELLED"
+                            />
+                            <ConfirmDialog
+                              title={translateDetail("cancelTitle")}
+                              description={translateDetail(
+                                "cancelDescription",
+                                {
+                                  date: formatDay(session.date),
+                                },
+                              )}
+                              confirmLabel={translateDetail("cancel")}
+                              formId={`cancel-session-${session.id}`}
+                            >
+                              <Button type="button" size="sm" variant="outline">
+                                <X aria-hidden="true" className="size-4" />
+                                {translateDetail("cancel")}
+                              </Button>
+                            </ConfirmDialog>
+                          </form>
+                        )
                       ) : null}
                     </div>
                   </div>

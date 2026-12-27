@@ -53,7 +53,7 @@ Below the rules, **Specific students** grants the page to named students regardl
 
 ## Preview
 
-**Preview** on the editor opens the page as a selected active student and shows whether it is visible, locked, or hidden. Drafts render with a draft badge.
+The page editor and preview use the standard page header with breadcrumbs/back links, status badges, and icon-led actions such as **Preview**, **Publish**, and **Set as home** (shown only when it applies). **Preview** opens the page as a selected active student and shows whether it is visible, locked, or hidden. Drafts render with a draft badge. The editor warns about limited YouTube embeds with a callout, and **Remove unused images** asks for confirmation before cleaning up uploads.
 
 ## Images
 

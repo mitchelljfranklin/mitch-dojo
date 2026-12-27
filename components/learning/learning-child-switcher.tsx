@@ -27,12 +27,13 @@ export function LearningChildSwitcher({
       <select
         id="learning-child"
         name="studentId"
+        dir="auto"
         defaultValue={activeStudentId}
-        className="border-input bg-background h-8 rounded-md border px-2 text-xs"
+        className="border-input bg-background focus-visible:border-ring focus-visible:ring-ring/50 h-8 max-w-48 rounded-md border px-2 text-xs outline-none focus-visible:ring-2"
         onChange={(event) => event.currentTarget.form?.requestSubmit()}
       >
         {students.map((student) => (
-          <option key={student.id} value={student.id}>
+          <option key={student.id} value={student.id} dir="auto">
             {student.firstName} {student.lastName}
           </option>
         ))}

@@ -34,7 +34,11 @@
     "skipToContent": "Skip to content",
     "step": "Step {number}:",
     "removeConfirmTitle": "Remove this item?",
-    "removeConfirmDescription": "This action cannot be undone."
+    "removeConfirmDescription": "This action cannot be undone.",
+    "done": "Done",
+    "print": "Print",
+    "clearSearch": "Clear search",
+    "clearFilters": "Clear filters"
   },
   "Metadata": {
     "description": "Open-source dojo management software"
@@ -420,7 +424,9 @@
         "legalGuardian": "Legal guardian",
         "carer": "Carer",
         "other": "Other"
-      }
+      },
+      "removePhotoTitle": "Remove photo?",
+      "removePhotoDescription": "The student's current photo will be removed when you save."
     },
     "detail": {
       "studentsCrumb": "Students",
@@ -571,7 +577,9 @@
       "resume": "Resume on (optional)",
       "resumeNote": "Leave blank to resume manually.",
       "submit": "Pause membership",
-      "cancel": "Cancel"
+      "cancel": "Cancel",
+      "success": "Membership paused.",
+      "error": "Could not pause that membership."
     },
     "attachments": {
       "title": "Attachments",
@@ -798,7 +806,9 @@
       "restore": "Restore",
       "cancel": "Cancel",
       "cancelled": "Cancelled",
-      "scheduled": "Scheduled"
+      "scheduled": "Scheduled",
+      "cancelTitle": "Cancel this session?",
+      "cancelDescription": "The {date} session will be marked cancelled. You can restore it later."
     },
     "errors": {
       "invalid": "Check the course details and try again.",
@@ -1098,7 +1108,9 @@
         },
         "promote": "Promote",
         "absent": "Absent",
-        "reset": "Reset"
+        "reset": "Reset",
+        "closeTitle": "Close this grading?",
+        "closeDescription": "Closing locks the grading and records final outcomes. It cannot be reopened from this screen."
       }
     },
     "import": {
@@ -1239,7 +1251,8 @@
         "paid": "Paid",
         "void": "Void",
         "locationAria": "Filter invoices by location",
-        "allLocations": "All locations"
+        "allLocations": "All locations",
+        "clear": "Clear filters"
       },
       "status": {
         "OPEN": "Open",
@@ -1257,7 +1270,8 @@
         "balance": "Balance",
         "open": "Open",
         "selectAll": "Select all open invoices",
-        "selectInvoice": "Select invoice {number}"
+        "selectInvoice": "Select invoice {number}",
+        "actions": "Actions"
       },
       "selected": "{count, plural, one {# invoice selected} other {# invoices selected}}",
       "clear": "Clear",
@@ -1355,7 +1369,8 @@
         "BANK_TRANSFER": "Bank transfer",
         "CARD_TERMINAL": "Card terminal",
         "OTHER": "Other"
-      }
+      },
+      "emptyFirst": "No invoices yet."
     },
     "import": {
       "metaTitle": "Import enrollments",
@@ -1398,7 +1413,8 @@
       "conversionRate": "Conversion rate"
     },
     "filters": {
-      "all": "All"
+      "all": "All",
+      "open": "Open pipeline"
     },
     "stages": {
       "NEW": "New",
@@ -1421,7 +1437,8 @@
       "movePlaceholder": "Move to…",
       "apply": "Apply",
       "noLocation": "No location",
-      "days": "{count}d"
+      "days": "{count}d",
+      "emptyFiltered": "No trials in this stage."
     },
     "convert": {
       "button": "Convert",
@@ -1522,7 +1539,9 @@
       "tooLarge": "The document is too large (max 20 MB).",
       "fileType": "File type .{extension} is not allowed.",
       "fileContent": "File content does not match its extension.",
-      "invalid": "Check the verification details and try again."
+      "invalid": "Check the verification details and try again.",
+      "loadError": "Could not load verifications.",
+      "retry": "Retry"
     }
   },
   "Compliance": {
@@ -1558,7 +1577,8 @@
       "location": "Location",
       "severity": "Severity",
       "status": "Status",
-      "view": "View"
+      "view": "View",
+      "actions": "Actions"
     },
     "severity": {
       "MINOR": "Minor",
@@ -1660,7 +1680,8 @@
       "revenueTitle": "Revenue — last 6 months",
       "revenueDescription": "Payments recorded per month (cash basis).",
       "revenueEmpty": "No payments recorded in this period yet.",
-      "collected": "Collected"
+      "collected": "Collected",
+      "period": "Period"
     }
   },
   "Reports": {
@@ -1999,7 +2020,8 @@
         "missingRecord": "The original recipient or related record no longer exists — this email cannot be retried.",
         "retried": "Email retried successfully.",
         "retentionSaved": "Email log retention saved."
-      }
+      },
+      "emptyFirst": "No emails sent yet."
     },
     "memberships": {
       "metaTitle": "Admin — Memberships",
@@ -2688,7 +2710,8 @@
         "inactive": "Inactive",
         "addTitle": "Add location",
         "addDescription": "Create a dojo location students can be assigned to.",
-        "assigned": "{count, plural, one {# student assigned} other {# students assigned}}"
+        "assigned": "{count, plural, one {# student assigned} other {# students assigned}}",
+        "clearSearch": "Clear search"
       },
       "form": {
         "name": "Name",
@@ -2872,7 +2895,8 @@
         "label": "Admin · Scheduling",
         "subtitle": "Scheduler & reminders"
       }
-    }
+    },
+    "description": "Search pages and jump to them."
   },
   "Book": {
     "metaTitle": "Book a free trial class",
@@ -2949,7 +2973,9 @@
       "submitting": "Signing in…",
       "tooMany": "Too many attempts. Please wait a moment and try again.",
       "invalid": "Invalid email or password.",
-      "ssoWith": "Sign in with {provider}"
+      "ssoWith": "Sign in with {provider}",
+      "resetSuccess": "Password reset. Sign in with your new password.",
+      "updatedSuccess": "Account updated. Sign in again."
     },
     "forgot": {
       "title": "Forgot password",
@@ -3008,7 +3034,8 @@
     "tapToCheckIn": "Tap your name to check in",
     "noStudents": "No students assigned.",
     "kioskEnter": "Kiosk mode",
-    "kioskExit": "Exit kiosk"
+    "kioskExit": "Exit kiosk",
+    "checkedIn": "Checked in"
   },
   "AdminLearning": {
     "metaTitle": "Admin - Learning",
@@ -3366,7 +3393,12 @@
       "none": "No invoices yet.",
       "paid": "Paid",
       "due": "due {date}",
-      "outstanding": "Outstanding"
+      "outstanding": "Outstanding",
+      "open": "Open",
+      "overdue": "Overdue",
+      "void": "Void",
+      "pdf": "Invoice PDF",
+      "downloadPdfAria": "Invoice PDF — #{number}"
     },
     "details": {
       "title": "Your details",
@@ -3381,7 +3413,8 @@
       "updated": "Updated — please sign the new version",
       "needed": "Signature needed",
       "signedBy": "Signed by {name} on {date}.",
-      "download": "Download PDF"
+      "download": "Download PDF",
+      "downloadAria": "Download PDF — {title}"
     },
     "statuses": {
       "student": {

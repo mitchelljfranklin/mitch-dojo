@@ -4,7 +4,12 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 
-import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { PERMISSIONS, hasPermission, type Permission } from "@/lib/permissions";
 
@@ -274,6 +279,9 @@ export function KeyboardShortcuts({ permissions }: CommandPaletteProps) {
         className="top-[15vh] max-w-lg translate-y-0 gap-0 p-0"
       >
         <DialogTitle className="sr-only">{translate("ariaLabel")}</DialogTitle>
+        <DialogDescription className="sr-only">
+          {translate("description")}
+        </DialogDescription>
         <div className="border-b px-3 py-3">
           <Input
             ref={inputRef}

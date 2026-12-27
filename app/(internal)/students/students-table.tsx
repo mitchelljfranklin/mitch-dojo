@@ -234,7 +234,7 @@ export function StudentsTable({
                   <div className="flex min-w-0 items-start justify-between gap-2">
                     <Link
                       href={`/students/${student.id}`}
-                      className="focus-visible:ring-ring flex min-w-0 items-center gap-3 rounded-md outline-none focus-visible:ring-2"
+                      className="focus-visible:ring-ring/50 flex min-w-0 items-center gap-3 rounded-md outline-none focus-visible:ring-2"
                     >
                       <StudentAvatar student={student} size="md" />
                       <span className="flex min-w-0 flex-col">
@@ -406,7 +406,7 @@ export function StudentsTable({
                     <TableCell>
                       <Link
                         href={`/students/${student.id}`}
-                        className="focus-visible:ring-ring flex items-center gap-3 rounded-md hover:underline focus-visible:ring-2 focus-visible:outline-none"
+                        className="focus-visible:ring-ring/50 flex items-center gap-3 rounded-md hover:underline focus-visible:ring-2 focus-visible:outline-none"
                       >
                         <StudentAvatar student={student} />
                         <span className="flex min-w-0 flex-col">

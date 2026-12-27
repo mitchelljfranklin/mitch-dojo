@@ -1,11 +1,12 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect, useRef } from "react";
 import { useTranslations } from "next-intl";
 import { Save, Send } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
+import { ActionForm } from "@/components/action-form";
 import { Input } from "@/components/ui/input";
+import { SubmitButton } from "@/components/ui/submit-button";
 import { FormField } from "@/components/ui/form-field";
 import {
   Select,
@@ -36,6 +37,10 @@ function StorageFormInner({ defaults }: StorageFormProps) {
     initialState,
   );
   useActionFeedback(state);
+  const formRef = useRef<HTMLFormElement>(null);
+  useEffect(() => {
+    if (state?.ok) formRef.current?.reset();
+  }, [state]);
 
   const [testState, testAction, isTesting] = useActionState(
     testStorageConnectionAction,
@@ -45,7 +50,11 @@ function StorageFormInner({ defaults }: StorageFormProps) {
 
   return (
     <div className="flex flex-col gap-6">
-      <form action={formAction} className="flex flex-col gap-6">
+      <ActionForm
+        ref={formRef}
+        action={formAction}
+        className="flex flex-col gap-6"
+      >
         <div className="max-w-md">
           <FormField
             label={translate("provider")}
@@ -111,7 +120,7 @@ function StorageFormInner({ defaults }: StorageFormProps) {
                 name="s3SecretAccessKey"
                 type="password"
                 defaultValue=""
-                placeholder={defaults.s3SecretConfigured ? "········" : ""}
+                placeholder={defaults.s3SecretConfigured ? "••••••••" : ""}
               />
             </FormField>
           </div>
@@ -141,22 +150,37 @@ function StorageFormInner({ defaults }: StorageFormProps) {
                 type="password"
                 defaultValue=""
                 placeholder={
-                  defaults.azureConnectionStringConfigured ? "········" : ""
+                  defaults.azureConnectionStringConfigured ? "••••••••" : ""
                 }
               />
             </FormField>
           </div>
         </div>
 
+        {state && !state.ok ? (
+          <p className="text-destructive-text text-sm" role="alert">
+            {state.message}
+          </p>
+        ) : null}
+        {state && state.ok ? (
+          <p className="text-success-text text-sm" role="status">
+            {state.message}
+          </p>
+        ) : null}
         <div className="border-border/60 flex items-center justify-end gap-2 border-t pt-4">
-          <Button type="submit" disabled={isPending} className="w-fit">
-            <Save aria-hidden="true" className="size-4" />
+          <SubmitButton
+            type="submit"
+            pending={isPending}
+            disabled={isPending}
+            className="w-fit"
+            icon={<Save aria-hidden="true" className="size-4" />}
+          >
             {isPending ? translate("saving") : translate("save")}
-          </Button>
+          </SubmitButton>
         </div>
-      </form>
+      </ActionForm>
 
-      <form
+      <ActionForm
         action={testAction}
         className="border-border/60 flex flex-col gap-3 border-t pt-6"
       >
@@ -166,16 +190,27 @@ function StorageFormInner({ defaults }: StorageFormProps) {
             {translate("testHint")}
           </p>
         </div>
-        <Button
+        <SubmitButton
           type="submit"
           variant="outline"
+          pending={isTesting}
           disabled={isTesting}
           className="w-fit"
+          icon={<Send aria-hidden="true" className="size-4" />}
         >
-          <Send aria-hidden="true" className="size-4" />
           {isTesting ? translate("testing") : translate("test")}
-        </Button>
-      </form>
+        </SubmitButton>
+        {testState && !testState.ok ? (
+          <p className="text-destructive-text text-sm" role="alert">
+            {testState.message}
+          </p>
+        ) : null}
+        {testState && testState.ok ? (
+          <p className="text-success-text text-sm" role="status">
+            {testState.message}
+          </p>
+        ) : null}
+      </ActionForm>
     </div>
   );
 }

@@ -1,11 +1,13 @@
 "use client";
 
+import { ActionForm } from "@/components/action-form";
+
 import { useActionState } from "react";
 import { useTranslations } from "next-intl";
 import { Save } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import { SubmitButton } from "@/components/ui/submit-button";
 import { Input } from "@/components/ui/input";
 import { FormField } from "@/components/ui/form-field";
 import { saveCommunicationsSettings } from "./actions";
@@ -61,7 +63,7 @@ function CommunicationsFormInner({
   useActionFeedback(state);
 
   return (
-    <form action={formAction} className="grid gap-6 md:grid-cols-2">
+    <ActionForm action={formAction} className="grid gap-6 md:grid-cols-2">
       <div className="flex min-w-0 flex-col gap-3">
         <div>
           <h3 className="text-sm font-semibold">{translate("classTitle")}</h3>
@@ -303,11 +305,15 @@ function CommunicationsFormInner({
         </p>
       ) : null}
       <div className="border-border/60 flex items-center justify-end gap-2 border-t pt-4 md:col-span-2">
-        <Button type="submit" disabled={isPending}>
-          <Save aria-hidden="true" className="size-4" />
+        <SubmitButton
+          type="submit"
+          pending={isPending}
+          disabled={isPending}
+          icon={<Save aria-hidden="true" className="size-4" />}
+        >
           {isPending ? translate("saving") : translate("save")}
-        </Button>
+        </SubmitButton>
       </div>
-    </form>
+    </ActionForm>
   );
 }

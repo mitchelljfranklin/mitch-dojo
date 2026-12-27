@@ -5,6 +5,7 @@ import { Trash2, Users } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
 import { SectionCard } from "@/components/section-card";
 import { ConfirmDialog } from "@/components/confirm-dialog";
+import { EmptyState } from "@/components/empty-state";
 import { InfoCallout } from "@/components/info-callout";
 import { Button } from "@/components/ui/button";
 import { Link as UiLink } from "@/components/ui/link";
@@ -78,9 +79,13 @@ export default async function HouseholdsPage() {
       >
         <div className="flex flex-col gap-2">
           {households.length === 0 ? (
-            <p className="text-muted-foreground text-sm">
-              {translate("empty")}
-            </p>
+            <EmptyState
+              compact
+              icon="students"
+              title={translate("empty")}
+              description=""
+              action={canEdit ? <CreateHouseholdSheet /> : undefined}
+            />
           ) : (
             households.map((household) => {
               const access = householdAccess.get(household.id);
@@ -91,10 +96,13 @@ export default async function HouseholdsPage() {
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex flex-col">
-                      <span className="text-sm font-medium">
+                      <span className="text-sm font-medium" dir="auto">
                         {household.name}
                       </span>
-                      <span className="text-muted-foreground text-xs">
+                      <span
+                        className="text-muted-foreground text-xs"
+                        dir="auto"
+                      >
                         {[
                           household.contactName,
                           household.contactEmail,
@@ -103,7 +111,10 @@ export default async function HouseholdsPage() {
                           .filter(Boolean)
                           .join(" · ") || translate("noContact")}
                       </span>
-                      <span className="text-muted-foreground text-xs">
+                      <span
+                        className="text-muted-foreground text-xs"
+                        dir="auto"
+                      >
                         {translate("members", {
                           count: household.members.length,
                         })}

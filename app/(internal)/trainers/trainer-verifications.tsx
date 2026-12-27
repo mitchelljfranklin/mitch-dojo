@@ -7,6 +7,7 @@ import {
   CheckCircle2,
   ClipboardCheck,
   Pencil,
+  RotateCcw,
   Save,
   Trash2,
   X,
@@ -17,6 +18,7 @@ import { ConfirmDialog } from "@/components/confirm-dialog";
 import { EmptyState } from "@/components/empty-state";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { SubmitButton } from "@/components/ui/submit-button";
 import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
 import {
@@ -60,6 +62,127 @@ const VERIFICATION_TONES: Record<VerificationRow["status"], string> = {
   MISSING: "bg-muted text-muted-foreground",
 };
 
+function RecordForm({
+  trainerId,
+  row,
+  onSaved,
+  onClose,
+}: {
+  trainerId: string;
+  row: VerificationRow;
+  onSaved: () => void;
+  onClose: () => void;
+}) {
+  const translate = useTranslations("Trainers.verifications");
+  const translateCommon = useTranslations("Common");
+  const [state, formAction, isPending] = useActionState<
+    VerificationActionState,
+    FormData
+  >(saveTrainerVerificationAction, undefined);
+  useActionFeedback(state);
+  const saved = state !== undefined && "ok" in state && state.ok;
+
+  useEffect(() => {
+    if (saved) {
+      onSaved();
+    }
+  }, [saved, onSaved]);
+
+  return (
+    <ActionForm action={formAction} className="flex flex-1 flex-col gap-4 px-4">
+      <input type="hidden" name="trainerId" value={trainerId} />
+      <input type="hidden" name="typeId" value={row.typeId} />
+      <FormField label={translate("reference")} htmlFor={`ref-${row.typeId}`}>
+        <Input
+          id={`ref-${row.typeId}`}
+          name="referenceNumber"
+          dir="auto"
+          maxLength={120}
+          defaultValue={row.referenceNumber ?? ""}
+        />
+      </FormField>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <FormField label={translate("issued")} htmlFor={`issued-${row.typeId}`}>
+          <Input
+            id={`issued-${row.typeId}`}
+            name="issuedAt"
+            type="date"
+            defaultValue={row.issuedAt?.slice(0, 10) ?? ""}
+          />
+        </FormField>
+        <FormField
+          label={
+            row.requiresExpiry
+              ? translate("expires")
+              : translate("expiresOptional")
+          }
+          htmlFor={`expires-${row.typeId}`}
+        >
+          <Input
+            id={`expires-${row.typeId}`}
+            name="expiresAt"
+            type="date"
+            defaultValue={row.expiresAt?.slice(0, 10) ?? ""}
+          />
+        </FormField>
+      </div>
+      <FormField
+        label={translate("document")}
+        htmlFor={`doc-${row.typeId}`}
+        helpText={row.documentKey ? translate("documentHint") : undefined}
+      >
+        <Input
+          id={`doc-${row.typeId}`}
+          name="document"
+          type="file"
+          accept=".pdf,.png,.jpg,.jpeg"
+          className="cursor-pointer"
+        />
+      </FormField>
+      <FormField label={translate("notes")} htmlFor={`notes-${row.typeId}`}>
+        <Textarea
+          id={`notes-${row.typeId}`}
+          name="notes"
+          dir="auto"
+          rows={2}
+          defaultValue={row.notes ?? ""}
+        />
+      </FormField>
+      {state && "error" in state ? (
+        <p className="text-destructive-text text-sm" role="alert">
+          {state.error}
+        </p>
+      ) : null}
+      {saved && state && "message" in state ? (
+        <p className="text-success-text text-sm" role="status">
+          {state.message}
+        </p>
+      ) : null}
+      <SheetFooter className="px-0">
+        {saved ? (
+          <Button type="button" onClick={onClose}>
+            <CheckCircle2 aria-hidden="true" className="size-4" />
+            {translate("done")}
+          </Button>
+        ) : (
+          <SubmitButton
+            type="submit"
+            pending={isPending}
+            disabled={isPending}
+            icon={<Save aria-hidden="true" className="size-4" />}
+          >
+            {isPending ? translate("saving") : translate("save")}
+          </SubmitButton>
+        )}
+        <Button type="button" variant="outline" onClick={onClose}>
+          <X aria-hidden="true" className="size-4" />
+          {translateCommon("cancel")}
+        </Button>
+      </SheetFooter>
+    </ActionForm>
+  );
+}
+
 function RecordSheet({
   trainerId,
   row,
@@ -71,19 +194,6 @@ function RecordSheet({
 }) {
   const translate = useTranslations("Trainers.verifications");
   const { open, setOpen, close, onOpenChange, triggerRef } = useActionSheet();
-  const [state, formAction, isPending] = useActionState<
-    VerificationActionState,
-    FormData
-  >(saveTrainerVerificationAction, undefined);
-  useActionFeedback(state);
-
-  const saved = state !== undefined && "ok" in state && state.ok;
-
-  useEffect(() => {
-    if (saved) {
-      onSaved();
-    }
-  }, [saved, onSaved]);
 
   return (
     <>
@@ -108,109 +218,13 @@ function RecordSheet({
               {row.typeDescription ?? translate("defaultDescription")}
             </SheetDescription>
           </SheetHeader>
-          <ActionForm
-            key={open ? "open" : "closed"}
-            action={formAction}
-            className="flex flex-1 flex-col gap-4 px-4"
-          >
-            <input type="hidden" name="trainerId" value={trainerId} />
-            <input type="hidden" name="typeId" value={row.typeId} />
-            <FormField
-              label={translate("reference")}
-              htmlFor={`ref-${row.typeId}`}
-            >
-              <Input
-                id={`ref-${row.typeId}`}
-                name="referenceNumber"
-                maxLength={120}
-                defaultValue={row.referenceNumber ?? ""}
-              />
-            </FormField>
-            <div className="grid gap-4 sm:grid-cols-2">
-              <FormField
-                label={translate("issued")}
-                htmlFor={`issued-${row.typeId}`}
-              >
-                <Input
-                  id={`issued-${row.typeId}`}
-                  name="issuedAt"
-                  type="date"
-                  defaultValue={row.issuedAt?.slice(0, 10) ?? ""}
-                />
-              </FormField>
-              <FormField
-                label={
-                  row.requiresExpiry
-                    ? translate("expires")
-                    : translate("expiresOptional")
-                }
-                htmlFor={`expires-${row.typeId}`}
-              >
-                <Input
-                  id={`expires-${row.typeId}`}
-                  name="expiresAt"
-                  type="date"
-                  defaultValue={row.expiresAt?.slice(0, 10) ?? ""}
-                />
-              </FormField>
-            </div>
-            <FormField
-              label={translate("document")}
-              htmlFor={`doc-${row.typeId}`}
-              helpText={row.documentKey ? translate("documentHint") : undefined}
-            >
-              <Input
-                id={`doc-${row.typeId}`}
-                name="document"
-                type="file"
-                accept=".pdf,.png,.jpg,.jpeg"
-                className="cursor-pointer"
-              />
-            </FormField>
-            <FormField
-              label={translate("notes")}
-              htmlFor={`notes-${row.typeId}`}
-            >
-              <Textarea
-                id={`notes-${row.typeId}`}
-                name="notes"
-                rows={2}
-                defaultValue={row.notes ?? ""}
-              />
-            </FormField>
-            {state && "error" in state ? (
-              <p className="text-destructive-text text-sm" role="alert">
-                {state.error}
-              </p>
-            ) : null}
-            {saved && state && "message" in state ? (
-              <p className="text-success-text text-sm" role="status">
-                {state.message}
-              </p>
-            ) : null}
-            <SheetFooter className="px-0">
-              {saved ? (
-                <Button
-                  type="button"
-                  onClick={() => {
-                    setOpen(false);
-                  }}
-                >
-                  <CheckCircle2 aria-hidden="true" className="size-4" />
-                  {translate("done")}
-                </Button>
-              ) : (
-                <Button type="submit" disabled={isPending}>
-                  <Save aria-hidden="true" className="size-4" />
-                  {isPending ? translate("saving") : translate("save")}
-                </Button>
-              )}
-              <Button type="button" variant="outline" onClick={close}>
-                <X aria-hidden="true" className="size-4" />
-                {translate("cancel")}
-              </Button>
-            </SheetFooter>
-          </ActionForm>
+          <RecordForm
+            key={`${open ? "open" : "closed"}:${row.typeId}`}
+            trainerId={trainerId}
+            row={row}
+            onSaved={onSaved}
+            onClose={close}
+          />
         </SheetContent>
       </Sheet>
     </>
@@ -265,21 +279,36 @@ export function TrainerVerifications({ trainerId }: { trainerId: string }) {
   const translate = useTranslations("Trainers.verifications");
   const formatter = useFormatter();
   const [rows, setRows] = useState<VerificationRow[] | null>(null);
+  const [loadFailed, setLoadFailed] = useState(false);
 
   const load = useCallback(async () => {
-    const response = await fetch(`/api/trainers/${trainerId}/verifications`);
-    if (!response.ok) return;
-    const data = (await response.json()) as { rows: VerificationRow[] };
-    setRows(data.rows);
+    try {
+      const response = await fetch(`/api/trainers/${trainerId}/verifications`);
+      if (!response.ok) throw new Error("Failed to load verifications");
+      const data = (await response.json()) as { rows: VerificationRow[] };
+      setRows(data.rows);
+      setLoadFailed(false);
+    } catch {
+      setLoadFailed(true);
+    }
   }, [trainerId]);
 
   useEffect(() => {
     let active = true;
     void (async () => {
-      const response = await fetch(`/api/trainers/${trainerId}/verifications`);
-      if (!response.ok) return;
-      const data = (await response.json()) as { rows: VerificationRow[] };
-      if (active) setRows(data.rows);
+      try {
+        const response = await fetch(
+          `/api/trainers/${trainerId}/verifications`,
+        );
+        if (!response.ok) throw new Error("Failed to load verifications");
+        const data = (await response.json()) as { rows: VerificationRow[] };
+        if (active) {
+          setRows(data.rows);
+          setLoadFailed(false);
+        }
+      } catch {
+        if (active) setLoadFailed(true);
+      }
     })();
     return () => {
       active = false;
@@ -287,6 +316,27 @@ export function TrainerVerifications({ trainerId }: { trainerId: string }) {
   }, [trainerId]);
 
   if (rows === null) {
+    if (loadFailed) {
+      return (
+        <div className="flex flex-wrap items-center gap-3" role="alert">
+          <p className="text-destructive-text text-sm">
+            {translate("loadError")}
+          </p>
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            onClick={() => {
+              setRows(null);
+              void load();
+            }}
+          >
+            <RotateCcw aria-hidden="true" className="size-4" />
+            {translate("retry")}
+          </Button>
+        </div>
+      );
+    }
     return (
       <p className="text-muted-foreground text-sm">{translate("loading")}</p>
     );

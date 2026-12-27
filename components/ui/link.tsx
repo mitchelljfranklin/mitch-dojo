@@ -19,7 +19,7 @@ export function Link({
   return (
     <NextLink
       className={cn(
-        "focus-visible:ring-ring rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-offset-2",
+        "focus-visible:ring-ring/50 rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-offset-2",
         VARIANTS[variant],
         className,
       )}

@@ -1,8 +1,8 @@
-import Link from "next/link";
 import { Lock } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 
 import { LearningMenuGroup } from "@/components/learning/learning-menu-group";
+import { LearningNavLink } from "@/components/learning/learning-nav-link";
 import type { LearningMenuNode } from "@/lib/db/learning";
 
 async function MenuNode({ node }: { node: LearningMenuNode }) {
@@ -28,8 +28,8 @@ async function MenuNode({ node }: { node: LearningMenuNode }) {
             className="text-muted-foreground flex items-center gap-1.5 px-2 py-1 text-sm"
             title={lockedText}
           >
-            <Lock className="size-3.5" aria-hidden />
-            {node.label}
+            <Lock className="size-3.5 shrink-0" aria-hidden="true" />
+            <span dir="auto">{node.label}</span>
             <span className="sr-only"> — {lockedText}</span>
           </span>
         </li>
@@ -59,8 +59,8 @@ async function MenuNode({ node }: { node: LearningMenuNode }) {
           className="text-muted-foreground flex items-center gap-1.5 rounded-md px-2 py-1 text-sm"
           title={lockedText}
         >
-          <Lock className="size-3.5" aria-hidden />
-          {node.label}
+          <Lock className="size-3.5 shrink-0" aria-hidden="true" />
+          <span dir="auto">{node.label}</span>
           <span className="sr-only"> — {lockedText}</span>
         </span>
       </li>
@@ -69,12 +69,9 @@ async function MenuNode({ node }: { node: LearningMenuNode }) {
 
   return (
     <li>
-      <Link
-        href={href}
-        className="hover:bg-muted block rounded-md px-2 py-1 text-sm"
-      >
-        {node.label}
-      </Link>
+      <LearningNavLink href={href}>
+        <span dir="auto">{node.label}</span>
+      </LearningNavLink>
       {node.children.length > 0 ? (
         <ul className="mt-0.5 flex flex-col gap-0.5 border-s ps-2">
           {node.children.map((child) => (
@@ -90,12 +87,9 @@ export async function LearningNav({ nodes }: { nodes: LearningMenuNode[] }) {
   const translate = await getTranslations("LearningUI.nav");
   return (
     <nav aria-label={translate("menu")} className="flex flex-col gap-1">
-      <Link
-        href="/learn"
-        className="hover:bg-muted rounded-md px-2 py-1 text-sm font-semibold"
-      >
+      <LearningNavLink href="/learn" className="font-semibold">
         {translate("home")}
-      </Link>
+      </LearningNavLink>
       {nodes.length === 0 ? (
         <p className="text-muted-foreground px-2 py-1 text-xs">
           {translate("empty")}

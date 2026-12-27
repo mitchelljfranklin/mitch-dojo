@@ -39,7 +39,7 @@ export default async function LearningContentLayout({
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 p-4">
           <Link
             href="/learn"
-            className="focus-visible:ring-ring shrink-0 rounded-sm outline-none focus-visible:ring-2"
+            className="focus-visible:ring-ring/50 shrink-0 rounded-sm outline-none focus-visible:ring-2"
           >
             <BrandMark />
           </Link>

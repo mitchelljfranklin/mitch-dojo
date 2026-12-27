@@ -4,9 +4,10 @@ import { useActionState } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import { Clock, Save } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
+import { ActionForm } from "@/components/action-form";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
+import { SubmitButton } from "@/components/ui/submit-button";
 import { saveSchedulingSettings } from "./actions";
 import { useActionFeedback } from "@/hooks/use-action-feedback";
 
@@ -32,7 +33,7 @@ export function SchedulingForm({
     : translate("never");
 
   return (
-    <form action={action} className="flex flex-col gap-6">
+    <ActionForm action={action} className="flex flex-col gap-6">
       <div className="flex flex-col gap-2">
         <div className="flex items-center gap-3">
           <Checkbox
@@ -56,6 +57,16 @@ export function SchedulingForm({
         </p>
       </div>
 
+      {state && !state.ok ? (
+        <p className="text-destructive-text text-sm" role="alert">
+          {state.message}
+        </p>
+      ) : null}
+      {state && state.ok ? (
+        <p className="text-success-text text-sm" role="status">
+          {state.message}
+        </p>
+      ) : null}
       <div className="border-border/60 flex flex-wrap items-center justify-between gap-3 border-t pt-4">
         <p
           className="text-muted-foreground flex items-center gap-2 text-xs"
@@ -64,11 +75,16 @@ export function SchedulingForm({
           <Clock aria-hidden="true" className="size-4" />
           {translate("lastRun", { when: lastRun })}
         </p>
-        <Button type="submit" disabled={isPending} size="sm">
-          <Save aria-hidden="true" className="size-4" />
+        <SubmitButton
+          type="submit"
+          pending={isPending}
+          disabled={isPending}
+          size="sm"
+          icon={<Save aria-hidden="true" className="size-4" />}
+        >
           {isPending ? translate("saving") : translate("save")}
-        </Button>
+        </SubmitButton>
       </div>
-    </form>
+    </ActionForm>
   );
 }

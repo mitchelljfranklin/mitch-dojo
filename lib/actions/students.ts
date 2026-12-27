@@ -228,23 +228,27 @@ export async function createStudentAction(
     ),
   );
 
+  const { photoKey, error } = await handlePhotoUpload(formData, null);
+  if (error) {
+    return { error };
+  }
+
   let studentId: string;
   try {
     studentId = await createStudent(data);
-  } catch (error: unknown) {
-    if (isDuplicateEmailError(error)) {
+  } catch (createError: unknown) {
+    if (photoKey) {
+      await storage.delete(photoKey).catch(() => undefined);
+    }
+    if (isDuplicateEmailError(createError)) {
       return {
         error: translate("duplicateEmail"),
         fieldErrors: { email: translate("duplicateEmail") },
       };
     }
-    throw error;
+    throw createError;
   }
 
-  const { photoKey, error } = await handlePhotoUpload(formData, null);
-  if (error) {
-    return { error };
-  }
   if (photoKey) {
     await setStudentPhoto(studentId, photoKey);
   }
@@ -287,18 +291,6 @@ export async function updateStudentAction(
     ),
   );
 
-  try {
-    await updateStudent(studentId, data);
-  } catch (error: unknown) {
-    if (isDuplicateEmailError(error)) {
-      return {
-        error: translate("duplicateEmail"),
-        fieldErrors: { email: translate("duplicateEmail") },
-      };
-    }
-    throw error;
-  }
-
   const { photoKey, error } = await handlePhotoUpload(
     formData,
     existing?.photoKey ?? null,
@@ -306,6 +298,22 @@ export async function updateStudentAction(
   if (error) {
     return { error };
   }
+
+  try {
+    await updateStudent(studentId, data);
+  } catch (updateError: unknown) {
+    if (photoKey && photoKey !== (existing?.photoKey ?? null)) {
+      await storage.delete(photoKey).catch(() => undefined);
+    }
+    if (isDuplicateEmailError(updateError)) {
+      return {
+        error: translate("duplicateEmail"),
+        fieldErrors: { email: translate("duplicateEmail") },
+      };
+    }
+    throw updateError;
+  }
+
   if (photoKey !== (existing?.photoKey ?? null)) {
     await setStudentPhoto(studentId, photoKey);
   }

@@ -112,6 +112,46 @@ before fixing each area. Areas to audit:
 **Per-area gate:** implement → peer review (completeness/correctness) → fix →
 typecheck/lint/format/unit/build → targeted e2e → commit.
 
+### Part B implementation status (first polish batch)
+Three read-only audits covered create/edit/import, reports/remaining screens,
+and public/auth/learner/cross-cutting. Implemented and verified with
+`npm run precheck`, `npm run test`, `npm run build`:
+- Form correctness: sheet `useActionState` owners moved into inner keyed forms
+  with Done/close reset; state-fed forms converted to `ActionForm`; inline
+  validation/status messages added where missing; destructive transitions
+  (course session cancel, grading close, QR regenerate, student photo removal)
+  now confirm; pending states/icons standardized.
+- Learning admin: detail/preview now use Breadcrumbs + PageHeader (one h1,
+  localized metadata, hidden unavailable actions); editor/tree/forms use shared
+  controls, logical indentation, icons, InfoCallout and empty-state actions.
+- Reports/Analytics: Print action, embedded table frames, dir auto, accessible
+  chart data tables, localized revenue months; calendar-date helper fixes UTC
+  boundary bugs (attendance/course/grading/progress/incident dates).
+- Public/auth/portal/learner: root Toaster, portal status tones/UTC due dates/
+  labelled downloads, single auth h1 + BrandMark shell, route error/loading
+  boundaries, kiosk checked-in labels + kiosk-preserving redirects, booking
+  single spinner, shared Link/focus rings, learn nav `aria-current`.
+- Lists/forms: invoices filter labels + first-run vs filtered empty states and
+  db-layer filter options, trainers/locations/progress/learning empty actions,
+  verification delete hidden with records, trainer verification retry,
+  student create/update photo validation before DB writes.
+- Follow-up verification fixes: student photo confirm no longer submits the
+  form; `ActionForm` forwards refs and forms reset uncontrolled fields/secrets
+  on success (preserving values on errors); agreement add-form remounts on a
+  reset token; pause-enrollment uses stateful feedback + Done; portal forms use
+  `ActionForm` and label-in-name aria labels; all date-only membership inputs
+  write UTC-midnight calendar dates (shared `lib/calendar-date.ts` helpers cover
+  portal due dates, attendance/course filters, grading/promotion defaults).
+- Verification result: all three area auditors returned PASS after follow-up
+  fixes (no remaining High findings).
+- Deferred explicitly (low/medium risk, recorded for the final review): URL
+  migration for the remaining client-side Trainer/Location/Belt progress
+  searches; raw ID validation for a few existing list filters; sheet focus
+  return on manager/list sheets and a few Done/close edge cases; full FormField
+  migration of learning editor fields; residual low-priority feedback/spinner
+  and hardcoded-placeholder items; native review of machine-assisted locale
+  strings.
+
 ---
 
 ## Part C — Final verification & delivery

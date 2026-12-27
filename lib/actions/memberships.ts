@@ -4,6 +4,8 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
+import { calendarDateUtcStart } from "@/lib/calendar-date";
+
 import { requirePermission, getCurrentUser } from "@/lib/auth";
 import { PERMISSIONS } from "@/lib/permissions";
 import {
@@ -226,7 +228,7 @@ export async function enrollStudentAction(
     const result = await enrollStudent({
       studentId: parsed.data.studentId,
       planId: parsed.data.planId,
-      startDate: new Date(`${parsed.data.startDate}T00:00:00`),
+      startDate: calendarDateUtcStart(parsed.data.startDate),
     });
     outcome = result.outcome;
   } catch (error: unknown) {
@@ -272,13 +274,23 @@ export async function endEnrollmentAction(formData: FormData) {
 }
 
 // Plain form actions (no previousState) — revalidatePath is expected.
-export async function pauseEnrollmentAction(formData: FormData) {
+export type PauseEnrollmentState =
+  { ok: true; message: string } | { error: string } | undefined;
+
+export async function pauseEnrollmentAction(
+  _previousState: PauseEnrollmentState,
+  formData: FormData,
+): Promise<PauseEnrollmentState> {
   await requirePermission(PERMISSIONS.MEMBERSHIPS_EDIT);
+  const translate = await getTranslations("Students.pause");
   const enrollmentId = getField(formData, "enrollmentId");
-  const studentId = getField(formData, "studentId");
   const reason = getField(formData, "pauseReason").trim();
   const resumeAtRaw = getField(formData, "resumeAt").trim();
-  const resumeAt = resumeAtRaw ? new Date(`${resumeAtRaw}T00:00:00`) : null;
+  const resumeAt = resumeAtRaw ? calendarDateUtcStart(resumeAtRaw) : null;
+
+  if (!enrollmentId) {
+    return { error: translate("error") };
+  }
 
   await pauseEnrollment(enrollmentId, {
     reason: reason.length > 0 ? reason : null,
@@ -295,7 +307,7 @@ export async function pauseEnrollmentAction(formData: FormData) {
       { resumeAt: resumeAtRaw || null },
     );
   }
-  revalidatePath(`/students/${studentId}`);
+  return { ok: true, message: translate("success") };
 }
 
 export async function resumeEnrollmentAction(formData: FormData) {
@@ -355,7 +367,7 @@ export async function createInvoiceAction(
     studentId: parsed.data.studentId,
     planId: parsed.data.planId,
     issueDate: startOfToday(),
-    dueDate: new Date(`${parsed.data.dueDate}T00:00:00`),
+    dueDate: calendarDateUtcStart(parsed.data.dueDate),
     notes: parsed.data.notes.length > 0 ? parsed.data.notes : null,
     locationId,
     createdById: user.id,
@@ -433,7 +445,7 @@ export async function recordPaymentAction(
       invoiceId,
       amountCents: parsed.data.amount,
       method: parsed.data.method,
-      paidAt: new Date(`${parsed.data.paidAt}T00:00:00`),
+      paidAt: calendarDateUtcStart(parsed.data.paidAt),
       reference:
         parsed.data.reference.length > 0 ? parsed.data.reference : null,
       recordedById: user.id,
@@ -610,7 +622,7 @@ export async function importEnrollmentsAction(
 
     const startDate =
       parsed.data.startDate && isValidIsoDateString(parsed.data.startDate)
-        ? new Date(`${parsed.data.startDate}T00:00:00.000Z`)
+        ? calendarDateUtcStart(parsed.data.startDate)
         : today;
 
     try {
@@ -676,7 +688,7 @@ export async function recordBulkPaymentsAction(
   if (!isValidIsoDateString(paidAtRaw)) {
     return { error: translate("invalidDate") };
   }
-  const paidAt = new Date(`${paidAtRaw}T00:00:00.000Z`);
+  const paidAt = calendarDateUtcStart(paidAtRaw);
   const reference = getField(formData, "reference").trim() || null;
 
   const result = await recordBulkPayments({

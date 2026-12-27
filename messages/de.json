@@ -34,7 +34,11 @@
     "skipToContent": "Zum Inhalt springen",
     "step": "Schritt {number}:",
     "removeConfirmTitle": "Dieses Element entfernen?",
-    "removeConfirmDescription": "Diese Aktion kann nicht rückgängig gemacht werden."
+    "removeConfirmDescription": "Diese Aktion kann nicht rückgängig gemacht werden.",
+    "done": "Fertig",
+    "print": "Drucken",
+    "clearSearch": "Suche löschen",
+    "clearFilters": "Filter zurücksetzen"
   },
   "Metadata": {
     "description": "Open-Source-Dojo-Management-Software"
@@ -420,7 +424,9 @@
         "legalGuardian": "Erziehungsberechtigter",
         "carer": "Betreuer",
         "other": "Andere"
-      }
+      },
+      "removePhotoTitle": "Foto entfernen?",
+      "removePhotoDescription": "Das aktuelle Foto des Schülers wird beim Speichern entfernt."
     },
     "detail": {
       "studentsCrumb": "Studenten",
@@ -571,7 +577,9 @@
       "resume": "Fortsetzen am (optional)",
       "resumeNote": "Lassen Sie das Feld leer, um manuell fortzufahren.",
       "submit": "Mitgliedschaft pausieren",
-      "cancel": "Stornieren"
+      "cancel": "Stornieren",
+      "success": "Mitgliedschaft pausiert.",
+      "error": "Die Mitgliedschaft konnte nicht pausiert werden."
     },
     "attachments": {
       "title": "Anhänge",
@@ -798,7 +806,9 @@
       "restore": "Wiederherstellen",
       "cancel": "Stornieren",
       "cancelled": "Abgesagt",
-      "scheduled": "Geplant"
+      "scheduled": "Geplant",
+      "cancelTitle": "Diese Einheit absagen?",
+      "cancelDescription": "Die Einheit am {date} wird als abgesagt markiert. Sie können sie später wiederherstellen."
     },
     "errors": {
       "invalid": "Überprüfen Sie die Kursdetails und versuchen Sie es erneut.",
@@ -1098,7 +1108,9 @@
         },
         "promote": "Fördern",
         "absent": "Abwesend",
-        "reset": "Zurücksetzen"
+        "reset": "Zurücksetzen",
+        "closeTitle": "Diese Gürtelprüfung abschließen?",
+        "closeDescription": "Beim Abschließen wird die Prüfung gesperrt und die endgültigen Ergebnisse werden gespeichert. Sie kann hier nicht wieder geöffnet werden."
       }
     },
     "import": {
@@ -1239,7 +1251,8 @@
         "paid": "Bezahlt",
         "void": "Leere",
         "locationAria": "Rechnungen nach Standort filtern",
-        "allLocations": "Alle Standorte"
+        "allLocations": "Alle Standorte",
+        "clear": "Filter zurücksetzen"
       },
       "status": {
         "OPEN": "Offen",
@@ -1257,7 +1270,8 @@
         "balance": "Gleichgewicht",
         "open": "Offen",
         "selectAll": "Wählen Sie alle offenen Rechnungen aus",
-        "selectInvoice": "Rechnung auswählen {number}"
+        "selectInvoice": "Rechnung auswählen {number}",
+        "actions": "Aktionen"
       },
       "selected": "{count, plural, one {# Rechnung ausgewählt} other {# Rechnungen ausgewählt}}",
       "clear": "Klar",
@@ -1355,7 +1369,8 @@
         "BANK_TRANSFER": "Banküberweisung",
         "CARD_TERMINAL": "Kartenterminal",
         "OTHER": "Andere"
-      }
+      },
+      "emptyFirst": "Noch keine Rechnungen."
     },
     "import": {
       "metaTitle": "Anmeldungen importieren",
@@ -1398,7 +1413,8 @@
       "conversionRate": "Conversion-Rate"
     },
     "filters": {
-      "all": "Alle"
+      "all": "Alle",
+      "open": "Offene Pipeline"
     },
     "stages": {
       "NEW": "Neu",
@@ -1421,7 +1437,8 @@
       "movePlaceholder": "Umzug nach…",
       "apply": "Anwenden",
       "noLocation": "Kein Standort",
-      "days": "{count}D"
+      "days": "{count}D",
+      "emptyFiltered": "Keine Probetrainings in dieser Phase."
     },
     "convert": {
       "button": "Konvertieren",
@@ -1522,7 +1539,9 @@
       "tooLarge": "Das Dokument ist zu groß (maximal 20 MB).",
       "fileType": "Dateityp.{extension} ist nicht erlaubt.",
       "fileContent": "Der Dateiinhalt stimmt nicht mit seiner Erweiterung überein.",
-      "invalid": "Überprüfen Sie die Verifizierungsdetails und versuchen Sie es erneut."
+      "invalid": "Überprüfen Sie die Verifizierungsdetails und versuchen Sie es erneut.",
+      "loadError": "Verifizierungen konnten nicht geladen werden.",
+      "retry": "Erneut versuchen"
     }
   },
   "Compliance": {
@@ -1558,7 +1577,8 @@
       "location": "Standort",
       "severity": "Schwere",
       "status": "Status",
-      "view": "Sicht"
+      "view": "Sicht",
+      "actions": "Aktionen"
     },
     "severity": {
       "MINOR": "Unerheblich",
@@ -1660,7 +1680,8 @@
       "revenueTitle": "Umsatz – letzte 6 Monate",
       "revenueDescription": "Monatlich erfasste Zahlungen (Bargeldbasis).",
       "revenueEmpty": "In diesem Zeitraum wurden noch keine Zahlungen erfasst.",
-      "collected": "Gesammelt"
+      "collected": "Gesammelt",
+      "period": "Zeitraum"
     }
   },
   "Reports": {
@@ -1999,7 +2020,8 @@
         "missingRecord": "Der ursprüngliche Empfänger oder zugehörige Datensatz existiert nicht mehr – diese E-Mail kann nicht erneut gesendet werden.",
         "retried": "E-Mail erfolgreich wiederholt.",
         "retentionSaved": "Aufbewahrung des E-Mail-Protokolls gespeichert."
-      }
+      },
+      "emptyFirst": "Noch keine E-Mails gesendet."
     },
     "memberships": {
       "metaTitle": "[object Object] — Mitgliedschaften",
@@ -2688,7 +2710,8 @@
         "inactive": "Inaktiv",
         "addTitle": "Standort hinzufügen",
         "addDescription": "Erstellen Sie einen Dojo-Standort, dem Schüler zugewiesen werden können.",
-        "assigned": "{count, plural, one {# Schüler zugewiesen} other {# Schüler zugeteilt}}"
+        "assigned": "{count, plural, one {# Schüler zugewiesen} other {# Schüler zugeteilt}}",
+        "clearSearch": "Suche löschen"
       },
       "form": {
         "name": "Name",
@@ -2872,7 +2895,8 @@
         "label": "Admin · Terminplanung",
         "subtitle": "Terminplaner und Erinnerungen"
       }
-    }
+    },
+    "description": "Seiten suchen und direkt öffnen."
   },
   "Book": {
     "metaTitle": "Buchen Sie eine kostenlose Probestunde",
@@ -2949,7 +2973,9 @@
       "submitting": "Anmelden…",
       "tooMany": "Zu viele Versuche. Bitte warten Sie einen Moment und versuchen Sie es erneut.",
       "invalid": "Ungültige E-Mail-Adresse oder ungültiges Passwort.",
-      "ssoWith": "Melden Sie sich an mit {provider}"
+      "ssoWith": "Melden Sie sich an mit {provider}",
+      "resetSuccess": "Passwort zurückgesetzt. Melden Sie sich mit dem neuen Passwort an.",
+      "updatedSuccess": "Konto aktualisiert. Bitte erneut anmelden."
     },
     "forgot": {
       "title": "Passwort vergessen",
@@ -3008,7 +3034,8 @@
     "tapToCheckIn": "Tippen Sie zum Einchecken auf Ihren Namen",
     "noStudents": "Keine Schüler zugewiesen.",
     "kioskEnter": "Kioskmodus",
-    "kioskExit": "Ausgangskiosk"
+    "kioskExit": "Ausgangskiosk",
+    "checkedIn": "Eingecheckt"
   },
   "AdminLearning": {
     "metaTitle": "Administration - Lernportal",
@@ -3366,7 +3393,12 @@
       "none": "Noch keine Rechnungen.",
       "paid": "Bezahlt",
       "due": "fällig {date}",
-      "outstanding": "Hervorragend"
+      "outstanding": "Hervorragend",
+      "open": "Offen",
+      "overdue": "Überfällig",
+      "void": "Storniert",
+      "pdf": "Rechnungs-PDF",
+      "downloadPdfAria": "Rechnungs-PDF — #{number}"
     },
     "details": {
       "title": "Ihre Daten",
@@ -3381,7 +3413,8 @@
       "updated": "Aktualisiert – bitte signieren Sie die neue Version",
       "needed": "Unterschrift erforderlich",
       "signedBy": "Signiert von {name} An {date}.",
-      "download": "PDF herunterladen"
+      "download": "PDF herunterladen",
+      "downloadAria": "PDF herunterladen — {title}"
     },
     "statuses": {
       "student": {

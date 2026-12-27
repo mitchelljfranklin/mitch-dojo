@@ -84,7 +84,11 @@ export default async function AnalyticsPage({
     uniqueAttendees: bucket.uniqueAttendees,
   }));
   const revenueData = revenueTrend.map((bucket) => ({
-    label: bucket.month,
+    label: formatter.dateTime(new Date(`${bucket.month}-01T00:00:00Z`), {
+      month: "short",
+      year: "numeric",
+      timeZone: "UTC",
+    }),
     collected: bucket.collectedCents,
     currency,
   }));
@@ -187,7 +191,7 @@ export default async function AnalyticsPage({
                 <Link
                   key={row.studentId}
                   href={`/students/${row.studentId}`}
-                  className="hover:bg-accent/40 focus-visible:ring-ring flex flex-wrap items-center justify-between gap-2 rounded-md border p-2 text-sm outline-none focus-visible:ring-2"
+                  className="hover:bg-accent/40 focus-visible:ring-ring/50 flex flex-wrap items-center justify-between gap-2 rounded-md border p-2 text-sm outline-none focus-visible:ring-2"
                 >
                   <span className="min-w-0 font-medium break-words" dir="auto">
                     {row.name}

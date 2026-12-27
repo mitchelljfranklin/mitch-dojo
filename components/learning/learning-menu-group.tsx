@@ -22,8 +22,8 @@ export function LearningMenuGroup({
         });
       }}
     >
-      <summary className="hover:bg-muted flex cursor-pointer list-none items-center justify-between gap-2 rounded-md px-2 py-1 text-sm font-medium [&::-webkit-details-marker]:hidden">
-        <span>{label}</span>
+      <summary className="hover:bg-muted focus-visible:ring-ring/50 flex cursor-pointer list-none items-center justify-between gap-2 rounded-md px-2 py-1 text-sm font-medium outline-none focus-visible:ring-2 [&::-webkit-details-marker]:hidden">
+        <span dir="auto">{label}</span>
         <ChevronRight
           className="learning-menu-chevron text-muted-foreground size-3.5 shrink-0 rtl:rotate-180"
           aria-hidden

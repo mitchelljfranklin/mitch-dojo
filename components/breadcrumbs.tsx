@@ -1,5 +1,6 @@
-import Link from "next/link";
 import { getTranslations } from "next-intl/server";
+
+import { Link } from "@/components/ui/link";
 
 type BreadcrumbSegment = {
   label: string;
@@ -19,10 +20,7 @@ export async function Breadcrumbs({
       aria-label={translateCommon("breadcrumb")}
       className="flex items-center gap-1.5 text-sm"
     >
-      <Link
-        href="/dashboard"
-        className="text-muted-foreground hover:text-foreground transition-colors"
-      >
+      <Link href="/dashboard" variant="muted" className="transition-colors">
         {translate("dashboard")}
       </Link>
       {segments.map((segment) => (
@@ -35,7 +33,8 @@ export async function Breadcrumbs({
           {segment.href ? (
             <Link
               href={segment.href}
-              className="text-muted-foreground hover:text-foreground max-w-48 truncate transition-colors"
+              variant="muted"
+              className="max-w-48 truncate transition-colors"
             >
               {segment.label}
             </Link>

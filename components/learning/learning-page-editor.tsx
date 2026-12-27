@@ -1,15 +1,20 @@
 "use client";
 
+import { ActionForm } from "@/components/action-form";
+
 import { useActionState, useState } from "react";
 import { useTranslations } from "next-intl";
+import { Save } from "lucide-react";
 
+import { InfoCallout } from "@/components/info-callout";
 import { MarkdownContent } from "@/components/learning/markdown-content";
 import { MarkdownEditor } from "@/components/learning/markdown-editor";
 import { LearningRulesEditor } from "@/components/learning/learning-rules-editor";
 import { LearningStudentGrantsEditor } from "@/components/learning/learning-student-grants-editor";
-import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { SubmitButton } from "@/components/ui/submit-button";
 import { useActionFeedback } from "@/hooks/use-action-feedback";
 import {
   updateLearningPageAction,
@@ -74,14 +79,11 @@ export function LearningPageEditor({
         <p className="text-muted-foreground rounded-md border p-3 text-sm">
           {translate("readOnlyPublished")}
         </p>
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">
-            {page.title}
-          </h1>
-          {page.summary ? (
-            <p className="text-muted-foreground mt-1 text-sm">{page.summary}</p>
-          ) : null}
-        </div>
+        {page.summary ? (
+          <p className="text-muted-foreground text-sm" dir="auto">
+            {page.summary}
+          </p>
+        ) : null}
         {page.kind === "SCHEDULE" ? (
           <p className="text-muted-foreground rounded-md border p-3 text-sm">
             {translate("form.scheduleNote")}
@@ -93,13 +95,18 @@ export function LearningPageEditor({
     );
   }
   return (
-    <form action={formAction} className="flex flex-col gap-6">
+    <ActionForm action={formAction} className="flex flex-col gap-6">
       <input type="hidden" name="pageId" value={page.id} />
 
       <div className="flex justify-end">
-        <Button type="submit" disabled={isPending}>
+        <SubmitButton
+          type="submit"
+          pending={isPending}
+          disabled={isPending}
+          icon={<Save className="size-4" aria-hidden="true" />}
+        >
           {isPending ? translate("form.saving") : translate("form.save")}
-        </Button>
+        </SubmitButton>
       </div>
 
       <div className="grid gap-3 md:grid-cols-2">
@@ -108,6 +115,7 @@ export function LearningPageEditor({
           <Input
             id="page-title"
             name="title"
+            dir="auto"
             value={title}
             onChange={(event) => setTitle(event.target.value)}
             required
@@ -119,6 +127,7 @@ export function LearningPageEditor({
           <Input
             id="page-menu-label"
             name="menuLabel"
+            dir="auto"
             value={menuLabel}
             onChange={(event) => setMenuLabel(event.target.value)}
             maxLength={80}
@@ -132,7 +141,7 @@ export function LearningPageEditor({
           <select
             id="page-kind"
             name="kind"
-            className="border-input bg-background h-9 rounded-md border px-2 text-sm"
+            className="border-input bg-background focus-visible:border-ring focus-visible:ring-ring/50 h-9 w-full rounded-md border px-2 text-sm outline-none focus-visible:ring-2"
             value={kind}
             onChange={(event) =>
               setKind(event.target.value as "CONTENT" | "GROUP" | "SCHEDULE")
@@ -148,7 +157,7 @@ export function LearningPageEditor({
           <select
             id="page-parent"
             name="parentId"
-            className="border-input bg-background h-9 rounded-md border px-2 text-sm"
+            className="border-input bg-background focus-visible:border-ring focus-visible:ring-ring/50 h-9 w-full rounded-md border px-2 text-sm outline-none focus-visible:ring-2"
             value={parentId}
             onChange={(event) => setParentId(event.target.value)}
           >
@@ -166,6 +175,7 @@ export function LearningPageEditor({
           <Input
             id="page-slug"
             name="slug"
+            dir="ltr"
             value={slug}
             onChange={(event) => setSlug(event.target.value)}
             disabled={kind !== "CONTENT"}
@@ -195,18 +205,18 @@ export function LearningPageEditor({
         <Input
           id="page-summary"
           name="summary"
+          dir="auto"
           value={summary}
           onChange={(event) => setSummary(event.target.value)}
           maxLength={300}
         />
       </div>
 
-      <label className="flex items-center gap-2 text-sm">
-        <input
-          type="checkbox"
+      <label className="flex w-fit items-center gap-2 text-sm">
+        <Checkbox
           name="showInMenu"
           checked={showInMenu}
-          onChange={(event) => setShowInMenu(event.target.checked)}
+          onCheckedChange={(checked) => setShowInMenu(checked === true)}
         />
         {translate("form.showInMenu")}
       </label>
@@ -240,6 +250,7 @@ export function LearningPageEditor({
           <Input
             id="page-video"
             name="videoUrl"
+            dir="ltr"
             value={videoUrl}
             onChange={(event) => setVideoUrl(event.target.value)}
             maxLength={300}
@@ -248,9 +259,9 @@ export function LearningPageEditor({
           <p className="text-muted-foreground text-xs">
             {translate("form.videoHint")}
           </p>
-          <p className="rounded-md border border-amber-300 bg-amber-50 p-2 text-xs text-amber-950 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-100">
+          <InfoCallout tone="warning">
             {translate("form.videoWarning")}
-          </p>
+          </InfoCallout>
         </div>
       ) : (
         <input type="hidden" name="videoUrl" value={page.videoId ?? ""} />
@@ -280,11 +291,16 @@ export function LearningPageEditor({
         </p>
       ) : null}
 
-      <div>
-        <Button type="submit" disabled={isPending}>
+      <div className="border-border/60 flex items-center justify-end gap-2 border-t pt-4">
+        <SubmitButton
+          type="submit"
+          pending={isPending}
+          disabled={isPending}
+          icon={<Save className="size-4" aria-hidden="true" />}
+        >
           {isPending ? translate("form.saving") : translate("form.save")}
-        </Button>
+        </SubmitButton>
       </div>
-    </form>
+    </ActionForm>
   );
 }

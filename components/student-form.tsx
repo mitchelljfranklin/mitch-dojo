@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { Save, Trash2 } from "lucide-react";
 
 import { ActionForm } from "@/components/action-form";
+import { ConfirmDialog } from "@/components/confirm-dialog";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
@@ -12,6 +13,7 @@ import { FormField } from "@/components/ui/form-field";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { Textarea } from "@/components/ui/textarea";
 import { useActionFeedback } from "@/hooks/use-action-feedback";
+import { localCalendarDateIso } from "@/lib/calendar-date";
 import { COUNTRIES, countryName } from "@/lib/countries";
 import {
   GUARDIAN_RELATIONSHIPS,
@@ -178,7 +180,11 @@ function StudentFormInner({
   const dateValue = values?.dateOfBirth ?? "";
 
   return (
-    <ActionForm action={formAction} className="flex flex-col gap-6">
+    <ActionForm
+      id="student-form"
+      action={formAction}
+      className="flex flex-col gap-6"
+    >
       {studentId ? (
         <input type="hidden" name="studentId" value={studentId} />
       ) : null}
@@ -230,7 +236,7 @@ function StudentFormInner({
             name="dateOfBirth"
             type="date"
             defaultValue={dateValue}
-            max={new Date().toISOString().slice(0, 10)}
+            max={localCalendarDateIso()}
           />
         </FormField>
         <FormField label={translate("status")} htmlFor="status">
@@ -238,7 +244,7 @@ function StudentFormInner({
             id="status"
             name="status"
             defaultValue={values?.status ?? "TRIAL"}
-            className="border-input bg-background h-9 rounded-md border px-3 text-sm"
+            className="border-input bg-background focus-visible:border-ring focus-visible:ring-ring/50 h-9 w-full rounded-md border px-3 text-sm outline-none focus-visible:ring-2"
           >
             {STUDENT_STATUSES.map((status) => (
               <option key={status} value={status}>
@@ -297,7 +303,7 @@ function StudentFormInner({
               id="country"
               name="country"
               defaultValue={values?.country ?? defaultCountry}
-              className="border-input bg-background h-9 rounded-md border px-3 text-sm"
+              className="border-input bg-background focus-visible:border-ring focus-visible:ring-ring/50 h-9 w-full rounded-md border px-3 text-sm outline-none focus-visible:ring-2"
             >
               <option value="">{translate("none")}</option>
               {COUNTRIES.map((code) => (
@@ -349,7 +355,7 @@ function StudentFormInner({
               id="guardianRelationship"
               name="guardianRelationship"
               defaultValue={values?.guardianRelationship ?? ""}
-              className="border-input bg-background h-9 rounded-md border px-3 text-sm"
+              className="border-input bg-background focus-visible:border-ring focus-visible:ring-ring/50 h-9 w-full rounded-md border px-3 text-sm outline-none focus-visible:ring-2"
             >
               <option value="">{translate("notStated")}</option>
               {GUARDIAN_RELATIONSHIPS.map((relationship) => (
@@ -484,7 +490,7 @@ function StudentFormInner({
               name="primaryLocationId"
               value={primaryLocationId}
               onChange={(event) => setPrimaryLocationId(event.target.value)}
-              className="border-input bg-background h-9 rounded-md border px-3 text-sm"
+              className="border-input bg-background focus-visible:border-ring focus-visible:ring-ring/50 h-9 w-full rounded-md border px-3 text-sm outline-none focus-visible:ring-2"
             >
               <option value="">{translate("choose")}</option>
               {locations
@@ -557,7 +563,7 @@ function StudentFormInner({
               id="householdId"
               name="householdId"
               defaultValue={values?.householdId ?? ""}
-              className="border-input bg-background h-9 w-full rounded-md border px-3 text-sm"
+              className="border-input bg-background focus-visible:border-ring focus-visible:ring-ring/50 h-9 w-full rounded-md border px-3 text-sm outline-none focus-visible:ring-2"
             >
               <option value="">{translate("noHousehold")}</option>
               {households.map((household) => (
@@ -579,21 +585,27 @@ function StudentFormInner({
               alt={translate("photoAlt")}
               className="size-16 rounded-md border object-cover"
             />
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              className="text-destructive-text w-fit"
-              onClick={() => {
+            <ConfirmDialog
+              title={translate("removePhotoTitle")}
+              description={translate("removePhotoDescription")}
+              confirmLabel={translate("removePhoto")}
+              onConfirm={() => {
                 const input = document.querySelector(
                   'input[name="removePhoto"]',
                 ) as HTMLInputElement | null;
                 if (input) input.value = "true";
               }}
             >
-              <Trash2 aria-hidden="true" className="size-4" />
-              {translate("removePhoto")}
-            </Button>
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                className="text-destructive-text w-fit"
+              >
+                <Trash2 aria-hidden="true" className="size-4" />
+                {translate("removePhoto")}
+              </Button>
+            </ConfirmDialog>
           </div>
         ) : null}
         <FormField
@@ -627,7 +639,7 @@ function StudentFormInner({
         </p>
       ) : null}
 
-      <div className="flex items-center gap-3">
+      <div className="border-border/60 flex items-center justify-end gap-3 border-t pt-4">
         <SubmitButton
           type="submit"
           disabled={isPending}

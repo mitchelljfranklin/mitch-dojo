@@ -3,10 +3,10 @@
 import { useMemo, useState } from "react";
 import { useFormStatus } from "react-dom";
 import { useFormatter, useTranslations } from "next-intl";
-import { CalendarDays, Loader2 } from "lucide-react";
+import { CalendarDays } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { SubmitButton } from "@/components/ui/submit-button";
 import { FormField } from "@/components/ui/form-field";
 import { Label } from "@/components/ui/label";
 import {
@@ -120,20 +120,37 @@ function BookingFormFields({
             label={`${forChild ? translate("childFirstName") : translate("firstName")} *`}
             htmlFor="firstName"
           >
-            <Input id="firstName" name="firstName" required maxLength={60} />
+            <Input
+              id="firstName"
+              name="firstName"
+              dir="auto"
+              required
+              maxLength={60}
+            />
           </FormField>
           <FormField
             label={`${forChild ? translate("childLastName") : translate("lastName")} *`}
             htmlFor="lastName"
           >
-            <Input id="lastName" name="lastName" required maxLength={60} />
+            <Input
+              id="lastName"
+              name="lastName"
+              dir="auto"
+              required
+              maxLength={60}
+            />
           </FormField>
         </div>
 
         {forChild ? (
           <div className="grid gap-4 sm:grid-cols-2">
             <FormField label={translate("guardianName")} htmlFor="guardianName">
-              <Input id="guardianName" name="guardianName" maxLength={60} />
+              <Input
+                id="guardianName"
+                name="guardianName"
+                dir="auto"
+                maxLength={60}
+              />
             </FormField>
             <FormField
               label={translate("guardianRelationship")}
@@ -162,13 +179,25 @@ function BookingFormFields({
           label={forChild ? translate("guardianEmail") : translate("email")}
           htmlFor="booking-email"
         >
-          <Input id="booking-email" name="email" type="email" maxLength={120} />
+          <Input
+            id="booking-email"
+            name="email"
+            type="email"
+            dir="auto"
+            maxLength={120}
+          />
         </FormField>
         <FormField
           label={forChild ? translate("guardianPhone") : translate("phone")}
           htmlFor="booking-phone"
         >
-          <Input id="booking-phone" name="phone" type="tel" maxLength={40} />
+          <Input
+            id="booking-phone"
+            name="phone"
+            type="tel"
+            dir="auto"
+            maxLength={40}
+          />
         </FormField>
         <p className="text-muted-foreground text-xs">
           {forChild
@@ -260,19 +289,14 @@ function BookingFormFields({
           )}
         </FormField>
 
-        <Button type="submit" size="lg" disabled={pending}>
-          {pending ? (
-            <>
-              <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-              {translate("submitting")}
-            </>
-          ) : (
-            <>
-              <CalendarDays className="size-4" aria-hidden="true" />
-              {translate("submit")}
-            </>
-          )}
-        </Button>
+        <SubmitButton
+          type="submit"
+          size="lg"
+          pending={pending}
+          icon={<CalendarDays className="size-4" aria-hidden="true" />}
+        >
+          {pending ? translate("submitting") : translate("submit")}
+        </SubmitButton>
       </fieldset>
 
       {pending ? (
@@ -281,10 +305,6 @@ function BookingFormFields({
           aria-live="polite"
           className="bg-background/90 absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 rounded-md p-6 text-center backdrop-blur-sm"
         >
-          <Loader2
-            className="text-primary-text size-8 animate-spin"
-            aria-hidden="true"
-          />
           <div>
             <p className="font-medium">{translate("submitting")}</p>
             <p className="text-muted-foreground mt-1 text-sm">

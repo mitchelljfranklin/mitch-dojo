@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import { Receipt } from "lucide-react";
+import { Receipt, RotateCcw } from "lucide-react";
 
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { FlashToast } from "@/components/flash-toast";
 import { PageHeader } from "@/components/page-header";
 import { SectionCard } from "@/components/section-card";
-import { FilterBar } from "@/components/filter-bar";
+import { FilterBar, FilterField } from "@/components/filter-bar";
+import { Button } from "@/components/ui/button";
+import { Link } from "@/components/ui/link";
 import { TableFrame } from "@/components/data-table-shell";
 import { EmptyState } from "@/components/empty-state";
 import { Pagination } from "@/components/pagination";
@@ -21,7 +23,8 @@ import {
   listInvoices,
   listActivePlansForSelection,
 } from "@/lib/db/memberships";
-import { prisma } from "@/lib/prisma";
+import { listAssignableLocations } from "@/lib/db/locations";
+import { listInvoiceableStudents } from "@/lib/db/students";
 import { getMembershipsSettings } from "@/lib/settings";
 
 export const dynamic = "force-dynamic";
@@ -83,21 +86,15 @@ export default async function InvoicesPage({
     balanceCents: invoice.financials.balanceCents,
   }));
 
-  const [invoiceStudents, invoicePlans, invoiceLocations] = await Promise.all([
-    canEdit
-      ? prisma.student.findMany({
-          where: { status: { in: ["ACTIVE", "TRIAL"] } },
-          select: { id: true, firstName: true, lastName: true },
-          orderBy: [{ lastName: "asc" }, { firstName: "asc" }],
-        })
-      : Promise.resolve([]),
+  const [invoiceStudents, invoicePlans, allLocations] = await Promise.all([
+    canEdit ? listInvoiceableStudents() : Promise.resolve([]),
     canEdit ? listActivePlansForSelection() : Promise.resolve([]),
-    prisma.location.findMany({
-      where: { isActive: true },
-      select: { id: true, name: true },
-      orderBy: { name: "asc" },
-    }),
+    listAssignableLocations(),
   ]);
+  const invoiceLocations = allLocations.filter((location) => location.isActive);
+  const hasFilters = Boolean(
+    search || statusFilter || overdueOnly || studentId || locationFilter,
+  );
 
   return (
     <div className="flex flex-col gap-6">
@@ -133,9 +130,14 @@ export default async function InvoicesPage({
         />
         <form className="flex flex-wrap items-center gap-3">
           {search ? <input type="hidden" name="q" value={search} /> : null}
-          <div className="w-40">
+          <FilterField
+            label={translate("filters.statusAria")}
+            htmlFor="invoices-status"
+            className="w-40"
+          >
             <AutoSubmitSelect
               key={`status-${query.status ?? "ALL"}`}
+              id="invoices-status"
               name="status"
               defaultValue={query.status ?? "ALL"}
               ariaLabel={translate("filters.statusAria")}
@@ -147,10 +149,15 @@ export default async function InvoicesPage({
                 { value: "VOID", label: translate("filters.void") },
               ]}
             />
-          </div>
-          <div className="w-44">
+          </FilterField>
+          <FilterField
+            label={translate("filters.locationAria")}
+            htmlFor="invoices-location"
+            className="w-44"
+          >
             <AutoSubmitSelect
               key={`location-${locationFilter ?? "ALL"}`}
+              id="invoices-location"
               name="location"
               defaultValue={locationFilter ?? "ALL"}
               ariaLabel={translate("filters.locationAria")}
@@ -162,16 +169,26 @@ export default async function InvoicesPage({
                 })),
               ]}
             />
-          </div>
+          </FilterField>
         </form>
       </FilterBar>
 
       {rows.length === 0 ? (
         <EmptyState
           icon="invoices"
-          title={translate("empty")}
+          title={hasFilters ? translate("empty") : translate("emptyFirst")}
           description=""
           compact
+          action={
+            hasFilters ? (
+              <Button asChild size="sm" variant="outline">
+                <Link href="/memberships/invoices" variant="unstyled">
+                  <RotateCcw className="size-4" aria-hidden="true" />
+                  {translate("filters.clear")}
+                </Link>
+              </Button>
+            ) : undefined
+          }
         />
       ) : (
         <SectionCard flush>

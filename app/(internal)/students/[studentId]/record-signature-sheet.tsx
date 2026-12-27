@@ -2,8 +2,9 @@
 
 import { useActionState } from "react";
 import { useTranslations } from "next-intl";
-import { Pencil, Save } from "lucide-react";
+import { CheckCircle2, Pencil, Save } from "lucide-react";
 
+import { ActionForm } from "@/components/action-form";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FormField } from "@/components/ui/form-field";
@@ -37,6 +38,79 @@ function todayIsoDate(): string {
     .slice(0, 10);
 }
 
+function RecordSignatureForm({
+  studentId,
+  documentId,
+  activeVersion,
+  onClose,
+}: Omit<RecordSignatureSheetProps, "documentLabel"> & {
+  onClose: () => void;
+}) {
+  const translate = useTranslations("Students.signature");
+  const translateCommon = useTranslations("Common");
+  const [state, formAction, isPending] = useActionState<
+    AgreementSignatureState,
+    FormData
+  >(recordAgreementSignatureAction, undefined);
+  useActionFeedback(state);
+  const saved = state !== undefined && "ok" in state && state.ok;
+
+  return (
+    <ActionForm action={formAction} className="flex flex-col gap-4 px-4">
+      <input type="hidden" name="studentId" value={studentId} />
+      <input type="hidden" name="documentId" value={documentId} />
+      <FormField label={translate("who")} htmlFor={`signedBy-${documentId}`}>
+        <Input
+          id={`signedBy-${documentId}`}
+          name="signedByName"
+          dir="auto"
+          required
+          placeholder={translate("whoPlaceholder")}
+        />
+      </FormField>
+      <FormField
+        label={translate("date")}
+        htmlFor={`signedAt-${documentId}`}
+        helpText={translate("versionNote", { version: activeVersion })}
+      >
+        <Input
+          id={`signedAt-${documentId}`}
+          name="signedAt"
+          type="date"
+          defaultValue={todayIsoDate()}
+          max={todayIsoDate()}
+        />
+      </FormField>
+      {state && !state.ok ? (
+        <p className="text-destructive-text text-sm" role="alert">
+          {state.message}
+        </p>
+      ) : null}
+      {saved && state && state.message ? (
+        <p className="text-success-text text-sm" role="status">
+          {state.message}
+        </p>
+      ) : null}
+      <SheetFooter className="px-0">
+        {saved ? (
+          <Button type="button" onClick={onClose}>
+            <CheckCircle2 aria-hidden="true" className="size-4" />
+            {translateCommon("done")}
+          </Button>
+        ) : (
+          <SubmitButton
+            pending={isPending}
+            disabled={isPending}
+            icon={<Save aria-hidden="true" className="size-4" />}
+          >
+            {isPending ? translate("recording") : translate("submit")}
+          </SubmitButton>
+        )}
+      </SheetFooter>
+    </ActionForm>
+  );
+}
+
 export function RecordSignatureSheet({
   studentId,
   documentId,
@@ -44,12 +118,7 @@ export function RecordSignatureSheet({
   activeVersion,
 }: RecordSignatureSheetProps) {
   const translate = useTranslations("Students.signature");
-  const { open, setOpen, onOpenChange, triggerRef } = useActionSheet();
-  const [state, formAction, isPending] = useActionState<
-    AgreementSignatureState,
-    FormData
-  >(recordAgreementSignatureAction, undefined);
-  useActionFeedback(state);
+  const { open, setOpen, close, onOpenChange, triggerRef } = useActionSheet();
 
   return (
     <>
@@ -64,58 +133,20 @@ export function RecordSignatureSheet({
         {translate("record")}
       </Button>
       <Sheet open={open} onOpenChange={onOpenChange}>
-        <SheetContent
-          key={open ? "open" : "closed"}
-          className="w-full overflow-y-auto sm:max-w-md"
-        >
+        <SheetContent className="w-full overflow-y-auto sm:max-w-md">
           <SheetHeader>
             <SheetTitle>
               {translate("title", { document: documentLabel })}
             </SheetTitle>
             <SheetDescription>{translate("description")}</SheetDescription>
           </SheetHeader>
-          <form action={formAction} className="flex flex-col gap-4">
-            <input type="hidden" name="studentId" value={studentId} />
-            <input type="hidden" name="documentId" value={documentId} />
-            <FormField
-              label={translate("who")}
-              htmlFor={`signedBy-${documentId}`}
-            >
-              <Input
-                id={`signedBy-${documentId}`}
-                name="signedByName"
-                required
-                placeholder={translate("whoPlaceholder")}
-              />
-            </FormField>
-            <FormField
-              label={translate("date")}
-              htmlFor={`signedAt-${documentId}`}
-              helpText={translate("versionNote", { version: activeVersion })}
-            >
-              <Input
-                id={`signedAt-${documentId}`}
-                name="signedAt"
-                type="date"
-                defaultValue={todayIsoDate()}
-                max={todayIsoDate()}
-              />
-            </FormField>
-            {state && !state.ok ? (
-              <p className="text-destructive-text text-sm" role="alert">
-                {state.message}
-              </p>
-            ) : null}
-            <SheetFooter>
-              <SubmitButton
-                pending={isPending}
-                disabled={isPending}
-                icon={<Save aria-hidden="true" className="size-4" />}
-              >
-                {isPending ? translate("recording") : translate("submit")}
-              </SubmitButton>
-            </SheetFooter>
-          </form>
+          <RecordSignatureForm
+            key={`${open ? "open" : "closed"}:${documentId}`}
+            studentId={studentId}
+            documentId={documentId}
+            activeVersion={activeVersion}
+            onClose={close}
+          />
         </SheetContent>
       </Sheet>
     </>

@@ -6,7 +6,7 @@ import { CheckCircle2, UserRound } from "lucide-react";
 
 import { BrandMark } from "@/components/brand-mark";
 import { LocaleSwitcher } from "@/components/locale-switcher";
-import { Button } from "@/components/ui/button";
+import { SubmitButton } from "@/components/ui/submit-button";
 import { SectionCard } from "@/components/section-card";
 import { getClientIp } from "@/lib/client-ip";
 import {
@@ -164,7 +164,7 @@ export default async function CheckinPage({
                     {session.startTime}–{session.endTime}
                   </span>
                   {session.trainerName ? (
-                    <span> · {session.trainerName}</span>
+                    <span dir="auto"> · {session.trainerName}</span>
                   ) : null}
                 </>
               }
@@ -179,6 +179,7 @@ export default async function CheckinPage({
                 action={checkInAction}
                 kiosk={kiosk}
                 emptyLabel={translate("noStudents")}
+                checkedInLabel={translate("checkedIn")}
               />
             </SectionCard>
           ))}
@@ -195,6 +196,7 @@ function CheckinSessionGroup({
   action,
   kiosk,
   emptyLabel,
+  checkedInLabel,
 }: {
   token: string;
   sessionId: string;
@@ -202,6 +204,7 @@ function CheckinSessionGroup({
   action: (formData: FormData) => Promise<void>;
   kiosk: boolean;
   emptyLabel: string;
+  checkedInLabel: string;
 }) {
   return (
     <div className="flex flex-wrap gap-2">
@@ -210,11 +213,24 @@ function CheckinSessionGroup({
           <input type="hidden" name="token" value={token} />
           <input type="hidden" name="sessionId" value={sessionId} />
           <input type="hidden" name="studentId" value={student.studentId} />
-          <Button
+          <input type="hidden" name="kiosk" value={kiosk ? "1" : ""} />
+          <SubmitButton
             type="submit"
             disabled={student.checkedIn}
+            aria-label={
+              student.checkedIn
+                ? `${student.name} — ${checkedInLabel}`
+                : undefined
+            }
             variant={student.checkedIn ? "secondary" : "outline"}
             size={kiosk ? "lg" : "sm"}
+            icon={
+              student.checkedIn ? (
+                <CheckCircle2 className="size-4" aria-hidden="true" />
+              ) : (
+                <UserRound className="size-4" aria-hidden="true" />
+              )
+            }
             className={`max-w-full rounded-full border whitespace-normal transition-colors ${
               kiosk
                 ? "h-auto px-6 py-4 text-xl"
@@ -225,14 +241,11 @@ function CheckinSessionGroup({
                 : "hover:bg-accent hover:border-primary/40"
             }`}
           >
-            {student.checkedIn ? (
-              <CheckCircle2 className="size-4" aria-hidden="true" />
-            ) : (
-              <UserRound className="size-4" aria-hidden="true" />
-            )}
-            {student.checkedIn ? <span className="sr-only">✓ </span> : null}
             <span dir="auto">{student.name}</span>
-          </Button>
+            {student.checkedIn ? (
+              <span className="text-xs font-normal">{checkedInLabel}</span>
+            ) : null}
+          </SubmitButton>
         </form>
       ))}
       {students.length === 0 ? (

@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/empty-state";
 import { Input } from "@/components/ui/input";
+import { SubmitButton } from "@/components/ui/submit-button";
 import { FilterBar, FilterField } from "@/components/filter-bar";
 import { Pagination } from "@/components/pagination";
 import {
@@ -181,9 +182,28 @@ export function EmailLogForm({
       </form>
 
       {result.rows.length === 0 ? (
-        <EmptyState icon="email" title={translate("empty")} compact />
+        <EmptyState
+          icon="email"
+          title={
+            filterEntries.length > 0
+              ? translate("empty")
+              : translate("emptyFirst")
+          }
+          description=""
+          compact
+          action={
+            filterEntries.length > 0 ? (
+              <Button asChild variant="outline" size="sm">
+                <Link href="/admin/email-log">
+                  <RotateCcw aria-hidden="true" className="size-4" />
+                  {translate("filters.clear")}
+                </Link>
+              </Button>
+            ) : undefined
+          }
+        />
       ) : (
-        <TableFrame>
+        <TableFrame embedded>
           <Table>
             <TableHeader>
               <TableRow>
@@ -306,15 +326,16 @@ function EmailLogRow({
           {isRetryable(log) ? (
             <form action={formAction}>
               <input type="hidden" name="logId" value={log.id} />
-              <Button
+              <SubmitButton
                 type="submit"
                 size="sm"
                 variant="outline"
+                pending={isPending}
                 disabled={isPending}
+                icon={<RotateCcw aria-hidden="true" className="size-4" />}
               >
-                <RotateCcw aria-hidden="true" className="size-4" />
                 {isPending ? translate("retrying") : translate("retry")}
-              </Button>
+              </SubmitButton>
             </form>
           ) : null}
         </TableCell>

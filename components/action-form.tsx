@@ -1,6 +1,10 @@
 "use client";
 
-import { startTransition, type ComponentPropsWithoutRef } from "react";
+import {
+  startTransition,
+  type ComponentPropsWithoutRef,
+  type Ref,
+} from "react";
 
 type ActionFormProps = Omit<
   ComponentPropsWithoutRef<"form">,
@@ -8,6 +12,7 @@ type ActionFormProps = Omit<
 > & {
   // A `useActionState` dispatcher (or any action that takes FormData).
   action: (formData: FormData) => void;
+  ref?: Ref<HTMLFormElement>;
 };
 
 // A <form> that runs a state-fed action WITHOUT React 19's automatic
@@ -16,9 +21,15 @@ type ActionFormProps = Omit<
 // validation error — losing whatever the user had typed. Dispatching the
 // action ourselves (inside a transition, so isPending still works) keeps the
 // values in place so a failed save can be corrected.
-export function ActionForm({ action, children, ...props }: ActionFormProps) {
+export function ActionForm({
+  action,
+  children,
+  ref,
+  ...props
+}: ActionFormProps) {
   return (
     <form
+      ref={ref}
       {...props}
       onSubmit={(event) => {
         event.preventDefault();

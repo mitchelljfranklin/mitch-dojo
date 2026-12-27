@@ -3,10 +3,11 @@
 import { useEffect, useMemo, useState } from "react";
 import { useActionState } from "react";
 import { useTranslations } from "next-intl";
-import { Pencil, Plus, Save, Trash2, X } from "lucide-react";
+import { Pencil, Plus, RotateCcw, Save, Trash2, X } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { ActionForm } from "@/components/action-form";
+import { SubmitButton } from "@/components/ui/submit-button";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
@@ -184,10 +185,14 @@ function NewTrainerForm({
         </p>
       ) : null}
       <SheetFooter className="px-0">
-        <Button type="submit" disabled={isPending}>
-          <Plus aria-hidden="true" className="size-4" />
+        <SubmitButton
+          type="submit"
+          pending={isPending}
+          disabled={isPending}
+          icon={<Plus aria-hidden="true" className="size-4" />}
+        >
           {isPending ? translate("creating") : translate("create")}
-        </Button>
+        </SubmitButton>
         <Button type="button" variant="outline" onClick={onClose}>
           <X aria-hidden="true" className="size-4" />
           {translate("cancel")}
@@ -262,14 +267,15 @@ function EditTrainerForm({
       </div>
 
       <SheetFooter className="px-0">
-        <Button
+        <SubmitButton
           type="submit"
           form={`edit-trainer-${trainer.id}`}
+          pending={isPending}
           disabled={isPending}
+          icon={<Save aria-hidden="true" className="size-4" />}
         >
-          <Save aria-hidden="true" className="size-4" />
           {isPending ? translate("saving") : translate("save")}
-        </Button>
+        </SubmitButton>
         <Button type="button" variant="outline" onClick={onClose}>
           <X aria-hidden="true" className="size-4" />
           {translate("cancel")}
@@ -310,13 +316,17 @@ export function TrainersManager({
   const isOpen = editing === "new" || editingTrainer !== null;
 
   async function openEditor(target: EditorTarget) {
-    setEditing(target);
     if (canEdit) {
-      const response = await fetch("/api/trainers/linkable-users");
-      if (response.ok) {
-        setLinkableUsers((await response.json()) as LinkableUser[]);
+      try {
+        const response = await fetch("/api/trainers/linkable-users");
+        if (response.ok) {
+          setLinkableUsers((await response.json()) as LinkableUser[]);
+        }
+      } catch {
+        setLinkableUsers([]);
       }
     }
+    setEditing(target);
   }
 
   return (
@@ -354,6 +364,25 @@ export function TrainersManager({
             }
             description=""
             compact
+            action={
+              trainers.length === 0 ? (
+                canEdit ? (
+                  <Button size="sm" onClick={() => openEditor("new")}>
+                    <Plus aria-hidden="true" className="size-4" />
+                    {translate("new")}
+                  </Button>
+                ) : undefined
+              ) : (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => setQuery("")}
+                >
+                  <RotateCcw aria-hidden="true" className="size-4" />
+                  {translateCommon("clearSearch")}
+                </Button>
+              )
+            }
           />
         </SectionCard>
       ) : (

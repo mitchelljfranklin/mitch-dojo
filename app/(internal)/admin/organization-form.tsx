@@ -1,11 +1,13 @@
 "use client";
 
+import { ActionForm } from "@/components/action-form";
+
 import { useActionState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Save } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { SubmitButton } from "@/components/ui/submit-button";
 import { FormField } from "@/components/ui/form-field";
 
 import { saveOrganizationSettings, type SettingsActionState } from "./actions";
@@ -47,9 +49,15 @@ function OrganizationFormInner({
   useActionFeedback(state);
 
   return (
-    <form action={formAction} className="grid gap-4 sm:grid-cols-2">
+    <ActionForm action={formAction} className="grid gap-4 sm:grid-cols-2">
       <FormField label={translate("name")} htmlFor="org-name">
-        <Input id="org-name" name="name" defaultValue={name} required />
+        <Input
+          id="org-name"
+          name="name"
+          dir="auto"
+          defaultValue={name}
+          required
+        />
       </FormField>
       <FormField label={translate("supportEmail")} htmlFor="org-support-email">
         <Input
@@ -68,7 +76,7 @@ function OrganizationFormInner({
           id="org-default-locale"
           name="defaultLocale"
           defaultValue={defaultLocale}
-          className="border-input bg-background h-9 w-full rounded-md border px-3 text-sm shadow-xs"
+          className="border-input bg-background focus-visible:border-ring focus-visible:ring-ring/50 h-9 w-full rounded-md border px-3 text-sm outline-none focus-visible:ring-2"
         >
           {LOCALES.map((localeOption) => (
             <option key={localeOption} value={localeOption}>
@@ -86,7 +94,7 @@ function OrganizationFormInner({
           id="org-default-country"
           name="defaultCountry"
           defaultValue={defaultCountry}
-          className="border-input bg-background h-9 w-full rounded-md border px-3 text-sm shadow-xs"
+          className="border-input bg-background focus-visible:border-ring focus-visible:ring-ring/50 h-9 w-full rounded-md border px-3 text-sm outline-none focus-visible:ring-2"
         >
           <option value="">{translate("none")}</option>
           {COUNTRIES.map((code) => (
@@ -96,12 +104,27 @@ function OrganizationFormInner({
           ))}
         </select>
       </FormField>
+      {state && !state.ok ? (
+        <p className="text-destructive-text text-sm sm:col-span-2" role="alert">
+          {state.message}
+        </p>
+      ) : null}
+      {state && state.ok ? (
+        <p className="text-success-text text-sm sm:col-span-2" role="status">
+          {state.message}
+        </p>
+      ) : null}
       <div className="border-border/60 flex items-center justify-end gap-2 border-t pt-4 sm:col-span-2">
-        <Button type="submit" disabled={isPending} size="sm">
-          <Save aria-hidden="true" className="size-4" />
+        <SubmitButton
+          type="submit"
+          pending={isPending}
+          disabled={isPending}
+          size="sm"
+          icon={<Save aria-hidden="true" className="size-4" />}
+        >
           {isPending ? translate("saving") : translate("save")}
-        </Button>
+        </SubmitButton>
       </div>
-    </form>
+    </ActionForm>
   );
 }

@@ -3,12 +3,12 @@
 import { ActionForm } from "@/components/action-form";
 import { useActionState } from "react";
 import { useTranslations } from "next-intl";
-import { KeyRound, Loader2, Save, UserRound } from "lucide-react";
+import { KeyRound, Save, UserRound } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
 import { InfoCallout } from "@/components/info-callout";
 import { SettingsSection } from "@/components/settings-section";
 import { Input } from "@/components/ui/input";
+import { SubmitButton } from "@/components/ui/submit-button";
 import { FormField } from "@/components/ui/form-field";
 import { type ProfileState, updateProfileAction } from "@/lib/actions/profile";
 import { useActionFeedback } from "@/hooks/use-action-feedback";
@@ -131,14 +131,13 @@ function ProfileFormInner({ name, email, hasLocalPassword }: ProfileFormProps) {
       ) : null}
 
       <div className="flex items-center justify-end gap-3">
-        <Button type="submit" disabled={isPending}>
-          {isPending ? (
-            <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-          ) : (
-            <Save className="size-4" aria-hidden="true" />
-          )}
+        <SubmitButton
+          type="submit"
+          pending={isPending}
+          icon={<Save className="size-4" aria-hidden="true" />}
+        >
           {isPending ? translate("saving") : translate("save")}
-        </Button>
+        </SubmitButton>
       </div>
     </ActionForm>
   );

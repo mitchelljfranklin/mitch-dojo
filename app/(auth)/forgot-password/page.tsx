@@ -27,6 +27,7 @@ export default async function ForgotPasswordPage() {
 
   return (
     <SectionCard
+      titleLevel={1}
       title={translate("title")}
       description={translate("description")}
     >

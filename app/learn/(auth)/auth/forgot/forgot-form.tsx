@@ -1,11 +1,13 @@
 "use client";
 
+import { ActionForm } from "@/components/action-form";
+
 import { useActionState } from "react";
 import { useTranslations } from "next-intl";
-import { Loader2, Send } from "lucide-react";
+import { Send } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { SubmitButton } from "@/components/ui/submit-button";
 import { FormField } from "@/components/ui/form-field";
 import {
   requestLearnerPasswordResetAction,
@@ -20,7 +22,7 @@ export function ForgotPasswordForm() {
   >(requestLearnerPasswordResetAction, undefined);
 
   return (
-    <form action={formAction} className="flex flex-col gap-3">
+    <ActionForm action={formAction} className="flex flex-col gap-3">
       <FormField label={translate("email")} htmlFor="forgot-email">
         <Input
           id="forgot-email"
@@ -40,14 +42,13 @@ export function ForgotPasswordForm() {
           {state.message}
         </p>
       ) : null}
-      <Button type="submit" disabled={isPending}>
-        {isPending ? (
-          <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-        ) : (
-          <Send className="size-4" aria-hidden="true" />
-        )}
+      <SubmitButton
+        type="submit"
+        pending={isPending}
+        icon={<Send className="size-4" aria-hidden="true" />}
+      >
         {isPending ? translate("sending") : translate("send")}
-      </Button>
-    </form>
+      </SubmitButton>
+    </ActionForm>
   );
 }

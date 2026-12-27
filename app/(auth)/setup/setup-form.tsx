@@ -1,11 +1,13 @@
 "use client";
 
+import { ActionForm } from "@/components/action-form";
+
 import { useActionState } from "react";
 import { useTranslations } from "next-intl";
-import { Loader2, UserPlus } from "lucide-react";
+import { UserPlus } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { SubmitButton } from "@/components/ui/submit-button";
 import { FormField } from "@/components/ui/form-field";
 
 import { createInitialAdmin, type SetupState } from "./actions";
@@ -20,9 +22,9 @@ export function SetupForm() {
   );
 
   return (
-    <form action={formAction} className="grid gap-4">
+    <ActionForm action={formAction} className="grid gap-4">
       <FormField label={translate("fullName")} htmlFor="name">
-        <Input id="name" name="name" autoComplete="name" required />
+        <Input id="name" name="name" dir="auto" autoComplete="name" required />
       </FormField>
       <FormField label={translate("email")} htmlFor="email">
         <Input
@@ -52,14 +54,13 @@ export function SetupForm() {
           {state.error}
         </p>
       ) : null}
-      <Button type="submit" disabled={isPending}>
-        {isPending ? (
-          <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-        ) : (
-          <UserPlus className="size-4" aria-hidden="true" />
-        )}
+      <SubmitButton
+        type="submit"
+        pending={isPending}
+        icon={<UserPlus className="size-4" aria-hidden="true" />}
+      >
         {isPending ? translate("submitting") : translate("submit")}
-      </Button>
-    </form>
+      </SubmitButton>
+    </ActionForm>
   );
 }

@@ -34,7 +34,11 @@
     "skipToContent": "Pular para o conteúdo",
     "step": "Etapa {number}:",
     "removeConfirmTitle": "Remover este item?",
-    "removeConfirmDescription": "Esta ação não pode ser desfeita."
+    "removeConfirmDescription": "Esta ação não pode ser desfeita.",
+    "done": "Concluído",
+    "print": "Imprimir",
+    "clearSearch": "Limpar pesquisa",
+    "clearFilters": "Limpar filtros"
   },
   "Metadata": {
     "description": "Software de gerenciamento de dojo de código aberto"
@@ -420,7 +424,9 @@
         "legalGuardian": "Responsável legal",
         "carer": "Cuidador",
         "other": "Outro"
-      }
+      },
+      "removePhotoTitle": "Remover foto?",
+      "removePhotoDescription": "A foto atual do aluno será removida ao salvar."
     },
     "detail": {
       "studentsCrumb": "Alunos",
@@ -571,7 +577,9 @@
       "resume": "Continuar ativado (opcional)",
       "resumeNote": "Deixe em branco para retomar manualmente.",
       "submit": "Pausar assinatura",
-      "cancel": "Cancelar"
+      "cancel": "Cancelar",
+      "success": "Matrícula pausada.",
+      "error": "Não foi possível pausar essa matrícula."
     },
     "attachments": {
       "title": "Anexos",
@@ -798,7 +806,9 @@
       "restore": "Restaurar",
       "cancel": "Cancelar",
       "cancelled": "Cancelado",
-      "scheduled": "Agendado"
+      "scheduled": "Agendado",
+      "cancelTitle": "Cancelar esta sessão?",
+      "cancelDescription": "A sessão de {date} será marcada como cancelada. Você pode restaurá-la depois."
     },
     "errors": {
       "invalid": "Verifique os detalhes do curso e tente novamente.",
@@ -1098,7 +1108,9 @@
         },
         "promote": "Promover",
         "absent": "Ausente",
-        "reset": "Reiniciar"
+        "reset": "Reiniciar",
+        "closeTitle": "Fechar esta graduação?",
+        "closeDescription": "Ao fechar, a graduação é bloqueada e os resultados finais são registrados. Não pode ser reaberta nesta tela."
       }
     },
     "import": {
@@ -1239,7 +1251,8 @@
         "paid": "Pago",
         "void": "Vazio",
         "locationAria": "Filtrar faturas por localização",
-        "allLocations": "Todos os locais"
+        "allLocations": "Todos os locais",
+        "clear": "Limpar filtros"
       },
       "status": {
         "OPEN": "Abrir",
@@ -1257,7 +1270,8 @@
         "balance": "Equilíbrio",
         "open": "Abrir",
         "selectAll": "Selecione todas as faturas em aberto",
-        "selectInvoice": "Selecione a fatura {number}"
+        "selectInvoice": "Selecione a fatura {number}",
+        "actions": "Ações"
       },
       "selected": "{count, plural, one {# fatura selecionada} other {# faturas selecionadas}}",
       "clear": "Claro",
@@ -1355,7 +1369,8 @@
         "BANK_TRANSFER": "Transferência bancária",
         "CARD_TERMINAL": "Terminal de cartão",
         "OTHER": "Outro"
-      }
+      },
+      "emptyFirst": "Nenhuma fatura ainda."
     },
     "import": {
       "metaTitle": "Importar matrículas",
@@ -1398,7 +1413,8 @@
       "conversionRate": "Taxa de conversão"
     },
     "filters": {
-      "all": "Todos"
+      "all": "Todos",
+      "open": "Pipeline aberto"
     },
     "stages": {
       "NEW": "Novo",
@@ -1421,7 +1437,8 @@
       "movePlaceholder": "Mude para…",
       "apply": "Aplicar",
       "noLocation": "Sem localização",
-      "days": "{count}d"
+      "days": "{count}d",
+      "emptyFiltered": "Nenhum teste nesta etapa."
     },
     "convert": {
       "button": "Converter",
@@ -1522,7 +1539,9 @@
       "tooLarge": "O documento é muito grande (máximo de 20 MB).",
       "fileType": "Tipo de arquivo .{extension} não é permitido.",
       "fileContent": "O conteúdo do arquivo não corresponde à sua extensão.",
-      "invalid": "Verifique os detalhes de verificação e tente novamente."
+      "invalid": "Verifique os detalhes de verificação e tente novamente.",
+      "loadError": "Não foi possível carregar as verificações.",
+      "retry": "Tentar novamente"
     }
   },
   "Compliance": {
@@ -1558,7 +1577,8 @@
       "location": "Localização",
       "severity": "Gravidade",
       "status": "Status",
-      "view": "Visualizar"
+      "view": "Visualizar",
+      "actions": "Ações"
     },
     "severity": {
       "MINOR": "Menor",
@@ -1660,7 +1680,8 @@
       "revenueTitle": "Receita - últimos 6 meses",
       "revenueDescription": "Pagamentos registrados por mês (regime de caixa).",
       "revenueEmpty": "Nenhum pagamento registrado neste período ainda.",
-      "collected": "Coletado"
+      "collected": "Coletado",
+      "period": "Período"
     }
   },
   "Reports": {
@@ -1999,7 +2020,8 @@
         "missingRecord": "O destinatário original ou registro relacionado não existe mais. Não é possível tentar enviar este e-mail novamente.",
         "retried": "E-mail repetido com sucesso.",
         "retentionSaved": "Retenção de log de e-mail salva."
-      }
+      },
+      "emptyFirst": "Nenhum e-mail enviado ainda."
     },
     "memberships": {
       "metaTitle": "[object Object] — Mensalidades",
@@ -2688,7 +2710,8 @@
         "inactive": "Inativo",
         "addTitle": "Adicionar local",
         "addDescription": "Crie um local dojo ao qual os alunos possam ser atribuídos.",
-        "assigned": "{count, plural, one {# aluno designado} other {# alunos designados}}"
+        "assigned": "{count, plural, one {# aluno designado} other {# alunos designados}}",
+        "clearSearch": "Limpar pesquisa"
       },
       "form": {
         "name": "Nome",
@@ -2872,7 +2895,8 @@
         "label": "Administrador · Agendamento",
         "subtitle": "Agendador e lembretes"
       }
-    }
+    },
+    "description": "Pesquise páginas e vá até elas."
   },
   "Book": {
     "metaTitle": "Agende uma aula experimental gratuita",
@@ -2949,7 +2973,9 @@
       "submitting": "Fazendo login…",
       "tooMany": "Muitas tentativas. Aguarde um momento e tente novamente.",
       "invalid": "E-mail ou senha inválidos.",
-      "ssoWith": "Faça login com {provider}"
+      "ssoWith": "Faça login com {provider}",
+      "resetSuccess": "Senha redefinida. Entre com sua nova senha.",
+      "updatedSuccess": "Conta atualizada. Entre novamente."
     },
     "forgot": {
       "title": "Esqueceu sua senha",
@@ -3008,7 +3034,8 @@
     "tapToCheckIn": "Toque no seu nome para fazer check-in",
     "noStudents": "Nenhum aluno atribuído.",
     "kioskEnter": "Modo quiosque",
-    "kioskExit": "Quiosque de saída"
+    "kioskExit": "Quiosque de saída",
+    "checkedIn": "Registrado"
   },
   "AdminLearning": {
     "metaTitle": "Admin - Aprendizado",
@@ -3366,7 +3393,12 @@
       "none": "Ainda não há faturas.",
       "paid": "Pago",
       "due": "devido {date}",
-      "outstanding": "Fora do comum"
+      "outstanding": "Fora do comum",
+      "open": "Aberta",
+      "overdue": "Vencida",
+      "void": "Anulada",
+      "pdf": "PDF da fatura",
+      "downloadPdfAria": "PDF da fatura — #{number}"
     },
     "details": {
       "title": "Seus detalhes",
@@ -3381,7 +3413,8 @@
       "updated": "Atualizado – assine a nova versão",
       "needed": "Assinatura necessária",
       "signedBy": "Assinado por {name} sobre {date}.",
-      "download": "Baixar PDF"
+      "download": "Baixar PDF",
+      "downloadAria": "Baixar PDF — {title}"
     },
     "statuses": {
       "student": {

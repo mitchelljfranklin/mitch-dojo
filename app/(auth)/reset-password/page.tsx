@@ -38,6 +38,7 @@ export default async function ResetPasswordPage({
   if (!token) {
     return (
       <SectionCard
+        titleLevel={1}
         title={translate("title")}
         description={translate("description")}
       >
@@ -54,6 +55,7 @@ export default async function ResetPasswordPage({
   if (!user) {
     return (
       <SectionCard
+        titleLevel={1}
         title={translate("title")}
         description={translate("description")}
       >
@@ -67,10 +69,11 @@ export default async function ResetPasswordPage({
 
   return (
     <SectionCard
+      titleLevel={1}
       title={translate("title")}
       description={translate("description")}
     >
-      <p className="text-muted-foreground mb-4 text-sm">
+      <p className="text-muted-foreground mb-4 text-sm" dir="auto">
         {translate("forUser", { email: user.email })}
       </p>
       <ResetPasswordForm token={token} />

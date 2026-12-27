@@ -78,12 +78,15 @@ export async function LearningScheduleView({
                         <span className="font-medium tabular-nums">
                           {slot.startTime}–{slot.endTime}
                         </span>
-                        <span>{slot.courseName}</span>
-                        <span className="text-muted-foreground">
+                        <span dir="auto">{slot.courseName}</span>
+                        <span className="text-muted-foreground" dir="auto">
                           {slot.disciplineName}
                         </span>
                       </div>
-                      <span className="text-muted-foreground text-xs">
+                      <span
+                        className="text-muted-foreground text-xs"
+                        dir="auto"
+                      >
                         {slot.locationName}
                         {slot.trainerName
                           ? ` · ${translate("withTrainer", {
@@ -130,9 +133,9 @@ export async function LearningScheduleView({
                   <span className="tabular-nums">
                     {session.startTime}–{session.endTime}
                   </span>
-                  <span>{session.courseName}</span>
+                  <span dir="auto">{session.courseName}</span>
                 </div>
-                <span className="text-muted-foreground text-xs">
+                <span className="text-muted-foreground text-xs" dir="auto">
                   {session.locationName}
                   {session.trainerName
                     ? ` · ${translate("withTrainer", {

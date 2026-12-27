@@ -34,7 +34,11 @@
     "skipToContent": "Vai al contenuto",
     "step": "Fare un passo {number}:",
     "removeConfirmTitle": "Rimuovere questo elemento?",
-    "removeConfirmDescription": "Questa azione non può essere annullata."
+    "removeConfirmDescription": "Questa azione non può essere annullata.",
+    "done": "Fatto",
+    "print": "Stampa",
+    "clearSearch": "Cancella ricerca",
+    "clearFilters": "Cancella filtri"
   },
   "Metadata": {
     "description": "Software di gestione del dojo open source"
@@ -420,7 +424,9 @@
         "legalGuardian": "Tutore legale",
         "carer": "Badante",
         "other": "Altro"
-      }
+      },
+      "removePhotoTitle": "Rimuovere la foto?",
+      "removePhotoDescription": "La foto attuale dello studente verrà rimossa al salvataggio."
     },
     "detail": {
       "studentsCrumb": "Studenti",
@@ -571,7 +577,9 @@
       "resume": "Riprendi il (facoltativo)",
       "resumeNote": "Lascia vuoto per riprendere manualmente.",
       "submit": "Metti in pausa l'abbonamento",
-      "cancel": "Cancellare"
+      "cancel": "Cancellare",
+      "success": "Iscrizione sospesa.",
+      "error": "Impossibile sospendere quell'iscrizione."
     },
     "attachments": {
       "title": "Allegati",
@@ -798,7 +806,9 @@
       "restore": "Ripristinare",
       "cancel": "Cancellare",
       "cancelled": "Annullato",
-      "scheduled": "Programmato"
+      "scheduled": "Programmato",
+      "cancelTitle": "Annullare questa sessione?",
+      "cancelDescription": "La sessione del {date} verrà contrassegnata come annullata. Puoi ripristinarla in seguito."
     },
     "errors": {
       "invalid": "Controlla i dettagli del corso e riprova.",
@@ -1098,7 +1108,9 @@
         },
         "promote": "Promuovere",
         "absent": "Assente",
-        "reset": "Reset"
+        "reset": "Reset",
+        "closeTitle": "Chiudere questo esame?",
+        "closeDescription": "La chiusura blocca l'esame e registra i risultati finali. Non può essere riaperto da questa schermata."
       }
     },
     "import": {
@@ -1239,7 +1251,8 @@
         "paid": "Pagato",
         "void": "Vuoto",
         "locationAria": "Filtra le fatture per località",
-        "allLocations": "Tutte le località"
+        "allLocations": "Tutte le località",
+        "clear": "Cancella filtri"
       },
       "status": {
         "OPEN": "Aprire",
@@ -1257,7 +1270,8 @@
         "balance": "Bilancia",
         "open": "Aprire",
         "selectAll": "Seleziona tutte le fatture aperte",
-        "selectInvoice": "Seleziona fattura {number}"
+        "selectInvoice": "Seleziona fattura {number}",
+        "actions": "Azioni"
       },
       "selected": "{count, plural, one {# fattura selezionata} other {# fatture selezionate}}",
       "clear": "Chiaro",
@@ -1355,7 +1369,8 @@
         "BANK_TRANSFER": "Bonifico bancario",
         "CARD_TERMINAL": "Terminale della carta",
         "OTHER": "Altro"
-      }
+      },
+      "emptyFirst": "Ancora nessuna fattura."
     },
     "import": {
       "metaTitle": "Importa iscrizioni",
@@ -1398,7 +1413,8 @@
       "conversionRate": "Tasso di conversione"
     },
     "filters": {
-      "all": "Tutto"
+      "all": "Tutto",
+      "open": "Pipeline aperta"
     },
     "stages": {
       "NEW": "Nuovo",
@@ -1421,7 +1437,8 @@
       "movePlaceholder": "Spostati in…",
       "apply": "Fare domanda a",
       "noLocation": "Nessuna posizione",
-      "days": "{count}D"
+      "days": "{count}D",
+      "emptyFiltered": "Nessuna prova in questa fase."
     },
     "convert": {
       "button": "Convertire",
@@ -1522,7 +1539,9 @@
       "tooLarge": "Il documento è troppo grande (max 20 MB).",
       "fileType": "Tipo di file.{extension} non è consentito.",
       "fileContent": "Il contenuto del file non corrisponde alla sua estensione.",
-      "invalid": "Controlla i dettagli di verifica e riprova."
+      "invalid": "Controlla i dettagli di verifica e riprova.",
+      "loadError": "Impossibile caricare le verifiche.",
+      "retry": "Riprova"
     }
   },
   "Compliance": {
@@ -1558,7 +1577,8 @@
       "location": "Posizione",
       "severity": "Gravità",
       "status": "Stato",
-      "view": "Visualizzazione"
+      "view": "Visualizzazione",
+      "actions": "Azioni"
     },
     "severity": {
       "MINOR": "Minore",
@@ -1660,7 +1680,8 @@
       "revenueTitle": "Entrate: ultimi 6 mesi",
       "revenueDescription": "Pagamenti registrati mensilmente (in contanti).",
       "revenueEmpty": "Nessun pagamento registrato ancora in questo periodo.",
-      "collected": "Raccolto"
+      "collected": "Raccolto",
+      "period": "Periodo"
     }
   },
   "Reports": {
@@ -1999,7 +2020,8 @@
         "missingRecord": "Il destinatario originale o il record correlato non esiste più: non è possibile riprovare a inviare questa email.",
         "retried": "L'email è stata riprovata con successo.",
         "retentionSaved": "Conservazione del registro email salvata."
-      }
+      },
+      "emptyFirst": "Nessuna email inviata ancora."
     },
     "memberships": {
       "metaTitle": "[object Object] — Iscrizioni",
@@ -2688,7 +2710,8 @@
         "inactive": "Inattivo",
         "addTitle": "Aggiungi posizione",
         "addDescription": "Crea una posizione dojo a cui gli studenti possono essere assegnati.",
-        "assigned": "{count, plural, one {# studente assegnato} other {# studenti assegnati}}"
+        "assigned": "{count, plural, one {# studente assegnato} other {# studenti assegnati}}",
+        "clearSearch": "Cancella ricerca"
       },
       "form": {
         "name": "Nome",
@@ -2872,7 +2895,8 @@
         "label": "Amministrazione · Pianificazione",
         "subtitle": "Pianificatore e promemoria"
       }
-    }
+    },
+    "description": "Cerca pagine e vai direttamente ad esse."
   },
   "Book": {
     "metaTitle": "Prenota una lezione di prova gratuita",
@@ -2949,7 +2973,9 @@
       "submitting": "Accesso…",
       "tooMany": "Troppi tentativi. Attendi un attimo e riprova.",
       "invalid": "E-mail o password non valide.",
-      "ssoWith": "Accedi con {provider}"
+      "ssoWith": "Accedi con {provider}",
+      "resetSuccess": "Password reimpostata. Accedi con la nuova password.",
+      "updatedSuccess": "Account aggiornato. Accedi di nuovo."
     },
     "forgot": {
       "title": "Ha dimenticato la password",
@@ -3008,7 +3034,8 @@
     "tapToCheckIn": "Tocca il tuo nome per effettuare il check-in",
     "noStudents": "Nessuno studente assegnato.",
     "kioskEnter": "Modalità chiosco",
-    "kioskExit": "Esci dal chiosco"
+    "kioskExit": "Esci dal chiosco",
+    "checkedIn": "Registrato"
   },
   "AdminLearning": {
     "metaTitle": "Amministrazione - Didattica",
@@ -3366,7 +3393,12 @@
       "none": "Ancora nessuna fattura.",
       "paid": "Pagato",
       "due": "dovuto {date}",
-      "outstanding": "Eccezionale"
+      "outstanding": "Eccezionale",
+      "open": "Aperta",
+      "overdue": "Scaduta",
+      "void": "Annullata",
+      "pdf": "PDF fattura",
+      "downloadPdfAria": "PDF fattura — #{number}"
     },
     "details": {
       "title": "I tuoi dati",
@@ -3381,7 +3413,8 @@
       "updated": "Aggiornato: firma la nuova versione",
       "needed": "Firma necessaria",
       "signedBy": "Firmato da {name} SU {date}.",
-      "download": "Scarica PDF"
+      "download": "Scarica PDF",
+      "downloadAria": "Scarica PDF — {title}"
     },
     "statuses": {
       "student": {

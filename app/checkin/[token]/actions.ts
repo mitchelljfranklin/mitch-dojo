@@ -17,6 +17,8 @@ export async function checkInAction(formData: FormData): Promise<void> {
   const token = String(formData.get("token") ?? "");
   const sessionId = String(formData.get("sessionId") ?? "");
   const studentId = String(formData.get("studentId") ?? "");
+  const kiosk = formData.get("kiosk") === "1";
+  const kioskQuery = kiosk ? "&kiosk=1" : "";
 
   const requestHeaders = await headers();
   const clientIp = getClientIp(requestHeaders);
@@ -29,10 +31,10 @@ export async function checkInAction(formData: FormData): Promise<void> {
 
   const outcome = await checkInStudent(locationId, sessionId, studentId);
   if (outcome === "suspended") {
-    redirect(`/checkin/${token}?error=suspended`);
+    redirect(`/checkin/${token}?error=suspended${kioskQuery}`);
   }
   if (outcome === "agreements") {
-    redirect(`/checkin/${token}?error=agreements`);
+    redirect(`/checkin/${token}?error=agreements${kioskQuery}`);
   }
   revalidatePath(`/checkin/${token}`);
 }

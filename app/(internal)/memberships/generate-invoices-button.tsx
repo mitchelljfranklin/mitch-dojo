@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { Receipt } from "lucide-react";
 
 import { ActionForm } from "@/components/action-form";
-import { Button } from "@/components/ui/button";
+import { SubmitButton } from "@/components/ui/submit-button";
 import { useActionFeedback } from "@/hooks/use-action-feedback";
 import {
   generateInvoicesNowAction,
@@ -25,12 +25,17 @@ export function GenerateInvoicesButton() {
 
   return (
     <ActionForm action={formAction}>
-      <Button type="submit" variant="outline" disabled={isPending}>
-        <Receipt aria-hidden="true" className="size-4" />
+      <SubmitButton
+        type="submit"
+        variant="outline"
+        pending={isPending}
+        disabled={isPending}
+        icon={<Receipt aria-hidden="true" className="size-4" />}
+      >
         {isPending
           ? translate("actions.generating")
           : translate("actions.generateNow")}
-      </Button>
+      </SubmitButton>
     </ActionForm>
   );
 }

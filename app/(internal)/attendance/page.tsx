@@ -31,6 +31,10 @@ import { requirePermission } from "@/lib/auth";
 import { PERMISSIONS, hasPermission } from "@/lib/permissions";
 import { parsePageParam } from "@/lib/query-params";
 import { isValidIsoDateString } from "@/lib/utils";
+import {
+  calendarDateUtcStart,
+  localCalendarDateIso,
+} from "@/lib/calendar-date";
 import { listSessions } from "@/lib/db/sessions";
 import { listAssignableLocations } from "@/lib/db/locations";
 
@@ -52,9 +56,7 @@ type AttendancePageProps = {
 };
 
 function isoDaysFromToday(days: number): string {
-  const date = new Date();
-  date.setDate(date.getDate() + days);
-  return date.toISOString().slice(0, 10);
+  return localCalendarDateIso(new Date(), days);
 }
 
 export default async function AttendancePage({
@@ -89,8 +91,8 @@ export default async function AttendancePage({
 
   const courseName = query.course?.trim() ?? "";
   const result = await listSessions({
-    fromDate: new Date(`${from}T00:00:00`),
-    toDate: new Date(`${to}T00:00:00`),
+    fromDate: calendarDateUtcStart(from),
+    toDate: calendarDateUtcStart(to),
     courseNameContains: courseName || undefined,
     locationId: location || undefined,
     status: statusFilter,
@@ -238,6 +240,16 @@ export default async function AttendancePage({
               title={translate("empty.title")}
               description={translate("empty.description")}
               compact
+              action={
+                hasFilters ? (
+                  <Button asChild size="sm" variant="outline">
+                    <Link href="/attendance">
+                      <RotateCcw aria-hidden="true" className="size-4" />
+                      {translate("filters.clear")}
+                    </Link>
+                  </Button>
+                ) : undefined
+              }
             />
           </div>
         ) : (

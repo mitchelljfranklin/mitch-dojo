@@ -127,6 +127,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
 
   return (
     <SectionCard
+      titleLevel={1}
       title={translate("title")}
       description={translate("description")}
     >
@@ -134,6 +135,22 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
         {query.error ? (
           <p className="text-destructive-text text-sm" role="alert">
             {translate("denied")}
+          </p>
+        ) : null}
+        {query.reset === "1" ? (
+          <p
+            className="bg-success/10 text-success-text rounded-md p-2 text-sm"
+            role="status"
+          >
+            {translate("resetSuccess")}
+          </p>
+        ) : null}
+        {query.updated === "1" ? (
+          <p
+            className="bg-success/10 text-success-text rounded-md p-2 text-sm"
+            role="status"
+          >
+            {translate("updatedSuccess")}
           </p>
         ) : null}
 

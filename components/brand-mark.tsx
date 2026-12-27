@@ -36,7 +36,10 @@ export async function BrandMark() {
           ) : null}
         </>
       ) : null}
-      <p className="text-muted-foreground text-xs font-medium tracking-wide uppercase">
+      <p
+        className="text-muted-foreground text-xs font-medium tracking-wide uppercase"
+        dir="auto"
+      >
         {organization.name}
       </p>
     </div>

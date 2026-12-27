@@ -4,8 +4,9 @@ import { useActionState } from "react";
 import { useTranslations } from "next-intl";
 import { Save, Send } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
+import { ActionForm } from "@/components/action-form";
 import { Input } from "@/components/ui/input";
+import { SubmitButton } from "@/components/ui/submit-button";
 import { FormField } from "@/components/ui/form-field";
 import { Textarea } from "@/components/ui/textarea";
 import {
@@ -103,7 +104,7 @@ function EmailTemplatesFormInner({ templates }: EmailTemplatesFormProps) {
 
   return (
     <div className="flex flex-col gap-8">
-      <form action={formAction} className="flex flex-col gap-6">
+      <ActionForm action={formAction} className="flex flex-col gap-6">
         <div className="grid gap-6 lg:grid-cols-2">
           {TEMPLATE_FIELDS.map((template) => {
             const subjectName = `${template.key}Subject` as const;
@@ -153,14 +154,18 @@ function EmailTemplatesFormInner({ templates }: EmailTemplatesFormProps) {
           </p>
         ) : null}
         <div className="border-border/60 flex items-center justify-end gap-2 border-t pt-4">
-          <Button type="submit" disabled={isPending}>
-            <Save aria-hidden="true" className="size-4" />
+          <SubmitButton
+            type="submit"
+            pending={isPending}
+            disabled={isPending}
+            icon={<Save aria-hidden="true" className="size-4" />}
+          >
             {isPending ? translate("saving") : translate("save")}
-          </Button>
+          </SubmitButton>
         </div>
-      </form>
+      </ActionForm>
 
-      <form
+      <ActionForm
         action={testAction}
         className="border-border/60 flex max-w-md flex-col gap-4 border-t pt-6"
       >
@@ -185,10 +190,15 @@ function EmailTemplatesFormInner({ templates }: EmailTemplatesFormProps) {
               />
             </FormField>
           </div>
-          <Button type="submit" variant="outline" disabled={isTesting}>
-            <Send aria-hidden="true" className="size-4" />
+          <SubmitButton
+            type="submit"
+            variant="outline"
+            pending={isTesting}
+            disabled={isTesting}
+            icon={<Send aria-hidden="true" className="size-4" />}
+          >
             {isTesting ? translate("sending") : translate("send")}
-          </Button>
+          </SubmitButton>
         </div>
         {testState && !testState.ok ? (
           <p className="text-destructive-text text-sm" role="alert">
@@ -200,7 +210,7 @@ function EmailTemplatesFormInner({ templates }: EmailTemplatesFormProps) {
             {testState.message}
           </p>
         ) : null}
-      </form>
+      </ActionForm>
     </div>
   );
 }

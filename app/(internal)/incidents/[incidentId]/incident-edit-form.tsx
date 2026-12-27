@@ -5,9 +5,9 @@ import { useActionState } from "react";
 import { useTranslations } from "next-intl";
 import { Save } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
+import { SubmitButton } from "@/components/ui/submit-button";
 import { FormField } from "@/components/ui/form-field";
 import {
   Select,
@@ -71,6 +71,7 @@ export function IncidentEditForm({
         <Input
           id="title"
           name="title"
+          dir="auto"
           defaultValue={title}
           required
           maxLength={120}
@@ -187,11 +188,25 @@ export function IncidentEditForm({
           defaultValue={actionsTaken}
         />
       </FormField>
-      <div>
-        <Button type="submit" disabled={isPending}>
-          <Save aria-hidden="true" className="size-4" />
+      {state && "error" in state ? (
+        <p className="text-destructive-text text-sm" role="alert">
+          {state.error}
+        </p>
+      ) : null}
+      {state && "ok" in state && state.ok && state.message ? (
+        <p className="text-success-text text-sm" role="status">
+          {state.message}
+        </p>
+      ) : null}
+      <div className="border-border/60 flex justify-end border-t pt-4">
+        <SubmitButton
+          type="submit"
+          pending={isPending}
+          disabled={isPending}
+          icon={<Save aria-hidden="true" className="size-4" />}
+        >
           {isPending ? translateEdit("saving") : translateEdit("save")}
-        </Button>
+        </SubmitButton>
       </div>
     </ActionForm>
   );
