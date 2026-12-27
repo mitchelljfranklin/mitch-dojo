@@ -471,7 +471,7 @@ function NewInvoiceForm({
                       inputMode="decimal"
                       required
                       value={item.unitPrice}
-                      placeholder="0.00"
+                      placeholder={translate("unitPricePlaceholder")}
                       onChange={(event) =>
                         updateItem(item.key, { unitPrice: event.target.value })
                       }

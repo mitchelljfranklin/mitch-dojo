@@ -10,7 +10,7 @@ The page opens with a summary strip: **Est. MRR** (normalised monthly value of a
 
 The **New plan** / **Edit** sheet explains the consequences of each plan type (recurring generates invoices each period with an optional attendance-gated toggle — first invoice after enrolling always bills; one-off hides period/gate and is billed manually), shows a live plan preview card (name, description, active/inactive badge, type/period/price and gated hint), lets you set the **Active** toggle when creating or editing (persisted), and validates fields inline. Plans with any enrollment (active or historical) show why delete is unavailable so you disable them instead.
 
-Recurring plans show **Disable**/**Enable**; inactive plans stay visible with an **Inactive** badge so you can re-enable them. **Delete** is only offered when a plan has never had any enrollments - plans with active or historical enrollments show a disabled Delete with the reason and must be disabled instead (the server enforces the same rule). One-off items are edited or deleted directly.
+Every plan — recurring or one-off — shows **Disable**/**Enable**; inactive plans stay visible with an **Inactive** badge so you can re-enable them. **Delete** is only offered when a plan has never had any enrollments - plans with active or historical enrollments show a disabled Delete with the reason and must be disabled instead (the server enforces the same rule).
 
 ### Charge only with attendance
 

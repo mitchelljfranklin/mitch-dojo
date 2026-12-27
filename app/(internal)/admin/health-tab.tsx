@@ -345,12 +345,14 @@ export async function HealthTab({ permissions }: { permissions: string[] }) {
           translate("details.lastRun", {
             when: lastRunDate
               ? formatDateTime(lastRunDate)
-              : translate("smtpNever"),
+              : translate("details.smtpNever"),
           }),
         );
         lines.push(
           translate("details.nextRun", {
-            when: nextRun ? formatDateTime(nextRun) : translate("smtpNever"),
+            when: nextRun
+              ? formatDateTime(nextRun)
+              : translate("details.smtpNever"),
           }),
         );
         if (!timezone) {

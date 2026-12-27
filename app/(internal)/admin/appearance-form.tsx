@@ -502,7 +502,7 @@ function AppearanceFormInner({
                   </FormField>
                   {hasLogoDark ? (
                     <div className="flex flex-wrap items-center gap-3">
-                      <span className="border-border bg-foreground inline-flex w-fit rounded-lg border p-1.5">
+                      <span className="border-border inline-flex w-fit rounded-lg border bg-[var(--logo-preview-surface)] p-1.5">
                         <img
                           src={`/api/brand/logo?variant=dark&v=${logoDarkKey}`}
                           alt={translate("logoDark.currentAlt")}

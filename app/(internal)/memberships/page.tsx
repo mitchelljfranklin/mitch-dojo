@@ -286,46 +286,44 @@ export default async function MembershipsPage({
                               enrollmentCount: plan._count.enrollments,
                             }}
                           />
-                          {plan.planType === "RECURRING" || !plan.isActive ? (
-                            <form
-                              id={`toggle-plan-${plan.id}`}
-                              action={toggleMembershipPlanActiveAction}
+                          <form
+                            id={`toggle-plan-${plan.id}`}
+                            action={toggleMembershipPlanActiveAction}
+                          >
+                            <input
+                              type="hidden"
+                              name="planId"
+                              value={plan.id}
+                            />
+                            <input
+                              type="hidden"
+                              name="isActive"
+                              value={plan.isActive ? "false" : "true"}
+                            />
+                            <SubmitButton
+                              type="submit"
+                              size="sm"
+                              variant="ghost"
+                              className="h-8 px-2 text-xs"
+                              icon={
+                                plan.isActive ? (
+                                  <PowerOff
+                                    aria-hidden="true"
+                                    className="size-4"
+                                  />
+                                ) : (
+                                  <Power
+                                    aria-hidden="true"
+                                    className="size-4"
+                                  />
+                                )
+                              }
                             >
-                              <input
-                                type="hidden"
-                                name="planId"
-                                value={plan.id}
-                              />
-                              <input
-                                type="hidden"
-                                name="isActive"
-                                value={plan.isActive ? "false" : "true"}
-                              />
-                              <SubmitButton
-                                type="submit"
-                                size="sm"
-                                variant="ghost"
-                                className="h-8 px-2 text-xs"
-                                icon={
-                                  plan.isActive ? (
-                                    <PowerOff
-                                      aria-hidden="true"
-                                      className="size-4"
-                                    />
-                                  ) : (
-                                    <Power
-                                      aria-hidden="true"
-                                      className="size-4"
-                                    />
-                                  )
-                                }
-                              >
-                                {plan.isActive
-                                  ? translate("row.deactivate")
-                                  : translate("row.activate")}
-                              </SubmitButton>
-                            </form>
-                          ) : null}
+                              {plan.isActive
+                                ? translate("row.deactivate")
+                                : translate("row.activate")}
+                            </SubmitButton>
+                          </form>
                           {plan._count.enrollments === 0 ? (
                             <form
                               id={`delete-plan-${plan.id}`}
