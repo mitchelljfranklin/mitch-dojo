@@ -58,6 +58,7 @@ export default async function AdminIndexPage() {
   const user = await requireAnyPermission([...ADMIN_AREA_PERMISSIONS]);
   const translate = await getTranslations("Admin.home");
   const translateNav = await getTranslations("Nav.admin");
+  const translateAudit = await getTranslations("Admin.audit");
   const formatter = await getFormatter();
   const permissions = user.permissions;
   const canAudit = hasPermission(permissions, PERMISSIONS.AUDIT_VIEW);
@@ -137,6 +138,7 @@ export default async function AdminIndexPage() {
         label: translateNav(`sections.${section.labelKey}`),
         hint: hint?.text,
         hintTone: hint?.tone,
+        keywords: section.keywords,
       };
     }),
   }));
@@ -426,7 +428,9 @@ export default async function AdminIndexPage() {
                   >
                     <span className="flex flex-wrap items-center justify-between gap-2">
                       <span className="text-sm font-medium" dir="auto">
-                        {AUDIT_ACTION_LABELS[entry.action] ?? entry.action}
+                        {translateAudit.has(`actions.${entry.action}`)
+                          ? translateAudit(`actions.${entry.action}`)
+                          : (AUDIT_ACTION_LABELS[entry.action] ?? entry.action)}
                       </span>
                       <span className="text-muted-foreground text-xs tabular-nums">
                         {formatter.relativeTime(entry.createdAt, new Date())}

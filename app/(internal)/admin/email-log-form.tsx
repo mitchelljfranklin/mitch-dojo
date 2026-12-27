@@ -9,6 +9,7 @@ import { ChevronDown, RotateCcw, SlidersHorizontal } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/empty-state";
+import { InfoCallout } from "@/components/info-callout";
 import { Input } from "@/components/ui/input";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { FilterBar, FilterField } from "@/components/filter-bar";
@@ -137,6 +138,10 @@ export function EmailLogForm({
           );
         })}
       </nav>
+
+      <InfoCallout tone="neutral" title={translate("retryPolicy.title")}>
+        {translate("retryPolicy.body")}
+      </InfoCallout>
 
       <form>
         {activeStatus !== "ALL" ? (

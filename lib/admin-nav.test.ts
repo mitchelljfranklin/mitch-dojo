@@ -127,6 +127,19 @@ describe("admin nav definition", () => {
     expect(new Set(labels).size).toBe(labels.length);
   });
 
+  it("provides directory keywords for common search terms", () => {
+    expect(findAdminSectionByHref("/admin/memberships")?.keywords).toContain(
+      "currency",
+    );
+    expect(findAdminSectionByHref("/admin/memberships")?.keywords).toContain(
+      "billing",
+    );
+    expect(findAdminSectionByHref("/admin/email")?.keywords).toContain("smtp");
+    expect(findAdminSectionByHref("/admin/documents")?.keywords).toContain(
+      "agreement",
+    );
+  });
+
   it("has a translated group and section label in every catalog", () => {
     const groupLabels = en.Nav.admin.groups as Record<string, string>;
     const sectionLabels = en.Nav.admin.sections as Record<string, string>;

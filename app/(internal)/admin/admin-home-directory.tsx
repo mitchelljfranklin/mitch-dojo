@@ -16,6 +16,7 @@ export type AdminHomeDirectorySection = {
   href: string;
   hint?: string;
   hintTone?: "ok" | "warn" | "muted";
+  keywords?: string[];
 };
 
 export type AdminHomeDirectoryGroup = {
@@ -44,9 +45,12 @@ export function AdminHomeDirectory({
       .map((group) => ({
         ...group,
         sections: group.sections.filter((section) =>
-          [section.label, section.hint ?? "", group.label].some((value) =>
-            value.toLowerCase().includes(normalized),
-          ),
+          [
+            section.label,
+            section.hint ?? "",
+            section.keywords?.join(" ") ?? "",
+            group.label,
+          ].some((value) => value.toLowerCase().includes(normalized)),
         ),
       }))
       .filter((group) => group.sections.length > 0);

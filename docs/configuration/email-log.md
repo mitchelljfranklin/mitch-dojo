@@ -10,13 +10,13 @@ A summary strip shows **failed in the last 24 hours**, **failed total** and **se
 
 ## Retry
 
-Failed sends get a **Retry** action (`settings:manage`):
+Failed sends get a **Retry** action (`settings:manage`). A **Retry policy** callout above the table lists the supported types — portal links, class reminders, payment reminders, birthdays, trial follow-ups and test emails — and notes that campaigns and invites are not retryable here:
 
 - Tokens are regenerated from **current data** — a retried class reminder uses the session's latest time; a retried portal-link email issues a fresh magic link.
 - The retry is recorded against the same log row, so the history stays in one place.
 - Password-reset emails are **never** retried — reset links are single-use by design; the row explains it is not retryable here.
 - Booking confirmations are **never** retried either — the class details only exist in the booking itself; contact the prospect directly instead.
-- Other non-rebuildable types (campaigns, invites, staff booking alerts) show **Not retryable here** with the reason instead of a Retry button.
+- Other non-rebuildable types (campaigns, invites, staff booking alerts) show **Not retryable here** with the reason instead of a Retry button. The callout summarizes this policy so operators know before sending bulk mail that campaigns cannot be retried from the log.
 
 ## Retention
 
