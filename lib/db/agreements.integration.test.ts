@@ -176,7 +176,7 @@ describe.skipIf(!hasTestDatabase)("agreements", () => {
         signedByName: "Pinned Signer",
         expectedVersion: 0,
       });
-      expect(signed).toBe(true);
+      expect(signed).toBe("signed");
 
       await createDocumentVersion({
         documentId: scratch.id,
@@ -190,7 +190,7 @@ describe.skipIf(!hasTestDatabase)("agreements", () => {
         signedByName: "Stale Signer",
         expectedVersion: 0,
       });
-      expect(stale).toBe(false);
+      expect(stale).toBe("version_changed");
 
       const statuses = await getStudentAgreementStatuses(studentId);
       const status = statuses.find((row) => row.documentId === scratch.id)!;

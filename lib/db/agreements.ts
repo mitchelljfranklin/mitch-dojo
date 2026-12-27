@@ -422,6 +422,8 @@ export async function recordStudentSignature(input: {
   });
 }
 
+export type PortalSignOutcome = "signed" | "unavailable" | "version_changed";
+
 // Portal signing — same upsert, method PORTAL (the portal token identity
 // authorises the write; no staff user involved). When expectedVersion is
 // supplied the signature is only recorded if the document is still on that
@@ -432,7 +434,7 @@ export async function signAgreementViaPortal(input: {
   documentId: string;
   signedByName: string;
   expectedVersion?: number;
-}): Promise<boolean> {
+}): Promise<PortalSignOutcome> {
   return prisma.$transaction(async (tx) => {
     // Lock the document row so a concurrent publish (which updates the same
     // row) either commits first and makes the expected version stale, or waits
@@ -446,13 +448,13 @@ export async function signAgreementViaPortal(input: {
       throw new Error("Document not found.");
     }
     if (!document.enabled) {
-      return false;
+      return "unavailable";
     }
     if (
       input.expectedVersion !== undefined &&
       document.version !== input.expectedVersion
     ) {
-      return false;
+      return "version_changed";
     }
     await tx.studentAgreement.upsert({
       where: {
@@ -477,6 +479,6 @@ export async function signAgreementViaPortal(input: {
         method: "PORTAL",
       },
     });
-    return true;
+    return "signed";
   });
 }

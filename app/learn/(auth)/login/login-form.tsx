@@ -133,9 +133,9 @@ export function LearnerLoginForm({
             />
           </FormField>
           {state && "error" in state ? (
-            <p className="text-destructive-text text-sm" role="alert">
-              {state.error}
-            </p>
+            <div role="alert">
+              <InfoCallout tone="warning">{state.error}</InfoCallout>
+            </div>
           ) : null}
           <SubmitButton
             type="submit"
@@ -171,14 +171,14 @@ export function LearnerLoginForm({
               />
             </FormField>
             {magicState && "error" in magicState ? (
-              <p className="text-destructive-text text-sm" role="alert">
-                {magicState.error}
-              </p>
+              <div role="alert">
+                <InfoCallout tone="warning">{magicState.error}</InfoCallout>
+              </div>
             ) : null}
             {magicState && "ok" in magicState ? (
-              <p className="text-success-text text-sm" role="status">
-                {magicState.message}
-              </p>
+              <div role="status">
+                <InfoCallout tone="info">{magicState.message}</InfoCallout>
+              </div>
             ) : null}
             <SubmitButton
               type="submit"
@@ -188,9 +188,7 @@ export function LearnerLoginForm({
               {isMagicPending ? translate("sending") : translate("magicSend")}
             </SubmitButton>
           </ActionForm>
-          <p className="text-muted-foreground text-xs">
-            {translate("magicNote")}
-          </p>
+          <InfoCallout tone="neutral">{translate("magicNote")}</InfoCallout>
         </div>
       )}
 

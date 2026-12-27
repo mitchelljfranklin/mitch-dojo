@@ -55,6 +55,14 @@ export function CheckinRoster({
   // async, so busyIds alone can still be stale within one event loop tick).
   const busyRef = useRef<Set<string>>(new Set());
 
+  function isUndoExpired(student: RosterStudent): boolean {
+    if (!student.markedAt) return true;
+    if (nowMs === null) return false;
+    return (
+      nowMs - Date.parse(student.markedAt) > CHECKIN_UNDO_WINDOW_SECONDS * 1_000
+    );
+  }
+
   const displayStudents: RosterStudent[] = students.map((student) => ({
     ...student,
     ...(overrides[student.studentId] ?? {}),
@@ -64,7 +72,8 @@ export function CheckinRoster({
   ).length;
   const totalCount = displayStudents.length;
   const hasUndoable = displayStudents.some(
-    (student) => student.checkedIn && student.canUndo && student.markedAt,
+    (student) =>
+      student.checkedIn && student.canUndo && !isUndoExpired(student),
   );
 
   useEffect(() => {
@@ -77,14 +86,6 @@ export function CheckinRoster({
       window.clearInterval(timer);
     };
   }, [hasUndoable]);
-
-  function isUndoExpired(student: RosterStudent): boolean {
-    if (!student.markedAt) return true;
-    if (nowMs === null) return false;
-    return (
-      nowMs - Date.parse(student.markedAt) > CHECKIN_UNDO_WINDOW_SECONDS * 1_000
-    );
-  }
 
   function setBusy(studentId: string, busy: boolean) {
     setBusyIds((current) =>

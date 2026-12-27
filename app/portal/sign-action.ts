@@ -72,13 +72,16 @@ export async function signPortalAgreementAction(
     return { ok: false, message: translate("versionChanged") };
   }
 
-  const signed = await signAgreementViaPortal({
+  const outcome = await signAgreementViaPortal({
     studentId,
     documentId,
     signedByName,
     expectedVersion: activeVersion,
   });
-  if (!signed) {
+  if (outcome === "unavailable") {
+    return { ok: false, message: translate("unavailable") };
+  }
+  if (outcome !== "signed") {
     return { ok: false, message: translate("versionChanged") };
   }
   await logSystemAudit(AUDIT_ACTIONS.RECORD_AGREEMENT, "Student", studentId, {

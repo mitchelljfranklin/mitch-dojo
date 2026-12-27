@@ -11,14 +11,12 @@ import {
   getLearnerRankSummaries,
   getLearningMenu,
   getPublishedLearningPageByKind,
+  listUnlockedLearningPages,
 } from "@/lib/db/learning";
 import { getLearnerUpcomingSessions } from "@/lib/db/schedule";
 import { getLearningContext } from "@/lib/learning/context";
 import { formatLearnerRanks } from "@/lib/learning/ranks";
-import {
-  findFirstVisibleContent,
-  flattenVisibleContent,
-} from "@/lib/learning/tree";
+import { findFirstVisibleContent } from "@/lib/learning/tree";
 
 export const dynamic = "force-dynamic";
 
@@ -28,9 +26,8 @@ export default async function LearningHomePage() {
   if (!context.activeStudentId) redirect("/learn/account");
   const studentId = context.activeStudentId;
 
-  const [page, menu, ranks, schedulePage] = await Promise.all([
+  const [page, ranks, schedulePage] = await Promise.all([
     getHomeLearningPage(studentId),
-    getLearningMenu(studentId),
     getLearnerRankSummaries(studentId),
     getPublishedLearningPageByKind(studentId, "SCHEDULE"),
   ]);
@@ -48,15 +45,7 @@ export default async function LearningHomePage() {
   }
 
   if (page.access.state === "LOCKED") {
-    const unlockedPages = flattenVisibleContent(menu)
-      .filter((node) => node.slug !== null)
-      .slice(0, 4)
-      .map((node) => ({
-        id: node.id,
-        title: node.title,
-        slug: node.slug as string,
-        isHome: false,
-      }));
+    const unlockedPages = await listUnlockedLearningPages(studentId);
     return (
       <LockedPage
         title={page.title}
@@ -73,9 +62,12 @@ export default async function LearningHomePage() {
   }
 
   const scheduleVisible = schedulePage?.access.state === "VISIBLE";
-  const nextSessions = scheduleVisible
-    ? await getLearnerUpcomingSessions(studentId, { limit: 1 })
-    : [];
+  const [menu, nextSessions] = await Promise.all([
+    getLearningMenu(studentId),
+    scheduleVisible
+      ? getLearnerUpcomingSessions(studentId, { limit: 1 })
+      : Promise.resolve([]),
+  ]);
   const nextContent = findFirstVisibleContent(menu);
 
   return (

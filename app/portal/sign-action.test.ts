@@ -99,14 +99,27 @@ describe("signPortalAgreementAction", () => {
   });
 
   it("rejects when the conditional sign loses a concurrent publish race", async () => {
-    mocks.signAgreementViaPortal.mockResolvedValue(false);
+    mocks.signAgreementViaPortal.mockResolvedValue("version_changed");
     const result = await signPortalAgreementAction(undefined, signForm({}));
-    expect(result?.ok).toBe(false);
+    expect(result).toEqual({
+      ok: false,
+      message: expect.stringContaining("changed"),
+    });
+    expect(mocks.logSystemAudit).not.toHaveBeenCalled();
+  });
+
+  it("reports unavailable when the document is disabled during signing", async () => {
+    mocks.signAgreementViaPortal.mockResolvedValue("unavailable");
+    const result = await signPortalAgreementAction(undefined, signForm({}));
+    expect(result).toEqual({
+      ok: false,
+      message: expect.stringContaining("no longer available"),
+    });
     expect(mocks.logSystemAudit).not.toHaveBeenCalled();
   });
 
   it("signs and audits the matching version", async () => {
-    mocks.signAgreementViaPortal.mockResolvedValue(true);
+    mocks.signAgreementViaPortal.mockResolvedValue("signed");
     const result = await signPortalAgreementAction(undefined, signForm({}));
     expect(result?.ok).toBe(true);
     expect(mocks.signAgreementViaPortal).toHaveBeenCalledWith({
