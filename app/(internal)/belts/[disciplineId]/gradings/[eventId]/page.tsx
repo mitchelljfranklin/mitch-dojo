@@ -152,6 +152,15 @@ export default async function GradingEventPage({
           message={translateEvent("invites.closed")}
         />
       ) : null}
+      {query.outcomeError === "missing" ||
+      query.outcomeError === "closed" ||
+      query.outcomeError === "promotedLocked" ||
+      query.outcomeError === "noTarget" ? (
+        <FlashToast
+          variant="error"
+          message={translateEvent(`outcomeErrors.${query.outcomeError}`)}
+        />
+      ) : null}
       <Breadcrumbs
         segments={[
           { label: translateBelts("title"), href: "/belts" },

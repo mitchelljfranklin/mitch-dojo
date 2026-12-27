@@ -95,17 +95,17 @@
       "duplicateMessage": "Esiste già: verrà saltato.",
       "previewFailed": "Impossibile convalidare questo file. Controlla il formato e riprova.",
       "importFailed": "Impossibile completare l'importazione. Per favore riprova.",
-      "skippedDuplicates": "Skipped (duplicates)"
+      "skippedDuplicates": "Saltato (duplicati)"
     },
-    "copyFailed": "Could not copy — copy it manually.",
-    "statTrendUp": "Trending up",
-    "statTrendDown": "Trending down",
-    "statTrendStable": "No change",
-    "ragGood": "On track",
-    "ragWarning": "Needs attention",
-    "ragRisk": "At risk",
-    "copyFailedShort": "Copy failed",
-    "commandPaletteShortcut": "Ctrl K"
+    "copyFailed": "Impossibile copiare: copialo manualmente.",
+    "statTrendUp": "Tendenza in alto",
+    "statTrendDown": "Tendenza al ribasso",
+    "statTrendStable": "Nessun cambiamento",
+    "ragGood": "In pista",
+    "ragWarning": "Ha bisogno di attenzione",
+    "ragRisk": "A rischio",
+    "copyFailedShort": "Copia non riuscita",
+    "commandPaletteShortcut": "CTRL K"
   },
   "Metadata": {
     "description": "Software di gestione del dojo open source"
@@ -737,7 +737,7 @@
     "enroll": {
       "button": "Iscriviti al piano",
       "title": "Iscriviti al piano",
-      "description": "Enroll the student in a membership plan. Recurring plans bill on their own schedule; one-off plans are used for manual charges.",
+      "description": "Iscrivere lo studente a un piano di abbonamento. I piani ricorrenti fatturano secondo la propria pianificazione; i piani una tantum vengono utilizzati per gli addebiti manuali.",
       "plan": "Piano",
       "choosePlan": "Scegli un piano",
       "oneOff": " (una tantum)",
@@ -797,7 +797,7 @@
     "households": {
       "metaTitle": "Nuclei familiari",
       "title": "Nuclei familiari",
-      "subtitle": "Group siblings under one family contact. Manage members here or from a student's record (edit form).",
+      "subtitle": "Raggruppare i fratelli sotto un unico contatto familiare. Gestisci i membri qui o dal record di uno studente (modifica modulo).",
       "allTitle": "Tutte le famiglie",
       "allDescription": "Il contatto con i fratelli viene ereditato quando uno studente si unisce a una famiglia.",
       "empty": "Ancora nessuna famiglia.",
@@ -805,7 +805,7 @@
       "members": "{count, plural, one {# membro} other {# membri}}",
       "newButton": "Nuova famiglia",
       "newTitle": "Nuova famiglia",
-      "newDescription": "Group siblings under one family contact. Add existing students to the household here, or assign them later from a student's edit form.",
+      "newDescription": "Raggruppare i fratelli sotto un unico contatto familiare. Aggiungi qui gli studenti esistenti al nucleo familiare o assegnali in un secondo momento dal modulo di modifica di uno studente.",
       "name": "Nome della famiglia *",
       "namePlaceholder": "per esempio. Gli Smith",
       "contactName": "Nome del contatto",
@@ -824,7 +824,7 @@
       "deleteTitle": "Eliminare il nucleo familiare?",
       "deleteDescription": "{name} verrà rimosso. I membri conservano i registri degli studenti.",
       "delete": "Eliminare",
-      "tipBefore": "Tip: add students to a household here, or assign a student from their",
+      "tipBefore": "Suggerimento: aggiungi qui gli studenti a una famiglia o assegna uno studente dalla loro",
       "tipLink": "documentazione",
       "tipAfter": "'s Edit form.",
       "errorInvalid": "Inserisci il nome della famiglia e un'e-mail di contatto valida.",
@@ -877,8 +877,8 @@
       "portalAccessBody": "Un invito sul portale della famiglia consente al tutore di visualizzare tutti i bambini attuali e futuri della famiglia.",
       "viewHouseholds": "Visualizza le famiglie",
       "errorStudents": "Uno o più studenti selezionati non esistono più. Aggiorna e riprova.",
-      "errorName": "Enter a household name.",
-      "errorContactEmail": "Enter a valid email address."
+      "errorName": "Inserisci un nome familiare.",
+      "errorContactEmail": "Inserisci un indirizzo email valido."
     },
     "import": {
       "metaTitle": "Importa studenti",
@@ -1103,7 +1103,7 @@
       "scheduleCheckConflicts": "{trainer} ha {count, plural, one {# fessura sovrapposta} other {# slot sovrapposti}} su questo programma.",
       "scheduleCheckClear": "Nessun conflitto trovato per il formatore {trainer} a {location}.",
       "previewNoDetails": "Scegli luogo, disciplina e allenatore",
-      "slotRemove": "Remove slot {index}"
+      "slotRemove": "Rimuovere la fessura {index}"
     },
     "page": {
       "newTitle": "Nuovo corso",
@@ -1620,7 +1620,13 @@
           "retryOnlyFailed": "È possibile ritentare solo gli inviti non riusciti.",
           "closed": "Questo evento di valutazione è chiuso; non è possibile inviare inviti."
         },
-        "bulkMissing": "Questo evento di valutazione non esiste più."
+        "bulkMissing": "Questo evento di valutazione non esiste più.",
+        "outcomeErrors": {
+          "missing": "Quel candidato non è più presente in questo evento di valutazione.",
+          "closed": "Questo evento di valutazione è chiuso; i risultati non possono più essere modificati.",
+          "promotedLocked": "Un risultato promosso non può essere modificato.",
+          "noTarget": "Questo studente non ha una cintura bersaglio nell'evento."
+        }
       },
       "addToGrading": {
         "button": "Aggiungi alla valutazione",
@@ -1888,14 +1894,14 @@
         "referenceBankHelp": "Obbligatorio per i bonifici bancari: inserire il riferimento del bonifico.",
         "referenceBankPlaceholder": "Riferimento bonifico bancario",
         "referenceRequired": "Inserisci un riferimento per i bonifici bancari.",
-        "referencePlaceholder": "Optional — e.g. receipt number",
-        "confirmTitle": "Send payment reminders?",
-        "confirmDescription": "Send a reminder email for {count, plural, one {# invoice} other {# invoices}}?"
+        "referencePlaceholder": "Facoltativo – ad es. numero di ricevuta",
+        "confirmTitle": "Inviare solleciti di pagamento?",
+        "confirmDescription": "Invia un'e-mail di promemoria per {count, plural, one {# fattura} other {# fatture}}?"
       },
       "new": {
         "button": "Nuova fattura",
         "title": "Nuova fattura",
-        "description": "Description",
+        "description": "Descrizione",
         "student": "Studente",
         "chooseStudent": "Scegli uno studente",
         "plan": "Piano",
@@ -1954,9 +1960,10 @@
         "remove": "Rimuovi",
         "noStudents": "Nessuno studente corrispondente.",
         "descriptionPlaceholder": "ad es. Tassa per la valutazione del karate: cintura viola",
-        "subtitle": "Manual invoice · not linked to recurring enrollment",
-        "itemDescriptionLabel": "Description",
-        "unitPricePlaceholder": "0.00"
+        "subtitle": "Fattura manuale · non collegata all'iscrizione ricorrente",
+        "itemDescriptionLabel": "Descrizione",
+        "unitPricePlaceholder": "0.00",
+        "amountTooLarge": "Il totale della fattura è troppo elevato."
       },
       "detail": {
         "metaTitle": "Fattura",
@@ -2023,7 +2030,7 @@
         "method": "Metodo",
         "date": "Data di pagamento",
         "reference": "Riferimento",
-        "referencePlaceholder": "Optional — e.g. receipt number",
+        "referencePlaceholder": "Facoltativo – ad es. numero di ricevuta",
         "recording": "Registrazione...",
         "record": "Registrare il pagamento",
         "done": "Fatto",
@@ -2083,7 +2090,8 @@
         "selectOne": "Seleziona almeno una fattura aperta.",
         "bulkNone": "Nessun promemoria inviato — {count, plural, one {# fattura è} other {# fatture sono}} non idoneo.",
         "bulkSent": "Inviato {sent, plural, one {# promemoria} other {# promemoria}}{skipped, plural, =0 {} other {; # saltato}}{failed, plural, =0 {} other {; # fallito}}.",
-        "invalidBulk": "Scegli tra 1 e 200 fatture valide."
+        "invalidBulk": "Scegli tra 1 e 200 fatture valide.",
+        "rateLimited": "È stato appena inviato un sollecito per questa fattura: attendi un attimo prima di inviarne un'altro."
       }
     },
     "import": {
@@ -2242,7 +2250,8 @@
       "resultNoInvoice": "Nessuna fattura creata",
       "resultInvoiceOpen": "Aperto",
       "openStudent": "Apri il registro degli studenti",
-      "openInvoice": "Fattura aperta"
+      "openInvoice": "Fattura aperta",
+      "conversionFailed": "Impossibile completare la conversione: non è stata creata alcuna registrazione o fattura. Per favore riprova."
     },
     "channel": {
       "email": "E-mail",
@@ -3078,8 +3087,8 @@
       "tokenTarget": "Inserimento in: {field}",
       "sampleSavedNote": "Invia la versione salvata di questo modello. Salva prima le modifiche per testarle.",
       "unsavedSwitch": "Sono presenti modifiche non salvate in questo modello. Scartarli e cambiare?",
-      "unsavedSwitchTitle": "Discard unsaved changes?",
-      "unsavedSwitchConfirm": "Discard changes"
+      "unsavedSwitchTitle": "Eliminare le modifiche non salvate?",
+      "unsavedSwitchConfirm": "Annulla modifiche"
     },
     "campaigns": {
       "metaTitle": "[object Object] — Campagne",
@@ -3218,8 +3227,8 @@
         "recipientsList": "Destinatari",
         "draftRecipients": "Questi destinatari riceveranno l'email quando la bozza verrà messa in coda. Lo stato di consegna appare all'inizio dell'invio.",
         "noRecipients": "Nessun destinatario raggiungibile corrisponde a questo pubblico.",
-        "queueConfirmTitle": "Queue this campaign?",
-        "queueConfirmDescription": "This will email {count, plural, one {# recipient} other {# recipients}}. Sending begins on the next scheduler run and cannot be undone."
+        "queueConfirmTitle": "Mettere in coda questa campagna?",
+        "queueConfirmDescription": "Questo verrà inviato via email {count, plural, one {# destinatario} other {# destinatari}}. L'invio inizia alla successiva esecuzione della pianificazione e non può essere annullato."
       }
     },
     "emailLog": {
@@ -3436,7 +3445,8 @@
         "titleRequired": "Dai un titolo al documento.",
         "bodyRequired": "Il corpo del documento non può essere vuoto.",
         "added": "Documento aggiunto (versione 0): i membri possono firmarlo ora.",
-        "saved": "Salvato come versione {version} — i membri devono firmare nuovamente la nuova versione."
+        "saved": "Salvato come versione {version} — i membri devono firmare nuovamente la nuova versione.",
+        "notFound": "Quel documento non esiste più."
       },
       "lastUpdated": "Ultimo aggiornamento di {name} · {date}",
       "editDocument": "Modifica documento",
@@ -3517,7 +3527,7 @@
         "actions": "Azioni"
       },
       "yes": "Sì",
-      "no": "No",
+      "no": "NO",
       "validityValue": "{months, plural, one {# mese} other {# mesi}}",
       "validityNotSet": "Non impostato",
       "active": "Attivo",
@@ -3688,7 +3698,7 @@
       "summaryWarnings": "{warnings, plural, one {#avviso} other {# avvisi}}.",
       "summaryErrorsAndWarnings": "{errors, plural, one {# il controllo richiede attenzione} other {# controlli richiedono attenzione}} e {warnings, plural, one {#avviso} other {# avvisi}}.",
       "openPage": "Aperto {page}",
-      "diagnosticsCopyFailed": "Could not copy diagnostics."
+      "diagnosticsCopyFailed": "Impossibile copiare la diagnostica."
     },
     "audit": {
       "metaTitle": "[object Object] — Registro di controllo",
@@ -4537,7 +4547,7 @@
         "empty": "Nessuna sezione amministrativa corrisponde alla tua ricerca.",
         "clear": "Cancella ricerca",
         "restricted": "In base al ruolo: le autorizzazioni controllano quali schede amministratore e sezioni della barra laterale vengono visualizzate. Vedi solo le sezioni che il tuo ruolo può aprire.",
-        "resultCount": "{count, plural, one {# section shown} other {# sections shown}}"
+        "resultCount": "{count, plural, one {# sezione mostrata} other {# sezioni mostrate}}"
       },
       "hints": {
         "smtpConfigured": "SMTP configurato",
@@ -4720,7 +4730,7 @@
       }
     },
     "description": "Cerca pagine e vai direttamente ad esse.",
-    "searchLabel": "Search pages"
+    "searchLabel": "Cerca pagine"
   },
   "Book": {
     "metaTitle": "Prenota una lezione di prova gratuita",
@@ -4910,8 +4920,8 @@
     "failed": "Impossibile effettuare il check-in: riprova o rivolgiti alla reception.",
     "notOnList": "Non in questa lista? Effettua il check-in alla reception: questo elenco mostra gli studenti attivi e in prova presso {location} che si allenano {discipline}.",
     "staffMarked": "Già registrato dallo staff",
-    "checkedInAnnouncement": "{name} checked in.",
-    "undoneAnnouncement": "{name} check-in undone."
+    "checkedInAnnouncement": "{name} fatto il check-in.",
+    "undoneAnnouncement": "{name} check-in annullato."
   },
   "AdminLearning": {
     "metaTitle": "Amministrazione - Didattica",
@@ -5103,8 +5113,8 @@
     "previewRankSummary": "Gradi: {summary}",
     "previewRankEnrolled": "iscritto",
     "previewNoRanks": "Nessuna disciplina",
-    "unsavedLeaveTitle": "Discard unsaved changes?",
-    "unsavedLeaveConfirm": "Leave page"
+    "unsavedLeaveTitle": "Eliminare le modifiche non salvate?",
+    "unsavedLeaveConfirm": "Lascia la pagina"
   },
   "LearningUI": {
     "nav": {

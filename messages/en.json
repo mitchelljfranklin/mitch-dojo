@@ -1620,6 +1620,12 @@
           "retryUnsupported": "This email type cannot be retried from here.",
           "retryOnlyFailed": "Only failed invitations can be retried.",
           "closed": "This grading event is closed; invitations cannot be sent."
+        },
+        "outcomeErrors": {
+          "missing": "That candidate is no longer on this grading event.",
+          "closed": "This grading event is closed; outcomes can no longer be changed.",
+          "promotedLocked": "A promoted outcome cannot be changed.",
+          "noTarget": "This student has no target belt on the event."
         }
       },
       "addToGrading": {

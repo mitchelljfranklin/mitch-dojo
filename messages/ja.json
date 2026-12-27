@@ -95,16 +95,16 @@
       "duplicateMessage": "すでに存在します - スキップされます。",
       "previewFailed": "このファイルを検証できませんでした。形式を確認して再試行してください。",
       "importFailed": "インポートを完了できませんでした。もう一度試してください。",
-      "skippedDuplicates": "Skipped (duplicates)"
+      "skippedDuplicates": "スキップされました (重複)"
     },
-    "copyFailed": "Could not copy — copy it manually.",
-    "statTrendUp": "Trending up",
-    "statTrendDown": "Trending down",
-    "statTrendStable": "No change",
-    "ragGood": "On track",
-    "ragWarning": "Needs attention",
-    "ragRisk": "At risk",
-    "copyFailedShort": "Copy failed",
+    "copyFailed": "コピーできませんでした。手動でコピーしてください。",
+    "statTrendUp": "上昇傾向",
+    "statTrendDown": "下降傾向",
+    "statTrendStable": "変化なし",
+    "ragGood": "順調に進んでいます",
+    "ragWarning": "注意が必要です",
+    "ragRisk": "危険にさらされています",
+    "copyFailedShort": "コピーに失敗しました",
     "commandPaletteShortcut": "Ctrl K"
   },
   "Metadata": {
@@ -737,7 +737,7 @@
     "enroll": {
       "button": "プランに登録する",
       "title": "プランに登録する",
-      "description": "Enroll the student in a membership plan. Recurring plans bill on their own schedule; one-off plans are used for manual charges.",
+      "description": "学生をメンバーシップ プランに登録します。定期的なプランでは、独自のスケジュールに基づいて請求が行われます。 1 回限りのプランは手動課金に使用されます。",
       "plan": "プラン",
       "choosePlan": "プランを選択してください",
       "oneOff": " (一回限り)",
@@ -797,7 +797,7 @@
     "households": {
       "metaTitle": "世帯",
       "title": "世帯",
-      "subtitle": "Group siblings under one family contact. Manage members here or from a student's record (edit form).",
+      "subtitle": "1 つの家族連絡先の下で兄弟をグループ化します。ここで、または学生の記録 (編集フォーム) からメンバーを管理します。",
       "allTitle": "全世帯",
       "allDescription": "学生が世帯に加わると、兄弟の連絡先が継承されます。",
       "empty": "まだ世帯はありません。",
@@ -805,7 +805,7 @@
       "members": "{count, plural, one {# メンバー} other {# メンバー}}",
       "newButton": "新しい世帯",
       "newTitle": "新しい世帯",
-      "newDescription": "Group siblings under one family contact. Add existing students to the household here, or assign them later from a student's edit form.",
+      "newDescription": "1 つの家族連絡先の下で兄弟をグループ化します。ここで既存の生徒を世帯に追加するか、後で生徒の編集フォームから割り当てます。",
       "name": "世帯名 *",
       "namePlaceholder": "例えばザ・スミス",
       "contactName": "連絡先名",
@@ -824,7 +824,7 @@
       "deleteTitle": "世帯を削除しますか?",
       "deleteDescription": "{name} 削除されます。会員は学生の記録を保管します。",
       "delete": "消去",
-      "tipBefore": "Tip: add students to a household here, or assign a student from their",
+      "tipBefore": "ヒント: ここで生徒を世帯に追加するか、自分の世帯から生徒を割り当てます。",
       "tipLink": "記録",
       "tipAfter": "'s Edit form.",
       "errorInvalid": "世帯名と有効な連絡先メール アドレスを入力します。",
@@ -877,8 +877,8 @@
       "portalAccessBody": "世帯ポータルへの招待により、保護者は世帯内の現在および将来のすべての子供を閲覧できます。",
       "viewHouseholds": "世帯を表示する",
       "errorStudents": "選択した 1 人以上の生徒はもう存在しません。更新して再試行してください。",
-      "errorName": "Enter a household name.",
-      "errorContactEmail": "Enter a valid email address."
+      "errorName": "世帯名を入力します。",
+      "errorContactEmail": "有効な電子メール アドレスを入力してください。"
     },
     "import": {
       "metaTitle": "学生をインポートする",
@@ -1103,7 +1103,7 @@
       "scheduleCheckConflicts": "{trainer} 持っています {count, plural, one {# 重複スロット} other {重複するスロットの数}} このスケジュールで。",
       "scheduleCheckClear": "トレーナーの競合は見つかりませんでした {trainer} で {location}.",
       "previewNoDetails": "場所、分野、トレーナーを選択してください",
-      "slotRemove": "Remove slot {index}"
+      "slotRemove": "スロットを削除する {index}"
     },
     "page": {
       "newTitle": "新コース",
@@ -1620,7 +1620,13 @@
           "retryOnlyFailed": "再試行できるのは、失敗した招待のみです。",
           "closed": "この採点イベントは終了しました。招待状は送信できません。"
         },
-        "bulkMissing": "この採点イベントはもう存在しません。"
+        "bulkMissing": "この採点イベントはもう存在しません。",
+        "outcomeErrors": {
+          "missing": "その候補者はもうこの採点イベントには参加していません。",
+          "closed": "この採点イベントは終了しました。結果はもう変えることができません。",
+          "promotedLocked": "昇格した結果は変更できません。",
+          "noTarget": "この生徒はこのイベントで目標のベルトを持っていません。"
+        }
       },
       "addToGrading": {
         "button": "採点に追加",
@@ -1888,14 +1894,14 @@
         "referenceBankHelp": "銀行振込の場合は必須 - 振込参照を入力します。",
         "referenceBankPlaceholder": "銀行振込に関するお問い合わせ先",
         "referenceRequired": "銀行振込の場合の参照先を入力します。",
-        "referencePlaceholder": "Optional — e.g. receipt number",
-        "confirmTitle": "Send payment reminders?",
-        "confirmDescription": "Send a reminder email for {count, plural, one {# invoice} other {# invoices}}?"
+        "referencePlaceholder": "オプション — 例:受付番号",
+        "confirmTitle": "支払いリマインダーを送信しますか?",
+        "confirmDescription": "リマインダーメールを送信する {count, plural, one {＃ 請求書} other {# 件の請求書}}?"
       },
       "new": {
         "button": "新しい請求書",
         "title": "新しい請求書",
-        "description": "Description",
+        "description": "説明",
         "student": "学生",
         "chooseStudent": "生徒を選択してください",
         "plan": "プラン",
@@ -1954,9 +1960,10 @@
         "remove": "削除",
         "noStudents": "一致する生徒がいません。",
         "descriptionPlaceholder": "例:空手の昇級料 — 紫帯",
-        "subtitle": "Manual invoice · not linked to recurring enrollment",
-        "itemDescriptionLabel": "Description",
-        "unitPricePlaceholder": "0.00"
+        "subtitle": "手動請求書 · 定期的な登録にリンクされていない",
+        "itemDescriptionLabel": "説明",
+        "unitPricePlaceholder": "0.00",
+        "amountTooLarge": "請求書の合計が大きすぎます。"
       },
       "detail": {
         "metaTitle": "請求書",
@@ -2023,7 +2030,7 @@
         "method": "方法",
         "date": "支払日",
         "reference": "参照",
-        "referencePlaceholder": "Optional — e.g. receipt number",
+        "referencePlaceholder": "オプション — 例:受付番号",
         "recording": "録音中...",
         "record": "支払いの記録",
         "done": "終わり",
@@ -2083,7 +2090,8 @@
         "selectOne": "未処理の請求書を少なくとも 1 つ選択します。",
         "bulkNone": "リマインダーは送信されません — {count, plural, one {# 請求書は} other {# 件の請求書は}} 資格がありません。",
         "bulkSent": "送信済み {sent, plural, one {# リマインダー} other {リマインダー # 件}}{skipped, plural, =0 {} other {; # スキップしました}}{failed, plural, =0 {} other {; # 失敗しました}}.",
-        "invalidBulk": "1〜200件の有効な請求書を選択してください。"
+        "invalidBulk": "1〜200件の有効な請求書を選択してください。",
+        "rateLimited": "この請求書についてリマインダーが送信されました。別の請求書を送信する前に少しお待ちください。"
       }
     },
     "import": {
@@ -2242,7 +2250,8 @@
       "resultNoInvoice": "請求書が作成されていません",
       "resultInvoiceOpen": "開く",
       "openStudent": "生徒の記録を開く",
-      "openInvoice": "オープン請求書"
+      "openInvoice": "オープン請求書",
+      "conversionFailed": "変換を完了できませんでした。登録または請求書が作成されませんでした。もう一度試してください。"
     },
     "channel": {
       "email": "電子メール",
@@ -3078,8 +3087,8 @@
       "tokenTarget": "挿入先: {field}",
       "sampleSavedNote": "このテンプレートの保存されたバージョンを送信します。まず編集内容を保存してテストします。",
       "unsavedSwitch": "このテンプレートには保存されていない変更があります。それらを破棄して切り替えますか？",
-      "unsavedSwitchTitle": "Discard unsaved changes?",
-      "unsavedSwitchConfirm": "Discard changes"
+      "unsavedSwitchTitle": "保存されていない変更を破棄しますか?",
+      "unsavedSwitchConfirm": "変更を破棄する"
     },
     "campaigns": {
       "metaTitle": "[object Object] — キャンペーン",
@@ -3218,8 +3227,8 @@
         "recipientsList": "受信者",
         "draftRecipients": "下書きをキューに入れると、これらの受信者にメールが送信されます。送信開始後に配信状態が表示されます。",
         "noRecipients": "この対象者に一致する送信可能な受信者はいません。",
-        "queueConfirmTitle": "Queue this campaign?",
-        "queueConfirmDescription": "This will email {count, plural, one {# recipient} other {# recipients}}. Sending begins on the next scheduler run and cannot be undone."
+        "queueConfirmTitle": "このキャンペーンをキューに入れますか?",
+        "queueConfirmDescription": "これはメールで送信されます {count, plural, one {# 受信者} other {＃ 受信者}}。送信は次回のスケジューラ実行時に開始され、元に戻すことはできません。"
       }
     },
     "emailLog": {
@@ -3436,7 +3445,8 @@
         "titleRequired": "ドキュメントにタイトルを付けます。",
         "bodyRequired": "ドキュメント本文を空にすることはできません。",
         "added": "ドキュメントが追加されました (バージョン 0) — メンバーはドキュメントに署名できるようになりました。",
-        "saved": "バージョンとして保存 {version} — メンバーは新しいバージョンに再署名する必要があります。"
+        "saved": "バージョンとして保存 {version} — メンバーは新しいバージョンに再署名する必要があります。",
+        "notFound": "その文書はもう存在しません。"
       },
       "lastUpdated": "最終更新者 {name} · {date}",
       "editDocument": "ドキュメントの編集",
@@ -3688,7 +3698,7 @@
       "summaryWarnings": "{warnings, plural, one {# 警告} other {# 件の警告}}.",
       "summaryErrorsAndWarnings": "{errors, plural, one {# チェックには注意が必要です} other {# 個のチェックに注意が必要です}} そして {warnings, plural, one {# 警告} other {# 件の警告}}.",
       "openPage": "開く {page}",
-      "diagnosticsCopyFailed": "Could not copy diagnostics."
+      "diagnosticsCopyFailed": "診断をコピーできませんでした。"
     },
     "audit": {
       "metaTitle": "[object Object] — 監査",
@@ -4537,7 +4547,7 @@
         "empty": "検索に一致する管理セクションはありません。",
         "clear": "検索をクリア",
         "restricted": "役割認識: 権限により、どの管理者カードとサイドバー セクションが表示されるかが制御されます。自分の役割で開くことができるセクションのみが表示されます。",
-        "resultCount": "{count, plural, one {# section shown} other {# sections shown}}"
+        "resultCount": "{count, plural, one {# セクションを表示} other {# 個のセクションを表示}}"
       },
       "hints": {
         "smtpConfigured": "SMTPが設定されています",
@@ -4586,7 +4596,7 @@
         "storage": "ストレージ",
         "scheduler": "スケジューラ",
         "email": "メール配信",
-        "ok": "OK",
+        "ok": "わかりました",
         "error": "エラー",
         "configured": "設定済み",
         "notConfigured": "未設定",
@@ -4720,7 +4730,7 @@
       }
     },
     "description": "ページを検索して移動します。",
-    "searchLabel": "Search pages"
+    "searchLabel": "ページの検索"
   },
   "Book": {
     "metaTitle": "無料体験クラスを予約する",
@@ -4910,8 +4920,8 @@
     "failed": "チェックインできませんでした。もう一度試すか、フロントデスクにお問い合わせください。",
     "notOnList": "このリストに載っていませんか?フロントデスクでチェックインしてください。この名簿には、現役の学生とトライアルの学生が表示されています。 {location} 誰が訓練するか {discipline}.",
     "staffMarked": "スタッフによる録音済み",
-    "checkedInAnnouncement": "{name} checked in.",
-    "undoneAnnouncement": "{name} check-in undone."
+    "checkedInAnnouncement": "{name} チェックインしました。",
+    "undoneAnnouncement": "{name} チェックインが取り消されました。"
   },
   "AdminLearning": {
     "metaTitle": "管理 - 学習",
@@ -5103,8 +5113,8 @@
     "previewRankSummary": "ランク: {summary}",
     "previewRankEnrolled": "登録済み",
     "previewNoRanks": "規律なし",
-    "unsavedLeaveTitle": "Discard unsaved changes?",
-    "unsavedLeaveConfirm": "Leave page"
+    "unsavedLeaveTitle": "保存されていない変更を破棄しますか?",
+    "unsavedLeaveConfirm": "ページを離れる"
   },
   "LearningUI": {
     "nav": {
