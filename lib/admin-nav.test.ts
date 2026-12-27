@@ -9,6 +9,7 @@ import {
   canAccessAdminArea,
   firstAccessibleAdminHref,
   findAdminSectionByHref,
+  listAccessibleAdminGroups,
   listAccessibleAdminSections,
 } from "@/lib/admin-nav";
 import { ALL_PERMISSIONS, PERMISSIONS } from "@/lib/permissions";
@@ -80,6 +81,29 @@ describe("admin nav definition", () => {
   it("shows a users-manager only the users section", () => {
     const accessible = listAccessibleAdminSections([PERMISSIONS.USERS_MANAGE]);
     expect(accessible.map((section) => section.href)).toEqual(["/admin/users"]);
+  });
+
+  it("groups accessible sections and drops empty groups", () => {
+    const auditGroups = listAccessibleAdminGroups([PERMISSIONS.AUDIT_VIEW]);
+    expect(auditGroups.map((group) => group.labelKey)).toEqual([
+      "email",
+      "platform",
+    ]);
+    expect(
+      auditGroups.flatMap((group) =>
+        group.sections.map((section) => section.href),
+      ),
+    ).toEqual(["/admin/email-log", "/admin/audit"]);
+
+    const trainerGroups = listAccessibleAdminGroups([
+      PERMISSIONS.LEARNING_VIEW,
+    ]);
+    expect(trainerGroups).toHaveLength(1);
+    expect(trainerGroups[0]!.sections.map((section) => section.href)).toEqual([
+      "/admin/learning",
+    ]);
+
+    expect(listAccessibleAdminGroups([])).toEqual([]);
   });
 
   it("denies the whole area with no admin permissions", () => {

@@ -1,9 +1,10 @@
 import { type Permission, PERMISSIONS, hasPermission } from "@/lib/permissions";
 
 // The admin area's sections and groups, in display order. This is the single
-// source of truth for the admin sidebar, the header gear icon's landing
-// target, and the /admin index redirect — all three must agree on which
-// sections exist and who can see them.
+// source of truth for the admin sidebar, the /admin directory landing page,
+// and the /admin index permission gate — all must agree on which sections
+// exist and who can see them. firstAccessibleAdminHref remains for callers
+// that need a direct first-section link.
 //
 // Sections carry the same permission keys the old settings tabs enforced.
 // A section the user cannot access is hidden, never greyed out. Labels live in
@@ -178,6 +179,17 @@ export function listAccessibleAdminSections(
   return ALL_ADMIN_SECTIONS.filter((section) =>
     canAccessAdminSection(permissions, section),
   );
+}
+
+export function listAccessibleAdminGroups(
+  permissions: readonly string[],
+): { labelKey: string; sections: AdminSection[] }[] {
+  return ADMIN_SECTION_GROUPS.map((group) => ({
+    labelKey: group.labelKey,
+    sections: group.sections.filter((section) =>
+      canAccessAdminSection(permissions, section),
+    ),
+  })).filter((group) => group.sections.length > 0);
 }
 
 export function firstAccessibleAdminHref(

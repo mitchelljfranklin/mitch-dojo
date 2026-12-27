@@ -2,6 +2,18 @@
 
 Everything runtime-configurable lives in the **Admin area**, reached via the gear button in the header (visible only to roles with any admin-area permission). The URL prefix is `/admin/*`; old `/settings` links redirect.
 
+## Admin home (`/admin`)
+
+`/admin` is a real landing page rather than a redirect. It shows:
+
+- **Settings directory** — the same permission-filtered sections as the sidebar, grouped and searchable by name or status hint, each linking straight to the section.
+- **Status hints** from live data on key cards (SMTP configured or not, active verification types, agreement documents, learning home page state, database health, scheduler state, school name).
+- **Setup checklist** — school details (name + support email), booking page copy, agreement documents, SMTP email, verification types and a published learning home page, each linking to the page that fixes it. Only items your role can access appear.
+- **Health summary** (`settings:manage`) — database probe, storage provider configuration, scheduler enabled state with its last run time, and email delivery configuration.
+- **Recent admin activity** (`audit:view`) — the latest audit-log entries with a link to the full audit log.
+
+Everything on the page is permission-filtered; a restricted role (for example a trainer with only learning access) sees only the directory card for the sections it can open, never empty boxes or greyed controls. `firstAccessibleAdminHref` remains available for direct jumps elsewhere in the app.
+
 ## The 19 sections, in 7 groups
 
 | Group | Sections |

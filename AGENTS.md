@@ -84,9 +84,13 @@ app/                 # Next.js App Router
                      #   attendance, belts, memberships, trials, trainers,
                      #   analytics, reports, compliance, incidents, profile,
                      #   settings (compat shim for /admin)
-    admin/           # the Admin area — 20 sections in 7 groups; section
-                     #   list, grouping, and per-section permission come from
-                     #   lib/admin-nav.ts (source of truth for sidebar + guards)
+    admin/           # the Admin area — 20 sections in 7 groups; /admin is the
+                     #   permission-filtered landing page (searchable directory,
+                     #   setup checklist, health summary, recent activity) and
+                     #   each section lives at /admin/<section>; section list,
+                     #   grouping, and per-section permission come from
+                     #   lib/admin-nav.ts (source of truth for sidebar,
+                     #   directory + guards)
   (auth)/            # login (+ SSO buttons, break glass), first-run setup,
                      #   forgot/reset password
   book/              # public trial-booking page (for-yourself or child)

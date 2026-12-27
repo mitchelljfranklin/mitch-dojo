@@ -19,6 +19,22 @@ test.describe("authentication", () => {
       page.getByRole("link", { name: "Admin" }).first(),
     ).toBeVisible();
 
+    // The Admin index is a real landing page with a searchable directory,
+    // setup checklist, health summary and recent activity.
+    await page.goto("/admin");
+    await expect(
+      page.getByRole("heading", { name: "Admin", exact: true }),
+    ).toBeVisible({ timeout: 10_000 });
+    await expect(page.getByText("Settings directory")).toBeVisible();
+    await expect(page.getByText("Setup checklist")).toBeVisible();
+    await expect(page.getByText("Health summary")).toBeVisible();
+    await expect(page.getByText("Recent admin activity")).toBeVisible();
+    await page.getByRole("searchbox", { name: "Find a setting" }).fill("SMTP");
+    await expect(
+      page.getByRole("link", { name: /SMTP/ }).first(),
+    ).toBeVisible();
+    await page.getByRole("searchbox", { name: "Find a setting" }).fill("");
+
     // Navigate to the admin area; the settings page runs many queries
     // (including the audit log) so allow a slower first render.
     await page.goto("/admin/general");
