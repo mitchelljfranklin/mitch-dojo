@@ -120,3 +120,13 @@ export const incidentFormSchema = z.object({
 });
 
 export type IncidentFormInput = z.infer<typeof incidentFormSchema>;
+
+export const incidentCloseSchema = z.object({
+  closingNote: z
+    .string()
+    .trim()
+    .min(1, "Enter a closing note")
+    .max(2000, "Keep the closing note to 2000 characters or fewer"),
+});
+
+export type IncidentCloseInput = z.infer<typeof incidentCloseSchema>;

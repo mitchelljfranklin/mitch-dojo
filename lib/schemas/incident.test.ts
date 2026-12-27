@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   combineIncidentOccurredAt,
+  incidentCloseSchema,
   incidentFormSchema,
   incidentHasTime,
   incidentTimeInputValue,
@@ -65,6 +66,18 @@ describe("incidentFormSchema", () => {
       incidentFormSchema.safeParse({ ...BASE, occurredTime: "25:00" }).success,
     ).toBe(false);
     expect(incidentFormSchema.parse(BASE).occurredTime).toBe("");
+  });
+});
+
+describe("incidentCloseSchema", () => {
+  it("requires a non-blank closing note", () => {
+    expect(incidentCloseSchema.safeParse({ closingNote: "  " }).success).toBe(
+      false,
+    );
+    expect(
+      incidentCloseSchema.safeParse({ closingNote: "Follow-up complete" })
+        .success,
+    ).toBe(true);
   });
 });
 

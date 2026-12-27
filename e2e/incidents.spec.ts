@@ -73,6 +73,41 @@ test.describe("incidents", () => {
     expect(csv).toContain("19:42");
     expect(csv).toContain("E2E test incident body.");
 
+    // Detail page: structured read-only blocks, edit toggle, print and close note.
+    await page
+      .getByRole("row", { name: new RegExp(incidentTitle) })
+      .first()
+      .getByRole("link", { name: "View" })
+      .click();
+    await page.waitForURL("**/incidents/*");
+    await expect(page.getByText("What happened")).toBeVisible();
+    await expect(page.getByText("Injury & treatment")).toBeVisible();
+    await expect(page.getByText("Audit timeline")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Print" })).toBeVisible();
+    await expect(page.getByText("19:42")).toBeVisible();
+
+    await page.getByRole("link", { name: "Edit report" }).click();
+    await expect(page).toHaveURL(/edit=1/);
+    await expect(
+      page.getByRole("button", { name: "Save changes" }),
+    ).toBeVisible();
+    await page.getByRole("link", { name: "View report" }).click();
+    await expect(page).not.toHaveURL(/edit=1/);
+
+    await page.getByRole("button", { name: "Close incident" }).click();
+    const closeDialog = page.getByRole("dialog");
+    await closeDialog
+      .getByLabel("Closing note *")
+      .fill("Follow-up complete; guardian notified.");
+    await closeDialog.getByRole("button", { name: "Close incident" }).click();
+    await expect(page.getByText("Incident closed.").first()).toBeVisible();
+    await expect(
+      page.getByText("Follow-up complete; guardian notified."),
+    ).toBeVisible();
+    await expect(
+      page.getByText("Incident closed", { exact: true }).first(),
+    ).toBeVisible();
+
     // Invalid filter values degrade safely.
     await page.goto("/incidents?status=bogus&severity=bogus&locationId=bogus");
     await expect(page.getByText("Something went wrong")).toHaveCount(0);

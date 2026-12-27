@@ -8,6 +8,7 @@ import {
 } from "@/lib/query-params";
 
 import {
+  AUDIT_ACTION_LABELS,
   type AuditLogFilters,
   type AuditLogResult,
   type AuditLogEntry,
@@ -122,6 +123,37 @@ async function serializeAuditRows(
     meta: (row.meta as Prisma.JsonValue) ?? null,
     createdAt: row.createdAt,
     user: row.user ?? { id: "", name: "Deleted user" },
+  }));
+}
+
+export type EntityAuditTrailEntry = {
+  id: string;
+  action: string;
+  label: string;
+  meta: Prisma.JsonValue | null;
+  createdAt: Date;
+  userName: string | null;
+};
+
+// Full audit timeline for one entity (e.g. an incident report), oldest first.
+export async function listAuditTrailForEntity(
+  entityType: string,
+  entityId: string,
+  limit = 100,
+): Promise<EntityAuditTrailEntry[]> {
+  const rows = await prisma.auditLog.findMany({
+    where: { entityType, entityId },
+    orderBy: { createdAt: "asc" },
+    take: limit,
+    include: { user: { select: { name: true } } },
+  });
+  return rows.map((row) => ({
+    id: row.id,
+    action: row.action,
+    label: AUDIT_ACTION_LABELS[row.action] ?? row.action,
+    meta: row.meta ?? null,
+    createdAt: row.createdAt,
+    userName: row.user?.name ?? null,
   }));
 }
 

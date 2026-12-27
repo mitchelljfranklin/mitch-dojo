@@ -1175,6 +1175,7 @@ model Incident {
   actionsTaken             String?
   status                   IncidentStatus   @default(OPEN)
   closedAt                 DateTime?
+  closingNote              String?
   reportedById             String?
   reportedBy               User?            @relation("IncidentReportedBy", fields: [reportedById], references: [id], onDelete: SetNull)
   createdAt                DateTime         @default(now())

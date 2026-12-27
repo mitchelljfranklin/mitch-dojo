@@ -16,6 +16,11 @@ import {
   setIncidentStatus,
   updateIncident,
 } from "@/lib/db/incidents";
+import {
+  AUDIT_ACTIONS,
+  listAuditTrailForEntity,
+  logSystemAudit,
+} from "@/lib/db/audit";
 
 // Integration suite: requires TEST_DATABASE_URL (see vitest.setup.ts).
 const hasTestDatabase = Boolean(process.env.TEST_DATABASE_URL);
@@ -29,7 +34,7 @@ beforeAll(async () => {
   if (!hasTestDatabase) return;
   const location = await createLocation({
     name: `Incident Dojo ${suffix}`,
-    address: null,
+    address: "4 Riverwalk Avenue, Testville",
     phone: null,
     email: null,
     isActive: true,
@@ -67,6 +72,9 @@ beforeAll(async () => {
 afterAll(async () => {
   if (!hasTestDatabase) return;
   if (incidentId) {
+    await prisma.auditLog
+      .deleteMany({ where: { entityType: "Incident", entityId: incidentId } })
+      .catch(() => undefined);
     await prisma.incident
       .delete({ where: { id: incidentId } })
       .catch(() => undefined);
@@ -99,7 +107,9 @@ describe.skipIf(!hasTestDatabase)("incidents", () => {
     expect(detail?.status).toBe("OPEN");
     expect(detail?.studentName).toBe(`Incident Kid${suffix}`);
     expect(detail?.locationName).toBe(`Incident Dojo ${suffix}`);
+    expect(detail?.locationAddress).toBe("4 Riverwalk Avenue, Testville");
     expect(detail?.closedAt).toBeNull();
+    expect(detail?.closingNote).toBeNull();
   });
 
   it("lists incidents and student/form options", async () => {
@@ -158,11 +168,21 @@ describe.skipIf(!hasTestDatabase)("incidents", () => {
     expect(summary.severity.SERIOUS).toBeGreaterThanOrEqual(1);
   });
 
-  it("closes, reopens, counts, and filters", async () => {
-    await setIncidentStatus(incidentId, "CLOSED");
+  it("returns an audit timeline for the incident", async () => {
+    await logSystemAudit(AUDIT_ACTIONS.UPDATE_INCIDENT, "Incident", incidentId);
+    const trail = await listAuditTrailForEntity("Incident", incidentId);
+    expect(
+      trail.some((entry) => entry.action === AUDIT_ACTIONS.UPDATE_INCIDENT),
+    ).toBe(true);
+    expect(trail.every((entry) => entry.label.length > 0)).toBe(true);
+  });
+
+  it("closes with a closing note, reopens, counts, and filters", async () => {
+    await setIncidentStatus(incidentId, "CLOSED", "Follow-up complete");
     let detail = await getIncidentDetail(incidentId);
     expect(detail?.status).toBe("CLOSED");
     expect(detail?.closedAt).not.toBeNull();
+    expect(detail?.closingNote).toBe("Follow-up complete");
 
     const closed = await listIncidents({ status: "CLOSED" });
     expect(closed.some((row) => row.id === incidentId)).toBe(true);
@@ -174,6 +194,7 @@ describe.skipIf(!hasTestDatabase)("incidents", () => {
     detail = await getIncidentDetail(incidentId);
     expect(detail?.status).toBe("OPEN");
     expect(detail?.closedAt).toBeNull();
+    expect(detail?.closingNote).toBeNull();
     expect(await countOpenIncidents()).toBe(openCountBefore + 1);
   });
 

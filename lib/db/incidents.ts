@@ -47,11 +47,13 @@ export type IncidentDetail = {
   medicalAttentionRequired: boolean;
   actionsTaken: string | null;
   closedAt: Date | null;
+  closingNote: string | null;
   createdAt: Date;
   studentId: string | null;
   studentName: string | null;
   locationId: string | null;
   locationName: string | null;
+  locationAddress: string | null;
   reportedByName: string | null;
 };
 
@@ -249,7 +251,7 @@ export async function getIncidentDetail(
     where: { id: incidentId },
     include: {
       student: { select: { firstName: true, lastName: true } },
-      location: { select: { name: true } },
+      location: { select: { name: true, address: true } },
       reportedBy: { select: { name: true } },
     },
   });
@@ -266,6 +268,7 @@ export async function getIncidentDetail(
     medicalAttentionRequired: row.medicalAttentionRequired,
     actionsTaken: row.actionsTaken,
     closedAt: row.closedAt,
+    closingNote: row.closingNote,
     createdAt: row.createdAt,
     studentId: row.studentId,
     studentName: row.student
@@ -273,6 +276,7 @@ export async function getIncidentDetail(
       : null,
     locationId: row.locationId,
     locationName: row.location?.name ?? null,
+    locationAddress: row.location?.address ?? null,
     reportedByName: row.reportedBy?.name ?? null,
   };
 }
@@ -323,10 +327,16 @@ export async function updateIncident(
 export async function setIncidentStatus(
   incidentId: string,
   status: IncidentStatus,
+  closingNote?: string | null,
 ): Promise<void> {
+  const note = closingNote?.trim() || null;
   await prisma.incident.update({
     where: { id: incidentId },
-    data: { status, closedAt: status === "CLOSED" ? new Date() : null },
+    data: {
+      status,
+      closedAt: status === "CLOSED" ? new Date() : null,
+      closingNote: status === "CLOSED" ? note : null,
+    },
   });
 }
 

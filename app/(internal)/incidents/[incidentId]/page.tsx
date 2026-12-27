@@ -4,7 +4,10 @@ import type { Metadata } from "next";
 import { getFormatter, getTranslations } from "next-intl/server";
 import {
   ArrowLeft,
-  CheckCircle2,
+  Eye,
+  History,
+  MapPin,
+  Pencil,
   RotateCcw,
   ShieldAlert,
   Trash2,
@@ -12,6 +15,7 @@ import {
 
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { Breadcrumbs } from "@/components/breadcrumbs";
+import { PrintButton } from "@/components/print-button";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Link as UiLink } from "@/components/ui/link";
@@ -23,12 +27,17 @@ import {
   deleteIncidentAction,
   setIncidentStatusAction,
 } from "@/lib/actions/incidents";
+import { AUDIT_ACTIONS, listAuditTrailForEntity } from "@/lib/db/audit";
 import { getIncidentDetail, listIncidentFormOptions } from "@/lib/db/incidents";
 import { PERMISSIONS, hasPermission } from "@/lib/permissions";
-import { incidentTimeInputValue } from "@/lib/schemas/incident";
+import {
+  incidentHasTime,
+  incidentTimeInputValue,
+} from "@/lib/schemas/incident";
 import { cn, incidentSeverityTintClass } from "@/lib/utils";
 
 import { incidentStatusTintClass } from "../incident-tone";
+import { CloseIncidentSheet } from "./close-incident-sheet";
 import { IncidentEditForm } from "./incident-edit-form";
 
 export const dynamic = "force-dynamic";
@@ -40,6 +49,14 @@ export async function generateMetadata(): Promise<Metadata> {
 
 type IncidentDetailPageProps = {
   params: Promise<{ incidentId: string }>;
+  searchParams: Promise<Record<string, string | undefined>>;
+};
+
+const TIMELINE_LABEL_KEYS: Record<string, string> = {
+  [AUDIT_ACTIONS.CREATE_INCIDENT]: "timeline.logged",
+  [AUDIT_ACTIONS.UPDATE_INCIDENT]: "timeline.updated",
+  [AUDIT_ACTIONS.CLOSE_INCIDENT]: "timeline.closed",
+  [AUDIT_ACTIONS.DELETE_INCIDENT]: "timeline.deleted",
 };
 
 function DetailRow({ label, value }: { label: string; value: string }) {
@@ -55,6 +72,7 @@ function DetailRow({ label, value }: { label: string; value: string }) {
 
 export default async function IncidentDetailPage({
   params,
+  searchParams,
 }: IncidentDetailPageProps) {
   const user = await requirePermission(PERMISSIONS.INCIDENTS_VIEW);
   const canManage = hasPermission(
@@ -62,6 +80,7 @@ export default async function IncidentDetailPage({
     PERMISSIONS.INCIDENTS_MANAGE,
   );
   const { incidentId } = await params;
+  const query = await searchParams;
   const translate = await getTranslations("Incidents.detail");
   const translateIncidents = await getTranslations("Incidents");
   const formatter = await getFormatter();
@@ -72,17 +91,44 @@ export default async function IncidentDetailPage({
       year: "numeric",
       timeZone: "UTC",
     });
+  const formatTime = (value: Date) =>
+    formatter.dateTime(value, {
+      hour: "2-digit",
+      minute: "2-digit",
+      hourCycle: "h23",
+      timeZone: "UTC",
+    });
   const formatTimestamp = (value: Date) =>
     formatter.dateTime(value, {
       day: "2-digit",
       month: "short",
       year: "numeric",
     });
+  const formatTimelineTimestamp = (value: Date) =>
+    formatter.dateTime(value, {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+      hourCycle: "h23",
+    });
 
-  const incident = await getIncidentDetail(incidentId);
+  const [incident, auditTrail] = await Promise.all([
+    getIncidentDetail(incidentId),
+    listAuditTrailForEntity("Incident", incidentId),
+  ]);
   if (!incident) notFound();
-
   const options = canManage ? await listIncidentFormOptions() : null;
+  const isEditing = canManage && Boolean(options) && query.edit === "1";
+  const occurredLabel = incidentHasTime(incident.occurredAt)
+    ? `${formatDate(incident.occurredAt)} · ${formatTime(incident.occurredAt)}`
+    : formatDate(incident.occurredAt);
+  const closingEntry = [...auditTrail]
+    .reverse()
+    .find((entry) => entry.action === AUDIT_ACTIONS.CLOSE_INCIDENT);
+  const closedByName = closingEntry?.userName ?? null;
+  const baseHref = `/incidents/${incident.id}`;
 
   return (
     <div className="flex flex-col gap-6">
@@ -96,7 +142,7 @@ export default async function IncidentDetailPage({
         icon={ShieldAlert}
         title={incident.title}
         description={[
-          formatDate(incident.occurredAt),
+          occurredLabel,
           incident.studentName,
           incident.locationName,
           incident.reportedByName
@@ -125,11 +171,19 @@ export default async function IncidentDetailPage({
             >
               {translateIncidents(`status.${incident.status}`)}
             </Badge>
+            {incident.medicalAttentionRequired ? (
+              <Badge
+                variant="secondary"
+                className="bg-destructive/10 text-destructive-text text-xs"
+              >
+                {translate("medicalAttentionBadge")}
+              </Badge>
+            ) : null}
           </>
         }
         actions={
           <>
-            <Button asChild variant="outline">
+            <Button asChild variant="ghost">
               <Link href="/incidents">
                 <ArrowLeft
                   aria-hidden="true"
@@ -138,30 +192,38 @@ export default async function IncidentDetailPage({
                 {translate("back")}
               </Link>
             </Button>
+            {canManage && options ? (
+              <Button asChild variant="outline">
+                <Link href={isEditing ? baseHref : `${baseHref}?edit=1`}>
+                  {isEditing ? (
+                    <Eye aria-hidden="true" className="size-4" />
+                  ) : (
+                    <Pencil aria-hidden="true" className="size-4" />
+                  )}
+                  {translate(isEditing ? "viewReport" : "edit")}
+                </Link>
+              </Button>
+            ) : null}
+            <PrintButton />
             {canManage ? (
-              <form action={setIncidentStatusAction}>
-                <input type="hidden" name="incidentId" value={incident.id} />
-                <input
-                  type="hidden"
-                  name="status"
-                  value={incident.status === "OPEN" ? "CLOSED" : "OPEN"}
+              incident.status === "OPEN" ? (
+                <CloseIncidentSheet
+                  incidentId={incident.id}
+                  incidentTitle={incident.title}
                 />
-                <SubmitButton
-                  type="submit"
-                  variant="outline"
-                  icon={
-                    incident.status === "OPEN" ? (
-                      <CheckCircle2 aria-hidden="true" className="size-4" />
-                    ) : (
-                      <RotateCcw aria-hidden="true" className="size-4" />
-                    )
-                  }
-                >
-                  {incident.status === "OPEN"
-                    ? translate("close")
-                    : translate("reopen")}
-                </SubmitButton>
-              </form>
+              ) : (
+                <form action={setIncidentStatusAction}>
+                  <input type="hidden" name="incidentId" value={incident.id} />
+                  <input type="hidden" name="status" value="OPEN" />
+                  <SubmitButton
+                    type="submit"
+                    variant="outline"
+                    icon={<RotateCcw aria-hidden="true" className="size-4" />}
+                  >
+                    {translate("reopen")}
+                  </SubmitButton>
+                </form>
+              )
             ) : null}
             {canManage ? (
               <form action={deleteIncidentAction} id="delete-incident-form">
@@ -183,9 +245,9 @@ export default async function IncidentDetailPage({
         }
       />
 
-      <div className="grid gap-4 lg:grid-cols-3">
+      <div className="grid gap-4 lg:grid-cols-3 lg:items-start">
         <div className="flex min-w-0 flex-col gap-4 lg:col-span-2">
-          {canManage && options ? (
+          {isEditing && options ? (
             <SectionCard title={translate("editTitle")}>
               <IncidentEditForm
                 key={JSON.stringify([
@@ -218,41 +280,100 @@ export default async function IncidentDetailPage({
               />
             </SectionCard>
           ) : (
-            <SectionCard title={translate("reportTitle")}>
-              <div className="grid gap-4">
-                <DetailRow
-                  label={translate("what")}
-                  value={incident.description}
-                />
-                {incident.injuryDescription ? (
+            <>
+              <SectionCard title={translate("whatTitle")}>
+                <p
+                  className="text-sm break-words whitespace-pre-wrap"
+                  dir="auto"
+                >
+                  {incident.description}
+                </p>
+              </SectionCard>
+
+              <SectionCard title={translate("injuryBlockTitle")}>
+                <div className="grid gap-4">
                   <DetailRow
                     label={translate("injury")}
-                    value={incident.injuryDescription}
+                    value={
+                      incident.injuryDescription ?? translate("notRecorded")
+                    }
                   />
-                ) : null}
-                {incident.treatmentGiven ? (
                   <DetailRow
                     label={translate("treatment")}
-                    value={incident.treatmentGiven}
+                    value={incident.treatmentGiven ?? translate("notRecorded")}
                   />
-                ) : null}
-                <DetailRow
-                  label={translate("medical")}
-                  value={
-                    incident.medicalAttentionRequired
-                      ? translate("yes")
-                      : translate("no")
-                  }
-                />
-                {incident.actionsTaken ? (
+                  <DetailRow
+                    label={translate("medical")}
+                    value={
+                      incident.medicalAttentionRequired
+                        ? translate("yes")
+                        : translate("no")
+                    }
+                  />
                   <DetailRow
                     label={translate("actions")}
-                    value={incident.actionsTaken}
+                    value={incident.actionsTaken ?? translate("notRecorded")}
                   />
-                ) : null}
-              </div>
-            </SectionCard>
+                </div>
+              </SectionCard>
+
+              {incident.status === "CLOSED" ? (
+                <SectionCard
+                  title={translate("closingNoteTitle")}
+                  description={
+                    incident.closedAt
+                      ? translate("closedBy", {
+                          name: closedByName ?? translate("timeline.system"),
+                          date: formatTimestamp(incident.closedAt),
+                        })
+                      : undefined
+                  }
+                >
+                  <p
+                    className="text-sm break-words whitespace-pre-wrap"
+                    dir="auto"
+                  >
+                    {incident.closingNote ?? translate("noClosingNote")}
+                  </p>
+                </SectionCard>
+              ) : null}
+            </>
           )}
+
+          <SectionCard
+            title={translate("timelineTitle")}
+            description={translate("timelineDescription")}
+          >
+            {auditTrail.length === 0 ? (
+              <p className="text-muted-foreground text-sm">
+                {translate("timeline.empty")}
+              </p>
+            ) : (
+              <ol className="flex flex-col gap-4">
+                {auditTrail.map((entry) => {
+                  const labelKey = TIMELINE_LABEL_KEYS[entry.action];
+                  const label = labelKey ? translate(labelKey) : entry.label;
+                  return (
+                    <li key={entry.id} className="flex items-start gap-3">
+                      <span
+                        aria-hidden="true"
+                        className="bg-primary mt-1.5 size-2 shrink-0 rounded-full"
+                      />
+                      <div className="flex min-w-0 flex-col">
+                        <span className="text-sm font-medium">{label}</span>
+                        <span className="text-muted-foreground text-xs">
+                          {entry.userName ?? translate("timeline.system")} ·{" "}
+                          <span className="tabular-nums">
+                            {formatTimelineTimestamp(entry.createdAt)}
+                          </span>
+                        </span>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ol>
+            )}
+          </SectionCard>
         </div>
 
         <aside className="flex flex-col gap-4">
@@ -260,11 +381,9 @@ export default async function IncidentDetailPage({
             <dl className="flex flex-col gap-3 text-sm">
               <div className="flex items-center justify-between gap-3">
                 <dt className="text-muted-foreground">
-                  {translateIncidents("table.date")}
+                  {translate("occurred")}
                 </dt>
-                <dd className="tabular-nums">
-                  {formatDate(incident.occurredAt)}
-                </dd>
+                <dd className="text-end tabular-nums">{occurredLabel}</dd>
               </div>
               <div className="flex items-center justify-between gap-3">
                 <dt className="text-muted-foreground">
@@ -298,6 +417,16 @@ export default async function IncidentDetailPage({
                   </Badge>
                 </dd>
               </div>
+              {incident.reportedByName ? (
+                <div className="flex flex-col gap-1">
+                  <dt className="text-muted-foreground">
+                    {translateIncidents("table.reportedBy")}
+                  </dt>
+                  <dd className="min-w-0" dir="auto">
+                    {incident.reportedByName}
+                  </dd>
+                </div>
+              ) : null}
               {incident.studentName ? (
                 <div className="flex flex-col gap-1">
                   <dt className="text-muted-foreground">
@@ -322,13 +451,28 @@ export default async function IncidentDetailPage({
                   <dt className="text-muted-foreground">
                     {translateIncidents("table.location")}
                   </dt>
-                  <dd className="min-w-0" dir="auto">
-                    {incident.locationName}
+                  <dd className="flex min-w-0 items-start gap-1.5">
+                    <MapPin
+                      aria-hidden="true"
+                      className="text-muted-foreground mt-0.5 size-3.5 shrink-0"
+                    />
+                    <span className="flex min-w-0 flex-col gap-0.5">
+                      <span dir="auto">{incident.locationName}</span>
+                      {incident.locationAddress ? (
+                        <span
+                          className="text-muted-foreground text-xs whitespace-pre-line"
+                          dir="auto"
+                        >
+                          {incident.locationAddress}
+                        </span>
+                      ) : null}
+                    </span>
                   </dd>
                 </div>
               ) : null}
             </dl>
-            <p className="text-muted-foreground border-border/60 mt-4 border-t pt-3 text-xs">
+            <p className="text-muted-foreground border-border/60 mt-4 flex items-center gap-1.5 border-t pt-3 text-xs">
+              <History aria-hidden="true" className="size-3.5 shrink-0" />
               {incident.closedAt
                 ? translate("closed", {
                     date: formatTimestamp(incident.closedAt),

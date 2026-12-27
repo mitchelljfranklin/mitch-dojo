@@ -9,6 +9,7 @@ import { PERMISSIONS } from "@/lib/permissions";
 import {
   createIncident,
   deleteIncident,
+  getIncidentDetail,
   setIncidentStatus,
   updateIncident,
 } from "@/lib/db/incidents";
@@ -16,11 +17,14 @@ import { logAudit, AUDIT_ACTIONS } from "@/lib/db/audit";
 import { getField } from "@/lib/utils";
 import {
   combineIncidentOccurredAt,
+  incidentCloseSchema,
   incidentFormSchema,
 } from "@/lib/schemas/incident";
 
 export type IncidentActionState =
   { error: string } | { ok: true; message: string } | undefined;
+
+export type IncidentCloseState = { ok: boolean; message: string } | undefined;
 
 function parseIncidentInput(formData: FormData) {
   const studentId = getField(formData, "studentId");
@@ -117,8 +121,16 @@ export async function setIncidentStatusAction(
   await requirePermission(PERMISSIONS.INCIDENTS_MANAGE);
   const incidentId = getField(formData, "incidentId");
   const status = getField(formData, "status") === "CLOSED" ? "CLOSED" : "OPEN";
+  const closingNote = getField(formData, "closingNote").trim();
 
-  await setIncidentStatus(incidentId, status);
+  // Closing always goes through the closing-note action; this form path is
+  // for reopening (and defensively requires a note if a crafted close lands).
+  if (status === "CLOSED") {
+    if (closingNote.length === 0) return;
+    await setIncidentStatus(incidentId, "CLOSED", closingNote);
+  } else {
+    await setIncidentStatus(incidentId, "OPEN");
+  }
 
   const user = await getCurrentUser();
   if (user) {
@@ -129,11 +141,45 @@ export async function setIncidentStatusAction(
         : AUDIT_ACTIONS.UPDATE_INCIDENT,
       "Incident",
       incidentId,
-      { status },
+      status === "CLOSED" ? { status, closingNote } : { status },
     );
   }
   revalidatePath(`/incidents/${incidentId}`);
   revalidatePath("/incidents");
+}
+
+// Close an incident with a required closing note. State-fed action (the
+// closing sheet refreshes via useActionFeedback) — no revalidatePath here.
+export async function closeIncidentAction(
+  _previousState: IncidentCloseState,
+  formData: FormData,
+): Promise<IncidentCloseState> {
+  const actor = await requirePermission(PERMISSIONS.INCIDENTS_MANAGE);
+  const translate = await getTranslations("Incidents.detail.closeSheet");
+  const incidentId = getField(formData, "incidentId");
+  if (!incidentId) {
+    return { ok: false, message: translate("notFound") };
+  }
+  const existing = await getIncidentDetail(incidentId);
+  if (!existing) {
+    return { ok: false, message: translate("notFound") };
+  }
+  const parsed = incidentCloseSchema.safeParse({
+    closingNote: getField(formData, "closingNote"),
+  });
+  if (!parsed.success) {
+    return { ok: false, message: translate("noteRequired") };
+  }
+
+  await setIncidentStatus(incidentId, "CLOSED", parsed.data.closingNote);
+  await logAudit(
+    actor.id,
+    AUDIT_ACTIONS.CLOSE_INCIDENT,
+    "Incident",
+    incidentId,
+    { status: "CLOSED", closingNote: parsed.data.closingNote },
+  );
+  return { ok: true, message: translate("closed") };
 }
 
 export async function deleteIncidentAction(formData: FormData): Promise<void> {
