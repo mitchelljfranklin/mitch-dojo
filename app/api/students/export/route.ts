@@ -36,6 +36,7 @@ const COLUMNS = [
 
 const MAX_EXPORT_IDS = 500;
 const MAX_ID_LENGTH = 64;
+const MAX_QUERY_LENGTH = 100;
 
 function isoDateOrNull(value: Date | null): string {
   return value ? value.toISOString().slice(0, 10) : "";
@@ -48,33 +49,48 @@ function parseSafeId(value: string | null): string | undefined {
   return trimmed;
 }
 
-function parseExportIds(searchParams: URLSearchParams): string[] | undefined {
+export type ParsedExportIds = {
+  provided: boolean;
+  ids: string[];
+};
+
+export function parseExportIds(searchParams: URLSearchParams): ParsedExportIds {
   const values = [
     ...searchParams.getAll("ids"),
     ...searchParams.getAll("ids[]"),
   ];
-  if (values.length === 0) return undefined;
+  if (values.length === 0) return { provided: false, ids: [] };
   const ids = values
     .flatMap((value) => value.split(","))
     .map((value) => value.trim())
     .filter((value) => value.length > 0 && value.length <= MAX_ID_LENGTH);
-  if (ids.length === 0) return undefined;
-  return [...new Set(ids)].slice(0, MAX_EXPORT_IDS);
+  return {
+    provided: true,
+    ids: [...new Set(ids)].slice(0, MAX_EXPORT_IDS),
+  };
 }
 
 export async function GET(request: Request) {
   await requirePermission(PERMISSIONS.STUDENTS_VIEW);
 
   const { searchParams } = new URL(request.url);
-  const ids = parseExportIds(searchParams);
-  const query = searchParams.get("query")?.trim() || undefined;
+  const parsedIds = parseExportIds(searchParams);
+  if (parsedIds.provided && parsedIds.ids.length === 0) {
+    return new Response(JSON.stringify({ error: "No valid student ids." }), {
+      status: 400,
+      headers: { "Content-Type": "application/json; charset=utf-8" },
+    });
+  }
+  const query =
+    (searchParams.get("query") ?? "").trim().slice(0, MAX_QUERY_LENGTH) ||
+    undefined;
   const status = parseStudentStatus(searchParams.get("status") ?? undefined);
   const locationId = parseSafeId(searchParams.get("locationId"));
   const disciplineId = parseSafeId(searchParams.get("disciplineId"));
   const segment = parseStudentSegment(searchParams.get("segment") ?? undefined);
 
   const students = await exportStudents({
-    ...(ids ? { ids } : {}),
+    ...(parsedIds.provided ? { ids: parsedIds.ids } : {}),
     filters: {
       query,
       status,

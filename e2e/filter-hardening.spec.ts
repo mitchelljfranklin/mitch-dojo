@@ -85,6 +85,16 @@ test.describe("filter hardening", () => {
     await expectPageRendered(page);
   });
 
+  test("student CSV export never falls back to all for empty ids", async ({
+    page,
+  }) => {
+    await signIn(page);
+    const emptyIds = await page.request.get("/api/students/export?ids=");
+    expect(emptyIds.status()).toBe(400);
+    const blankIds = await page.request.get("/api/students/export?ids=%20");
+    expect(blankIds.status()).toBe(400);
+  });
+
   test("client list search stays in sync with the URL", async ({ page }) => {
     await signIn(page);
     await page.goto("/admin/locations?q=main");

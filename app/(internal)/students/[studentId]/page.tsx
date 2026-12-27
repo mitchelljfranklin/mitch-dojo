@@ -184,6 +184,7 @@ export default async function StudentDetailPage({
     incidents,
     attendanceRate,
     learnerAccess,
+    attendanceTotal,
   ] = await Promise.all([
     getStudent(studentId),
     prisma.attachment.findMany({
@@ -202,6 +203,7 @@ export default async function StudentDetailPage({
     canInviteToLearning || canManageLearning || canViewLearning
       ? getStudentLearnerAccess(studentId)
       : Promise.resolve(null),
+    prisma.attendance.count({ where: { studentId } }),
   ]);
   if (!student) {
     notFound();
@@ -340,7 +342,7 @@ export default async function StudentDetailPage({
     {
       value: "attendance",
       label: translateDetail("tabs.attendance"),
-      count: String(recentAttendance.length),
+      count: String(attendanceTotal),
     },
     {
       value: "belts",
