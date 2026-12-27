@@ -133,6 +133,81 @@ test.describe("member portal", () => {
       .delete({ where: { id: location.id } })
       .catch(() => undefined);
   });
+
+  test("remembers the last-viewed child in a household portal cookie", async ({
+    page,
+    context,
+  }) => {
+    const household = await prisma.household.create({
+      data: { name: `Portal Family ${suffix}` },
+      select: { id: true },
+    });
+    const first = await prisma.student.create({
+      data: {
+        firstName: "E2E",
+        lastName: `First Child ${suffix}`,
+        status: "ACTIVE",
+        householdId: household.id,
+      },
+      select: { id: true },
+    });
+    const second = await prisma.student.create({
+      data: {
+        firstName: "E2E",
+        lastName: `Second Child ${suffix}`,
+        status: "ACTIVE",
+        householdId: household.id,
+      },
+      select: { id: true },
+    });
+    const rawToken = generateAccessToken();
+    await prisma.portalToken.create({
+      data: {
+        householdId: household.id,
+        tokenHash: hashToken(rawToken),
+        expiresAt: new Date(Date.now() + 86_400_000),
+      },
+    });
+
+    try {
+      await context.clearCookies();
+      await page.goto(`http://localhost:3000/portal/welcome?token=${rawToken}`);
+      await page.waitForURL("**/portal");
+      await expect(
+        page.getByRole("heading", { name: `E2E First Child ${suffix}` }),
+      ).toBeVisible();
+
+      await page
+        .getByRole("link", { name: `E2E Second Child ${suffix}` })
+        .click();
+      await page.waitForURL(`**/portal?child=${second.id}`);
+      await expect(
+        page.getByRole("heading", { name: `E2E Second Child ${suffix}` }),
+      ).toBeVisible();
+
+      // Visiting the bare portal URL restores the remembered child cookie.
+      await page.goto("/portal");
+      await expect(
+        page.getByRole("heading", { name: `E2E Second Child ${suffix}` }),
+      ).toBeVisible();
+
+      // A query child always wins over the cookie.
+      await page.goto(`/portal?child=${first.id}`);
+      await expect(
+        page.getByRole("heading", { name: `E2E First Child ${suffix}` }),
+      ).toBeVisible();
+    } finally {
+      await prisma.portalToken
+        .deleteMany({ where: { householdId: household.id } })
+        .catch(() => undefined);
+      await prisma.student
+        .deleteMany({ where: { householdId: household.id } })
+        .catch(() => undefined);
+      await prisma.household
+        .delete({ where: { id: household.id } })
+        .catch(() => undefined);
+    }
+  });
 });
 
 test.afterAll(async () => {

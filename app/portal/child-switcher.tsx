@@ -5,9 +5,7 @@ import { useTranslations } from "next-intl";
 import { UserRound } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-
-export const PORTAL_CHILD_COOKIE = "portal_child";
-const PORTAL_CHILD_COOKIE_MAX_AGE_SECONDS = 60 * 60 * 24 * 180;
+import { buildPortalChildCookie } from "@/lib/portal-child";
 
 type PortalChildSwitcherProps = {
   members: Array<{ id: string; firstName: string; lastName: string }>;
@@ -15,7 +13,7 @@ type PortalChildSwitcherProps = {
 };
 
 function rememberPortalChild(childId: string) {
-  document.cookie = `${PORTAL_CHILD_COOKIE}=${encodeURIComponent(childId)}; path=/portal; max-age=${PORTAL_CHILD_COOKIE_MAX_AGE_SECONDS}; samesite=lax`;
+  document.cookie = buildPortalChildCookie(childId);
 }
 
 // Guardian households switch between children at the top of the portal. The

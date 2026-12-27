@@ -41,7 +41,8 @@ import {
   countOverdueInvoices,
 } from "@/lib/portal-insights";
 import { PortalAgreementSignSheet } from "./agreement-sign-sheet";
-import { PORTAL_CHILD_COOKIE, PortalChildSwitcher } from "./child-switcher";
+import { PORTAL_CHILD_COOKIE, resolvePortalChildId } from "@/lib/portal-child";
+import { PortalChildSwitcher } from "./child-switcher";
 import { PortalContactForm, PortalPreferencesForm } from "./contact-form";
 import { getMembershipsSettings } from "@/lib/settings";
 import { portalSignOutAction } from "./sign-out";
@@ -134,9 +135,9 @@ export default async function PortalPage({ searchParams }: PortalPageProps) {
   // selected at a time via ?child= (or the last-viewed cookie). A student
   // account/token has one child.
   const children = access.students;
-  const studentId = children[0]?.id ?? null;
+  const defaultStudentId = children[0]?.id ?? null;
 
-  if (!studentId) {
+  if (!defaultStudentId) {
     return (
       <PortalShell>
         <PortalNotice
@@ -150,10 +151,17 @@ export default async function PortalPage({ searchParams }: PortalPageProps) {
   const cookieStore = await cookies();
   const requestedChildId =
     query.child ?? cookieStore.get(PORTAL_CHILD_COOKIE)?.value;
-  const activeChildId =
-    requestedChildId && children.some((child) => child.id === requestedChildId)
-      ? requestedChildId
-      : studentId;
+  const activeChildId = resolvePortalChildId(children, requestedChildId);
+  if (!activeChildId) {
+    return (
+      <PortalShell>
+        <PortalNotice
+          title={translate("noMembersTitle")}
+          description={translate("noMembersDescription")}
+        />
+      </PortalShell>
+    );
+  }
 
   const [
     student,
