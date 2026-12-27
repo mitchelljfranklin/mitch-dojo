@@ -14,14 +14,25 @@ test.describe("trials", () => {
     // White-label: the org name brands the page (eyebrow above the headline).
     await expect(page.getByText("My Dojo", { exact: true })).toBeVisible();
 
-    await page.getByLabel("First name").fill("Web");
-    await page.getByLabel("Last name").fill("Booker");
-    // Native email validation rejects placeholder values — use a real shape.
-    await page.getByLabel("Email").fill(`web-booker-${Date.now()}@example.com`);
     await page.getByRole("combobox", { name: "Location" }).click();
     await page.getByRole("option", { name: "E2E Dojo", exact: true }).click();
     await page.getByRole("combobox", { name: "Martial art" }).click();
     await page.getByRole("option", { name: "E2E Karate" }).click();
+    const firstAvailableClass = page
+      .locator("button[aria-pressed]:not([disabled])")
+      .filter({ hasNotText: "No preference yet" })
+      .first();
+    if ((await firstAvailableClass.count()) > 0) {
+      await firstAvailableClass.click();
+    }
+    await page
+      .getByRole("button", { name: "Continue to your details" })
+      .click();
+    await page.getByLabel("First name").fill("Web");
+    await page.getByLabel("Last name").fill("Booker");
+    // Native email validation rejects placeholder values — use a real shape.
+    await page.getByLabel("Email").fill(`web-booker-${Date.now()}@example.com`);
+    await page.getByRole("button", { name: "Review booking" }).click();
     await page.getByRole("button", { name: "Book my free trial" }).click();
 
     await expect(page.getByText("Booking received!")).toBeVisible();
@@ -101,13 +112,17 @@ test.describe("trials", () => {
     // (stale leads from interrupted runs stay out of the way).
     const bookerEmail = `sheet-booker-${Date.now()}@example.com`;
     await page.goto("/book");
-    await page.getByLabel("First name").fill("Sheet");
-    await page.getByLabel("Last name").fill("Booker");
-    await page.getByLabel("Email").fill(bookerEmail);
     await page.getByRole("combobox", { name: "Location" }).click();
     await page.getByRole("option", { name: "E2E Dojo", exact: true }).click();
     await page.getByRole("combobox", { name: "Martial art" }).click();
     await page.getByRole("option", { name: "E2E Karate" }).click();
+    await page
+      .getByRole("button", { name: "Continue to your details" })
+      .click();
+    await page.getByLabel("First name").fill("Sheet");
+    await page.getByLabel("Last name").fill("Booker");
+    await page.getByLabel("Email").fill(bookerEmail);
+    await page.getByRole("button", { name: "Review booking" }).click();
     await page.getByRole("button", { name: "Book my free trial" }).click();
     await expect(page.getByText("Booking received!")).toBeVisible();
 
@@ -169,6 +184,14 @@ test.describe("trials", () => {
       page.getByRole("heading", { name: "Book a free trial class" }),
     ).toBeVisible();
 
+    await page.getByRole("combobox", { name: "Location" }).click();
+    await page.getByRole("option", { name: "E2E Dojo", exact: true }).click();
+    await page.getByRole("combobox", { name: "Martial art" }).click();
+    await page.getByRole("option", { name: "E2E Karate" }).click();
+    await page
+      .getByRole("button", { name: "Continue to your details" })
+      .click();
+
     // Selecting child mode relabels the contact fields as the guardian's
     await page.getByLabel("Who is this trial for?").click();
     await page.getByRole("option", { name: "My child" }).click();
@@ -179,10 +202,7 @@ test.describe("trials", () => {
     await page.getByLabel("Guardian name (you)").fill("Parent Booker");
     await page.getByLabel("Relationship to child").selectOption("Mother");
     await page.getByLabel("Guardian email").fill(childEmail);
-    await page.getByRole("combobox", { name: "Location" }).click();
-    await page.getByRole("option", { name: "E2E Dojo", exact: true }).click();
-    await page.getByRole("combobox", { name: "Martial art" }).click();
-    await page.getByRole("option", { name: "E2E Karate" }).click();
+    await page.getByRole("button", { name: "Review booking" }).click();
     await page.getByRole("button", { name: "Book my free trial" }).click();
     await expect(page.getByText("Booking received!")).toBeVisible();
 
@@ -221,15 +241,19 @@ test.describe("trials", () => {
     });
 
     await page.goto("/book");
+    await page.getByRole("combobox", { name: "Location" }).click();
+    await page.getByRole("option", { name: "E2E Dojo", exact: true }).click();
+    await page.getByRole("combobox", { name: "Martial art" }).click();
+    await page.getByRole("option", { name: "E2E Karate" }).click();
+    await page
+      .getByRole("button", { name: "Continue to your details" })
+      .click();
     await page.getByLabel("First name").fill("Pending");
     await page.getByLabel("Last name").fill("Booker");
     await page
       .getByLabel("Email")
       .fill(`pending-booker-${Date.now()}@example.com`);
-    await page.getByRole("combobox", { name: "Location" }).click();
-    await page.getByRole("option", { name: "E2E Dojo", exact: true }).click();
-    await page.getByRole("combobox", { name: "Martial art" }).click();
-    await page.getByRole("option", { name: "E2E Karate" }).click();
+    await page.getByRole("button", { name: "Review booking" }).click();
     await page.getByRole("button", { name: "Book my free trial" }).click();
 
     await expect(page.getByRole("status")).toContainText(
