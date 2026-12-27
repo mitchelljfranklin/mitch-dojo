@@ -25,6 +25,8 @@ Configuration is in-app under **Admin → Sign-in & SSO** (requires `settings:ma
 
 A provider only appears on the login page when it is enabled **and** fully configured (client ID + stored secret) — a half-configured provider never shows a button that dead-ends.
 
+Each provider card on **Admin → Sign-in & SSO** shows an **On**/**Off** badge, its Client ID and secret fields, and the exact callback URL computed from `APP_URL` (`/api/auth/callback/microsoft-entra-id`, `/api/auth/callback/google`, or `/api/auth/callback/oidc`) in a read-only field with a **Copy** button — no placeholder `{APP_URL}` to edit by hand. Provisioning and access controls (default role, allowed email domain, and disabling local sign-in) are grouped in a **Provisioning & access** panel with a persistent anti-lock-out callout explaining that SSO-only mode is ignored without a fully configured provider and that a valid break-glass URL restores the local form. The break-glass URL stays one-time: it is shown only when generated on that page and is never recoverable later.
+
 ## First sign-in & provisioning
 
 | Situation | What happens |

@@ -2569,9 +2569,9 @@
         "clientSecret": "ग्राहक रहस्य",
         "storedPlaceholder": "संग्रहित - रखने के लिए खाली छोड़ें",
         "providers": {
-          "entra": "एकल-किरायेदार और बहु-किरायेदार Microsoft खाते। कॉलबैक यूआरएल: {callbackUrl}",
-          "google": "गूगल OAuth2. कॉलबैक यूआरएल: {callbackUrl}",
-          "oidc": "कोई भी OpenID कनेक्ट प्रदाता (Okta, Auth0, Keycloak, Authentic…)। कॉलबैक यूआरएल: {callbackUrl}"
+          "entra": "Single-tenant and multi-tenant Microsoft accounts.",
+          "google": "Google OAuth2.",
+          "oidc": "Any OpenID Connect provider (Okta, Auth0, Keycloak, Authentik…)."
         },
         "titles": {
           "entra": "माइक्रोसॉफ्ट एंट्रा आईडी",
@@ -2597,7 +2597,15 @@
         "regenerate": "यूआरएल पुनः जनरेट करें",
         "generate": "यूआरएल जनरेट करें",
         "sensitive": "संवेदनशील",
-        "displayNamePlaceholder": "Okta"
+        "displayNamePlaceholder": "Okta",
+        "callbackLabel": "Callback URL",
+        "callbackHint": "Register this exact URL in your identity provider.",
+        "on": "On",
+        "off": "Off",
+        "provisioningTitle": "Provisioning & access",
+        "provisioningDescription": "Controls who can sign in and what new SSO users receive.",
+        "antiLockoutTitle": "Anti-lock-out protection",
+        "antiLockoutBody": "Disabling local sign-in is ignored while no SSO provider is fully configured (enabled with a client ID and stored secret), and saving SSO-only mode without a ready provider is refused. A valid break-glass URL always restores the local sign-in form for 24 hours."
       },
       "sessions": {
         "loginRateLimit": "लॉगिन दर सीमा (प्रति मिनट)",

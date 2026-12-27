@@ -2569,9 +2569,9 @@
         "clientSecret": "Segredo do cliente",
         "storedPlaceholder": "Armazenado – deixe em branco para manter",
         "providers": {
-          "entra": "Contas Microsoft de locatário único e multilocatário. URL de retorno de chamada: {callbackUrl}",
-          "google": "Google OAuth2. URL de retorno de chamada: {callbackUrl}",
-          "oidc": "Qualquer provedor OpenID Connect (Okta, Auth0, Keycloak, Authentik…). URL de retorno de chamada: {callbackUrl}"
+          "entra": "Single-tenant and multi-tenant Microsoft accounts.",
+          "google": "Google OAuth2.",
+          "oidc": "Any OpenID Connect provider (Okta, Auth0, Keycloak, Authentik…)."
         },
         "titles": {
           "entra": "ID de entrada da Microsoft",
@@ -2597,7 +2597,15 @@
         "regenerate": "Gerar URL novamente",
         "generate": "Gerar URL",
         "sensitive": "Sensível",
-        "displayNamePlaceholder": "Okta"
+        "displayNamePlaceholder": "Okta",
+        "callbackLabel": "Callback URL",
+        "callbackHint": "Register this exact URL in your identity provider.",
+        "on": "On",
+        "off": "Off",
+        "provisioningTitle": "Provisioning & access",
+        "provisioningDescription": "Controls who can sign in and what new SSO users receive.",
+        "antiLockoutTitle": "Anti-lock-out protection",
+        "antiLockoutBody": "Disabling local sign-in is ignored while no SSO provider is fully configured (enabled with a client ID and stored secret), and saving SSO-only mode without a ready provider is refused. A valid break-glass URL always restores the local sign-in form for 24 hours."
       },
       "sessions": {
         "loginRateLimit": "Limite de taxa de login (por minuto)",

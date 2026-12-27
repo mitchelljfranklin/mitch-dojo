@@ -1,12 +1,16 @@
 "use client";
 
-import { type ComponentProps, type ReactNode, useActionState } from "react";
+import {
+  type ComponentProps,
+  type ReactNode,
+  useActionState,
+  useState,
+} from "react";
 import { useTranslations } from "next-intl";
 import { KeyRound, Save } from "lucide-react";
 
 import { ActionForm } from "@/components/action-form";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { CopyLink } from "@/components/copy-link";
 import { InfoCallout } from "@/components/info-callout";
 import { Input } from "@/components/ui/input";
@@ -39,6 +43,11 @@ export type SsoFormProps = {
   roles: RoleOption[];
   allowedDomain: string;
   disableLocalAuth: boolean;
+  callbackUrls: {
+    entra: string;
+    google: string;
+    oidc: string;
+  };
 };
 
 function SecretInput({
@@ -65,6 +74,7 @@ function ProviderFields({
   clientName,
   secretName,
   secretConfigured,
+  callbackUrl,
   children,
 }: {
   title: string;
@@ -75,23 +85,40 @@ function ProviderFields({
   clientName: string;
   secretName: string;
   secretConfigured: boolean;
+  callbackUrl: string;
   children?: ReactNode;
 }) {
   const translate = useTranslations("Admin.signIn.form");
+  const [isEnabled, setIsEnabled] = useState(enabled);
   return (
     <div className="border-border/60 flex flex-col gap-4 rounded-lg border p-4">
-      <div className="flex flex-col gap-3">
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <div className="flex min-w-0 flex-col gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <h3 className="text-sm font-semibold">{title}</h3>
+            <Badge
+              className={
+                isEnabled
+                  ? "bg-success/10 text-success-text"
+                  : "bg-muted text-muted-foreground"
+              }
+            >
+              {isEnabled ? translate("on") : translate("off")}
+            </Badge>
+          </div>
+          <p className="text-muted-foreground text-xs">{description}</p>
+        </div>
         <div className="flex items-center gap-2">
           <Checkbox
             id={enabledName}
             name={enabledName}
-            defaultChecked={enabled}
+            checked={isEnabled}
+            onCheckedChange={(checked) => setIsEnabled(checked === true)}
           />
           <Label htmlFor={enabledName} className="font-medium">
             {translate("enable", { provider: title })}
           </Label>
         </div>
-        <p className="text-muted-foreground text-xs">{description}</p>
       </div>
       <div className="grid gap-3 sm:grid-cols-2">
         <FormField label={translate("clientId")} htmlFor={clientName}>
@@ -115,6 +142,16 @@ function ProviderFields({
       {children ? (
         <div className="grid gap-3 sm:grid-cols-2">{children}</div>
       ) : null}
+      <div className="grid gap-1.5">
+        <p className="text-sm font-medium">{translate("callbackLabel")}</p>
+        <CopyLink
+          value={callbackUrl}
+          ariaLabel={`${title} ${translate("callbackLabel")}`}
+        />
+        <p className="text-muted-foreground text-xs">
+          {translate("callbackHint")}
+        </p>
+      </div>
     </div>
   );
 }
@@ -136,41 +173,38 @@ export function SsoForm(props: SsoFormProps) {
         <div className="grid gap-4">
           <ProviderFields
             title={translate("titles.entra")}
-            description={translate("providers.entra", {
-              callbackUrl: "{APP_URL}/api/auth/callback/microsoft-entra-id",
-            })}
+            description={translate("providers.entra")}
             enabled={props.entraIdEnabled}
             enabledName="entraIdEnabled"
             clientId={props.entraIdClientId}
             clientName="entraIdClientId"
             secretName="entraIdClientSecret"
             secretConfigured={props.entraIdSecretConfigured}
+            callbackUrl={props.callbackUrls.entra}
           />
 
           <ProviderFields
             title={translate("titles.google")}
-            description={translate("providers.google", {
-              callbackUrl: "{APP_URL}/api/auth/callback/google",
-            })}
+            description={translate("providers.google")}
             enabled={props.googleEnabled}
             enabledName="googleEnabled"
             clientId={props.googleClientId}
             clientName="googleClientId"
             secretName="googleClientSecret"
             secretConfigured={props.googleSecretConfigured}
+            callbackUrl={props.callbackUrls.google}
           />
 
           <ProviderFields
             title={translate("titles.oidc")}
-            description={translate("providers.oidc", {
-              callbackUrl: "{APP_URL}/api/auth/callback/oidc",
-            })}
+            description={translate("providers.oidc")}
             enabled={props.oidcEnabled}
             enabledName="oidcEnabled"
             clientId={props.oidcClientId}
             clientName="oidcClientId"
             secretName="oidcClientSecret"
             secretConfigured={props.oidcSecretConfigured}
+            callbackUrl={props.callbackUrls.oidc}
           >
             <FormField label={translate("displayName")} htmlFor="oidcName">
               <Input
@@ -193,56 +227,70 @@ export function SsoForm(props: SsoFormProps) {
           </ProviderFields>
         </div>
 
-        <div className="border-border/60 grid gap-4 border-t pt-6 sm:grid-cols-2">
-          <FormField
-            label={translate("autoProvisionRole")}
-            htmlFor="autoProvisionRoleId"
-            helpText={translate("autoProvisionHint")}
-          >
-            <select
-              id="autoProvisionRoleId"
-              name="autoProvisionRoleId"
-              defaultValue={props.autoProvisionRoleId}
-              className="border-input bg-background h-9 w-full rounded-md border px-3 text-sm shadow-xs"
-            >
-              <option value="">{translate("noProvisioning")}</option>
-              {props.roles.map((role) => (
-                <option key={role.id} value={role.id}>
-                  {role.name}
-                </option>
-              ))}
-            </select>
-          </FormField>
-
-          <FormField
-            label={translate("allowedDomain")}
-            htmlFor="allowedDomain"
-            helpText={translate("allowedDomainHint")}
-          >
-            <Input
-              id="allowedDomain"
-              name="allowedDomain"
-              defaultValue={props.allowedDomain}
-              placeholder={translate("allowedDomainPlaceholder")}
-              className="w-full"
-            />
-          </FormField>
-        </div>
-
-        <div className="flex items-start gap-2">
-          <Checkbox
-            id="disableLocalAuth"
-            name="disableLocalAuth"
-            defaultChecked={props.disableLocalAuth}
-          />
-          <div className="grid gap-1">
-            <Label htmlFor="disableLocalAuth">
-              {translate("disableLocalAuth")}
-            </Label>
+        <div className="border-border/60 flex flex-col gap-4 rounded-xl border p-4">
+          <div>
+            <h3 className="text-sm font-semibold">
+              {translate("provisioningTitle")}
+            </h3>
             <p className="text-muted-foreground text-xs">
-              {translate("disableLocalAuthHint")}
+              {translate("provisioningDescription")}
             </p>
           </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <FormField
+              label={translate("autoProvisionRole")}
+              htmlFor="autoProvisionRoleId"
+              helpText={translate("autoProvisionHint")}
+            >
+              <select
+                id="autoProvisionRoleId"
+                name="autoProvisionRoleId"
+                defaultValue={props.autoProvisionRoleId}
+                className="border-input bg-background h-9 w-full rounded-md border px-3 text-sm shadow-xs"
+              >
+                <option value="">{translate("noProvisioning")}</option>
+                {props.roles.map((role) => (
+                  <option key={role.id} value={role.id}>
+                    {role.name}
+                  </option>
+                ))}
+              </select>
+            </FormField>
+
+            <FormField
+              label={translate("allowedDomain")}
+              htmlFor="allowedDomain"
+              helpText={translate("allowedDomainHint")}
+            >
+              <Input
+                id="allowedDomain"
+                name="allowedDomain"
+                defaultValue={props.allowedDomain}
+                placeholder={translate("allowedDomainPlaceholder")}
+                className="w-full"
+              />
+            </FormField>
+          </div>
+
+          <div className="flex items-start gap-2">
+            <Checkbox
+              id="disableLocalAuth"
+              name="disableLocalAuth"
+              defaultChecked={props.disableLocalAuth}
+            />
+            <div className="grid gap-1">
+              <Label htmlFor="disableLocalAuth">
+                {translate("disableLocalAuth")}
+              </Label>
+              <p className="text-muted-foreground text-xs">
+                {translate("disableLocalAuthHint")}
+              </p>
+            </div>
+          </div>
+
+          <InfoCallout tone="info" title={translate("antiLockoutTitle")}>
+            {translate("antiLockoutBody")}
+          </InfoCallout>
         </div>
 
         {state?.ok === false ? (

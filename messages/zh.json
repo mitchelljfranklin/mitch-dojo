@@ -2569,9 +2569,9 @@
         "clientSecret": "客户秘密",
         "storedPlaceholder": "已存储 — 留空以保留",
         "providers": {
-          "entra": "单租户和多租户 Microsoft 帐户。回调网址： {callbackUrl}",
-          "google": "谷歌 OAuth2.0回调网址： {callbackUrl}",
-          "oidc": "任何 OpenID Connect 提供商（Okta、Auth0、Keycloak、Authentik...）。回调网址： {callbackUrl}"
+          "entra": "Single-tenant and multi-tenant Microsoft accounts.",
+          "google": "Google OAuth2.",
+          "oidc": "Any OpenID Connect provider (Okta, Auth0, Keycloak, Authentik…)."
         },
         "titles": {
           "entra": "微软Entra ID",
@@ -2597,7 +2597,15 @@
         "regenerate": "重新生成网址",
         "generate": "生成网址",
         "sensitive": "敏感",
-        "displayNamePlaceholder": "Okta"
+        "displayNamePlaceholder": "Okta",
+        "callbackLabel": "Callback URL",
+        "callbackHint": "Register this exact URL in your identity provider.",
+        "on": "On",
+        "off": "Off",
+        "provisioningTitle": "Provisioning & access",
+        "provisioningDescription": "Controls who can sign in and what new SSO users receive.",
+        "antiLockoutTitle": "Anti-lock-out protection",
+        "antiLockoutBody": "Disabling local sign-in is ignored while no SSO provider is fully configured (enabled with a client ID and stored secret), and saving SSO-only mode without a ready provider is refused. A valid break-glass URL always restores the local sign-in form for 24 hours."
       },
       "sessions": {
         "loginRateLimit": "登录速率限制（每分钟）",

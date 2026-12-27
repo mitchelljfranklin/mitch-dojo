@@ -2569,9 +2569,9 @@
         "clientSecret": "클라이언트 비밀번호",
         "storedPlaceholder": "저장됨 - 보관하려면 비워두세요",
         "providers": {
-          "entra": "단일 테넌트 및 다중 테넌트 Microsoft 계정. 콜백 URL: {callbackUrl}",
-          "google": "구글 OAuth2. 콜백 URL: {callbackUrl}",
-          "oidc": "모든 OpenID Connect 공급자(Okta, Auth0, Keycloak, Authentik…). 콜백 URL: {callbackUrl}"
+          "entra": "Single-tenant and multi-tenant Microsoft accounts.",
+          "google": "Google OAuth2.",
+          "oidc": "Any OpenID Connect provider (Okta, Auth0, Keycloak, Authentik…)."
         },
         "titles": {
           "entra": "마이크로소프트 엔트라 아이디",
@@ -2597,7 +2597,15 @@
         "regenerate": "URL 재생성",
         "generate": "URL 생성",
         "sensitive": "민감",
-        "displayNamePlaceholder": "Okta"
+        "displayNamePlaceholder": "Okta",
+        "callbackLabel": "Callback URL",
+        "callbackHint": "Register this exact URL in your identity provider.",
+        "on": "On",
+        "off": "Off",
+        "provisioningTitle": "Provisioning & access",
+        "provisioningDescription": "Controls who can sign in and what new SSO users receive.",
+        "antiLockoutTitle": "Anti-lock-out protection",
+        "antiLockoutBody": "Disabling local sign-in is ignored while no SSO provider is fully configured (enabled with a client ID and stored secret), and saving SSO-only mode without a ready provider is refused. A valid break-glass URL always restores the local sign-in form for 24 hours."
       },
       "sessions": {
         "loginRateLimit": "로그인 속도 제한(분당)",
