@@ -4,11 +4,16 @@ Reminder timing and toggles. Subjects/bodies live on the [Templates](./templates
 
 ## Campaigns (bulk email)
 
-**Admin → Email → Campaigns** sends a one-off message to a group — dojo closures, grading notices, event reminders. Compose a subject and a Markdown message, choose an audience (**all active members**, a **location**, a **discipline**, a **course**, or members with an **overdue balance**), and queue it.
+**Admin → Email → Campaigns** sends a one-off message to a group — dojo closures, grading notices, event reminders. The composer is a three-step flow:
+
+1. **Audience** — pick **all active members**, a **location**, a **discipline**, a **course**, or members with an **overdue balance**. A live preview counts the reachable recipients, skipped email opt-outs, de-duplicated addresses, and members without an email. The audience is frozen when the campaign is submitted.
+2. **Content** — subject and Markdown message, with token chips (`{{studentName}}`, `{{appName}}`, `{{locationName}}`) that insert at the cursor. The side preview renders the real email shell with the school branding, default locale, and a sample member from the selected audience. Tokens are substituted per recipient when the campaign is sent (student/guardian fallback email; primary location or school name for `{{locationName}}`).
+3. **Review & confirm** — review audience, recipient count and message, then **Queue campaign** or **Save draft**.
 
 - The recipient list is resolved with the student → guardian email fallback and **deduplicated**, so siblings sharing a guardian address get one copy. Members who **paused non-essential email** are skipped, and the **overdue** audience is tax-aware (an invoice with any outstanding tax still counts).
-- Campaigns are **queued** and delivered by the scheduler in batches (within a few minutes), so a large list never blocks the app. Per-recipient delivery and failures show in the [Email log](./email-log).
-- Requires `communications:edit`. Queuing is audited.
+- **Drafts** are stored with status `DRAFT` and excluded from the scheduler until queued from Recent campaigns or the campaign detail page. Campaign detail (`/admin/campaigns/[id]`) shows the message and per-recipient delivery status (from the [Email log](./email-log)).
+- Queued campaigns are delivered by the scheduler in batches (within a few minutes), so a large list never blocks the app. Per-recipient delivery and failures show in the [Email log](./email-log).
+- Requires `communications:edit`. Queuing and drafting are audited; tokens are substituted into both subject and body per recipient.
 
 ## Reminder settings
 

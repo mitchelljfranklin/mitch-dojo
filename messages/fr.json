@@ -2049,19 +2049,108 @@
         "audience": "Public",
         "delivered": "Livré",
         "status": "Statut",
-        "queued": "En file d'attente"
+        "queued": "En file d'attente",
+        "actions": "Actions"
       },
       "failedCount": "{count} échoué",
       "statuses": {
         "sent": "Envoyé",
         "sending": "Envoi",
-        "queued": "En file d'attente"
+        "queued": "En file d'attente",
+        "draft": "Draft"
       },
       "errors": {
         "invalid": "Vérifiez les détails de la campagne et réessayez.",
         "target": "Choisissez une cible pour ce public.",
         "queued": "En file d'attente pour {count, plural, one {# destinataire} other {# destinataires}} — envoi dans quelques minutes.",
-        "queuedNone": "En file d'attente, mais aucun destinataire joignable ne correspond à cette audience."
+        "queuedNone": "En file d'attente, mais aucun destinataire joignable ne correspond à cette audience.",
+        "draftSaved": "Draft saved — queue it from Recent campaigns when ready.",
+        "queueDraftFailed": "This draft could not be queued."
+      },
+      "links": {
+        "templates": "Templates",
+        "emailLog": "Email log"
+      },
+      "view": "View",
+      "steps": {
+        "audience": "Audience",
+        "content": "Content",
+        "review": "Review & confirm"
+      },
+      "composer": {
+        "frozenHint": "Audience is frozen when the campaign is submitted.",
+        "chooseAudience": "Choose an audience",
+        "pickTarget": "Choose a target",
+        "previewLoading": "Counting recipients…",
+        "previewFailed": "Could not count recipients for this audience.",
+        "recipientCount": "{count, plural, one {# recipient} other {# recipients}}",
+        "optedOutSkipped": "{count, plural, one {# email opt-out skipped} other {# email opt-outs skipped}}",
+        "duplicatesRemoved": "{count, plural, one {# duplicate removed} other {# duplicates removed}}",
+        "missingEmail": "{count, plural, one {# without email} other {# without email}}",
+        "noRecipients": "No reachable recipients match this audience.",
+        "insertToken": "Insert token",
+        "back": "Back",
+        "nextContent": "Next: content",
+        "nextReview": "Next: review",
+        "saveDraft": "Save draft",
+        "savingDraft": "Saving draft…",
+        "subjectRequired": "Enter a subject.",
+        "bodyRequired": "Write a message.",
+        "reviewHint": "Review the audience and message before queueing. Delivery starts on the next scheduler pass.",
+        "queueDraft": "Queue draft",
+        "queueingDraft": "Queueing draft…"
+      },
+      "audienceHints": {
+        "ALL": "Every active member with an email address.",
+        "LOCATION": "Active members training at one dojo site.",
+        "DISCIPLINE": "Active members training a discipline.",
+        "COURSE": "Active members at the course's location and discipline.",
+        "OVERDUE": "Members with an overdue invoice balance."
+      },
+      "tokenHints": {
+        "studentName": "The member's full name",
+        "appName": "The school name",
+        "locationName": "The member's primary location, or the school name"
+      },
+      "livePreview": {
+        "title": "Email preview",
+        "from": "From: {name}",
+        "subjectFallback": "(No subject)",
+        "bodyFallback": "Your message preview will appear here.",
+        "sampleName": "Sample Member",
+        "note": "Preview uses a sample member name and the school's default language."
+      },
+      "notes": {
+        "title": "Audience notes",
+        "body": "Members with an email opt-out are skipped for campaigns. Duplicate guardian emails are de-duplicated into one recipient. Tokens are filled in per recipient when the campaign is sent."
+      },
+      "detail": {
+        "metaTitle": "Campaign",
+        "title": "Campaign",
+        "back": "Back to campaigns",
+        "details": "Details",
+        "audience": "Audience",
+        "recipients": "Recipients",
+        "createdBy": "Created by",
+        "createdAt": "Created",
+        "sentAt": "Sent",
+        "status": "Status",
+        "message": "Message",
+        "delivery": "Recipient delivery",
+        "noDelivery": "Delivery is logged per recipient when the scheduler processes this campaign.",
+        "draftNotice": "This campaign is saved as a draft and will not be sent until it is queued.",
+        "columns": {
+          "recipient": "Recipient",
+          "status": "Status",
+          "sentAt": "Sent",
+          "error": "Error"
+        },
+        "recipientStatus": {
+          "SENT": "Sent",
+          "FAILED": "Failed",
+          "PENDING": "Pending"
+        },
+        "unknownSender": "System"
       }
     },
     "emailLog": {

@@ -91,6 +91,7 @@ export const AUDIT_ACTION_LABELS: Record<string, string> = {
   SEND_PORTAL_LINK: "Sent portal link",
   RETRY_EMAIL_SEND: "Retried email send",
   CREATE_CAMPAIGN: "Queued email campaign",
+  QUEUE_CAMPAIGN: "Queued campaign draft",
   SEND_CAMPAIGN: "Sent email campaign",
   RECORD_AGREEMENT: "Recorded agreement signature",
   CREATE_INCIDENT: "Logged incident report",

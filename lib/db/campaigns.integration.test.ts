@@ -4,7 +4,12 @@ import { prisma } from "@/lib/prisma";
 import { createStudent, deleteStudent } from "@/lib/db/students";
 import { createLocation, deleteLocation } from "@/lib/db/locations";
 import { createDiscipline, deleteDiscipline } from "@/lib/db/belts";
-import { createCampaign, processCampaigns } from "@/lib/db/campaigns";
+import {
+  createCampaign,
+  previewCampaignAudience,
+  processCampaigns,
+  queueCampaignDraft,
+} from "@/lib/db/campaigns";
 
 // Integration suite: requires TEST_DATABASE_URL (see vitest.setup.ts).
 const hasTestDatabase = Boolean(process.env.TEST_DATABASE_URL);
@@ -248,5 +253,59 @@ describe.skipIf(!hasTestDatabase)("campaigns", () => {
         (recipient) => recipient.email,
       ),
     ).toContain(`foxtrot-${suffix}@example.com`);
+  });
+
+  it("previews audience counts (recipients, opt-outs, duplicates)", async () => {
+    const optedOutId = await makeStudent("Golf", {
+      email: `golf-${suffix}@example.com`,
+    });
+    await prisma.student.update({
+      where: { id: optedOutId },
+      data: { emailOptOut: true },
+    });
+    const preview = await previewCampaignAudience("DISCIPLINE", disciplineId);
+    expect(preview.recipientCount).toBe(2);
+    expect(preview.duplicateCount).toBe(1);
+    expect(preview.optedOutCount).toBe(1);
+    expect(preview.sample?.studentName).toContain(`Camp${suffix}`);
+    expect(preview.sample?.locationName).toContain(`Campaign Dojo ${suffix}`);
+  });
+
+  it("excludes drafts from the scheduler and fills campaign tokens per recipient", async () => {
+    const draft = await createCampaign({
+      subject: `Token draft {{studentName}} ${suffix}`,
+      body: "Hi {{studentName}} at {{locationName}} from {{appName}}",
+      audienceType: "DISCIPLINE",
+      audienceRefId: disciplineId,
+      createdById: null,
+      status: "DRAFT",
+    });
+
+    await processCampaigns(25);
+    const stillDraft = await prisma.emailCampaign.findUnique({
+      where: { id: draft.id },
+    });
+    expect(stillDraft?.status).toBe("DRAFT");
+    expect(
+      await prisma.notificationLog.count({
+        where: { assessmentId: { startsWith: `campaign:${draft.id}:` } },
+      }),
+    ).toBe(0);
+
+    expect(await queueCampaignDraft(draft.id)).toBe(true);
+    await processCampaigns(25);
+    const sentCampaign = await prisma.emailCampaign.findUnique({
+      where: { id: draft.id },
+    });
+    expect(sentCampaign?.status).toBe("SENT");
+
+    const logs = await prisma.notificationLog.findMany({
+      where: { assessmentId: { startsWith: `campaign:${draft.id}:` } },
+    });
+    expect(logs.length).toBeGreaterThan(0);
+    for (const log of logs) {
+      expect(log.subject).toContain(`Camp${suffix}`);
+      expect(log.subject).not.toContain("{{");
+    }
   });
 });

@@ -13,6 +13,10 @@ Scheduler-driven emails that go out on their own, plus the log that keeps you ho
 
 Each type is individually toggleable with its own timing window under **Admin → Communication**. Subjects and bodies are editable under **Admin → Templates**, with a sample-send to test delivery — see [Templates](../configuration/templates).
 
+## Email campaigns
+
+**Admin → Campaigns** (requires `communications:edit`) sends a one-off email to a group in three steps: choose an **audience** (all active members, a location, a discipline, a course, or overdue balances) and see the live recipient count with skipped opt-outs/dedupes; write the **subject and message** with `{{studentName}}`, `{{appName}}` and `{{locationName}}` token chips while the preview shows the school-branded email; then **review and confirm** to queue it. **Save draft** stores the campaign without sending it — queue it later from Recent campaigns or its detail page. Each campaign has a **View** page with the message and per-recipient delivery status. Tokens are filled in per recipient at send time.
+
 ## Recipients
 
 Emails go to the student's address, falling back to the **guardian** when the student has none. Students with neither are skipped — they also can't use the member portal.

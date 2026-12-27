@@ -1,6 +1,11 @@
 import { prisma } from "@/lib/prisma";
 import { sendBulkEmail } from "@/lib/email/mailer";
 import { computeInvoiceFinancials, startOfToday } from "@/lib/db/memberships";
+import { getOrganizationSettings } from "@/lib/settings";
+import {
+  renderCampaignTokensForEmail,
+  replaceCampaignTokens,
+} from "@/lib/campaign-tokens";
 
 export type CampaignAudienceType =
   "ALL" | "LOCATION" | "DISCIPLINE" | "COURSE" | "OVERDUE";
@@ -15,10 +20,18 @@ export const CAMPAIGN_AUDIENCE_LABELS: Record<CampaignAudienceType, string> = {
   OVERDUE: "Members with an overdue balance",
 };
 
-async function resolveRecipients(
+type ResolvedAudience = {
+  recipients: CampaignRecipient[];
+  label: string;
+  optedOutCount: number;
+  duplicateCount: number;
+  missingEmailCount: number;
+};
+
+async function resolveAudience(
   audienceType: CampaignAudienceType,
   audienceRefId: string | null,
-): Promise<{ recipients: CampaignRecipient[]; label: string }> {
+): Promise<ResolvedAudience> {
   let label = CAMPAIGN_AUDIENCE_LABELS[audienceType];
   let students: {
     id: string;
@@ -136,18 +149,81 @@ async function resolveRecipients(
   // Student → guardian email fallback, deduped by address. Members who paused
   // non-essential email are skipped (campaigns are marketing).
   const byEmail = new Map<string, CampaignRecipient>();
+  let optedOutCount = 0;
+  let duplicateCount = 0;
+  let missingEmailCount = 0;
   for (const student of students) {
-    if (student.emailOptOut) continue;
+    if (student.emailOptOut) {
+      optedOutCount++;
+      continue;
+    }
     const email = (
       student.email?.trim() ||
       student.guardianEmail?.trim() ||
       ""
     ).toLowerCase();
-    if (!email || byEmail.has(email)) continue;
+    if (!email) {
+      missingEmailCount++;
+      continue;
+    }
+    if (byEmail.has(email)) {
+      duplicateCount++;
+      continue;
+    }
     byEmail.set(email, { studentId: student.id, email });
   }
 
-  return { recipients: [...byEmail.values()], label };
+  return {
+    recipients: [...byEmail.values()],
+    label,
+    optedOutCount,
+    duplicateCount,
+    missingEmailCount,
+  };
+}
+
+export type CampaignAudiencePreview = {
+  recipientCount: number;
+  optedOutCount: number;
+  duplicateCount: number;
+  missingEmailCount: number;
+  sample: { studentName: string; locationName: string } | null;
+};
+
+export async function previewCampaignAudience(
+  audienceType: CampaignAudienceType,
+  audienceRefId: string | null,
+): Promise<CampaignAudiencePreview> {
+  const audience = await resolveAudience(audienceType, audienceRefId);
+  const first = audience.recipients[0];
+  let sample: CampaignAudiencePreview["sample"] = null;
+  if (first) {
+    const student = await prisma.student.findUnique({
+      where: { id: first.studentId },
+      select: {
+        firstName: true,
+        lastName: true,
+        locations: {
+          where: { isPrimary: true },
+          select: { location: { select: { name: true } } },
+          take: 1,
+        },
+      },
+    });
+    if (student) {
+      sample = {
+        studentName: `${student.firstName} ${student.lastName}`,
+        locationName: student.locations[0]?.location.name ?? "",
+      };
+    }
+  }
+  return {
+    recipientCount: audience.recipients.length,
+    optedOutCount: audience.optedOutCount,
+    duplicateCount: audience.duplicateCount,
+    missingEmailCount: audience.missingEmailCount,
+    sample,
+  };
 }
 
 export async function createCampaign(input: {
@@ -156,8 +232,9 @@ export async function createCampaign(input: {
   audienceType: CampaignAudienceType;
   audienceRefId: string | null;
   createdById: string | null;
+  status?: "QUEUED" | "DRAFT";
 }): Promise<{ id: string; recipientCount: number; label: string }> {
-  const { recipients, label } = await resolveRecipients(
+  const { recipients, label } = await resolveAudience(
     input.audienceType,
     input.audienceRefId,
   );
@@ -171,13 +248,103 @@ export async function createCampaign(input: {
       audienceLabel: label,
       recipients,
       recipientCount: recipients.length,
-      status: "QUEUED",
+      status: input.status ?? "QUEUED",
       createdById: input.createdById,
     },
     select: { id: true },
   });
 
   return { id: campaign.id, recipientCount: recipients.length, label };
+}
+
+export async function queueCampaignDraft(id: string): Promise<boolean> {
+  const result = await prisma.emailCampaign.updateMany({
+    where: { id, status: "DRAFT" },
+    data: { status: "QUEUED" },
+  });
+  return result.count > 0;
+}
+
+export type CampaignDetail = CampaignRow & {
+  body: string;
+  createdByName: string | null;
+  recipients: CampaignRecipient[];
+};
+
+export type CampaignDeliveryRow = {
+  email: string;
+  status: "SENT" | "FAILED" | "PENDING";
+  sentAt: Date | null;
+  errorMessage: string | null;
+};
+
+export async function getCampaignDeliveryRows(
+  campaignId: string,
+  recipients: CampaignRecipient[],
+): Promise<CampaignDeliveryRow[]> {
+  const logs = await prisma.notificationLog.findMany({
+    where: { assessmentId: { startsWith: `campaign:${campaignId}:` } },
+    select: { sentTo: true, status: true, sentAt: true, errorMessage: true },
+  });
+  const byEmail = new Map(logs.map((log) => [log.sentTo, log]));
+  return recipients.map((recipient) => {
+    const log = byEmail.get(recipient.email);
+    if (!log) {
+      return {
+        email: recipient.email,
+        status: "PENDING",
+        sentAt: null,
+        errorMessage: null,
+      };
+    }
+    return {
+      email: recipient.email,
+      status: log.status === "SENT" ? "SENT" : "FAILED",
+      sentAt: log.sentAt,
+      errorMessage: log.errorMessage,
+    };
+  });
+}
+
+export async function getCampaignById(
+  id: string,
+): Promise<CampaignDetail | null> {
+  const campaign = await prisma.emailCampaign.findUnique({
+    where: { id },
+    select: {
+      id: true,
+      subject: true,
+      body: true,
+      audienceType: true,
+      audienceRefId: true,
+      audienceLabel: true,
+      recipients: true,
+      recipientCount: true,
+      sentCount: true,
+      failedCount: true,
+      status: true,
+      createdAt: true,
+      sentAt: true,
+      createdBy: { select: { name: true } },
+    },
+  });
+  if (!campaign) return null;
+  return {
+    id: campaign.id,
+    subject: campaign.subject,
+    body: campaign.body,
+    audienceType: campaign.audienceType,
+    audienceRefId: campaign.audienceRefId,
+    audienceLabel: campaign.audienceLabel,
+    recipients: (campaign.recipients as CampaignRecipient[] | null) ?? [],
+    recipientCount: campaign.recipientCount,
+    sentCount: campaign.sentCount,
+    failedCount: campaign.failedCount,
+    status: campaign.status,
+    createdAt: campaign.createdAt,
+    sentAt: campaign.sentAt,
+    createdByName: campaign.createdBy?.name ?? null,
+  };
 }
 
 export type CampaignRow = {
@@ -224,6 +391,7 @@ export async function processCampaigns(
 ): Promise<number> {
   let totalSent = 0;
   let handled = 0;
+  const { name: appName } = await getOrganizationSettings();
 
   for (;;) {
     if (handled >= maxRecipients) break;
@@ -247,6 +415,26 @@ export async function processCampaigns(
       continue;
     }
 
+    const studentIds = [
+      ...new Set(slice.map((recipient) => recipient.studentId)),
+    ];
+    const students = await prisma.student.findMany({
+      where: { id: { in: studentIds } },
+      select: {
+        id: true,
+        firstName: true,
+        lastName: true,
+        locations: {
+          where: { isPrimary: true },
+          select: { location: { select: { name: true } } },
+          take: 1,
+        },
+      },
+    });
+    const studentById = new Map(
+      students.map((student) => [student.id, student]),
+    );
+
     let sent = 0;
     let failed = 0;
     for (const recipient of slice) {
@@ -261,15 +449,18 @@ export async function processCampaigns(
         sent++;
         continue;
       }
-      const result = await sendBulkEmail(
-        recipient.email,
-        campaign.subject,
-        campaign.body,
-        {
-          assessmentId,
-          sentById: campaign.createdById ?? undefined,
-        },
-      );
+      const student = studentById.get(recipient.studentId);
+      const tokens = {
+        studentName: student ? `${student.firstName} ${student.lastName}` : "",
+        appName,
+        locationName: student?.locations[0]?.location.name || appName,
+      };
+      const subject = replaceCampaignTokens(campaign.subject, tokens);
+      const body = renderCampaignTokensForEmail(campaign.body, tokens);
+      const result = await sendBulkEmail(recipient.email, subject, body, {
+        assessmentId,
+        sentById: campaign.createdById ?? undefined,
+      });
       if (result.ok) sent++;
       else failed++;
     }

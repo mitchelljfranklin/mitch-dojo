@@ -31,3 +31,19 @@ export const campaignSchema = z.object({
 });
 
 export type CampaignInput = z.infer<typeof campaignSchema>;
+
+export const campaignAudiencePreviewSchema = z.object({
+  audienceType: z.enum(CAMPAIGN_AUDIENCES),
+  audienceRefId: z
+    .string()
+    .trim()
+    .optional()
+    .default("")
+    .transform((value) => (value.length > 0 ? value : null)),
+});
+
+export const campaignIntentSchema = z.enum(["QUEUE", "DRAFT"]);
+
+export const campaignIdSchema = z.object({
+  campaignId: z.string().trim().min(1).max(64),
+});
