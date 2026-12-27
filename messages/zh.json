@@ -1098,7 +1098,15 @@
       "metaTitle": "皮带进度",
       "beltsBadge": "{count, plural, one {# 腰带} other {# 腰带}}",
       "inactive": "不活跃",
-      "gradings": "等级"
+      "gradings": "等级",
+      "tabs": {
+        "ariaLabel": "Discipline sections",
+        "ladder": "Ladder",
+        "progress": "Progress",
+        "gradings": "Gradings"
+      },
+      "eligibleMeta": "{count, plural, one {# eligible} other {# eligible}}",
+      "activeMeta": "{count, plural, one {# active student} other {# active students}}"
     },
     "ladder": {
       "title": "带梯",
@@ -1125,7 +1133,8 @@
       "danger": "危险区域",
       "removeTitle": "移除皮带水平？",
       "removeDescription": "{name} 将从该纪律中除名。已获得的腰带无法移除。",
-      "remove": "消除"
+      "remove": "消除",
+      "cumulativeRule": "Required trainings are cumulative totals from a student's first class in this discipline (0 for the entry belt)."
     },
     "progress": {
       "title": "学生进步",
@@ -1147,7 +1156,16 @@
       "noBelt": "尚未记录腰带",
       "eligibleBadge": "有资格的： {belt}",
       "progressBadge": "{belt}: {current}/{required}",
-      "promote": "推动"
+      "promote": "推动",
+      "cumulativeRule": "Trainings are cumulative across all courses of this discipline from the student's first class, including any starting credit.",
+      "columns": {
+        "student": "Student",
+        "currentBelt": "Current belt",
+        "trainings": "Trainings",
+        "nextBelt": "Next belt",
+        "status": "Status",
+        "actions": "Actions"
+      }
     },
     "promotion": {
       "title": "唱片推广",
@@ -1235,6 +1253,18 @@
         "reset": "重置",
         "closeTitle": "关闭此次晋级考核？",
         "closeDescription": "关闭后将锁定考核并记录最终结果，无法从此页面重新打开。"
+      },
+      "addToGrading": {
+        "button": "Add to grading",
+        "eventAria": "Grading event for {name}",
+        "added": "Added to {event}.",
+        "errors": {
+          "invalid": "Invalid request.",
+          "notFound": "Grading event or student not found.",
+          "notOpen": "This grading event is closed.",
+          "alreadyAdded": "This student is already on the grading event.",
+          "notEligible": "Only students eligible for their next belt can be added."
+        }
       }
     },
     "import": {
@@ -2577,7 +2607,8 @@
         "DELETE_VERIFICATION_TYPE": "删除的验证类型",
         "RECORD_VERIFICATION": "记录的培训师验证",
         "DELETE_VERIFICATION": "删除了教练验证",
-        "SEND_BIRTHDAY_WISH": "Sent birthday wishes"
+        "SEND_BIRTHDAY_WISH": "Sent birthday wishes",
+        "ADD_GRADING_CANDIDATE": "Added student to grading"
       },
       "errors": {
         "retentionSaved": "审计保留已保存。"

@@ -394,7 +394,7 @@ export default async function BeltsPage({ searchParams }: BeltsPageProps) {
                           </Link>
                         </Button>
                         <Button asChild size="sm" variant="outline">
-                          <Link href={`/belts/${discipline.id}/gradings`}>
+                          <Link href={`/belts/${discipline.id}?tab=gradings`}>
                             <CalendarDays
                               aria-hidden="true"
                               className="size-4"
@@ -414,7 +414,7 @@ export default async function BeltsPage({ searchParams }: BeltsPageProps) {
                 title={translate("overview.upcomingTitle")}
                 description={translate("overview.upcomingDescription")}
                 actions={
-                  <UiLink href={`/belts/${disciplines[0]?.id}/gradings`}>
+                  <UiLink href={`/belts/${disciplines[0]?.id}?tab=gradings`}>
                     {translate("overview.allEvents")}
                   </UiLink>
                 }

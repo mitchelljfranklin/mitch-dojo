@@ -70,6 +70,7 @@ export const AUDIT_ACTION_LABELS: Record<string, string> = {
   DELETE_BELT_LEVEL: "Removed belt level",
   RECORD_PROMOTION: "Recorded promotion",
   DELETE_PROMOTION: "Deleted promotion record",
+  ADD_GRADING_CANDIDATE: "Added student to grading",
   CREATE_GRADING_EVENT: "Created grading event",
   UPDATE_GRADING_EVENT: "Updated grading event",
   SEND_GRADING_INVITES: "Sent grading invitations",

@@ -1098,7 +1098,15 @@
       "metaTitle": "벨트 진행",
       "beltsBadge": "{count, plural, one {# 벨트} other {# 벨트}}",
       "inactive": "비활성",
-      "gradings": "등급"
+      "gradings": "등급",
+      "tabs": {
+        "ariaLabel": "Discipline sections",
+        "ladder": "Ladder",
+        "progress": "Progress",
+        "gradings": "Gradings"
+      },
+      "eligibleMeta": "{count, plural, one {# eligible} other {# eligible}}",
+      "activeMeta": "{count, plural, one {# active student} other {# active students}}"
     },
     "ladder": {
       "title": "벨트사다리",
@@ -1125,7 +1133,8 @@
       "danger": "위험지대",
       "removeTitle": "벨트 레벨을 제거하시겠습니까?",
       "removeDescription": "{name} 이 규율에서 제외됩니다. 획득한 벨트는 제거할 수 없습니다.",
-      "remove": "제거하다"
+      "remove": "제거하다",
+      "cumulativeRule": "Required trainings are cumulative totals from a student's first class in this discipline (0 for the entry belt)."
     },
     "progress": {
       "title": "학생의 발전",
@@ -1147,7 +1156,16 @@
       "noBelt": "아직 녹음된 벨트가 없습니다.",
       "eligibleBadge": "자격이 있는: {belt}",
       "progressBadge": "{belt}: {current}/{required}",
-      "promote": "홍보하다"
+      "promote": "홍보하다",
+      "cumulativeRule": "Trainings are cumulative across all courses of this discipline from the student's first class, including any starting credit.",
+      "columns": {
+        "student": "Student",
+        "currentBelt": "Current belt",
+        "trainings": "Trainings",
+        "nextBelt": "Next belt",
+        "status": "Status",
+        "actions": "Actions"
+      }
     },
     "promotion": {
       "title": "음반 프로모션",
@@ -1235,6 +1253,18 @@
         "reset": "다시 놓기",
         "closeTitle": "이 심사를 마감하시겠습니까?",
         "closeDescription": "마감하면 심사가 잠기고 최종 결과가 기록됩니다. 이 화면에서는 다시 열 수 없습니다."
+      },
+      "addToGrading": {
+        "button": "Add to grading",
+        "eventAria": "Grading event for {name}",
+        "added": "Added to {event}.",
+        "errors": {
+          "invalid": "Invalid request.",
+          "notFound": "Grading event or student not found.",
+          "notOpen": "This grading event is closed.",
+          "alreadyAdded": "This student is already on the grading event.",
+          "notEligible": "Only students eligible for their next belt can be added."
+        }
       }
     },
     "import": {
@@ -2577,7 +2607,8 @@
         "DELETE_VERIFICATION_TYPE": "삭제된 인증 유형",
         "RECORD_VERIFICATION": "녹화된 트레이너 확인",
         "DELETE_VERIFICATION": "삭제된 트레이너 인증",
-        "SEND_BIRTHDAY_WISH": "Sent birthday wishes"
+        "SEND_BIRTHDAY_WISH": "Sent birthday wishes",
+        "ADD_GRADING_CANDIDATE": "Added student to grading"
       },
       "errors": {
         "retentionSaved": "감사 보존이 저장되었습니다."

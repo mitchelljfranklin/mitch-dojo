@@ -141,6 +141,64 @@ export async function getGradingEvent(eventId: string) {
   });
 }
 
+export type AddGradingCandidateResult =
+  | { status: "added"; eventName: string }
+  | { status: "not_found" }
+  | { status: "not_open" }
+  | { status: "already_added" }
+  | { status: "not_eligible" }
+  | { status: "no_target" };
+
+// Manual add-to-grading rule: the event must be OPEN, the student must be
+// currently eligible for their next belt in that event's discipline (the same
+// cumulative-attendance rule the progress table shows), and the student must
+// not already be on the event.
+export async function addStudentToGradingEvent(
+  eventId: string,
+  studentId: string,
+): Promise<AddGradingCandidateResult> {
+  const event = await prisma.gradingEvent.findUnique({
+    where: { id: eventId },
+    select: {
+      id: true,
+      name: true,
+      status: true,
+      disciplineId: true,
+      students: {
+        where: { studentId },
+        select: { id: true },
+      },
+    },
+  });
+  if (!event) return { status: "not_found" };
+  if (event.status !== "OPEN") return { status: "not_open" };
+  if (event.students.length > 0) return { status: "already_added" };
+
+  const { rows, belts } = await getDisciplineProgress(event.disciplineId);
+  const row = rows.find((entry) => entry.studentId === studentId);
+  if (!row || !row.isEligible || !row.nextBeltName) {
+    return { status: "not_eligible" };
+  }
+  const targetBelt = belts.find((belt) => belt.name === row.nextBeltName);
+  if (!targetBelt) return { status: "no_target" };
+
+  try {
+    await prisma.gradingEventStudent.create({
+      data: {
+        eventId,
+        studentId,
+        targetBeltRangeEntryId: targetBelt.id,
+      },
+    });
+  } catch (error: unknown) {
+    if (error instanceof Error && error.message.includes("Unique constraint")) {
+      return { status: "already_added" };
+    }
+    throw error;
+  }
+  return { status: "added", eventName: event.name };
+}
+
 export async function setGradingOutcome(
   eventId: string,
   studentId: string,

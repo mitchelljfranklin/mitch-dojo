@@ -50,6 +50,13 @@ export const promotionSchema = z.object({
 
 export type PromotionInput = z.infer<typeof promotionSchema>;
 
+export const addToGradingSchema = z.object({
+  eventId: z.string().trim().min(1),
+  studentId: z.string().trim().min(1),
+});
+
+export type AddToGradingInput = z.infer<typeof addToGradingSchema>;
+
 // CSV row for the belt-history import. The discipline is chosen on the
 // import page (not per row); belts must already exist in that discipline's
 // ladder.

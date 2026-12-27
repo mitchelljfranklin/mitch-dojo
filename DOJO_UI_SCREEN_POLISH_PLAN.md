@@ -243,5 +243,8 @@ commits.
 - [x] Belts & gradings - overview stats strip, discipline cards with belt colour
   chain/counts/next grading + ladder/progress/gradings links, upcoming gradings
   rail, eligibility snapshot/close-to-eligible list.
-- [ ] Discipline detail
+- [x] Discipline detail - URL tabs Ladder/Progress/Gradings with counts and
+  legacy /gradings redirect, header eligible/active counts, sticky-column
+  progress table, cumulative-rule copy, safe Add to grading action
+  (zod+audit+eligibility recheck), Promote sheet preserved.
 - [ ] Grading event detail

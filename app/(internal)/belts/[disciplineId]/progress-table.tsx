@@ -5,10 +5,19 @@ import { localCalendarDateIso } from "@/lib/calendar-date";
 
 import { useCallback, useMemo, useState, useActionState } from "react";
 import { useTranslations } from "next-intl";
-import { Award, Check, RotateCcw, X } from "lucide-react";
+import { Award, CalendarPlus, Check, RotateCcw, X } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { TableFrame } from "@/components/data-table-shell";
 import { SectionCard } from "@/components/section-card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
@@ -16,6 +25,7 @@ import { FormField } from "@/components/ui/form-field";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { Textarea } from "@/components/ui/textarea";
 import { EmptyState } from "@/components/empty-state";
+import { InfoCallout } from "@/components/info-callout";
 import { FilterBar, FilterField } from "@/components/filter-bar";
 import {
   Sheet,
@@ -29,6 +39,10 @@ import {
   recordPromotionAction,
   type BeltActionState,
 } from "@/lib/actions/belts";
+import {
+  addStudentToGradingAction,
+  type GradingActionState,
+} from "@/lib/actions/gradings";
 import { useActionFeedback } from "@/hooks/use-action-feedback";
 import { useUrlFilters } from "@/hooks/use-url-filters";
 import { useSheetTriggerFocus } from "@/hooks/use-action-sheet";
@@ -40,7 +54,63 @@ type ProgressTableProps = {
   belts: BeltRangeView[];
   rows: ProgressRow[];
   canEdit: boolean;
+  openEvents: { id: string; name: string }[];
 };
+
+function AddToGradingForm({
+  student,
+  events,
+}: {
+  student: ProgressRow;
+  events: { id: string; name: string }[];
+}) {
+  const translate = useTranslations("Belts.gradings.addToGrading");
+  const [state, formAction, isPending] = useActionState<
+    GradingActionState,
+    FormData
+  >(addStudentToGradingAction, undefined);
+  useActionFeedback(state);
+
+  if (events.length === 0) return null;
+  return (
+    <ActionForm
+      action={formAction}
+      className="flex flex-wrap items-center gap-1"
+    >
+      <input type="hidden" name="studentId" value={student.studentId} />
+      {events.length > 1 ? (
+        <select
+          name="eventId"
+          aria-label={translate("eventAria", { name: student.name })}
+          className="border-input bg-background focus-visible:border-ring focus-visible:ring-ring/50 h-8 rounded-md border px-2 text-xs outline-none focus-visible:ring-2"
+        >
+          {events.map((event) => (
+            <option key={event.id} value={event.id}>
+              {event.name}
+            </option>
+          ))}
+        </select>
+      ) : (
+        <input type="hidden" name="eventId" value={events[0]!.id} />
+      )}
+      <SubmitButton
+        type="submit"
+        size="sm"
+        variant="outline"
+        pending={isPending}
+        disabled={isPending}
+        icon={<CalendarPlus aria-hidden="true" className="size-4" />}
+      >
+        {translate("button")}
+      </SubmitButton>
+      {state && "error" in state ? (
+        <span role="alert" className="text-destructive-text w-full text-xs">
+          {state.error}
+        </span>
+      ) : null}
+    </ActionForm>
+  );
+}
 
 const initialState: BeltActionState = undefined;
 
@@ -87,6 +157,7 @@ export function ProgressTable({
   belts,
   rows,
   canEdit,
+  openEvents,
 }: ProgressTableProps) {
   const translate = useTranslations("Belts.progress");
   const [promoting, setPromoting] = useState<ProgressRow | null>(null);
@@ -166,6 +237,7 @@ export function ProgressTable({
         />
       ) : (
         <div className="flex flex-col gap-4">
+          <InfoCallout tone="info">{translate("cumulativeRule")}</InfoCallout>
           <FilterBar embedded>
             <FilterField
               label={translate("searchAria")}
@@ -242,77 +314,131 @@ export function ProgressTable({
                   })}
                 </p>
               ) : null}
-              <div className="divide-border flex flex-col divide-y rounded-lg border">
-                {filteredRows.map((row) => (
-                  <div
-                    key={row.studentId}
-                    className="flex flex-wrap items-center justify-between gap-3 p-3"
-                  >
-                    <div className="flex min-w-0 flex-col">
-                      <span className="truncate text-sm font-medium" dir="auto">
-                        {row.name}
-                      </span>
-                      <span className="text-muted-foreground text-xs">
-                        {row.currentBeltName
-                          ? translate("trainings", {
-                              count: row.trainingsTotal,
-                            })
-                          : translate("noBelt")}
-                      </span>
-                    </div>
-                    <div className="flex flex-wrap items-center gap-2">
-                      {row.currentBeltName ? (
-                        <BeltChip
-                          name={row.currentBeltName}
-                          colorHex={row.currentBeltColor}
-                        />
-                      ) : (
-                        <Badge variant="outline" className="text-xs">
-                          {translate("unranked")}
-                        </Badge>
-                      )}
-                      {row.nextBeltName && row.requiredTrainings !== null ? (
-                        row.isEligible ? (
-                          <Badge
-                            variant="secondary"
-                            className="bg-success/10 text-success-text text-xs"
-                          >
-                            {translate("eligibleBadge", {
-                              belt: row.nextBeltName,
-                            })}
-                          </Badge>
-                        ) : (
-                          <Badge
-                            variant="outline"
-                            className="text-xs tabular-nums"
-                          >
-                            {translate("progressBadge", {
-                              belt: row.nextBeltName,
-                              current: row.trainingsTotal,
-                              required: row.requiredTrainings,
-                            })}
-                          </Badge>
-                        )
-                      ) : null}
-                      {canEdit ? (
-                        <Button
-                          type="button"
-                          size="sm"
-                          variant="outline"
-                          onClick={(event) => {
-                            rememberTrigger(event.currentTarget);
-                            setPromoting(row);
-                            setDefaultBeltId(defaultBeltIdFor(row, belts));
-                          }}
-                        >
-                          <Award aria-hidden="true" className="size-4" />
-                          {translate("promote")}
-                        </Button>
-                      ) : null}
-                    </div>
-                  </div>
-                ))}
-              </div>
+              <TableFrame embedded>
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead className="bg-card sticky start-0 z-10">
+                        {translate("columns.student")}
+                      </TableHead>
+                      <TableHead>{translate("columns.currentBelt")}</TableHead>
+                      <TableHead className="text-end">
+                        {translate("columns.trainings")}
+                      </TableHead>
+                      <TableHead>{translate("columns.nextBelt")}</TableHead>
+                      <TableHead>{translate("columns.status")}</TableHead>
+                      <TableHead className="text-end">
+                        {translate("columns.actions")}
+                      </TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {filteredRows.map((row) => (
+                      <TableRow key={row.studentId}>
+                        <TableCell className="bg-card sticky start-0 z-10">
+                          <div className="flex min-w-32 flex-col">
+                            <span
+                              className="truncate text-sm font-medium"
+                              dir="auto"
+                            >
+                              {row.name}
+                            </span>
+                            {row.currentBeltName ? null : (
+                              <span className="text-muted-foreground text-xs">
+                                {translate("noBelt")}
+                              </span>
+                            )}
+                          </div>
+                        </TableCell>
+                        <TableCell>
+                          {row.currentBeltName ? (
+                            <BeltChip
+                              name={row.currentBeltName}
+                              colorHex={row.currentBeltColor}
+                            />
+                          ) : (
+                            <Badge variant="outline" className="text-xs">
+                              {translate("unranked")}
+                            </Badge>
+                          )}
+                        </TableCell>
+                        <TableCell className="text-end tabular-nums">
+                          {row.trainingsTotal}
+                        </TableCell>
+                        <TableCell>
+                          {row.nextBeltName ? (
+                            <BeltChip
+                              name={row.nextBeltName}
+                              colorHex={row.nextBeltColor}
+                            />
+                          ) : (
+                            <span className="text-muted-foreground text-xs">
+                              —
+                            </span>
+                          )}
+                        </TableCell>
+                        <TableCell>
+                          {row.nextBeltName &&
+                          row.requiredTrainings !== null ? (
+                            row.isEligible ? (
+                              <Badge
+                                variant="secondary"
+                                className="bg-success/10 text-success-text text-xs"
+                              >
+                                {translate("eligibleBadge", {
+                                  belt: row.nextBeltName,
+                                })}
+                              </Badge>
+                            ) : (
+                              <Badge
+                                variant="outline"
+                                className="text-xs tabular-nums"
+                              >
+                                {translate("progressBadge", {
+                                  belt: row.nextBeltName,
+                                  current: row.trainingsTotal,
+                                  required: row.requiredTrainings,
+                                })}
+                              </Badge>
+                            )
+                          ) : (
+                            <span className="text-muted-foreground text-xs">
+                              —
+                            </span>
+                          )}
+                        </TableCell>
+                        <TableCell>
+                          <div className="flex flex-wrap items-center justify-end gap-2">
+                            {canEdit && row.isEligible ? (
+                              <AddToGradingForm
+                                student={row}
+                                events={openEvents}
+                              />
+                            ) : null}
+                            {canEdit ? (
+                              <Button
+                                type="button"
+                                size="sm"
+                                variant="outline"
+                                onClick={(event) => {
+                                  rememberTrigger(event.currentTarget);
+                                  setPromoting(row);
+                                  setDefaultBeltId(
+                                    defaultBeltIdFor(row, belts),
+                                  );
+                                }}
+                              >
+                                <Award aria-hidden="true" className="size-4" />
+                                {translate("promote")}
+                              </Button>
+                            ) : null}
+                          </div>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </TableFrame>
             </>
           )}
         </div>

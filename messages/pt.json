@@ -1098,7 +1098,15 @@
       "metaTitle": "Progressão da faixa",
       "beltsBadge": "{count, plural, one {# cinto} other {# cintos}}",
       "inactive": "Inativo",
-      "gradings": "Classificações"
+      "gradings": "Classificações",
+      "tabs": {
+        "ariaLabel": "Discipline sections",
+        "ladder": "Ladder",
+        "progress": "Progress",
+        "gradings": "Gradings"
+      },
+      "eligibleMeta": "{count, plural, one {# eligible} other {# eligible}}",
+      "activeMeta": "{count, plural, one {# active student} other {# active students}}"
     },
     "ladder": {
       "title": "Escada de cinto",
@@ -1125,7 +1133,8 @@
       "danger": "Zona de perigo",
       "removeTitle": "Remover o nível da correia?",
       "removeDescription": "{name} será removido desta disciplina. Os cintos premiados não podem ser removidos.",
-      "remove": "Remover"
+      "remove": "Remover",
+      "cumulativeRule": "Required trainings are cumulative totals from a student's first class in this discipline (0 for the entry belt)."
     },
     "progress": {
       "title": "Progressão do aluno",
@@ -1147,7 +1156,16 @@
       "noBelt": "Nenhum cinturão registrado ainda",
       "eligibleBadge": "Elegível: {belt}",
       "progressBadge": "{belt}: {current}/{required}",
-      "promote": "Promover"
+      "promote": "Promover",
+      "cumulativeRule": "Trainings are cumulative across all courses of this discipline from the student's first class, including any starting credit.",
+      "columns": {
+        "student": "Student",
+        "currentBelt": "Current belt",
+        "trainings": "Trainings",
+        "nextBelt": "Next belt",
+        "status": "Status",
+        "actions": "Actions"
+      }
     },
     "promotion": {
       "title": "Promoção recorde",
@@ -1235,6 +1253,18 @@
         "reset": "Reiniciar",
         "closeTitle": "Fechar esta graduação?",
         "closeDescription": "Ao fechar, a graduação é bloqueada e os resultados finais são registrados. Não pode ser reaberta nesta tela."
+      },
+      "addToGrading": {
+        "button": "Add to grading",
+        "eventAria": "Grading event for {name}",
+        "added": "Added to {event}.",
+        "errors": {
+          "invalid": "Invalid request.",
+          "notFound": "Grading event or student not found.",
+          "notOpen": "This grading event is closed.",
+          "alreadyAdded": "This student is already on the grading event.",
+          "notEligible": "Only students eligible for their next belt can be added."
+        }
       }
     },
     "import": {
@@ -2577,7 +2607,8 @@
         "DELETE_VERIFICATION_TYPE": "Tipo de verificação excluído",
         "RECORD_VERIFICATION": "Verificação gravada do treinador",
         "DELETE_VERIFICATION": "Verificação de treinador excluída",
-        "SEND_BIRTHDAY_WISH": "Sent birthday wishes"
+        "SEND_BIRTHDAY_WISH": "Sent birthday wishes",
+        "ADD_GRADING_CANDIDATE": "Added student to grading"
       },
       "errors": {
         "retentionSaved": "Retenção de auditoria salva."

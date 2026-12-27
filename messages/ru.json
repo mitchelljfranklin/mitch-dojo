@@ -1098,7 +1098,15 @@
       "metaTitle": "Прогресс пояса",
       "beltsBadge": "{count, plural, one {# пояс} other {# ремни}}",
       "inactive": "Неактивный",
-      "gradings": "Оценки"
+      "gradings": "Оценки",
+      "tabs": {
+        "ariaLabel": "Discipline sections",
+        "ladder": "Ladder",
+        "progress": "Progress",
+        "gradings": "Gradings"
+      },
+      "eligibleMeta": "{count, plural, one {# eligible} other {# eligible}}",
+      "activeMeta": "{count, plural, one {# active student} other {# active students}}"
     },
     "ladder": {
       "title": "Ременная лестница",
@@ -1125,7 +1133,8 @@
       "danger": "Опасная зона",
       "removeTitle": "Убрать уровень ремня?",
       "removeDescription": "{name} будет отстранен от этой дисциплины. Награжденные пояса снять нельзя.",
-      "remove": "Удалять"
+      "remove": "Удалять",
+      "cumulativeRule": "Required trainings are cumulative totals from a student's first class in this discipline (0 for the entry belt)."
     },
     "progress": {
       "title": "Студенческий прогресс",
@@ -1147,7 +1156,16 @@
       "noBelt": "Пояс еще не записан",
       "eligibleBadge": "Имеющий право: {belt}",
       "progressBadge": "{belt}: {current}/{required}",
-      "promote": "Продвигать"
+      "promote": "Продвигать",
+      "cumulativeRule": "Trainings are cumulative across all courses of this discipline from the student's first class, including any starting credit.",
+      "columns": {
+        "student": "Student",
+        "currentBelt": "Current belt",
+        "trainings": "Trainings",
+        "nextBelt": "Next belt",
+        "status": "Status",
+        "actions": "Actions"
+      }
     },
     "promotion": {
       "title": "Запись продвижения",
@@ -1235,6 +1253,18 @@
         "reset": "Перезагрузить",
         "closeTitle": "Закрыть эту аттестацию?",
         "closeDescription": "После закрытия аттестация блокируется и фиксируются итоговые результаты. Открыть её снова с этого экрана нельзя."
+      },
+      "addToGrading": {
+        "button": "Add to grading",
+        "eventAria": "Grading event for {name}",
+        "added": "Added to {event}.",
+        "errors": {
+          "invalid": "Invalid request.",
+          "notFound": "Grading event or student not found.",
+          "notOpen": "This grading event is closed.",
+          "alreadyAdded": "This student is already on the grading event.",
+          "notEligible": "Only students eligible for their next belt can be added."
+        }
       }
     },
     "import": {
@@ -2577,7 +2607,8 @@
         "DELETE_VERIFICATION_TYPE": "Удален тип подтверждения.",
         "RECORD_VERIFICATION": "Записанная проверка тренера",
         "DELETE_VERIFICATION": "Удалена проверка тренера",
-        "SEND_BIRTHDAY_WISH": "Sent birthday wishes"
+        "SEND_BIRTHDAY_WISH": "Sent birthday wishes",
+        "ADD_GRADING_CANDIDATE": "Added student to grading"
       },
       "errors": {
         "retentionSaved": "Срок хранения аудита сохранен."

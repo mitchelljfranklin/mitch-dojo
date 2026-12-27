@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { createStudent, deleteStudent } from "@/lib/db/students";
 import { createDiscipline, deleteDiscipline } from "@/lib/db/belts";
 import {
+  addStudentToGradingEvent,
   closeGradingEvent,
   createGradingEvent,
   getGradingEvent,
@@ -127,9 +128,51 @@ describe.skipIf(!hasTestDatabase)("grading events", () => {
     expect(past.some((event) => event.id === eventId)).toBe(false);
   });
 
+  it("manually adds an eligible student to an open event once", async () => {
+    const lateStudentId = await createStudent({
+      firstName: "Late",
+      lastName: `Add${suffix}`,
+      email: null,
+      phone: null,
+      dateOfBirth: null,
+      emergencyContactName: null,
+      emergencyContactPhone: null,
+      guardianName: null,
+      guardianEmail: null,
+      guardianPhone: null,
+      guardianRelationship: null,
+      medicalMedications: null,
+      medicalConditions: null,
+      medicalInjuries: null,
+      addressLine: null,
+      city: null,
+      state: null,
+      postcode: null,
+      country: null,
+      status: "ACTIVE",
+      notes: null,
+      locationIds: [],
+      primaryLocationId: "",
+      disciplineIds: [disciplineId],
+    });
+
+    const added = await addStudentToGradingEvent(eventId, lateStudentId);
+    expect(added.status).toBe("added");
+    const again = await addStudentToGradingEvent(eventId, lateStudentId);
+    expect(again.status).toBe("already_added");
+
+    await prisma.gradingEventStudent.deleteMany({
+      where: { eventId, studentId: lateStudentId },
+    });
+    await deleteStudent(lateStudentId).catch(() => undefined);
+  });
+
   it("closes the event", async () => {
     await closeGradingEvent(eventId);
     const detail = await getGradingEvent(eventId);
     expect(detail?.status).toBe("CLOSED");
+
+    const closedAdd = await addStudentToGradingEvent(eventId, studentId);
+    expect(closedAdd.status).toBe("not_open");
   });
 });

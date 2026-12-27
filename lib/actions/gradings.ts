@@ -7,12 +7,14 @@ import { getTranslations } from "next-intl/server";
 import { requirePermission, getCurrentUser } from "@/lib/auth";
 import { PERMISSIONS } from "@/lib/permissions";
 import {
+  addStudentToGradingEvent,
   closeGradingEvent,
   createGradingEvent,
   sendGradingInvites,
   setGradingOutcome,
 } from "@/lib/db/gradings";
 import { logAudit, AUDIT_ACTIONS } from "@/lib/db/audit";
+import { addToGradingSchema } from "@/lib/schemas/belt";
 import { getField, isValidIsoDateString } from "@/lib/utils";
 
 export type GradingActionState =
@@ -56,6 +58,48 @@ export async function createGradingEventAction(
   );
 
   redirect(`/belts/${disciplineId}/gradings/${id}?created=1`);
+}
+
+// Feeds useActionState — must not revalidatePath (see AGENTS.md).
+export async function addStudentToGradingAction(
+  _previousState: GradingActionState,
+  formData: FormData,
+): Promise<GradingActionState> {
+  const actor = await requirePermission(PERMISSIONS.BELTS_EDIT);
+  const translate = await getTranslations("Belts.gradings.addToGrading");
+  const parsed = addToGradingSchema.safeParse({
+    eventId: getField(formData, "eventId"),
+    studentId: getField(formData, "studentId"),
+  });
+  if (!parsed.success) return { error: translate("errors.invalid") };
+
+  const result = await addStudentToGradingEvent(
+    parsed.data.eventId,
+    parsed.data.studentId,
+  );
+  if (result.status !== "added") {
+    const key =
+      result.status === "not_found"
+        ? "notFound"
+        : result.status === "not_open"
+          ? "notOpen"
+          : result.status === "already_added"
+            ? "alreadyAdded"
+            : "notEligible";
+    return { error: translate(`errors.${key}`) };
+  }
+
+  await logAudit(
+    actor.id,
+    AUDIT_ACTIONS.ADD_GRADING_CANDIDATE,
+    "GradingEvent",
+    parsed.data.eventId,
+    { studentId: parsed.data.studentId },
+  );
+  return {
+    ok: true,
+    message: translate("added", { event: result.eventName }),
+  };
 }
 
 export async function recordGradingOutcomeAction(formData: FormData) {

@@ -40,13 +40,18 @@ Belt entries that have been awarded cannot be deleted — history rows keep a co
 
 ## Eligibility & promotion
 
-On the discipline's progression page you see each discipline-assigned student with:
+The discipline page (`/belts/[disciplineId]`) is organised into URL tabs —
+**Progress** (default), **Ladder** and **Gradings** — with counts in each tab
+and eligible/active counts in the header. The legacy
+`/belts/[disciplineId]/gradings` route redirects to the Gradings tab.
 
-- Current rank, and their progression history
-- A count of **all** trained sessions across **every** course of that discipline, at any location
-- An eligibility badge for the next belt
+On the Progress tab you see each discipline-assigned student in a table with
+sticky student column and sortable-friendly columns for current belt, total
+trainings, next belt, eligibility status and actions. A cumulative-rule callout
+explains that trainings count across every course of the discipline from the
+first class (including starting credit).
 
-The table filters as you type — search by name, filter by **current belt** (or unranked), or show only students **eligible for their next belt** / still **needing trainings** (the grading-day view).
+The table filters as you type — search by name, filter by **current belt** (or unranked), or show only students **eligible for their next belt** / still **needing trainings** (the grading-day view). Eligible students can be added directly to an **open grading event** from the row actions: the server re-checks eligibility for the student's next belt in that event's discipline, rejects closed events/duplicates, and records an audit entry.
 
 Promoting:
 
