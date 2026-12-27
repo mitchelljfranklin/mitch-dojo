@@ -1,16 +1,10 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { getFormatter, getTranslations } from "next-intl/server";
+import { Target } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import {
   Table,
   TableBody,
@@ -20,6 +14,10 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Breadcrumbs } from "@/components/breadcrumbs";
+import { PageHeader } from "@/components/page-header";
+import { SectionCard } from "@/components/section-card";
+import { TableFrame } from "@/components/data-table-shell";
+import { EmptyState } from "@/components/empty-state";
 import { StatCard } from "@/components/stat-card";
 import { requirePermission } from "@/lib/auth";
 import { PERMISSIONS, hasPermission } from "@/lib/permissions";
@@ -93,27 +91,29 @@ export default async function TrialsPage({ searchParams }: TrialsPageProps) {
   return (
     <div className="flex flex-col gap-6">
       <Breadcrumbs segments={[{ label: translate("title") }]} />
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">
-            {translate("title")}
-          </h1>
-          <p className="text-muted-foreground text-sm">
-            {translate("subtitle")}
-          </p>
-        </div>
-        <Button asChild variant="outline">
-          <Link href="/book" target="_blank">
-            {translate("actions.openBooking")}
-          </Link>
-        </Button>
-      </div>
+      <PageHeader
+        icon={Target}
+        title={translate("title")}
+        description={translate("subtitle")}
+        actions={
+          <Button asChild variant="outline">
+            <Link href="/book" target="_blank">
+              {translate("actions.openBooking")}
+            </Link>
+          </Button>
+        }
+      />
 
       <div className="grid gap-4 sm:grid-cols-3">
-        <StatCard label={translate("stats.open")} value={openTrials} />
+        <StatCard
+          label={translate("stats.open")}
+          value={openTrials}
+          tone="accent"
+        />
         <StatCard
           label={translate("stats.converted")}
           value={convertedThisMonth}
+          tone="success"
         />
         <StatCard
           label={translate("stats.conversionRate")}
@@ -137,21 +137,24 @@ export default async function TrialsPage({ searchParams }: TrialsPageProps) {
         ))}
       </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>{translate("pipeline.title")}</CardTitle>
-          <CardDescription>
-            {lostCount > 0
-              ? translate("pipeline.lost", { count: lostCount })
-              : translate("pipeline.noLost")}
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="px-0">
-          {visible.length === 0 ? (
-            <p className="text-muted-foreground py-6 text-center text-sm">
-              {translate("pipeline.empty")}
-            </p>
-          ) : (
+      <SectionCard
+        flush
+        title={translate("pipeline.title")}
+        description={
+          lostCount > 0
+            ? translate("pipeline.lost", { count: lostCount })
+            : translate("pipeline.noLost")
+        }
+      >
+        {visible.length === 0 ? (
+          <EmptyState
+            icon="trials"
+            title={translate("pipeline.empty")}
+            description=""
+            compact
+          />
+        ) : (
+          <TableFrame embedded>
             <Table>
               <TableHeader>
                 <TableRow>
@@ -260,9 +263,9 @@ export default async function TrialsPage({ searchParams }: TrialsPageProps) {
                 ))}
               </TableBody>
             </Table>
-          )}
-        </CardContent>
-      </Card>
+          </TableFrame>
+        )}
+      </SectionCard>
     </div>
   );
 }
