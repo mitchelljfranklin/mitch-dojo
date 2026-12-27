@@ -1,11 +1,15 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
+import { Users } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { AutoSubmitSelect } from "@/components/auto-submit-select";
+import { PageHeader } from "@/components/page-header";
+import { FilterBar, FilterField } from "@/components/filter-bar";
+import { EmptyState } from "@/components/empty-state";
+import { Link as UiLink } from "@/components/ui/link";
 import { Pagination } from "@/components/pagination";
 import { StudentsTable } from "./students-table";
 import { requirePermission } from "@/lib/auth";
@@ -73,43 +77,39 @@ export default async function StudentsPage({
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">
-            {translate("title")}
-          </h1>
-          <p className="text-muted-foreground text-sm">
-            {translate("subtitle")}
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <Button asChild variant="outline">
-            <Link href="/students/households">
-              {translate("actions.households")}
-            </Link>
-          </Button>
-          <Button asChild variant="outline">
-            <a href="/api/students/export">{translate("actions.export")}</a>
-          </Button>
-          {canCreateStudent ? (
+      <PageHeader
+        icon={Users}
+        title={translate("title")}
+        description={translate("subtitle")}
+        actions={
+          <>
             <Button asChild variant="outline">
-              <Link href="/students/import">{translate("actions.import")}</Link>
+              <Link href="/students/households">
+                {translate("actions.households")}
+              </Link>
             </Button>
-          ) : null}
-          {canCreateStudent ? (
-            <Button asChild>
-              <Link href="/students/new">{translate("actions.new")}</Link>
+            <Button asChild variant="outline">
+              <a href="/api/students/export">{translate("actions.export")}</a>
             </Button>
-          ) : null}
-        </div>
-      </div>
+            {canCreateStudent ? (
+              <Button asChild variant="outline">
+                <Link href="/students/import">
+                  {translate("actions.import")}
+                </Link>
+              </Button>
+            ) : null}
+            {canCreateStudent ? (
+              <Button asChild>
+                <Link href="/students/new">{translate("actions.new")}</Link>
+              </Button>
+            ) : null}
+          </>
+        }
+      />
 
-      <div className="flex flex-wrap items-end justify-between gap-2">
-        <form className="flex flex-wrap items-end gap-2">
-          <div className="flex flex-col gap-1">
-            <label className="text-muted-foreground text-xs" htmlFor="query">
-              {translate("filters.search")}
-            </label>
+      <FilterBar>
+        <form className="flex flex-wrap items-end gap-3">
+          <FilterField label={translate("filters.search")} htmlFor="query">
             <Input
               id="query"
               name="query"
@@ -117,11 +117,8 @@ export default async function StudentsPage({
               defaultValue={query.query ?? ""}
               className="w-48"
             />
-          </div>
-          <div className="flex flex-col gap-1">
-            <label className="text-muted-foreground text-xs" htmlFor="status">
-              {translate("filters.status")}
-            </label>
+          </FilterField>
+          <FilterField label={translate("filters.status")} htmlFor="status">
             <AutoSubmitSelect
               name="status"
               defaultValue={statusFilter ?? ""}
@@ -135,14 +132,11 @@ export default async function StudentsPage({
                 label: translate(`status.${status}`),
               }))}
             />
-          </div>
-          <div className="flex flex-col gap-1">
-            <label
-              className="text-muted-foreground text-xs"
-              htmlFor="locationId"
-            >
-              {translate("filters.location")}
-            </label>
+          </FilterField>
+          <FilterField
+            label={translate("filters.location")}
+            htmlFor="locationId"
+          >
             <AutoSubmitSelect
               name="locationId"
               defaultValue={locationFilter ?? ""}
@@ -156,11 +150,8 @@ export default async function StudentsPage({
                 label: location.name,
               }))}
             />
-          </div>
-          <div className="flex flex-col gap-1">
-            <label className="text-muted-foreground text-xs" htmlFor="sort">
-              {translate("filters.sort")}
-            </label>
+          </FilterField>
+          <FilterField label={translate("filters.sort")} htmlFor="sort">
             <AutoSubmitSelect
               name="sort"
               defaultValue={sort}
@@ -174,52 +165,46 @@ export default async function StudentsPage({
                 }),
               )}
             />
-          </div>
-          <Button type="submit" variant="secondary" size="sm" className="mb-px">
+          </FilterField>
+          <Button type="submit" variant="secondary" size="sm">
             {translate("filters.filter")}
           </Button>
           {hasFilters ? (
-            <Button asChild variant="ghost" size="sm" className="mb-px">
+            <Button asChild variant="ghost" size="sm">
               <Link href="/students">{translate("filters.clear")}</Link>
             </Button>
           ) : null}
         </form>
-      </div>
+      </FilterBar>
 
       {students.length === 0 ? (
         hasFilters ? (
-          <p className="text-muted-foreground text-sm">
-            {translate("empty.filtered")}
-          </p>
+          <EmptyState
+            icon="students"
+            title={translate("empty.filtered")}
+            description=""
+            compact
+          />
         ) : (
-          <Card>
-            <CardHeader>
-              <CardTitle>{translate("empty.title")}</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-muted-foreground text-sm">
-                {canCreateStudent
-                  ? translate("empty.create")
-                  : translate("empty.readOnly")}
-              </p>
-              {canCreateStudent ? (
-                <div className="mt-2 flex gap-3">
-                  <Link
-                    href="/students/new"
-                    className="text-primary text-sm hover:underline"
-                  >
-                    {translate("empty.add")}
-                  </Link>
-                  <Link
-                    href="/students/import"
-                    className="text-muted-foreground text-sm hover:underline"
-                  >
+          <EmptyState
+            icon="students"
+            title={translate("empty.title")}
+            description={
+              canCreateStudent
+                ? translate("empty.create")
+                : translate("empty.readOnly")
+            }
+            action={
+              canCreateStudent ? (
+                <div className="flex items-center gap-3">
+                  <UiLink href="/students/new">{translate("empty.add")}</UiLink>
+                  <UiLink variant="muted" href="/students/import">
                     {translate("empty.import")}
-                  </Link>
+                  </UiLink>
                 </div>
-              ) : null}
-            </CardContent>
-          </Card>
+              ) : undefined
+            }
+          />
         )
       ) : (
         <>

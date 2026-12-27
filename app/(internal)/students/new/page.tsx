@@ -1,13 +1,9 @@
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { getTranslations } from "next-intl/server";
 import type { Metadata } from "next";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Users } from "lucide-react";
+import { PageHeader } from "@/components/page-header";
+import { SectionCard } from "@/components/section-card";
 import { StudentForm } from "@/components/student-form";
 import { createStudentAction } from "@/lib/actions/students";
 import { requirePermission } from "@/lib/auth";
@@ -46,31 +42,25 @@ export default async function NewStudentPage() {
           { label: translate("actions.new") },
         ]}
       />
-      <h1 className="text-2xl font-semibold tracking-tight">
-        {translate("actions.new")}
-      </h1>
-      <Card>
-        <CardHeader>
-          <CardTitle>{translate("form.detailsTitle")}</CardTitle>
-          <CardDescription>
-            {translate("form.createDescription")}
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <StudentForm
-            action={createStudentAction}
-            locations={locations}
-            disciplines={disciplines}
-            households={households}
-            defaultCountry={organization.defaultCountry}
-            submitLabel={translate("form.create")}
-            canViewMedical={hasPermission(
-              user.permissions,
-              PERMISSIONS.STUDENTS_MEDICAL,
-            )}
-          />
-        </CardContent>
-      </Card>
+      <PageHeader
+        icon={Users}
+        title={translate("actions.new")}
+        description={translate("form.createDescription")}
+      />
+      <SectionCard title={translate("form.detailsTitle")}>
+        <StudentForm
+          action={createStudentAction}
+          locations={locations}
+          disciplines={disciplines}
+          households={households}
+          defaultCountry={organization.defaultCountry}
+          submitLabel={translate("form.create")}
+          canViewMedical={hasPermission(
+            user.permissions,
+            PERMISSIONS.STUDENTS_MEDICAL,
+          )}
+        />
+      </SectionCard>
     </div>
   );
 }

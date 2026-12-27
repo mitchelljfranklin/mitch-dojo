@@ -1,14 +1,10 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
+import { Users } from "lucide-react";
 
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { PageHeader } from "@/components/page-header";
+import { SectionCard } from "@/components/section-card";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { Button } from "@/components/ui/button";
 import { Breadcrumbs } from "@/components/breadcrumbs";
@@ -68,24 +64,18 @@ export default async function HouseholdsPage() {
           { label: translate("title") },
         ]}
       />
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">
-            {translate("title")}
-          </h1>
-          <p className="text-muted-foreground text-sm">
-            {translate("subtitle")}
-          </p>
-        </div>
-        {canEdit ? <CreateHouseholdSheet /> : null}
-      </div>
+      <PageHeader
+        icon={Users}
+        title={translate("title")}
+        description={translate("subtitle")}
+        actions={canEdit ? <CreateHouseholdSheet /> : undefined}
+      />
 
-      <Card>
-        <CardHeader>
-          <CardTitle>{translate("allTitle")}</CardTitle>
-          <CardDescription>{translate("allDescription")}</CardDescription>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-2">
+      <SectionCard
+        title={translate("allTitle")}
+        description={translate("allDescription")}
+      >
+        <div className="flex flex-col gap-2">
           {households.length === 0 ? (
             <p className="text-muted-foreground text-sm">
               {translate("empty")}
@@ -183,8 +173,8 @@ export default async function HouseholdsPage() {
               );
             })
           )}
-        </CardContent>
-      </Card>
+        </div>
+      </SectionCard>
 
       <p className="text-muted-foreground text-xs">
         {translate("tipBefore")}{" "}

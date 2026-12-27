@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 
 type SectionCardProps = {
   title?: string;
-  description?: string;
+  description?: ReactNode;
   actions?: ReactNode;
   header?: ReactNode;
   children: ReactNode;

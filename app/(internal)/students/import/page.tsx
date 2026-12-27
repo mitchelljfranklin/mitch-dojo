@@ -1,13 +1,9 @@
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { getTranslations } from "next-intl/server";
 import type { Metadata } from "next";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Users } from "lucide-react";
+import { PageHeader } from "@/components/page-header";
+import { SectionCard } from "@/components/section-card";
 import { StudentImportForm } from "./import-form";
 import { requirePermission } from "@/lib/auth";
 import { PERMISSIONS } from "@/lib/permissions";
@@ -35,15 +31,12 @@ export default async function ImportStudentsPage() {
           { label: translate("submit") },
         ]}
       />
-      <h1 className="text-2xl font-semibold tracking-tight">
-        {translate("title")}
-      </h1>
-      <Card>
-        <CardHeader>
-          <CardTitle>{translate("cardTitle")}</CardTitle>
-          <CardDescription>{translate("cardDescription")}</CardDescription>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-4">
+      <PageHeader icon={Users} title={translate("title")} />
+      <SectionCard
+        title={translate("cardTitle")}
+        description={translate("cardDescription")}
+      >
+        <div className="flex flex-col gap-4">
           <div className="text-muted-foreground text-sm">
             <p className="text-foreground mb-2 font-medium">
               {translate("columns")}
@@ -87,8 +80,8 @@ export default async function ImportStudentsPage() {
               : translate("noneYet")}
           </p>
           <StudentImportForm />
-        </CardContent>
-      </Card>
+        </div>
+      </SectionCard>
     </div>
   );
 }

@@ -1,13 +1,9 @@
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { getTranslations } from "next-intl/server";
 import type { Metadata } from "next";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Users } from "lucide-react";
+import { PageHeader } from "@/components/page-header";
+import { SectionCard } from "@/components/section-card";
 import { StudentForm } from "@/components/student-form";
 import { updateStudentAction } from "@/lib/actions/students";
 import { requirePermission } from "@/lib/auth";
@@ -63,65 +59,59 @@ export default async function EditStudentPage({
           { label: translate("form.editCrumb") },
         ]}
       />
-      <h1 className="text-2xl font-semibold tracking-tight">
-        {translate("form.editTitle")}
-      </h1>
-      <Card>
-        <CardHeader>
-          <CardTitle>{translate("form.detailsTitle")}</CardTitle>
-          <CardDescription>{translate("form.editDescription")}</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <StudentForm
-            action={updateStudentAction}
-            studentId={student.id}
-            locations={locations}
-            disciplines={disciplines}
-            households={households}
-            defaultCountry={organization.defaultCountry}
-            submitLabel={translate("form.save")}
-            canViewMedical={hasPermission(
-              user.permissions,
-              PERMISSIONS.STUDENTS_MEDICAL,
-            )}
-            values={{
-              firstName: student.firstName,
-              lastName: student.lastName,
-              email: student.email ?? "",
-              phone: student.phone ?? "",
-              dateOfBirth: student.dateOfBirth
-                ? student.dateOfBirth.toISOString().slice(0, 10)
-                : "",
-              emergencyContactName: student.emergencyContactName ?? "",
-              emergencyContactPhone: student.emergencyContactPhone ?? "",
-              guardianName: student.guardianName ?? "",
-              guardianEmail: student.guardianEmail ?? "",
-              guardianPhone: student.guardianPhone ?? "",
-              guardianRelationship: student.guardianRelationship ?? "",
-              medicalMedications: student.medicalMedications ?? "",
-              medicalConditions: student.medicalConditions ?? "",
-              medicalInjuries: student.medicalInjuries ?? "",
-              status: student.status,
-              notes: student.notes ?? "",
-              photoKey: student.photoKey,
-              addressLine: student.addressLine ?? "",
-              city: student.city ?? "",
-              state: student.state ?? "",
-              postcode: student.postcode ?? "",
-              country: student.country ?? "",
-              locationIds: student.locations.map((link) => link.locationId),
-              primaryLocationId:
-                student.locations.find((link) => link.isPrimary)?.locationId ??
-                student.locations[0]?.locationId ??
-                null,
-              disciplineIds: student.disciplines.map(
-                (link) => link.disciplineId,
-              ),
-              householdId: student.householdId ?? "",
-            }}
-          />
-        </CardContent>
-      </Card>
+      <PageHeader
+        icon={Users}
+        title={translate("form.editTitle")}
+        description={translate("form.editDescription")}
+      />
+      <SectionCard title={translate("form.detailsTitle")}>
+        <StudentForm
+          action={updateStudentAction}
+          studentId={student.id}
+          locations={locations}
+          disciplines={disciplines}
+          households={households}
+          defaultCountry={organization.defaultCountry}
+          submitLabel={translate("form.save")}
+          canViewMedical={hasPermission(
+            user.permissions,
+            PERMISSIONS.STUDENTS_MEDICAL,
+          )}
+          values={{
+            firstName: student.firstName,
+            lastName: student.lastName,
+            email: student.email ?? "",
+            phone: student.phone ?? "",
+            dateOfBirth: student.dateOfBirth
+              ? student.dateOfBirth.toISOString().slice(0, 10)
+              : "",
+            emergencyContactName: student.emergencyContactName ?? "",
+            emergencyContactPhone: student.emergencyContactPhone ?? "",
+            guardianName: student.guardianName ?? "",
+            guardianEmail: student.guardianEmail ?? "",
+            guardianPhone: student.guardianPhone ?? "",
+            guardianRelationship: student.guardianRelationship ?? "",
+            medicalMedications: student.medicalMedications ?? "",
+            medicalConditions: student.medicalConditions ?? "",
+            medicalInjuries: student.medicalInjuries ?? "",
+            status: student.status,
+            notes: student.notes ?? "",
+            photoKey: student.photoKey,
+            addressLine: student.addressLine ?? "",
+            city: student.city ?? "",
+            state: student.state ?? "",
+            postcode: student.postcode ?? "",
+            country: student.country ?? "",
+            locationIds: student.locations.map((link) => link.locationId),
+            primaryLocationId:
+              student.locations.find((link) => link.isPrimary)?.locationId ??
+              student.locations[0]?.locationId ??
+              null,
+            disciplineIds: student.disciplines.map((link) => link.disciplineId),
+            householdId: student.householdId ?? "",
+          }}
+        />
+      </SectionCard>
     </div>
   );
 }

@@ -4,13 +4,7 @@ import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { SectionCard } from "@/components/section-card";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { FlashToast } from "@/components/flash-toast";
@@ -319,11 +313,8 @@ export default async function StudentDetailPage({
       ) : null}
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <Card>
-          <CardHeader>
-            <CardTitle>{translateDetail("profile")}</CardTitle>
-          </CardHeader>
-          <CardContent className="flex flex-col gap-2">
+        <SectionCard title={translateDetail("profile")}>
+          <div className="flex flex-col gap-2">
             <DetailRow label={translateDetail("email")} value={student.email} />
             <DetailRow label={translateDetail("phone")} value={student.phone} />
             <DetailRow
@@ -376,17 +367,14 @@ export default async function StudentDetailPage({
                   : null
               }
             />
-          </CardContent>
-        </Card>
+          </div>
+        </SectionCard>
 
-        <Card>
-          <CardHeader>
-            <CardTitle>{translateDetail("locationsTitle")}</CardTitle>
-            <CardDescription>
-              {translateDetail("locationsDescription")}
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="flex flex-wrap gap-2">
+        <SectionCard
+          title={translateDetail("locationsTitle")}
+          description={translateDetail("locationsDescription")}
+        >
+          <div className="flex flex-wrap gap-2">
             {primaryLink ? (
               <Badge>
                 {translateDetail("home", {
@@ -404,17 +392,14 @@ export default async function StudentDetailPage({
                 {translateDetail("noLocations")}
               </p>
             ) : null}
-          </CardContent>
-        </Card>
+          </div>
+        </SectionCard>
 
-        <Card>
-          <CardHeader>
-            <CardTitle>{translateDetail("householdTitle")}</CardTitle>
-            <CardDescription>
-              {translateDetail("householdDescription")}
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="flex flex-col gap-2 text-sm">
+        <SectionCard
+          title={translateDetail("householdTitle")}
+          description={translateDetail("householdDescription")}
+        >
+          <div className="flex flex-col gap-2 text-sm">
             {household ? (
               <>
                 <span className="font-medium">{household.name}</span>
@@ -458,19 +443,16 @@ export default async function StudentDetailPage({
                 </Link>
               </p>
             )}
-          </CardContent>
-        </Card>
+          </div>
+        </SectionCard>
       </div>
 
       {canViewMedical ? (
-        <Card>
-          <CardHeader>
-            <CardTitle>{translateDetail("medicalTitle")}</CardTitle>
-            <CardDescription>
-              {translateDetail("medicalDescription")}
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="flex flex-col gap-2 text-sm">
+        <SectionCard
+          title={translateDetail("medicalTitle")}
+          description={translateDetail("medicalDescription")}
+        >
+          <div className="flex flex-col gap-2 text-sm">
             <DetailRow
               label={translateDetail("medications")}
               value={student.medicalMedications}
@@ -483,18 +465,15 @@ export default async function StudentDetailPage({
               label={translateDetail("injuries")}
               value={student.medicalInjuries}
             />
-          </CardContent>
-        </Card>
+          </div>
+        </SectionCard>
       ) : null}
 
-      <Card>
-        <CardHeader>
-          <CardTitle>{translateDetail("agreementsTitle")}</CardTitle>
-          <CardDescription>
-            {translateDetail("agreementsDescription")}
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-3">
+      <SectionCard
+        title={translateDetail("agreementsTitle")}
+        description={translateDetail("agreementsDescription")}
+      >
+        <div className="flex flex-col gap-3">
           {agreementStatuses.map((status) => (
             <div
               key={status.documentId}
@@ -556,18 +535,15 @@ export default async function StudentDetailPage({
               </div>
             </div>
           ))}
-        </CardContent>
-      </Card>
+        </div>
+      </SectionCard>
 
       {canViewIncidents ? (
-        <Card>
-          <CardHeader>
-            <CardTitle>{translateDetail("incidentsTitle")}</CardTitle>
-            <CardDescription>
-              {translateDetail("incidentsDescription")}
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="flex flex-col gap-3">
+        <SectionCard
+          title={translateDetail("incidentsTitle")}
+          description={translateDetail("incidentsDescription")}
+        >
+          <div className="flex flex-col gap-3">
             {incidents.length === 0 ? (
               <p className="text-muted-foreground text-sm">
                 {translateDetail("noIncidents")}
@@ -604,32 +580,33 @@ export default async function StudentDetailPage({
                 </Link>
               ))
             )}
-          </CardContent>
-        </Card>
+          </div>
+        </SectionCard>
       ) : null}
 
       {membershipsEnabled ? (
-        <Card>
-          <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
-            <div>
-              <CardTitle>{translateDetail("membershipsTitle")}</CardTitle>
-              <CardDescription>
-                {translateDetail("membershipsDescription")}{" "}
-                {suspensionState.suspended ? (
-                  <span className="text-destructive font-medium">
-                    {translateDetail("suspended", {
-                      days: suspensionState.daysOverdue,
-                      limit: suspensionState.suspendAfterDays,
-                    })}
-                  </span>
-                ) : null}
-              </CardDescription>
-            </div>
-            {canManageMemberships && plans.length > 0 ? (
+        <SectionCard
+          title={translateDetail("membershipsTitle")}
+          description={
+            <>
+              {translateDetail("membershipsDescription")}{" "}
+              {suspensionState.suspended ? (
+                <span className="text-destructive font-medium">
+                  {translateDetail("suspended", {
+                    days: suspensionState.daysOverdue,
+                    limit: suspensionState.suspendAfterDays,
+                  })}
+                </span>
+              ) : null}
+            </>
+          }
+          actions={
+            canManageMemberships && plans.length > 0 ? (
               <EnrollStudentSheet studentId={student.id} plans={plans} />
-            ) : null}
-          </CardHeader>
-          <CardContent className="flex flex-col gap-4">
+            ) : undefined
+          }
+        >
+          <div className="flex flex-col gap-4">
             <div className="flex flex-col gap-2">
               {enrollments.length === 0 ? (
                 <p className="text-muted-foreground text-sm">
@@ -799,8 +776,8 @@ export default async function StudentDetailPage({
                 })}
               </div>
             ) : null}
-          </CardContent>
-        </Card>
+          </div>
+        </SectionCard>
       ) : null}
 
       {canEdit ? (
@@ -817,24 +794,16 @@ export default async function StudentDetailPage({
       ) : null}
 
       {student.notes ? (
-        <Card>
-          <CardHeader>
-            <CardTitle>{translateDetail("notesTitle")}</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-sm whitespace-pre-wrap">{student.notes}</p>
-          </CardContent>
-        </Card>
+        <SectionCard title={translateDetail("notesTitle")}>
+          <p className="text-sm whitespace-pre-wrap">{student.notes}</p>
+        </SectionCard>
       ) : null}
       {beltHistory.length > 0 ? (
-        <Card>
-          <CardHeader>
-            <CardTitle>{translateDetail("beltTitle")}</CardTitle>
-            <CardDescription>
-              {translateDetail("beltDescription")}
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="flex flex-col gap-2">
+        <SectionCard
+          title={translateDetail("beltTitle")}
+          description={translateDetail("beltDescription")}
+        >
+          <div className="flex flex-col gap-2">
             {beltHistory.map((record) => (
               <div
                 key={record.id}
@@ -896,25 +865,25 @@ export default async function StudentDetailPage({
                 </div>
               </div>
             ))}
-          </CardContent>
-        </Card>
+          </div>
+        </SectionCard>
       ) : null}
       {recentAttendance.length > 0 || canMarkAttendance ? (
-        <Card>
-          <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
-            <div>
-              <CardTitle>{translateDetail("attendanceTitle")}</CardTitle>
-              <CardDescription>
-                {translateDetail("attendanceDescription", {
-                  count: recentAttendance.length,
-                })}
-                {attendanceRate !== null
-                  ? ` ${translateDetail("attendanceRate", {
-                      rate: percent(attendanceRate),
-                    })}`
-                  : ""}
-              </CardDescription>
-            </div>
+        <SectionCard
+          title={translateDetail("attendanceTitle")}
+          description={
+            <>
+              {translateDetail("attendanceDescription", {
+                count: recentAttendance.length,
+              })}
+              {attendanceRate !== null
+                ? ` ${translateDetail("attendanceRate", {
+                    rate: percent(attendanceRate),
+                  })}`
+                : ""}
+            </>
+          }
+          actions={
             <PastAttendanceSheet
               studentId={student.id}
               studentName={fullName}
@@ -926,8 +895,9 @@ export default async function StudentDetailPage({
               }))}
               canMark={canMarkAttendance}
             />
-          </CardHeader>
-          <CardContent className="flex flex-col gap-2">
+          }
+        >
+          <div className="flex flex-col gap-2">
             {recentAttendance.map((row) => (
               <div
                 key={row.sessionId}
@@ -948,8 +918,8 @@ export default async function StudentDetailPage({
                 </Badge>
               </div>
             ))}
-          </CardContent>
-        </Card>
+          </div>
+        </SectionCard>
       ) : null}
     </div>
   );
