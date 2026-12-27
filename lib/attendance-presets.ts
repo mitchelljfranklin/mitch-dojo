@@ -1,4 +1,9 @@
-import { localCalendarDateIso } from "@/lib/calendar-date";
+import {
+  calendarDateUtcStart,
+  localCalendarDateIso,
+  utcCalendarDateIso,
+} from "@/lib/calendar-date";
+import { startOfWeekMonday } from "@/lib/schedule-week";
 
 export const ATTENDANCE_PRESETS = [
   "today",
@@ -22,30 +27,28 @@ export function getAttendancePresetRange(
   preset: AttendancePresetKey,
   now: Date = new Date(),
 ): { from: string; to: string } {
+  const todayIso = localCalendarDateIso(now);
+  const todayStart = calendarDateUtcStart(todayIso);
+
   if (preset === "today") {
-    const today = localCalendarDateIso(now);
-    return { from: today, to: today };
+    return { from: todayIso, to: todayIso };
   }
   if (preset === "next7days") {
-    return {
-      from: localCalendarDateIso(now),
-      to: localCalendarDateIso(now, 7),
-    };
+    const end = new Date(todayStart);
+    end.setUTCDate(end.getUTCDate() + 6);
+    return { from: todayIso, to: utcCalendarDateIso(end) };
   }
   if (preset === "thisWeek") {
-    const local = new Date(
-      Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()),
-    );
-    const weekday = local.getUTCDay();
-    const offsetToMonday = weekday === 0 ? -6 : 1 - weekday;
-    local.setUTCDate(local.getUTCDate() + offsetToMonday);
-    const monday = localCalendarDateIso(local);
-    local.setUTCDate(local.getUTCDate() + 6);
-    const sunday = localCalendarDateIso(local);
-    return { from: monday, to: sunday };
+    const monday = startOfWeekMonday(todayStart);
+    const sunday = new Date(monday);
+    sunday.setUTCDate(sunday.getUTCDate() + 6);
+    return {
+      from: utcCalendarDateIso(monday),
+      to: utcCalendarDateIso(sunday),
+    };
   }
   return {
     from: localCalendarDateIso(now, -27),
-    to: localCalendarDateIso(now),
+    to: todayIso,
   };
 }

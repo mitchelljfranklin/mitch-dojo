@@ -1,4 +1,8 @@
-import { localCalendarDateIso } from "@/lib/calendar-date";
+import {
+  calendarDateUtcStart,
+  localCalendarDateIso,
+  utcCalendarDateIso,
+} from "@/lib/calendar-date";
 
 const ISO_DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -10,16 +14,16 @@ function isValidIsoDate(value: string): boolean {
   );
 }
 
-// Monday of the week containing the given local calendar date, as a UTC-midnight
-// Date (the same convention as ClassSession.date).
-export function startOfWeekMonday(date: Date = new Date()): Date {
-  const local = new Date(
-    Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()),
+// Monday of the week containing the given UTC calendar date (the same
+// convention as ClassSession.date), as a UTC-midnight Date.
+export function startOfWeekMonday(date: Date): Date {
+  const utc = new Date(
+    Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()),
   );
-  const weekday = local.getUTCDay();
+  const weekday = utc.getUTCDay();
   const offset = weekday === 0 ? -6 : 1 - weekday;
-  local.setUTCDate(local.getUTCDate() + offset);
-  return local;
+  utc.setUTCDate(utc.getUTCDate() + offset);
+  return utc;
 }
 
 export function parseWeekStart(
@@ -27,9 +31,9 @@ export function parseWeekStart(
   now: Date = new Date(),
 ): Date {
   if (value && isValidIsoDate(value)) {
-    return startOfWeekMonday(new Date(`${value}T00:00:00.000Z`));
+    return startOfWeekMonday(calendarDateUtcStart(value));
   }
-  return startOfWeekMonday(now);
+  return startOfWeekMonday(calendarDateUtcStart(localCalendarDateIso(now)));
 }
 
 export function addWeeks(date: Date, delta: number): Date {
@@ -39,7 +43,15 @@ export function addWeeks(date: Date, delta: number): Date {
 }
 
 export function weekIso(date: Date): string {
-  return localCalendarDateIso(date);
+  return utcCalendarDateIso(date);
+}
+
+export function cancelledSessionKey(
+  courseId: string,
+  date: Date,
+  startTime: string,
+): string {
+  return `${courseId}|${utcCalendarDateIso(date)}|${startTime}`;
 }
 
 export type ScheduleDay = {
@@ -55,7 +67,7 @@ export function getWeekDays(weekStart: Date): ScheduleDay[] {
     date.setUTCDate(date.getUTCDate() + index);
     days.push({
       date,
-      isoDate: date.toISOString().slice(0, 10),
+      isoDate: utcCalendarDateIso(date),
       weekday: date.getUTCDay(),
     });
   }

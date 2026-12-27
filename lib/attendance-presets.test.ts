@@ -1,12 +1,27 @@
-import { describe, expect, it } from "vitest";
+import { afterAll, beforeEach, describe, expect, it } from "vitest";
 
 import {
   getAttendancePresetRange,
   parseAttendancePreset,
 } from "@/lib/attendance-presets";
 
+const ORIGINAL_TIME_ZONE = process.env.TZ;
+
+beforeEach(() => {
+  process.env.TZ = "America/New_York";
+});
+
+afterAll(() => {
+  if (ORIGINAL_TIME_ZONE === undefined) {
+    delete process.env.TZ;
+  } else {
+    process.env.TZ = ORIGINAL_TIME_ZONE;
+  }
+});
+
 describe("attendance date presets", () => {
-  const now = new Date(2026, 11, 27); // Sunday 27 Dec 2026
+  // Sunday 27 Dec 2026, 23:30 local (already Monday in UTC).
+  const now = new Date(2026, 11, 27, 23, 30);
 
   it("parses valid presets and ignores invalid values", () => {
     expect(parseAttendancePreset("today")).toBe("today");
@@ -32,6 +47,15 @@ describe("attendance date presets", () => {
     });
     expect(getAttendancePresetRange("next7days", now)).toEqual({
       from: "2026-12-27",
+      to: "2027-01-02",
+    });
+  });
+
+  it("builds this week from the UTC Monday of the local calendar date", () => {
+    // Wednesday 30 Dec 2026 local.
+    const wednesday = new Date(2026, 11, 30, 1, 0);
+    expect(getAttendancePresetRange("thisWeek", wednesday)).toEqual({
+      from: "2026-12-28",
       to: "2027-01-03",
     });
   });

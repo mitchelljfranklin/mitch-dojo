@@ -22,9 +22,13 @@ import { SectionCard } from "@/components/section-card";
 import { requirePermission } from "@/lib/auth";
 import { PERMISSIONS, hasPermission } from "@/lib/permissions";
 import { parseIdParam } from "@/lib/query-params";
-import { localCalendarDateIso } from "@/lib/calendar-date";
+import {
+  calendarDateUtcStart,
+  localCalendarDateIso,
+} from "@/lib/calendar-date";
 import {
   addWeeks,
+  cancelledSessionKey,
   findTrainerConflictIds,
   getWeekDays,
   parseWeekStart,
@@ -110,7 +114,9 @@ export default async function SchedulePage({
       ? requestedDiscipline
       : undefined;
 
-  const todayWeekStart = startOfWeekMonday(now);
+  const todayWeekStart = startOfWeekMonday(
+    calendarDateUtcStart(localCalendarDateIso(now)),
+  );
   const weekStart = parseWeekStart(query.week, now);
   const selectedWeekIso = weekIso(weekStart);
   const isCurrentWeek = selectedWeekIso === weekIso(todayWeekStart);
@@ -125,7 +131,7 @@ export default async function SchedulePage({
   const conflictIds = findTrainerConflictIds(slots);
   const cancellationMap = new Map(
     cancelledSessions.map((session) => [
-      `${session.courseId}|${localCalendarDateIso(session.date)}|${session.startTime}`,
+      cancelledSessionKey(session.courseId, session.date, session.startTime),
       session,
     ]),
   );
@@ -147,7 +153,11 @@ export default async function SchedulePage({
     const items = itemsByWeekday.get(day.weekday) ?? [];
     for (const item of items) {
       const cancellation = cancellationMap.get(
-        `${item.slot.courseId}|${day.isoDate}|${item.slot.startTime}`,
+        cancelledSessionKey(
+          item.slot.courseId,
+          day.date,
+          item.slot.startTime,
+        ),
       );
       if (cancellation) {
         item.cancelled = true;

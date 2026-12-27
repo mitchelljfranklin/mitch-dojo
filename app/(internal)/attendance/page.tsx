@@ -37,6 +37,7 @@ import { isValidIsoDateString } from "@/lib/utils";
 import {
   calendarDateUtcStart,
   localCalendarDateIso,
+  utcCalendarDateIso,
 } from "@/lib/calendar-date";
 import {
   ATTENDANCE_PRESETS,
@@ -448,7 +449,7 @@ export default async function AttendancePage({
                         ? 100
                         : 0;
                   const isToday =
-                    localCalendarDateIso(session.date) === todayIso;
+                    utcCalendarDateIso(session.date) === todayIso;
                   return (
                     <TableRow key={session.id}>
                       <TableCell className="text-sm font-medium whitespace-nowrap tabular-nums">
