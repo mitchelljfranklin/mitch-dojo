@@ -196,6 +196,12 @@ export type CelebrationRow = {
   day: number;
   // Age turning (birthdays) or years celebrated (anniversaries).
   years: number;
+  guardianName: string | null;
+  guardianEmail: string | null;
+  guardianPhone: string | null;
+  studentEmail: string | null;
+  locationNames: string[];
+  wishSent: boolean;
 };
 
 export type CelebrationsReport = {
@@ -207,18 +213,29 @@ export type CelebrationsReport = {
 // by day. Returns the whole month regardless of whether the day has passed.
 export async function getCelebrations(
   now: Date = new Date(),
+  locationId?: string,
 ): Promise<CelebrationsReport> {
   const month = now.getMonth();
   const year = now.getFullYear();
 
   const students = await prisma.student.findMany({
-    where: { status: { in: ["ACTIVE", "TRIAL"] } },
+    where: {
+      status: { in: ["ACTIVE", "TRIAL"] },
+      ...(locationId ? { locations: { some: { locationId } } } : {}),
+    },
     select: {
       id: true,
       firstName: true,
       lastName: true,
       dateOfBirth: true,
       joinedAt: true,
+      guardianName: true,
+      guardianEmail: true,
+      guardianPhone: true,
+      email: true,
+      locations: {
+        select: { location: { select: { name: true } } },
+      },
     },
   });
 
@@ -226,10 +243,20 @@ export async function getCelebrations(
   const anniversaries: CelebrationRow[] = [];
   for (const student of students) {
     const name = `${student.firstName} ${student.lastName}`;
+    const locationNames = student.locations.map((link) => link.location.name);
+    const base = {
+      studentId: student.id,
+      name,
+      guardianName: student.guardianName,
+      guardianEmail: student.guardianEmail,
+      guardianPhone: student.guardianPhone,
+      studentEmail: student.email,
+      locationNames,
+      wishSent: false,
+    };
     if (student.dateOfBirth && student.dateOfBirth.getUTCMonth() === month) {
       birthdays.push({
-        studentId: student.id,
-        name,
+        ...base,
         day: student.dateOfBirth.getUTCDate(),
         years: year - student.dateOfBirth.getUTCFullYear(),
       });
@@ -238,12 +265,29 @@ export async function getCelebrations(
       const years = year - student.joinedAt.getUTCFullYear();
       if (years >= 1) {
         anniversaries.push({
-          studentId: student.id,
-          name,
+          ...base,
           day: student.joinedAt.getUTCDate(),
           years,
         });
       }
+    }
+  }
+
+  const birthdayKeys = birthdays.map(
+    (row) => `birthday:${row.studentId}:${year}`,
+  );
+  if (birthdayKeys.length > 0) {
+    const logs = await prisma.notificationLog.findMany({
+      where: { assessmentId: { in: birthdayKeys } },
+      select: { assessmentId: true },
+    });
+    const sentKeys = new Set(
+      logs
+        .map((log) => log.assessmentId)
+        .filter((key): key is string => key !== null),
+    );
+    for (const row of birthdays) {
+      row.wishSent = sentKeys.has(`birthday:${row.studentId}:${year}`);
     }
   }
 
@@ -275,6 +319,8 @@ export type RevenueReport = {
   months: number;
   byPlan: RevenueByPlanRow[];
   totalCollectedCents: number;
+  outstandingCents: number;
+  outstandingInvoices: number;
   recurring: {
     monthlyCents: number;
     activeEnrollments: number;
@@ -303,15 +349,18 @@ function monthlyCents(
 export async function getRevenueReport(
   months = 6,
   now: Date = new Date(),
+  locationId?: string,
 ): Promise<RevenueReport> {
   const rangeStart = new Date(
     Date.UTC(now.getFullYear(), now.getMonth() - (months - 1), 1),
   );
   const rangeEnd = new Date(Date.UTC(now.getFullYear(), now.getMonth() + 1, 1));
-
-  const [payments, activeEnrollments] = await Promise.all([
+  const [payments, activeEnrollments, openInvoices] = await Promise.all([
     prisma.payment.findMany({
-      where: { paidAt: { gte: rangeStart, lt: rangeEnd } },
+      where: {
+        paidAt: { gte: rangeStart, lt: rangeEnd },
+        ...(locationId ? { invoice: { locationId } } : {}),
+      },
       select: {
         amountCents: true,
         invoice: {
@@ -324,7 +373,13 @@ export async function getRevenueReport(
       },
     }),
     prisma.enrollment.findMany({
-      where: { status: "ACTIVE", plan: { planType: "RECURRING" } },
+      where: {
+        status: "ACTIVE",
+        plan: { planType: "RECURRING" },
+        ...(locationId
+          ? { student: { locations: { some: { locationId } } } }
+          : {}),
+      },
       select: {
         planId: true,
         plan: {
@@ -334,6 +389,16 @@ export async function getRevenueReport(
             billingPeriod: true,
           },
         },
+      },
+    }),
+    prisma.invoice.findMany({
+      where: {
+        status: "OPEN",
+        ...(locationId ? { locationId } : {}),
+      },
+      select: {
+        items: { select: { quantity: true, unitPriceCents: true } },
+        payments: { select: { amountCents: true } },
       },
     }),
   ]);
@@ -377,12 +442,31 @@ export async function getRevenueReport(
     (a, b) => b.monthlyCents - a.monthlyCents,
   );
 
+  let outstandingCents = 0;
+  let outstandingInvoices = 0;
+  for (const invoice of openInvoices) {
+    const total = invoice.items.reduce(
+      (sum, item) => sum + item.quantity * item.unitPriceCents,
+      0,
+    );
+    const paid = invoice.payments.reduce(
+      (sum, payment) => sum + payment.amountCents,
+      0,
+    );
+    const balance = Math.max(0, total - paid);
+    if (balance <= 0) continue;
+    outstandingCents += balance;
+    outstandingInvoices += 1;
+  }
+
   return {
     months,
     byPlan: [...byPlanMap.values()].sort(
       (a, b) => b.collectedCents - a.collectedCents,
     ),
     totalCollectedCents,
+    outstandingCents,
+    outstandingInvoices,
     recurring: {
       monthlyCents: recurringRows.reduce(
         (sum, row) => sum + row.monthlyCents,

@@ -73,6 +73,7 @@ export const AUDIT_ACTION_LABELS: Record<string, string> = {
   CREATE_GRADING_EVENT: "Created grading event",
   UPDATE_GRADING_EVENT: "Updated grading event",
   SEND_GRADING_INVITES: "Sent grading invitations",
+  SEND_BIRTHDAY_WISH: "Sent birthday wishes",
   CREATE_MEMBERSHIP_PLAN: "Created membership plan",
   UPDATE_MEMBERSHIP_PLAN: "Updated membership plan",
   DELETE_MEMBERSHIP_PLAN: "Deleted membership plan",

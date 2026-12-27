@@ -1793,7 +1793,9 @@
       "collected": "Собрано",
       "billing": "Биллинг",
       "enrollments": "Зачисления",
-      "monthly": "Ежемесячно"
+      "monthly": "Ежемесячно",
+      "outstandingLabel": "Outstanding balance",
+      "outstandingNote": "{count, plural, one {# open invoice with a balance} other {# open invoices with a balance}}"
     },
     "stats": {
       "averageAttendance": "Средняя посещаемость",
@@ -1802,6 +1804,41 @@
       "collectedNote": "Последние {months} месяцев",
       "recurring": "Ежемесячный регулярный",
       "recurringNote": "{count, plural, one {# активная запись} few {# активные записи} many {# активных записей} other {# активных записей}}"
+    },
+    "scopeLine": "Window: {window} · {location} · updated {time}",
+    "tabs": {
+      "ariaLabel": "Report sections",
+      "attendance": "Attendance",
+      "revenue": "Revenue",
+      "celebrations": "Celebrations"
+    },
+    "filters": {
+      "window": "Window",
+      "windowAria": "Report date window",
+      "location": "Location",
+      "locationAria": "Filter report by location",
+      "allLocations": "All locations",
+      "lastUpdated": "Last updated {time}",
+      "locationHint": "Location filter active — school-wide invoices without a location are excluded."
+    },
+    "windows": {
+      "lastDays": "Last {days} days",
+      "lastMonths": "Last {months} months",
+      "currentMonth": "{month}"
+    },
+    "wishes": {
+      "button": "Send wishes",
+      "aria": "Send birthday wishes to {name}",
+      "sentBadge": "Wishes sent",
+      "sent": "Birthday wishes sent.",
+      "invalid": "Invalid request.",
+      "notFound": "Student not found.",
+      "notToday": "Birthday wishes can only be sent on the student's birthday.",
+      "notEligible": "This student is not active or on trial.",
+      "optedOut": "This student has opted out of email.",
+      "noRecipient": "No student or guardian email on file.",
+      "alreadySent": "Birthday wishes were already sent this year.",
+      "sendFailed": "Could not send the email. Check the email log."
     }
   },
   "Profile": {
@@ -2397,7 +2434,8 @@
         "UPDATE_VERIFICATION_TYPE": "Обновлен тип проверки.",
         "DELETE_VERIFICATION_TYPE": "Удален тип подтверждения.",
         "RECORD_VERIFICATION": "Записанная проверка тренера",
-        "DELETE_VERIFICATION": "Удалена проверка тренера"
+        "DELETE_VERIFICATION": "Удалена проверка тренера",
+        "SEND_BIRTHDAY_WISH": "Sent birthday wishes"
       },
       "errors": {
         "retentionSaved": "Срок хранения аудита сохранен."

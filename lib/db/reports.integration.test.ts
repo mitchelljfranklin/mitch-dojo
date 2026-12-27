@@ -248,6 +248,8 @@ describe.skipIf(!hasTestDatabase)("reports", () => {
     );
     expect(anniversary).toBeDefined();
     expect(anniversary!.years).toBeGreaterThanOrEqual(1);
+    expect(Array.isArray(anniversary!.locationNames)).toBe(true);
+    expect(anniversary!.wishSent).toBe(false);
   });
 
   it("breaks revenue down by plan and estimates recurring revenue", async () => {
@@ -255,6 +257,8 @@ describe.skipIf(!hasTestDatabase)("reports", () => {
     const collected = report.byPlan.find((plan) => plan.planId === planId);
     expect(collected).toBeDefined();
     expect(collected!.collectedCents).toBe(5000);
+    expect(report.outstandingCents).toBeGreaterThanOrEqual(0);
+    expect(report.outstandingInvoices).toBeGreaterThanOrEqual(0);
 
     const recurring = report.recurring.byPlan.find(
       (plan) => plan.planId === planId,

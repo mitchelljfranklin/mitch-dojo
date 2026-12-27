@@ -1,5 +1,7 @@
 import { requirePermission } from "@/lib/auth";
 import { PERMISSIONS } from "@/lib/permissions";
+import { parseIdParam } from "@/lib/query-params";
+import { parseReportMonths } from "@/lib/report-filters";
 import { getRevenueReport } from "@/lib/db/reports";
 import { csvEscape } from "@/lib/utils";
 
@@ -13,10 +15,14 @@ const COLUMNS = [
   "MonthlyEstimateCents",
 ];
 
-export async function GET() {
+export async function GET(request: Request) {
   await requirePermission(PERMISSIONS.ANALYTICS_VIEW);
 
-  const report = await getRevenueReport(6);
+  const url = new URL(request.url);
+  const months = parseReportMonths(url.searchParams.get("months") ?? undefined);
+  const locationId =
+    parseIdParam(url.searchParams.get("location") ?? undefined) ?? undefined;
+  const report = await getRevenueReport(months, new Date(), locationId);
   const lines = [COLUMNS.join(",")];
 
   for (const row of report.byPlan) {
@@ -43,11 +49,25 @@ export async function GET() {
   }
 
   const csv = "\uFEFF" + lines.join("\r\n");
+  lines.push(
+    [
+      "Outstanding",
+      "Open balance",
+      "",
+      report.outstandingInvoices,
+      report.outstandingCents,
+      "",
+      "",
+    ]
+      .map(csvEscape)
+      .join(","),
+  );
+
   const date = new Date().toISOString().slice(0, 10);
   return new Response(csv, {
     headers: {
       "Content-Type": "text/csv; charset=utf-8",
-      "Content-Disposition": `attachment; filename="revenue-${date}.csv"`,
+      "Content-Disposition": `attachment; filename="revenue-${months}m-${date}.csv"`,
     },
   });
 }

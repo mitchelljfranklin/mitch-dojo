@@ -1,14 +1,20 @@
 import { requirePermission } from "@/lib/auth";
 import { PERMISSIONS } from "@/lib/permissions";
+import { parseIdParam } from "@/lib/query-params";
+import { parseReportDays } from "@/lib/report-filters";
 import { getAttendanceRates } from "@/lib/db/reports";
 import { csvEscape } from "@/lib/utils";
 
 const COLUMNS = ["Student", "Attended", "Eligible", "RatePercent"];
 
-export async function GET() {
+export async function GET(request: Request) {
   await requirePermission(PERMISSIONS.ANALYTICS_VIEW);
 
-  const report = await getAttendanceRates(30);
+  const url = new URL(request.url);
+  const days = parseReportDays(url.searchParams.get("days") ?? undefined);
+  const locationId =
+    parseIdParam(url.searchParams.get("location") ?? undefined) ?? undefined;
+  const report = await getAttendanceRates(days, locationId);
   const lines = [COLUMNS.join(",")];
   for (const row of report.rows) {
     lines.push(
@@ -23,7 +29,7 @@ export async function GET() {
   return new Response(csv, {
     headers: {
       "Content-Type": "text/csv; charset=utf-8",
-      "Content-Disposition": `attachment; filename="attendance-rates-${date}.csv"`,
+      "Content-Disposition": `attachment; filename="attendance-rates-${days}d-${date}.csv"`,
     },
   });
 }

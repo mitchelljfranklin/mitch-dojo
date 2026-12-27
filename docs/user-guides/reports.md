@@ -4,27 +4,50 @@ Operational reports for the dojo: who is training, who is celebrating, and where
 
 Open **Reports** (sidebar → Overview). Requires `analytics:view`.
 
+## Tabs, window and scope
+
+**Attendance**, **Revenue** and **Celebrations** are URL tabs (`?tab=`) with
+counts and deep links. The control bar sets the report window (30 / 90 / 365
+days for attendance; 3 / 6 / 12 months for revenue) and an optional location
+filter. The page header and filter bar show the active window and a last-updated
+time, and the header **Export CSV** action downloads the active tab with the
+same window and location scope. **Print** prints the current tab and hides
+navigation, tabs and action chrome.
+
 ## Attendance rate
 
-Shows each active/trial student's **attendance rate over the last 30 days**: sessions **attended ÷ eligible**. A session is *eligible* for a student when it was held at one of their locations, for one of their disciplines (the same rule the check-in roster uses) — so a student is never penalised for classes they were never able to attend. Students with no eligible sessions show "—".
+Shows each active/trial student's **attendance rate over the selected window**
+(default 30 days): sessions **attended ÷ eligible**. A session is *eligible* for
+a student when it was held at one of their locations, for one of their
+disciplines (the same rule the check-in roster uses) — so a student is never
+penalised for classes they were never able to attend. Students with no eligible
+sessions show "—".
 
-The school-wide average is shown above the table; each row links to the student's record (where a rolling 90-day rate also appears on the Recent attendance card).
+The school-wide average and score-band distribution are shown above the table;
+each row links to the student's record (where a rolling 90-day rate also appears
+on the Recent attendance card).
 
 ## Birthdays & anniversaries
 
-Two lists for the current month:
+Two lists for the current month (narrowed by the location filter if active):
 
 - **Birthdays** — each student's birthday day and the age they turn.
 - **Training anniversaries** — students who joined in this month a year or more ago, with the number of years.
 
-Export either list from its card.
+Each row shows the student's locations and available guardian contact details.
+On a student's actual birthday, staff with `communications:edit` can send
+**birthday wishes** using the birthday email template when the student has not
+opted out and a student/guardian email exists. Sends are deduplicated once per
+student per year and recorded in the audit log. Export either list from its card.
 
 ## Revenue
 
-Recorded payments over the last 6 months (the same collection basis as the Analytics revenue trend):
+Recorded payments over the selected window (default 6 months; same collection
+basis as the Analytics revenue trend):
 
 - **Revenue by plan** — payments grouped by the enrollment plan the invoice belongs to; one-off invoices not tied to a plan fall under "One-off / other".
 - **Estimated monthly recurring revenue** — active recurring enrollments, with each plan normalised to a monthly figure (weekly × 52/12, quarterly ÷ 3, yearly ÷ 12). Item plans are excluded (they are not recurring).
+- **Outstanding balance** — unpaid balance on open invoices (with the count of open invoices carrying a balance).
 
 The estimate reflects **plan prices × active enrollments**, not invoices actually collected — pair it with the collected figure for a full picture.
 
@@ -34,9 +57,11 @@ Use the **Print** button in the page header for a print-friendly browser printou
 
 | Report | CSV |
 |---|---|
-| Attendance rates | `/api/reports/attendance-rates` |
-| Birthdays | `/api/reports/celebrations?variant=birthdays` |
-| Anniversaries | `/api/reports/celebrations?variant=anniversaries` |
-| Revenue (collected + recurring) | `/api/reports/revenue` |
+| Attendance rates | `/api/reports/attendance-rates?days=30&location=<id>` |
+| Birthdays | `/api/reports/celebrations?variant=birthdays&location=<id>` |
+| Anniversaries | `/api/reports/celebrations?variant=anniversaries&location=<id>` |
+| Revenue (collected + recurring + outstanding) | `/api/reports/revenue?months=6&location=<id>` |
 
-CSVs are UTF-8 with a BOM (so Excel opens them cleanly) and are named with the export date.
+All routes validate the window/location params and filter by them. CSVs are
+UTF-8 with a BOM (so Excel opens them cleanly) and are named with the window and
+export date.

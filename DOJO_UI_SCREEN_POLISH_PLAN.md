@@ -218,7 +218,10 @@ commits.
 - [x] Analytics - URL range presets (30d/90d/12m), location filter applied to
   all data, aligned KPIs with definitions/deltas, at-risk next actions,
   real-data insight callout and scoped CSV export + print.
-- [ ] Reports
+- [x] Reports - URL tabs with counts, window/location filters passed to CSV
+  routes, visible window + last-updated stamp, print-hidden chrome, revenue
+  outstanding card, celebration location/guardian info and guarded
+  birthday-wishes action (birthday template, dedupe, audit).
 - [ ] Weekly schedule
 - [ ] Classes list
 - [ ] Class detail
