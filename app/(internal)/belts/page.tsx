@@ -56,6 +56,10 @@ function utcMidnight(date: Date): Date {
 export default async function BeltsPage({ searchParams }: BeltsPageProps) {
   const user = await requirePermission(PERMISSIONS.BELTS_VIEW);
   const canEdit = hasPermission(user.permissions, PERMISSIONS.BELTS_EDIT);
+  const canViewStudents = hasPermission(
+    user.permissions,
+    PERMISSIONS.STUDENTS_VIEW,
+  );
   const disciplines = await listDisciplines();
   const query = await searchParams;
   const translate = await getTranslations("Belts");
@@ -413,11 +417,6 @@ export default async function BeltsPage({ searchParams }: BeltsPageProps) {
               <SectionCard
                 title={translate("overview.upcomingTitle")}
                 description={translate("overview.upcomingDescription")}
-                actions={
-                  <UiLink href={`/belts/${disciplines[0]?.id}?tab=gradings`}>
-                    {translate("overview.allEvents")}
-                  </UiLink>
-                }
               >
                 {upcomingGradings.length === 0 ? (
                   <EmptyState
@@ -429,7 +428,6 @@ export default async function BeltsPage({ searchParams }: BeltsPageProps) {
                 ) : (
                   <div className="flex flex-col gap-2">
                     {upcomingGradings.map((event) => {
-                      const pending = event.studentCount - event.promotedCount;
                       return (
                         <div
                           key={event.id}
@@ -465,7 +463,7 @@ export default async function BeltsPage({ searchParams }: BeltsPageProps) {
                               })}
                               {" · "}
                               {translate("overview.pending", {
-                                count: pending,
+                                count: event.pendingCount,
                               })}
                             </span>
                             <Button asChild size="sm" variant="outline">
@@ -512,15 +510,21 @@ export default async function BeltsPage({ searchParams }: BeltsPageProps) {
                             <p className="flex flex-wrap gap-x-2 gap-y-1">
                               {eligibleRows
                                 .slice(0, ELIGIBLE_NAMES_LIMIT)
-                                .map((row) => (
-                                  <UiLink
-                                    key={row.studentId}
-                                    href={`/students/${row.studentId}`}
-                                    dir="auto"
-                                  >
-                                    {row.name}
-                                  </UiLink>
-                                ))}
+                                .map((row) =>
+                                  canViewStudents ? (
+                                    <UiLink
+                                      key={row.studentId}
+                                      href={`/students/${row.studentId}`}
+                                      dir="auto"
+                                    >
+                                      {row.name}
+                                    </UiLink>
+                                  ) : (
+                                    <span key={row.studentId} dir="auto">
+                                      {row.name}
+                                    </span>
+                                  ),
+                                )}
                               {eligibleRows.length > ELIGIBLE_NAMES_LIMIT ? (
                                 <span className="text-muted-foreground">
                                   {translate("overview.moreNames", {
@@ -544,12 +548,16 @@ export default async function BeltsPage({ searchParams }: BeltsPageProps) {
                                   key={row.studentId}
                                   className="flex flex-wrap items-center justify-between gap-2"
                                 >
-                                  <UiLink
-                                    href={`/students/${row.studentId}`}
-                                    dir="auto"
-                                  >
-                                    {row.name}
-                                  </UiLink>
+                                  {canViewStudents ? (
+                                    <UiLink
+                                      href={`/students/${row.studentId}`}
+                                      dir="auto"
+                                    >
+                                      {row.name}
+                                    </UiLink>
+                                  ) : (
+                                    <span dir="auto">{row.name}</span>
+                                  )}
                                   <span className="text-muted-foreground tabular-nums">
                                     {translate("overview.trainingsProgress", {
                                       current: row.trainingsTotal,

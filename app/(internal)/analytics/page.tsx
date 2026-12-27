@@ -88,9 +88,7 @@ export default async function AnalyticsPage({
   const rangeLabel = translate(`ranges.${rangeKey}`);
   const now = new Date();
 
-  const previousPeriodNow = new Date(
-    now.getTime() - range.days * 86_400_000,
-  );
+  const previousPeriodNow = new Date(now.getTime() - range.days * 86_400_000);
   const [
     overview,
     attendanceTrend,
@@ -160,14 +158,16 @@ export default async function AnalyticsPage({
     kind: "count" | "points" | "money",
   ): string => {
     const prefix =
-      kind === "points" ? "deltaPoints" : kind === "money" ? "deltaMoney" : "delta";
+      kind === "points"
+        ? "deltaPoints"
+        : kind === "money"
+          ? "deltaMoney"
+          : "delta";
     if (delta === 0) {
       return translate("statsNotes.deltaSame", { range: rangeLabel });
     }
     const value =
-      kind === "money"
-        ? formatMoney(Math.abs(delta))
-        : String(Math.abs(delta));
+      kind === "money" ? formatMoney(Math.abs(delta)) : String(Math.abs(delta));
     return translate(
       delta > 0 ? `statsNotes.${prefix}Up` : `statsNotes.${prefix}Down`,
       { delta: value, range: rangeLabel },
@@ -302,8 +302,9 @@ export default async function AnalyticsPage({
           icon={<Target aria-hidden="true" className="size-4" />}
           href="/trials"
           trend={trendFor(trialsDelta)}
-          note={`${translate("statsNotes.trialsFollowUp", {
-            count: overview.trialStudents,
+          note={`${translate("statsNotes.trialsOpenedInRange", {
+            count: overview.newOpenTrialsInRange,
+            range: rangeLabel,
           })} · ${formatDeltaNote(trialsDelta, "count")}`}
         />
         <StatCard

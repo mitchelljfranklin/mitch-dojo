@@ -1100,7 +1100,7 @@ export default async function DashboardPage() {
                               })}
                               {" · "}
                               {translate("gradingsPending", {
-                                count: event.studentCount - event.promotedCount,
+                                count: event.pendingCount,
                               })}
                             </span>
                             <Button asChild size="sm" variant="outline">

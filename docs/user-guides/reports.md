@@ -50,7 +50,7 @@ basis as the Analytics revenue trend):
 
 - **Revenue by plan** — payments grouped by the enrollment plan the invoice belongs to; one-off invoices not tied to a plan fall under "One-off / other".
 - **Estimated monthly recurring revenue** — active recurring enrollments, with each plan normalised to a monthly figure (weekly × 52/12, quarterly ÷ 3, yearly ÷ 12). Item plans are excluded (they are not recurring).
-- **Outstanding balance** — unpaid balance on open invoices (with the count of open invoices carrying a balance).
+- **Outstanding balance** — unpaid balance on open invoices (with the count of open invoices carrying a balance), including invoice tax. The revenue CSV export ends with an `Outstanding` row carrying the open invoice count and outstanding balance for the same window and location scope.
 
 The estimate reflects **plan prices × active enrollments**, not invoices actually collected — pair it with the collected figure for a full picture.
 

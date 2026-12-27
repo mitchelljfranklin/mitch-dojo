@@ -125,9 +125,7 @@ export default async function AttendancePage({
     ? await getCourse(requestedCourseId)
     : null;
   const courseName = query.course?.trim() ?? "";
-  const courseId = courseName
-    ? undefined
-    : (scopedCourse?.id ?? undefined);
+  const courseId = courseName ? undefined : (scopedCourse?.id ?? undefined);
 
   const todayIso = isoDaysFromToday(0);
   const [result, needsMarkingCountResult] = await Promise.all([
@@ -281,7 +279,7 @@ export default async function AttendancePage({
         {needsMarking ? (
           <input type="hidden" name="needsMarking" value="1" />
         ) : null}
-        {scopedCourse ? (
+        {courseId && scopedCourse ? (
           <div className="flex flex-wrap items-center gap-2">
             <Badge
               variant="secondary"
@@ -355,7 +353,7 @@ export default async function AttendancePage({
               id="attendance-course"
               name="course"
               placeholder={
-                scopedCourse
+                courseId && scopedCourse
                   ? translate("filters.courseOverridePlaceholder")
                   : translate("filters.coursePlaceholder")
               }
@@ -487,8 +485,7 @@ export default async function AttendancePage({
                       : session.marked > 0
                         ? 100
                         : 0;
-                  const isToday =
-                    utcCalendarDateIso(session.date) === todayIso;
+                  const isToday = utcCalendarDateIso(session.date) === todayIso;
                   return (
                     <TableRow key={session.id}>
                       <TableCell className="text-sm font-medium whitespace-nowrap tabular-nums">
