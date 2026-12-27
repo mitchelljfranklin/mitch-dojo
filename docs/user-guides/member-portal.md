@@ -23,7 +23,7 @@ Anyone with the link can see that student's data. Tokens are scoped to one stude
 
 ## What students see
 
-The portal opens on what matters first — what's next, what needs signing, and what is owed — before any history. On phones the cards stack cleanly in the same order; for a guardian household the child switcher sits at the top and the portal remembers the child you last viewed (a `?child=` link always takes precedence).
+The portal opens on what matters first — what's next, what needs signing, and what is owed — before any history. It uses the shared learner header (brand, language switcher, Learning portal / Member portal / Your account links with the active surface marked, and Sign out when signed in; token-only links omit Your account). The member content caps at `max-w-5xl`. On phones the cards stack cleanly in the same order; for a guardian household the child switcher sits at the top and the portal remembers the child you last viewed (a `?child=` link always takes precedence).
 
 | Section | Contents |
 |---|---|

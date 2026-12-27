@@ -5302,8 +5302,6 @@
       "profileTitle": "个人资料",
       "email": "电子邮件",
       "name": "姓名",
-      "openPortal": "打开会员门户",
-      "signOut": "退出登录",
       "membersTitle": "关联成员",
       "membersSubtitle": "此账户可访问的学生。",
       "noMembers": "尚未关联任何学生。",
@@ -5378,7 +5376,6 @@
     "label": "会员门户",
     "memberSince": "会员自 {date}",
     "addToCalendar": "将课程添加到日历",
-    "signOut": "登出",
     "progress": {
       "title": "你的进步",
       "classes": "{count, plural, one {# 班级} other {# 类}} 总共受训了。",

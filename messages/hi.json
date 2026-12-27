@@ -5302,8 +5302,6 @@
       "profileTitle": "प्रोफ़ाइल",
       "email": "ईमेल",
       "name": "नाम",
-      "openPortal": "सदस्य पोर्टल खोलें",
-      "signOut": "साइन आउट",
       "membersTitle": "जुड़े सदस्य",
       "membersSubtitle": "इस खाते से जिन छात्रों तक पहुँच संभव है।",
       "noMembers": "अभी कोई छात्र जुड़ा नहीं है।",
@@ -5378,7 +5376,6 @@
     "label": "सदस्य पोर्टल",
     "memberSince": "से सदस्य {date}",
     "addToCalendar": "कैलेंडर में कक्षाएं जोड़ें",
-    "signOut": "साइन आउट",
     "progress": {
       "title": "आपकी प्रगति",
       "classes": "{count, plural, one {# कक्षा} other {# कक्षाओं}} कुल मिलाकर प्रशिक्षित किया गया।",

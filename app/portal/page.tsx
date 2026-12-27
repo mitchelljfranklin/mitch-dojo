@@ -3,25 +3,23 @@ import { cookies, headers } from "next/headers";
 import type { Metadata } from "next";
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import {
-  BookOpen,
   CalendarDays,
   CheckCircle2,
   Download,
   FileSignature,
   LogIn,
-  LogOut,
   UserRound,
   Wallet,
 } from "lucide-react";
 
-import { BrandMark } from "@/components/brand-mark";
-import { LocaleSwitcher } from "@/components/locale-switcher";
+import { LearnerHeader } from "@/components/learning/learner-header";
 import { PageHeader } from "@/components/page-header";
 import { ProgressBar } from "@/components/progress-bar";
 import { SectionCard } from "@/components/section-card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { getClientIp } from "@/lib/client-ip";
+import { getLearnerSession } from "@/lib/learner-auth";
 import { rateLimit } from "@/lib/rate-limit";
 import {
   getPortalAttendance,
@@ -84,15 +82,21 @@ export default async function PortalPage({ searchParams }: PortalPageProps) {
   const query = await searchParams;
   const translate = await getTranslations("Portal");
   const translateLearner = await getTranslations("Learner.login");
-  const translateAccount = await getTranslations("Learner.account");
   const formatter = await getFormatter();
   const locale = await getLocale();
+  const learnerSession = await getLearnerSession();
+  const showAccount = Boolean(learnerSession);
+  const cookieStore = await cookies();
+  const hasPortalCookie = Boolean(cookieStore.get("portal_token")?.value);
 
   const requestHeaders = await headers();
   const clientIp = getClientIp(requestHeaders);
   if (!rateLimit("portal-page", clientIp, PORTAL_LOADS_PER_MIN)) {
     return (
-      <PortalShell>
+      <PortalShell
+        signedIn={showAccount || hasPortalCookie}
+        showAccount={showAccount}
+      >
         <PortalNotice
           title={translate("rateLimitedTitle")}
           description={translate("rateLimitedDescription")}
@@ -101,11 +105,11 @@ export default async function PortalPage({ searchParams }: PortalPageProps) {
     );
   }
 
-  const access = await getPortalAccess();
+  const access = await getPortalAccess(learnerSession);
 
   if (!access) {
     return (
-      <PortalShell>
+      <PortalShell signedIn={showAccount} showAccount={showAccount}>
         <SectionCard
           header={
             <div className="border-border/60 border-b px-6 py-4">
@@ -139,7 +143,7 @@ export default async function PortalPage({ searchParams }: PortalPageProps) {
 
   if (!defaultStudentId) {
     return (
-      <PortalShell>
+      <PortalShell signedIn showAccount={showAccount}>
         <PortalNotice
           title={translate("noMembersTitle")}
           description={translate("noMembersDescription")}
@@ -148,13 +152,12 @@ export default async function PortalPage({ searchParams }: PortalPageProps) {
     );
   }
 
-  const cookieStore = await cookies();
   const requestedChildId =
     query.child ?? cookieStore.get(PORTAL_CHILD_COOKIE)?.value;
   const activeChildId = resolvePortalChildId(children, requestedChildId);
   if (!activeChildId) {
     return (
-      <PortalShell>
+      <PortalShell signedIn showAccount={showAccount}>
         <PortalNotice
           title={translate("noMembersTitle")}
           description={translate("noMembersDescription")}
@@ -187,7 +190,7 @@ export default async function PortalPage({ searchParams }: PortalPageProps) {
 
   if (!student) {
     return (
-      <PortalShell>
+      <PortalShell signedIn showAccount={showAccount}>
         <PortalNotice
           title={translate("notFoundTitle")}
           description={translate("notFoundDescription")}
@@ -246,7 +249,7 @@ export default async function PortalPage({ searchParams }: PortalPageProps) {
       : null;
 
   return (
-    <PortalShell>
+    <PortalShell signedIn showAccount={showAccount}>
       <div className="flex flex-col gap-6">
         <PageHeader
           icon={UserRound}
@@ -282,24 +285,6 @@ export default async function PortalPage({ searchParams }: PortalPageProps) {
                 </Badge>
               ))}
             </div>
-          }
-          actions={
-            <>
-              {access.source === "learner" ? (
-                <Button asChild variant="outline" size="sm">
-                  <Link href="/learn/account">
-                    <UserRound className="size-4" aria-hidden="true" />
-                    {translateAccount("title")}
-                  </Link>
-                </Button>
-              ) : null}
-              <form action={portalSignOutAction}>
-                <Button type="submit" variant="outline" size="sm">
-                  <LogOut className="size-4" aria-hidden="true" />
-                  {translate("signOut")}
-                </Button>
-              </form>
-            </>
           }
         />
 
@@ -1076,23 +1061,26 @@ function PortalNotice({
   );
 }
 
-async function PortalShell({ children }: { children: React.ReactNode }) {
-  const translate = await getTranslations("Portal");
+async function PortalShell({
+  children,
+  signedIn = false,
+  showAccount = false,
+}: {
+  children: React.ReactNode;
+  signedIn?: boolean;
+  showAccount?: boolean;
+}) {
   return (
-    <main className="mx-auto w-full max-w-4xl p-4 sm:p-6" id="main-content">
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <BrandMark />
-        <div className="flex flex-wrap items-center gap-2">
-          <Button asChild size="sm" variant="outline">
-            <Link href="/learn">
-              <BookOpen className="size-4" aria-hidden="true" />
-              {translate("openLearning")}
-            </Link>
-          </Button>
-          <LocaleSwitcher />
-        </div>
-      </div>
-      {children}
-    </main>
+    <div className="min-h-svh">
+      <LearnerHeader
+        active="portal"
+        signOutAction={portalSignOutAction}
+        showAccount={showAccount}
+        showSignOut={signedIn}
+      />
+      <main className="mx-auto w-full max-w-5xl p-4 sm:p-6" id="main-content">
+        {children}
+      </main>
+    </div>
   );
 }

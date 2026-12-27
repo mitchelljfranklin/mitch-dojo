@@ -5302,8 +5302,6 @@
       "profileTitle": "Profil",
       "email": "E-mail",
       "name": "Nom",
-      "openPortal": "Ouvrir le portail membre",
-      "signOut": "Se déconnecter",
       "membersTitle": "Membres associés",
       "membersSubtitle": "Élèves auxquels ce compte peut accéder.",
       "noMembers": "Aucun élève n'est encore associé.",
@@ -5378,7 +5376,6 @@
     "label": "Portail des membres",
     "memberSince": "Membre depuis {date}",
     "addToCalendar": "Ajouter des cours au calendrier",
-    "signOut": "se déconnecter",
     "progress": {
       "title": "Votre progression",
       "classes": "{count, plural, one {# classe} other {# cours}} formés au total.",

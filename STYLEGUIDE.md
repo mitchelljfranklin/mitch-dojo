@@ -93,7 +93,10 @@ Three modes only (`lib/page-width.ts`): **Constrained** (72rem), **Wide**
 - Wide minimum: `/students`, `/classes`, `/attendance`, `/belts`,
   `/memberships`, `/trials`, `/trainers`, `/incidents`, `/compliance`,
   `/reports`, selected dense admin lists
-- `/learn` stays Constrained (locked decision).
+- `/learn` stays Constrained (locked decision). The dedicated learner/member
+  shells have fixed widths independent of the staff setting: Learning portal
+  `max-w-6xl` (with sidebar), Member portal `max-w-5xl`, Your account
+  `max-w-4xl`.
 
 Never add per-page `max-w-*` page wrappers. Cap form fields inside cards instead.
 Appearance must round-trip all three modes (`parsePageWidth`).
@@ -295,17 +298,25 @@ discipline metadata and summary facts in `meta`; put icon-led page actions in
 
 ### 3.12 Public, auth, portal and learner surfaces
 
-- Public pages (`/book`, `/checkin/[token]`, `/portal`) use the branded shell,
-  centered cards/sections, `PageHeader` where signed-in, clear focus and mobile
-  layouts. `/book` uses a two-column intro/form layout on desktop.
+- Public pages (`/book`, `/checkin/[token]`) use the branded shell, centered
+  cards/sections, clear focus and mobile layouts. `/book` uses a two-column
+  intro/form layout on desktop.
 - Staff auth shell centered card with org branding; one `h1` per page; icons on
   submit buttons; SSO buttons maintain divider/outline pattern; break-glass
   remains local-only and one-time.
 - Learner auth cards use `LearnAuthCard` (centered, one `h1`), `/learn` stays
   Constrained, learning content/schedule pages keep the shared layout; the
   learning markdown renderer and editor directives stay untouched.
-- Member portal: `PageHeader` with status/locations/member since, two-column
-  card grid, semantic status tones, icon-led download/sign/contact actions.
+- `LearnerHeader` is shared by Learning portal (`/learn`), Member portal
+  (`/portal`) and Your account (`/learn/account`): brand, language switcher,
+  Learning portal / Member portal / Your account links (active surface marked
+  with `aria-current="page"` and secondary styling) and Sign out when signed
+  in. Portal keeps the account link for learner accounts; token-only portal
+  links keep Sign out but not the account link. Learning content is
+  `max-w-6xl` constrained, Member portal `max-w-5xl`, Your account `max-w-4xl`.
+- Member portal: shared learner header, `PageHeader` with
+  status/locations/member since, two-column card grid, semantic status tones,
+  icon-led download/sign/contact actions in the content sections.
 
 ---
 
@@ -516,7 +527,7 @@ hardcode sample data: every widget must read real data and respect permissions
 
 ## 10. Known locked decisions
 
-- `/learn` (all learner pages) stays **Constrained**.
+- Learning content/schedule stays locked **Constrained** in its `max-w-6xl` shell; Your account uses the learner shell at `max-w-4xl` and Member portal at `max-w-5xl`, all independent of the staff page-width setting.
 - Learning markdown renderer and editor directives stay untouched by UI polish.
 - The live `/style-guide` plus this `STYLEGUIDE.md` replace the former absence of
   a style guide; `AGENTS.md` points here first.

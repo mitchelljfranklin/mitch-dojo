@@ -5302,8 +5302,6 @@
       "profileTitle": "プロフィール",
       "email": "メールアドレス",
       "name": "名前",
-      "openPortal": "会員ポータルを開く",
-      "signOut": "サインアウト",
       "membersTitle": "紐づけられたメンバー",
       "membersSubtitle": "このアカウントでアクセスできる生徒。",
       "noMembers": "紐づけられた生徒はまだいません。",
@@ -5378,7 +5376,6 @@
     "label": "メンバーポータル",
     "memberSince": "以来のメンバー {date}",
     "addToCalendar": "カレンダーにクラスを追加する",
-    "signOut": "サインアウト",
     "progress": {
       "title": "あなたの進歩",
       "classes": "{count, plural, one {# クラス} other {# クラス}} 合計で訓練されました。",

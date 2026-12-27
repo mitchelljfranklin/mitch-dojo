@@ -2,7 +2,7 @@ import { PageSkeleton } from "@/components/page-skeleton";
 
 export default function Loading() {
   return (
-    <div className="mx-auto w-full max-w-4xl p-4 sm:p-6">
+    <div className="mx-auto w-full max-w-5xl p-4 sm:p-6">
       <PageSkeleton>
         <PageSkeleton.Header />
         <div className="grid gap-4 lg:grid-cols-2">

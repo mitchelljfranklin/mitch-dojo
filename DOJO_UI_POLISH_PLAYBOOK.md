@@ -963,11 +963,12 @@ Confirm the route list against the dojo repo before starting; tick each row as i
 | Public | `/` | Landing | Constrained | public home, booking CTA |
 | | `/book` | Booking | Constrained | trial booking form |
 | | `/checkin/[token]` | Check-in | Constrained | QR self check-in |
-| | `/portal` | Portal | Constrained | read-only student view, balance, agreements |
-| Learning | `/learn` | Content list | Wide min | published learning pages |
-| | `/learn/schedule` | Schedule | Wide min | class timetable |
-| | `/learn/[slug]` | Content | Constrained | article/page |
-| | `/learn/login`, `/learn/invite/[token]`, `/learn/auth/*`, `/learn/account` | Auth/Account | Constrained | learner access, magic link, account |
+| | `/portal` | Portal | Member shell (fixed `max-w-5xl`) | shared learner header, read-only student view, balance, agreements |
+| Learning | `/learn` | Content list | Learning shell (locked constrained `max-w-6xl`) | published learning pages |
+| | `/learn/schedule` | Schedule | Learning shell (locked constrained `max-w-6xl`) | class timetable |
+| | `/learn/[slug]` | Content | Learning shell (locked constrained `max-w-6xl`) | article/page |
+| | `/learn/login`, `/learn/invite/[token]`, `/learn/auth/*` | Auth | Constrained | learner access, magic link |
+| | `/learn/account` | Account | Learner account shell (fixed `max-w-4xl`) | profile, linked members, password |
 | Auth | `/login`, `/forgot-password`, `/reset-password`, `/setup` | Auth | Constrained | cards, SSO, first-run |
 | Reference | `/style-guide` | Showcase | Constrained | all ported composites and tokens |
 

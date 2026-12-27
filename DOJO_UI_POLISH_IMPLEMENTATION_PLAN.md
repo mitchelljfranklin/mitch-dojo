@@ -19,7 +19,7 @@ This plan turns the playbook into an ordered, verifiable sequence. Each phase en
 
 ### Decisions resolved while writing this plan (deviations from the playbook — flagged for review)
 
-- **`/learn` routes are Constrained, not Wide.** The learner portal is a sidebar menu + prose/article surface, not a dense table. The playbook's worksheet marks `/learn` and `/learn/schedule` "Wide min" but `/learn/[slug]` "Constrained"; the resolver matches by exact-or-prefix, so a `/learn` prefix would widen the article and login/account pages too. Resolution: keep the whole `/learn` tree **Constrained** and do not list it in `WIDE_ROUTES`.
+- **`/learn` routes stay in the constrained learning shell, not Wide.** The learner portal is a sidebar menu + prose/article surface, not a dense table. The playbook's worksheet marks `/learn` and `/learn/schedule` "Wide min" but `/learn/[slug]` "Constrained"; the resolver matches by exact-or-prefix, so a `/learn` prefix would widen the article and login/account pages too. Resolution: keep the learning content/schedule tree locked constrained (`max-w-6xl`) in its layout and do not list it in `WIDE_ROUTES`; the Member portal shell uses fixed `max-w-5xl` and Your account fixed `max-w-4xl`.
 - **No `STYLEGUIDE.md` in dojo.** The live `/style-guide` page is the source of truth; rebuild it in Phase 2 and update this playbook as part of Phase 6. No new `STYLEGUIDE.md` will be introduced unless requested.
 - **`lib/tokens.ts` is not a theme file** (it holds auth-token crypto). The theme helper is `lib/theme-tokens.tsx`; all token work targets `app/globals.css` + `lib/theme-tokens.tsx`.
 - **Reference score-helper names do not exist in dojo.** `lib/utils.ts` only has `ragTextClass`. Port `ragTintClass`, `ragProgressClass`, `ragIndicatorClass` and `ScoreThresholds` in Phase 0 rather than importing them.
@@ -157,8 +157,8 @@ Order and recipe (from Section 6). Finish and confirm each before the next.
 10. **Compliance** — outstanding agreements.
 11. **Analytics & Reports** — charts (fixed palette, accessible summaries) + report lists/export.
 12. **Admin** — settings sections, users/roles/sign-in, logs, campaigns, learning, health.
-13. **Learning portal** — learner shell, menu, article, schedule (Constrained); keep the editor's inline-colour/directive behaviour intact.
-14. **Public & auth** — `/`, `/book`, `/checkin/[token]`, `/portal`, auth pages.
+13. **Learning portal** - learner shell (locked constrained `max-w-6xl`), menu, article, schedule; keep the editor's inline-colour/directive behaviour intact.
+14. **Public & auth** - `/`, `/book`, `/checkin/[token]`, `/portal` (shared learner header, fixed `max-w-5xl`), auth pages.
 
 Per-batch checklist = Section 13 of the playbook. Commit each batch separately (`polish(students): align list and detail with the design system`).
 
@@ -212,7 +212,7 @@ Per-batch checklist = Section 13 of the playbook. Commit each batch separately (
 - `/admin/email-log`, `/admin/audit`
 - `/admin/campaigns`
 
-Everything else (forms/settings/prose/auth/portal/**the entire `/learn` tree**) stays **Constrained** and uses the global setting.
+Everything else (forms/settings/prose/auth) stays **Constrained** and uses the global setting. The dedicated learner/member shells are independent of the staff setting: Learning content/schedule is locked constrained (`max-w-6xl`), Member portal caps at `max-w-5xl`, and Your account caps at `max-w-4xl`.
 
 ---
 
@@ -245,7 +245,7 @@ phase re-ran `typecheck`, `lint`, `format:check`, `test` and `build` before comm
 
 ### Locked deviations / notes
 
-- `/learn` tree stays **Constrained**; the learning markdown renderer and editor
+- `/learn` content/schedule stays locked **Constrained** (`max-w-6xl`); Your account uses fixed `max-w-4xl` and the Member portal fixed `max-w-5xl`, all in the shared learner shell. The learning markdown renderer and editor
   directives were not restyled (renderer untouched by decision).
 - The dashboard stat grid was added in the follow-up resolution below (Phase 3
   originally deferred it because the metric keys did not exist yet).

@@ -5302,8 +5302,6 @@
       "profileTitle": "Profile",
       "email": "Email",
       "name": "Name",
-      "openPortal": "Open member portal",
-      "signOut": "Sign out",
       "membersTitle": "Linked members",
       "membersSubtitle": "Students this account can access.",
       "noMembers": "No students are linked yet.",
@@ -5378,7 +5376,6 @@
     "label": "Member portal",
     "memberSince": "Member since {date}",
     "addToCalendar": "Add classes to calendar",
-    "signOut": "Sign out",
     "progress": {
       "title": "Your progress",
       "classes": "{count, plural, one {# class} other {# classes}} trained in total.",

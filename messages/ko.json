@@ -5302,8 +5302,6 @@
       "profileTitle": "프로필",
       "email": "이메일",
       "name": "이름",
-      "openPortal": "회원 포털 열기",
-      "signOut": "로그아웃",
       "membersTitle": "연결된 회원",
       "membersSubtitle": "이 계정으로 접근할 수 있는 수련생입니다.",
       "noMembers": "아직 연결된 수련생이 없습니다.",
@@ -5378,7 +5376,6 @@
     "label": "회원 포털",
     "memberSince": "이후 회원 {date}",
     "addToCalendar": "캘린더에 수업 추가",
-    "signOut": "로그아웃",
     "progress": {
       "title": "귀하의 진행 상황",
       "classes": "{count, plural, one {# 수업} other {# 수업}} 종합적으로 훈련받았습니다.",

@@ -442,3 +442,9 @@ commits.
   passed, and `npm run test:e2e` passed (100 tests across chromium +
   sso-serial). Remaining human follow-up: native review of machine-assisted
   locale strings.
+- [x] Post-delivery learner-shell refinement (2026-12-28): shared
+  `LearnerHeader` across Learning portal, Member portal and Your account with
+  active-page indication and header-level sign-out; fixed shells at
+  `max-w-6xl` (learning, locked constrained), `max-w-5xl` (member portal) and
+  `max-w-4xl` (account). Peer-reviewed with findings resolved; precheck, unit/
+  integration tests, build, docs build and E2E re-verified.

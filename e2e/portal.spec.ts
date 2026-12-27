@@ -46,6 +46,20 @@ test.describe("member portal", () => {
     await expect(page.getByText("Your progress")).toBeVisible();
     await expect(page.getByText("Upcoming classes")).toBeVisible();
     await expect(page.getByText("Your account")).toBeVisible();
+    const portalHeader = page.getByRole("banner");
+    await expect(
+      portalHeader.getByRole("link", { name: "Member portal" }),
+    ).toHaveAttribute("aria-current", "page");
+    await expect(
+      portalHeader.getByRole("link", { name: "Learning portal" }),
+    ).toBeVisible();
+    await expect(
+      portalHeader.getByRole("link", { name: "Your account" }),
+    ).toHaveCount(0);
+    await expect(
+      portalHeader.getByRole("button", { name: "Sign out" }),
+    ).toBeVisible();
+    await expect(page.locator("main#main-content")).toHaveClass(/max-w-5xl/);
 
     // An invalid token lands on the friendly rejection page (no cookie —
     // a still-valid cookie would take precedence by design).

@@ -120,10 +120,30 @@ test.describe("learner authentication", () => {
       await page.getByLabel("Confirm password").fill(password);
       await page.getByRole("button", { name: "Join learning portal" }).click();
       await page.waitForURL("**/learn");
+      const learnerHeader = page.getByRole("banner");
+      await expect(
+        learnerHeader.getByRole("link", { name: "Learning portal" }),
+      ).toHaveAttribute("aria-current", "page");
+      await expect(
+        learnerHeader.getByRole("link", { name: "Member portal" }),
+      ).toBeVisible();
+      await expect(
+        learnerHeader.getByRole("link", { name: "Your account" }),
+      ).toBeVisible();
+      await expect(
+        learnerHeader.getByRole("button", { name: "Sign out" }),
+      ).toBeVisible();
       await page.goto("/portal");
       await expect(
         page.getByRole("heading", { name: `E2E Learning Kid ${suffix}` }),
       ).toBeVisible();
+      await expect(
+        learnerHeader.getByRole("link", { name: "Member portal" }),
+      ).toHaveAttribute("aria-current", "page");
+      await expect(
+        learnerHeader.getByRole("link", { name: "Your account" }),
+      ).toBeVisible();
+      await expect(page.locator("main#main-content")).toHaveClass(/max-w-5xl/);
 
       const learnerCookies = await context.cookies();
       expect(learnerCookies.map((cookie) => cookie.name)).toContain(
@@ -135,12 +155,28 @@ test.describe("learner authentication", () => {
       await page.goto("/learn/account");
       await expect(page.getByText(email)).toBeVisible();
       await expect(page.getByText(`E2E Learning Kid ${suffix}`)).toBeVisible();
+      await expect(
+        learnerHeader.getByRole("link", { name: "Your account" }),
+      ).toHaveAttribute("aria-current", "page");
+      await expect(
+        learnerHeader.getByRole("link", { name: "Member portal" }),
+      ).toBeVisible();
+      await expect(page.locator("main#main-content")).toHaveClass(/max-w-4xl/);
+      await expect(page.getByRole("button", { name: "Sign out" })).toHaveCount(
+        1,
+      );
 
       // Sign out, then sign in with the password.
       await page.goto("/portal");
       await page.getByRole("button", { name: "Sign out" }).click();
       await page.waitForURL("**/portal");
       await expect(page.getByText("Portal access needed")).toBeVisible();
+      await expect(
+        learnerHeader.getByRole("button", { name: "Sign out" }),
+      ).toHaveCount(0);
+      await expect(
+        learnerHeader.getByRole("link", { name: "Your account" }),
+      ).toHaveCount(0);
 
       await page.goto("/learn/login");
       await page.locator("#learner-email").fill(email);

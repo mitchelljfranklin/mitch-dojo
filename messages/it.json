@@ -5302,8 +5302,6 @@
       "profileTitle": "Profilo",
       "email": "E-mail",
       "name": "Nome",
-      "openPortal": "Apri il portale membri",
-      "signOut": "Esci",
       "membersTitle": "Membri collegati",
       "membersSubtitle": "Studenti a cui questo account può accedere.",
       "noMembers": "Nessuno studente è ancora collegato.",
@@ -5378,7 +5376,6 @@
     "label": "Portale membri",
     "memberSince": "Membro da allora {date}",
     "addToCalendar": "Aggiungi lezioni al calendario",
-    "signOut": "disconnessione",
     "progress": {
       "title": "I tuoi progressi",
       "classes": "{count, plural, one {# classe} other {# classi}} addestrato in totale.",

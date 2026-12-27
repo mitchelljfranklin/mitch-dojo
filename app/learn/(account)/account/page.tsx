@@ -1,14 +1,11 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getFormatter, getTranslations } from "next-intl/server";
-import { ExternalLink, LogOut, UserRound } from "lucide-react";
+import { UserRound } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/page-header";
 import { SectionCard } from "@/components/section-card";
-import { learnerSignOutAction } from "@/lib/actions/learner-auth";
 import { getLearnerSession } from "@/lib/learner-auth";
 import {
   getLearnerAccountById,
@@ -108,20 +105,6 @@ export default async function LearnerAccountPage() {
                   </dd>
                 </div>
               </dl>
-              <div className="flex flex-wrap gap-2">
-                <Button asChild size="sm">
-                  <Link href="/portal">
-                    <ExternalLink className="size-4" aria-hidden="true" />
-                    {translate("openPortal")}
-                  </Link>
-                </Button>
-                <form action={learnerSignOutAction}>
-                  <Button type="submit" size="sm" variant="outline">
-                    <LogOut className="size-4" aria-hidden="true" />
-                    {translate("signOut")}
-                  </Button>
-                </form>
-              </div>
             </div>
           </SectionCard>
 

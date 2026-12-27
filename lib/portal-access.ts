@@ -1,7 +1,7 @@
 import { cookies } from "next/headers";
 
 import { prisma } from "@/lib/prisma";
-import { getLearnerSession } from "@/lib/learner-auth";
+import { getLearnerSession, type LearnerSession } from "@/lib/learner-auth";
 import {
   getHouseholdPortalChildren,
   resolvePortalToken,
@@ -21,8 +21,11 @@ export type PortalAccess = {
   householdId: string | null;
 };
 
-export async function getPortalAccess(): Promise<PortalAccess | null> {
-  const session = await getLearnerSession();
+export async function getPortalAccess(
+  resolvedSession?: LearnerSession | null,
+): Promise<PortalAccess | null> {
+  const session =
+    resolvedSession === undefined ? await getLearnerSession() : resolvedSession;
   if (session) {
     const students = await listAccessibleStudents(session.accountId);
     if (students.length > 0) {

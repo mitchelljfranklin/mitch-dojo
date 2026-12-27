@@ -39,13 +39,13 @@ SSO is invite-only too: an unknown email is never auto-provisioned. Signing in w
 
 ### Your account
 
-The learner **Your account** page (`/learn/account`) stays on the same constrained learning shell and shows:
+The learner **Your account** page (`/learn/account`) uses the shared learner header and a wider `max-w-4xl` two-column layout. It shows:
 
-- **Profile** — email, name, **Password** state (*Password set* or *Sign-in link only*), and **Last sign-in** (recorded when the account signs in; shows "Not recorded yet" for new accounts), with **Open member portal** and **Sign out**.
+- **Profile** — email, name, **Password** state (*Password set* or *Sign-in link only*), and **Last sign-in** (recorded when the account signs in; shows "Not recorded yet" for new accounts).
 - **Linked members** — the students the account or its household can open, each tagged *Student* or *Guardian* (household-linked students are tagged *Guardian*), with a line naming the linked household(s).
 - **Password** — set a password or change it (current password required only when one is already set; 12+ characters), cleared after a successful save.
 
-The account page keeps the standard page header inside the constrained learning layout rather than the single-column `LearnAuthCard` because it carries two columns; it exposes no staff settings or admin links.
+The shared `LearnerHeader` runs across the Learning portal (`/learn`, `max-w-6xl` constrained with sidebar), Member portal (`/portal`, `max-w-5xl`) and Your account (`/learn/account`, `max-w-4xl`). It carries the brand, language switcher, **Learning portal**, **Member portal** and **Your account** links (the current surface is marked active), plus **Sign out** when signed in. The account page keeps the standard page header inside this layout rather than the single-column `LearnAuthCard` because it carries two columns; it exposes no staff settings or admin links.
 
 ## Disabling or deleting an account
 

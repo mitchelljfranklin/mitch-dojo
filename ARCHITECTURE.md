@@ -249,7 +249,11 @@ The learner account page resolves its scope through `getLearnerAccountScope`:
 direct account links keep their `SELF`/`GUARDIAN` relationship, household
 links include every child as `GUARDIAN`, and the linked household names are
 shown alongside the student list. Account links and household links are
-deduplicated per student.
+deduplicated per student. The learner surfaces share `LearnerHeader` for
+branding, language selection and navigation between the Learning portal,
+Member portal and Your account, with active-surface indication and Sign out;
+their content shells are fixed at `max-w-6xl` (learning), `max-w-5xl`
+(member portal) and `max-w-4xl` (account).
 
 ### Belt eligibility (cumulative, per discipline)
 

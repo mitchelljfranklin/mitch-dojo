@@ -5302,8 +5302,6 @@
       "profileTitle": "Profil",
       "email": "E-Mail",
       "name": "Name",
-      "openPortal": "Mitgliederportal öffnen",
-      "signOut": "Abmelden",
       "membersTitle": "Verknüpfte Mitglieder",
       "membersSubtitle": "Schüler, auf die dieses Konto zugreifen kann.",
       "noMembers": "Es sind noch keine Schüler verknüpft.",
@@ -5378,7 +5376,6 @@
     "label": "Mitgliederportal",
     "memberSince": "Mitglied seit {date}",
     "addToCalendar": "Fügen Sie Kurse zum Kalender hinzu",
-    "signOut": "Abmelden",
     "progress": {
       "title": "Ihr Fortschritt",
       "classes": "{count, plural, one {# Klasse} other {# Klassen}} insgesamt ausgebildet.",
