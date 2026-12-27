@@ -1,15 +1,11 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
+import { Wallet } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { PageHeader } from "@/components/page-header";
+import { SectionCard } from "@/components/section-card";
 import { requirePermission } from "@/lib/auth";
 import { PERMISSIONS } from "@/lib/permissions";
 
@@ -28,26 +24,22 @@ export default async function ImportEnrollmentsPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">
-            {translate("title")}
-          </h1>
-          <p className="text-muted-foreground text-sm">
-            {translate("subtitle")}
-          </p>
-        </div>
-        <Button asChild variant="outline">
-          <Link href="/memberships">{translate("back")}</Link>
-        </Button>
-      </div>
+      <PageHeader
+        icon={Wallet}
+        title={translate("title")}
+        description={translate("subtitle")}
+        actions={
+          <Button asChild variant="outline">
+            <Link href="/memberships">{translate("back")}</Link>
+          </Button>
+        }
+      />
 
-      <Card>
-        <CardHeader>
-          <CardTitle>{translate("formatTitle")}</CardTitle>
-          <CardDescription>{translate("formatDescription")}</CardDescription>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-3 text-sm">
+      <SectionCard
+        title={translate("formatTitle")}
+        description={translate("formatDescription")}
+      >
+        <div className="flex flex-col gap-3 text-sm">
           <div className="overflow-x-auto rounded-md border p-3 font-mono text-xs">
             Email,FirstName,LastName,Plan,StartDate
             <br />
@@ -73,17 +65,12 @@ export default async function ImportEnrollmentsPage() {
             </li>
             <li>{translate("skipLine")}</li>
           </ul>
-        </CardContent>
-      </Card>
+        </div>
+      </SectionCard>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>{translate("uploadTitle")}</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <EnrollmentImportForm />
-        </CardContent>
-      </Card>
+      <SectionCard title={translate("uploadTitle")}>
+        <EnrollmentImportForm />
+      </SectionCard>
     </div>
   );
 }

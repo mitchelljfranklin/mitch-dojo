@@ -1,16 +1,10 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { getFormatter, getTranslations } from "next-intl/server";
+import { Wallet } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import {
   Table,
   TableBody,
@@ -22,6 +16,10 @@ import {
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { FlashToast } from "@/components/flash-toast";
+import { PageHeader } from "@/components/page-header";
+import { SectionCard } from "@/components/section-card";
+import { TableFrame } from "@/components/data-table-shell";
+import { EmptyState } from "@/components/empty-state";
 import { PlanFormSheet } from "./plan-form-sheet";
 import { GenerateInvoicesButton } from "./generate-invoices-button";
 import {
@@ -69,43 +67,41 @@ export default async function MembershipsPage({
       {query.planError ? (
         <FlashToast variant="error" message={query.planError} />
       ) : null}
-      <div className="flex items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">
-            {translate("title")}
-          </h1>
-          <p className="text-muted-foreground text-sm">
-            {translate("subtitle")}
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <Button asChild variant="outline">
-            <Link href="/memberships/invoices">
-              {translate("actions.invoices")}
-            </Link>
-          </Button>
-          {canEdit ? (
+      <PageHeader
+        icon={Wallet}
+        title={translate("title")}
+        description={translate("subtitle")}
+        actions={
+          <>
             <Button asChild variant="outline">
-              <Link href="/memberships/import">
-                {translate("actions.import")}
+              <Link href="/memberships/invoices">
+                {translate("actions.invoices")}
               </Link>
             </Button>
-          ) : null}
-          {canEdit ? <GenerateInvoicesButton /> : null}
-          {canEdit ? <PlanFormSheet mode="create" currency={currency} /> : null}
-        </div>
-      </div>
+            {canEdit ? (
+              <Button asChild variant="outline">
+                <Link href="/memberships/import">
+                  {translate("actions.import")}
+                </Link>
+              </Button>
+            ) : null}
+            {canEdit ? <GenerateInvoicesButton /> : null}
+            {canEdit ? (
+              <PlanFormSheet mode="create" currency={currency} />
+            ) : null}
+          </>
+        }
+      />
 
       {plans.length === 0 ? (
-        <Card>
-          <CardHeader>
-            <CardTitle>{translate("empty.title")}</CardTitle>
-            <CardDescription>{translate("empty.description")}</CardDescription>
-          </CardHeader>
-        </Card>
+        <EmptyState
+          icon="memberships"
+          title={translate("empty.title")}
+          description={translate("empty.description")}
+        />
       ) : (
-        <Card>
-          <CardContent className="px-0">
+        <SectionCard flush>
+          <TableFrame embedded>
             <Table>
               <TableHeader>
                 <TableRow>
@@ -236,8 +232,8 @@ export default async function MembershipsPage({
                 ))}
               </TableBody>
             </Table>
-          </CardContent>
-        </Card>
+          </TableFrame>
+        </SectionCard>
       )}
     </div>
   );

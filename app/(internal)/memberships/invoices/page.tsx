@@ -1,9 +1,14 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
+import { Receipt } from "lucide-react";
 
-import { Card, CardContent } from "@/components/ui/card";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { FlashToast } from "@/components/flash-toast";
+import { PageHeader } from "@/components/page-header";
+import { SectionCard } from "@/components/section-card";
+import { FilterBar } from "@/components/filter-bar";
+import { TableFrame } from "@/components/data-table-shell";
+import { EmptyState } from "@/components/empty-state";
 import { Pagination } from "@/components/pagination";
 import { AutoSubmitSelect } from "@/components/auto-submit-select";
 import { SearchInput } from "@/components/search-input";
@@ -105,26 +110,23 @@ export default async function InvoicesPage({
       {query.invoiceError ? (
         <FlashToast variant="error" message={query.invoiceError} />
       ) : null}
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">
-            {translate("title")}
-          </h1>
-          <p className="text-muted-foreground text-sm">
-            {translate("subtitle", { count: total })}
-          </p>
-        </div>
-        {canEdit ? (
-          <NewInvoiceSheet
-            currency={currency}
-            students={invoiceStudents}
-            plans={invoicePlans}
-            locations={invoiceLocations}
-          />
-        ) : null}
-      </div>
+      <PageHeader
+        icon={Receipt}
+        title={translate("title")}
+        description={translate("subtitle", { count: total })}
+        actions={
+          canEdit ? (
+            <NewInvoiceSheet
+              currency={currency}
+              students={invoiceStudents}
+              plans={invoicePlans}
+              locations={invoiceLocations}
+            />
+          ) : undefined
+        }
+      />
 
-      <div className="flex flex-wrap items-center gap-3">
+      <FilterBar>
         <SearchInput
           placeholder={translate("filters.searchPlaceholder")}
           paramName="q"
@@ -162,24 +164,25 @@ export default async function InvoicesPage({
             />
           </div>
         </form>
-      </div>
+      </FilterBar>
 
       {rows.length === 0 ? (
-        <Card>
-          <CardContent className="text-muted-foreground py-8 text-center text-sm">
-            {translate("empty")}
-          </CardContent>
-        </Card>
+        <EmptyState
+          icon="invoices"
+          title={translate("empty")}
+          description=""
+          compact
+        />
       ) : (
-        <Card>
-          <CardContent className="px-0">
+        <SectionCard flush>
+          <TableFrame embedded>
             <InvoicesTable
               rows={rowsView}
               currency={currency}
               canEdit={canEdit}
             />
-          </CardContent>
-        </Card>
+          </TableFrame>
+        </SectionCard>
       )}
 
       <Pagination page={page} pageSize={25} totalCount={total} />

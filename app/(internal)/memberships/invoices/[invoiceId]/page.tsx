@@ -5,13 +5,9 @@ import { getFormatter, getTranslations } from "next-intl/server";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { SectionCard } from "@/components/section-card";
+import { PageHeader } from "@/components/page-header";
+import { Receipt } from "lucide-react";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { FlashToast } from "@/components/flash-toast";
@@ -84,12 +80,11 @@ export default async function InvoiceDetailPage({
         <FlashToast variant="error" message={query.invoiceError} />
       ) : null}
 
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">
-            {translate("title", { number: invoice.number })}
-          </h1>
-          <div className="mt-1 flex flex-wrap items-center gap-2">
+      <PageHeader
+        icon={Receipt}
+        title={translate("title", { number: invoice.number })}
+        meta={
+          <>
             {invoice.isOverdue ? (
               <Badge variant="destructive">
                 {translateInvoices("status.OVERDUE")}
@@ -113,46 +108,48 @@ export default async function InvoiceDetailPage({
                 due: formatDate(invoice.dueDate),
               })}
             </span>
-          </div>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <Button asChild variant="outline">
-            <a href={`/api/invoices/${invoice.id}/pdf`} download>
-              {translate("downloadPdf")}
-            </a>
-          </Button>
-          {canEdit && invoice.status === "OPEN" ? (
-            <RecordPaymentSheet
-              currency={currency}
-              invoiceId={invoice.id}
-              invoiceNumber={invoice.number}
-              balanceCents={invoice.financials.balanceCents}
-            />
-          ) : null}
-          {canEdit && invoice.status === "OPEN" ? (
-            <form id={`void-invoice-${invoice.id}`} action={voidInvoiceAction}>
-              <input type="hidden" name="invoiceId" value={invoice.id} />
-              <ConfirmDialog
-                title={translate("voidTitle", { number: invoice.number })}
-                description={translate("voidDescription")}
-                confirmLabel={translate("voidConfirm")}
-                formId={`void-invoice-${invoice.id}`}
+          </>
+        }
+        actions={
+          <>
+            <Button asChild variant="outline">
+              <a href={`/api/invoices/${invoice.id}/pdf`} download>
+                {translate("downloadPdf")}
+              </a>
+            </Button>
+            {canEdit && invoice.status === "OPEN" ? (
+              <RecordPaymentSheet
+                currency={currency}
+                invoiceId={invoice.id}
+                invoiceNumber={invoice.number}
+                balanceCents={invoice.financials.balanceCents}
+              />
+            ) : null}
+            {canEdit && invoice.status === "OPEN" ? (
+              <form
+                id={`void-invoice-${invoice.id}`}
+                action={voidInvoiceAction}
               >
-                <Button type="button" variant="outline">
-                  {translate("void")}
-                </Button>
-              </ConfirmDialog>
-            </form>
-          ) : null}
-        </div>
-      </div>
+                <input type="hidden" name="invoiceId" value={invoice.id} />
+                <ConfirmDialog
+                  title={translate("voidTitle", { number: invoice.number })}
+                  description={translate("voidDescription")}
+                  confirmLabel={translate("voidConfirm")}
+                  formId={`void-invoice-${invoice.id}`}
+                >
+                  <Button type="button" variant="outline">
+                    {translate("void")}
+                  </Button>
+                </ConfirmDialog>
+              </form>
+            ) : null}
+          </>
+        }
+      />
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <Card>
-          <CardHeader>
-            <CardTitle>{translate("billedTo")}</CardTitle>
-          </CardHeader>
-          <CardContent className="flex flex-col gap-2 text-sm">
+        <SectionCard title={translate("billedTo")}>
+          <div className="flex flex-col gap-2 text-sm">
             <Link
               href={`/students/${invoice.student.id}`}
               className="font-medium hover:underline"
@@ -181,14 +178,11 @@ export default async function InvoiceDetailPage({
                 {invoice.notes}
               </p>
             ) : null}
-          </CardContent>
-        </Card>
+          </div>
+        </SectionCard>
 
-        <Card>
-          <CardHeader>
-            <CardTitle>{translate("summary")}</CardTitle>
-          </CardHeader>
-          <CardContent className="flex flex-col gap-2 text-sm">
+        <SectionCard title={translate("summary")}>
+          <div className="flex flex-col gap-2 text-sm">
             {invoice.taxCents > 0 ? (
               <>
                 <div className="flex justify-between">
@@ -228,15 +222,12 @@ export default async function InvoiceDetailPage({
                 {formatMoney(invoice.financials.balanceCents, currency)}
               </span>
             </div>
-          </CardContent>
-        </Card>
+          </div>
+        </SectionCard>
       </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>{translate("lineItems")}</CardTitle>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-2">
+      <SectionCard title={translate("lineItems")}>
+        <div className="flex flex-col gap-2">
           {invoice.items.map((item) => (
             <div
               key={item.id}
@@ -248,21 +239,20 @@ export default async function InvoiceDetailPage({
               </span>
             </div>
           ))}
-        </CardContent>
-      </Card>
+        </div>
+      </SectionCard>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>{translate("payments")}</CardTitle>
-          <CardDescription>
-            {invoice.payments.length === 0
-              ? translate("noPayments")
-              : translate("paymentsRecorded", {
-                  count: invoice.payments.length,
-                })}
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-2">
+      <SectionCard
+        title={translate("payments")}
+        description={
+          invoice.payments.length === 0
+            ? translate("noPayments")
+            : translate("paymentsRecorded", {
+                count: invoice.payments.length,
+              })
+        }
+      >
+        <div className="flex flex-col gap-2">
           {invoice.payments.map((payment) => (
             <div
               key={payment.id}
@@ -313,8 +303,8 @@ export default async function InvoiceDetailPage({
               </div>
             </div>
           ))}
-        </CardContent>
-      </Card>
+        </div>
+      </SectionCard>
     </div>
   );
 }
