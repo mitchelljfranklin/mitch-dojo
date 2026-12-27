@@ -1,8 +1,26 @@
 import { expect, test } from "@playwright/test";
 
+import { prisma } from "@/lib/prisma";
 import { E2E_ADMIN_EMAIL, E2E_ADMIN_PASSWORD } from "./global-setup";
 
 test.describe("trials", () => {
+  test.afterAll(async () => {
+    await prisma.notificationLog
+      .deleteMany({ where: { sentTo: { startsWith: "quick-booker-" } } })
+      .catch(() => undefined);
+    await prisma.student
+      .deleteMany({
+        where: {
+          OR: [
+            { email: { startsWith: "quick-booker-" } },
+            { firstName: "Quick", lastName: "Booker" },
+          ],
+        },
+      })
+      .catch(() => undefined);
+    await prisma.$disconnect();
+  });
+
   test("public booking creates a trial lead in the pipeline and converts", async ({
     page,
   }) => {

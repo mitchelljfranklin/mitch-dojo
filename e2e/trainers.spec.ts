@@ -15,6 +15,13 @@ async function signIn(page: import("@playwright/test").Page) {
 }
 
 test.describe("trainers roster", () => {
+  test.afterAll(async () => {
+    await prisma.trainer
+      .deleteMany({ where: { name: { startsWith: "Roster Sensei" } } })
+      .catch(() => undefined);
+    await prisma.$disconnect();
+  });
+
   test("shows readiness banner, filters, enriched cards and direct verifications action", async ({
     page,
   }) => {
