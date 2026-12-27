@@ -1,15 +1,12 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { getFormatter, getTranslations } from "next-intl/server";
+import { LayoutDashboard } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Link as UiLink } from "@/components/ui/link";
+import { PageHeader } from "@/components/page-header";
+import { SectionCard } from "@/components/section-card";
 import { requireUser } from "@/lib/auth";
 import { PERMISSIONS, hasPermission } from "@/lib/permissions";
 import { getFailedEmailCount } from "@/lib/db/email-log";
@@ -61,23 +58,22 @@ export default async function DashboardPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">
-          {user.name
+      <PageHeader
+        icon={LayoutDashboard}
+        title={
+          user.name
             ? translate("welcomeNamed", { name: user.name })
-            : translate("welcome")}
-        </h1>
-        <p className="text-muted-foreground text-sm">
-          {translate("overview", { org: organization.name })}
-        </p>
-      </div>
+            : translate("welcome")
+        }
+        description={translate("overview", { org: organization.name })}
+      />
 
       {canViewAudit && failedEmails > 0 ? (
         <Link
           href="/admin/email-log?emailStatus=FAILED"
-          className="bg-destructive/10 border-destructive/30 hover:bg-destructive/15 flex items-center justify-between gap-4 rounded-md border p-4 transition-colors"
+          className="bg-destructive/10 border-destructive/30 hover:bg-destructive/15 flex items-center justify-between gap-4 rounded-xl border p-4 transition-colors"
         >
-          <div>
+          <div className="min-w-0">
             <p className="text-sm font-medium">
               {translate("failedEmails", { count: failedEmails })}
             </p>
@@ -90,23 +86,20 @@ export default async function DashboardPage() {
       ) : null}
 
       {canViewMemberships ? (
-        <Card>
-          <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
-            <div>
-              <CardTitle>{translate("overdueTitle")}</CardTitle>
-              <CardDescription>
-                {translate("overdueSummary", { count: overdue.length })}
-              </CardDescription>
-            </div>
-            <Link
-              href="/memberships/invoices?status=OVERDUE"
-              className="text-sm hover:underline"
-            >
-              {translate("viewAll")}
-            </Link>
-          </CardHeader>
+        <SectionCard
+          title={translate("overdueTitle")}
+          description={translate("overdueSummary", { count: overdue.length })}
+          flush={overdue.length === 0}
+          actions={
+            overdue.length > 0 ? (
+              <UiLink href="/memberships/invoices?status=OVERDUE">
+                {translate("viewAll")}
+              </UiLink>
+            ) : undefined
+          }
+        >
           {overdue.length > 0 ? (
-            <CardContent className="flex flex-col gap-2">
+            <div className="flex flex-col gap-2">
               {overdue.map((row) => (
                 <Link
                   key={row.invoiceId}
@@ -124,23 +117,22 @@ export default async function DashboardPage() {
                     <Badge variant="destructive">
                       {translate("daysOverdue", { days: row.daysOverdue })}
                     </Badge>
-                    <span className="text-right">
+                    <span className="text-end tabular-nums">
                       {money(row.balanceCents)}
                     </span>
                   </div>
                 </Link>
               ))}
-            </CardContent>
+            </div>
           ) : null}
-        </Card>
+        </SectionCard>
       ) : null}
 
-      <Card>
-        <CardHeader>
-          <CardTitle>{translate("startsTitle")}</CardTitle>
-          <CardDescription>{translate("startsDescription")}</CardDescription>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-2 text-sm">
+      <SectionCard
+        title={translate("startsTitle")}
+        description={translate("startsDescription")}
+      >
+        <div className="flex flex-col gap-2 text-sm">
           <p className="text-muted-foreground">
             {translate("startsBodyBefore")}
             <kbd className="bg-muted rounded px-1.5 py-0.5 font-mono text-xs">
@@ -152,14 +144,11 @@ export default async function DashboardPage() {
             </kbd>
             {translate("startsBodyAfter")}
           </p>
-          <Link
-            href="/style-guide"
-            className="text-muted-foreground hover:text-primary mt-2 inline-block text-xs"
-          >
+          <UiLink variant="muted" href="/style-guide" className="mt-2 text-xs">
             {translate("styleGuide")}
-          </Link>
-        </CardContent>
-      </Card>
+          </UiLink>
+        </div>
+      </SectionCard>
     </div>
   );
 }
