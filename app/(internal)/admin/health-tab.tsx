@@ -41,30 +41,37 @@ export async function HealthTab() {
   const memoryUsage = Math.round(process.memoryUsage().heapUsed / 1024 / 1024);
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="grid items-start gap-6 xl:grid-cols-2">
       <SectionCard title={translate("application")}>
         <div className="grid gap-3 text-sm">
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-3">
             <span className="text-muted-foreground">{translate("status")}</span>
-            <Badge variant="default">{translate("running")}</Badge>
+            <Badge
+              variant="secondary"
+              className="bg-success/10 text-success-text"
+            >
+              {translate("running")}
+            </Badge>
           </div>
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-3">
             <span className="text-muted-foreground">
               {translate("version")}
             </span>
-            <span className="font-mono text-xs">{build.version}</span>
+            <span className="font-mono text-xs tabular-nums">
+              {build.version}
+            </span>
           </div>
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-3">
             <span className="text-muted-foreground">{translate("commit")}</span>
             <span className="font-mono text-xs">
               {build.commit !== "unknown" ? build.commit : "—"}
             </span>
           </div>
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-3">
             <span className="text-muted-foreground">
               {translate("buildTime")}
             </span>
-            <span className="text-xs">
+            <span className="text-end text-xs tabular-nums">
               {build.buildTime
                 ? formatter.dateTime(new Date(build.buildTime), {
                     dateStyle: "medium",
@@ -73,9 +80,9 @@ export async function HealthTab() {
                 : "—"}
             </span>
           </div>
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-3">
             <span className="text-muted-foreground">{translate("uptime")}</span>
-            <span className="text-xs">
+            <span className="text-end text-xs tabular-nums">
               {formatUptime(uptime, {
                 days: translate("uptimeUnits.days"),
                 hours: translate("uptimeUnits.hours"),
@@ -84,20 +91,29 @@ export async function HealthTab() {
               })}
             </span>
           </div>
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-3">
             <span className="text-muted-foreground">{translate("memory")}</span>
-            <span className="text-xs">{memoryUsage} MB</span>
+            <span className="text-end text-xs tabular-nums">
+              {memoryUsage} MB
+            </span>
           </div>
         </div>
       </SectionCard>
 
       <SectionCard title={translate("database")}>
         <div className="grid gap-3 text-sm">
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-3">
             <span className="text-muted-foreground">
               {translate("connection")}
             </span>
-            <Badge variant={dbStatus === "ok" ? "default" : "destructive"}>
+            <Badge
+              variant="secondary"
+              className={
+                dbStatus === "ok"
+                  ? "bg-success/10 text-success-text"
+                  : "bg-destructive/10 text-destructive-text"
+              }
+            >
               {dbStatus === "ok" ? translate("connected") : translate("error")}
             </Badge>
           </div>

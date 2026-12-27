@@ -3,14 +3,16 @@
 import { useEffect, useState } from "react";
 import { useActionState } from "react";
 import { useTranslations } from "next-intl";
+import { Plus, Save, Trash2, X } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/confirm-dialog";
+import { EmptyState } from "@/components/empty-state";
 import { Input } from "@/components/ui/input";
 import { FormField } from "@/components/ui/form-field";
-import { Label } from "@/components/ui/label";
 import { SubmitButton } from "@/components/ui/submit-button";
+import { Textarea } from "@/components/ui/textarea";
 import {
   Sheet,
   SheetContent,
@@ -66,13 +68,12 @@ function BreakFields({
         />
       </FormField>
 
-      <div className="grid gap-2">
-        <Label htmlFor="break-location">{translate("location")}</Label>
+      <FormField label={translate("location")} htmlFor="break-location">
         <select
           id="break-location"
           name="locationId"
           defaultValue={entry?.locationId ?? ""}
-          className="border-input bg-background h-9 rounded-md border px-3 text-sm"
+          className="border-input bg-background h-9 w-full rounded-md border px-3 text-sm shadow-xs"
         >
           <option value="">{translate("allLocations")}</option>
           {locations.map((location) => (
@@ -81,7 +82,7 @@ function BreakFields({
             </option>
           ))}
         </select>
-      </div>
+      </FormField>
 
       <div className="grid gap-4 sm:grid-cols-2">
         <FormField label={translate("startDate")} htmlFor="break-start">
@@ -104,18 +105,16 @@ function BreakFields({
         </FormField>
       </div>
 
-      <div className="grid gap-2">
-        <Label htmlFor="break-notes">{translate("notes")}</Label>
-        <textarea
+      <FormField label={translate("notes")} htmlFor="break-notes">
+        <Textarea
           id="break-notes"
           name="notes"
           placeholder={translate("notesPlaceholder")}
           defaultValue={entry?.notes ?? ""}
           maxLength={500}
           rows={3}
-          className="border-input bg-background rounded-md border px-3 py-2 text-sm"
         />
-      </div>
+      </FormField>
     </>
   );
 }
@@ -148,11 +147,13 @@ function NewBreakForm({
           {state.error}
         </p>
       ) : null}
-      <SheetFooter className="px-4">
+      <SheetFooter className="px-0">
         <Button type="submit" disabled={isPending}>
+          <Plus aria-hidden="true" className="size-4" />
           {isPending ? translate("creating") : translate("create")}
         </Button>
         <Button type="button" variant="outline" onClick={onClose}>
+          <X aria-hidden="true" className="size-4" />
           {translate("cancel")}
         </Button>
       </SheetFooter>
@@ -192,8 +193,8 @@ function EditBreakForm({
         </p>
       ) : null}
 
-      <div className="mt-auto grid gap-2 border-t pt-4">
-        <Label>{translate("danger.title")}</Label>
+      <div className="border-border/60 mt-auto grid gap-2 border-t pt-4">
+        <h3 className="text-sm font-medium">{translate("danger.title")}</h3>
         <form
           id={`delete-break-${entry.id}`}
           action={deleteCalendarBreakAction}
@@ -208,6 +209,7 @@ function EditBreakForm({
             formId={`delete-break-${entry.id}`}
           >
             <Button type="button" size="sm" variant="destructive">
+              <Trash2 aria-hidden="true" className="size-4" />
               {translate("danger.delete")}
             </Button>
           </ConfirmDialog>
@@ -216,13 +218,16 @@ function EditBreakForm({
 
       <SheetFooter className="px-0">
         <SubmitButton
+          pending={isPending}
           type="submit"
           form={`edit-break-${entry.id}`}
           disabled={isPending}
+          icon={<Save aria-hidden="true" className="size-4" />}
         >
           {isPending ? translate("form.saving") : translate("form.save")}
         </SubmitButton>
         <Button type="button" variant="outline" onClick={onClose}>
+          <X aria-hidden="true" className="size-4" />
           {translate("form.cancel")}
         </Button>
       </SheetFooter>
@@ -240,13 +245,13 @@ function BreakList({
   const translate = useTranslations("Admin.breaks.manager");
 
   return (
-    <div className="flex flex-col divide-y rounded-lg border">
+    <div className="border-border/60 flex flex-col divide-y rounded-lg border">
       {entries.map((entry) => (
         <button
           key={entry.id}
           type="button"
           onClick={() => onSelect(entry)}
-          className="hover:bg-muted/50 flex flex-wrap items-center justify-between gap-2 p-3 text-start"
+          className="hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:ring-ring/50 flex flex-wrap items-center justify-between gap-2 p-3 text-start outline-none focus-visible:ring-2"
         >
           <div className="flex min-w-0 flex-col">
             <span className="text-sm font-medium">{entry.name}</span>
@@ -296,23 +301,29 @@ export function CalendarBreaksManager({
           {translate("timezoneHint")}
         </p>
         <Button size="sm" onClick={() => setEditing("new")}>
+          <Plus aria-hidden="true" className="size-4" />
           {translate("new")}
         </Button>
       </div>
 
       {isEmpty ? (
-        <p className="text-muted-foreground text-sm">{translate("empty")}</p>
+        <EmptyState
+          compact
+          icon="sessions"
+          title={translate("empty")}
+          description={translate("addDescription")}
+        />
       ) : (
-        <div className="flex flex-col gap-4">
+        <div className="grid gap-4 lg:grid-cols-2">
           {upcoming.length > 0 ? (
-            <div className="flex flex-col gap-2">
-              <h2 className="text-sm font-medium">{translate("upcoming")}</h2>
+            <div className="flex min-w-0 flex-col gap-2">
+              <h3 className="text-sm font-medium">{translate("upcoming")}</h3>
               <BreakList entries={upcoming} onSelect={setEditing} />
             </div>
           ) : null}
           {past.length > 0 ? (
-            <div className="flex flex-col gap-2">
-              <h2 className="text-sm font-medium">{translate("past")}</h2>
+            <div className="flex min-w-0 flex-col gap-2">
+              <h3 className="text-sm font-medium">{translate("past")}</h3>
               <BreakList entries={past} onSelect={setEditing} />
             </div>
           ) : null}

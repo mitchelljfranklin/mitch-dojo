@@ -2,12 +2,11 @@
 
 import { useActionState } from "react";
 import { useTranslations } from "next-intl";
+import { Save, Send } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FormField } from "@/components/ui/form-field";
-import { Label } from "@/components/ui/label";
-import { Separator } from "@/components/ui/separator";
 import { Textarea } from "@/components/ui/textarea";
 import {
   saveEmailTemplatesAction,
@@ -40,6 +39,49 @@ type EmailTemplatesFormProps = {
 
 type SettingsActionState = { ok: boolean; message: string } | undefined;
 
+const TEMPLATE_FIELDS = [
+  {
+    key: "classReminder",
+    placeholders: "{{studentName}}, {{className}}, {{classTime}}, {{appName}}",
+  },
+  {
+    key: "paymentReminder",
+    placeholders:
+      "{{studentName}}, {{invoiceNumber}}, {{dueDate}}, {{appName}}",
+  },
+  {
+    key: "birthday",
+    placeholders: "{{studentName}}, {{appName}}",
+  },
+  {
+    key: "booking",
+    placeholders: "{{studentName}}, {{className}}, {{classTime}}, {{appName}}",
+  },
+  {
+    key: "bookingStaff",
+    placeholders:
+      "{{studentName}}, {{bookingFor}}, {{contact}}, {{className}}, {{classTime}}, {{appName}}",
+  },
+  {
+    key: "gradingInvite",
+    placeholders:
+      "{{studentName}}, {{disciplineName}}, {{eventName}}, {{eventDate}}, {{appName}}",
+  },
+  {
+    key: "trialFollowUp",
+    placeholders: "{{studentName}}, {{trialDays}}, {{appName}}",
+  },
+  {
+    key: "agreementReminder",
+    placeholders: "{{studentName}}, {{documentTitle}}, {{appName}}",
+  },
+  {
+    key: "verificationReminder",
+    placeholders:
+      "{{trainerName}}, {{verificationName}}, {{expiryDate}}, {{appName}}",
+  },
+] as const;
+
 export function EmailTemplatesForm(props: EmailTemplatesFormProps) {
   const fingerprint = JSON.stringify(props);
   return <EmailTemplatesFormInner key={fingerprint} {...props} />;
@@ -61,212 +103,43 @@ function EmailTemplatesFormInner({ templates }: EmailTemplatesFormProps) {
 
   return (
     <div className="flex flex-col gap-8">
-      <form action={formAction} className="flex max-w-2xl flex-col gap-6">
-        <div className="grid gap-4">
-          <FormField
-            label={translate("labels.classReminderSubject")}
-            htmlFor="classReminderSubject"
-            helpText={translate("placeholders", {
-              fields:
-                "{{studentName}}, {{className}}, {{classTime}}, {{appName}}",
-            })}
-          >
-            <Input
-              id="classReminderSubject"
-              name="classReminderSubject"
-              defaultValue={templates.classReminderSubject}
-            />
-            <Label htmlFor="classReminderBody">
-              {translate("labels.classReminderBody")}
-            </Label>
-            <Textarea
-              id="classReminderBody"
-              name="classReminderBody"
-              rows={4}
-              defaultValue={templates.classReminderBody}
-            />
-          </FormField>
-          <FormField
-            label={translate("labels.paymentReminderSubject")}
-            htmlFor="paymentReminderSubject"
-            helpText={translate("placeholders", {
-              fields:
-                "{{studentName}}, {{invoiceNumber}}, {{dueDate}}, {{appName}}",
-            })}
-          >
-            <Input
-              id="paymentReminderSubject"
-              name="paymentReminderSubject"
-              defaultValue={templates.paymentReminderSubject}
-            />
-            <Label htmlFor="paymentReminderBody">
-              {translate("labels.paymentReminderBody")}
-            </Label>
-            <Textarea
-              id="paymentReminderBody"
-              name="paymentReminderBody"
-              rows={4}
-              defaultValue={templates.paymentReminderBody}
-            />
-          </FormField>
-          <FormField
-            label={translate("labels.birthdaySubject")}
-            htmlFor="birthdaySubject"
-            helpText={translate("placeholders", {
-              fields: "{{studentName}}, {{appName}}",
-            })}
-          >
-            <Input
-              id="birthdaySubject"
-              name="birthdaySubject"
-              defaultValue={templates.birthdaySubject}
-            />
-            <Label htmlFor="birthdayBody">
-              {translate("labels.birthdayBody")}
-            </Label>
-            <Textarea
-              id="birthdayBody"
-              name="birthdayBody"
-              rows={4}
-              defaultValue={templates.birthdayBody}
-            />
-          </FormField>
-          <FormField
-            label={translate("labels.bookingSubject")}
-            htmlFor="bookingSubject"
-            helpText={translate("placeholders", {
-              fields:
-                "{{studentName}}, {{className}}, {{classTime}}, {{appName}}",
-            })}
-          >
-            <Input
-              id="bookingSubject"
-              name="bookingSubject"
-              defaultValue={templates.bookingSubject}
-            />
-            <Label htmlFor="bookingBody">
-              {translate("labels.bookingBody")}
-            </Label>
-            <Textarea
-              id="bookingBody"
-              name="bookingBody"
-              rows={4}
-              defaultValue={templates.bookingBody}
-            />
-          </FormField>
-          <FormField
-            label={translate("labels.bookingStaffSubject")}
-            htmlFor="bookingStaffSubject"
-            helpText={translate("placeholders", {
-              fields:
-                "{{studentName}}, {{bookingFor}}, {{contact}}, {{className}}, {{classTime}}, {{appName}}",
-            })}
-          >
-            <Input
-              id="bookingStaffSubject"
-              name="bookingStaffSubject"
-              defaultValue={templates.bookingStaffSubject}
-            />
-            <Label htmlFor="bookingStaffBody">
-              {translate("labels.bookingStaffBody")}
-            </Label>
-            <Textarea
-              id="bookingStaffBody"
-              name="bookingStaffBody"
-              rows={4}
-              defaultValue={templates.bookingStaffBody}
-            />
-          </FormField>
-          <FormField
-            label={translate("labels.gradingInviteSubject")}
-            htmlFor="gradingInviteSubject"
-            helpText={translate("placeholders", {
-              fields:
-                "{{studentName}}, {{disciplineName}}, {{eventName}}, {{eventDate}}, {{appName}}",
-            })}
-          >
-            <Input
-              id="gradingInviteSubject"
-              name="gradingInviteSubject"
-              defaultValue={templates.gradingInviteSubject}
-            />
-            <Label htmlFor="gradingInviteBody">
-              {translate("labels.gradingInviteBody")}
-            </Label>
-            <Textarea
-              id="gradingInviteBody"
-              name="gradingInviteBody"
-              rows={4}
-              defaultValue={templates.gradingInviteBody}
-            />
-          </FormField>
-          <FormField
-            label={translate("labels.trialFollowUpSubject")}
-            htmlFor="trialFollowUpSubject"
-            helpText={translate("placeholders", {
-              fields: "{{studentName}}, {{trialDays}}, {{appName}}",
-            })}
-          >
-            <Input
-              id="trialFollowUpSubject"
-              name="trialFollowUpSubject"
-              defaultValue={templates.trialFollowUpSubject}
-            />
-            <Label htmlFor="trialFollowUpBody">
-              {translate("labels.trialFollowUpBody")}
-            </Label>
-            <Textarea
-              id="trialFollowUpBody"
-              name="trialFollowUpBody"
-              rows={4}
-              defaultValue={templates.trialFollowUpBody}
-            />
-          </FormField>
-          <FormField
-            label={translate("labels.agreementReminderSubject")}
-            htmlFor="agreementReminderSubject"
-            helpText={translate("placeholders", {
-              fields: "{{studentName}}, {{documentTitle}}, {{appName}}",
-            })}
-          >
-            <Input
-              id="agreementReminderSubject"
-              name="agreementReminderSubject"
-              defaultValue={templates.agreementReminderSubject}
-            />
-            <Label htmlFor="agreementReminderBody">
-              {translate("labels.agreementReminderBody")}
-            </Label>
-            <Textarea
-              id="agreementReminderBody"
-              name="agreementReminderBody"
-              rows={4}
-              defaultValue={templates.agreementReminderBody}
-            />
-          </FormField>
-          <FormField
-            label={translate("labels.verificationReminderSubject")}
-            htmlFor="verificationReminderSubject"
-            helpText={translate("placeholders", {
-              fields:
-                "{{trainerName}}, {{verificationName}}, {{expiryDate}}, {{appName}}",
-            })}
-          >
-            <Input
-              id="verificationReminderSubject"
-              name="verificationReminderSubject"
-              defaultValue={templates.verificationReminderSubject}
-            />
-            <Label htmlFor="verificationReminderBody">
-              {translate("labels.verificationReminderBody")}
-            </Label>
-            <Textarea
-              id="verificationReminderBody"
-              name="verificationReminderBody"
-              rows={4}
-              defaultValue={templates.verificationReminderBody}
-            />
-          </FormField>
+      <form action={formAction} className="flex flex-col gap-6">
+        <div className="grid gap-6 lg:grid-cols-2">
+          {TEMPLATE_FIELDS.map((template) => {
+            const subjectName = `${template.key}Subject` as const;
+            const bodyName = `${template.key}Body` as const;
+            return (
+              <div
+                key={template.key}
+                className="border-border/60 flex min-w-0 flex-col gap-4 rounded-lg border p-4"
+              >
+                <FormField
+                  label={translate(`labels.${subjectName}`)}
+                  htmlFor={subjectName}
+                  helpText={translate("placeholders", {
+                    fields: template.placeholders,
+                  })}
+                >
+                  <Input
+                    id={subjectName}
+                    name={subjectName}
+                    defaultValue={templates[subjectName]}
+                  />
+                </FormField>
+                <FormField
+                  label={translate(`labels.${bodyName}`)}
+                  htmlFor={bodyName}
+                >
+                  <Textarea
+                    id={bodyName}
+                    name={bodyName}
+                    rows={4}
+                    defaultValue={templates[bodyName]}
+                  />
+                </FormField>
+              </div>
+            );
+          })}
         </div>
 
         {state && !state.ok ? (
@@ -279,34 +152,41 @@ function EmailTemplatesFormInner({ templates }: EmailTemplatesFormProps) {
             {state.message}
           </p>
         ) : null}
-        <div>
+        <div className="border-border/60 flex items-center justify-end gap-2 border-t pt-4">
           <Button type="submit" disabled={isPending}>
+            <Save aria-hidden="true" className="size-4" />
             {isPending ? translate("saving") : translate("save")}
           </Button>
         </div>
       </form>
 
-      <Separator />
-
-      <form action={testAction} className="flex max-w-md flex-col gap-3">
+      <form
+        action={testAction}
+        className="border-border/60 flex max-w-md flex-col gap-4 border-t pt-6"
+      >
         <div>
-          <Label>{translate("sampleTitle")}</Label>
+          <h3 className="text-sm font-semibold">{translate("sampleTitle")}</h3>
           <p className="text-muted-foreground text-xs">
             {translate("sampleHint")}
           </p>
         </div>
-        <div className="flex items-end gap-2">
-          <div className="grid flex-1 gap-2">
-            <Label htmlFor="sample-recipient">{translate("recipient")}</Label>
-            <Input
-              id="sample-recipient"
-              name="recipient"
-              type="email"
-              placeholder="office@example.com"
-              required
-            />
+        <div className="flex flex-wrap items-end gap-2">
+          <div className="min-w-0 flex-1">
+            <FormField
+              label={translate("recipient")}
+              htmlFor="sample-recipient"
+            >
+              <Input
+                id="sample-recipient"
+                name="recipient"
+                type="email"
+                placeholder="office@example.com"
+                required
+              />
+            </FormField>
           </div>
           <Button type="submit" variant="outline" disabled={isTesting}>
+            <Send aria-hidden="true" className="size-4" />
             {isTesting ? translate("sending") : translate("send")}
           </Button>
         </div>

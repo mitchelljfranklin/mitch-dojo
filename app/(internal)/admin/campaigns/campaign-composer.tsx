@@ -2,12 +2,12 @@
 
 import { useActionState, useState } from "react";
 import { useTranslations } from "next-intl";
+import { Send } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { SectionCard } from "@/components/section-card";
 import { Input } from "@/components/ui/input";
 import { FormField } from "@/components/ui/form-field";
-import { Label } from "@/components/ui/label";
 import {
   Select,
   SelectContent,
@@ -63,7 +63,7 @@ export function CampaignComposer({
 
   return (
     <SectionCard title={translate("composerTitle")}>
-      <form action={formAction} className="flex max-w-2xl flex-col gap-4">
+      <form action={formAction} className="grid gap-4 sm:grid-cols-2">
         <input type="hidden" name="audienceType" value={audience} />
         <FormField label={translate("subject")} htmlFor="campaign-subject">
           <Input
@@ -77,7 +77,7 @@ export function CampaignComposer({
         <FormField label={translate("audience")} htmlFor="campaign-audience">
           {(controlProps) => (
             <Select value={audience} onValueChange={setAudience}>
-              <SelectTrigger {...controlProps}>
+              <SelectTrigger {...controlProps} className="w-full">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -91,14 +91,13 @@ export function CampaignComposer({
           )}
         </FormField>
         {needsRef ? (
-          <div className="grid gap-2">
-            <Label htmlFor="campaign-ref">{translate("target")}</Label>
+          <FormField label={translate("target")} htmlFor="campaign-ref">
             <select
               id="campaign-ref"
               name="audienceRefId"
               required
               defaultValue=""
-              className="border-input bg-background h-9 rounded-md border px-3 text-sm"
+              className="border-input bg-background h-9 w-full rounded-md border px-3 text-sm shadow-xs"
             >
               <option value="" disabled>
                 {translate("choose")}
@@ -109,34 +108,40 @@ export function CampaignComposer({
                 </option>
               ))}
             </select>
-          </div>
+          </FormField>
         ) : null}
-        <FormField
-          label={translate("message")}
-          htmlFor="campaign-body"
-          helpText={translate("messageHint")}
-        >
-          <Textarea
-            id="campaign-body"
-            name="body"
-            rows={6}
-            required
-            maxLength={5000}
-            placeholder={translate("messagePlaceholder")}
-          />
-        </FormField>
+        <div className="min-w-0 sm:col-span-2">
+          <FormField
+            label={translate("message")}
+            htmlFor="campaign-body"
+            helpText={translate("messageHint")}
+          >
+            <Textarea
+              id="campaign-body"
+              name="body"
+              rows={6}
+              required
+              maxLength={5000}
+              placeholder={translate("messagePlaceholder")}
+            />
+          </FormField>
+        </div>
         {state && "error" in state ? (
-          <p className="text-destructive-text text-sm" role="alert">
+          <p
+            className="text-destructive-text text-sm sm:col-span-2"
+            role="alert"
+          >
             {state.error}
           </p>
         ) : null}
         {state && "ok" in state && state.ok ? (
-          <p className="text-success-text text-sm" role="status">
+          <p className="text-success-text text-sm sm:col-span-2" role="status">
             {state.message}
           </p>
         ) : null}
-        <div>
+        <div className="border-border/60 flex items-center justify-end gap-2 border-t pt-4 sm:col-span-2">
           <Button type="submit" disabled={isPending}>
+            <Send aria-hidden="true" className="size-4" />
             {isPending ? translate("queueing") : translate("queue")}
           </Button>
         </div>

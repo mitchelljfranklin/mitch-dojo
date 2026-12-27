@@ -2,10 +2,11 @@
 
 import { useActionState } from "react";
 import { useTranslations } from "next-intl";
+import { Save } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { FormField } from "@/components/ui/form-field";
 import { useActionFeedback } from "@/hooks/use-action-feedback";
 
 type SettingsActionState = { ok: boolean; message: string } | undefined;
@@ -38,17 +39,17 @@ export function RetentionForm({
 
   return (
     <form action={formAction} className="flex flex-col gap-4">
-      <div className="flex flex-col gap-2">
-        <Label htmlFor={fieldName}>{label}</Label>
-        <p className="text-muted-foreground text-xs">{help}</p>
-        <Input
-          id={fieldName}
-          name={fieldName}
-          type="number"
-          min={0}
-          defaultValue={value}
-          className="w-32"
-        />
+      <div className="max-w-md">
+        <FormField label={label} htmlFor={fieldName} helpText={help}>
+          <Input
+            id={fieldName}
+            name={fieldName}
+            type="number"
+            min={0}
+            defaultValue={value}
+            className="w-32"
+          />
+        </FormField>
       </div>
       {state && !state.ok ? (
         <p className="text-destructive-text text-sm" role="alert">
@@ -60,8 +61,9 @@ export function RetentionForm({
           {state.message}
         </p>
       ) : null}
-      <div>
+      <div className="border-border/60 flex items-center justify-end gap-2 border-t pt-4">
         <Button type="submit" disabled={isPending} size="sm">
+          <Save aria-hidden="true" className="size-4" />
           {isPending ? translate("saving") : translate("save")}
         </Button>
       </div>

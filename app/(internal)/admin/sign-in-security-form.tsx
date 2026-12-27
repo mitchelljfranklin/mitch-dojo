@@ -2,10 +2,11 @@
 
 import { useActionState } from "react";
 import { useTranslations } from "next-intl";
+import { Save } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { FormField } from "@/components/ui/form-field";
 import { saveSignInSecuritySettings } from "./actions";
 import { useActionFeedback } from "@/hooks/use-action-feedback";
 
@@ -31,72 +32,71 @@ export function SignInSecurityForm({
 
   return (
     <form action={action} className="flex flex-col gap-6">
-      <div className="flex flex-col gap-2">
-        <Label htmlFor="loginRateLimit">{translate("loginRateLimit")}</Label>
-        <p className="text-muted-foreground text-xs">
-          {translate("loginRateLimitHint")}
-        </p>
-        <Input
-          id="loginRateLimit"
-          name="loginRateLimit"
-          type="number"
-          min={1}
-          defaultValue={loginRateLimitPerMin}
-          className="w-32"
-        />
+      <div className="grid gap-4 sm:grid-cols-2">
+        <FormField
+          label={translate("loginRateLimit")}
+          htmlFor="loginRateLimit"
+          helpText={translate("loginRateLimitHint")}
+        >
+          <Input
+            id="loginRateLimit"
+            name="loginRateLimit"
+            type="number"
+            min={1}
+            defaultValue={loginRateLimitPerMin}
+            className="w-32"
+          />
+        </FormField>
+
+        <FormField
+          label={translate("sessionTimeout")}
+          htmlFor="sessionTimeoutMinutes"
+          helpText={translate("sessionTimeoutHint")}
+        >
+          <Input
+            id="sessionTimeoutMinutes"
+            name="sessionTimeoutMinutes"
+            type="number"
+            min={0}
+            defaultValue={sessionTimeoutMinutes}
+            className="w-32"
+          />
+        </FormField>
+
+        <FormField
+          label={translate("passwordReset")}
+          htmlFor="passwordResetPerMin"
+          helpText={translate("passwordResetHint")}
+        >
+          <Input
+            id="passwordResetPerMin"
+            name="passwordResetPerMin"
+            type="number"
+            min={1}
+            defaultValue={passwordResetPerMin}
+            className="w-32"
+          />
+        </FormField>
+
+        <FormField
+          label={translate("breakGlass")}
+          htmlFor="breakGlassPerMin"
+          helpText={translate("breakGlassHint")}
+        >
+          <Input
+            id="breakGlassPerMin"
+            name="breakGlassPerMin"
+            type="number"
+            min={1}
+            defaultValue={breakGlassPerMin}
+            className="w-32"
+          />
+        </FormField>
       </div>
 
-      <div className="flex flex-col gap-2">
-        <Label htmlFor="sessionTimeoutMinutes">
-          {translate("sessionTimeout")}
-        </Label>
-        <p className="text-muted-foreground text-xs">
-          {translate("sessionTimeoutHint")}
-        </p>
-        <Input
-          id="sessionTimeoutMinutes"
-          name="sessionTimeoutMinutes"
-          type="number"
-          min={0}
-          defaultValue={sessionTimeoutMinutes}
-          className="w-32"
-        />
-      </div>
-
-      <div className="flex flex-col gap-2">
-        <Label htmlFor="passwordResetPerMin">
-          {translate("passwordReset")}
-        </Label>
-        <p className="text-muted-foreground text-xs">
-          {translate("passwordResetHint")}
-        </p>
-        <Input
-          id="passwordResetPerMin"
-          name="passwordResetPerMin"
-          type="number"
-          min={1}
-          defaultValue={passwordResetPerMin}
-          className="w-32"
-        />
-      </div>
-
-      <div className="flex flex-col gap-2">
-        <Label htmlFor="breakGlassPerMin">{translate("breakGlass")}</Label>
-        <p className="text-muted-foreground text-xs">
-          {translate("breakGlassHint")}
-        </p>
-        <Input
-          id="breakGlassPerMin"
-          name="breakGlassPerMin"
-          type="number"
-          min={1}
-          defaultValue={breakGlassPerMin}
-          className="w-32"
-        />
-      </div>
-
-      <div className="flex items-center gap-3">
+      <div className="border-border/60 flex items-center justify-end gap-2 border-t pt-4">
         <Button type="submit" disabled={isPending} size="sm">
+          <Save aria-hidden="true" className="size-4" />
           {isPending ? translate("saving") : translate("save")}
         </Button>
       </div>

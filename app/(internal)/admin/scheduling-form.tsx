@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { useFormatter, useTranslations } from "next-intl";
+import { Clock, Save } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -55,15 +56,19 @@ export function SchedulingForm({
         </p>
       </div>
 
-      <div className="flex items-center gap-3">
+      <div className="border-border/60 flex flex-wrap items-center justify-between gap-3 border-t pt-4">
+        <p
+          className="text-muted-foreground flex items-center gap-2 text-xs"
+          suppressHydrationWarning
+        >
+          <Clock aria-hidden="true" className="size-4" />
+          {translate("lastRun", { when: lastRun })}
+        </p>
         <Button type="submit" disabled={isPending} size="sm">
+          <Save aria-hidden="true" className="size-4" />
           {isPending ? translate("saving") : translate("save")}
         </Button>
       </div>
-
-      <p className="text-muted-foreground text-xs" suppressHydrationWarning>
-        {translate("lastRun", { when: lastRun })}
-      </p>
     </form>
   );
 }

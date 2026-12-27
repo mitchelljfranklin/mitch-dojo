@@ -1,11 +1,13 @@
 "use client";
 
-import Link from "next/link";
+import NextLink from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useFormatter, useTranslations } from "next-intl";
+import { Download, RotateCcw, SlidersHorizontal } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/empty-state";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -13,6 +15,8 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
+import { FilterBar, FilterField } from "@/components/filter-bar";
+import { Pagination } from "@/components/pagination";
 import { AutoSubmitSelect } from "@/components/auto-submit-select";
 import { TableFrame } from "@/components/data-table-shell";
 import {
@@ -23,6 +27,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { Link } from "@/components/ui/link";
 import {
   AUDIT_ACTION_LABELS,
   type AuditLogEntry,
@@ -104,7 +109,6 @@ type AuditFormProps = {
   result: AuditLogResult;
   actions: string[];
   users: { id: string; name: string }[];
-  filterQuery: string;
 };
 
 const ACTION_VARIANT: Record<
@@ -132,14 +136,8 @@ const ACTION_VARIANT: Record<
   UPDATE_SETTINGS: "outline",
 };
 
-export function AuditForm({
-  result,
-  actions,
-  users,
-  filterQuery,
-}: AuditFormProps) {
+export function AuditForm({ result, actions, users }: AuditFormProps) {
   const translate = useTranslations("Admin.audit");
-  const translateCommon = useTranslations("Common");
   const formatter = useFormatter();
   const { entries, totalCount, page, pageSize } = result;
   const totalPages = Math.max(1, Math.ceil(totalCount / pageSize));
@@ -169,145 +167,178 @@ export function AuditForm({
     Boolean(searchParams.get("userId")) ||
     Boolean(searchParams.get("fromDate")) ||
     Boolean(searchParams.get("toDate"));
-  const pageHref = (targetPage: number) =>
-    `/admin/audit?${filterQuery ? `${filterQuery}&` : ""}auditPage=${targetPage}&auditPageSize=${pageSize}`;
 
   return (
     <div className="flex flex-col gap-6">
-      <form className="flex flex-wrap items-end gap-2">
-        <input type="hidden" name="tab" value="audit" />
-        <div className="flex flex-col gap-1">
-          <label className="text-muted-foreground text-xs" htmlFor="action">
-            {translate("filters.action")}
-          </label>
-          <AutoSubmitSelect
-            name="action"
-            defaultValue={searchParams.get("action") ?? ""}
-            key={`action-${searchParams.get("action") ?? ""}`}
-            emptyOptionLabel={translate("filters.allActions")}
-            id="action"
-            className="w-44"
-            ariaLabel={translate("filters.filterByAction")}
-            options={actions.map((action) => ({
-              value: action,
-              label: actionLabel(action),
-            }))}
-          />
-        </div>
-        <div className="flex flex-col gap-1">
-          <label className="text-muted-foreground text-xs" htmlFor="userId">
-            {translate("filters.user")}
-          </label>
-          <AutoSubmitSelect
-            name="userId"
-            defaultValue={searchParams.get("userId") ?? ""}
-            key={`userId-${searchParams.get("userId") ?? ""}`}
-            emptyOptionLabel={translate("filters.allUsers")}
-            id="userId"
-            className="w-44"
-            ariaLabel={translate("filters.filterByUser")}
-            options={users.map((user) => ({
-              value: user.id,
-              label: user.name,
-            }))}
-          />
-        </div>
-        <div className="flex flex-col gap-1">
-          <label className="text-muted-foreground text-xs" htmlFor="fromDate">
-            {translate("filters.from")}
-          </label>
-          <Input id="fromDate" name="fromDate" type="date" className="w-36" />
-        </div>
-        <div className="flex flex-col gap-1">
-          <label className="text-muted-foreground text-xs" htmlFor="toDate">
-            {translate("filters.to")}
-          </label>
-          <Input id="toDate" name="toDate" type="date" className="w-36" />
-        </div>
-        <div className="flex flex-col gap-1">
-          <label
-            className="text-muted-foreground text-xs"
-            htmlFor="auditPageSize"
+      <form>
+        <FilterBar
+          embedded
+          trailing={
+            <>
+              <Button type="submit" size="sm">
+                <SlidersHorizontal aria-hidden="true" className="size-4" />
+                {translate("filters.filter")}
+              </Button>
+              {hasFilters ? (
+                <Button asChild variant="ghost" size="sm">
+                  <NextLink href="/admin/audit">
+                    <RotateCcw aria-hidden="true" className="size-4" />
+                    {translate("filters.clear")}
+                  </NextLink>
+                </Button>
+              ) : null}
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="outline" size="sm">
+                    <Download aria-hidden="true" className="size-4" />
+                    {translate("filters.export")}
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent>
+                  <DropdownMenuItem
+                    onClick={() => {
+                      const params = new URLSearchParams(
+                        window.location.search,
+                      );
+                      params.set("format", "csv");
+                      params.delete("tab");
+                      const url = `/api/v1/audit?${params.toString()}`;
+                      const anchor = document.createElement("a");
+                      anchor.href = url;
+                      anchor.download = "audit-export.csv";
+                      anchor.click();
+                    }}
+                  >
+                    <Download aria-hidden="true" className="size-4" />
+                    {translate("filters.allResults")}
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    onClick={() => {
+                      const header = "\uFEFFDate,User,Action,Entity,ID\n";
+                      const rows = entries
+                        .map((log) =>
+                          [
+                            new Date(log.createdAt).toISOString(),
+                            log.user.name,
+                            actionLabel(log.action),
+                            log.entityType ?? "",
+                            log.entityId ?? "",
+                          ]
+                            .map(
+                              (value) =>
+                                `"${String(value).replace(/"/g, '""')}"`,
+                            )
+                            .join(","),
+                        )
+                        .join("\n");
+                      const blob = new Blob([header + rows], {
+                        type: "text/csv",
+                      });
+                      const anchor = document.createElement("a");
+                      anchor.href = URL.createObjectURL(blob);
+                      anchor.download = "audit-page.csv";
+                      anchor.click();
+                      URL.revokeObjectURL(anchor.href);
+                    }}
+                  >
+                    <Download aria-hidden="true" className="size-4" />
+                    {translate("filters.currentPage")}
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </>
+          }
+        >
+          <input type="hidden" name="tab" value="audit" />
+          <FilterField
+            label={translate("filters.action")}
+            htmlFor="action"
+            className="w-full sm:w-44"
           >
-            {translate("filters.rows")}
-          </label>
-          <AutoSubmitSelect
-            name="auditPageSize"
-            defaultValue={String(pageSize)}
-            id="auditPageSize"
-            className="w-24"
-            ariaLabel={translate("filters.pageSize")}
-            options={[
-              { value: "10", label: "10" },
-              { value: "25", label: "25" },
-              { value: "50", label: "50" },
-              { value: "100", label: "100" },
-            ]}
-          />
-        </div>
-        <Button type="submit" size="sm">
-          {translate("filters.filter")}
-        </Button>
-        {hasFilters ? (
-          <Button asChild variant="ghost" size="sm">
-            <Link href="/admin/audit">{translate("filters.clear")}</Link>
-          </Button>
-        ) : null}
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button variant="outline" size="sm">
-              {translate("filters.export")}
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent>
-            <DropdownMenuItem
-              onClick={() => {
-                const params = new URLSearchParams(window.location.search);
-                params.set("format", "csv");
-                params.delete("tab");
-                const url = `/api/v1/audit?${params.toString()}`;
-                const anchor = document.createElement("a");
-                anchor.href = url;
-                anchor.download = "audit-export.csv";
-                anchor.click();
-              }}
-            >
-              {translate("filters.allResults")}
-            </DropdownMenuItem>
-            <DropdownMenuItem
-              onClick={() => {
-                const header = "Date,User,Action,Entity,ID\n";
-                const rows = entries
-                  .map((log) =>
-                    [
-                      new Date(log.createdAt).toISOString(),
-                      log.user.name,
-                      actionLabel(log.action),
-                      log.entityType ?? "",
-                      log.entityId ?? "",
-                    ]
-                      .map((value) => `"${String(value).replace(/"/g, '""')}"`)
-                      .join(","),
-                  )
-                  .join("\n");
-                const blob = new Blob([header + rows], {
-                  type: "text/csv",
-                });
-                const anchor = document.createElement("a");
-                anchor.href = URL.createObjectURL(blob);
-                anchor.download = "audit-page.csv";
-                anchor.click();
-                URL.revokeObjectURL(anchor.href);
-              }}
-            >
-              {translate("filters.currentPage")}
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
+            <AutoSubmitSelect
+              name="action"
+              defaultValue={searchParams.get("action") ?? ""}
+              key={`action-${searchParams.get("action") ?? ""}`}
+              emptyOptionLabel={translate("filters.allActions")}
+              id="action"
+              className="w-full"
+              ariaLabel={translate("filters.filterByAction")}
+              options={actions.map((action) => ({
+                value: action,
+                label: actionLabel(action),
+              }))}
+            />
+          </FilterField>
+          <FilterField
+            label={translate("filters.user")}
+            htmlFor="userId"
+            className="w-full sm:w-44"
+          >
+            <AutoSubmitSelect
+              name="userId"
+              defaultValue={searchParams.get("userId") ?? ""}
+              key={`userId-${searchParams.get("userId") ?? ""}`}
+              emptyOptionLabel={translate("filters.allUsers")}
+              id="userId"
+              className="w-full"
+              ariaLabel={translate("filters.filterByUser")}
+              options={users.map((user) => ({
+                value: user.id,
+                label: user.name,
+              }))}
+            />
+          </FilterField>
+          <FilterField
+            label={translate("filters.from")}
+            htmlFor="fromDate"
+            className="w-full sm:w-40"
+          >
+            <Input
+              id="fromDate"
+              name="fromDate"
+              type="date"
+              key={`from-${searchParams.get("fromDate") ?? ""}`}
+              defaultValue={searchParams.get("fromDate") ?? ""}
+            />
+          </FilterField>
+          <FilterField
+            label={translate("filters.to")}
+            htmlFor="toDate"
+            className="w-full sm:w-40"
+          >
+            <Input
+              id="toDate"
+              name="toDate"
+              type="date"
+              key={`to-${searchParams.get("toDate") ?? ""}`}
+              defaultValue={searchParams.get("toDate") ?? ""}
+            />
+          </FilterField>
+          <FilterField
+            label={translate("filters.rows")}
+            htmlFor="auditPageSize"
+            className="w-full sm:w-24"
+          >
+            <AutoSubmitSelect
+              name="auditPageSize"
+              defaultValue={String(pageSize)}
+              key={`size-${pageSize}`}
+              id="auditPageSize"
+              className="w-full"
+              ariaLabel={translate("filters.pageSize")}
+              options={[
+                { value: "10", label: "10" },
+                { value: "25", label: "25" },
+                { value: "50", label: "50" },
+                { value: "100", label: "100" },
+              ]}
+            />
+          </FilterField>
+        </FilterBar>
       </form>
 
       {entries.length === 0 ? (
-        <p className="text-muted-foreground text-sm">{translate("empty")}</p>
+        <EmptyState icon="audit" title={translate("empty")} compact />
       ) : (
         <>
           <TableFrame>
@@ -323,7 +354,7 @@ export function AuditForm({
               <TableBody>
                 {entries.map((log) => (
                   <TableRow key={log.id}>
-                    <TableCell className="text-muted-foreground text-xs whitespace-nowrap">
+                    <TableCell className="text-muted-foreground text-xs whitespace-nowrap tabular-nums">
                       {formatter.dateTime(log.createdAt, {
                         day: "2-digit",
                         month: "short",
@@ -348,7 +379,7 @@ export function AuditForm({
                         {log.entityId && log.entityType ? (
                           <Link
                             href={entityLink(log.entityType, log.entityId)}
-                            className="text-primary-text hover:underline"
+                            className="text-primary-text text-xs hover:underline"
                           >
                             {entityLabel(log)}
                           </Link>
@@ -370,42 +401,17 @@ export function AuditForm({
               </TableBody>
             </Table>
           </TableFrame>
-          <div className="flex items-center justify-between gap-4">
-            <span className="text-muted-foreground text-xs">
-              {translate("page", {
-                page,
-                totalPages,
-                count: totalCount,
-              })}
-            </span>
-            <div className="flex items-center gap-2">
-              <Button asChild variant="outline" size="sm" disabled={page <= 1}>
-                <a
-                  href={pageHref(page - 1)}
-                  onClick={(event) => {
-                    if (page <= 1) event.preventDefault();
-                  }}
-                >
-                  {translateCommon("previous")}
-                </a>
-              </Button>
-              <Button
-                asChild
-                variant="outline"
-                size="sm"
-                disabled={page >= totalPages}
-              >
-                <a
-                  href={pageHref(page + 1)}
-                  onClick={(event) => {
-                    if (page >= totalPages) event.preventDefault();
-                  }}
-                >
-                  {translateCommon("next")}
-                </a>
-              </Button>
-            </div>
-          </div>
+          <Pagination
+            page={page}
+            pageSize={pageSize}
+            totalCount={totalCount}
+            pageParam="auditPage"
+            summary={translate("page", {
+              page,
+              totalPages,
+              count: totalCount,
+            })}
+          />
         </>
       )}
     </div>

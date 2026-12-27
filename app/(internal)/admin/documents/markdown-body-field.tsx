@@ -2,8 +2,9 @@
 
 import { useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
-import ReactMarkdown from "react-markdown";
+import { Eye, Pencil } from "lucide-react";
 
+import { MarkdownContent } from "@/components/markdown-content";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -41,20 +42,20 @@ export function MarkdownBodyField({
             type="button"
             size="sm"
             variant={mode === "edit" ? "secondary" : "ghost"}
-            className="h-7 px-2 text-xs"
             aria-pressed={mode === "edit"}
             onClick={() => setMode("edit")}
           >
+            <Pencil aria-hidden="true" className="size-4" />
             {translate("edit")}
           </Button>
           <Button
             type="button"
             size="sm"
             variant={mode === "preview" ? "secondary" : "ghost"}
-            className="h-7 px-2 text-xs"
             aria-pressed={mode === "preview"}
             onClick={() => setMode("preview")}
           >
+            <Eye aria-hidden="true" className="size-4" />
             {translate("preview")}
           </Button>
         </div>
@@ -68,9 +69,10 @@ export function MarkdownBodyField({
         className={cn("font-mono text-xs", mode === "preview" && "hidden")}
       />
       {mode === "preview" ? (
-        <div className="prose prose-sm dark:prose-invert min-h-40 max-w-none rounded-md border p-3">
-          <ReactMarkdown>{value}</ReactMarkdown>
-        </div>
+        <MarkdownContent
+          markdown={value}
+          className="border-border/60 min-h-40 rounded-md border p-3"
+        />
       ) : null}
       {hint}
     </div>

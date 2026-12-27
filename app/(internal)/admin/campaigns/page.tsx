@@ -4,6 +4,7 @@ import { Megaphone } from "lucide-react";
 
 import { PageHeader } from "@/components/page-header";
 import { SectionCard } from "@/components/section-card";
+import { EmptyState } from "@/components/empty-state";
 import { TableFrame } from "@/components/data-table-shell";
 import {
   Table,
@@ -67,6 +68,13 @@ export default async function AdminCampaignsPage() {
     return name ? `${base} · ${name}` : base;
   };
 
+  const statusToneClass = (status: string) =>
+    status === "SENT"
+      ? "bg-success/10 text-success-text"
+      : status === "SENDING"
+        ? "bg-warning/10 text-warning-text"
+        : "bg-info/10 text-info-text";
+
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
@@ -96,31 +104,42 @@ export default async function AdminCampaignsPage() {
         description={translate("recentDescription")}
       >
         {campaigns.length === 0 ? (
-          <p className="text-muted-foreground p-6 text-sm">
-            {translate("empty")}
-          </p>
+          <div className="p-6">
+            <EmptyState
+              compact
+              icon="email"
+              title={translate("empty")}
+              description={translate("recentDescription")}
+            />
+          </div>
         ) : (
           <TableFrame embedded>
             <Table>
               <TableHeader>
                 <TableRow>
                   <TableHead>{translate("columns.subject")}</TableHead>
-                  <TableHead>{translate("columns.audience")}</TableHead>
-                  <TableHead>{translate("columns.delivered")}</TableHead>
+                  <TableHead className="hidden md:table-cell">
+                    {translate("columns.audience")}
+                  </TableHead>
+                  <TableHead className="hidden sm:table-cell">
+                    {translate("columns.delivered")}
+                  </TableHead>
                   <TableHead>{translate("columns.status")}</TableHead>
-                  <TableHead>{translate("columns.queued")}</TableHead>
+                  <TableHead className="hidden lg:table-cell">
+                    {translate("columns.queued")}
+                  </TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {campaigns.map((campaign) => (
                   <TableRow key={campaign.id}>
-                    <TableCell className="font-medium">
+                    <TableCell className="font-medium" dir="auto">
                       {campaign.subject}
                     </TableCell>
-                    <TableCell className="text-muted-foreground text-sm">
+                    <TableCell className="text-muted-foreground hidden text-sm md:table-cell">
                       {campaignAudienceLabel(campaign)}
                     </TableCell>
-                    <TableCell className="text-sm">
+                    <TableCell className="hidden text-sm tabular-nums sm:table-cell">
                       {campaign.sentCount}/{campaign.recipientCount}
                       {campaign.failedCount > 0
                         ? ` · ${translate("failedCount", {
@@ -130,9 +149,8 @@ export default async function AdminCampaignsPage() {
                     </TableCell>
                     <TableCell>
                       <Badge
-                        variant={
-                          campaign.status === "SENT" ? "secondary" : "outline"
-                        }
+                        variant="secondary"
+                        className={statusToneClass(campaign.status)}
                       >
                         {campaign.status === "SENT"
                           ? translate("statuses.sent")
@@ -141,7 +159,7 @@ export default async function AdminCampaignsPage() {
                             : translate("statuses.queued")}
                       </Badge>
                     </TableCell>
-                    <TableCell className="text-muted-foreground text-xs">
+                    <TableCell className="text-muted-foreground hidden text-xs lg:table-cell">
                       {formatQueuedDate(campaign.createdAt)}
                     </TableCell>
                   </TableRow>

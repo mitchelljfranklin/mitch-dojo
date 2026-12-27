@@ -2,14 +2,25 @@
 
 import { useActionState } from "react";
 import { useTranslations } from "next-intl";
+import {
+  Ban,
+  Check,
+  CheckCircle2,
+  Pencil,
+  Plus,
+  Save,
+  Trash2,
+  X,
+} from "lucide-react";
 
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { ActionForm } from "@/components/action-form";
+import { EmptyState } from "@/components/empty-state";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { FormField } from "@/components/ui/form-field";
 import {
   Sheet,
   SheetContent,
@@ -88,10 +99,10 @@ function TypeSheet({
             {type ? (
               <input type="hidden" name="typeId" value={type.id} />
             ) : null}
-            <div className="grid gap-2">
-              <Label htmlFor={`${idPrefix}-name`}>
-                {translate("sheet.name")}
-              </Label>
+            <FormField
+              label={translate("sheet.name")}
+              htmlFor={`${idPrefix}-name`}
+            >
               <Input
                 id={`${idPrefix}-name`}
                 name="name"
@@ -100,22 +111,22 @@ function TypeSheet({
                 defaultValue={type?.name}
                 placeholder={translate("sheet.namePlaceholder")}
               />
-            </div>
-            <div className="grid gap-2">
-              <Label htmlFor={`${idPrefix}-description`}>
-                {translate("sheet.descriptionLabel")}
-              </Label>
+            </FormField>
+            <FormField
+              label={translate("sheet.descriptionLabel")}
+              htmlFor={`${idPrefix}-description`}
+            >
               <Textarea
                 id={`${idPrefix}-description`}
                 name="description"
                 rows={2}
                 defaultValue={type?.description ?? ""}
               />
-            </div>
-            <div className="grid gap-2">
-              <Label htmlFor={`${idPrefix}-validity`}>
-                {translate("sheet.validity")}
-              </Label>
+            </FormField>
+            <FormField
+              label={translate("sheet.validity")}
+              htmlFor={`${idPrefix}-validity`}
+            >
               <Input
                 id={`${idPrefix}-validity`}
                 name="defaultValidityMonths"
@@ -125,7 +136,7 @@ function TypeSheet({
                 placeholder={translate("sheet.validityPlaceholder")}
                 defaultValue={type?.defaultValidityMonths ?? ""}
               />
-            </div>
+            </FormField>
             <div className="flex flex-col gap-3">
               <label className="flex w-fit items-center gap-2 text-sm">
                 <Checkbox name="required" defaultChecked={type?.required} />
@@ -156,13 +167,19 @@ function TypeSheet({
                 {state.message}
               </p>
             ) : null}
-            <SheetFooter>
+            <SheetFooter className="px-0">
               {saved ? (
                 <Button type="button" onClick={close}>
+                  <Check aria-hidden="true" className="size-4" />
                   {translate("sheet.done")}
                 </Button>
               ) : (
                 <Button type="submit" disabled={isPending}>
+                  {type ? (
+                    <Save aria-hidden="true" className="size-4" />
+                  ) : (
+                    <Plus aria-hidden="true" className="size-4" />
+                  )}
                   {isPending
                     ? translate("sheet.saving")
                     : type
@@ -171,6 +188,7 @@ function TypeSheet({
                 </Button>
               )}
               <Button type="button" variant="outline" onClick={close}>
+                <X aria-hidden="true" className="size-4" />
                 {translateCommon("cancel")}
               </Button>
             </SheetFooter>
@@ -195,6 +213,7 @@ export function VerificationTypesManager({
         <TypeSheet
           trigger={(open, ref) => (
             <Button ref={ref} onClick={open}>
+              <Plus aria-hidden="true" className="size-4" />
               {translate("newType")}
             </Button>
           )}
@@ -202,9 +221,14 @@ export function VerificationTypesManager({
       </div>
 
       {types.length === 0 ? (
-        <p className="text-muted-foreground text-sm">{translate("empty")}</p>
+        <EmptyState
+          compact
+          icon="compliance"
+          title={translate("empty")}
+          description={translate("sheet.description")}
+        />
       ) : (
-        <div className="flex flex-col divide-y rounded-lg border">
+        <div className="border-border/60 flex flex-col divide-y rounded-lg border">
           {types.map((type) => (
             <div
               key={type.id}
@@ -244,6 +268,7 @@ export function VerificationTypesManager({
                       ref={ref}
                       onClick={open}
                     >
+                      <Pencil aria-hidden="true" className="size-4" />
                       {translate("edit")}
                     </Button>
                   )}
@@ -256,6 +281,11 @@ export function VerificationTypesManager({
                     value={type.isActive ? "false" : "true"}
                   />
                   <Button type="submit" variant="ghost" size="sm">
+                    {type.isActive ? (
+                      <Ban aria-hidden="true" className="size-4" />
+                    ) : (
+                      <CheckCircle2 aria-hidden="true" className="size-4" />
+                    )}
                     {type.isActive ? translate("disable") : translate("enable")}
                   </Button>
                 </form>
@@ -279,6 +309,7 @@ export function VerificationTypesManager({
                       size="sm"
                       className="text-destructive-text"
                     >
+                      <Trash2 aria-hidden="true" className="size-4" />
                       {translateCommon("delete")}
                     </Button>
                   </ConfirmDialog>

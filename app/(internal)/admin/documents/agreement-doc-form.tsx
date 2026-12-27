@@ -2,11 +2,11 @@
 
 import { useActionState } from "react";
 import { useTranslations } from "next-intl";
+import { Plus, Save } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FormField } from "@/components/ui/form-field";
-import { Label } from "@/components/ui/label";
 import { saveAgreementDocumentAction } from "../actions";
 import { useActionFeedback } from "@/hooks/use-action-feedback";
 import { MarkdownBodyField } from "./markdown-body-field";
@@ -41,8 +41,11 @@ function AgreementDocFormInner({
   return (
     <form action={formAction} className="flex flex-col gap-4">
       <input type="hidden" name="documentId" value={documentId} />
-      <div className="grid gap-2">
-        <Label htmlFor={`title-${documentId}`}>{translate("title")}</Label>
+      <FormField
+        label={translate("title")}
+        htmlFor={`title-${documentId}`}
+        helpText={translate("titleHint")}
+      >
         <Input
           id={`title-${documentId}`}
           name="title"
@@ -50,10 +53,7 @@ function AgreementDocFormInner({
           maxLength={120}
           className="max-w-md"
         />
-        <p className="text-muted-foreground text-xs">
-          {translate("titleHint")}
-        </p>
-      </div>
+      </FormField>
       <MarkdownBodyField
         id={`body-${documentId}`}
         name="bodyMarkdown"
@@ -76,6 +76,7 @@ function AgreementDocFormInner({
       ) : null}
       <div>
         <Button type="submit" size="sm" disabled={isPending}>
+          <Save aria-hidden="true" className="size-4" />
           {isPending
             ? translate("saving")
             : translate("saveVersion", { version: version + 1 })}
@@ -128,6 +129,7 @@ export function AddDocumentForm() {
           variant="secondary"
           disabled={isPending}
         >
+          <Plus aria-hidden="true" className="size-4" />
           {isPending ? translate("adding") : translate("add")}
         </Button>
       </div>

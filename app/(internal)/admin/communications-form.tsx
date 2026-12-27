@@ -2,12 +2,12 @@
 
 import { useActionState } from "react";
 import { useTranslations } from "next-intl";
+import { Save } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Separator } from "@/components/ui/separator";
+import { FormField } from "@/components/ui/form-field";
 import { saveCommunicationsSettings } from "./actions";
 import { useActionFeedback } from "@/hooks/use-action-feedback";
 
@@ -61,12 +61,14 @@ function CommunicationsFormInner({
   useActionFeedback(state);
 
   return (
-    <form action={formAction} className="flex max-w-2xl flex-col gap-6">
-      <div className="flex flex-col gap-2">
-        <Label>{translate("classTitle")}</Label>
-        <p className="text-muted-foreground text-xs">
-          {translate("classHint")}
-        </p>
+    <form action={formAction} className="grid gap-6 md:grid-cols-2">
+      <div className="flex min-w-0 flex-col gap-3">
+        <div>
+          <h3 className="text-sm font-semibold">{translate("classTitle")}</h3>
+          <p className="text-muted-foreground text-xs">
+            {translate("classHint")}
+          </p>
+        </div>
         <label className="flex w-fit items-center gap-2 text-sm">
           <Checkbox
             name="classRemindersEnabled"
@@ -74,28 +76,30 @@ function CommunicationsFormInner({
           />
           {translate("classEnable")}
         </label>
-        <div className="grid max-w-xs gap-2">
-          <Label htmlFor="classReminderHoursBefore">
-            {translate("classHours")}
-          </Label>
-          <Input
-            id="classReminderHoursBefore"
-            name="classReminderHoursBefore"
-            type="number"
-            min={1}
-            max={48}
-            defaultValue={classReminderHoursBefore}
-          />
+        <div className="max-w-xs">
+          <FormField
+            label={translate("classHours")}
+            htmlFor="classReminderHoursBefore"
+          >
+            <Input
+              id="classReminderHoursBefore"
+              name="classReminderHoursBefore"
+              type="number"
+              min={1}
+              max={48}
+              defaultValue={classReminderHoursBefore}
+            />
+          </FormField>
         </div>
       </div>
 
-      <Separator />
-
-      <div className="flex flex-col gap-2">
-        <Label>{translate("paymentTitle")}</Label>
-        <p className="text-muted-foreground text-xs">
-          {translate("paymentHint")}
-        </p>
+      <div className="flex min-w-0 flex-col gap-3">
+        <div>
+          <h3 className="text-sm font-semibold">{translate("paymentTitle")}</h3>
+          <p className="text-muted-foreground text-xs">
+            {translate("paymentHint")}
+          </p>
+        </div>
         <label className="flex w-fit items-center gap-2 text-sm">
           <Checkbox
             name="paymentRemindersEnabled"
@@ -103,36 +107,38 @@ function CommunicationsFormInner({
           />
           {translate("paymentEnable")}
         </label>
-        <div className="grid max-w-xs gap-2">
-          <Label htmlFor="paymentReminderDaysBeforeDue">
-            {translate("paymentDays")}
-          </Label>
-          <Input
-            id="paymentReminderDaysBeforeDue"
-            name="paymentReminderDaysBeforeDue"
-            type="number"
-            min={0}
-            max={30}
-            defaultValue={paymentReminderDaysBeforeDue}
-          />
-          <Label htmlFor="paymentReminderOverdueDays">
-            {translate("paymentOverdue")}
-          </Label>
-          <Input
-            id="paymentReminderOverdueDays"
-            name="paymentReminderOverdueDays"
-            type="number"
-            min={1}
-            max={90}
-            defaultValue={paymentReminderOverdueDays}
-          />
+        <div className="grid max-w-xs gap-3">
+          <FormField
+            label={translate("paymentDays")}
+            htmlFor="paymentReminderDaysBeforeDue"
+          >
+            <Input
+              id="paymentReminderDaysBeforeDue"
+              name="paymentReminderDaysBeforeDue"
+              type="number"
+              min={0}
+              max={30}
+              defaultValue={paymentReminderDaysBeforeDue}
+            />
+          </FormField>
+          <FormField
+            label={translate("paymentOverdue")}
+            htmlFor="paymentReminderOverdueDays"
+          >
+            <Input
+              id="paymentReminderOverdueDays"
+              name="paymentReminderOverdueDays"
+              type="number"
+              min={1}
+              max={90}
+              defaultValue={paymentReminderOverdueDays}
+            />
+          </FormField>
         </div>
       </div>
 
-      <Separator />
-
-      <div className="flex flex-col gap-2">
-        <Label>{translate("birthdayTitle")}</Label>
+      <div className="flex min-w-0 flex-col gap-3">
+        <h3 className="text-sm font-semibold">{translate("birthdayTitle")}</h3>
         <label className="flex w-fit items-center gap-2 text-sm">
           <Checkbox
             name="birthdayEmailsEnabled"
@@ -142,13 +148,13 @@ function CommunicationsFormInner({
         </label>
       </div>
 
-      <Separator />
-
-      <div className="flex flex-col gap-2">
-        <Label>{translate("trialTitle")}</Label>
-        <p className="text-muted-foreground text-xs">
-          {translate("trialHint")}
-        </p>
+      <div className="flex min-w-0 flex-col gap-3">
+        <div>
+          <h3 className="text-sm font-semibold">{translate("trialTitle")}</h3>
+          <p className="text-muted-foreground text-xs">
+            {translate("trialHint")}
+          </p>
+        </div>
         <label className="flex w-fit items-center gap-2 text-sm">
           <Checkbox
             name="trialFollowUpsEnabled"
@@ -156,28 +162,30 @@ function CommunicationsFormInner({
           />
           {translate("trialEnable")}
         </label>
-        <div className="grid max-w-xs gap-2">
-          <Label htmlFor="trialFollowUpDaysAfterJoin">
-            {translate("trialDays")}
-          </Label>
-          <Input
-            id="trialFollowUpDaysAfterJoin"
-            name="trialFollowUpDaysAfterJoin"
-            type="number"
-            min={1}
-            max={60}
-            defaultValue={trialFollowUpDaysAfterJoin}
-          />
+        <div className="max-w-xs">
+          <FormField
+            label={translate("trialDays")}
+            htmlFor="trialFollowUpDaysAfterJoin"
+          >
+            <Input
+              id="trialFollowUpDaysAfterJoin"
+              name="trialFollowUpDaysAfterJoin"
+              type="number"
+              min={1}
+              max={60}
+              defaultValue={trialFollowUpDaysAfterJoin}
+            />
+          </FormField>
         </div>
       </div>
 
-      <Separator />
-
-      <div className="flex flex-col gap-2">
-        <Label>{translate("bookingTitle")}</Label>
-        <p className="text-muted-foreground text-xs">
-          {translate("bookingHint")}
-        </p>
+      <div className="flex min-w-0 flex-col gap-3">
+        <div>
+          <h3 className="text-sm font-semibold">{translate("bookingTitle")}</h3>
+          <p className="text-muted-foreground text-xs">
+            {translate("bookingHint")}
+          </p>
+        </div>
         <label className="flex w-fit items-center gap-2 text-sm">
           <Checkbox
             name="bookingConfirmationsEnabled"
@@ -187,13 +195,13 @@ function CommunicationsFormInner({
         </label>
       </div>
 
-      <Separator />
-
-      <div className="flex flex-col gap-2">
-        <Label>{translate("staffTitle")}</Label>
-        <p className="text-muted-foreground text-xs">
-          {translate("staffHint")}
-        </p>
+      <div className="flex min-w-0 flex-col gap-3">
+        <div>
+          <h3 className="text-sm font-semibold">{translate("staffTitle")}</h3>
+          <p className="text-muted-foreground text-xs">
+            {translate("staffHint")}
+          </p>
+        </div>
         <label className="flex w-fit items-center gap-2 text-sm">
           <Checkbox
             name="bookingStaffAlertsEnabled"
@@ -201,30 +209,32 @@ function CommunicationsFormInner({
           />
           {translate("staffEnable")}
         </label>
-        <div className="grid max-w-md gap-2">
-          <Label htmlFor="bookingStaffAlertRecipients">
-            {translate("staffRecipients")}
-          </Label>
-          <Input
-            id="bookingStaffAlertRecipients"
-            name="bookingStaffAlertRecipients"
-            type="text"
-            placeholder="sensei@example.com, owner@example.com"
-            defaultValue={bookingStaffAlertRecipients.join(", ")}
-          />
-          <p className="text-muted-foreground text-xs">
-            {translate("staffRecipientsHint")}
-          </p>
+        <div className="max-w-md">
+          <FormField
+            label={translate("staffRecipients")}
+            htmlFor="bookingStaffAlertRecipients"
+            helpText={translate("staffRecipientsHint")}
+          >
+            <Input
+              id="bookingStaffAlertRecipients"
+              name="bookingStaffAlertRecipients"
+              type="text"
+              placeholder="sensei@example.com, owner@example.com"
+              defaultValue={bookingStaffAlertRecipients.join(", ")}
+            />
+          </FormField>
         </div>
       </div>
 
-      <Separator />
-
-      <div className="flex flex-col gap-2">
-        <Label>{translate("agreementTitle")}</Label>
-        <p className="text-muted-foreground text-xs">
-          {translate("agreementHint")}
-        </p>
+      <div className="flex min-w-0 flex-col gap-3">
+        <div>
+          <h3 className="text-sm font-semibold">
+            {translate("agreementTitle")}
+          </h3>
+          <p className="text-muted-foreground text-xs">
+            {translate("agreementHint")}
+          </p>
+        </div>
         <label className="flex w-fit items-center gap-2 text-sm">
           <Checkbox
             name="agreementRemindersEnabled"
@@ -234,13 +244,15 @@ function CommunicationsFormInner({
         </label>
       </div>
 
-      <Separator />
-
-      <div className="flex flex-col gap-2">
-        <Label>{translate("verificationTitle")}</Label>
-        <p className="text-muted-foreground text-xs">
-          {translate("verificationHint")}
-        </p>
+      <div className="flex min-w-0 flex-col gap-3">
+        <div>
+          <h3 className="text-sm font-semibold">
+            {translate("verificationTitle")}
+          </h3>
+          <p className="text-muted-foreground text-xs">
+            {translate("verificationHint")}
+          </p>
+        </div>
         <label className="flex w-fit items-center gap-2 text-sm">
           <Checkbox
             name="verificationRemindersEnabled"
@@ -248,48 +260,51 @@ function CommunicationsFormInner({
           />
           {translate("verificationEnable")}
         </label>
-        <div className="grid max-w-xs gap-2">
-          <Label htmlFor="verificationReminderDaysBefore">
-            {translate("verificationDays")}
-          </Label>
-          <Input
-            id="verificationReminderDaysBefore"
-            name="verificationReminderDaysBefore"
-            type="number"
-            min={1}
-            max={365}
-            defaultValue={verificationReminderDaysBefore}
-          />
+        <div className="max-w-xs">
+          <FormField
+            label={translate("verificationDays")}
+            htmlFor="verificationReminderDaysBefore"
+          >
+            <Input
+              id="verificationReminderDaysBefore"
+              name="verificationReminderDaysBefore"
+              type="number"
+              min={1}
+              max={365}
+              defaultValue={verificationReminderDaysBefore}
+            />
+          </FormField>
         </div>
-        <div className="grid max-w-md gap-2">
-          <Label htmlFor="verificationReminderRecipients">
-            {translate("verificationRecipients")}
-          </Label>
-          <Input
-            id="verificationReminderRecipients"
-            name="verificationReminderRecipients"
-            type="text"
-            placeholder="office@example.com"
-            defaultValue={verificationReminderRecipients.join(", ")}
-          />
-          <p className="text-muted-foreground text-xs">
-            {translate("verificationRecipientsHint")}
-          </p>
+        <div className="max-w-md">
+          <FormField
+            label={translate("verificationRecipients")}
+            htmlFor="verificationReminderRecipients"
+            helpText={translate("verificationRecipientsHint")}
+          >
+            <Input
+              id="verificationReminderRecipients"
+              name="verificationReminderRecipients"
+              type="text"
+              placeholder="office@example.com"
+              defaultValue={verificationReminderRecipients.join(", ")}
+            />
+          </FormField>
         </div>
       </div>
 
       {state && !state.ok ? (
-        <p className="text-destructive-text text-sm" role="alert">
+        <p className="text-destructive-text text-sm md:col-span-2" role="alert">
           {state.message}
         </p>
       ) : null}
       {state && state.ok ? (
-        <p className="text-success-text text-sm" role="status">
+        <p className="text-success-text text-sm md:col-span-2" role="status">
           {state.message}
         </p>
       ) : null}
-      <div>
+      <div className="border-border/60 flex items-center justify-end gap-2 border-t pt-4 md:col-span-2">
         <Button type="submit" disabled={isPending}>
+          <Save aria-hidden="true" className="size-4" />
           {isPending ? translate("saving") : translate("save")}
         </Button>
       </div>

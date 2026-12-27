@@ -3,11 +3,14 @@
 import { useEffect, useMemo, useState } from "react";
 import { useActionState } from "react";
 import { useTranslations } from "next-intl";
+import { Copy, Pencil, Plus, Save, Trash2, X } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { ConfirmDialog } from "@/components/confirm-dialog";
+import { EmptyState } from "@/components/empty-state";
+import { FilterBar, FilterField } from "@/components/filter-bar";
 import { Input } from "@/components/ui/input";
 import { FormField } from "@/components/ui/form-field";
 import {
@@ -123,7 +126,7 @@ function PermissionMatrix({
           return (
             <div
               key={group.resource}
-              className="grid gap-2 rounded-md border p-3"
+              className="border-border/60 grid gap-2 rounded-md border p-3"
             >
               <label className="flex items-center gap-2 text-sm font-medium">
                 <Checkbox
@@ -275,9 +278,15 @@ function RoleEditorSheet({
 
           <SheetFooter className="px-0">
             <Button type="submit" disabled={isPending}>
+              {isNew ? (
+                <Plus aria-hidden="true" className="size-4" />
+              ) : (
+                <Save aria-hidden="true" className="size-4" />
+              )}
               {submitLabel}
             </Button>
             <Button type="button" variant="outline" onClick={onClose}>
+              <X aria-hidden="true" className="size-4" />
               {translate("editor.cancel")}
             </Button>
           </SheetFooter>
@@ -304,33 +313,44 @@ export function RolesManager({ roles }: { roles: RoleView[] }) {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <Input
-          placeholder={translate("searchPlaceholder")}
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          className="max-w-xs"
-        />
-        <Button size="sm" onClick={() => setEditing("new")}>
-          {translate("new")}
-        </Button>
-      </div>
+      <FilterBar
+        embedded
+        trailing={
+          <Button size="sm" onClick={() => setEditing("new")}>
+            <Plus aria-hidden="true" className="size-4" />
+            {translate("new")}
+          </Button>
+        }
+      >
+        <FilterField
+          label={translate("searchPlaceholder")}
+          htmlFor="role-search"
+        >
+          <Input
+            id="role-search"
+            placeholder={translate("searchPlaceholder")}
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            className="w-full max-w-xs"
+          />
+        </FilterField>
+      </FilterBar>
 
       {filtered.length === 0 ? (
-        <p className="text-muted-foreground text-sm">{translate("noMatch")}</p>
+        <EmptyState icon="generic" title={translate("noMatch")} compact />
       ) : (
-        <div className="flex flex-col divide-y rounded-lg border">
+        <div className="border-border/60 flex flex-col divide-y rounded-lg border">
           {filtered.map((role) => (
             <div
               key={role.id}
-              className="flex items-center justify-between gap-3 p-3"
+              className="flex flex-wrap items-center justify-between gap-3 p-3"
             >
               <button
                 type="button"
                 onClick={() => setEditing(role)}
-                className="hover:text-primary-text flex flex-1 flex-col items-start gap-1 text-start"
+                className="hover:text-primary-text focus-visible:ring-ring/50 flex min-w-0 flex-1 flex-col items-start gap-1 rounded-md text-start outline-none focus-visible:ring-2"
               >
-                <span className="flex items-center gap-2 text-sm font-medium">
+                <span className="flex flex-wrap items-center gap-2 text-sm font-medium">
                   {roleLabel(role.name)}
                   {role.isSystem ? (
                     <Badge variant="outline" className="text-xs">
@@ -344,18 +364,20 @@ export function RolesManager({ roles }: { roles: RoleView[] }) {
                 <PermissionSummary permissions={role.permissions} />
               </button>
 
-              <div className="flex shrink-0 items-center gap-1">
+              <div className="flex shrink-0 flex-wrap items-center gap-1">
                 <Button
                   type="button"
                   size="sm"
                   variant="ghost"
                   onClick={() => setEditing(role)}
                 >
+                  <Pencil aria-hidden="true" className="size-4" />
                   {translate("edit")}
                 </Button>
                 <form action={duplicateRoleAction}>
                   <input type="hidden" name="roleId" value={role.id} />
                   <Button type="submit" size="sm" variant="ghost">
+                    <Copy aria-hidden="true" className="size-4" />
                     {translate("duplicate")}
                   </Button>
                 </form>
@@ -371,6 +393,7 @@ export function RolesManager({ roles }: { roles: RoleView[] }) {
                       formId={`delete-role-${role.id}`}
                     >
                       <Button type="button" size="sm" variant="ghost">
+                        <Trash2 aria-hidden="true" className="size-4" />
                         {translate("delete")}
                       </Button>
                     </ConfirmDialog>

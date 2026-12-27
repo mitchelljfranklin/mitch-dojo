@@ -102,18 +102,7 @@ async function AuditContent({
       : undefined,
   });
 
-  const filterEntries = Object.entries(query).filter(
-    ([key, value]) =>
-      ["action", "userId", "fromDate", "toDate"].includes(key) && value,
-  ) as [string, string][];
-  const filterQuery = new URLSearchParams(filterEntries).toString();
-
   return (
-    <AuditForm
-      result={auditLogs}
-      actions={listAuditActions()}
-      users={users}
-      filterQuery={filterQuery}
-    />
+    <AuditForm result={auditLogs} actions={listAuditActions()} users={users} />
   );
 }

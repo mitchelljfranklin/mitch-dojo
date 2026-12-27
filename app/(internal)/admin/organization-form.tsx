@@ -2,11 +2,11 @@
 
 import { useActionState } from "react";
 import { useLocale, useTranslations } from "next-intl";
+import { Save } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FormField } from "@/components/ui/form-field";
-import { Label } from "@/components/ui/label";
 
 import { saveOrganizationSettings, type SettingsActionState } from "./actions";
 import { useActionFeedback } from "@/hooks/use-action-feedback";
@@ -39,7 +39,7 @@ function OrganizationFormInner({
   defaultLocale,
 }: OrganizationFormProps) {
   const translate = useTranslations("Admin.general");
-  const locale = useLocale();
+  const activeLocale = useLocale();
   const [state, formAction, isPending] = useActionState(
     saveOrganizationSettings,
     initialState,
@@ -47,7 +47,7 @@ function OrganizationFormInner({
   useActionFeedback(state);
 
   return (
-    <form action={formAction} className="grid max-w-md gap-4">
+    <form action={formAction} className="grid gap-4 sm:grid-cols-2">
       <FormField label={translate("name")} htmlFor="org-name">
         <Input id="org-name" name="name" defaultValue={name} required />
       </FormField>
@@ -59,49 +59,46 @@ function OrganizationFormInner({
           defaultValue={supportEmail}
         />
       </FormField>
-      <div className="grid gap-2">
-        <Label htmlFor="org-default-locale">
-          {translate("defaultLanguage")}
-        </Label>
+      <FormField
+        label={translate("defaultLanguage")}
+        htmlFor="org-default-locale"
+        helpText={translate("languageHint")}
+      >
         <select
           id="org-default-locale"
           name="defaultLocale"
           defaultValue={defaultLocale}
-          className="border-input bg-background h-9 rounded-md border px-3 text-sm"
+          className="border-input bg-background h-9 w-full rounded-md border px-3 text-sm shadow-xs"
         >
-          {LOCALES.map((locale) => (
-            <option key={locale} value={locale}>
-              {LOCALE_LABELS[locale]}
+          {LOCALES.map((localeOption) => (
+            <option key={localeOption} value={localeOption}>
+              {LOCALE_LABELS[localeOption]}
             </option>
           ))}
         </select>
-        <p className="text-muted-foreground text-xs">
-          {translate("languageHint")}
-        </p>
-      </div>
-      <div className="grid gap-2">
-        <Label htmlFor="org-default-country">
-          {translate("defaultCountry")}
-        </Label>
+      </FormField>
+      <FormField
+        label={translate("defaultCountry")}
+        htmlFor="org-default-country"
+        helpText={translate("countryHint")}
+      >
         <select
           id="org-default-country"
           name="defaultCountry"
           defaultValue={defaultCountry}
-          className="border-input bg-background h-9 rounded-md border px-3 text-sm"
+          className="border-input bg-background h-9 w-full rounded-md border px-3 text-sm shadow-xs"
         >
           <option value="">{translate("none")}</option>
           {COUNTRIES.map((code) => (
             <option key={code} value={code}>
-              {countryName(code, locale)}
+              {countryName(code, activeLocale)}
             </option>
           ))}
         </select>
-        <p className="text-muted-foreground text-xs">
-          {translate("countryHint")}
-        </p>
-      </div>
-      <div className="flex items-center gap-3">
+      </FormField>
+      <div className="border-border/60 flex items-center justify-end gap-2 border-t pt-4 sm:col-span-2">
         <Button type="submit" disabled={isPending} size="sm">
+          <Save aria-hidden="true" className="size-4" />
           {isPending ? translate("saving") : translate("save")}
         </Button>
       </div>

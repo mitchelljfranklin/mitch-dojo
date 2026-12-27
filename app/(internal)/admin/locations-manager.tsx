@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useActionState } from "react";
 import { useTranslations } from "next-intl";
+import { Plus, RefreshCw, Save, Trash2, X } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -10,8 +11,9 @@ import { SubmitButton } from "@/components/ui/submit-button";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { Input } from "@/components/ui/input";
 import { FormField } from "@/components/ui/form-field";
-import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
+import { EmptyState } from "@/components/empty-state";
+import { FilterBar, FilterField } from "@/components/filter-bar";
 import {
   Sheet,
   SheetContent,
@@ -124,15 +126,17 @@ function NewLocationForm({ onClose }: { onClose: () => void }) {
     <form action={formAction} className="flex flex-1 flex-col gap-4 px-4">
       <LocationFields />
       {state && "error" in state ? (
-        <p className="text-destructive-text px-4 text-sm" role="alert">
+        <p className="text-destructive-text text-sm" role="alert">
           {state.error}
         </p>
       ) : null}
-      <SheetFooter className="px-4">
+      <SheetFooter className="px-0">
         <Button type="submit" disabled={isPending}>
+          <Plus aria-hidden="true" className="size-4" />
           {isPending ? translate("creating") : translate("create")}
         </Button>
         <Button type="button" variant="outline" onClick={onClose}>
+          <X aria-hidden="true" className="size-4" />
           {translate("cancel")}
         </Button>
       </SheetFooter>
@@ -183,15 +187,15 @@ function EditLocationForm({
         </p>
       ) : null}
 
-      <div className="grid gap-2 border-t pt-4">
-        <Label>{translate("qr.title")}</Label>
+      <div className="border-border/60 grid gap-2 border-t pt-4">
+        <h3 className="text-sm font-medium">{translate("qr.title")}</h3>
         <p className="text-muted-foreground text-xs">{translate("qr.hint")}</p>
-        <div className="flex items-start gap-4">
+        <div className="flex flex-wrap items-start gap-4">
           <img
             key={qrBust}
             src={`/api/locations/${location.id}/checkin-qr?v=${qrBust}`}
             alt={translate("qr.alt", { name: location.name })}
-            className="size-32 rounded-md border bg-white p-1"
+            className="border-border/60 size-32 rounded-md border bg-white p-1"
           />
           <div className="flex min-w-0 flex-1 flex-col gap-2">
             {checkinUrl ? (
@@ -209,6 +213,7 @@ function EditLocationForm({
                 size="sm"
                 onClick={() => setQrBust(Date.now())}
               >
+                <RefreshCw aria-hidden="true" className="size-4" />
                 {translate("qr.regenerate")}
               </Button>
             </form>
@@ -219,8 +224,8 @@ function EditLocationForm({
         </div>
       </div>
 
-      <div className="mt-auto grid gap-2 border-t pt-4">
-        <Label>{translate("danger.title")}</Label>
+      <div className="border-border/60 mt-auto grid gap-2 border-t pt-4">
+        <h3 className="text-sm font-medium">{translate("danger.title")}</h3>
         <form
           id={`delete-location-${location.id}`}
           action={deleteLocationAction}
@@ -235,21 +240,25 @@ function EditLocationForm({
             formId={`delete-location-${location.id}`}
           >
             <Button type="button" size="sm" variant="destructive">
+              <Trash2 aria-hidden="true" className="size-4" />
               {translate("danger.delete")}
             </Button>
           </ConfirmDialog>
         </form>
       </div>
 
-      <SheetFooter className="px-4">
+      <SheetFooter className="px-0">
         <SubmitButton
+          pending={isPending}
           type="submit"
           form={`edit-location-${location.id}`}
           disabled={isPending}
+          icon={<Save aria-hidden="true" className="size-4" />}
         >
           {isPending ? translate("form.saving") : translate("form.save")}
         </SubmitButton>
         <Button type="button" variant="outline" onClick={onClose}>
+          <X aria-hidden="true" className="size-4" />
           {translate("form.cancel")}
         </Button>
       </SheetFooter>
@@ -279,33 +288,52 @@ export function LocationsManager({ locations }: { locations: LocationView[] }) {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <Input
-          aria-label={translate("searchAria")}
-          placeholder={translate("searchPlaceholder")}
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          className="max-w-xs"
-        />
-        <Button size="sm" onClick={() => setEditing("new")}>
-          {translate("new")}
-        </Button>
-      </div>
+      <FilterBar
+        embedded
+        trailing={
+          <Button size="sm" onClick={() => setEditing("new")}>
+            <Plus aria-hidden="true" className="size-4" />
+            {translate("new")}
+          </Button>
+        }
+      >
+        <FilterField
+          label={translate("searchAria")}
+          htmlFor="locations-search"
+          className="w-full max-w-xs"
+        >
+          <Input
+            id="locations-search"
+            placeholder={translate("searchPlaceholder")}
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+          />
+        </FilterField>
+      </FilterBar>
 
       {filtered.length === 0 ? (
-        <p className="text-muted-foreground text-sm">
-          {locations.length === 0 ? translate("empty") : translate("noMatch")}
-        </p>
+        locations.length === 0 ? (
+          <EmptyState
+            compact
+            icon="locations"
+            title={translate("empty")}
+            description={translate("addDescription")}
+          />
+        ) : (
+          <p className="text-muted-foreground text-sm">
+            {translate("noMatch")}
+          </p>
+        )
       ) : (
-        <div className="flex flex-col divide-y rounded-lg border">
+        <div className="border-border/60 flex flex-col divide-y rounded-lg border">
           {filtered.map((location) => (
             <button
               key={location.id}
               type="button"
               onClick={() => setEditing(location)}
-              className="hover:bg-muted/50 flex flex-wrap items-center justify-between gap-2 p-3 text-start"
+              className="hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:ring-ring/50 flex flex-wrap items-center justify-between gap-2 p-3 text-start outline-none focus-visible:ring-2"
             >
-              <div className="flex flex-col">
+              <div className="flex min-w-0 flex-col">
                 <span className="text-sm font-medium">{location.name}</span>
                 <span className="text-muted-foreground text-xs">
                   {location.address || translate("noAddress")}

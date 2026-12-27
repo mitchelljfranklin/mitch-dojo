@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { PageHeader } from "@/components/page-header";
 import { SettingsSection } from "@/components/settings-section";
-import { Gauge } from "lucide-react";
+import { Gauge, ShieldCheck } from "lucide-react";
 
 import { requirePermission } from "@/lib/auth";
 import { PERMISSIONS } from "@/lib/permissions";
@@ -29,47 +29,49 @@ export default async function AdminSignInPage() {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
-        icon={Gauge}
+        icon={ShieldCheck}
         title={translate("title")}
         description={translate("subtitle")}
       />
 
-      <SettingsSection
-        icon={Gauge}
-        title={translate("ssoTitle")}
-        description={translate("ssoDescription")}
-      >
-        <SsoForm
-          entraIdEnabled={sso.entraIdEnabled}
-          entraIdClientId={sso.entraIdClientId}
-          entraIdSecretConfigured={sso.entraIdSecretConfigured}
-          googleEnabled={sso.googleEnabled}
-          googleClientId={sso.googleClientId}
-          googleSecretConfigured={sso.googleSecretConfigured}
-          oidcEnabled={sso.oidcEnabled}
-          oidcName={sso.oidcName}
-          oidcIssuer={sso.oidcIssuer}
-          oidcClientId={sso.oidcClientId}
-          oidcSecretConfigured={sso.oidcSecretConfigured}
-          autoProvisionRoleId={sso.autoProvisionRoleId}
-          roles={roles.map((role) => ({ id: role.id, name: role.name }))}
-          allowedDomain={sso.allowedDomain}
-          disableLocalAuth={sso.disableLocalAuth}
-        />
-      </SettingsSection>
+      <div className="grid items-start gap-6 xl:grid-cols-2">
+        <SettingsSection
+          icon={ShieldCheck}
+          title={translate("ssoTitle")}
+          description={translate("ssoDescription")}
+        >
+          <SsoForm
+            entraIdEnabled={sso.entraIdEnabled}
+            entraIdClientId={sso.entraIdClientId}
+            entraIdSecretConfigured={sso.entraIdSecretConfigured}
+            googleEnabled={sso.googleEnabled}
+            googleClientId={sso.googleClientId}
+            googleSecretConfigured={sso.googleSecretConfigured}
+            oidcEnabled={sso.oidcEnabled}
+            oidcName={sso.oidcName}
+            oidcIssuer={sso.oidcIssuer}
+            oidcClientId={sso.oidcClientId}
+            oidcSecretConfigured={sso.oidcSecretConfigured}
+            autoProvisionRoleId={sso.autoProvisionRoleId}
+            roles={roles.map((role) => ({ id: role.id, name: role.name }))}
+            allowedDomain={sso.allowedDomain}
+            disableLocalAuth={sso.disableLocalAuth}
+          />
+        </SettingsSection>
 
-      <SettingsSection
-        icon={Gauge}
-        title={translate("sessionsTitle")}
-        description={translate("sessionsDescription")}
-      >
-        <SignInSecurityForm
-          loginRateLimitPerMin={operations.loginRateLimitPerMin}
-          sessionTimeoutMinutes={operations.sessionTimeoutMinutes}
-          passwordResetPerMin={operations.passwordResetPerMin}
-          breakGlassPerMin={operations.breakGlassPerMin}
-        />
-      </SettingsSection>
+        <SettingsSection
+          icon={Gauge}
+          title={translate("sessionsTitle")}
+          description={translate("sessionsDescription")}
+        >
+          <SignInSecurityForm
+            loginRateLimitPerMin={operations.loginRateLimitPerMin}
+            sessionTimeoutMinutes={operations.sessionTimeoutMinutes}
+            passwordResetPerMin={operations.passwordResetPerMin}
+            breakGlassPerMin={operations.breakGlassPerMin}
+          />
+        </SettingsSection>
+      </div>
     </div>
   );
 }

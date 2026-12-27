@@ -2,11 +2,20 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { PageHeader } from "@/components/page-header";
 import { SectionCard } from "@/components/section-card";
-import { FileCheck2 } from "lucide-react";
+import { FileCheck2, Power, Trash2 } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/confirm-dialog";
+import { TableFrame } from "@/components/data-table-shell";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { requirePermission } from "@/lib/auth";
 import { PERMISSIONS } from "@/lib/permissions";
 import { listDocuments, listDocumentVersions } from "@/lib/db/agreements";
@@ -46,9 +55,8 @@ export default async function AdminDocumentsPage() {
         return (
           <SectionCard
             key={document.id}
-            className={document.enabled ? "" : "opacity-60"}
             header={
-              <div className="border-border/60 flex flex-row flex-wrap items-center justify-between gap-3 border-b px-6 py-4">
+              <div className="border-border/60 flex flex-wrap items-center justify-between gap-3 border-b px-6 py-4">
                 <div className="min-w-0">
                   <h2 className="flex flex-wrap items-center gap-2 text-base font-semibold">
                     <span className="truncate">{document.title}</span>
@@ -63,7 +71,7 @@ export default async function AdminDocumentsPage() {
                     })}
                   </p>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <form action={toggleAgreementDocumentAction}>
                     <input
                       type="hidden"
@@ -76,6 +84,7 @@ export default async function AdminDocumentsPage() {
                       value={document.enabled ? "off" : "on"}
                     />
                     <Button type="submit" variant="outline" size="sm">
+                      <Power aria-hidden="true" className="size-4" />
                       {document.enabled
                         ? translate("disable")
                         : translate("enable")}
@@ -94,6 +103,7 @@ export default async function AdminDocumentsPage() {
                       size="sm"
                       className="text-destructive-text"
                     >
+                      <Trash2 aria-hidden="true" className="size-4" />
                       {translateCommon("delete")}
                     </Button>
                   </ConfirmDialog>
@@ -124,7 +134,7 @@ export default async function AdminDocumentsPage() {
                   {translate("versionHistory", { count: versions.length })}
                 </summary>
                 <div className="mt-2">
-                  <Table rows={versions} />
+                  <VersionHistoryTable rows={versions} />
                 </div>
               </details>
             </div>
@@ -143,7 +153,7 @@ export default async function AdminDocumentsPage() {
   );
 }
 
-async function Table({
+async function VersionHistoryTable({
   rows,
 }: {
   rows: {
@@ -156,33 +166,27 @@ async function Table({
 }) {
   const translate = await getTranslations("Admin.documents");
   return (
-    <div className="rounded-lg border">
-      <table className="w-full text-sm">
-        <thead>
-          <tr className="bg-muted/40 text-muted-foreground border-b text-start text-xs">
-            <th className="px-3 py-2 font-medium">
-              {translate("columns.version")}
-            </th>
-            <th className="px-3 py-2 font-medium">
-              {translate("columns.title")}
-            </th>
-            <th className="px-3 py-2 font-medium">
-              {translate("columns.savedBy")}
-            </th>
-          </tr>
-        </thead>
-        <tbody>
+    <TableFrame embedded>
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead>{translate("columns.version")}</TableHead>
+            <TableHead>{translate("columns.title")}</TableHead>
+            <TableHead>{translate("columns.savedBy")}</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
           {rows.map((row) => (
-            <tr key={row.id} className="border-b last:border-b-0">
-              <td className="px-3 py-2">v{row.version}</td>
-              <td className="px-3 py-2">{row.title}</td>
-              <td className="text-muted-foreground px-3 py-2">
+            <TableRow key={row.id}>
+              <TableCell>v{row.version}</TableCell>
+              <TableCell>{row.title}</TableCell>
+              <TableCell className="text-muted-foreground">
                 {row.createdByName ?? "—"}
-              </td>
-            </tr>
+              </TableCell>
+            </TableRow>
           ))}
-        </tbody>
-      </table>
-    </div>
+        </TableBody>
+      </Table>
+    </TableFrame>
   );
 }

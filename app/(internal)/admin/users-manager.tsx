@@ -3,11 +3,22 @@
 import { useEffect, useMemo, useState } from "react";
 import { useActionState } from "react";
 import { useFormatter, useTranslations } from "next-intl";
+import {
+  Ban,
+  CheckCircle2,
+  Plus,
+  RotateCcw,
+  Save,
+  Trash2,
+  X,
+} from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { ConfirmDialog } from "@/components/confirm-dialog";
+import { EmptyState } from "@/components/empty-state";
+import { FilterBar, FilterField } from "@/components/filter-bar";
 import { Input } from "@/components/ui/input";
 import { FormField } from "@/components/ui/form-field";
 import { Label } from "@/components/ui/label";
@@ -101,7 +112,7 @@ function NewUserForm({
       <FormField label={translate("role")} htmlFor="new-role">
         {(controlProps) => (
           <Select name="roleId" defaultValue={defaultRole?.id}>
-            <SelectTrigger {...controlProps}>
+            <SelectTrigger {...controlProps} className="w-full">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -116,9 +127,11 @@ function NewUserForm({
       </FormField>
       <SheetFooter className="px-0">
         <Button type="submit" disabled={isPending}>
+          <Plus aria-hidden="true" className="size-4" />
           {isPending ? translate("creating") : translate("create")}
         </Button>
         <Button type="button" variant="outline" onClick={onClose}>
+          <X aria-hidden="true" className="size-4" />
           {translate("cancel")}
         </Button>
       </SheetFooter>
@@ -144,10 +157,13 @@ function EditUserForm({
     <div className="flex flex-1 flex-col gap-6 px-4">
       <div className="grid gap-2">
         <Label htmlFor={`role-${user.id}`}>{translate("role")}</Label>
-        <form action={changeRoleAction} className="flex items-center gap-2">
+        <form
+          action={changeRoleAction}
+          className="flex flex-wrap items-center gap-2"
+        >
           <input type="hidden" name="userId" value={user.id} />
           <Select key={user.roleId} name="roleId" defaultValue={user.roleId}>
-            <SelectTrigger id={`role-${user.id}`} className="flex-1">
+            <SelectTrigger id={`role-${user.id}`} className="min-w-0 flex-1">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -158,14 +174,19 @@ function EditUserForm({
               ))}
             </SelectContent>
           </Select>
-          <SubmitButton type="submit" size="sm" variant="secondary">
+          <SubmitButton
+            type="submit"
+            size="sm"
+            variant="secondary"
+            icon={<Save aria-hidden="true" className="size-4" />}
+          >
             {translate("save")}
           </SubmitButton>
         </form>
       </div>
 
       <div className="grid gap-2">
-        <Label>{translate("access")}</Label>
+        <h3 className="text-sm font-medium">{translate("access")}</h3>
         <form id={`toggle-user-${user.id}`} action={toggleUserAction}>
           <input type="hidden" name="userId" value={user.id} />
           <input
@@ -174,7 +195,12 @@ function EditUserForm({
             value={user.disabled ? "false" : "true"}
           />
           {user.disabled ? (
-            <SubmitButton type="submit" size="sm" variant="secondary">
+            <SubmitButton
+              type="submit"
+              size="sm"
+              variant="secondary"
+              icon={<CheckCircle2 aria-hidden="true" className="size-4" />}
+            >
               {translate("enable")}
             </SubmitButton>
           ) : (
@@ -187,6 +213,7 @@ function EditUserForm({
               formId={`toggle-user-${user.id}`}
             >
               <Button type="button" size="sm" variant="secondary">
+                <Ban aria-hidden="true" className="size-4" />
                 {translate("disableSignIn")}
               </Button>
             </ConfirmDialog>
@@ -195,10 +222,8 @@ function EditUserForm({
       </div>
 
       <div className="grid gap-2">
-        <Label htmlFor={`password-${user.id}`}>
-          {translate("signInMethod")}
-        </Label>
-        <div className="flex items-center gap-2">
+        <h3 className="text-sm font-medium">{translate("signInMethod")}</h3>
+        <div className="flex flex-wrap items-center gap-2">
           <Badge variant={user.hasLocalPassword ? "secondary" : "outline"}>
             {user.hasLocalPassword ? translate("local") : translate("sso")}
           </Badge>
@@ -206,18 +231,24 @@ function EditUserForm({
             <form
               id={`reset-password-${user.id}`}
               action={resetPasswordAction}
-              className="flex items-center gap-2"
+              className="flex w-full flex-wrap items-end gap-2"
             >
               <input type="hidden" name="userId" value={user.id} />
-              <Input
-                id={`password-${user.id}`}
-                name="password"
-                type="password"
-                autoComplete="new-password"
-                placeholder={translate("newPassword")}
-                minLength={12}
-                className="flex-1"
-              />
+              <div className="grid w-full max-w-xs gap-1.5">
+                <Label
+                  htmlFor={`password-${user.id}`}
+                  className="text-muted-foreground text-xs font-medium"
+                >
+                  {translate("newPassword")}
+                </Label>
+                <Input
+                  id={`password-${user.id}`}
+                  name="password"
+                  type="password"
+                  autoComplete="new-password"
+                  minLength={12}
+                />
+              </div>
               <ConfirmDialog
                 title={translate("resetTitle")}
                 description={translate("resetDescription", {
@@ -228,6 +259,7 @@ function EditUserForm({
                 formId={`reset-password-${user.id}`}
               >
                 <Button type="button" size="sm" variant="secondary">
+                  <RotateCcw aria-hidden="true" className="size-4" />
                   {translate("reset")}
                 </Button>
               </ConfirmDialog>
@@ -241,8 +273,8 @@ function EditUserForm({
       </div>
 
       {!isSelf ? (
-        <div className="grid gap-2 border-t pt-4">
-          <Label>{translate("danger")}</Label>
+        <div className="border-border/60 grid gap-2 border-t pt-4">
+          <h3 className="text-sm font-medium">{translate("danger")}</h3>
           <form id={`delete-user-${user.id}`} action={deleteUserAction}>
             <input type="hidden" name="userId" value={user.id} />
             <ConfirmDialog
@@ -254,6 +286,7 @@ function EditUserForm({
               formId={`delete-user-${user.id}`}
             >
               <Button type="button" size="sm" variant="destructive">
+                <Trash2 aria-hidden="true" className="size-4" />
                 {translate("deleteUser")}
               </Button>
             </ConfirmDialog>
@@ -304,34 +337,53 @@ export function UsersManager({
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <Input
-          aria-label={translate("searchAria")}
-          placeholder={translate("searchPlaceholder")}
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          className="max-w-xs"
-        />
-        <Button size="sm" onClick={() => setEditing("new")}>
-          {translate("new")}
-        </Button>
-      </div>
+      <FilterBar
+        embedded
+        trailing={
+          <Button size="sm" onClick={() => setEditing("new")}>
+            <Plus aria-hidden="true" className="size-4" />
+            {translate("new")}
+          </Button>
+        }
+      >
+        <FilterField
+          label={translate("searchAria")}
+          htmlFor="users-search"
+          className="w-full max-w-xs"
+        >
+          <Input
+            id="users-search"
+            placeholder={translate("searchPlaceholder")}
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+          />
+        </FilterField>
+      </FilterBar>
 
       {filtered.length === 0 ? (
-        <p className="text-muted-foreground text-sm">
-          {users.length === 0 ? translate("empty") : translate("noMatch")}
-        </p>
+        users.length === 0 ? (
+          <EmptyState
+            compact
+            icon="students"
+            title={translate("empty")}
+            description={translateForm("addDescription")}
+          />
+        ) : (
+          <p className="text-muted-foreground text-sm">
+            {translate("noMatch")}
+          </p>
+        )
       ) : (
-        <div className="flex flex-col divide-y rounded-lg border">
+        <div className="border-border/60 flex flex-col divide-y rounded-lg border">
           {filtered.map((user) => (
             <button
               key={user.id}
               type="button"
               onClick={() => setEditing(user)}
-              className="hover:bg-muted/50 flex flex-wrap items-center justify-between gap-2 p-3 text-start"
+              className="hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:ring-ring/50 flex flex-wrap items-center justify-between gap-2 p-3 text-start outline-none focus-visible:ring-2"
             >
-              <div className="flex flex-col">
-                <span className="text-sm font-medium">
+              <div className="flex min-w-0 flex-col">
+                <span className="text-sm font-medium break-words">
                   {user.name}{" "}
                   <span className="text-muted-foreground text-xs font-normal">
                     {user.email}
@@ -352,7 +404,7 @@ export function UsersManager({
                   {roleLabel(user.roleName)}
                 </Badge>
                 {user.disabled ? (
-                  <Badge variant="destructive" className="text-xs">
+                  <Badge variant="outline" className="text-xs">
                     {translate("disabled")}
                   </Badge>
                 ) : null}

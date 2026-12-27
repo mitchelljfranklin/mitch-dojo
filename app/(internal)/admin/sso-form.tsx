@@ -1,7 +1,8 @@
 "use client";
 
-import { type ReactNode, useActionState } from "react";
+import { type ComponentProps, type ReactNode, useActionState } from "react";
 import { useTranslations } from "next-intl";
+import { KeyRound, Save } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { CopyLink } from "@/components/copy-link";
@@ -37,23 +38,16 @@ export type SsoFormProps = {
 };
 
 function SecretInput({
-  id,
-  name,
   configured,
-}: {
-  id: string;
-  name: string;
-  configured: boolean;
-}) {
+  ...props
+}: { configured: boolean } & ComponentProps<typeof Input>) {
   const translate = useTranslations("Admin.signIn.form");
   return (
     <Input
-      id={id}
-      name={name}
+      {...props}
       type="password"
       autoComplete="off"
       placeholder={configured ? translate("storedPlaceholder") : ""}
-      className="w-full"
     />
   );
 }
@@ -81,37 +75,42 @@ function ProviderFields({
 }) {
   const translate = useTranslations("Admin.signIn.form");
   return (
-    <div className="flex flex-col gap-3 rounded-lg border p-4">
-      <div className="flex items-center gap-2">
-        <Checkbox
-          id={enabledName}
-          name={enabledName}
-          defaultChecked={enabled}
-        />
-        <Label htmlFor={enabledName} className="font-medium">
-          {translate("enable", { provider: title })}
-        </Label>
+    <div className="border-border/60 flex flex-col gap-4 rounded-lg border p-4">
+      <div className="flex flex-col gap-3">
+        <div className="flex items-center gap-2">
+          <Checkbox
+            id={enabledName}
+            name={enabledName}
+            defaultChecked={enabled}
+          />
+          <Label htmlFor={enabledName} className="font-medium">
+            {translate("enable", { provider: title })}
+          </Label>
+        </div>
+        <p className="text-muted-foreground text-xs">{description}</p>
       </div>
-      <p className="text-muted-foreground text-xs">{description}</p>
-      <FormField label={translate("clientId")} htmlFor={clientName}>
-        <Input
-          id={clientName}
-          name={clientName}
-          defaultValue={clientId}
-          className="w-full"
-        />
-      </FormField>
-      <div className="grid gap-2">
-        <Label htmlFor={`${secretName}-label`}>
-          {translate("clientSecret")}
-        </Label>
-        <SecretInput
-          id={`${secretName}-label`}
-          name={secretName}
-          configured={secretConfigured}
-        />
+      <div className="grid gap-3 sm:grid-cols-2">
+        <FormField label={translate("clientId")} htmlFor={clientName}>
+          <Input
+            id={clientName}
+            name={clientName}
+            defaultValue={clientId}
+            className="w-full"
+          />
+        </FormField>
+        <FormField label={translate("clientSecret")} htmlFor={secretName}>
+          {(controlProps) => (
+            <SecretInput
+              {...controlProps}
+              name={secretName}
+              configured={secretConfigured}
+            />
+          )}
+        </FormField>
       </div>
-      {children}
+      {children ? (
+        <div className="grid gap-3 sm:grid-cols-2">{children}</div>
+      ) : null}
     </div>
   );
 }
@@ -130,98 +129,100 @@ export function SsoForm(props: SsoFormProps) {
   return (
     <div className="flex flex-col gap-6">
       <form action={action} className="flex flex-col gap-6">
-        <ProviderFields
-          title={translate("titles.entra")}
-          description={translate("providers.entra", {
-            callbackUrl: "{APP_URL}/api/auth/callback/microsoft-entra-id",
-          })}
-          enabled={props.entraIdEnabled}
-          enabledName="entraIdEnabled"
-          clientId={props.entraIdClientId}
-          clientName="entraIdClientId"
-          secretName="entraIdClientSecret"
-          secretConfigured={props.entraIdSecretConfigured}
-        />
+        <div className="grid gap-4">
+          <ProviderFields
+            title={translate("titles.entra")}
+            description={translate("providers.entra", {
+              callbackUrl: "{APP_URL}/api/auth/callback/microsoft-entra-id",
+            })}
+            enabled={props.entraIdEnabled}
+            enabledName="entraIdEnabled"
+            clientId={props.entraIdClientId}
+            clientName="entraIdClientId"
+            secretName="entraIdClientSecret"
+            secretConfigured={props.entraIdSecretConfigured}
+          />
 
-        <ProviderFields
-          title={translate("titles.google")}
-          description={translate("providers.google", {
-            callbackUrl: "{APP_URL}/api/auth/callback/google",
-          })}
-          enabled={props.googleEnabled}
-          enabledName="googleEnabled"
-          clientId={props.googleClientId}
-          clientName="googleClientId"
-          secretName="googleClientSecret"
-          secretConfigured={props.googleSecretConfigured}
-        />
+          <ProviderFields
+            title={translate("titles.google")}
+            description={translate("providers.google", {
+              callbackUrl: "{APP_URL}/api/auth/callback/google",
+            })}
+            enabled={props.googleEnabled}
+            enabledName="googleEnabled"
+            clientId={props.googleClientId}
+            clientName="googleClientId"
+            secretName="googleClientSecret"
+            secretConfigured={props.googleSecretConfigured}
+          />
 
-        <ProviderFields
-          title={translate("titles.oidc")}
-          description={translate("providers.oidc", {
-            callbackUrl: "{APP_URL}/api/auth/callback/oidc",
-          })}
-          enabled={props.oidcEnabled}
-          enabledName="oidcEnabled"
-          clientId={props.oidcClientId}
-          clientName="oidcClientId"
-          secretName="oidcClientSecret"
-          secretConfigured={props.oidcSecretConfigured}
-        >
-          <FormField label={translate("displayName")} htmlFor="oidcName">
-            <Input
-              id="oidcName"
-              name="oidcName"
-              defaultValue={props.oidcName}
-              placeholder="Okta"
-              className="w-full"
-            />
-          </FormField>
-          <FormField label={translate("issuerUrl")} htmlFor="oidcIssuer">
-            <Input
-              id="oidcIssuer"
-              name="oidcIssuer"
-              defaultValue={props.oidcIssuer}
-              placeholder={translate("issuerPlaceholder")}
-              className="w-full"
-            />
-          </FormField>
-        </ProviderFields>
-
-        <div className="grid gap-2">
-          <Label htmlFor="autoProvisionRoleId">
-            {translate("autoProvisionRole")}
-          </Label>
-          <p className="text-muted-foreground text-xs">
-            {translate("autoProvisionHint")}
-          </p>
-          <select
-            id="autoProvisionRoleId"
-            name="autoProvisionRoleId"
-            defaultValue={props.autoProvisionRoleId}
-            className="border-input bg-background h-9 w-80 rounded-md border px-3 text-sm"
+          <ProviderFields
+            title={translate("titles.oidc")}
+            description={translate("providers.oidc", {
+              callbackUrl: "{APP_URL}/api/auth/callback/oidc",
+            })}
+            enabled={props.oidcEnabled}
+            enabledName="oidcEnabled"
+            clientId={props.oidcClientId}
+            clientName="oidcClientId"
+            secretName="oidcClientSecret"
+            secretConfigured={props.oidcSecretConfigured}
           >
-            <option value="">{translate("noProvisioning")}</option>
-            {props.roles.map((role) => (
-              <option key={role.id} value={role.id}>
-                {role.name}
-              </option>
-            ))}
-          </select>
+            <FormField label={translate("displayName")} htmlFor="oidcName">
+              <Input
+                id="oidcName"
+                name="oidcName"
+                defaultValue={props.oidcName}
+                placeholder="Okta"
+                className="w-full"
+              />
+            </FormField>
+            <FormField label={translate("issuerUrl")} htmlFor="oidcIssuer">
+              <Input
+                id="oidcIssuer"
+                name="oidcIssuer"
+                defaultValue={props.oidcIssuer}
+                placeholder={translate("issuerPlaceholder")}
+                className="w-full"
+              />
+            </FormField>
+          </ProviderFields>
         </div>
 
-        <div className="grid gap-2">
-          <Label htmlFor="allowedDomain">{translate("allowedDomain")}</Label>
-          <p className="text-muted-foreground text-xs">
-            {translate("allowedDomainHint")}
-          </p>
-          <Input
-            id="allowedDomain"
-            name="allowedDomain"
-            defaultValue={props.allowedDomain}
-            placeholder={translate("allowedDomainPlaceholder")}
-            className="w-64"
-          />
+        <div className="border-border/60 grid gap-4 border-t pt-6 sm:grid-cols-2">
+          <FormField
+            label={translate("autoProvisionRole")}
+            htmlFor="autoProvisionRoleId"
+            helpText={translate("autoProvisionHint")}
+          >
+            <select
+              id="autoProvisionRoleId"
+              name="autoProvisionRoleId"
+              defaultValue={props.autoProvisionRoleId}
+              className="border-input bg-background h-9 w-full rounded-md border px-3 text-sm shadow-xs"
+            >
+              <option value="">{translate("noProvisioning")}</option>
+              {props.roles.map((role) => (
+                <option key={role.id} value={role.id}>
+                  {role.name}
+                </option>
+              ))}
+            </select>
+          </FormField>
+
+          <FormField
+            label={translate("allowedDomain")}
+            htmlFor="allowedDomain"
+            helpText={translate("allowedDomainHint")}
+          >
+            <Input
+              id="allowedDomain"
+              name="allowedDomain"
+              defaultValue={props.allowedDomain}
+              placeholder={translate("allowedDomainPlaceholder")}
+              className="w-full"
+            />
+          </FormField>
         </div>
 
         <div className="flex items-start gap-2">
@@ -240,16 +241,19 @@ export function SsoForm(props: SsoFormProps) {
           </div>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="border-border/60 flex items-center justify-end gap-2 border-t pt-4">
           <Button type="submit" disabled={isPending} size="sm">
+            <Save aria-hidden="true" className="size-4" />
             {isPending ? translate("saving") : translate("save")}
           </Button>
         </div>
       </form>
 
-      <div className="flex flex-col gap-3 rounded-lg border border-dashed p-4">
+      <div className="border-border/60 flex flex-col gap-3 rounded-lg border border-dashed p-4">
         <div className="grid gap-1">
-          <Label className="font-medium">{translate("breakGlassTitle")}</Label>
+          <h3 className="text-sm font-semibold">
+            {translate("breakGlassTitle")}
+          </h3>
           <p className="text-muted-foreground text-xs">
             {translate("breakGlassHint")}
           </p>
@@ -261,6 +265,7 @@ export function SsoForm(props: SsoFormProps) {
             size="sm"
             disabled={breakGlassPending}
           >
+            <KeyRound aria-hidden="true" className="size-4" />
             {breakGlassPending
               ? translate("generating")
               : breakGlassState?.ok

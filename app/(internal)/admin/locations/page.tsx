@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 
-import { CalendarDays } from "lucide-react";
+import { MapPin } from "lucide-react";
 
 import { PageHeader } from "@/components/page-header";
 import { SettingsSection } from "@/components/settings-section";
@@ -47,13 +47,13 @@ export default async function AdminLocationsPage({
         <FlashToast variant="error" message={query.locationError} />
       ) : null}
       <PageHeader
-        icon={CalendarDays}
+        icon={MapPin}
         title={translate("title")}
         description={translate("subtitle")}
       />
 
       <SettingsSection
-        icon={CalendarDays}
+        icon={MapPin}
         title={translate("cardTitle")}
         description={translate("cardDescription")}
       >
