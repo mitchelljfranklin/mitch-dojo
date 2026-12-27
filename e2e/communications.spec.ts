@@ -91,6 +91,31 @@ test.describe("communication settings", () => {
     );
   });
 
+  test("templates screen groups templates by occasion and inserts token chips", async ({
+    page,
+  }) => {
+    await page.goto("/login");
+    await page.getByLabel("Email").fill(E2E_ADMIN_EMAIL);
+    await page.getByLabel("Password").fill(E2E_ADMIN_PASSWORD);
+    await page.getByRole("button", { name: "Sign in" }).click();
+    await page.waitForURL("**/dashboard");
+
+    await page.goto("/admin/templates");
+    await waitAdminInteractive(page);
+    await expect(
+      page.getByRole("button", { name: "Verification reminder" }),
+    ).toBeVisible();
+    await page.getByRole("button", { name: "Verification reminder" }).click();
+    await expect(
+      page.getByLabel("Verification reminder subject"),
+    ).toBeVisible();
+    await page.getByRole("button", { name: "{{trainerName}}" }).click();
+    await expect(page.getByLabel("Verification reminder subject")).toHaveValue(
+      /trainerName/,
+    );
+    await expect(page.getByText("Live sample preview")).toBeVisible();
+  });
+
   test("sample send without SMTP lands a FAILED row in the email log", async ({
     page,
   }) => {

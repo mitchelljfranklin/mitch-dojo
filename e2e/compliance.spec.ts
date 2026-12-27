@@ -40,6 +40,32 @@ test.describe("compliance (medical + agreements)", () => {
     }
   });
 
+  test("document cards preview by default and toggle the editor", async ({
+    page,
+  }) => {
+    await loginAs(page, E2E_ADMIN_EMAIL, E2E_ADMIN_PASSWORD);
+
+    await page.goto("/admin/documents");
+    const privacyCard = page
+      .locator('[data-slot="section-card"]')
+      .filter({ hasText: "Privacy" })
+      .first();
+    await expect(
+      privacyCard.getByRole("button", { name: "Edit document" }),
+    ).toBeVisible();
+    await privacyCard.getByRole("button", { name: "Edit document" }).click();
+    await expect(
+      privacyCard.getByRole("button", { name: "Preview document" }),
+    ).toBeVisible();
+    await expect(
+      privacyCard.locator('textarea[name="bodyMarkdown"]'),
+    ).toBeVisible();
+    await privacyCard.getByRole("button", { name: "Preview document" }).click();
+    await expect(
+      privacyCard.locator('textarea[name="bodyMarkdown"]'),
+    ).toHaveCount(0);
+  });
+
   test("saving a document creates a new version", async ({ page }) => {
     await loginAs(page, E2E_ADMIN_EMAIL, E2E_ADMIN_PASSWORD);
 
