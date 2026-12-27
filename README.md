@@ -92,12 +92,13 @@ Ideal for a Raspberry Pi or a small VPS. Both modes share one schema and one mig
 - Multi-location enrolment with exactly one **primary (home) dojo** per student
 - Photos, attachments, guardian contacts (with relationship) and emergency contacts, structured addresses
 - Disciplines assignment — a student's rank is per discipline, global across all locations teaching it
-- **Households** grouping siblings under one family contact, with guardian-detail inheritance
-- Full lifecycle statuses (trial, active, inactive, alumni) and CSV import/export
+- **Households** grouping siblings under one family contact and notes, with guardian-detail inheritance, member summaries, shared outstanding balance, active/trial consent badge, learner portal access state, and URL-backed search/portal-state filters
+- Student record with deep-linkable tabs (overview, attendance, belts, agreements, incidents, notes), per-discipline belt progress, household/portal/learning context, real attendance totals, and 90-day attendance rate
+- Full lifecycle statuses (trial, active, inactive, alumni), saved list segments (all/active/trial/new this month/at-risk), and CSV import/export
 
 ### Classes & Schedule
-- Trainer roster with optional login accounts — guest instructors never need one
-- **Trainer verifications** — school-defined credential types (e.g. working-with-children checks, first aid, insurance) with numbers, expiry tracking, document scans, status badges, and expiry reminders
+- Trainer roster with optional login accounts, enriched cards, status/verification filters, a readiness banner (active trainers, required credentials only) and a direct verifications action — guest instructors never need one
+- **Trainer verifications** — school-defined credential types (e.g. working-with-children checks, first aid, insurance) with numbers, expiry tracking, document scans, active-type status chips, optional vs required semantics, and expiry reminders
 - Courses tied to exactly one location and one discipline, with recurring weekly times
 - Per-slot **trial capacity** limiting public bookings onto a weekly class
 - Sessions auto-generated two weeks ahead, idempotently; weekly timetable view per location
@@ -138,10 +139,10 @@ Ideal for a Raspberry Pi or a small VPS. Both modes share one schema and one mig
 - Email log with statuses, failure errors, and one-click retry
 
 ### Trials & Leads
-- Public trial-booking page at `/book` — for yourself or a child (guardian contact captured), rate-limited, honeypot-protected, branded; respects per-slot capacity
-- Lead pipeline (New → Contacted → First class → Converted/Lost) with guarded stage transitions; the convert sheet can enroll and create the first invoice in one step
-- Automated follow-up emails for trials that sit too long without converting; booking confirmations to prospects
-- Conversion stats and one-click conversion to an active student
+- Public trial-booking page at `/book` — for yourself or a child (guardian contact captured), pending submit state, rate-limited, honeypot-protected, branded; respects per-slot capacity
+- Lead pipeline (New → Contacted → First class → Converted/Lost) in List or Board view with guarded stage transitions, quick stage actions (mark contacted, reopen, mark lost), enriched lead rows/cards and live stage filters; the convert sheet can enroll and create the first invoice in one step
+- Follow-up due callout for stale First class leads, automated follow-up emails, and booking confirmations to prospects
+- Conversion stats (open, follow-up due, converted this month, conversion rate) and one-click conversion to an active student
 
 ### Member Portal
 - Staff-emailed magic links (hashed tokens, 30-day expiry); single-student or whole-household links
@@ -166,8 +167,8 @@ Ideal for a Raspberry Pi or a small VPS. Both modes share one schema and one mig
 - School-managed agreement documents (privacy notice, informed consent, safety expectations, or your own) — versioned, disable/delete freely
 - Digital signing through the member portal; staff-recorded paper fallback; printable branded forms
 - Re-sign required automatically whenever a document's version moves past a signature
-- **Compliance page** listing every member with an outstanding signature, plus optional scheduler reminders and an optional check-in gate
-- **Incident reports / accident book** — dated, severity-rated incidents linked to a student and/or location, with open/closed tracking
+- **Compliance matrix** — every active/trial member × enabled agreement with signed / re-sign / unsigned cells, filters, CSV export, inline paper-signature recording, bulk “Remind selected” (SENT dedupe, retries FAILED; scheduler retries failures up to 3 attempts), optional scheduler reminders, and an optional check-in gate
+- **Incident reports / accident book** — dated, severity-rated incidents linked to a student and/or location, with search/severity/location/status filters, summary stats, structured detail view, required closing note, reopen with dedicated audit entry, closing-note CSV export, and per-student history
 
 ### White-label branding
 Mitch‑Dojo is designed to run as **your school's platform**, not ours. Branding is runtime configuration in [Admin → Appearance](docs/configuration/appearance.md) and [Admin → Email](docs/configuration/email.md) — no theme files to edit or rebuild.

@@ -65,6 +65,14 @@ Two optional helpers keep it moving:
 - **Agreement reminders** ([Communication settings](../configuration/communication)) — the scheduler emails each member once per outstanding document version. Because the reminder is keyed to the document's version, bumping the document re-arms it automatically; there is no separate renewal date.
 - **Check-in gate** ([Memberships settings](../configuration/memberships)) — when on, QR check-in is refused while a member has an outstanding agreement, mirroring the overdue-balance suspension. Staff marking attendance manually are never blocked.
 
+### Reminder dedupe and retries
+
+Both the manual **Remind selected** action and the scheduler key each reminder by `agreement-reminder:<studentId>:<documentId>:<version>` in the email log (`NotificationLog.assessmentId`) and batch-load existing log rows once per action/tick:
+
+- A **SENT** row for a version suppresses further sends from either path (the manual action reports it as already sent).
+- A **FAILED** row does not permanently silence the reminder. The manual action skips only SENT rows, so staff can retry a failed send immediately. The scheduler retries failed sends up to **3 attempts total** across ticks, then stops so a broken SMTP setup cannot keep spamming the log.
+- Editing the document bumps its version, creating a fresh dedupe key and re-arming both paths.
+
 Injuries and incidents are recorded separately in the [accident book](./incidents).
 
 ## Permissions at a glance

@@ -30,7 +30,7 @@ Reminder timing and toggles. Subjects/bodies live on the [Templates](./templates
 - **Trial follow-ups** fire once per open trial; converted or lost trials never get one. The window counts from the class the prospect booked, falling back to the pipeline join date for walk-ins — so a follow-up is never sent before the booked trial class.
 - **Booking confirmations** fire once per booking, to the prospect's email only (deduped; a duplicate submission never re-sends).
 - **New booking alerts** go to every configured staff recipient whenever a public booking creates a trial (deduped per booking). Enter comma-separated addresses under Communication settings — alerts begin once at least one is saved; the [Trials sidebar badge](../user-guides/trials) is the in-app signal.
-- **Agreement reminders** fire once per student per outstanding document version. Editing a document to a new version re-arms the reminder; see [Documents & Consent](../user-guides/compliance).
+- **Agreement reminders** fire once per student per outstanding document version. Editing a document to a new version re-arms the reminder. A SENT log row suppresses further sends; failed scheduler attempts retry up to 3 total attempts, while the manual **Remind selected** action skips only SENT rows so staff can retry a failure immediately; see [Documents & Consent](../user-guides/compliance).
 - All sends respect the student → guardian fallback and skip students with no email at all.
 - Every send is logged (see [Email log](./email-log)); when SMTP is unconfigured the pass bails before sending so dedup keys are never burned.
 
