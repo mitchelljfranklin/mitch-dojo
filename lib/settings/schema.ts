@@ -48,9 +48,11 @@ export const emailSettingsSchema = z.object({
 export type EmailSettings = z.infer<typeof emailSettingsSchema>;
 
 export const fileSettingsSchema = z.object({
-  maxUploadMb: z.coerce.number().int().min(1).default(20),
+  maxUploadMb: z.coerce.number().int().min(1).max(200).default(20),
   allowedExtensions: z
-    .array(z.string())
+    .array(z.string().regex(/^[a-z0-9]{1,10}$/))
+    .min(1)
+    .max(30)
     .default(["pdf", "png", "jpg", "jpeg", "docx", "xlsx"]),
 });
 

@@ -40,10 +40,14 @@ import {
   updateEmailTemplateFields,
   updateSsoSettings,
   setBreakGlassHash,
+  updateFileSettings,
+  saveStorageTestResult,
 } from "@/lib/settings";
+import { parseExtensionList } from "@/lib/settings/file-settings";
 import {
   appearanceSettingsSchema,
   emailTemplateSchema,
+  fileSettingsSchema,
   organizationSettingsSchema,
   storageSettingsSchema,
   membershipsSettingsSchema,
@@ -792,8 +796,10 @@ export async function testStorageConnectionAction(
   _previousState: { ok: boolean; message: string } | undefined,
   _formData: FormData,
 ): Promise<{ ok: boolean; message: string }> {
-  await requirePermission(PERMISSIONS.SETTINGS_MANAGE);
+  const actor = await requirePermission(PERMISSIONS.SETTINGS_MANAGE);
   const translate = await getTranslations("Admin.storage.errors");
+  const savedSettings = await getStorageSettings();
+  let result: { ok: boolean; message: string };
 
   // Probes the SAVED storage configuration (save before testing): write a
   // small file, read it back, compare, then delete it.
@@ -805,21 +811,56 @@ export async function testStorageConnectionAction(
     await storage.save(key, payload);
     const readBack = Buffer.from(await storage.read(key));
     await storage.delete(key).catch(() => undefined);
-    if (!readBack.equals(payload)) {
-      return {
-        ok: false,
-        message: translate("testMismatch"),
-      };
-    }
-    return { ok: true, message: translate("testOk") };
+    result = readBack.equals(payload)
+      ? { ok: true, message: translate("testOk") }
+      : { ok: false, message: translate("testMismatch") };
   } catch (error: unknown) {
-    return {
+    result = {
       ok: false,
       message: translate("testFailed", {
         detail: error instanceof Error ? error.message : String(error),
       }),
     };
   }
+
+  await saveStorageTestResult({
+    ok: result.ok,
+    testedAt: new Date().toISOString(),
+    provider: savedSettings.provider,
+  });
+  await logAudit(
+    actor.id,
+    AUDIT_ACTIONS.UPDATE_SETTINGS,
+    "Setting",
+    "storage.test",
+    {
+      ok: result.ok,
+    },
+  );
+  return result;
+}
+
+export async function saveFileSettingsAction(
+  _previousState: { ok: boolean; message: string } | undefined,
+  formData: FormData,
+): Promise<{ ok: boolean; message: string }> {
+  await requirePermission(PERMISSIONS.SETTINGS_MANAGE);
+  const translate = await getTranslations("Admin.storage.file");
+  const parsed = fileSettingsSchema.safeParse({
+    maxUploadMb: formData.get("maxUploadMb") ?? 20,
+    allowedExtensions: parseExtensionList(
+      String(formData.get("allowedExtensions") ?? ""),
+    ),
+  });
+  if (!parsed.success) {
+    return { ok: false, message: translate("invalid") };
+  }
+  await updateFileSettings(parsed.data);
+  const user = await getCurrentUser();
+  if (user) {
+    await logAudit(user.id, AUDIT_ACTIONS.UPDATE_SETTINGS, "Setting", "files");
+  }
+  return { ok: true, message: translate("saved") };
 }
 
 export async function saveStorageSettings(

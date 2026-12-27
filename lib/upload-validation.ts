@@ -1,3 +1,11 @@
+import {
+  isAllowedUploadExtension,
+  resolveUploadLimits,
+  type ResolvedUploadLimits,
+} from "@/lib/settings/file-settings";
+
+export { isAllowedUploadExtension };
+
 const DANGEROUS_UPLOAD_MIME_TYPES = new Set([
   "text/html",
   "application/xhtml+xml",
@@ -21,6 +29,14 @@ export const ALLOWED_ATTACHMENT_EXTS = new Set([
 ]);
 
 export const MAX_ATTACHMENT_BYTES = 20 * 1024 * 1024;
+
+// Reads the admin-configured upload size and extension allowlist so the
+// storage screen's upload rules are enforced by every attachment consumer.
+export async function getUploadLimits(): Promise<ResolvedUploadLimits> {
+  const { getFileSettings } = await import("@/lib/settings");
+  const settings = await getFileSettings();
+  return resolveUploadLimits(settings);
+}
 
 export function isDangerousUploadMime(mimeType: string): boolean {
   return DANGEROUS_UPLOAD_MIME_TYPES.has(mimeType.trim().toLowerCase());

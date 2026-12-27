@@ -18,8 +18,8 @@ import {
 import { logAudit, AUDIT_ACTIONS } from "@/lib/db/audit";
 import { storage } from "@/lib/storage";
 import {
-  ALLOWED_ATTACHMENT_EXTS,
-  MAX_ATTACHMENT_BYTES,
+  getUploadLimits,
+  isAllowedUploadExtension,
   validateMagicBytes,
 } from "@/lib/upload-validation";
 import { getField } from "@/lib/utils";
@@ -181,11 +181,12 @@ export async function saveTrainerVerificationAction(
   let documentKey: string | undefined;
   const file = formData.get("document");
   if (file instanceof File && file.size > 0) {
-    if (file.size > MAX_ATTACHMENT_BYTES) {
+    const uploadLimits = await getUploadLimits();
+    if (file.size > uploadLimits.maxUploadBytes) {
       return { error: translate("tooLarge") };
     }
     const ext = file.name.split(".").pop()?.toLowerCase() ?? "";
-    if (!ALLOWED_ATTACHMENT_EXTS.has(ext)) {
+    if (!isAllowedUploadExtension(ext, uploadLimits)) {
       return { error: translate("fileType", { extension: ext }) };
     }
     const buffer = Buffer.from(await file.arrayBuffer());

@@ -2347,7 +2347,18 @@
         "testTitle": "Probar conexión",
         "testHint": "Escribe, lee y elimina un archivo de prueba pequeño con la configuración guardada. Guarda los cambios primero.",
         "testing": "Probando…",
-        "test": "Probar conexión de almacenamiento"
+        "test": "Probar conexión de almacenamiento",
+        "providerLocalDesc": "Store files on the server's disk under the container volume. Simple and private, with no external service.",
+        "providerLocalSecurity": "Files are served only through authenticated routes; backups must include the data volume.",
+        "providerS3Desc": "Store files in an Amazon S3 or S3-compatible bucket.",
+        "providerS3Security": "Credentials are encrypted at rest; the bucket should be private.",
+        "providerAzureDesc": "Store files in an Azure Blob Storage container.",
+        "providerAzureSecurity": "The connection string is encrypted at rest; keep the container private.",
+        "configured": "Configured",
+        "notSet": "Not set",
+        "migrationNote": "New uploads go to the selected provider. Existing files stay where they were stored: keep the previous provider's settings saved, migrate the files (for example with aws s3 sync or azcopy), or switch back to restore access.",
+        "providerLegend": "Storage provider",
+        "migrationTitle": "Changing provider? Files are not migrated automatically"
       },
       "errors": {
         "invalid": "Revisa los ajustes de almacenamiento e inténtalo de nuevo.",
@@ -2357,6 +2368,28 @@
         "testMismatch": "La prueba de almacenamiento falló: el archivo no se leyó correctamente.",
         "testOk": "Conexión de almacenamiento correcta.",
         "testFailed": "La prueba de almacenamiento falló: {detail}"
+      },
+      "statusTitle": "Storage status",
+      "statusProvider": "Current provider",
+      "statusLastTest": "Last connection test",
+      "statusNeverTested": "Not tested yet",
+      "statusTestOk": "Passed",
+      "statusTestFailed": "Failed",
+      "statusSweepTitle": "Orphan sweep",
+      "statusSweepBody": "The scheduler deletes stored files older than one hour that no record references. The built-in scheduler runs every 5 minutes.",
+      "statusLocalPath": "Local files live under DATA_STORAGE_PATH on the mounted volume.",
+      "statusMigrationTitle": "Changing provider? Files are not migrated automatically",
+      "fileTitle": "Local disk & upload rules",
+      "fileDescription": "Limits enforced for student attachments and trainer verification documents.",
+      "file": {
+        "maxUploadMb": "Maximum upload size (MB)",
+        "maxUploadMbHint": "Per-file limit, from 1 to 200 MB.",
+        "allowedExtensions": "Allowed extensions",
+        "allowedExtensionsHint": "Comma-separated, lowercase, without dots (for example pdf, png, jpg, docx, xlsx).",
+        "save": "Save upload rules",
+        "saving": "Saving…",
+        "invalid": "Check the upload size and allowed extensions.",
+        "saved": "Upload rules saved."
       }
     },
     "health": {
