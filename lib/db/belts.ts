@@ -116,6 +116,8 @@ export type ProgressRow = {
   currentBeltName: string | null;
   currentBeltColor: string | null;
   awardedAt: Date | null;
+  attendanceCount: number;
+  trainingsCredit: number;
   trainingsTotal: number;
   nextBeltName: string | null;
   nextBeltColor: string | null;
@@ -283,6 +285,8 @@ export async function getDisciplineProgress(disciplineId: string): Promise<{
       currentBeltName: progress.currentBeltName,
       currentBeltColor: progress.currentBeltColor,
       awardedAt: currentRecord?.awardedAt ?? null,
+      attendanceCount: attendanceByStudent.get(student.id) ?? 0,
+      trainingsCredit,
       trainingsTotal: progress.trainingsTotal,
       nextBeltName: progress.nextBeltName,
       nextBeltColor: progress.nextBeltColor,
@@ -447,7 +451,6 @@ export async function getStudentBeltProgress(
   }
   return progress;
 }
-
 
 // --------------- promotion history ---------------
 

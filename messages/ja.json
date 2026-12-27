@@ -1372,7 +1372,30 @@
       "record": "レコードプロモーション",
       "savedHint": "テーブルは自動的に更新されます。",
       "done": "終わり",
-      "cancel": "キャンセル"
+      "cancel": "キャンセル",
+      "sheetDescription": "Record promotion for {name} · {current}",
+      "unranked": "Unranked",
+      "currentBelt": "Current belt",
+      "targetBelt": "Next belt",
+      "requirement": "Requirement",
+      "requirementValue": "{count} trainings",
+      "recordedValue": "Recorded",
+      "remaining": "{count} to requirement",
+      "eligibilityState": "Eligibility",
+      "eligibleState": "Eligible",
+      "overrideState": "Override required",
+      "firstBeltCreditTitle": "First-belt transfer credit",
+      "firstBeltCreditBody": "Prior trainings from another school are credited once when the first belt is recorded. On save this credit is used for the first-belt requirement and then resolved into the student’s permanent training counter — it is not granted twice.",
+      "overrideReason": "Override reason *",
+      "overrideReasonHint": "Required when recording a promotion below the training requirement. Stored in the audit log.",
+      "overrideReasonPlaceholder": "e.g. Transferring black belt assessed by head instructor",
+      "trainingHistory": "Training history",
+      "attendanceSessions": "Attendance sessions",
+      "priorCredit": "Prior credit",
+      "totalTrainings": "Total",
+      "sessionsCount": "{count, plural, one {# session} other {# sessions}}",
+      "whatHappensTitle": "What happens on save",
+      "whatHappensBody": "This promotion adds a {belt} belt history row. Missing lower ranks are backfilled if not already recorded, and the training credit reconciles to at least the awarded belt’s requirement."
     },
     "sheet": {
       "newTitle": "規律を追加する",
@@ -1567,7 +1590,8 @@
       "beltAwarded": "このベルトは授与されており、取り外すことはできません。",
       "beltHasLearningRules": "この帯は学習ページで使用されています。先に該当するルールを削除してください。",
       "promotionInvalid": "プロモーションの詳細を確認して、もう一度お試しください。",
-      "eligibility": "{belt} 必要 {required} トレーニング — 生徒数が重要 {count}。とにかく記録するには、「資格を上書きする」にチェックを入れます。"
+      "eligibility": "{belt} 必要 {required} トレーニング — 生徒数が重要 {count}。とにかく記録するには、「資格を上書きする」にチェックを入れます。",
+      "overrideReasonRequired": "Enter a written reason for overriding the training requirement."
     },
     "overview": {
       "stats": {

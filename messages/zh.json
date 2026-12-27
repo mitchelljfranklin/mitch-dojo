@@ -1372,7 +1372,30 @@
       "record": "唱片推广",
       "savedHint": "该表自动刷新。",
       "done": "完毕",
-      "cancel": "取消"
+      "cancel": "取消",
+      "sheetDescription": "Record promotion for {name} · {current}",
+      "unranked": "Unranked",
+      "currentBelt": "Current belt",
+      "targetBelt": "Next belt",
+      "requirement": "Requirement",
+      "requirementValue": "{count} trainings",
+      "recordedValue": "Recorded",
+      "remaining": "{count} to requirement",
+      "eligibilityState": "Eligibility",
+      "eligibleState": "Eligible",
+      "overrideState": "Override required",
+      "firstBeltCreditTitle": "First-belt transfer credit",
+      "firstBeltCreditBody": "Prior trainings from another school are credited once when the first belt is recorded. On save this credit is used for the first-belt requirement and then resolved into the student’s permanent training counter — it is not granted twice.",
+      "overrideReason": "Override reason *",
+      "overrideReasonHint": "Required when recording a promotion below the training requirement. Stored in the audit log.",
+      "overrideReasonPlaceholder": "e.g. Transferring black belt assessed by head instructor",
+      "trainingHistory": "Training history",
+      "attendanceSessions": "Attendance sessions",
+      "priorCredit": "Prior credit",
+      "totalTrainings": "Total",
+      "sessionsCount": "{count, plural, one {# session} other {# sessions}}",
+      "whatHappensTitle": "What happens on save",
+      "whatHappensBody": "This promotion adds a {belt} belt history row. Missing lower ranks are backfilled if not already recorded, and the training credit reconciles to at least the awarded belt’s requirement."
     },
     "sheet": {
       "newTitle": "添加纪律",
@@ -1567,7 +1590,8 @@
       "beltAwarded": "该腰带已被授予且无法移除。",
       "beltHasLearningRules": "此腰带被学习页面使用 - 请先移除这些规则。",
       "promotionInvalid": "检查促销详情并重试。",
-      "eligibility": "{belt} 需要 {required} 培训——学生很重要 {count}。勾选“覆盖资格”即可进行记录。"
+      "eligibility": "{belt} 需要 {required} 培训——学生很重要 {count}。勾选“覆盖资格”即可进行记录。",
+      "overrideReasonRequired": "Enter a written reason for overriding the training requirement."
     },
     "overview": {
       "stats": {

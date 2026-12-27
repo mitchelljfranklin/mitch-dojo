@@ -31,7 +31,6 @@ import {
   Sheet,
   SheetContent,
   SheetDescription,
-  SheetFooter,
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
@@ -490,28 +489,22 @@ function PromotionSheet({
 
   const promotionSaved = state !== undefined && "ok" in state && state.ok;
 
-  // First belt in the discipline: the instructor can credit prior trainings
-  // (transferring student whose history lives outside the system) so the
-  // progression counter continues from where the student realistically is.
   const isFirstBelt = !student.currentBeltName;
   const [selectedBeltId, setSelectedBeltId] = useState(defaultBeltId);
+  const [overrideChecked, setOverrideChecked] = useState(false);
   const selectedBelt = belts.find((belt) => belt.id === selectedBeltId);
   const creditDefault = useMemo(
     () => selectedBelt?.requiredTrainings ?? 0,
     [selectedBelt],
   );
-  // The credit input is controlled: null = follow the selected belt's
-  // requirement (the prefilled default), a number = instructor's override.
-  // It resets when the belt changes via the input's key below.
   const [manualCredit, setManualCredit] = useState<number | null>(null);
-  // The gate in the action counts the credit entered alongside a first-belt
-  // promotion, so the live eligibility check mirrors that: selected belt's
-  // requirement vs the student's local count + the current credit value.
   const currentCredit = manualCredit ?? creditDefault;
   const selectedRequired = selectedBelt?.requiredTrainings ?? 0;
-  const effectiveTrainings = isFirstBelt
-    ? student.trainingsTotal + currentCredit
-    : student.trainingsTotal;
+  const attendanceCount = student.attendanceCount;
+  const priorCredit =
+    student.trainingsCredit + (isFirstBelt ? currentCredit : 0);
+  const effectiveTrainings = attendanceCount + priorCredit;
+  const remaining = Math.max(0, selectedRequired - effectiveTrainings);
   const needsOverride = effectiveTrainings < selectedRequired;
 
   return (
@@ -519,25 +512,96 @@ function PromotionSheet({
       <SheetHeader>
         <SheetTitle>{translate("title")}</SheetTitle>
         <SheetDescription>
-          {translate(student.isEligible ? "eligible" : "notEligible", {
+          {translate("sheetDescription", {
             name: student.name,
+            current: student.currentBeltName ?? translate("unranked"),
           })}
         </SheetDescription>
       </SheetHeader>
       <ActionForm
         action={formAction}
-        className="flex flex-1 flex-col gap-4 px-4"
+        className="flex flex-1 flex-col gap-4 px-4 pb-4"
       >
         <input type="hidden" name="studentId" value={student.studentId} />
         <input type="hidden" name="disciplineId" value={disciplineId} />
+
+        <div className="bg-muted/30 grid gap-2 rounded-xl border p-3 text-sm">
+          <div className="flex items-start justify-between gap-3">
+            <span className="text-muted-foreground">
+              {translate("currentBelt")}
+            </span>
+            <span className="text-end font-medium">
+              {student.currentBeltName ? (
+                <BeltChip
+                  name={student.currentBeltName}
+                  colorHex={student.currentBeltColor}
+                />
+              ) : (
+                translate("unranked")
+              )}
+            </span>
+          </div>
+          <div className="flex items-start justify-between gap-3">
+            <span className="text-muted-foreground">
+              {translate("targetBelt")}
+            </span>
+            <span className="text-end font-medium">
+              {selectedBelt ? (
+                <BeltChip
+                  name={selectedBelt.name}
+                  colorHex={selectedBelt.colorHex}
+                />
+              ) : (
+                "—"
+              )}
+            </span>
+          </div>
+          <div className="flex items-start justify-between gap-3">
+            <span className="text-muted-foreground">
+              {translate("requirement")}
+            </span>
+            <span className="text-end font-medium tabular-nums">
+              {translate("requirementValue", { count: selectedRequired })}
+            </span>
+          </div>
+          <div className="flex items-start justify-between gap-3">
+            <span className="text-muted-foreground">
+              {translate("recordedValue")}
+            </span>
+            <span className="text-end font-medium tabular-nums">
+              {effectiveTrainings} / {selectedRequired}
+              {remaining > 0
+                ? ` · ${translate("remaining", { count: remaining })}`
+                : ""}
+            </span>
+          </div>
+          <div className="flex items-center justify-between gap-3 pt-1">
+            <span className="text-muted-foreground">
+              {translate("eligibilityState")}
+            </span>
+            {needsOverride ? (
+              <Badge
+                variant="secondary"
+                className="bg-warning/10 text-warning-text"
+              >
+                {translate("overrideState")}
+              </Badge>
+            ) : (
+              <Badge
+                variant="secondary"
+                className="bg-success/10 text-success-text"
+              >
+                {translate("eligibleState")}
+              </Badge>
+            )}
+          </div>
+        </div>
+
         <FormField
           label={translate("belt")}
           htmlFor="promotion-belt"
           helpText={translate("skipHint")}
         >
-          {/* Uncontrolled with a mount-time default: React 19 resets forms
-              after every action, which would revert a controlled select to
-              the browser default between attempts. */}
           <select
             id="promotion-belt"
             name="beltRangeEntryId"
@@ -557,29 +621,36 @@ function PromotionSheet({
           </select>
         </FormField>
         {isFirstBelt ? (
-          <FormField
-            label={translate("credit")}
-            htmlFor="promotion-credit"
-            helpText={translate("creditHint", {
-              belt: selectedBelt?.name ?? translate("belt"),
-              count: creditDefault,
-            })}
-          >
-            <Input
-              id="promotion-credit"
-              name="trainingsCredit"
-              type="number"
-              min={0}
-              max={9999}
-              key={selectedBeltId}
-              value={manualCredit ?? creditDefault}
-              onChange={(event) => {
-                setManualCredit(
-                  event.target.value === "" ? null : Number(event.target.value),
-                );
-              }}
-            />
-          </FormField>
+          <div className="grid gap-2">
+            <FormField
+              label={translate("credit")}
+              htmlFor="promotion-credit"
+              helpText={translate("creditHint", {
+                belt: selectedBelt?.name ?? translate("belt"),
+                count: creditDefault,
+              })}
+            >
+              <Input
+                id="promotion-credit"
+                name="trainingsCredit"
+                type="number"
+                min={0}
+                max={9999}
+                key={selectedBeltId}
+                value={manualCredit ?? creditDefault}
+                onChange={(event) => {
+                  setManualCredit(
+                    event.target.value === ""
+                      ? null
+                      : Number(event.target.value),
+                  );
+                }}
+              />
+            </FormField>
+            <InfoCallout tone="info" title={translate("firstBeltCreditTitle")}>
+              {translate("firstBeltCreditBody")}
+            </InfoCallout>
+          </div>
         ) : null}
         <FormField label={translate("date")} htmlFor="promotion-date">
           <Input
@@ -599,26 +670,81 @@ function PromotionSheet({
           />
         </FormField>
         {needsOverride ? (
-          <label className="border-warning/30 bg-warning/10 flex items-start gap-2 rounded-xl border p-3 text-sm">
-            <Checkbox
-              name="overrideEligibility"
-              defaultChecked={false}
-              className="mt-0.5"
-            />
-            <span>
-              <span className="text-warning-text font-medium">
-                {translate("override")}
+          <div className="flex flex-col gap-3">
+            <label className="border-warning/30 bg-warning/10 flex items-start gap-2 rounded-xl border p-3 text-sm">
+              <Checkbox
+                name="overrideEligibility"
+                aria-label={translate("override")}
+                checked={overrideChecked}
+                onCheckedChange={(checked) =>
+                  setOverrideChecked(checked === true)
+                }
+                className="mt-0.5"
+              />
+              <span>
+                <span className="text-warning-text font-medium">
+                  {translate("override")}
+                </span>
+                <span className="text-muted-foreground block text-xs">
+                  {translate("overrideHint", {
+                    current: effectiveTrainings,
+                    required: selectedRequired,
+                    belt: selectedBelt?.name ?? translate("belt"),
+                  })}
+                </span>
               </span>
-              <span className="text-muted-foreground block text-xs">
-                {translate("overrideHint", {
-                  current: effectiveTrainings,
-                  required: selectedRequired,
-                  belt: selectedBelt?.name ?? translate("belt"),
-                })}
-              </span>
-            </span>
-          </label>
+            </label>
+            <FormField
+              label={translate("overrideReason")}
+              htmlFor="promotion-override-reason"
+              helpText={translate("overrideReasonHint")}
+            >
+              <Textarea
+                id="promotion-override-reason"
+                name="overrideReason"
+                rows={2}
+                maxLength={500}
+                required={overrideChecked}
+                placeholder={translate("overrideReasonPlaceholder")}
+              />
+            </FormField>
+          </div>
         ) : null}
+
+        <div className="rounded-xl border p-3 text-sm">
+          <h3 className="mb-2 font-medium">{translate("trainingHistory")}</h3>
+          <dl className="grid gap-1.5">
+            <div className="flex items-center justify-between gap-3">
+              <dt className="text-muted-foreground">
+                {translate("attendanceSessions")}
+              </dt>
+              <dd className="tabular-nums">
+                {translate("sessionsCount", { count: attendanceCount })}
+              </dd>
+            </div>
+            <div className="flex items-center justify-between gap-3">
+              <dt className="text-muted-foreground">
+                {translate("priorCredit")}
+              </dt>
+              <dd className="tabular-nums">
+                {translate("sessionsCount", { count: priorCredit })}
+              </dd>
+            </div>
+            <div className="flex items-center justify-between gap-3 border-t pt-1.5 font-medium">
+              <dt>{translate("totalTrainings")}</dt>
+              <dd className="tabular-nums">
+                {translate("sessionsCount", { count: effectiveTrainings })}
+              </dd>
+            </div>
+          </dl>
+        </div>
+
+        <InfoCallout tone="info" title={translate("whatHappensTitle")}>
+          {translate("whatHappensBody", {
+            belt: selectedBelt?.name ?? translate("belt"),
+          })}
+        </InfoCallout>
+
         {state && "error" in state ? (
           <p className="text-destructive-text text-sm" role="alert">
             {state.error}
@@ -629,7 +755,11 @@ function PromotionSheet({
             {state.message} {translate("savedHint")}
           </p>
         ) : null}
-        <SheetFooter className="px-0">
+        <div className="bg-background sticky bottom-0 mt-auto flex flex-wrap items-center justify-end gap-2 border-t pt-4">
+          <Button type="button" variant="outline" onClick={onClose}>
+            <X aria-hidden="true" className="size-4" />
+            {translate("cancel")}
+          </Button>
           {promotionSaved ? (
             <Button type="button" onClick={onClose}>
               <Check aria-hidden="true" className="size-4" />
@@ -644,11 +774,7 @@ function PromotionSheet({
               {isPending ? translate("recording") : translate("record")}
             </SubmitButton>
           )}
-          <Button type="button" variant="outline" onClick={onClose}>
-            <X aria-hidden="true" className="size-4" />
-            {translate("cancel")}
-          </Button>
-        </SheetFooter>
+        </div>
       </ActionForm>
     </SheetContent>
   );

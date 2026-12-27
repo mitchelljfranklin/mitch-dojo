@@ -262,6 +262,7 @@ export async function recordPromotionAction(
     awardedAt: getField(formData, "awardedAt"),
     notes: getField(formData, "notes"),
     trainingsCredit: getField(formData, "trainingsCredit") || "0",
+    overrideReason: getField(formData, "overrideReason"),
   });
   if (!parsed.success) {
     return { error: translate("errors.promotionInvalid") };
@@ -283,9 +284,9 @@ export async function recordPromotionAction(
   const creditTowardsGate =
     eligibility.currentBeltName === null ? parsed.data.trainingsCredit : 0;
   const effectiveTrainings = eligibility.trainingsTotal + creditTowardsGate;
-  if (effectiveTrainings < requiredTrainings) {
-    const overrideConfirmed =
-      getField(formData, "overrideEligibility") === "on";
+  const overrideRequired = effectiveTrainings < requiredTrainings;
+  const overrideConfirmed = getField(formData, "overrideEligibility") === "on";
+  if (overrideRequired) {
     if (!overrideConfirmed) {
       return {
         error: translate("errors.eligibility", {
@@ -294,6 +295,9 @@ export async function recordPromotionAction(
           count: effectiveTrainings,
         }),
       };
+    }
+    if (!parsed.data.overrideReason) {
+      return { error: translate("errors.overrideReasonRequired") };
     }
   }
 
@@ -318,7 +322,15 @@ export async function recordPromotionAction(
     AUDIT_ACTIONS.RECORD_PROMOTION,
     "StudentBelt",
     parsed.data.beltRangeEntryId,
-    { studentId },
+    overrideRequired
+      ? {
+          studentId,
+          override: true,
+          overrideReason: parsed.data.overrideReason,
+          recordedTrainings: effectiveTrainings,
+          requiredTrainings,
+        }
+      : { studentId },
   );
   return { ok: true, message: translate("promotionRecorded") };
 }

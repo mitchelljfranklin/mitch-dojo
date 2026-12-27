@@ -46,6 +46,15 @@ export const promotionSchema = z.object({
   // applies it only on first-belt promotions and defaults it to the belt's
   // requirement when the field is left blank.
   trainingsCredit: z.coerce.number().int().min(0).max(9999).default(0),
+  // Written justification required when an override promotion is recorded
+  // below the training requirement; stored in the audit metadata.
+  overrideReason: z
+    .string()
+    .trim()
+    .max(500)
+    .optional()
+    .default("")
+    .transform((value) => (value.length > 0 ? value : null)),
 });
 
 export type PromotionInput = z.infer<typeof promotionSchema>;

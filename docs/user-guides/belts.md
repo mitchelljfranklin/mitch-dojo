@@ -56,14 +56,14 @@ The table filters as you type — search by name, filter by **current belt** (or
 Promoting:
 
 1. Open the discipline's progression page.
-2. Eligible students show the badge; click **Promote**.
-3. Students below the threshold require the **Override** tick — for make-up gradings and exceptional progression. The override is recorded.
+2. Eligible students show the badge; click **Promote**. The sheet opens with an eligibility context block (current belt, target belt, requirement, recorded trainings, remaining count and an Eligible / Override required badge), a training-history breakdown (attendance sessions, prior credit, total), and a **What happens on save** note describing the new belt row, backfilled lower ranks and reconciled credit.
+3. Students below the threshold require the **Override eligibility requirement** tick plus a written **Override reason** - for make-up gradings and exceptional progression. The reason is stored in the promotion audit metadata.
 
 Eligibility counts from the student's very first class, including imported history — see [Importing History](./importing-history).
 
 ### Transferring students (starting credit)
 
-If you don't want to import a transferring student's full history, just record their current belt via **Promote**: because it's their **first belt** in the discipline, the sheet shows a **Starting trainings credit** field, prefilled with the belt's requirement — enter more if they had extra sessions, then save. The counter always covers the belt being awarded: a lower value is topped up at save.
+If you don't want to import a transferring student's full history, just record their current belt via **Promote**: because it's their **first belt** in the discipline, the sheet shows a **Starting trainings credit** field, prefilled with the belt's requirement - enter more if they had extra sessions, then save. The sheet explains that this prior credit is applied once to the first-belt requirement and then resolved into the permanent counter on promotion. The counter always covers the belt being awarded: a lower value is topped up at save.
 
 ### Multi-level gradings
 

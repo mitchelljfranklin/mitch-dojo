@@ -1372,7 +1372,30 @@
       "record": "음반 프로모션",
       "savedHint": "테이블이 자동으로 새로 고쳐집니다.",
       "done": "완료",
-      "cancel": "취소"
+      "cancel": "취소",
+      "sheetDescription": "Record promotion for {name} · {current}",
+      "unranked": "Unranked",
+      "currentBelt": "Current belt",
+      "targetBelt": "Next belt",
+      "requirement": "Requirement",
+      "requirementValue": "{count} trainings",
+      "recordedValue": "Recorded",
+      "remaining": "{count} to requirement",
+      "eligibilityState": "Eligibility",
+      "eligibleState": "Eligible",
+      "overrideState": "Override required",
+      "firstBeltCreditTitle": "First-belt transfer credit",
+      "firstBeltCreditBody": "Prior trainings from another school are credited once when the first belt is recorded. On save this credit is used for the first-belt requirement and then resolved into the student’s permanent training counter — it is not granted twice.",
+      "overrideReason": "Override reason *",
+      "overrideReasonHint": "Required when recording a promotion below the training requirement. Stored in the audit log.",
+      "overrideReasonPlaceholder": "e.g. Transferring black belt assessed by head instructor",
+      "trainingHistory": "Training history",
+      "attendanceSessions": "Attendance sessions",
+      "priorCredit": "Prior credit",
+      "totalTrainings": "Total",
+      "sessionsCount": "{count, plural, one {# session} other {# sessions}}",
+      "whatHappensTitle": "What happens on save",
+      "whatHappensBody": "This promotion adds a {belt} belt history row. Missing lower ranks are backfilled if not already recorded, and the training credit reconciles to at least the awarded belt’s requirement."
     },
     "sheet": {
       "newTitle": "규율 추가",
@@ -1567,7 +1590,8 @@
       "beltAwarded": "이 벨트는 수여되었으며 제거할 수 없습니다.",
       "beltHasLearningRules": "이 띠는 학습 페이지에서 사용 중입니다. 해당 규칙을 먼저 삭제하세요.",
       "promotionInvalid": "프로모션 세부정보를 확인하고 다시 시도하세요.",
-      "eligibility": "{belt} 필요하다 {required} 훈련 - 학생이 중요하다 {count}. 어쨌든 기록하려면 '자격 재정의'를 선택하세요."
+      "eligibility": "{belt} 필요하다 {required} 훈련 - 학생이 중요하다 {count}. 어쨌든 기록하려면 '자격 재정의'를 선택하세요.",
+      "overrideReasonRequired": "Enter a written reason for overriding the training requirement."
     },
     "overview": {
       "stats": {

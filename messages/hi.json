@@ -1372,7 +1372,30 @@
       "record": "रिकॉर्ड प्रमोशन",
       "savedHint": "तालिका स्वचालित रूप से ताज़ा हो जाती है.",
       "done": "हो गया",
-      "cancel": "रद्द करना"
+      "cancel": "रद्द करना",
+      "sheetDescription": "Record promotion for {name} · {current}",
+      "unranked": "Unranked",
+      "currentBelt": "Current belt",
+      "targetBelt": "Next belt",
+      "requirement": "Requirement",
+      "requirementValue": "{count} trainings",
+      "recordedValue": "Recorded",
+      "remaining": "{count} to requirement",
+      "eligibilityState": "Eligibility",
+      "eligibleState": "Eligible",
+      "overrideState": "Override required",
+      "firstBeltCreditTitle": "First-belt transfer credit",
+      "firstBeltCreditBody": "Prior trainings from another school are credited once when the first belt is recorded. On save this credit is used for the first-belt requirement and then resolved into the student’s permanent training counter — it is not granted twice.",
+      "overrideReason": "Override reason *",
+      "overrideReasonHint": "Required when recording a promotion below the training requirement. Stored in the audit log.",
+      "overrideReasonPlaceholder": "e.g. Transferring black belt assessed by head instructor",
+      "trainingHistory": "Training history",
+      "attendanceSessions": "Attendance sessions",
+      "priorCredit": "Prior credit",
+      "totalTrainings": "Total",
+      "sessionsCount": "{count, plural, one {# session} other {# sessions}}",
+      "whatHappensTitle": "What happens on save",
+      "whatHappensBody": "This promotion adds a {belt} belt history row. Missing lower ranks are backfilled if not already recorded, and the training credit reconciles to at least the awarded belt’s requirement."
     },
     "sheet": {
       "newTitle": "अनुशासन जोड़ें",
@@ -1567,7 +1590,8 @@
       "beltAwarded": "यह बेल्ट प्रदान की गई है और इसे हटाया नहीं जा सकता।",
       "beltHasLearningRules": "यह बेल्ट लर्निंग पेजों में उपयोग होती है - पहले वे नियम हटाएँ।",
       "promotionInvalid": "प्रमोशन विवरण जांचें और पुनः प्रयास करें।",
-      "eligibility": "{belt} आवश्यक है {required} प्रशिक्षण - छात्र मायने रखता है {count}. किसी भी तरह रिकॉर्ड करने के लिए \"ओवरराइड पात्रता\" पर निशान लगाएं।"
+      "eligibility": "{belt} आवश्यक है {required} प्रशिक्षण - छात्र मायने रखता है {count}. किसी भी तरह रिकॉर्ड करने के लिए \"ओवरराइड पात्रता\" पर निशान लगाएं।",
+      "overrideReasonRequired": "Enter a written reason for overriding the training requirement."
     },
     "overview": {
       "stats": {

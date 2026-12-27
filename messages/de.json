@@ -1372,7 +1372,30 @@
       "record": "Rekordförderung",
       "savedHint": "Die Tabelle wird automatisch aktualisiert.",
       "done": "Erledigt",
-      "cancel": "Stornieren"
+      "cancel": "Stornieren",
+      "sheetDescription": "Record promotion for {name} · {current}",
+      "unranked": "Unranked",
+      "currentBelt": "Current belt",
+      "targetBelt": "Next belt",
+      "requirement": "Requirement",
+      "requirementValue": "{count} trainings",
+      "recordedValue": "Recorded",
+      "remaining": "{count} to requirement",
+      "eligibilityState": "Eligibility",
+      "eligibleState": "Eligible",
+      "overrideState": "Override required",
+      "firstBeltCreditTitle": "First-belt transfer credit",
+      "firstBeltCreditBody": "Prior trainings from another school are credited once when the first belt is recorded. On save this credit is used for the first-belt requirement and then resolved into the student’s permanent training counter — it is not granted twice.",
+      "overrideReason": "Override reason *",
+      "overrideReasonHint": "Required when recording a promotion below the training requirement. Stored in the audit log.",
+      "overrideReasonPlaceholder": "e.g. Transferring black belt assessed by head instructor",
+      "trainingHistory": "Training history",
+      "attendanceSessions": "Attendance sessions",
+      "priorCredit": "Prior credit",
+      "totalTrainings": "Total",
+      "sessionsCount": "{count, plural, one {# session} other {# sessions}}",
+      "whatHappensTitle": "What happens on save",
+      "whatHappensBody": "This promotion adds a {belt} belt history row. Missing lower ranks are backfilled if not already recorded, and the training credit reconciles to at least the awarded belt’s requirement."
     },
     "sheet": {
       "newTitle": "Fügen Sie Disziplin hinzu",
@@ -1567,7 +1590,8 @@
       "beltAwarded": "Dieser Gürtel wurde verliehen und kann nicht entfernt werden.",
       "beltHasLearningRules": "Dieser Gürtel wird von Lernseiten verwendet - entfernen Sie zuerst diese Regeln.",
       "promotionInvalid": "Überprüfen Sie die Aktionsdetails und versuchen Sie es erneut.",
-      "eligibility": "{belt} erfordert {required} Schulungen – der Student zählt {count}. Aktivieren Sie „Berechtigung außer Kraft setzen“, um trotzdem aufzuzeichnen."
+      "eligibility": "{belt} erfordert {required} Schulungen – der Student zählt {count}. Aktivieren Sie „Berechtigung außer Kraft setzen“, um trotzdem aufzuzeichnen.",
+      "overrideReasonRequired": "Enter a written reason for overriding the training requirement."
     },
     "overview": {
       "stats": {
