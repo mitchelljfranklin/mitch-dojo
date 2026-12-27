@@ -25,7 +25,10 @@ import {
   getHouseholdPortalLinkStates,
   listHouseholds,
 } from "@/lib/db/households";
-import { getHouseholdLearnerAccess } from "@/lib/db/learners";
+import {
+  getHouseholdsLearnerAccess,
+  type LearnerAccessSummary,
+} from "@/lib/db/learners";
 import { LearnerAccessCard } from "@/components/learner-access-card";
 import { getMembershipsSettings } from "@/lib/settings";
 import {
@@ -95,26 +98,22 @@ export default async function HouseholdsPage({
     user.permissions,
     PERMISSIONS.LEARNING_VIEW,
   );
+  const canViewLearnerAccess =
+    canViewLearning || canInviteToLearning || canManageLearning;
 
   const allHouseholds = await listHouseholds();
   const householdIds = allHouseholds.map((household) => household.id);
   const now = new Date();
   const [
-    accessEntries,
+    accessByHousehold,
     consentSummaries,
     balances,
     portalLinkStates,
     membershipsSettings,
   ] = await Promise.all([
-    Promise.all(
-      allHouseholds.map(
-        async (household) =>
-          [
-            household.id,
-            await getHouseholdLearnerAccess(household.id),
-          ] as const,
-      ),
-    ),
+    canViewLearnerAccess
+      ? getHouseholdsLearnerAccess(householdIds, now)
+      : Promise.resolve(new Map<string, LearnerAccessSummary>()),
     getHouseholdConsentSummaries(
       allHouseholds.map((household) => ({
         id: household.id,
@@ -127,7 +126,6 @@ export default async function HouseholdsPage({
     getHouseholdPortalLinkStates(householdIds, now),
     canViewMemberships ? getMembershipsSettings() : Promise.resolve(null),
   ]);
-  const accessByHousehold = new Map(accessEntries);
   const currency = membershipsSettings?.currency ?? "USD";
   const money = (cents: number) => {
     try {
@@ -162,7 +160,7 @@ export default async function HouseholdsPage({
         .toLowerCase();
       if (!haystack.includes(normalizedSearch)) return false;
     }
-    if (portalState !== "all") {
+    if (canViewLearnerAccess && portalState !== "all") {
       const access = accessByHousehold.get(household.id);
       const hasAccount = (access?.accounts.length ?? 0) > 0;
       const hasPending = Boolean(access?.pendingInvite);
@@ -214,26 +212,28 @@ export default async function HouseholdsPage({
             }
             trailing={
               <>
-                <FilterField
-                  label={translate("portalStateLabel")}
-                  htmlFor="household-portal-state"
-                >
-                  <AutoSubmitSelect
-                    name="portalState"
-                    defaultValue={portalState === "all" ? "" : portalState}
-                    key={`portal-${portalState}`}
-                    emptyOptionLabel={translate("portalStateAll")}
-                    id="household-portal-state"
-                    className="w-44"
-                    ariaLabel={translate("portalStateAria")}
-                    options={(["linked", "pending", "none"] as const).map(
-                      (state) => ({
-                        value: state,
-                        label: translate(PORTAL_STATE_LABEL_KEYS[state]),
-                      }),
-                    )}
-                  />
-                </FilterField>
+                {canViewLearnerAccess ? (
+                  <FilterField
+                    label={translate("portalStateLabel")}
+                    htmlFor="household-portal-state"
+                  >
+                    <AutoSubmitSelect
+                      name="portalState"
+                      defaultValue={portalState === "all" ? "" : portalState}
+                      key={`portal-${portalState}`}
+                      emptyOptionLabel={translate("portalStateAll")}
+                      id="household-portal-state"
+                      className="w-44"
+                      ariaLabel={translate("portalStateAria")}
+                      options={(["linked", "pending", "none"] as const).map(
+                        (state) => ({
+                          value: state,
+                          label: translate(PORTAL_STATE_LABEL_KEYS[state]),
+                        }),
+                      )}
+                    />
+                  </FilterField>
+                ) : null}
                 {hasFilters ? (
                   <Button asChild variant="ghost" size="sm">
                     <Link href="/students/households">
@@ -275,7 +275,9 @@ export default async function HouseholdsPage({
             />
           ) : (
             filteredHouseholds.map((household) => {
-              const access = accessByHousehold.get(household.id);
+              const access = canViewLearnerAccess
+                ? accessByHousehold.get(household.id)
+                : undefined;
               const consent = consentSummaries.get(household.id);
               const portalLink = portalLinkStates.get(household.id);
               const portalLabel =
@@ -301,12 +303,14 @@ export default async function HouseholdsPage({
                         <span className="text-sm font-medium" dir="auto">
                           {household.name}
                         </span>
-                        <Badge
-                          variant="secondary"
-                          className={cn("text-xs", portalClass)}
-                        >
-                          {portalLabel}
-                        </Badge>
+                        {access ? (
+                          <Badge
+                            variant="secondary"
+                            className={cn("text-xs", portalClass)}
+                          >
+                            {portalLabel}
+                          </Badge>
+                        ) : null}
                         {consent ? (
                           consent.total === 0 ? (
                             <Badge
@@ -511,10 +515,7 @@ export default async function HouseholdsPage({
                   </div>
 
                   {access &&
-                  (access.accounts.length > 0 || access.pendingInvite) &&
-                  (canInviteToLearning ||
-                    canManageLearning ||
-                    canViewLearning) ? (
+                  (access.accounts.length > 0 || access.pendingInvite) ? (
                     <LearnerAccessCard
                       access={access}
                       canManage={canManageLearning}

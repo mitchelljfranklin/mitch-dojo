@@ -95,7 +95,8 @@ export type HouseholdConsentSummary = {
   current: boolean;
 };
 
-// Enabled documents × household member signatures, matching the student
+// Enabled documents × active/trial household member signatures, matching the
+// compliance matrix (INACTIVE/ALUMNI members are excluded) and the student
 // record's agreement status rules (a signature counts only for the current
 // document version).
 export async function getHouseholdConsentSummaries(
@@ -105,7 +106,7 @@ export async function getHouseholdConsentSummaries(
   if (households.length === 0) return summaries;
 
   const memberIds = [...new Set(households.flatMap((row) => row.memberIds))];
-  const [documents, signatures] = await Promise.all([
+  const [documents, signatures, activeMembers] = await Promise.all([
     listDocuments(true),
     memberIds.length > 0
       ? prisma.studentAgreement.findMany({
@@ -113,7 +114,14 @@ export async function getHouseholdConsentSummaries(
           select: { studentId: true, documentId: true, version: true },
         })
       : Promise.resolve([]),
+    memberIds.length > 0
+      ? prisma.student.findMany({
+          where: { id: { in: memberIds }, status: { in: ["ACTIVE", "TRIAL"] } },
+          select: { id: true },
+        })
+      : Promise.resolve([]),
   ]);
+  const eligibleMemberIds = new Set(activeMembers.map((row) => row.id));
   const signedVersion = new Map<string, number>();
   for (const signature of signatures) {
     signedVersion.set(
@@ -126,7 +134,10 @@ export async function getHouseholdConsentSummaries(
     let signed = 0;
     let needsReSign = 0;
     let unsigned = 0;
+    let countedMembers = 0;
     for (const memberId of household.memberIds) {
+      if (!eligibleMemberIds.has(memberId)) continue;
+      countedMembers += 1;
       for (const document of documents) {
         const version = signedVersion.get(`${memberId}:${document.id}`);
         if (version === undefined) unsigned += 1;
@@ -134,7 +145,7 @@ export async function getHouseholdConsentSummaries(
         else needsReSign += 1;
       }
     }
-    const total = household.memberIds.length * documents.length;
+    const total = countedMembers * documents.length;
     summaries.set(household.id, {
       signed,
       total,
@@ -146,7 +157,10 @@ export async function getHouseholdConsentSummaries(
   return summaries;
 }
 
-// Positive outstanding invoice balances summed across a household's children.
+// Positive outstanding OPEN invoice balances summed across a household's
+// current members. Limitation: invoices follow the student's CURRENT household
+// assignment, so a student who moved households carries their invoice history
+// to the new household (invoices are not snapshotted per household).
 export async function getHouseholdOutstandingBalances(
   householdIds: string[],
 ): Promise<Map<string, number>> {
@@ -156,7 +170,7 @@ export async function getHouseholdOutstandingBalances(
   const invoices = await prisma.invoice.findMany({
     where: {
       student: { householdId: { in: householdIds } },
-      status: { not: "VOID" },
+      status: "OPEN",
     },
     select: {
       taxCents: true,
@@ -220,6 +234,20 @@ export async function createHousehold(input: HouseholdInput): Promise<string> {
     select: { id: true },
   });
   return household.id;
+}
+
+export async function getHouseholdById(id: string) {
+  return prisma.household.findUnique({
+    where: { id },
+    select: {
+      id: true,
+      name: true,
+      contactName: true,
+      contactEmail: true,
+      contactPhone: true,
+      notes: true,
+    },
+  });
 }
 
 export async function updateHousehold(

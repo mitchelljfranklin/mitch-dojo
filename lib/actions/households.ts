@@ -8,6 +8,7 @@ import { PERMISSIONS } from "@/lib/permissions";
 import {
   createHousehold,
   deleteHousehold,
+  getHouseholdById,
   updateHousehold,
 } from "@/lib/db/households";
 import { logAudit, AUDIT_ACTIONS } from "@/lib/db/audit";
@@ -64,16 +65,27 @@ export async function updateHouseholdAction(
   if (!input) {
     return { error: translate("errorInvalid") };
   }
+  const previous = await getHouseholdById(householdId);
+  if (!previous) {
+    return { error: translate("errorNotFound") };
+  }
 
   await updateHousehold(householdId, input);
+  const notesChanged = previous.notes !== input.notes;
   await logAudit(
     actor.id,
     AUDIT_ACTIONS.UPDATE_STUDENT,
     "Household",
     householdId,
-    { updated: input.name, notesChanged: input.notes !== null },
+    {
+      updated: input.name,
+      notesChanged,
+      ...(notesChanged
+        ? { previousNotes: previous.notes, hasNotes: input.notes !== null }
+        : {}),
+    },
   );
-  // State-fed action — must not revalidatePath (see AGENTS.md).
+  // State-fed action - must not revalidatePath (see AGENTS.md).
   return { ok: true, message: translate("updated") };
 }
 

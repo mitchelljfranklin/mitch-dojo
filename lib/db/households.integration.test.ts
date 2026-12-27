@@ -5,6 +5,7 @@ import { createStudent, deleteStudent, getStudent } from "@/lib/db/students";
 import {
   createHousehold,
   deleteHousehold,
+  getHouseholdById,
   getHouseholdConsentSummaries,
   getHouseholdOutstandingBalances,
   getHouseholdPortalLinkStates,
@@ -13,6 +14,19 @@ import {
   updateHousehold,
 } from "@/lib/db/households";
 import { listDocuments } from "@/lib/db/agreements";
+import {
+  createInvoice,
+  createMembershipPlan,
+  getInvoiceDetail,
+  recordPayment,
+  voidInvoice,
+} from "@/lib/db/memberships";
+import {
+  createLearnerAccount,
+  createLearnerInvite,
+  getHouseholdLearnerAccess,
+  getHouseholdsLearnerAccess,
+} from "@/lib/db/learners";
 
 // Integration suite: requires TEST_DATABASE_URL (see vitest.setup.ts).
 const hasTestDatabase = Boolean(process.env.TEST_DATABASE_URL);
@@ -79,7 +93,7 @@ describe.skipIf(!hasTestDatabase)("households", () => {
     expect(member?.primaryLocationName).toBeNull();
   });
 
-  it("persists household notes on create and update", async () => {
+  it("persists household notes on create, update, preserve and clear", async () => {
     await updateHousehold(householdId, {
       name: `Smiths ${suffix}`,
       contactName: "Pat Smith",
@@ -90,18 +104,78 @@ describe.skipIf(!hasTestDatabase)("households", () => {
     const households = await listHouseholds();
     const household = households.find((row) => row.id === householdId);
     expect(household?.notes).toBe("Pickup at the side gate");
+
+    // Updating contact details without changing notes preserves the note.
+    await updateHousehold(householdId, {
+      name: `Smiths ${suffix}`,
+      contactName: "Pat Smith",
+      contactEmail: `smiths-${suffix}@example.com`,
+      contactPhone: "0400 333 444",
+      notes: "Pickup at the side gate",
+    });
+    expect((await getHouseholdById(householdId))?.notes).toBe(
+      "Pickup at the side gate",
+    );
+
+    // Clearing the notes stores null.
+    await updateHousehold(householdId, {
+      name: `Smiths ${suffix}`,
+      contactName: "Pat Smith",
+      contactEmail: `smiths-${suffix}@example.com`,
+      contactPhone: "0400 333 444",
+      notes: null,
+    });
+    expect((await getHouseholdById(householdId))?.notes).toBeNull();
+    await updateHousehold(householdId, {
+      name: `Smiths ${suffix}`,
+      contactName: "Pat Smith",
+      contactEmail: `smiths-${suffix}@example.com`,
+      contactPhone: "0400 333 444",
+      notes: "Pickup at the front desk",
+    });
   });
 
-  it("summarises consent across enabled documents and members", async () => {
+  it("summarises consent across enabled documents and active/trial members only", async () => {
     const documents = await listDocuments(true);
-    const summaries = await getHouseholdConsentSummaries([
-      { id: householdId, memberIds: [studentId] },
-    ]);
-    const summary = summaries.get(householdId);
-    expect(summary?.total).toBe(documents.length);
-    expect(summary?.signed).toBe(0);
-    expect(summary?.unsigned).toBe(documents.length);
-    expect(summary?.current).toBe(false);
+    const inactiveId = await createStudent({
+      firstName: "Former",
+      lastName: `Smith${suffix}`,
+      email: null,
+      phone: null,
+      dateOfBirth: null,
+      emergencyContactName: null,
+      emergencyContactPhone: null,
+      guardianName: null,
+      guardianEmail: null,
+      guardianPhone: null,
+      guardianRelationship: null,
+      medicalMedications: null,
+      medicalConditions: null,
+      medicalInjuries: null,
+      addressLine: null,
+      city: null,
+      state: null,
+      postcode: null,
+      country: null,
+      status: "INACTIVE",
+      notes: null,
+      locationIds: [],
+      primaryLocationId: "",
+      disciplineIds: [],
+      householdId,
+    });
+    try {
+      const summaries = await getHouseholdConsentSummaries([
+        { id: householdId, memberIds: [studentId, inactiveId] },
+      ]);
+      const summary = summaries.get(householdId);
+      expect(summary?.total).toBe(documents.length);
+      expect(summary?.signed).toBe(0);
+      expect(summary?.unsigned).toBe(documents.length);
+      expect(summary?.current).toBe(false);
+    } finally {
+      await deleteStudent(inactiveId).catch(() => undefined);
+    }
   });
 
   it("has no outstanding balance or portal link for a fresh household", async () => {
@@ -109,6 +183,156 @@ describe.skipIf(!hasTestDatabase)("households", () => {
     expect(balances.get(householdId) ?? 0).toBe(0);
     const links = await getHouseholdPortalLinkStates([householdId]);
     expect(links.has(householdId)).toBe(false);
+  });
+
+  it("sums positive OPEN balances and excludes PAID and VOID invoices", async () => {
+    const plan = await createMembershipPlan({
+      name: `Household Plan ${suffix}`,
+      description: null,
+      planType: "ITEM",
+      billingPeriod: null,
+      priceCents: 10000,
+    });
+    try {
+      const openInvoice = await createInvoice({
+        studentId,
+        planId: plan.id,
+        issueDate: new Date(),
+        dueDate: new Date(),
+        notes: null,
+      });
+      const partialInvoice = await createInvoice({
+        studentId,
+        planId: plan.id,
+        issueDate: new Date(),
+        dueDate: new Date(),
+        notes: null,
+      });
+      await recordPayment({
+        invoiceId: partialInvoice.id,
+        amountCents: 4000,
+        method: "CASH",
+        paidAt: new Date(),
+        reference: null,
+        recordedById: null,
+      });
+      const paidInvoice = await createInvoice({
+        studentId,
+        planId: plan.id,
+        issueDate: new Date(),
+        dueDate: new Date(),
+        notes: null,
+      });
+      const paidDetailBefore = await getInvoiceDetail(paidInvoice.id);
+      await recordPayment({
+        invoiceId: paidInvoice.id,
+        amountCents: paidDetailBefore!.financials.balanceCents,
+        method: "CASH",
+        paidAt: new Date(),
+        reference: null,
+        recordedById: null,
+      });
+      const voidedInvoice = await createInvoice({
+        studentId,
+        planId: plan.id,
+        issueDate: new Date(),
+        dueDate: new Date(),
+        notes: null,
+      });
+      await voidInvoice(voidedInvoice.id);
+
+      const openDetail = await getInvoiceDetail(openInvoice.id);
+      const partialDetail = await getInvoiceDetail(partialInvoice.id);
+      const balances = await getHouseholdOutstandingBalances([householdId]);
+      expect(balances.get(householdId)).toBe(
+        openDetail!.financials.balanceCents +
+          partialDetail!.financials.balanceCents,
+      );
+      const paidDetail = await getInvoiceDetail(paidInvoice.id);
+      expect(paidDetail?.status).toBe("PAID");
+      expect(paidDetail?.financials.balanceCents).toBe(0);
+    } finally {
+      await prisma.invoice
+        .deleteMany({ where: { studentId, planId: plan.id } })
+        .catch(() => undefined);
+      await prisma.membershipPlan
+        .delete({ where: { id: plan.id } })
+        .catch(() => undefined);
+    }
+  });
+
+  it("reports active vs expired household portal links", async () => {
+    const now = new Date("2026-01-01T12:00:00.000Z");
+    try {
+      await prisma.portalToken.create({
+        data: {
+          householdId,
+          tokenHash: `expired-${suffix}`,
+          expiresAt: new Date("2026-01-01T00:00:00.000Z"),
+          createdAt: new Date("2025-12-01T00:00:00.000Z"),
+        },
+      });
+      let states = await getHouseholdPortalLinkStates([householdId], now);
+      expect(states.get(householdId)?.active).toBe(false);
+
+      await prisma.portalToken.create({
+        data: {
+          householdId,
+          tokenHash: `active-${suffix}`,
+          expiresAt: new Date("2026-02-01T00:00:00.000Z"),
+          createdAt: new Date("2025-12-31T00:00:00.000Z"),
+        },
+      });
+      states = await getHouseholdPortalLinkStates([householdId], now);
+      expect(states.get(householdId)?.active).toBe(true);
+    } finally {
+      await prisma.portalToken
+        .deleteMany({ where: { householdId } })
+        .catch(() => undefined);
+    }
+  });
+
+  it("batches household learner access (accounts and pending invites)", async () => {
+    const account = await createLearnerAccount({
+      email: `guardian-${suffix}@example.com`,
+      name: "Household Guardian",
+    });
+    const invite = await createLearnerInvite({
+      email: `pending-${suffix}@example.com`,
+      name: "Pending Guardian",
+      householdId,
+      createdById: null,
+    });
+    try {
+      await prisma.learnerAccountHousehold.create({
+        data: { accountId: account.id, householdId },
+      });
+      const batched = await getHouseholdsLearnerAccess([
+        householdId,
+        "missing-household",
+      ]);
+      const summary = batched.get(householdId);
+      expect(summary?.accounts.map((row) => row.email)).toContain(
+        `guardian-${suffix}@example.com`,
+      );
+      expect(summary?.pendingInvite?.email).toBe(
+        `pending-${suffix}@example.com`,
+      );
+      const single = await getHouseholdLearnerAccess(householdId);
+      expect(single.accounts).toHaveLength(summary?.accounts.length ?? 0);
+      expect(single.pendingInvite?.id).toBe(summary?.pendingInvite?.id);
+      expect(batched.get("missing-household")).toEqual({
+        accounts: [],
+        pendingInvite: null,
+      });
+    } finally {
+      await prisma.learnerInvite
+        .deleteMany({ where: { id: invite.inviteId } })
+        .catch(() => undefined);
+      await prisma.learnerAccount
+        .delete({ where: { id: account.id } })
+        .catch(() => undefined);
+    }
   });
 
   it("exposes the household from the student record", async () => {

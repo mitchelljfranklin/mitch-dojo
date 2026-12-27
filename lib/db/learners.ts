@@ -504,13 +504,24 @@ export async function getStudentLearnerAccess(
   };
 }
 
-export async function getHouseholdLearnerAccess(
-  householdId: string,
-): Promise<LearnerAccessSummary> {
+export async function getHouseholdsLearnerAccess(
+  householdIds: string[],
+  now: Date = new Date(),
+): Promise<Map<string, LearnerAccessSummary>> {
+  const result = new Map<string, LearnerAccessSummary>();
+  const uniqueIds = [...new Set(householdIds)];
+  if (uniqueIds.length === 0) return result;
+
+  for (const householdId of uniqueIds) {
+    result.set(householdId, { accounts: [], pendingInvite: null });
+  }
+
   const [links, invites] = await Promise.all([
     prisma.learnerAccountHousehold.findMany({
-      where: { householdId },
+      where: { householdId: { in: uniqueIds } },
+      orderBy: { createdAt: "asc" },
       select: {
+        householdId: true,
         account: {
           select: { id: true, email: true, name: true, disabled: true },
         },
@@ -518,22 +529,43 @@ export async function getHouseholdLearnerAccess(
     }),
     prisma.learnerInvite.findMany({
       where: {
-        householdId,
+        householdId: { in: uniqueIds },
         acceptedAt: null,
-        expiresAt: { gt: new Date() },
+        expiresAt: { gt: now },
       },
       orderBy: { createdAt: "desc" },
-      select: { id: true, email: true, expiresAt: true },
+      select: { id: true, householdId: true, email: true, expiresAt: true },
     }),
   ]);
 
-  return {
-    accounts: links.map((link) => ({
-      ...link.account,
-      relationship: "GUARDIAN" as const,
-    })),
-    pendingInvite: invites[0] ?? null,
-  };
+  for (const link of links) {
+    const summary = result.get(link.householdId);
+    if (!summary) continue;
+    if (!summary.accounts.some((item) => item.id === link.account.id)) {
+      summary.accounts.push({
+        ...link.account,
+        relationship: "GUARDIAN" as const,
+      });
+    }
+  }
+  for (const invite of invites) {
+    if (!invite.householdId) continue;
+    const summary = result.get(invite.householdId);
+    if (!summary || summary.pendingInvite) continue;
+    summary.pendingInvite = {
+      id: invite.id,
+      email: invite.email,
+      expiresAt: invite.expiresAt,
+    };
+  }
+  return result;
+}
+
+export async function getHouseholdLearnerAccess(
+  householdId: string,
+): Promise<LearnerAccessSummary> {
+  const map = await getHouseholdsLearnerAccess([householdId]);
+  return map.get(householdId) ?? { accounts: [], pendingInvite: null };
 }
 
 // --------------- one-time tokens ---------------
