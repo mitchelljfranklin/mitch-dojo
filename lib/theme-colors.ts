@@ -1,3 +1,9 @@
+export const HEX_COLOR_PATTERN = /^#[0-9a-fA-F]{6}$/;
+
+export function isValidHexColor(value: string): boolean {
+  return HEX_COLOR_PATTERN.test(value);
+}
+
 function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
 }

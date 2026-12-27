@@ -101,6 +101,23 @@ describe("appearanceSettingsSchema", () => {
     });
     expect(settings.emailLogoVariant).toBe("dark");
   });
+
+  it("validates brand hex colours strictly", () => {
+    expect(
+      appearanceSettingsSchema.parse({
+        primaryHex: "#22c55e",
+        secondaryHex: "",
+      }),
+    ).toMatchObject({ primaryHex: "#22c55e", secondaryHex: "" });
+    expect(
+      appearanceSettingsSchema.safeParse({
+        primaryHex: "#123456; } body { background: red",
+      }).success,
+    ).toBe(false);
+    expect(
+      appearanceSettingsSchema.safeParse({ secondaryHex: "red" }).success,
+    ).toBe(false);
+  });
 });
 
 describe("communicationsSettingsSchema", () => {

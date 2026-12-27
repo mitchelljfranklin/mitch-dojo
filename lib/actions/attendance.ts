@@ -10,6 +10,10 @@ import {
 import { findStudentForImport } from "@/lib/db/students";
 import { logAudit, AUDIT_ACTIONS } from "@/lib/db/audit";
 import { getField } from "@/lib/utils";
+import {
+  calendarDateUtcStart,
+  todayCalendarDateUtc,
+} from "@/lib/calendar-date";
 import { prisma } from "@/lib/prisma";
 import { parseCsvWithHeaders } from "@/lib/csv-parser";
 import { attendanceImportIssueKey } from "@/lib/imports/csv-errors";
@@ -227,8 +231,7 @@ async function analyzeAttendanceCsv(
     return match;
   }
 
-  const endOfToday = new Date();
-  endOfToday.setHours(23, 59, 59, 999);
+  const today = todayCalendarDateUtc();
   const previewRows: ImportPreviewRow[] = [];
   const candidates: AttendanceParsedRow[] = [];
 
@@ -281,8 +284,11 @@ async function analyzeAttendanceCsv(
       continue;
     }
 
-    const date = new Date(`${row.date}T00:00:00`);
-    if (date > endOfToday) {
+    // Session dates are UTC midnight of the local calendar day everywhere
+    // else (commit/backfill + ClassSession.date); parse the same way so
+    // preview and commit agree in non-UTC timezones.
+    const date = calendarDateUtcStart(row.date);
+    if (date > today) {
       previewRows.push({
         rowNumber,
         label,

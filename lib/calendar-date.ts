@@ -13,6 +13,15 @@ export function calendarDateUtcStart(isoDate: string): Date {
   return new Date(`${isoDate}T00:00:00.000Z`);
 }
 
+// Maps the local calendar day of an instant to UTC midnight (the storage
+// convention for date-only values). Billing, reminders and previews must use
+// this same helper so a day never drifts in non-UTC deployments.
+export function localCalendarDateUtcStart(date: Date = new Date()): Date {
+  return new Date(
+    Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()),
+  );
+}
+
 export function utcCalendarDateIso(date: Date): string {
   return date.toISOString().slice(0, 10);
 }
