@@ -42,9 +42,7 @@ export function DocumentEditorPanel({
           ) : (
             <Pencil aria-hidden="true" className="size-4" />
           )}
-          {editing
-            ? translate("previewDocument")
-            : translate("editDocument")}
+          {editing ? translate("previewDocument") : translate("editDocument")}
         </Button>
       </div>
       {editing ? (

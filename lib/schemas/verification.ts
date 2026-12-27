@@ -34,6 +34,11 @@ export const verificationTypeSchema = z.object({
     .default("")
     .transform((value) => (value === "" ? null : value)),
   isActive: z.boolean().default(true),
+  sortOrder: z
+    .union([z.literal(""), z.coerce.number().int().min(0).max(9999)])
+    .optional()
+    .default("")
+    .transform((value) => (value === "" ? null : value)),
 });
 
 export type VerificationTypeInput = z.infer<typeof verificationTypeSchema>;

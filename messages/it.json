@@ -2249,7 +2249,12 @@
         "done": "Fatto",
         "saveChanges": "Salva modifiche",
         "create": "Creare",
-        "saving": "Risparmio..."
+        "saving": "Risparmio...",
+        "requiredHint": "Required types count as missing for every active trainer until recorded.",
+        "expiryHint": "Prompts for an expiry date when adding or renewing a record.",
+        "validityHint": "Optional. Pre-fills the renewal expiry when recording a record.",
+        "sortOrder": "Sort order",
+        "sortOrderHint": "Lower numbers appear first in tables and trainer forms."
       },
       "errors": {
         "invalid": "Controlla il tipo di verifica e riprova.",
@@ -2258,7 +2263,33 @@
         "updated": "Tipo di verifica aggiornato.",
         "deleteBlocked": "Questo tipo ha record contrari: disabilitalo invece di eliminare.",
         "deleteFailed": "Impossibile eliminare il tipo."
-      }
+      },
+      "introTitle": "How verification types work",
+      "introRequired": "Required types count as missing for every active trainer until a current record is recorded.",
+      "introExpiry": "Requires expiry prompts for an expiry date when a record is added or renewed.",
+      "introValidity": "Default validity pre-fills the renewal expiry date (issued date + months) when recording a record.",
+      "recordsTitle": "How records behave",
+      "recordsOneCurrent": "One current record per trainer and type.",
+      "recordsRenew": "Renewing replaces the current record; the audit log keeps the history.",
+      "recordsStatuses": "Status is derived from the expiry date: Valid, Expiring, Expired or Missing.",
+      "recordsWindow": "Records expiring within 60 days count as Expiring.",
+      "recordsDocs": "Scanned documents can be attached as PDF, PNG or JPG.",
+      "columns": {
+        "type": "Type",
+        "required": "Required",
+        "expiry": "Expiry date",
+        "validity": "Validity",
+        "records": "Records",
+        "status": "Status",
+        "order": "Order",
+        "actions": "Actions"
+      },
+      "yes": "Yes",
+      "no": "No",
+      "validityValue": "{months, plural, one {# month} other {# months}}",
+      "validityNotSet": "Not set",
+      "active": "Active",
+      "deleteBlockedHint": "Has {count, plural, one {# record} other {# records}} — disable it instead of deleting."
     },
     "storage": {
       "metaTitle": "[object Object] — Archiviazione",

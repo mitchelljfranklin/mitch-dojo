@@ -16,6 +16,7 @@ import {
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { ActionForm } from "@/components/action-form";
 import { EmptyState } from "@/components/empty-state";
+import { TableFrame } from "@/components/data-table-shell";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { SubmitButton } from "@/components/ui/submit-button";
@@ -30,6 +31,14 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { Textarea } from "@/components/ui/textarea";
 import { useActionFeedback } from "@/hooks/use-action-feedback";
 import { useActionSheet } from "@/hooks/use-action-sheet";
@@ -49,6 +58,7 @@ export type VerificationTypeView = {
   requiresExpiry: boolean;
   defaultValidityMonths: number | null;
   isActive: boolean;
+  sortOrder: number;
   recordCount: number;
 };
 
@@ -101,6 +111,7 @@ function TypeForm({
       <FormField
         label={translate("sheet.validity")}
         htmlFor={`${idPrefix}-validity`}
+        helpText={translate("sheet.validityHint")}
       >
         <Input
           id={`${idPrefix}-validity`}
@@ -112,18 +123,43 @@ function TypeForm({
           defaultValue={type?.defaultValidityMonths ?? ""}
         />
       </FormField>
+      <FormField
+        label={translate("sheet.sortOrder")}
+        htmlFor={`${idPrefix}-sort-order`}
+        helpText={translate("sheet.sortOrderHint")}
+      >
+        <Input
+          id={`${idPrefix}-sort-order`}
+          name="sortOrder"
+          type="number"
+          min={0}
+          max={9999}
+          defaultValue={type?.sortOrder ?? ""}
+          placeholder="0"
+        />
+      </FormField>
       <div className="flex flex-col gap-3">
-        <label className="flex w-fit items-center gap-2 text-sm">
-          <Checkbox name="required" defaultChecked={type?.required} />
-          {translate("sheet.requiredCheckbox")}
-        </label>
-        <label className="flex w-fit items-center gap-2 text-sm">
-          <Checkbox
-            name="requiresExpiry"
-            defaultChecked={type?.requiresExpiry}
-          />
-          {translate("sheet.expiryCheckbox")}
-        </label>
+        <div className="grid gap-1">
+          <label className="flex w-fit items-center gap-2 text-sm">
+            <Checkbox name="required" defaultChecked={type?.required} />
+            {translate("sheet.requiredCheckbox")}
+          </label>
+          <p className="text-muted-foreground ms-6 text-xs">
+            {translate("sheet.requiredHint")}
+          </p>
+        </div>
+        <div className="grid gap-1">
+          <label className="flex w-fit items-center gap-2 text-sm">
+            <Checkbox
+              name="requiresExpiry"
+              defaultChecked={type?.requiresExpiry}
+            />
+            {translate("sheet.expiryCheckbox")}
+          </label>
+          <p className="text-muted-foreground ms-6 text-xs">
+            {translate("sheet.expiryHint")}
+          </p>
+        </div>
         <label className="flex w-fit items-center gap-2 text-sm">
           <Checkbox
             name="isActive"
@@ -245,102 +281,172 @@ export function VerificationTypesManager({
           description={translate("sheet.description")}
         />
       ) : (
-        <div className="border-border/60 flex flex-col divide-y rounded-lg border">
-          {types.map((type) => (
-            <div
-              key={type.id}
-              className="flex flex-wrap items-center justify-between gap-2 p-3"
-            >
-              <div className="flex min-w-0 flex-col">
-                <span className="flex flex-wrap items-center gap-2 text-sm font-medium">
-                  <span dir="auto">{type.name}</span>
-                  {type.required ? (
-                    <Badge variant="secondary" className="text-xs">
-                      {translate("required")}
-                    </Badge>
-                  ) : null}
-                  {type.requiresExpiry ? (
-                    <Badge variant="outline" className="text-xs">
-                      {translate("expiry")}
-                    </Badge>
-                  ) : null}
-                  {type.isActive ? null : (
-                    <Badge variant="outline" className="text-xs">
-                      {translate("inactive")}
-                    </Badge>
-                  )}
-                </span>
-                <span className="text-muted-foreground text-xs" dir="auto">
-                  {translate("recordCount", { count: type.recordCount })}
-                  {type.description ? ` · ${type.description}` : ""}
-                </span>
-              </div>
-              <div className="flex flex-wrap items-center gap-1.5">
-                <TypeSheet
-                  type={type}
-                  trigger={(open, ref) => (
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      ref={ref}
-                      onClick={open}
+        <TableFrame embedded>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>{translate("columns.type")}</TableHead>
+                <TableHead>{translate("columns.required")}</TableHead>
+                <TableHead>{translate("columns.expiry")}</TableHead>
+                <TableHead>{translate("columns.validity")}</TableHead>
+                <TableHead className="text-end">
+                  {translate("columns.records")}
+                </TableHead>
+                <TableHead>{translate("columns.status")}</TableHead>
+                <TableHead className="text-end">
+                  {translate("columns.order")}
+                </TableHead>
+                <TableHead className="text-end">
+                  {translate("columns.actions")}
+                </TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {types.map((type) => (
+                <TableRow key={type.id}>
+                  <TableCell>
+                    <div className="flex min-w-0 flex-col">
+                      <span className="font-medium" dir="auto">
+                        {type.name}
+                      </span>
+                      {type.description ? (
+                        <span
+                          className="text-muted-foreground text-xs"
+                          dir="auto"
+                        >
+                          {type.description}
+                        </span>
+                      ) : null}
+                    </div>
+                  </TableCell>
+                  <TableCell>
+                    <Badge
+                      className={
+                        type.required
+                          ? "bg-info/10 text-info-text"
+                          : "bg-muted text-muted-foreground"
+                      }
                     >
-                      <Pencil aria-hidden="true" className="size-4" />
-                      {translate("edit")}
-                    </Button>
-                  )}
-                />
-                <form action={toggleVerificationTypeAction}>
-                  <input type="hidden" name="typeId" value={type.id} />
-                  <input
-                    type="hidden"
-                    name="isActive"
-                    value={type.isActive ? "false" : "true"}
-                  />
-                  <SubmitButton
-                    type="submit"
-                    variant="ghost"
-                    size="sm"
-                    icon={
-                      type.isActive ? (
-                        <Ban aria-hidden="true" className="size-4" />
+                      {type.required ? translate("yes") : translate("no")}
+                    </Badge>
+                  </TableCell>
+                  <TableCell>
+                    {type.requiresExpiry ? translate("yes") : translate("no")}
+                  </TableCell>
+                  <TableCell className="tabular-nums">
+                    {type.defaultValidityMonths === null
+                      ? translate("validityNotSet")
+                      : translate("validityValue", {
+                          months: type.defaultValidityMonths,
+                        })}
+                  </TableCell>
+                  <TableCell className="text-end tabular-nums">
+                    {type.recordCount}
+                  </TableCell>
+                  <TableCell>
+                    <Badge
+                      className={
+                        type.isActive
+                          ? "bg-success/10 text-success-text"
+                          : "bg-muted text-muted-foreground"
+                      }
+                    >
+                      {type.isActive
+                        ? translate("active")
+                        : translate("inactive")}
+                    </Badge>
+                  </TableCell>
+                  <TableCell className="text-end tabular-nums">
+                    {type.sortOrder}
+                  </TableCell>
+                  <TableCell>
+                    <div className="flex flex-wrap items-center justify-end gap-1.5">
+                      <TypeSheet
+                        type={type}
+                        trigger={(open, ref) => (
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            ref={ref}
+                            onClick={open}
+                          >
+                            <Pencil aria-hidden="true" className="size-4" />
+                            {translate("edit")}
+                          </Button>
+                        )}
+                      />
+                      <form action={toggleVerificationTypeAction}>
+                        <input type="hidden" name="typeId" value={type.id} />
+                        <input
+                          type="hidden"
+                          name="isActive"
+                          value={type.isActive ? "false" : "true"}
+                        />
+                        <SubmitButton
+                          type="submit"
+                          variant="ghost"
+                          size="sm"
+                          icon={
+                            type.isActive ? (
+                              <Ban aria-hidden="true" className="size-4" />
+                            ) : (
+                              <CheckCircle2
+                                aria-hidden="true"
+                                className="size-4"
+                              />
+                            )
+                          }
+                        >
+                          {type.isActive
+                            ? translate("disable")
+                            : translate("enable")}
+                        </SubmitButton>
+                      </form>
+                      {type.recordCount === 0 ? (
+                        <form
+                          id={`delete-verification-type-${type.id}`}
+                          action={deleteVerificationTypeAction}
+                        >
+                          <input type="hidden" name="typeId" value={type.id} />
+                          <ConfirmDialog
+                            title={translate("deleteTitle")}
+                            description={translate("deleteConfirm", {
+                              name: type.name,
+                            })}
+                            formId={`delete-verification-type-${type.id}`}
+                          >
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="sm"
+                              className="text-destructive-text"
+                            >
+                              <Trash2 aria-hidden="true" className="size-4" />
+                              {translateCommon("delete")}
+                            </Button>
+                          </ConfirmDialog>
+                        </form>
                       ) : (
-                        <CheckCircle2 aria-hidden="true" className="size-4" />
-                      )
-                    }
-                  >
-                    {type.isActive ? translate("disable") : translate("enable")}
-                  </SubmitButton>
-                </form>
-                {type.recordCount === 0 ? (
-                  <form
-                    id={`delete-verification-type-${type.id}`}
-                    action={deleteVerificationTypeAction}
-                  >
-                    <input type="hidden" name="typeId" value={type.id} />
-                    <ConfirmDialog
-                      title={translate("deleteTitle")}
-                      description={translate("deleteConfirm", {
-                        name: type.name,
-                      })}
-                      formId={`delete-verification-type-${type.id}`}
-                    >
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="sm"
-                        className="text-destructive-text"
-                      >
-                        <Trash2 aria-hidden="true" className="size-4" />
-                        {translateCommon("delete")}
-                      </Button>
-                    </ConfirmDialog>
-                  </form>
-                ) : null}
-              </div>
-            </div>
-          ))}
-        </div>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          disabled
+                          title={translate("deleteBlockedHint", {
+                            count: type.recordCount,
+                          })}
+                        >
+                          <Trash2 aria-hidden="true" className="size-4" />
+                          {translateCommon("delete")}
+                        </Button>
+                      )}
+                    </div>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </TableFrame>
       )}
     </div>
   );

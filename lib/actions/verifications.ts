@@ -47,6 +47,7 @@ function parseTypeInput(formData: FormData) {
     requiresExpiry: getField(formData, "requiresExpiry") === "on",
     defaultValidityMonths: getField(formData, "defaultValidityMonths"),
     isActive: getField(formData, "isActive") === "on",
+    sortOrder: getField(formData, "sortOrder") ?? "",
   });
 }
 

@@ -52,13 +52,15 @@ export async function createVerificationType(input: {
   requiresExpiry: boolean;
   defaultValidityMonths: number | null;
   isActive: boolean;
+  sortOrder?: number | null;
 }): Promise<{ id: string }> {
   const last = await prisma.verificationType.findFirst({
     orderBy: { sortOrder: "desc" },
     select: { sortOrder: true },
   });
+  const { sortOrder, ...fields } = input;
   const created = await prisma.verificationType.create({
-    data: { ...input, sortOrder: (last?.sortOrder ?? 0) + 1 },
+    data: { ...fields, sortOrder: sortOrder ?? (last?.sortOrder ?? 0) + 1 },
     select: { id: true },
   });
   return { id: created.id };
@@ -73,9 +75,17 @@ export async function updateVerificationType(
     requiresExpiry: boolean;
     defaultValidityMonths: number | null;
     isActive: boolean;
+    sortOrder?: number | null;
   },
 ): Promise<void> {
-  await prisma.verificationType.update({ where: { id }, data: input });
+  const { sortOrder, ...fields } = input;
+  await prisma.verificationType.update({
+    where: { id },
+    data: {
+      ...fields,
+      ...(sortOrder !== null && sortOrder !== undefined ? { sortOrder } : {}),
+    },
+  });
 }
 
 export async function setVerificationTypeActive(
