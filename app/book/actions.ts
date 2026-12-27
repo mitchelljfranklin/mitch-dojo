@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 
+import { buildBookingReceiptPath } from "@/lib/booking-receipt";
 import { getClientIp } from "@/lib/client-ip";
 import { rateLimit } from "@/lib/rate-limit";
 import { createTrialBooking } from "@/lib/db/trials";
@@ -205,12 +206,11 @@ export async function submitBookingAction(formData: FormData): Promise<void> {
   // (re-validated against the live class list on the page) and whether the
   // confirmation email was actually sent. No names, emails or phone numbers
   // ever travel in the URL.
-  const receiptParams = new URLSearchParams({ booked: "1" });
-  if (sessionId && sessionCourseName) {
-    receiptParams.set("class", sessionId);
-  }
-  if (confirmationEmailSent) {
-    receiptParams.set("confirmEmail", "1");
-  }
-  redirect(`/book?${receiptParams.toString()}`);
+  redirect(
+    buildBookingReceiptPath({
+      sessionId,
+      sessionCourseName,
+      confirmationEmailSent,
+    }),
+  );
 }

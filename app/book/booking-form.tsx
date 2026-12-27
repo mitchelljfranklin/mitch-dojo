@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState, type RefObject } from "react";
 import { useFormStatus } from "react-dom";
 import { useFormatter, useTranslations } from "next-intl";
 import {
@@ -69,20 +69,55 @@ function sessionValueFor(session: BookableSession): string {
 }
 
 export function BookingForm(props: BookingFormProps) {
-  return <BookingFormFields {...props} />;
+  const [step, setStep] = useState<StepValue>("class");
+  const formRef = useRef<HTMLFormElement>(null);
+
+  return (
+    <form
+      ref={formRef}
+      action={submitBookingAction}
+      onSubmit={(event) => {
+        if (step !== "review") event.preventDefault();
+      }}
+      onKeyDown={(event) => {
+        if (
+          event.key === "Enter" &&
+          step !== "review" &&
+          event.target instanceof HTMLInputElement
+        ) {
+          event.preventDefault();
+        }
+      }}
+      className="relative"
+    >
+      <BookingFormFields
+        {...props}
+        step={step}
+        onStepChange={setStep}
+        formRef={formRef}
+      />
+    </form>
+  );
 }
+
+type BookingFormFieldsProps = BookingFormProps & {
+  step: StepValue;
+  onStepChange: (step: StepValue) => void;
+  formRef: RefObject<HTMLFormElement | null>;
+};
 
 function BookingFormFields({
   locations,
   disciplines,
   sessions,
-}: BookingFormProps) {
+  step,
+  onStepChange: setStep,
+  formRef,
+}: BookingFormFieldsProps) {
   const { pending } = useFormStatus();
   const translate = useTranslations("Book.form");
   const formatter = useFormatter();
-  const formRef = useRef<HTMLFormElement>(null);
 
-  const [step, setStep] = useState<StepValue>("class");
   const [locationId, setLocationId] = useState("");
   const [disciplineId, setDisciplineId] = useState("");
   const [sessionValue, setSessionValue] = useState("");
@@ -207,23 +242,7 @@ function BookingFormFields({
     "";
 
   return (
-    <form
-      ref={formRef}
-      action={submitBookingAction}
-      onSubmit={(event) => {
-        if (step !== "review") event.preventDefault();
-      }}
-      onKeyDown={(event) => {
-        if (
-          event.key === "Enter" &&
-          step !== "review" &&
-          event.target instanceof HTMLInputElement
-        ) {
-          event.preventDefault();
-        }
-      }}
-      className="relative"
-    >
+    <>
       <fieldset
         disabled={pending}
         aria-busy={pending}
@@ -760,6 +779,6 @@ function BookingFormFields({
           </div>
         </div>
       ) : null}
-    </form>
+    </>
   );
 }

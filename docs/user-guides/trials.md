@@ -15,7 +15,7 @@ Your school gets a public trial-booking page at `/book`:
 - **Protected** — rate-limited per IP with a honeypot field against bots.
 - **Safe to submit once** — pressing **Book my free trial** locks the form and shows a blocking progress state until the request completes, so a slow or cold container cannot produce duplicate bookings from repeated clicks.
 - **Only trial-bookable classes appear** — each weekly training slot on a course has a **Trial bookable** checkbox (on by default). Untick it for classes that shouldn't take new starters (senior-only sessions, for example) and they disappear from the booking page immediately.
-- **Capacity per slot** — a weekly slot can optionally cap how many trials may book onto it. Once full, the class shows as **(full)** and can't be selected; converting or rejecting a trial frees the spot. Leave the capacity blank for unlimited.
+- **Capacity per slot** — a weekly slot can optionally cap how many trials may book onto it. Once full, the class shows as **Fully booked** (muted) and can't be selected; converting or rejecting a trial frees the spot. Leave the capacity blank for unlimited.
 - **Upcoming classes only** — the booking page lists sessions for the next two weeks and drops any of today's classes that have already started.
 - Booking creates a `TRIAL` student with the chosen class and lands in the pipeline.
 
@@ -48,7 +48,7 @@ Conversion makes the student active — their attendance, belts, and invoices fl
 
 ## After booking
 
-The success card (**Booking received!**) shows the booked class safely: the receipt URL carries only the public class id (re-checked against the live class list) and whether a confirmation email was actually sent — never names, emails or phone numbers.
+The success card (**Booking received!**) shows the booked class safely: the receipt URL carries only the public class id (re-checked against the live class list) and whether a confirmation email was actually sent — never names, emails or phone numbers. The confirmation-email note is display-only (a hand-edited `confirmEmail` query flag can only change what that receipt note shows; it never changes data or sends mail).
 
 - **Add to calendar** downloads a single-class `.ics` from `/api/book/calendar?session=…`; the route only exports sessions that are on the public booking list and is rate-limited.
 - **Confirmation note** — "We've emailed a confirmation…" appears only when the confirmation email is enabled and the send actually succeeded; when email is off or the prospect left only a phone number, no email promise is shown.

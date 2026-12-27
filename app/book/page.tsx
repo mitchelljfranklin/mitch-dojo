@@ -96,6 +96,8 @@ export default async function BookPage({ searchParams }: BookPageProps) {
     isBooked && bookedClassId
       ? (sessions.find((session) => session.id === bookedClassId) ?? null)
       : null;
+  // Display-only receipt flag (a hand-edited URL can show the note early; it
+  // never changes data or sends mail).
   const confirmationEmailSent = isBooked && query.confirmEmail === "1";
 
   return (
