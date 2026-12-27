@@ -18,16 +18,16 @@ test.describe("analytics", () => {
     ).toBeVisible();
 
     // Overview stat cards
-    await expect(page.getByText("Active members").first()).toBeVisible();
+    await expect(page.getByText("Active students").first()).toBeVisible();
     await expect(
-      page.getByText("Trials", { exact: true }).first(),
+      page.getByText("Trials needing follow-up").first(),
     ).toBeVisible();
-    await expect(page.getByText("Active memberships").first()).toBeVisible();
-    await expect(page.getByText("Revenue this month")).toBeVisible();
+    await expect(page.getByText("Collected").first()).toBeVisible();
+    await expect(page.getByText("Attendance rate").first()).toBeVisible();
 
-    // Charts and breakdowns
-    await expect(page.getByText("Attendance — last 12 weeks")).toBeVisible();
-    await expect(page.getByText("Revenue — last 6 months")).toBeVisible();
+    // Charts and breakdowns (default range is the last 90 days)
+    await expect(page.getByText("Attendance — Last 90 days")).toBeVisible();
+    await expect(page.getByText("Revenue — Last 90 days")).toBeVisible();
     await expect(page.getByText("Retention — at-risk members")).toBeVisible();
     await expect(page.getByText("Members per location")).toBeVisible();
 
