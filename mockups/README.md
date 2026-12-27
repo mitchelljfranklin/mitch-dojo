@@ -5,8 +5,29 @@ rebuilt live style guide (`/style-guide`, source `app/style-guide/page.tsx`).
 It adapts the Mitch-Risk mock-up format (`mockup-bar`, tabs, shared CSS, real
 components and copy) to dojo terminology, tokens and flows.
 
-Open `index.html` first: it links all four mock-ups and contains the collated
-screen/child-screen/flow audit and cross-cutting recommendations.
+Open `index.html` first: it links all four baseline mock-ups, the collated
+screen/child-screen/flow audit, and the round-two improvement review set.
+
+## Round 2 — screen improvement mock-ups (`improvements/`)
+
+Open `improvements/index.html` for the full improvement review hub. It links
+**72 screen mock-ups** across six collections, each with improvement callouts
+and a review question per screen:
+
+| Collection | File | Screens |
+| --- | --- | --- |
+| Operations | `improvements/operations.html` | 11 — dashboard, analytics, reports, weekly schedule, classes, class detail, attendance browser/session workspace, belts, discipline tabs, grading event |
+| People | `improvements/people.html` | 9 — students list/detail, households, trials board, compliance matrix, incidents list/detail, trainers roster, trainer editor |
+| Management — billing, comms & workspace | `improvements/management.html` | 13 — plans, invoices list/detail, campaigns, email log, Admin home, General, Appearance, Locations, Breaks, Users, Roles, user editor |
+| Management — programs & platform | `improvements/admin-programs.html` | 14 — membership settings, communications, templates, documents, verification types, learning tree/editor/preview, SMTP, storage, SSO, scheduling, health, audit |
+| Member portal, learning portal & public | `improvements/portals.html` | 11 — portal home (desktop + phone), signing, account/preferences, learning home/content/schedule/auth, booking, kiosk check-in, staff auth, profile |
+| Create & edit flows | `improvements/flows.html` | 14 — new/edit student, new class schedule builder, grading event, promotion, trial conversion, enrollment, payment, invoice, incident, plan, household, CSV imports, small sheets & global Create menu |
+
+Use the sticky screen list to jump between concepts; “Hide review notes” focuses
+on the layouts. The hub includes cross-screen themes and a screen-by-screen
+coverage matrix. All pages are static HTML sharing `ui-review.css` plus
+`improvements/improvements.css` and `improvements.js` (tabs, notes toggle, TOC
+highlight).
 
 ## Mock-ups
 

@@ -1,0 +1,3568 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Screen improvements · Portal, public & auth mock-ups</title>
+    <link rel="stylesheet" href="../ui-review.css" />
+    <link rel="stylesheet" href="improvements.css" />
+  </head>
+  <body class="v2">
+    <div class="mockup-bar">
+      <span
+        ><strong>Screen improvements review</strong> · Student portal, learning
+        portal & public</span
+      >
+      <span>11 screens · demo data</span>
+    </div>
+    <header class="v2-topbar">
+      <div class="v2-topbar-inner">
+        <div>
+          <div class="v2-kicker">
+            UI improvement concepts · Student portal, learning portal & public
+          </div>
+          <h1 class="v2-title">Portal, public & auth mock-ups</h1>
+          <p class="v2-subtitle">
+            Member portal (desktop + phone), agreement signing, details &
+            preferences, learning home/content/schedule/auth, public booking, QR
+            check-in kiosk, staff auth screens and profile.
+          </p>
+        </div>
+        <nav class="v2-nav" aria-label="Review collections">
+          <a href="index.html">Review hub</a
+          ><a href="operations.html">Operations</a
+          ><a href="people.html">People</a
+          ><a href="management.html">Management</a
+          ><a href="admin-programs.html">Admin programs</a
+          ><a href="portals.html" aria-current="page">Portals & public</a
+          ><a href="flows.html">Create flows</a>
+        </nav>
+      </div>
+    </header>
+    <div class="v2-layout">
+      <aside class="v2-toc" aria-label="On this page">
+        <h2>Screens on this page</h2>
+        <a href="#portal-home"
+          ><span>1. Member portal home</span><span class="toc-num">01</span></a
+        ><a href="#portal-agreements"
+          ><span>2. Portal — agreements & signing</span
+          ><span class="toc-num">02</span></a
+        ><a href="#portal-account"
+          ><span>3. Portal — details, preferences & invoices</span
+          ><span class="toc-num">03</span></a
+        ><a href="#learn-home"
+          ><span>4. Learning portal — home & menu</span
+          ><span class="toc-num">04</span></a
+        ><a href="#learn-page"
+          ><span>5. Learning portal — content page</span
+          ><span class="toc-num">05</span></a
+        ><a href="#learn-schedule"
+          ><span>6. Learning portal — schedule</span
+          ><span class="toc-num">06</span></a
+        ><a href="#learn-auth"
+          ><span>7. Learner auth & account</span
+          ><span class="toc-num">07</span></a
+        ><a href="#booking"
+          ><span>8. Public trial booking</span
+          ><span class="toc-num">08</span></a
+        ><a href="#checkin"
+          ><span>9. QR check-in kiosk</span><span class="toc-num">09</span></a
+        ><a href="#staff-auth"
+          ><span>10. Staff auth screens</span><span class="toc-num">10</span></a
+        ><a href="#profile"
+          ><span>11. Profile & password</span><span class="toc-num">11</span></a
+        >
+        <p class="toc-note">
+          Each frame is a review concept built with the dojo token families,
+          shared composites and demo data. Use “Hide review notes” to focus on
+          the layouts.
+        </p>
+      </aside>
+      <main class="v2-content">
+        <div class="review-toolbar">
+          <div class="legend">
+            <span class="legend-item"
+              ><span class="dot primary"></span> Proposed layout</span
+            >
+            <span class="legend-item"
+              ><span class="dot success"></span> Existing data / states</span
+            >
+            <span class="legend-item"
+              ><span class="dot amber"></span> Needs review decision</span
+            >
+            <span class="legend-item"
+              ><span class="dot muted"></span> Permission / scope note</span
+            >
+          </div>
+          <button
+            type="button"
+            class="toggle-notes"
+            data-notes-toggle
+            aria-pressed="false"
+          >
+            Hide review notes
+          </button>
+        </div>
+        <section class="screen-review" id="portal-home">
+          <div class="screen-review-head">
+            <div>
+              <div class="v2-kicker">Member portal · 01</div>
+              <h2>
+                1. Member portal home <span class="route-pill">/portal</span>
+              </h2>
+              <p class="screen-lead">
+                Members and guardians should see what’s next, what needs signing
+                and what is owed before any history; the phone layout is the
+                primary experience.
+              </p>
+            </div>
+            <div class="review-badges">
+              <span class="badge primary">Proposed</span>
+            </div>
+          </div>
+          <div class="improve-points">
+            <div class="improve-card">
+              <strong
+                ><span class="num">1</span>Next class + action card
+                first</strong
+              >
+              <p>
+                A clear next class card with date/time/location and “Add to
+                calendar” replaces scanning multiple cards to find what’s coming
+                up.
+              </p>
+            </div>
+            <div class="improve-card">
+              <strong
+                ><span class="num">2</span>Outstanding items become a
+                checklist</strong
+              >
+              <p>
+                Unsigned agreements, overdue balance and missing contact details
+                appear as actionable rows with counts and buttons.
+              </p>
+            </div>
+            <div class="improve-card">
+              <strong
+                ><span class="num">3</span>Phone-first layout, child
+                switcher</strong
+              >
+              <p>
+                Guardian households switch child at the top; summary cards stack
+                cleanly on mobile and keep logical spacing for RTL.
+              </p>
+            </div>
+          </div>
+          <div class="screen-frame-wrap">
+            <div class="screen-frame-bar">
+              <span>Preview · desktop</span
+              ><span class="window-dots"
+                ><span></span><span></span><span></span
+              ></span>
+            </div>
+            <div class="screen-frame">
+              <div class="portal-preview">
+                <div class="portal-preview-top">
+                  <div class="brand">
+                    <span class="brand-mark"
+                      ><svg
+                        class="icon"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                      >
+                        <circle cx="12" cy="8" r="6" />
+                        <path d="M15.5 13 17 22l-5-3-5 3 1.5-9" /></svg></span
+                    ><span>Sakura Martial Arts Academy</span>
+                  </div>
+                  <div class="row">
+                    <span class="mini-sub"
+                      >Liam Carter · Karate · Green belt · Main Dojo</span
+                    ><span class="badge primary">Member portal</span
+                    ><span class="btn sm ghost"
+                      ><svg
+                        class="icon"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                      >
+                        <rect x="3" y="11" width="18" height="11" rx="2" />
+                        <path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg
+                      >Sign out</span
+                    >
+                  </div>
+                </div>
+                <div class="page">
+                  <div class="page-header">
+                    <div class="header-identity">
+                      <div class="header-icon">
+                        <svg
+                          class="icon"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          aria-hidden="true"
+                        >
+                          <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+                          <circle cx="12" cy="7" r="4" />
+                        </svg>
+                      </div>
+                      <div>
+                        <h1 class="page-title">Member portal</h1>
+                        <p class="page-subtitle">
+                          Preview: desktop and phone frames for Liam Carter.
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                  <div
+                    class="mobile-stage"
+                    style="padding: 0; background: transparent"
+                  >
+                    <div style="flex: 1; min-width: 280px" class="stack">
+                      <div class="card">
+                        <div class="card-header">
+                          <div><h3 class="card-title">Desktop preview</h3></div>
+                        </div>
+                        <div class="card-body">
+                          <div class="row between">
+                            <div>
+                              <div class="card-title">
+                                Liam Carter
+                                <span class="badge success">Active</span>
+                              </div>
+                              <div class="card-subtitle">
+                                Karate · Green belt · Main Dojo
+                              </div>
+                            </div>
+                            <div class="row">
+                              <span class="badge neutral"
+                                >Guardian view not needed</span
+                              ><span class="btn sm ghost"
+                                ><svg
+                                  class="icon"
+                                  viewBox="0 0 24 24"
+                                  fill="none"
+                                  stroke="currentColor"
+                                  stroke-width="2"
+                                  stroke-linecap="round"
+                                  stroke-linejoin="round"
+                                  aria-hidden="true"
+                                >
+                                  <path
+                                    d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"
+                                  />
+                                  <circle cx="12" cy="7" r="4" /></svg
+                                >Account</span
+                              >
+                            </div>
+                          </div>
+                          <div class="split-2" style="margin-top: 12px">
+                            <div class="card">
+                              <div class="card-body">
+                                <div class="mini-sub">Next class</div>
+                                <div class="mini-title" style="margin-top: 4px">
+                                  Karate Fundamentals
+                                </div>
+                                <div class="mini-sub">
+                                  Sun 27 Dec · 17:30 · Main Dojo · Marcus Silva
+                                </div>
+                                <div class="row" style="margin-top: 9px">
+                                  <span class="btn sm outline"
+                                    ><svg
+                                      class="icon"
+                                      viewBox="0 0 24 24"
+                                      fill="none"
+                                      stroke="currentColor"
+                                      stroke-width="2"
+                                      stroke-linecap="round"
+                                      stroke-linejoin="round"
+                                      aria-hidden="true"
+                                    >
+                                      <rect
+                                        x="3"
+                                        y="4"
+                                        width="18"
+                                        height="18"
+                                        rx="2"
+                                      />
+                                      <path d="M16 2v4M8 2v4M3 10h18" /></svg
+                                    >Add to calendar</span
+                                  >
+                                </div>
+                              </div>
+                            </div>
+                            <div class="card">
+                              <div class="card-body">
+                                <div class="row between">
+                                  <div>
+                                    <div class="mini-sub">Balance</div>
+                                    <div
+                                      class="kpi-value"
+                                      style="font-size: 16px"
+                                    >
+                                      $0.00
+                                    </div>
+                                  </div>
+                                  <span class="badge success">All paid</span>
+                                </div>
+                                <div class="mini-sub" style="margin-top: 4px">
+                                  Next invoice 08 Jan 2027 · $180.00
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                          <div class="split-2" style="margin-top: 10px">
+                            <div class="card">
+                              <div class="card-body">
+                                <div class="card-title">Agreements</div>
+                                <div class="mini-row" style="margin-top: 8px">
+                                  <div class="grow">
+                                    <div class="mini-title">
+                                      Privacy notice v0
+                                    </div>
+                                    <div class="mini-sub">
+                                      Signed 20 Dec 2026
+                                    </div>
+                                  </div>
+                                  <span class="badge success">Signed</span>
+                                </div>
+                                <div class="mini-row" style="margin-top: 6px">
+                                  <div class="grow">
+                                    <div class="mini-title">
+                                      Safety expectations v1
+                                    </div>
+                                    <div class="mini-sub">
+                                      Signed 12 Dec 2026
+                                    </div>
+                                  </div>
+                                  <span class="badge success">Signed</span>
+                                </div>
+                              </div>
+                            </div>
+                            <div class="card">
+                              <div class="card-body">
+                                <div class="card-title">Belt progress</div>
+                                <div class="mini-row" style="margin-top: 8px">
+                                  <div class="grow">
+                                    <div class="mini-title">
+                                      Green → Blue belt
+                                    </div>
+                                    <div class="mini-sub">
+                                      130 / 150 trainings
+                                    </div>
+                                  </div>
+                                </div>
+                                <div class="progress">
+                                  <div
+                                    class="progress-fill primary"
+                                    style="width: 87%"
+                                  ></div>
+                                </div>
+                                <div class="row" style="margin-top: 8px">
+                                  <span class="badge info"
+                                    >Next grading: 12 Jan 2027</span
+                                  >
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="phone">
+                      <div class="phone-notch"><span></span></div>
+                      <div class="phone-body">
+                        <div class="row between">
+                          <div class="brand">
+                            <span class="brand-mark"
+                              ><svg
+                                class="icon"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                aria-hidden="true"
+                              >
+                                <circle cx="12" cy="8" r="6" />
+                                <path
+                                  d="M15.5 13 17 22l-5-3-5 3 1.5-9"
+                                /></svg></span
+                            ><span style="font-size: 12px">Sakura MA</span>
+                          </div>
+                          <span class="avatar mint sm">LC</span>
+                        </div>
+                        <div class="portal-hero">
+                          <div
+                            class="mini-sub"
+                            style="
+                              color: rgba(255, 255, 255, 0.75);
+                              text-transform: uppercase;
+                              letter-spacing: 0.08em;
+                            "
+                          >
+                            Member portal
+                          </div>
+                          <h3 style="margin-top: 6px">Hi Liam</h3>
+                          <p>Karate · Green belt · Main Dojo</p>
+                        </div>
+                        <div class="card">
+                          <div class="card-body">
+                            <div class="row between">
+                              <div>
+                                <div class="mini-sub">NEXT CLASS</div>
+                                <div class="mini-title" style="margin-top: 4px">
+                                  Karate Fundamentals
+                                </div>
+                                <div class="mini-sub">Sun 27 Dec · 17:30</div>
+                                <div class="mini-sub">
+                                  Main Dojo · Marcus Silva
+                                </div>
+                              </div>
+                              <svg
+                                class="icon"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                aria-hidden="true"
+                              >
+                                <rect
+                                  x="3"
+                                  y="4"
+                                  width="18"
+                                  height="18"
+                                  rx="2"
+                                />
+                                <path d="M16 2v4M8 2v4M3 10h18" />
+                              </svg>
+                            </div>
+                            <div class="row" style="margin-top: 9px">
+                              <span class="btn sm outline"
+                                ><svg
+                                  class="icon"
+                                  viewBox="0 0 24 24"
+                                  fill="none"
+                                  stroke="currentColor"
+                                  stroke-width="2"
+                                  stroke-linecap="round"
+                                  stroke-linejoin="round"
+                                  aria-hidden="true"
+                                >
+                                  <rect
+                                    x="3"
+                                    y="4"
+                                    width="18"
+                                    height="18"
+                                    rx="2"
+                                  />
+                                  <path d="M16 2v4M8 2v4M3 10h18" /></svg
+                                >Add to calendar</span
+                              >
+                            </div>
+                          </div>
+                        </div>
+                        <div class="card">
+                          <div class="card-body">
+                            <div class="row between">
+                              <div>
+                                <div class="mini-sub">BALANCE</div>
+                                <div class="mini-title" style="margin-top: 3px">
+                                  $0.00
+                                </div>
+                              </div>
+                              <span class="badge success">All paid</span>
+                            </div>
+                          </div>
+                        </div>
+                        <div class="card">
+                          <div class="card-body">
+                            <div class="row between">
+                              <div>
+                                <div class="mini-sub">BELT PROGRESS</div>
+                                <div class="mini-title" style="margin-top: 3px">
+                                  Green → Blue
+                                </div>
+                              </div>
+                              <strong class="small">87%</strong>
+                            </div>
+                            <div class="progress">
+                              <div
+                                class="progress-fill primary"
+                                style="width: 87%"
+                              ></div>
+                            </div>
+                            <div class="mini-sub" style="margin-top: 6px">
+                              130 of 150 trainings
+                            </div>
+                          </div>
+                        </div>
+                        <div class="row">
+                          <span class="btn sm outline"
+                            ><svg
+                              class="icon"
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              stroke-width="2"
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              aria-hidden="true"
+                            >
+                              <path
+                                d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"
+                              />
+                              <path d="M14 2v6h6M9 13h6M9 17h6" /></svg
+                            >Agreements</span
+                          ><span class="btn sm outline"
+                            ><svg
+                              class="icon"
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              stroke-width="2"
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              aria-hidden="true"
+                            >
+                              <path
+                                d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"
+                              />
+                              <path d="M8 7h8M8 11h8M8 15h5" /></svg
+                            >Invoices</span
+                          ><span class="btn sm outline"
+                            ><svg
+                              class="icon"
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              stroke-width="2"
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              aria-hidden="true"
+                            >
+                              <path d="M12 20h9" />
+                              <path
+                                d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"
+                              /></svg
+                            >Contact details</span
+                          >
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="review-question">
+            <strong>Review question:</strong> Should the portal open on the
+            child last viewed (per household) or always the first child, and is
+            a compact “needs attention” strip helpful?
+          </div>
+        </section>
+        <section class="screen-review" id="portal-agreements">
+          <div class="screen-review-head">
+            <div>
+              <div class="v2-kicker">Member portal · 02</div>
+              <h2>
+                2. Portal — agreements & signing
+                <span class="route-pill">/portal (agreements)</span>
+              </h2>
+              <p class="screen-lead">
+                Make signing frictionless and legally clear: read the current
+                document, see the version, type your name and sign in place.
+              </p>
+            </div>
+            <div class="review-badges">
+              <span class="badge primary">Proposed</span>
+            </div>
+          </div>
+          <div class="improve-points">
+            <div class="improve-card">
+              <strong
+                ><span class="num">1</span>Outstanding first, signed
+                later</strong
+              >
+              <p>
+                Unsigned/stale documents appear at the top with a clear “Sign
+                now” button; signed current documents collapse into a history
+                list with download.
+              </p>
+            </div>
+            <div class="improve-card">
+              <strong
+                ><span class="num">2</span>Signing sheet with full
+                context</strong
+              >
+              <p>
+                The sheet shows document title, version, full markdown and a
+                typed signature field; confirmation pins signature to the
+                current version.
+              </p>
+            </div>
+            <div class="improve-card">
+              <strong><span class="num">3</span>Re-sign explanation</strong>
+              <p>
+                When a document version moved on, explain what changed is
+                required and that prior signature remains preserved.
+              </p>
+            </div>
+          </div>
+          <div class="screen-frame-wrap">
+            <div class="screen-frame-bar">
+              <span>Preview · desktop</span
+              ><span class="window-dots"
+                ><span></span><span></span><span></span
+              ></span>
+            </div>
+            <div class="screen-frame">
+              <div class="portal-preview">
+                <div class="portal-preview-top">
+                  <div class="brand">
+                    <span class="brand-mark"
+                      ><svg
+                        class="icon"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                      >
+                        <circle cx="12" cy="8" r="6" />
+                        <path d="M15.5 13 17 22l-5-3-5 3 1.5-9" /></svg></span
+                    ><span>Sakura Martial Arts Academy</span>
+                  </div>
+                  <div class="row">
+                    <span class="mini-sub"
+                      >Sarah Bennett · Guardian · Oliver & Emma Bennett</span
+                    ><span class="badge primary">Member portal</span
+                    ><span class="btn sm ghost"
+                      ><svg
+                        class="icon"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                      >
+                        <rect x="3" y="11" width="18" height="11" rx="2" />
+                        <path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg
+                      >Sign out</span
+                    >
+                  </div>
+                </div>
+                <div class="page">
+                  <div class="page-header">
+                    <div class="header-identity">
+                      <div class="header-icon">
+                        <svg
+                          class="icon"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          aria-hidden="true"
+                        >
+                          <path
+                            d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"
+                          />
+                          <path d="M14 2v6h6M9 13h6M9 17h6" />
+                        </svg>
+                      </div>
+                      <div>
+                        <h1 class="page-title">Member portal — agreements</h1>
+                        <p class="page-subtitle">
+                          Preview: signing flow for Sarah Bennett (Oliver and
+                          Emma’s guardian).
+                        </p>
+                      </div>
+                    </div>
+                    <div class="header-actions">
+                      <span class="btn sm ghost"
+                        ><svg
+                          class="icon"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          aria-hidden="true"
+                        >
+                          <path d="M5 12h14M12 5l7 7-7 7" /></svg
+                        >Back to portal</span
+                      >
+                    </div>
+                  </div>
+                  <div class="grid-sidebar">
+                    <div class="stack">
+                      <div class="card">
+                        <div class="card-header">
+                          <div><h3 class="card-title">Action needed</h3></div>
+                        </div>
+                        <div class="card-body">
+                          <div class="mini-row">
+                            <div class="grow">
+                              <div class="mini-title">
+                                Safety, respect & discipline expectations
+                                <span class="badge warning"
+                                  >Re-sign required</span
+                                >
+                              </div>
+                              <div class="mini-sub">
+                                You signed v0; the current version is v1. Please
+                                review and sign the new version.
+                              </div>
+                            </div>
+                            <span class="btn sm primary"
+                              ><svg
+                                class="icon"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                aria-hidden="true"
+                              >
+                                <path d="M12 20h9" />
+                                <path
+                                  d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"
+                                /></svg
+                              >Sign now</span
+                            >
+                          </div>
+                          <div class="mini-row" style="margin-top: 8px">
+                            <div class="grow">
+                              <div class="mini-title">
+                                Privacy information notice
+                                <span class="badge warning">Unsigned</span>
+                              </div>
+                              <div class="mini-sub">
+                                For Oliver Bennett · not signed yet
+                              </div>
+                            </div>
+                            <span class="btn sm primary"
+                              ><svg
+                                class="icon"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                aria-hidden="true"
+                              >
+                                <path d="M12 20h9" />
+                                <path
+                                  d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"
+                                /></svg
+                              >Sign now</span
+                            >
+                          </div>
+                        </div>
+                      </div>
+                      <div class="card">
+                        <div class="card-header">
+                          <div>
+                            <h3 class="card-title">Signed current</h3>
+                            <p class="card-subtitle">
+                              Signed documents remain downloadable
+                            </p>
+                          </div>
+                        </div>
+                        <div class="card-body">
+                          <div class="mini-list">
+                            <div class="mini-row">
+                              <div class="grow">
+                                <div class="mini-title">
+                                  Informed consent — contact sport
+                                </div>
+                                <div class="mini-sub">
+                                  Version v0 · signed 16 Dec 2026 by Sarah
+                                  Bennett
+                                </div>
+                              </div>
+                              <span class="badge success">Current</span
+                              ><span class="btn sm ghost"
+                                ><svg
+                                  class="icon"
+                                  viewBox="0 0 24 24"
+                                  fill="none"
+                                  stroke="currentColor"
+                                  stroke-width="2"
+                                  stroke-linecap="round"
+                                  stroke-linejoin="round"
+                                  aria-hidden="true"
+                                >
+                                  <path
+                                    d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"
+                                  />
+                                  <path d="m7 10 5 5 5-5M12 15V3" /></svg
+                                >PDF</span
+                              >
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="stack">
+                      <div class="sheet-preview" style="">
+                        <div class="sheet-header">
+                          <div>
+                            <div class="sheet-title">
+                              Sign: Safety expectations
+                            </div>
+                            <div class="sheet-subtitle">
+                              Version v1 · Oliver Bennett
+                            </div>
+                          </div>
+                        </div>
+                        <div class="sheet-body">
+                          <div class="mini-sub">Document</div>
+                          <div
+                            class="prose"
+                            style="
+                              margin-top: 6px;
+                              border: 1px solid var(--border);
+                              border-radius: 9px;
+                              padding: 10px;
+                              max-height: 180px;
+                              overflow: auto;
+                            "
+                          >
+                            <h1 style="font-size: 16px">
+                              Safety and expectations
+                            </h1>
+                            <p>
+                              Students bow when entering and leaving the mat,
+                              keep jewellery off, listen to the instructor and
+                              treat every training partner with respect.
+                            </p>
+                            <p>
+                              Bring a water bottle and wear the approved
+                              uniform. If you feel unwell or injured, tell an
+                              instructor immediately.
+                            </p>
+                            <p>
+                              Bullying, unsafe techniques or ignoring a stop
+                              signal are not tolerated.
+                            </p>
+                          </div>
+                          <div class="field-grid" style="margin-top: 10px">
+                            <div class="field full">
+                              <label>Type your full name to sign</label>
+                              <div class="input">
+                                <span>Sarah Bennett</span>
+                              </div>
+                              <div class="hint">
+                                This name is recorded on the signed version.
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                        <div class="sheet-footer">
+                          <span class="btn sm outline">Cancel</span
+                          ><span class="btn sm primary"
+                            ><svg
+                              class="icon"
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              stroke-width="2"
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              aria-hidden="true"
+                            >
+                              <path d="M20 6 9 17l-5-5" /></svg
+                            >Sign agreement</span
+                          >
+                        </div>
+                      </div>
+                      <div class="info-callout neutral">
+                        <div class="callout-icon">i</div>
+                        <div>
+                          <strong>Audit trail:</strong> Signing records the
+                          exact version text you see and the name you type.
+                          Staff can also record a paper signature from the
+                          student compliance screen.
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="review-question">
+            <strong>Review question:</strong> Should signing require scrolling
+            to the end of the document before the signature field is enabled?
+          </div>
+        </section>
+        <section class="screen-review" id="portal-account">
+          <div class="screen-review-head">
+            <div>
+              <div class="v2-kicker">Member portal · 03</div>
+              <h2>
+                3. Portal — details, preferences & invoices
+                <span class="route-pill">/portal (account/details)</span>
+              </h2>
+              <p class="screen-lead">
+                Let members keep contact details current and opt out of
+                non-essential email without exposing medical, billing or
+                identity fields.
+              </p>
+            </div>
+            <div class="review-badges">
+              <span class="badge primary">Proposed</span>
+            </div>
+          </div>
+          <div class="improve-points">
+            <div class="improve-card">
+              <strong
+                ><span class="num">1</span>Editable contact block with clear
+                scope</strong
+              >
+              <p>
+                Email, phone, address, emergency contact and guardian fields are
+                editable; identity/medical/status are read-only and labelled so
+                members know why.
+              </p>
+            </div>
+            <div class="improve-card">
+              <strong
+                ><span class="num">2</span>Preference switch explains
+                exclusions</strong
+              >
+              <p>
+                Email opt-out says payment reminders still send; preference
+                updates save inline with feedback.
+              </p>
+            </div>
+            <div class="improve-card">
+              <strong
+                ><span class="num">3</span>Invoices & documents as rows</strong
+              >
+              <p>
+                Downloadable invoice rows show number/date/status/balance;
+                documents list includes version and signed state.
+              </p>
+            </div>
+          </div>
+          <div class="screen-frame-wrap">
+            <div class="screen-frame-bar">
+              <span>Preview · desktop</span
+              ><span class="window-dots"
+                ><span></span><span></span><span></span
+              ></span>
+            </div>
+            <div class="screen-frame">
+              <div class="portal-preview">
+                <div class="portal-preview-top">
+                  <div class="brand">
+                    <span class="brand-mark"
+                      ><svg
+                        class="icon"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                      >
+                        <circle cx="12" cy="8" r="6" />
+                        <path d="M15.5 13 17 22l-5-3-5 3 1.5-9" /></svg></span
+                    ><span>Sakura Martial Arts Academy</span>
+                  </div>
+                  <div class="row">
+                    <span class="mini-sub"
+                      >Liam Carter · Karate · Green belt · Main Dojo</span
+                    ><span class="badge primary">Member portal</span
+                    ><span class="btn sm ghost"
+                      ><svg
+                        class="icon"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                      >
+                        <rect x="3" y="11" width="18" height="11" rx="2" />
+                        <path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg
+                      >Sign out</span
+                    >
+                  </div>
+                </div>
+                <div class="page">
+                  <div class="page-header">
+                    <div class="header-identity">
+                      <div class="header-icon">
+                        <svg
+                          class="icon"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          aria-hidden="true"
+                        >
+                          <path d="M12 20h9" />
+                          <path
+                            d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"
+                          />
+                        </svg>
+                      </div>
+                      <div>
+                        <h1 class="page-title">
+                          Member portal — details & preferences
+                        </h1>
+                        <p class="page-subtitle">
+                          Preview: Liam Carter signed in.
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="grid-sidebar">
+                    <div class="stack">
+                      <div class="card">
+                        <div class="card-header">
+                          <div><h3 class="card-title">Contact details</h3></div>
+                        </div>
+                        <div class="card-body">
+                          <div class="field-grid">
+                            <div class="field">
+                              <label>Email</label>
+                              <div class="input">
+                                <svg
+                                  class="icon"
+                                  viewBox="0 0 24 24"
+                                  fill="none"
+                                  stroke="currentColor"
+                                  stroke-width="2"
+                                  stroke-linecap="round"
+                                  stroke-linejoin="round"
+                                  aria-hidden="true"
+                                >
+                                  <rect
+                                    x="2"
+                                    y="4"
+                                    width="20"
+                                    height="16"
+                                    rx="2"
+                                  />
+                                  <path d="m22 7-10 6L2 7" /></svg
+                                ><span>liam.carter@sakura-demo.test</span>
+                              </div>
+                            </div>
+                            <div class="field">
+                              <label>Phone</label>
+                              <div class="input"><span>0400 100 101</span></div>
+                            </div>
+                            <div class="field full">
+                              <label>Street address</label>
+                              <div class="input">
+                                <span>31 Orchard Street</span>
+                              </div>
+                            </div>
+                            <div class="field">
+                              <label>City</label>
+                              <div class="input"><span>Springvale</span></div>
+                            </div>
+                            <div class="field">
+                              <label>State</label>
+                              <div class="input"><span>VIC</span></div>
+                            </div>
+                            <div class="field">
+                              <label>Postcode</label>
+                              <div class="input"><span>3171</span></div>
+                            </div>
+                            <div class="field">
+                              <label>Country</label>
+                              <div class="input"><span>Australia</span></div>
+                            </div>
+                            <div class="field full">
+                              <label>Emergency contact</label>
+                              <div class="input">
+                                <span>Emma Carter · 0400 100 111</span>
+                              </div>
+                            </div>
+                          </div>
+                          <div class="row between" style="margin-top: 10px">
+                            <span class="small muted"
+                              >Name, date of birth and medical details are
+                              managed by the dojo.</span
+                            >
+                            <div class="row">
+                              <span class="btn sm ghost">Reset</span
+                              ><span class="btn sm primary"
+                                ><svg
+                                  class="icon"
+                                  viewBox="0 0 24 24"
+                                  fill="none"
+                                  stroke="currentColor"
+                                  stroke-width="2"
+                                  stroke-linecap="round"
+                                  stroke-linejoin="round"
+                                  aria-hidden="true"
+                                >
+                                  <path d="M20 6 9 17l-5-5" /></svg
+                                >Save contact details</span
+                              >
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="card">
+                        <div class="card-header">
+                          <div>
+                            <h3 class="card-title">Email preferences</h3>
+                          </div>
+                        </div>
+                        <div class="card-body">
+                          <label class="checkbox-row"
+                            ><span class="checkbox checked"
+                              ><svg
+                                class="icon"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                aria-hidden="true"
+                              >
+                                <path d="M20 6 9 17l-5-5" /></svg></span
+                            ><span
+                              ><strong>Receive non-essential emails</strong>
+                              <div class="mini-sub">
+                                Class reminders, birthday wishes, trial
+                                follow-ups and agreement reminders. Payment
+                                reminders are transactional and always sent.
+                              </div></span
+                            ></label
+                          >
+                          <div class="row" style="margin-top: 8px">
+                            <span class="btn sm outline"
+                              ><svg
+                                class="icon"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                aria-hidden="true"
+                              >
+                                <path d="M20 6 9 17l-5-5" /></svg
+                              >Save preferences</span
+                            >
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="stack">
+                      <div class="card">
+                        <div class="card-header">
+                          <div><h3 class="card-title">Invoices</h3></div>
+                        </div>
+                        <div class="card-body">
+                          <div class="mini-list">
+                            <div class="mini-row">
+                              <div class="grow">
+                                <div class="mini-title">
+                                  #9033 · $85.00
+                                  <span class="badge success">Paid</span>
+                                </div>
+                                <div class="mini-sub">
+                                  Issued 22 Nov 2026 · Club uniform and green
+                                  belt set
+                                </div>
+                              </div>
+                              <span class="btn sm ghost"
+                                ><svg
+                                  class="icon"
+                                  viewBox="0 0 24 24"
+                                  fill="none"
+                                  stroke="currentColor"
+                                  stroke-width="2"
+                                  stroke-linecap="round"
+                                  stroke-linejoin="round"
+                                  aria-hidden="true"
+                                >
+                                  <path
+                                    d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"
+                                  />
+                                  <path d="m7 10 5 5 5-5M12 15V3" /></svg
+                                >PDF</span
+                              >
+                            </div>
+                            <div class="mini-row">
+                              <div class="grow">
+                                <div class="mini-title">
+                                  #9040 · $180.00
+                                  <span class="badge info">Open</span>
+                                </div>
+                                <div class="mini-sub">
+                                  Issued 01 Dec 2026 · due 15 Dec 2026
+                                </div>
+                              </div>
+                              <span class="btn sm ghost"
+                                ><svg
+                                  class="icon"
+                                  viewBox="0 0 24 24"
+                                  fill="none"
+                                  stroke="currentColor"
+                                  stroke-width="2"
+                                  stroke-linecap="round"
+                                  stroke-linejoin="round"
+                                  aria-hidden="true"
+                                >
+                                  <path
+                                    d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"
+                                  />
+                                  <path d="m7 10 5 5 5-5M12 15V3" /></svg
+                                >PDF</span
+                              >
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="card">
+                        <div class="card-header">
+                          <div>
+                            <h3 class="card-title">Read-only record</h3>
+                          </div>
+                        </div>
+                        <div class="card-body">
+                          <div class="mini-list">
+                            <div class="mini-row">
+                              <span class="mini-sub">Student</span
+                              ><strong>Liam Carter</strong>
+                            </div>
+                            <div class="mini-row">
+                              <span class="mini-sub">Status</span
+                              ><span class="badge success">Active</span>
+                            </div>
+                            <div class="mini-row">
+                              <span class="mini-sub">Disciplines</span
+                              ><strong>Karate</strong>
+                            </div>
+                            <div class="mini-row">
+                              <span class="mini-sub">Primary dojo</span
+                              ><strong>Main Dojo</strong>
+                            </div>
+                          </div>
+                          <p class="diagram-note">
+                            Contact the dojo to change identity, discipline or
+                            medical details.
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="review-question">
+            <strong>Review question:</strong> Should members be able to update
+            their own emergency contact here, or should that stay staff-only for
+            safeguarding?
+          </div>
+        </section>
+        <section class="screen-review" id="learn-home">
+          <div class="screen-review-head">
+            <div>
+              <div class="v2-kicker">Learning portal · 04</div>
+              <h2>
+                4. Learning portal — home & menu
+                <span class="route-pill">/learn</span>
+              </h2>
+              <p class="screen-lead">
+                Keep the locked constrained layout, but make the home page feel
+                like a learning hub: current rank, next lesson and clear
+                navigation.
+              </p>
+            </div>
+            <div class="review-badges">
+              <span class="badge primary">Proposed</span>
+            </div>
+          </div>
+          <div class="improve-points">
+            <div class="improve-card">
+              <strong
+                ><span class="num">1</span>Constrained shell with learner
+                context</strong
+              >
+              <p>
+                Brand, child switcher, language and account actions stay in the
+                header; the 220px menu and 960px max width respect the locked
+                /learn decision.
+              </p>
+            </div>
+            <div class="improve-card">
+              <strong
+                ><span class="num">2</span>Welcome page becomes a
+                dashboard</strong
+              >
+              <p>
+                Home page shows a short welcome, rank/course shortcuts and
+                “continue where you left off” (or next recommended unlocked
+                page).
+              </p>
+            </div>
+            <div class="improve-card">
+              <strong
+                ><span class="num">3</span>Locked nav items explain
+                themselves</strong
+              >
+              <p>
+                Locked pages show a lock icon and a tooltip/description of the
+                required rank instead of being hidden without context.
+              </p>
+            </div>
+          </div>
+          <div class="screen-frame-wrap">
+            <div class="screen-frame-bar">
+              <span>Preview · desktop</span
+              ><span class="window-dots"
+                ><span></span><span></span><span></span
+              ></span>
+            </div>
+            <div class="screen-frame">
+              <div class="learn-shell">
+                <div class="learn-top">
+                  <div class="brand">
+                    <span class="brand-mark"
+                      ><svg
+                        class="icon"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                      >
+                        <circle cx="12" cy="8" r="6" />
+                        <path d="M15.5 13 17 22l-5-3-5 3 1.5-9" /></svg></span
+                    ><span>Sakura Martial Arts Academy</span>
+                  </div>
+                  <div class="row">
+                    <span class="badge neutral">Maya Patel</span
+                    ><span class="badge neutral">English</span
+                    ><span class="btn sm outline"
+                      ><svg
+                        class="icon"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path d="M5 12h14M12 5l7 7-7 7" /></svg
+                      >Open member portal</span
+                    ><span class="btn sm outline"
+                      ><svg
+                        class="icon"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+                        <circle cx="12" cy="7" r="4" /></svg
+                      >Account</span
+                    ><span class="btn sm outline"
+                      ><svg
+                        class="icon"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                      >
+                        <rect x="3" y="11" width="18" height="11" rx="2" />
+                        <path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg
+                      >Sign out</span
+                    >
+                  </div>
+                </div>
+                <div class="learn-wrap">
+                  <aside class="learn-nav">
+                    <a class="active">Home</a>
+                    <div class="nav-group-title">Curriculum</div>
+                    <a>Karate basics</a
+                    ><a
+                      >Advanced kata
+                      <svg
+                        class="icon"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                      >
+                        <rect x="3" y="11" width="18" height="11" rx="2" />
+                        <path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg></a
+                    ><a>Jujitsu ground</a>
+                    <div class="nav-group-title">Dojo life</div>
+                    <a>Etiquette</a><a>Timetable</a>
+                  </aside>
+                  <div class="prose">
+                    <div class="portal-hero" style="margin-bottom: 14px">
+                      <div
+                        class="mini-sub"
+                        style="
+                          color: rgba(255, 255, 255, 0.75);
+                          text-transform: uppercase;
+                          letter-spacing: 0.08em;
+                        "
+                      >
+                        Home
+                      </div>
+                      <h1 style="margin: 5px 0 0; font-size: 22px">
+                        Welcome to Sakura Martial Arts
+                      </h1>
+                      <p style="margin: 5px 0 0">
+                        Karate · Blue belt · Jujitsu · Green belt
+                      </p>
+                    </div>
+                    <h1 style="font-size: 19px">Start here</h1>
+                    <p>
+                      We are glad you are here. This page is the home for
+                      members and families.
+                    </p>
+                    <div class="split-2">
+                      <div class="card">
+                        <div class="card-body">
+                          <div class="mini-sub">CONTINUE</div>
+                          <div class="mini-title" style="margin-top: 4px">
+                            Advanced kata &amp; bunkai
+                          </div>
+                          <div class="mini-sub">
+                            Heian Godan, Bassai Dai and bunkai.
+                          </div>
+                          <div class="row" style="margin-top: 8px">
+                            <span class="btn sm primary"
+                              ><svg
+                                class="icon"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                aria-hidden="true"
+                              >
+                                <path d="M5 12h14M12 5l7 7-7 7" /></svg
+                              >Open page</span
+                            >
+                          </div>
+                        </div>
+                      </div>
+                      <div class="card">
+                        <div class="card-body">
+                          <div class="mini-sub">YOUR SCHEDULE</div>
+                          <div class="mini-title" style="margin-top: 4px">
+                            Next class: Karate Advanced
+                          </div>
+                          <div class="mini-sub">
+                            Mon 28 Dec · 18:00 · Main Dojo
+                          </div>
+                          <div class="row" style="margin-top: 8px">
+                            <span class="btn sm outline"
+                              ><svg
+                                class="icon"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                aria-hidden="true"
+                              >
+                                <rect
+                                  x="3"
+                                  y="4"
+                                  width="18"
+                                  height="18"
+                                  rx="2"
+                                />
+                                <path d="M16 2v4M8 2v4M3 10h18" /></svg
+                              >View timetable</span
+                            >
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <h2>What to bring</h2>
+                    <ul>
+                      <li>Clean training uniform (gi) and a water bottle</li>
+                      <li>Belt and grading book</li>
+                      <li>Any approved protective gear for sparring</li>
+                    </ul>
+                    <blockquote>
+                      If you are ever unsure about a technique, ask your
+                      instructor before practising it at home.
+                    </blockquote>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="review-question">
+            <strong>Review question:</strong> Should the learning home show a
+            course-like progress list, or keep it as a single editable home page
+            with links?
+          </div>
+        </section>
+        <section class="screen-review" id="learn-page">
+          <div class="screen-review-head">
+            <div>
+              <div class="v2-kicker">Learning portal · 05</div>
+              <h2>
+                5. Learning portal — content page
+                <span class="route-pill">/learn/[slug]</span>
+              </h2>
+              <p class="screen-lead">
+                Keep the reading experience calm and focused, with clear
+                rank/lock context, accessible video and a simple way back to the
+                menu or next page.
+              </p>
+            </div>
+            <div class="review-badges">
+              <span class="badge primary">Proposed</span>
+            </div>
+          </div>
+          <div class="improve-points">
+            <div class="improve-card">
+              <strong><span class="num">1</span>Readable content header</strong>
+              <p>
+                Page title, summary, estimated read time and access state sit
+                above the body; optional video is a proper accessible embed with
+                caption.
+              </p>
+            </div>
+            <div class="improve-card">
+              <strong
+                ><span class="num">2</span>Locked state explains the
+                path</strong
+              >
+              <p>
+                A locked page shows the required discipline/rank, current rank
+                and “ask your instructor” guidance, with links to unlocked
+                material.
+              </p>
+            </div>
+            <div class="improve-card">
+              <strong
+                ><span class="num">3</span>Next/previous navigation</strong
+              >
+              <p>
+                Bottom navigation moves between available sibling pages so
+                learners can progress without returning to the menu.
+              </p>
+            </div>
+          </div>
+          <div class="screen-frame-wrap">
+            <div class="screen-frame-bar">
+              <span>Preview · desktop</span
+              ><span class="window-dots"
+                ><span></span><span></span><span></span
+              ></span>
+            </div>
+            <div class="screen-frame">
+              <div class="learn-shell">
+                <div class="learn-top">
+                  <div class="brand">
+                    <span class="brand-mark"
+                      ><svg
+                        class="icon"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                      >
+                        <circle cx="12" cy="8" r="6" />
+                        <path d="M15.5 13 17 22l-5-3-5 3 1.5-9" /></svg></span
+                    ><span>Sakura Martial Arts Academy</span>
+                  </div>
+                  <div class="row">
+                    <span class="badge neutral">Maya Patel</span
+                    ><span class="badge neutral">English</span
+                    ><span class="btn sm outline"
+                      ><svg
+                        class="icon"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path d="M5 12h14M12 5l7 7-7 7" /></svg
+                      >Open member portal</span
+                    ><span class="btn sm outline"
+                      ><svg
+                        class="icon"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+                        <circle cx="12" cy="7" r="4" /></svg
+                      >Account</span
+                    ><span class="btn sm outline"
+                      ><svg
+                        class="icon"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                      >
+                        <rect x="3" y="11" width="18" height="11" rx="2" />
+                        <path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg
+                      >Sign out</span
+                    >
+                  </div>
+                </div>
+                <div class="learn-wrap">
+                  <aside class="learn-nav">
+                    <a class="active">Home</a>
+                    <div class="nav-group-title">Curriculum</div>
+                    <a>Karate basics</a
+                    ><a
+                      >Advanced kata
+                      <svg
+                        class="icon"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                      >
+                        <rect x="3" y="11" width="18" height="11" rx="2" />
+                        <path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg></a
+                    ><a>Jujitsu ground</a>
+                    <div class="nav-group-title">Dojo life</div>
+                    <a>Etiquette</a><a>Timetable</a>
+                  </aside>
+                  <div class="prose">
+                    <div class="row between" style="margin-bottom: 8px">
+                      <div>
+                        <div class="mini-sub">CURRICULUM</div>
+                        <h1 style="margin: 4px 0 0">
+                          Advanced kata &amp; bunkai
+                        </h1>
+                        <div class="mini-sub" style="margin-top: 4px">
+                          Senior Karate material: Heian Godan, Bassai Dai and
+                          practical bunkai.
+                        </div>
+                      </div>
+                      <span class="badge primary">Blue belt+</span>
+                    </div>
+                    <div
+                      class="card"
+                      style="box-shadow: none; margin-bottom: 12px"
+                    >
+                      <div class="card-body">
+                        <div class="row between">
+                          <strong>Video: Bassai Dai walkthrough</strong
+                          ><span class="badge neutral">Unlisted YouTube</span>
+                        </div>
+                        <div
+                          style="
+                            margin-top: 8px;
+                            border-radius: 10px;
+                            background: #111827;
+                            color: #e5e7eb;
+                            display: grid;
+                            place-items: center;
+                            height: 130px;
+                          "
+                        >
+                          <svg
+                            class="icon"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true"
+                          >
+                            <polygon points="6 3 20 12 6 21 6 3" /></svg
+                          ><span
+                            class="mini-sub"
+                            style="color: #9ca3af; margin-left: 5px"
+                            >Video preview · captions included</span
+                          >
+                        </div>
+                      </div>
+                    </div>
+                    <p>
+                      This material is for
+                      <strong>Blue belt and above</strong> in Karate (selected
+                      students may be granted early access by an instructor).
+                    </p>
+                    <h2>Kata list</h2>
+                    <ul>
+                      <li>Heian Nidan, Sandan, Yondan and Godan</li>
+                      <li>Tekki Shodan</li>
+                      <li>Bassai Dai</li>
+                    </ul>
+                    <h2>Bunkai practice</h2>
+                    <p>
+                      Work with a partner at slow speed. Agree the attack and
+                      the stop signal before starting.
+                    </p>
+                    <blockquote>
+                      Bunkai is application, not fighting. Control the distance
+                      and protect your partner.
+                    </blockquote>
+                    <div
+                      class="row between"
+                      style="
+                        margin-top: 16px;
+                        padding-top: 12px;
+                        border-top: 1px solid var(--border);
+                      "
+                    >
+                      <span class="mini-sub">← Karate basics</span
+                      ><span class="btn sm outline">Jujitsu ground →</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="review-question">
+            <strong>Review question:</strong> Do learners need progress
+            ticks/completion tracking per page, or is the rank-gated library
+            enough?
+          </div>
+        </section>
+        <section class="screen-review" id="learn-schedule">
+          <div class="screen-review-head">
+            <div>
+              <div class="v2-kicker">Learning portal · 06</div>
+              <h2>
+                6. Learning portal — schedule
+                <span class="route-pill">/learn/schedule</span>
+              </h2>
+              <p class="screen-lead">
+                Show the timetable derived from a learner’s disciplines and
+                locations, with a quick way back to the portal and calendar
+                export.
+              </p>
+            </div>
+            <div class="review-badges">
+              <span class="badge primary">Proposed</span>
+            </div>
+          </div>
+          <div class="improve-points">
+            <div class="improve-card">
+              <strong
+                ><span class="num">1</span>Weekly + upcoming in one view</strong
+              >
+              <p>
+                A compact weekly grid lists day/time/class/location/coach,
+                followed by the next 14 days of actual sessions with cancelled
+                states.
+              </p>
+            </div>
+            <div class="improve-card">
+              <strong
+                ><span class="num">2</span>Calendar download + empty scope
+                guidance</strong
+              >
+              <p>
+                ICS download is prominent; if a student has no
+                location/discipline links, explain how to fix it instead of
+                showing an empty grid.
+              </p>
+            </div>
+            <div class="improve-card">
+              <strong
+                ><span class="num">3</span>Child switcher updates
+                schedule</strong
+              >
+              <p>
+                Switching child reloads that student’s timetable with a clear
+                context label.
+              </p>
+            </div>
+          </div>
+          <div class="screen-frame-wrap">
+            <div class="screen-frame-bar">
+              <span>Preview · desktop</span
+              ><span class="window-dots"
+                ><span></span><span></span><span></span
+              ></span>
+            </div>
+            <div class="screen-frame">
+              <div class="learn-shell">
+                <div class="learn-top">
+                  <div class="brand">
+                    <span class="brand-mark"
+                      ><svg
+                        class="icon"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                      >
+                        <circle cx="12" cy="8" r="6" />
+                        <path d="M15.5 13 17 22l-5-3-5 3 1.5-9" /></svg></span
+                    ><span>Sakura Martial Arts Academy</span>
+                  </div>
+                  <div class="row">
+                    <span class="badge neutral">Maya Patel</span
+                    ><span class="badge neutral">English</span
+                    ><span class="btn sm outline"
+                      ><svg
+                        class="icon"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path d="M5 12h14M12 5l7 7-7 7" /></svg
+                      >Open member portal</span
+                    ><span class="btn sm outline"
+                      ><svg
+                        class="icon"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+                        <circle cx="12" cy="7" r="4" /></svg
+                      >Account</span
+                    ><span class="btn sm outline"
+                      ><svg
+                        class="icon"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                      >
+                        <rect x="3" y="11" width="18" height="11" rx="2" />
+                        <path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg
+                      >Sign out</span
+                    >
+                  </div>
+                </div>
+                <div class="learn-wrap">
+                  <aside class="learn-nav">
+                    <a class="active">Home</a>
+                    <div class="nav-group-title">Curriculum</div>
+                    <a>Karate basics</a
+                    ><a
+                      >Advanced kata
+                      <svg
+                        class="icon"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                      >
+                        <rect x="3" y="11" width="18" height="11" rx="2" />
+                        <path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg></a
+                    ><a>Jujitsu ground</a>
+                    <div class="nav-group-title">Dojo life</div>
+                    <a>Etiquette</a><a>Timetable</a>
+                  </aside>
+                  <div class="prose">
+                    <div class="row between">
+                      <div>
+                        <div class="mini-sub">DOJO LIFE</div>
+                        <h1 style="margin: 4px 0 0">Class timetable</h1>
+                        <div class="mini-sub" style="margin-top: 4px">
+                          Maya Patel · Karate and Jujitsu at Main Dojo and
+                          Northside Dojo.
+                        </div>
+                      </div>
+                      <div class="row">
+                        <span class="btn sm outline"
+                          ><svg
+                            class="icon"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true"
+                          >
+                            <rect x="3" y="4" width="18" height="18" rx="2" />
+                            <path d="M16 2v4M8 2v4M3 10h18" /></svg
+                          >Download .ics</span
+                        >
+                      </div>
+                    </div>
+                    <h2>Weekly timetable</h2>
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>Day</th>
+                          <th>Time</th>
+                          <th>Class</th>
+                          <th>Location</th>
+                          <th>Coach</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr>
+                          <td>Mon</td>
+                          <td>18:00</td>
+                          <td>Northside Jujitsu</td>
+                          <td>Northside Dojo</td>
+                          <td>Hana Sato</td>
+                        </tr>
+                        <tr>
+                          <td>Mon</td>
+                          <td>19:00</td>
+                          <td>Northside Karate Adults</td>
+                          <td>Northside Dojo</td>
+                          <td>Hana Sato</td>
+                        </tr>
+                        <tr>
+                          <td>Tue</td>
+                          <td>18:30</td>
+                          <td>Jujitsu Ground Game</td>
+                          <td>Main Dojo</td>
+                          <td>Hana Sato</td>
+                        </tr>
+                        <tr>
+                          <td>Wed</td>
+                          <td>18:00</td>
+                          <td>Northside Jujitsu</td>
+                          <td>Northside Dojo</td>
+                          <td>Hana Sato</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                    <h2>Upcoming classes</h2>
+                    <div class="stack-tight">
+                      <div class="mini-row">
+                        <div class="grow">
+                          <div class="mini-title">
+                            Sun 27 Dec · 19:30 · Jujitsu Ground Game
+                          </div>
+                          <div class="mini-sub">Main Dojo · Hana Sato</div>
+                        </div>
+                        <span class="badge info">Scheduled</span>
+                      </div>
+                      <div class="mini-row">
+                        <div class="grow">
+                          <div class="mini-title">
+                            Tue 29 Dec · 18:30 · Jujitsu Ground Game
+                          </div>
+                          <div class="mini-sub">Main Dojo · Hana Sato</div>
+                        </div>
+                        <span class="badge info">Scheduled</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="review-question">
+            <strong>Review question:</strong> Should the learning schedule
+            include class cancellation notices, or only the generated schedule?
+          </div>
+        </section>
+        <section class="screen-review" id="learn-auth">
+          <div class="screen-review-head">
+            <div>
+              <div class="v2-kicker">Learning portal · 07</div>
+              <h2>
+                7. Learner auth & account
+                <span class="route-pill"
+                  >/learn/login, /invite/[token], /account</span
+                >
+              </h2>
+              <p class="screen-lead">
+                Keep learner identity separate and low-friction: password or
+                magic link, invite acceptance, password reset and account
+                details share one calm branded shell.
+              </p>
+            </div>
+            <div class="review-badges">
+              <span class="badge primary">Proposed</span>
+            </div>
+          </div>
+          <div class="improve-points">
+            <div class="improve-card">
+              <strong
+                ><span class="num">1</span>One auth shell with modes</strong
+              >
+              <p>
+                Password sign-in, magic link, invite acceptance, forgot/reset
+                and account page share the same constrained BrandMark card and
+                consistent validation/feedback.
+              </p>
+            </div>
+            <div class="improve-card">
+              <strong
+                ><span class="num">2</span>Magic link makes purpose
+                explicit</strong
+              >
+              <p>
+                Clear explanation of when a sign-in link is emailed, expiry and
+                spam-folder note; no dummy password errors.
+              </p>
+            </div>
+            <div class="improve-card">
+              <strong
+                ><span class="num">3</span>Account page shows learner
+                scope</strong
+              >
+              <p>
+                Shows linked student/household, email, password state and
+                sign-out; avoids staff settings or admin links.
+              </p>
+            </div>
+          </div>
+          <div class="screen-frame-wrap">
+            <div class="screen-frame-bar">
+              <span>Preview · desktop</span
+              ><span class="window-dots"
+                ><span></span><span></span><span></span
+              ></span>
+            </div>
+            <div class="screen-frame">
+              <div class="learn-shell">
+                <div class="learn-top">
+                  <div class="brand">
+                    <span class="brand-mark"
+                      ><svg
+                        class="icon"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                      >
+                        <circle cx="12" cy="8" r="6" />
+                        <path d="M15.5 13 17 22l-5-3-5 3 1.5-9" /></svg></span
+                    ><span>Sakura Martial Arts Academy</span>
+                  </div>
+                  <div class="row">
+                    <span class="badge neutral">English</span>
+                  </div>
+                </div>
+                <div
+                  style="max-width: 420px; margin: 24px auto; padding: 0 16px"
+                >
+                  <div class="card">
+                    <div class="card-body">
+                      <div
+                        class="mini-sub"
+                        style="
+                          text-transform: uppercase;
+                          letter-spacing: 0.08em;
+                        "
+                      >
+                        Learning portal
+                      </div>
+                      <h1 style="margin: 6px 0 4px; font-size: 21px">
+                        Sign in to learn
+                      </h1>
+                      <p class="mini-sub" style="margin: 0 0 12px">
+                        Use the email address your dojo invited. Staff accounts
+                        sign in at the main login.
+                      </p>
+                      <div class="field-grid">
+                        <div class="field full">
+                          <label>Email</label>
+                          <div class="input">
+                            <svg
+                              class="icon"
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              stroke-width="2"
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              aria-hidden="true"
+                            >
+                              <rect x="2" y="4" width="20" height="16" rx="2" />
+                              <path d="m22 7-10 6L2 7" /></svg
+                            ><span>maya.patel@sakura-demo.test</span>
+                          </div>
+                        </div>
+                        <div class="field full">
+                          <label>Password</label>
+                          <div class="input">
+                            <svg
+                              class="icon"
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              stroke-width="2"
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              aria-hidden="true"
+                            >
+                              <rect
+                                x="3"
+                                y="11"
+                                width="18"
+                                height="11"
+                                rx="2"
+                              />
+                              <path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg
+                            ><span>••••••••••••</span>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="row between" style="margin-top: 10px">
+                        <span class="small muted">Forgot password?</span
+                        ><span class="btn sm primary"
+                          ><svg
+                            class="icon"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true"
+                          >
+                            <path d="M5 12h14M12 5l7 7-7 7" /></svg
+                          >Sign in</span
+                        >
+                      </div>
+                      <div class="divider" style="margin: 13px 0"></div>
+                      <div class="mini-list">
+                        <div class="mini-row">
+                          <div class="grow">
+                            <div class="mini-title">
+                              Email me a sign-in link instead
+                            </div>
+                            <div class="mini-sub">
+                              No password needed · single use · expires in 15
+                              minutes
+                            </div>
+                          </div>
+                          <span class="btn sm outline"
+                            ><svg
+                              class="icon"
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              stroke-width="2"
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              aria-hidden="true"
+                            >
+                              <rect x="2" y="4" width="20" height="16" rx="2" />
+                              <path d="m22 7-10 6L2 7" /></svg
+                            >Send link</span
+                          >
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="info-callout neutral" style="margin-top: 12px">
+                    <div class="callout-icon">i</div>
+                    <div>
+                      New learner? Open the invite link from your dojo email to
+                      create your password.
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="review-question">
+            <strong>Review question:</strong> Should learner sign-in default to
+            email + password or to a magic link, with the other as a secondary
+            option?
+          </div>
+        </section>
+        <section class="screen-review" id="booking">
+          <div class="screen-review-head">
+            <div>
+              <div class="v2-kicker">Public surface · 08</div>
+              <h2>
+                8. Public trial booking <span class="route-pill">/book</span>
+              </h2>
+              <p class="screen-lead">
+                A prospect should be able to book a trial in under a minute,
+                with clear class choice, adult/child handling and a confident
+                success state.
+              </p>
+            </div>
+            <div class="review-badges">
+              <span class="badge primary">Proposed</span>
+            </div>
+          </div>
+          <div class="improve-points">
+            <div class="improve-card">
+              <strong><span class="num">1</span>3-step guided flow</strong>
+              <p>
+                1) Choose location/discipline/class/date, 2) contact details
+                (guardian fields for a child), 3) review & confirm; progress is
+                obvious and mobile-first.
+              </p>
+            </div>
+            <div class="improve-card">
+              <strong
+                ><span class="num">2</span>Class cards show capacity &
+                time</strong
+              >
+              <p>
+                Future sessions display date, time, coach, remaining trial
+                spots; full slots explain and offer other sessions.
+              </p>
+            </div>
+            <div class="improve-card">
+              <strong
+                ><span class="num">3</span>Success state with next steps</strong
+              >
+              <p>
+                After booking, show the class details, confirmation email note
+                and a link to the member portal or add-to-calendar.
+              </p>
+            </div>
+          </div>
+          <div class="screen-frame-wrap">
+            <div class="screen-frame-bar">
+              <span>Preview · desktop</span
+              ><span class="window-dots"
+                ><span></span><span></span><span></span
+              ></span>
+            </div>
+            <div class="screen-frame">
+              <div class="learn-shell">
+                <div class="learn-top">
+                  <div class="brand">
+                    <span class="brand-mark"
+                      ><svg
+                        class="icon"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                      >
+                        <circle cx="12" cy="8" r="6" />
+                        <path d="M15.5 13 17 22l-5-3-5 3 1.5-9" /></svg></span
+                    ><span>Sakura Martial Arts Academy</span>
+                  </div>
+                  <div class="row">
+                    <span class="badge neutral">English</span
+                    ><span class="btn sm ghost"
+                      ><svg
+                        class="icon"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                      >
+                        <rect x="3" y="11" width="18" height="11" rx="2" />
+                        <path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg
+                      >Staff sign in</span
+                    >
+                  </div>
+                </div>
+                <div style="max-width: 980px; margin: 0 auto; padding: 18px">
+                  <div class="portal-hero">
+                    <div
+                      class="mini-sub"
+                      style="
+                        color: rgba(255, 255, 255, 0.75);
+                        text-transform: uppercase;
+                        letter-spacing: 0.08em;
+                      "
+                    >
+                      Free trial class
+                    </div>
+                    <h1 style="margin: 5px 0 0; font-size: 24px">
+                      Book a free trial class at Sakura Martial Arts
+                    </h1>
+                    <p style="margin: 5px 0 0">
+                      Karate and Jujitsu for kids, teens and adults. Your first
+                      class is free — no experience needed.
+                    </p>
+                  </div>
+                  <div class="stepper" style="margin-top: 14px">
+                    <span class="step-pill done">✓ 1. Choose class</span
+                    ><span class="step-pill active">2. Your details</span
+                    ><span class="step-pill">3. Review</span>
+                  </div>
+                  <div class="split-2">
+                    <div class="stack">
+                      <div class="card">
+                        <div class="card-header">
+                          <div><h3 class="card-title">Choose a class</h3></div>
+                        </div>
+                        <div class="card-body">
+                          <div class="field-grid">
+                            <div class="field">
+                              <label>Location</label>
+                              <div class="select-like">
+                                <span>Main Dojo</span
+                                ><svg
+                                  class="icon"
+                                  viewBox="0 0 24 24"
+                                  fill="none"
+                                  stroke="currentColor"
+                                  stroke-width="2"
+                                  stroke-linecap="round"
+                                  stroke-linejoin="round"
+                                  aria-hidden="true"
+                                >
+                                  <path d="m9 18 6-6-6-6" />
+                                </svg>
+                              </div>
+                            </div>
+                            <div class="field">
+                              <label>Discipline</label>
+                              <div class="select-like">
+                                <span>Karate</span
+                                ><svg
+                                  class="icon"
+                                  viewBox="0 0 24 24"
+                                  fill="none"
+                                  stroke="currentColor"
+                                  stroke-width="2"
+                                  stroke-linecap="round"
+                                  stroke-linejoin="round"
+                                  aria-hidden="true"
+                                >
+                                  <path d="m9 18 6-6-6-6" />
+                                </svg>
+                              </div>
+                            </div>
+                          </div>
+                          <div class="mini-list" style="margin-top: 9px">
+                            <div
+                              class="mini-row"
+                              style="
+                                border-color: var(--primary);
+                                background: var(--primary-soft);
+                              "
+                            >
+                              <div class="grow">
+                                <div class="mini-title">
+                                  Karate Fundamentals · Sun 27 Dec
+                                </div>
+                                <div class="mini-sub">
+                                  17:30–18:30 · Marcus Silva · 2 trial spots
+                                  left
+                                </div>
+                              </div>
+                              <span class="badge primary">Selected</span>
+                            </div>
+                            <div class="mini-row">
+                              <div class="grow">
+                                <div class="mini-title">
+                                  Karate Fundamentals · Mon 28 Dec
+                                </div>
+                                <div class="mini-sub">
+                                  16:00–17:00 · Marcus Silva · 4 spots left
+                                </div>
+                              </div>
+                              <span class="btn sm ghost">Select</span>
+                            </div>
+                            <div class="mini-row" style="opacity: 0.65">
+                              <div class="grow">
+                                <div class="mini-title">
+                                  Jujitsu Ground Game · Sun 27 Dec
+                                </div>
+                                <div class="mini-sub">
+                                  19:30–21:00 · Hana Sato · Fully booked
+                                </div>
+                              </div>
+                              <span class="badge neutral">Full</span>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="stack">
+                      <div class="card">
+                        <div class="card-header">
+                          <div><h3 class="card-title">Your details</h3></div>
+                        </div>
+                        <div class="card-body">
+                          <div class="row" style="gap: 6px">
+                            <span class="badge primary">For myself</span
+                            ><span class="badge neutral">For my child</span>
+                          </div>
+                          <div class="field-grid" style="margin-top: 9px">
+                            <div class="field">
+                              <label>First name</label>
+                              <div class="input"><span>Jordan</span></div>
+                            </div>
+                            <div class="field">
+                              <label>Last name</label>
+                              <div class="input"><span>Lee</span></div>
+                            </div>
+                            <div class="field">
+                              <label>Email</label>
+                              <div class="input">
+                                <svg
+                                  class="icon"
+                                  viewBox="0 0 24 24"
+                                  fill="none"
+                                  stroke="currentColor"
+                                  stroke-width="2"
+                                  stroke-linecap="round"
+                                  stroke-linejoin="round"
+                                  aria-hidden="true"
+                                >
+                                  <rect
+                                    x="2"
+                                    y="4"
+                                    width="20"
+                                    height="16"
+                                    rx="2"
+                                  />
+                                  <path d="m22 7-10 6L2 7" /></svg
+                                ><span>jordan.lee@example.com</span>
+                              </div>
+                            </div>
+                            <div class="field">
+                              <label>Phone</label>
+                              <div class="input"><span>0400 100 120</span></div>
+                            </div>
+                          </div>
+                          <p class="diagram-note">
+                            Child bookings ask for guardian name/email/phone
+                            instead; confirmation goes to that contact.
+                          </p>
+                          <div class="row between" style="margin-top: 12px">
+                            <span class="btn sm ghost">Back</span
+                            ><span class="btn sm primary"
+                              ><svg
+                                class="icon"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                aria-hidden="true"
+                              >
+                                <path d="M5 12h14M12 5l7 7-7 7" /></svg
+                              >Review booking</span
+                            >
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="review-question">
+            <strong>Review question:</strong> Should prospects choose a specific
+            class/date (as today), or book a trial enquiry and let staff
+            schedule it?
+          </div>
+        </section>
+        <section class="screen-review" id="checkin">
+          <div class="screen-review-head">
+            <div>
+              <div class="v2-kicker">Public surface · 09</div>
+              <h2>
+                9. QR check-in kiosk
+                <span class="route-pill">/checkin/[token]</span>
+              </h2>
+              <p class="screen-lead">
+                The kiosk should work on a tablet at the door: few words, large
+                taps, immediate confirmation and a visible kiosk-mode toggle.
+              </p>
+            </div>
+            <div class="review-badges">
+              <span class="badge primary">Proposed</span>
+            </div>
+          </div>
+          <div class="improve-points">
+            <div class="improve-card">
+              <strong
+                ><span class="num">1</span>Session cards with live
+                counts</strong
+              >
+              <p>
+                Today’s sessions show taught-by, time and checked-in progress;
+                students appear as large tappable chips with checked state and
+                time.
+              </p>
+            </div>
+            <div class="improve-card">
+              <strong
+                ><span class="num">2</span>Tap-to-confirm with undo
+                window</strong
+              >
+              <p>
+                Checking in shows an instant confirmation toast/row state with a
+                short undo option; double taps are ignored.
+              </p>
+            </div>
+            <div class="improve-card">
+              <strong><span class="num">3</span>Kiosk affordance</strong>
+              <p>
+                Kiosk mode hides navigation and shows a clear exit/settings
+                control; location branding stays visible.
+              </p>
+            </div>
+          </div>
+          <div class="screen-frame-wrap">
+            <div class="screen-frame-bar">
+              <span>Preview · desktop</span
+              ><span class="window-dots"
+                ><span></span><span></span><span></span
+              ></span>
+            </div>
+            <div class="screen-frame">
+              <div class="kiosk-shell">
+                <div class="kiosk-card">
+                  <div class="row between">
+                    <div class="brand">
+                      <span class="brand-mark"
+                        ><svg
+                          class="icon"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          aria-hidden="true"
+                        >
+                          <circle cx="12" cy="8" r="6" />
+                          <path d="M15.5 13 17 22l-5-3-5 3 1.5-9" /></svg></span
+                      ><span>Main Dojo</span>
+                    </div>
+                    <div class="row">
+                      <span class="badge primary">Kiosk mode</span
+                      ><span class="btn sm ghost"
+                        ><svg
+                          class="icon"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          aria-hidden="true"
+                        >
+                          <rect x="3" y="11" width="18" height="11" rx="2" />
+                          <path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg
+                        >Exit kiosk</span
+                      >
+                    </div>
+                  </div>
+                  <h1 style="margin: 14px 0 2px; font-size: 21px">
+                    Tap your name to check in
+                  </h1>
+                  <p class="mini-sub" style="margin: 0 0 12px">
+                    Sunday 27 Dec · 2 classes today
+                  </p>
+                  <div class="card" style="margin-bottom: 10px">
+                    <div class="card-body">
+                      <div class="row between">
+                        <div>
+                          <div class="mini-title">Karate Fundamentals</div>
+                          <div class="mini-sub">17:30–18:30 · Marcus Silva</div>
+                        </div>
+                        <div style="text-align: right">
+                          <div class="mini-title">2 / 4</div>
+                          <div class="mini-sub">checked in</div>
+                        </div>
+                      </div>
+                      <div class="row" style="margin-top: 10px">
+                        <div class="progress">
+                          <div
+                            class="progress-fill success"
+                            style="width: 50%"
+                          ></div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="stack-tight">
+                    <div class="roster-chip checked">
+                      <div class="row">
+                        <span class="avatar mint sm">LC</span
+                        ><strong>Liam Carter</strong
+                        ><span class="badge success">Checked in 17:24</span>
+                      </div>
+                      <svg
+                        class="icon"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path d="M20 6 9 17l-5-5" />
+                      </svg>
+                    </div>
+                    <div class="roster-chip">
+                      <div class="row">
+                        <span class="avatar sm">MP</span
+                        ><strong>Maya Patel</strong>
+                      </div>
+                      <span class="btn sm primary"
+                        ><svg
+                          class="icon"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          aria-hidden="true"
+                        >
+                          <path d="M20 6 9 17l-5-5" /></svg
+                        >Check in</span
+                      >
+                    </div>
+                    <div class="roster-chip checked">
+                      <div class="row">
+                        <span class="avatar sm">OB</span
+                        ><strong>Oliver Bennett</strong
+                        ><span class="badge success">Checked in 17:26</span>
+                      </div>
+                      <svg
+                        class="icon"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path d="M20 6 9 17l-5-5" />
+                      </svg>
+                    </div>
+                    <div class="roster-chip">
+                      <div class="row">
+                        <span class="avatar sm">SR</span
+                        ><strong>Sofia Rossi</strong>
+                      </div>
+                      <span class="btn sm primary"
+                        ><svg
+                          class="icon"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          aria-hidden="true"
+                        >
+                          <path d="M20 6 9 17l-5-5" /></svg
+                        >Check in</span
+                      >
+                    </div>
+                  </div>
+                  <div class="info-callout neutral" style="margin-top: 12px">
+                    <div class="callout-icon">i</div>
+                    <div>
+                      Not on this list? Check in at the front desk — roster
+                      shows active/trial students at Main Dojo who train Karate.
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="review-question">
+            <strong>Review question:</strong> Should the kiosk allow undo for a
+            few seconds, and should it require staff confirmation for late
+            check-ins?
+          </div>
+        </section>
+        <section class="screen-review" id="staff-auth">
+          <div class="screen-review-head">
+            <div>
+              <div class="v2-kicker">Public surface · 10</div>
+              <h2>
+                10. Staff auth screens
+                <span class="route-pill"
+                  >/login, /setup, /forgot-password, /reset-password</span
+                >
+              </h2>
+              <p class="screen-lead">
+                Make the first and returning staff experience feel part of the
+                same product: one branded, centered card with clear states and
+                SSO buttons when configured.
+              </p>
+            </div>
+            <div class="review-badges">
+              <span class="badge primary">Proposed</span>
+            </div>
+          </div>
+          <div class="improve-points">
+            <div class="improve-card">
+              <strong
+                ><span class="num">1</span>Unified branded auth layout</strong
+              >
+              <p>
+                BrandMark, school name, one h1, supporting copy, form card and
+                language switcher share a consistent shell across login, setup,
+                forgot and reset.
+              </p>
+            </div>
+            <div class="improve-card">
+              <strong
+                ><span class="num">2</span>SSO + break-glass clarity</strong
+              >
+              <p>
+                SSO buttons sit above the local form when enabled with provider
+                labels; break-glass links show a one-time local form notice.
+              </p>
+            </div>
+            <div class="improve-card">
+              <strong><span class="num">3</span>Setup flow is welcoming</strong>
+              <p>
+                First-run setup explains it creates the owner Admin account,
+                shows password rules inline and signs in automatically on
+                success.
+              </p>
+            </div>
+          </div>
+          <div class="screen-frame-wrap">
+            <div class="screen-frame-bar">
+              <span>Preview · desktop</span
+              ><span class="window-dots"
+                ><span></span><span></span><span></span
+              ></span>
+            </div>
+            <div class="screen-frame">
+              <div class="learn-shell">
+                <div class="learn-top">
+                  <div class="brand">
+                    <span class="brand-mark"
+                      ><svg
+                        class="icon"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                      >
+                        <circle cx="12" cy="8" r="6" />
+                        <path d="M15.5 13 17 22l-5-3-5 3 1.5-9" /></svg></span
+                    ><span>Sakura Martial Arts Academy</span>
+                  </div>
+                  <div class="row">
+                    <span class="badge neutral">English</span>
+                  </div>
+                </div>
+                <div
+                  style="
+                    display: grid;
+                    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+                    gap: 14px;
+                    max-width: 820px;
+                    margin: 22px auto;
+                    padding: 0 16px;
+                  "
+                >
+                  <div class="card">
+                    <div class="card-body">
+                      <div
+                        class="mini-sub"
+                        style="
+                          text-transform: uppercase;
+                          letter-spacing: 0.08em;
+                        "
+                      >
+                        Staff sign in
+                      </div>
+                      <h1 style="margin: 6px 0 4px; font-size: 21px">
+                        Welcome back
+                      </h1>
+                      <p class="mini-sub" style="margin: 0 0 12px">
+                        Sign in with your staff account or school identity
+                        provider.
+                      </p>
+                      <div class="mini-list" style="margin-bottom: 11px">
+                        <div class="mini-row">
+                          <div class="row">
+                            <svg
+                              class="icon"
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              stroke-width="2"
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              aria-hidden="true"
+                            >
+                              <rect
+                                x="3"
+                                y="11"
+                                width="18"
+                                height="11"
+                                rx="2"
+                              />
+                              <path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg
+                            ><strong>Continue with Microsoft Entra ID</strong>
+                          </div>
+                          <span class="btn sm outline"
+                            ><svg
+                              class="icon"
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              stroke-width="2"
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              aria-hidden="true"
+                            >
+                              <path d="M5 12h14M12 5l7 7-7 7" /></svg
+                            >Sign in</span
+                          >
+                        </div>
+                        <div class="mini-row">
+                          <div class="row">
+                            <svg
+                              class="icon"
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              stroke-width="2"
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              aria-hidden="true"
+                            >
+                              <rect
+                                x="3"
+                                y="11"
+                                width="18"
+                                height="11"
+                                rx="2"
+                              />
+                              <path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg
+                            ><strong>Continue with Google Workspace</strong>
+                          </div>
+                          <span class="btn sm outline"
+                            ><svg
+                              class="icon"
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              stroke-width="2"
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              aria-hidden="true"
+                            >
+                              <path d="M5 12h14M12 5l7 7-7 7" /></svg
+                            >Sign in</span
+                          >
+                        </div>
+                      </div>
+                      <div class="divider" style="margin: 10px 0"></div>
+                      <div class="field-grid">
+                        <div class="field full">
+                          <label>Email</label>
+                          <div class="input">
+                            <svg
+                              class="icon"
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              stroke-width="2"
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              aria-hidden="true"
+                            >
+                              <rect x="2" y="4" width="20" height="16" rx="2" />
+                              <path d="m22 7-10 6L2 7" /></svg
+                            ><span>admin@sakura-demo.test</span>
+                          </div>
+                        </div>
+                        <div class="field full">
+                          <label>Password</label>
+                          <div class="input">
+                            <svg
+                              class="icon"
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              stroke-width="2"
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              aria-hidden="true"
+                            >
+                              <rect
+                                x="3"
+                                y="11"
+                                width="18"
+                                height="11"
+                                rx="2"
+                              />
+                              <path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg
+                            ><span>••••••••••••</span>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="row between" style="margin-top: 10px">
+                        <span class="small muted">Forgot password?</span
+                        ><span class="btn sm primary"
+                          ><svg
+                            class="icon"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true"
+                          >
+                            <path d="M5 12h14M12 5l7 7-7 7" /></svg
+                          >Sign in</span
+                        >
+                      </div>
+                    </div>
+                  </div>
+                  <div class="stack">
+                    <div class="card">
+                      <div class="card-body">
+                        <div
+                          class="mini-sub"
+                          style="
+                            text-transform: uppercase;
+                            letter-spacing: 0.08em;
+                          "
+                        >
+                          First-run setup
+                        </div>
+                        <h2 style="margin: 6px 0 4px; font-size: 18px">
+                          Create your admin account
+                        </h2>
+                        <p class="mini-sub" style="margin: 0 0 10px">
+                          This screen appears once, when no staff users exist
+                          yet.
+                        </p>
+                        <div class="field-grid">
+                          <div class="field full">
+                            <label>Name</label>
+                            <div class="input"><span>Aiko Tanaka</span></div>
+                          </div>
+                          <div class="field full">
+                            <label>Email</label>
+                            <div class="input">
+                              <svg
+                                class="icon"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                aria-hidden="true"
+                              >
+                                <rect
+                                  x="2"
+                                  y="4"
+                                  width="20"
+                                  height="16"
+                                  rx="2"
+                                />
+                                <path d="m22 7-10 6L2 7" /></svg
+                              ><span>aiko@sakura-demo.test</span>
+                            </div>
+                          </div>
+                          <div class="field full">
+                            <label>Password</label>
+                            <div class="input">
+                              <svg
+                                class="icon"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                aria-hidden="true"
+                              >
+                                <rect
+                                  x="3"
+                                  y="11"
+                                  width="18"
+                                  height="11"
+                                  rx="2"
+                                />
+                                <path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg
+                              ><span>At least 12 characters</span>
+                            </div>
+                            <div class="hint">
+                              Use a mix of letters, numbers and symbols.
+                            </div>
+                          </div>
+                        </div>
+                        <div class="row" style="margin-top: 9px">
+                          <span class="btn sm primary"
+                            ><svg
+                              class="icon"
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              stroke-width="2"
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              aria-hidden="true"
+                            >
+                              <path d="M20 6 9 17l-5-5" /></svg
+                            >Create admin & sign in</span
+                          >
+                        </div>
+                      </div>
+                    </div>
+                    <div class="info-callout warning">
+                      <div class="callout-icon">!</div>
+                      <div>
+                        <strong>Break-glass URL active.</strong> Local sign-in
+                        is shown for this one-time visit only; the link is
+                        consumed after use.
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="review-question">
+            <strong>Review question:</strong> Should staff login support
+            passkeys/WebAuthn later, or is password + SSO + break-glass the
+            target?
+          </div>
+        </section>
+        <section class="screen-review" id="profile">
+          <div class="screen-review-head">
+            <div>
+              <div class="v2-kicker">Staff · 11</div>
+              <h2>
+                11. Profile & password <span class="route-pill">/profile</span>
+              </h2>
+              <p class="screen-lead">
+                Keep the signed-in staff member’s own account settings together:
+                display details, password change and read-only role permissions.
+              </p>
+            </div>
+            <div class="review-badges">
+              <span class="badge primary">Proposed</span>
+            </div>
+          </div>
+          <div class="improve-points">
+            <div class="improve-card">
+              <strong
+                ><span class="num">1</span>Profile + security cards</strong
+              >
+              <p>
+                Name/email and password change are separate cards with
+                independent save feedback; role/permissions are read-only with a
+                link to Ask an admin.
+              </p>
+            </div>
+            <div class="improve-card">
+              <strong
+                ><span class="num">2</span>Password change clears
+                secrets</strong
+              >
+              <p>
+                After a successful password change, fields reset and a clear
+                success status remains; errors keep entered values.
+              </p>
+            </div>
+            <div class="improve-card">
+              <strong><span class="num">3</span>Account context</strong>
+              <p>
+                Shows avatar, role badge, last sign-in context and sign-out,
+                consistent with the top-bar identity.
+              </p>
+            </div>
+          </div>
+          <div class="screen-frame-wrap">
+            <div class="screen-frame-bar">
+              <span>Preview · desktop</span
+              ><span class="window-dots"
+                ><span></span><span></span><span></span
+              ></span>
+            </div>
+            <div class="screen-frame">
+              <div class="app-shell v2-app">
+                <aside class="sidebar">
+                  <div class="brand">
+                    <span class="brand-mark"
+                      ><svg
+                        class="icon"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                      >
+                        <circle cx="12" cy="8" r="6" />
+                        <path d="M15.5 13 17 22l-5-3-5 3 1.5-9" /></svg></span
+                    ><span>Sakura MA</span>
+                  </div>
+                  <div class="nav-label">Overview</div>
+                  <a class="nav-item active" href="#"
+                    ><span class="nav-dot"></span
+                    ><span style="flex: 1">Analytics</span></a
+                  ><a class="nav-item" href="#"
+                    ><span class="nav-dot"></span
+                    ><span style="flex: 1">Reports</span></a
+                  >
+                  <div class="nav-label">Operations</div>
+                  <a class="nav-item" href="#"
+                    ><span class="nav-dot"></span
+                    ><span style="flex: 1">Schedule</span></a
+                  ><a class="nav-item" href="#"
+                    ><span class="nav-dot"></span
+                    ><span style="flex: 1">Classes</span></a
+                  ><a class="nav-item" href="#"
+                    ><span class="nav-dot"></span
+                    ><span style="flex: 1">Attendance</span></a
+                  ><a class="nav-item" href="#"
+                    ><span class="nav-dot"></span
+                    ><span style="flex: 1">Belts & Gradings</span></a
+                  >
+                  <div class="nav-label">People</div>
+                  <a class="nav-item" href="#"
+                    ><span class="nav-dot"></span
+                    ><span style="flex: 1">Students</span></a
+                  ><a class="nav-item" href="#"
+                    ><span class="nav-dot"></span
+                    ><span style="flex: 1">Households</span></a
+                  ><a class="nav-item" href="#"
+                    ><span class="nav-dot"></span
+                    ><span style="flex: 1">Trials</span
+                    ><span class="badge primary">1</span></a
+                  ><a class="nav-item" href="#"
+                    ><span class="nav-dot"></span
+                    ><span style="flex: 1">Compliance</span></a
+                  ><a class="nav-item" href="#"
+                    ><span class="nav-dot"></span
+                    ><span style="flex: 1">Incidents</span></a
+                  ><a class="nav-item" href="#"
+                    ><span class="nav-dot"></span
+                    ><span style="flex: 1">Trainers</span></a
+                  >
+                  <div class="nav-label">Management</div>
+                  <a class="nav-item" href="#"
+                    ><span class="nav-dot"></span
+                    ><span style="flex: 1">Memberships</span></a
+                  ><a class="nav-item" href="#"
+                    ><span class="nav-dot"></span
+                    ><span style="flex: 1">Invoices</span></a
+                  ><a class="nav-item" href="#"
+                    ><span class="nav-dot"></span
+                    ><span style="flex: 1">Admin</span></a
+                  >
+                </aside>
+                <div class="main">
+                  <div class="mock-topbar">
+                    <div class="mock-search">
+                      <div class="input">
+                        <svg
+                          class="icon"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          aria-hidden="true"
+                        >
+                          <circle cx="11" cy="11" r="8" />
+                          <path d="m21 21-4.3-4.3" /></svg
+                        ><span>Search or jump to a screen, student, class…</span
+                        ><span class="kbd">⌘K</span>
+                      </div>
+                    </div>
+                    <div class="mock-user">
+                      <span class="avatar">AT</span><span>Aiko Tanaka</span
+                      ><span class="badge neutral">Admin</span>
+                    </div>
+                  </div>
+                  <div class="page">
+                    <div class="page-header">
+                      <div class="header-identity">
+                        <div class="header-icon">
+                          <svg
+                            class="icon"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true"
+                          >
+                            <path
+                              d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"
+                            />
+                            <circle cx="12" cy="7" r="4" />
+                          </svg>
+                        </div>
+                        <div>
+                          <h1 class="page-title">Profile</h1>
+                          <p class="page-subtitle">
+                            Your staff account details and password.
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="grid-sidebar">
+                      <div class="stack">
+                        <div class="card">
+                          <div class="card-header">
+                            <div>
+                              <h3 class="card-title">Account details</h3>
+                            </div>
+                          </div>
+                          <div class="card-body">
+                            <div class="row" style="margin-bottom: 10px">
+                              <span class="avatar mint">AT</span>
+                              <div>
+                                <div class="mini-title">Aiko Tanaka</div>
+                                <div class="mini-sub">
+                                  admin@demo.mitch-dojo.test · Admin
+                                </div>
+                              </div>
+                            </div>
+                            <div class="field-grid">
+                              <div class="field">
+                                <label>Display name</label>
+                                <div class="input">
+                                  <span>Aiko Tanaka</span>
+                                </div>
+                              </div>
+                              <div class="field">
+                                <label>Email</label>
+                                <div class="input">
+                                  <svg
+                                    class="icon"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="2"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    aria-hidden="true"
+                                  >
+                                    <rect
+                                      x="2"
+                                      y="4"
+                                      width="20"
+                                      height="16"
+                                      rx="2"
+                                    />
+                                    <path d="m22 7-10 6L2 7" /></svg
+                                  ><span>admin@demo.mitch-dojo.test</span>
+                                </div>
+                                <div class="hint">
+                                  Contact an admin to change your email.
+                                </div>
+                              </div>
+                            </div>
+                            <div class="row" style="margin-top: 9px">
+                              <span class="btn sm primary"
+                                ><svg
+                                  class="icon"
+                                  viewBox="0 0 24 24"
+                                  fill="none"
+                                  stroke="currentColor"
+                                  stroke-width="2"
+                                  stroke-linecap="round"
+                                  stroke-linejoin="round"
+                                  aria-hidden="true"
+                                >
+                                  <path d="M20 6 9 17l-5-5" /></svg
+                                >Save profile</span
+                              >
+                            </div>
+                          </div>
+                        </div>
+                        <div class="card">
+                          <div class="card-header">
+                            <div>
+                              <h3 class="card-title">Change password</h3>
+                              <p class="card-subtitle">
+                                All other sessions stay signed in unless you
+                                sign out everywhere.
+                              </p>
+                            </div>
+                          </div>
+                          <div class="card-body">
+                            <div class="field-grid">
+                              <div class="field full">
+                                <label>Current password</label>
+                                <div class="input">
+                                  <svg
+                                    class="icon"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="2"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    aria-hidden="true"
+                                  >
+                                    <rect
+                                      x="3"
+                                      y="11"
+                                      width="18"
+                                      height="11"
+                                      rx="2"
+                                    />
+                                    <path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg
+                                  ><span>••••••••••••</span>
+                                </div>
+                              </div>
+                              <div class="field">
+                                <label>New password</label>
+                                <div class="input">
+                                  <svg
+                                    class="icon"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="2"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    aria-hidden="true"
+                                  >
+                                    <rect
+                                      x="3"
+                                      y="11"
+                                      width="18"
+                                      height="11"
+                                      rx="2"
+                                    />
+                                    <path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg
+                                  ><span>At least 12 characters</span>
+                                </div>
+                              </div>
+                              <div class="field">
+                                <label>Confirm new password</label>
+                                <div class="input">
+                                  <svg
+                                    class="icon"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="2"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    aria-hidden="true"
+                                  >
+                                    <rect
+                                      x="3"
+                                      y="11"
+                                      width="18"
+                                      height="11"
+                                      rx="2"
+                                    />
+                                    <path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg
+                                  ><span>Repeat new password</span>
+                                </div>
+                              </div>
+                            </div>
+                            <div class="row" style="margin-top: 9px">
+                              <span class="btn sm primary"
+                                ><svg
+                                  class="icon"
+                                  viewBox="0 0 24 24"
+                                  fill="none"
+                                  stroke="currentColor"
+                                  stroke-width="2"
+                                  stroke-linecap="round"
+                                  stroke-linejoin="round"
+                                  aria-hidden="true"
+                                >
+                                  <path d="M20 6 9 17l-5-5" /></svg
+                                >Update password</span
+                              >
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="stack">
+                        <div class="card">
+                          <div class="card-header">
+                            <div><h3 class="card-title">Role & access</h3></div>
+                          </div>
+                          <div class="card-body">
+                            <div class="row between">
+                              <span class="mini-sub">Role</span
+                              ><span class="badge primary">Admin</span>
+                            </div>
+                            <div class="mini-row" style="margin-top: 8px">
+                              <span class="mini-sub">Permissions</span
+                              ><strong>All features</strong>
+                            </div>
+                            <p class="diagram-note">
+                              Roles and permissions are managed by an
+                              administrator under Admin → Roles.
+                            </p>
+                          </div>
+                        </div>
+                        <div class="card">
+                          <div class="card-header">
+                            <div><h3 class="card-title">Session</h3></div>
+                          </div>
+                          <div class="card-body">
+                            <div class="meta-item">
+                              <span class="meta-label">Signed in as</span
+                              ><strong>Aiko Tanaka</strong>
+                            </div>
+                            <div class="meta-item" style="margin-top: 6px">
+                              <span class="meta-label">Last sign-in</span
+                              ><strong>Today 18:18 · local</strong>
+                            </div>
+                            <div class="row" style="margin-top: 9px">
+                              <span class="btn sm outline"
+                                ><svg
+                                  class="icon"
+                                  viewBox="0 0 24 24"
+                                  fill="none"
+                                  stroke="currentColor"
+                                  stroke-width="2"
+                                  stroke-linecap="round"
+                                  stroke-linejoin="round"
+                                  aria-hidden="true"
+                                >
+                                  <rect
+                                    x="3"
+                                    y="11"
+                                    width="18"
+                                    height="11"
+                                    rx="2"
+                                  />
+                                  <path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg
+                                >Sign out</span
+                              >
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="review-question">
+            <strong>Review question:</strong> Do staff need to edit their own
+            display name/email, or should only admins manage account details?
+          </div>
+        </section>
+        <div class="review-toolbar">
+          <div class="legend">
+            <span class="legend-item"
+              >End of student portal, learning portal & public mock-ups.</span
+            >
+          </div>
+          <button
+            type="button"
+            class="toggle-notes"
+            data-notes-toggle
+            aria-pressed="false"
+          >
+            Hide review notes
+          </button>
+        </div>
+      </main>
+    </div>
+    <footer class="v2-footer">
+      Mitch-Dojo UI improvement review mock-ups · static HTML concepts for
+      discussion; no production data or behaviour is changed by these files.
+    </footer>
+    <script src="improvements.js"></script>
+  </body>
+</html>
