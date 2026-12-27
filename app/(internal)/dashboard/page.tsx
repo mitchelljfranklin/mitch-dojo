@@ -198,7 +198,11 @@ export default async function DashboardPage() {
     canViewMemberships ? listOverdueStudents(5) : Promise.resolve([]),
     canViewMemberships || canEditMemberships
       ? getMembershipsSettings()
-      : Promise.resolve({ currency: "USD" }),
+      : Promise.resolve({
+          currency: "USD",
+          invoiceDueDays: 14,
+          taxRatePercent: 0,
+        }),
     canViewAudit ? getFailedEmailCount() : Promise.resolve(0),
     canViewStudents
       ? listStudents({ status: "ACTIVE", page: 1, pageSize: 1 })
@@ -891,9 +895,21 @@ export default async function DashboardPage() {
                                     <ConvertTrialSheet
                                       studentId={trial.studentId}
                                       studentName={trial.name}
+                                      studentMeta={[
+                                        trial.disciplineNames.join(", "),
+                                        trial.locationNames.join(", "),
+                                      ]
+                                        .filter(Boolean)
+                                        .join(" · ")}
                                       plans={plans}
                                       canBill={canEditMemberships}
                                       currency={currency}
+                                      invoiceDueDays={
+                                        memberships.invoiceDueDays
+                                      }
+                                      taxRatePercent={
+                                        memberships.taxRatePercent
+                                      }
                                     />
                                   ) : (
                                     <Button asChild size="sm" variant="outline">

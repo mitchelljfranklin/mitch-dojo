@@ -1,0 +1,146 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const mocks = vi.hoisted(() => ({
+  requirePermission: vi.fn(),
+  getTranslations: vi.fn(async () => (key: string) => key),
+  hasPermission: vi.fn(() => true),
+  prisma: {
+    student: { findUnique: vi.fn() },
+    membershipPlan: { findUnique: vi.fn() },
+    enrollment: { findFirst: vi.fn() },
+  },
+  enrollStudent: vi.fn(),
+  createInvoice: vi.fn(),
+  setTrialStage: vi.fn(),
+  logAudit: vi.fn(),
+  getMembershipsSettings: vi.fn(),
+}));
+
+vi.mock("@/lib/auth", () => ({
+  requirePermission: mocks.requirePermission,
+}));
+vi.mock("next-intl/server", () => ({
+  getTranslations: mocks.getTranslations,
+}));
+vi.mock("@/lib/permissions", () => ({
+  PERMISSIONS: {
+    STUDENTS_EDIT: "students:edit",
+    MEMBERSHIPS_EDIT: "memberships:edit",
+  },
+  hasPermission: mocks.hasPermission,
+}));
+vi.mock("@/lib/prisma", () => ({ prisma: mocks.prisma }));
+vi.mock("@/lib/db/trials", () => ({
+  canTransition: () => true,
+  setTrialStage: mocks.setTrialStage,
+}));
+vi.mock("@/lib/db/memberships", () => ({
+  addDays: vi.fn(),
+  createInvoice: mocks.createInvoice,
+  enrollStudent: mocks.enrollStudent,
+  startOfToday: vi.fn(),
+}));
+vi.mock("@/lib/settings", () => ({
+  getMembershipsSettings: mocks.getMembershipsSettings,
+}));
+vi.mock("@/lib/db/audit", () => ({
+  logAudit: mocks.logAudit,
+  AUDIT_ACTIONS: {
+    CREATE_ENROLLMENT: "CREATE_ENROLLMENT",
+    CREATE_INVOICE: "CREATE_INVOICE",
+    UPDATE_TRIAL_STAGE: "UPDATE_TRIAL_STAGE",
+  },
+}));
+vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
+
+const { convertTrialAction } = await import("./trials");
+
+function form(fields: Record<string, string>): FormData {
+  const data = new FormData();
+  for (const [key, value] of Object.entries(fields)) data.append(key, value);
+  return data;
+}
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  mocks.requirePermission.mockResolvedValue({
+    id: "staff-1",
+    permissions: ["students:edit", "memberships:edit"],
+  });
+  mocks.prisma.student.findUnique.mockResolvedValue({
+    trialStage: "FIRST_CLASS",
+  });
+  mocks.prisma.membershipPlan.findUnique.mockResolvedValue({
+    id: "p1",
+    name: "Adult plan",
+    planType: "RECURRING",
+    billingPeriod: "MONTHLY",
+    priceCents: 18000,
+    isActive: true,
+  });
+  mocks.prisma.enrollment.findFirst.mockResolvedValue({ id: "e1" });
+  mocks.getMembershipsSettings.mockResolvedValue({
+    invoiceDueDays: 14,
+    taxRatePercent: 0,
+  });
+  mocks.enrollStudent.mockResolvedValue({ outcome: "created" });
+  mocks.createInvoice.mockResolvedValue({
+    id: "inv1",
+    number: 9044,
+    status: "OPEN",
+  });
+  mocks.setTrialStage.mockResolvedValue(undefined);
+  mocks.logAudit.mockResolvedValue(undefined);
+});
+
+describe("convertTrialAction", () => {
+  it("rejects an invalid start date before converting", async () => {
+    const result = await convertTrialAction(
+      undefined,
+      form({ studentId: "s1", startDate: "2026-02-31" }),
+    );
+    expect(result).toEqual({ ok: false, message: "invalidDate" });
+    expect(mocks.setTrialStage).not.toHaveBeenCalled();
+  });
+
+  it("uses the start date for enrollment, first invoice due date and next cycle", async () => {
+    const result = await convertTrialAction(
+      undefined,
+      form({
+        studentId: "s1",
+        planId: "p1",
+        startDate: "2026-12-27",
+        createFirstInvoice: "on",
+      }),
+    );
+    expect(mocks.enrollStudent).toHaveBeenCalledWith({
+      studentId: "s1",
+      planId: "p1",
+      startDate: new Date("2026-12-27T00:00:00.000Z"),
+      nextInvoiceDate: new Date("2027-01-27T00:00:00.000Z"),
+    });
+    expect(mocks.createInvoice).toHaveBeenCalledWith(
+      expect.objectContaining({
+        studentId: "s1",
+        planId: "p1",
+        enrollmentId: "e1",
+        issueDate: new Date("2026-12-27T00:00:00.000Z"),
+        dueDate: new Date("2027-01-10T00:00:00.000Z"),
+      }),
+    );
+    expect(result).toMatchObject({
+      ok: true,
+      result: {
+        studentStatus: "ACTIVE",
+        trialStage: "CONVERTED",
+        enrollment: { planName: "Adult plan", status: "ACTIVE" },
+        invoice: {
+          id: "inv1",
+          number: 9044,
+          totalCents: 18000,
+          status: "OPEN",
+        },
+      },
+    });
+  });
+});

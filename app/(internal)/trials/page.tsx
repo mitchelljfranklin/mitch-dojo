@@ -259,9 +259,18 @@ export default async function TrialsPage({ searchParams }: TrialsPageProps) {
           <ConvertTrialSheet
             studentId={trial.studentId}
             studentName={trial.name}
+            studentMeta={[
+              trial.disciplineNames.join(", "),
+              trial.locationNames.join(", ") ||
+                translate("pipeline.noLocation"),
+            ]
+              .filter(Boolean)
+              .join(" · ")}
             plans={plans}
             canBill={canBill}
             currency={currency}
+            invoiceDueDays={membershipsSettings.invoiceDueDays}
+            taxRatePercent={membershipsSettings.taxRatePercent}
           />
         ) : null}
       </div>

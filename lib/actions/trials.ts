@@ -11,17 +11,33 @@ import {
   setTrialStage,
   type TrialStageValue,
 } from "@/lib/db/trials";
-import {
-  addDays,
-  createInvoice,
-  enrollStudent,
-  startOfToday,
-} from "@/lib/db/memberships";
+import { createInvoice, enrollStudent } from "@/lib/db/memberships";
 import { getMembershipsSettings } from "@/lib/settings";
 import { logAudit, AUDIT_ACTIONS } from "@/lib/db/audit";
 import { getField } from "@/lib/utils";
+import {
+  addBillingDays,
+  advanceBillingCycle,
+  parseCalendarDateUtc,
+} from "@/lib/billing-schedule";
 
-export type ConvertTrialState = { ok: boolean; message: string } | undefined;
+export type ConvertTrialResult = {
+  studentId: string;
+  studentStatus: "ACTIVE";
+  trialStage: "CONVERTED";
+  enrollment: { planName: string; status: "ACTIVE" } | null;
+  invoice: {
+    id: string;
+    number: number;
+    totalCents: number;
+    status: string;
+  } | null;
+};
+
+export type ConvertTrialState =
+  | { ok: true; message: string; result: ConvertTrialResult }
+  | { ok: false; message: string }
+  | undefined;
 
 const STAGES: TrialStageValue[] = [
   "NEW",
@@ -77,6 +93,10 @@ export async function convertTrialAction(
   const studentId = getField(formData, "studentId");
   const planId = getField(formData, "planId");
   const createFirstInvoice = getField(formData, "createFirstInvoice") === "on";
+  const startDate = parseCalendarDateUtc(getField(formData, "startDate"));
+  if (!startDate) {
+    return { ok: false, message: translate("invalidDate") };
+  }
 
   const current = await prisma.student.findUnique({
     where: { id: studentId },
@@ -87,15 +107,46 @@ export async function convertTrialAction(
   }
 
   const canBill = hasPermission(user.permissions, PERMISSIONS.MEMBERSHIPS_EDIT);
-  const usePlan = canBill && planId.length > 0;
-  const createInvoiceNow = canBill && usePlan && createFirstInvoice;
+  const plan =
+    canBill && planId.length > 0
+      ? await prisma.membershipPlan.findUnique({
+          where: { id: planId },
+          select: {
+            id: true,
+            name: true,
+            planType: true,
+            billingPeriod: true,
+            priceCents: true,
+            isActive: true,
+          },
+        })
+      : null;
+  const usePlan = Boolean(plan && plan.isActive);
+  const createInvoiceNow = Boolean(
+    canBill && usePlan && createFirstInvoice && plan,
+  );
 
-  if (usePlan) {
+  let result: ConvertTrialResult = {
+    studentId,
+    studentStatus: "ACTIVE",
+    trialStage: "CONVERTED",
+    enrollment: null,
+    invoice: null,
+  };
+
+  if (usePlan && plan) {
     try {
+      const settings = await getMembershipsSettings();
+      const period = plan.billingPeriod ?? "MONTHLY";
+      const nextCycleDate =
+        plan.planType === "RECURRING"
+          ? advanceBillingCycle(startDate, period)
+          : null;
       const enrollments = await enrollStudent({
         studentId,
         planId,
-        startDate: startOfToday(),
+        startDate,
+        nextInvoiceDate: createInvoiceNow ? nextCycleDate : undefined,
       });
       if (enrollments.outcome === "created") {
         await logAudit(
@@ -105,14 +156,22 @@ export async function convertTrialAction(
           studentId,
         );
       }
+      result = {
+        ...result,
+        enrollment: { planName: plan.name, status: "ACTIVE" },
+      };
       if (createInvoiceNow && enrollments.outcome === "created") {
-        const settings = await getMembershipsSettings();
-        const issueDate = startOfToday();
+        const enrollment = await prisma.enrollment.findFirst({
+          where: { studentId, planId, status: "ACTIVE" },
+          select: { id: true },
+          orderBy: { startDate: "desc" },
+        });
         const invoice = await createInvoice({
           studentId,
           planId,
-          issueDate,
-          dueDate: addDays(issueDate, settings.invoiceDueDays),
+          enrollmentId: enrollment?.id,
+          issueDate: startDate,
+          dueDate: addBillingDays(startDate, settings.invoiceDueDays),
           notes: "First invoice — created on trial conversion.",
           createdById: user.id,
         });
@@ -122,6 +181,18 @@ export async function convertTrialAction(
           "Invoice",
           invoice.id,
         );
+        const taxCents = Math.round(
+          plan.priceCents * (settings.taxRatePercent / 100),
+        );
+        result = {
+          ...result,
+          invoice: {
+            id: invoice.id,
+            number: invoice.number,
+            totalCents: plan.priceCents + taxCents,
+            status: invoice.status,
+          },
+        };
       }
     } catch {
       await setTrialStage(studentId, "CONVERTED");
@@ -150,10 +221,11 @@ export async function convertTrialAction(
 
   return {
     ok: true,
-    message: createInvoiceNow
+    message: result.invoice
       ? translate("convertedInvoiced")
-      : usePlan
+      : result.enrollment
         ? translate("convertedEnrolled")
         : translate("converted"),
+    result,
   };
 }

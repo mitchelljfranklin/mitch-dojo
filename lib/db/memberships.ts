@@ -1,6 +1,7 @@
 import { Prisma } from "../../prisma/generated/prisma/client";
 
 import { prisma } from "@/lib/prisma";
+import { addBillingDays, advanceBillingCycle } from "@/lib/billing-schedule";
 import { getMembershipsSettings } from "@/lib/settings";
 import {
   TRAINED_STATUSES,
@@ -29,9 +30,7 @@ export function startOfToday(now: Date = new Date()): Date {
 }
 
 export function addDays(date: Date, days: number): Date {
-  const next = new Date(date);
-  next.setUTCDate(next.getUTCDate() + days);
-  return next;
+  return addBillingDays(date, days);
 }
 
 // Advances a billing date by one period. Calendar-month arithmetic is used
@@ -41,40 +40,7 @@ export function advanceBillingDate(
   date: Date,
   period: BillingPeriodValue,
 ): Date {
-  const next = new Date(date);
-  switch (period) {
-    case "WEEKLY":
-      return addDays(next, 7);
-    case "MONTHLY":
-    case "QUARTERLY": {
-      const months = period === "MONTHLY" ? 1 : 3;
-      const originalDay = next.getUTCDate();
-      next.setUTCDate(1);
-      next.setUTCMonth(next.getUTCMonth() + months);
-      const daysInTargetMonth = new Date(
-        Date.UTC(next.getUTCFullYear(), next.getUTCMonth() + 1, 0),
-      ).getUTCDate();
-      next.setUTCDate(Math.min(originalDay, daysInTargetMonth));
-      return next;
-    }
-    case "YEARLY": {
-      const originalDay = next.getUTCDate();
-      next.setUTCDate(1);
-      next.setUTCFullYear(next.getUTCFullYear() + 1);
-      // Feb 29 birthdays land on Feb 28 in non-leap years.
-      if (originalDay === 29 && next.getUTCMonth() === 1) {
-        const daysInFebruary = new Date(
-          Date.UTC(next.getUTCFullYear(), 2, 0),
-        ).getUTCDate();
-        next.setUTCDate(Math.min(originalDay, daysInFebruary));
-      } else {
-        next.setUTCDate(originalDay);
-      }
-      return next;
-    }
-    default:
-      return next;
-  }
+  return advanceBillingCycle(date, period);
 }
 
 // ---- plans --------------------------------------------------------------
@@ -364,6 +330,7 @@ export async function enrollStudent(input: {
   studentId: string;
   planId: string;
   startDate: Date;
+  nextInvoiceDate?: Date | null;
 }): Promise<{ outcome: "created" | "already_enrolled" }> {
   const plan = await prisma.membershipPlan.findUnique({
     where: { id: input.planId },
@@ -385,7 +352,10 @@ export async function enrollStudent(input: {
       studentId: input.studentId,
       planId: plan.id,
       startDate: input.startDate,
-      nextInvoiceDate: plan.planType === "RECURRING" ? input.startDate : null,
+      nextInvoiceDate:
+        plan.planType === "RECURRING"
+          ? (input.nextInvoiceDate ?? input.startDate)
+          : null,
     },
   });
   return { outcome: "created" };
