@@ -7,6 +7,7 @@ import {
   ragTextClass,
   ragTintClass,
   ScoreThresholds,
+  trialStageTintClass,
 } from "./utils";
 
 describe("RAG score helpers", () => {
@@ -44,6 +45,19 @@ describe("RAG score helpers", () => {
     expect(ragTintClass(0.75, thresholds)).toBe(
       "bg-[var(--rag-green)]/10 text-[var(--rag-green-text)]",
     );
+  });
+
+  it("maps trial stages to semantic workflow tints", () => {
+    expect(trialStageTintClass("NEW")).toBe(
+      "bg-[var(--info)]/10 text-info-text",
+    );
+    expect(trialStageTintClass("FIRST_CLASS")).toBe(
+      "bg-primary/10 text-primary-text",
+    );
+    expect(trialStageTintClass("CONVERTED")).toBe(
+      "bg-success/10 text-success-text",
+    );
+    expect(trialStageTintClass("LOST")).toBe("bg-muted text-muted-foreground");
   });
 
   it("maps incident severity to the RAG tint palette (higher is worse)", () => {

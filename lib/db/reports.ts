@@ -134,6 +134,48 @@ export async function getAttendanceRates(
   };
 }
 
+// Marked-attendance split over the trailing `days` calendar days (including
+// today) for active/trial students. This is the distribution of recorded
+// attendance statuses, not the per-student eligibility rate above.
+export type AttendanceStatusBreakdown = {
+  counts: Record<AttendanceStatusValue, number>;
+  total: number;
+  periodDays: number;
+};
+
+export async function getAttendanceStatusBreakdown(
+  days = 90,
+  now: Date = new Date(),
+): Promise<AttendanceStatusBreakdown> {
+  const today = utcMidnightOf(now);
+  const rangeEnd = addDays(today, 1);
+  const rangeStart = addDays(today, -(Math.max(1, days) - 1));
+
+  const grouped = await prisma.attendance.groupBy({
+    by: ["status"],
+    where: {
+      student: { status: { in: ["ACTIVE", "TRIAL"] } },
+      session: { date: { gte: rangeStart, lt: rangeEnd } },
+    },
+    _count: { _all: true },
+  });
+
+  const counts: Record<AttendanceStatusValue, number> = {
+    PRESENT: 0,
+    LATE: 0,
+    EXCUSED: 0,
+    ABSENT: 0,
+  };
+  let total = 0;
+  for (const row of grouped) {
+    const status = row.status as AttendanceStatusValue;
+    counts[status] = row._count._all;
+    total += row._count._all;
+  }
+
+  return { counts, total, periodDays: days };
+}
+
 // Single-student rate for the student record.
 export async function getStudentAttendanceRate(
   studentId: string,

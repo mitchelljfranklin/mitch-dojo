@@ -1,13 +1,26 @@
 # Dashboard
 
-The dashboard (`/dashboard`) is the landing page after login — a short, action-oriented worklist rather than a metrics wall.
+The dashboard (`/dashboard`) is the landing page after login - an action-oriented
+daily workspace built from real school data. Widgets are permission-filtered, so
+each role sees only the cards and actions it can use.
 
 ## What's on it
 
 | Widget | What it shows |
 |---|---|
-| **Overdue payments** | Open invoices past their due date, newest first — your collections worklist |
-| **Failed emails** | A chip appears when recent sends failed, linking to the [Email Log](../configuration/email-log) |
-| **Getting-started** | Setup prompts until your dojo has data |
+| **Stat cards** | Active students (with new-this-month note), open trials (with follow-up count), classes today, overdue invoices (with oldest overdue age) and the 90-day attendance rate |
+| **Today's classes** | Today's scheduled sessions with time, course, location, coach, discipline, status/marked counts and a shortcut to the attendance sheet |
+| **Needs attention** | Overdue invoices, open incident reports and failed-email alerts, each linking to the relevant record or invoice |
+| **Trial follow-ups** | Open trial pipeline leads with stage badges, days in trial and a Convert action (or a link to the pipeline stage for New/Contacted leads) |
+| **Quick actions** | Permission-gated shortcuts: New student, New class, Invoices / Record payment, Attendance |
+| **Attendance health** | Average attendance rate ring for active students over 90 days plus the marked-attendance status split (Present, Late, Excused, Absent) |
+| **Upcoming gradings** | The next open grading event with candidate/pending counts and a link to the event |
+| **Recent activity** | The latest audit-log entries (requires audit view permission) |
 
-For the school's numbers — attendance trend, revenue, retention, members per location — open **Analytics** (see [Analytics](./analytics)).
+For deeper trends - attendance chart, revenue, retention, members per location -
+open **Analytics** (see [Analytics](./analytics)). Overdue invoices open from the
+needs-attention queue and are ordered for collections follow-up.
+
+Roles without student/class/membership/analytics permissions see a coherent
+subset of the dashboard rather than empty or disabled widgets; roles with only
+setup access see the getting-started card.

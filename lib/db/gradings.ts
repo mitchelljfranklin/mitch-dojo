@@ -42,6 +42,7 @@ export async function createGradingEvent(input: {
 
 export type GradingEventListRow = {
   id: string;
+  disciplineId: string;
   name: string;
   date: Date;
   status: string;
@@ -64,6 +65,38 @@ export async function listGradingEvents(
 
   return events.map((event) => ({
     id: event.id,
+    disciplineId: event.disciplineId,
+    name: event.name,
+    date: event.date,
+    status: event.status,
+    locationName: event.location?.name ?? null,
+    studentCount: event.students.length,
+    promotedCount: event.students.filter(
+      (student) => student.outcome === "PROMOTED",
+    ).length,
+  }));
+}
+
+export async function listUpcomingGradingEvents(
+  limit = 3,
+  now: Date = new Date(),
+): Promise<GradingEventListRow[]> {
+  const today = new Date(
+    Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()),
+  );
+  const events = await prisma.gradingEvent.findMany({
+    where: { status: "OPEN", date: { gte: today } },
+    orderBy: [{ date: "asc" }, { createdAt: "asc" }],
+    take: limit,
+    include: {
+      location: { select: { name: true } },
+      students: { select: { outcome: true } },
+    },
+  });
+
+  return events.map((event) => ({
+    id: event.id,
+    disciplineId: event.disciplineId,
     name: event.name,
     date: event.date,
     status: event.status,

@@ -42,10 +42,20 @@ function studentOrderBy(
   }
 }
 
+export async function countActiveStudentsJoinedThisMonth(
+  now: Date = new Date(),
+): Promise<number> {
+  const monthStart = new Date(Date.UTC(now.getFullYear(), now.getMonth(), 1));
+  return prisma.student.count({
+    where: { status: "ACTIVE", joinedAt: { gte: monthStart } },
+  });
+}
+
 export type StudentListFilters = {
   query?: string;
   status?: StudentStatus;
   locationId?: string;
+  disciplineId?: string;
   sort?: StudentSort;
   page?: number;
   pageSize?: number;
@@ -91,6 +101,10 @@ export async function listStudents(
 
   if (filters?.locationId) {
     where.locations = { some: { locationId: filters.locationId } };
+  }
+
+  if (filters?.disciplineId) {
+    where.disciplines = { some: { disciplineId: filters.disciplineId } };
   }
 
   const page = filters?.page ?? 1;

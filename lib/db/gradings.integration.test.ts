@@ -8,6 +8,7 @@ import {
   createGradingEvent,
   getGradingEvent,
   listGradingEvents,
+  listUpcomingGradingEvents,
   setGradingOutcome,
 } from "@/lib/db/gradings";
 
@@ -117,6 +118,13 @@ describe.skipIf(!hasTestDatabase)("grading events", () => {
     // Re-setting PROMOTED must not create a second award.
     await setGradingOutcome(eventId, studentId, "PROMOTED", null);
     expect(await prisma.studentBelt.count({ where: { studentId } })).toBe(1);
+  });
+
+  it("lists upcoming open grading events", async () => {
+    const upcoming = await listUpcomingGradingEvents(5, new Date("2026-01-01"));
+    expect(upcoming.some((event) => event.id === eventId)).toBe(true);
+    const past = await listUpcomingGradingEvents(5, new Date("2099-01-01"));
+    expect(past.some((event) => event.id === eventId)).toBe(false);
   });
 
   it("closes the event", async () => {

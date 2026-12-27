@@ -178,6 +178,24 @@ export function ragIndicatorClass(
   return ragProgressClass(score, thresholds);
 }
 
+export type TrialStageTone =
+  "NEW" | "CONTACTED" | "FIRST_CLASS" | "CONVERTED" | "LOST";
+
+// Trial pipeline tones follow the semantic workflow vocabulary (never RAG).
+export function trialStageTintClass(stage: TrialStageTone): string {
+  switch (stage) {
+    case "NEW":
+    case "CONTACTED":
+      return "bg-[var(--info)]/10 text-info-text";
+    case "FIRST_CLASS":
+      return "bg-primary/10 text-primary-text";
+    case "CONVERTED":
+      return "bg-success/10 text-success-text";
+    case "LOST":
+      return "bg-muted text-muted-foreground";
+  }
+}
+
 export type IncidentSeverity = "MINOR" | "MODERATE" | "SERIOUS";
 
 // Incident severity is RAG data (higher is worse): serious red, moderate amber,

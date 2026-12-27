@@ -8,6 +8,7 @@ import { createCourse } from "@/lib/db/courses";
 import { createMembershipPlan, enrollStudent } from "@/lib/db/memberships";
 import {
   getAttendanceRates,
+  getAttendanceStatusBreakdown,
   getCelebrations,
   getRevenueReport,
   getStudentAttendanceRate,
@@ -226,6 +227,13 @@ describe.skipIf(!hasTestDatabase)("reports", () => {
     expect(row!.attended).toBe(1);
     expect(row!.ratePercent).toBe(50);
     expect(await getStudentAttendanceRate(studentId, 30)).toBe(50);
+  });
+
+  it("breaks attendance down by status over the trailing window", async () => {
+    const breakdown = await getAttendanceStatusBreakdown(30);
+    expect(breakdown.periodDays).toBe(30);
+    expect(breakdown.counts.PRESENT).toBeGreaterThanOrEqual(2);
+    expect(breakdown.total).toBeGreaterThanOrEqual(2);
   });
 
   it("lists this month's birthdays and anniversaries", async () => {

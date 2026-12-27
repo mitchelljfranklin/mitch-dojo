@@ -3,6 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { prisma } from "@/lib/prisma";
 import {
   bulkAssignDisciplines,
+  countActiveStudentsJoinedThisMonth,
   createStudent,
   deleteStudent,
   exportAllStudents,
@@ -200,7 +201,7 @@ describe.skipIf(!hasTestDatabase)("students data layer", () => {
       notes: null,
       locationIds: [mainDojoId],
       primaryLocationId: mainDojoId,
-      disciplineIds: [],
+      disciplineIds: [karateId],
     });
     const onlyNorth = await createStudent({
       firstName: "Mei",
@@ -243,6 +244,72 @@ describe.skipIf(!hasTestDatabase)("students data layer", () => {
       (student) => student.id === onlyNorth,
     )?.primaryLocationName;
     expect(primaryNames).toContain("North Dojo");
+
+    const byDiscipline = await listStudents({ disciplineId: karateId });
+    const disciplineIds = byDiscipline.students.map((student) => student.id);
+    expect(disciplineIds).toContain(mainOnly);
+    expect(disciplineIds).not.toContain(onlyNorth);
+  });
+
+  it("counts active students joined in the current month", async () => {
+    const before = await countActiveStudentsJoinedThisMonth();
+    const activeId = await createStudent({
+      firstName: "Month",
+      lastName: `Active${suffix}`,
+      email: null,
+      phone: null,
+      dateOfBirth: null,
+      emergencyContactName: null,
+      emergencyContactPhone: null,
+      guardianName: null,
+      guardianEmail: null,
+      guardianPhone: null,
+      guardianRelationship: null,
+      medicalMedications: null,
+      medicalConditions: null,
+      medicalInjuries: null,
+      addressLine: null,
+      city: null,
+      state: null,
+      postcode: null,
+      country: null,
+      status: "ACTIVE",
+      notes: null,
+      locationIds: [mainDojoId],
+      primaryLocationId: mainDojoId,
+      disciplineIds: [],
+    });
+    const inactiveId = await createStudent({
+      firstName: "Month",
+      lastName: `Inactive${suffix}`,
+      email: null,
+      phone: null,
+      dateOfBirth: null,
+      emergencyContactName: null,
+      emergencyContactPhone: null,
+      guardianName: null,
+      guardianEmail: null,
+      guardianPhone: null,
+      guardianRelationship: null,
+      medicalMedications: null,
+      medicalConditions: null,
+      medicalInjuries: null,
+      addressLine: null,
+      city: null,
+      state: null,
+      postcode: null,
+      country: null,
+      status: "INACTIVE",
+      notes: null,
+      locationIds: [mainDojoId],
+      primaryLocationId: mainDojoId,
+      disciplineIds: [],
+    });
+
+    expect(await countActiveStudentsJoinedThisMonth()).toBe(before + 1);
+    await deleteStudent(activeId);
+    await deleteStudent(inactiveId);
+    expect(await countActiveStudentsJoinedThisMonth()).toBe(before);
   });
 
   it("filters by status", async () => {

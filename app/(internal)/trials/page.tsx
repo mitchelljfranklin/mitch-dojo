@@ -36,7 +36,7 @@ import {
 import { setTrialStageAction } from "@/lib/actions/trials";
 import { listActivePlansForSelection } from "@/lib/db/memberships";
 import { getMembershipsSettings } from "@/lib/settings";
-import { cn } from "@/lib/utils";
+import { cn, trialStageTintClass } from "@/lib/utils";
 import { ConvertTrialSheet } from "./convert-trial-sheet";
 
 export const dynamic = "force-dynamic";
@@ -54,14 +54,6 @@ const STAGE_ORDER: TrialStageValue[] = [
   "CONVERTED",
   "LOST",
 ];
-
-const STAGE_TONES: Record<TrialStageValue, string> = {
-  NEW: "bg-[var(--info)]/10 text-info-text",
-  CONTACTED: "bg-[var(--info)]/10 text-info-text",
-  FIRST_CLASS: "bg-primary/10 text-primary-text",
-  CONVERTED: "bg-success/10 text-success-text",
-  LOST: "bg-muted text-muted-foreground",
-};
 
 type TrialsPageProps = {
   searchParams: Promise<Record<string, string | undefined>>;
@@ -197,7 +189,10 @@ export default async function TrialsPage({ searchParams }: TrialsPageProps) {
                         <TableCell>
                           <Badge
                             variant="secondary"
-                            className={cn("text-xs", STAGE_TONES[trial.stage])}
+                            className={cn(
+                              "text-xs",
+                              trialStageTintClass(trial.stage),
+                            )}
                           >
                             {translate(`stages.${trial.stage}`)}
                           </Badge>

@@ -175,6 +175,7 @@ export type SessionListItem = {
   id: string;
   courseId: string;
   courseName: string;
+  disciplineName: string;
   locationName: string;
   trainerName: string | null;
   date: Date;
@@ -234,7 +235,12 @@ export async function listSessions(
       take: pageSize,
       skip: (page - 1) * pageSize,
       include: {
-        course: { include: { trainer: { select: { name: true } } } },
+        course: {
+          include: {
+            discipline: { select: { name: true } },
+            trainer: { select: { name: true } },
+          },
+        },
         location: { select: { name: true } },
       },
     }),
@@ -248,6 +254,7 @@ export async function listSessions(
     id: session.id,
     courseId: session.course.id,
     courseName: session.course.name,
+    disciplineName: session.course.discipline.name,
     locationName: session.location.name,
     trainerName: session.course.trainer?.name ?? null,
     date: session.date,
