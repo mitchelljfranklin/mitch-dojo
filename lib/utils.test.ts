@@ -18,8 +18,20 @@ describe("csvEscape", () => {
     expect(csvEscape("\t=1")).toBe('"\'\t=1"');
   });
 
+  it("neutralises formulas hidden behind leading whitespace or newlines", () => {
+    expect(csvEscape("  =1+1")).toBe('"\'  =1+1"');
+    expect(csvEscape('\n=HYPERLINK("https://evil.test")')).toBe(
+      `"'\n=HYPERLINK(""https://evil.test"")"`,
+    );
+    expect(csvEscape(" \t+1")).toBe('"\' \t+1"');
+    expect(csvEscape("\r\n-2")).toBe('"\'\r\n-2"');
+    expect(csvEscape("   @SUM(A1)")).toBe('"\'   @SUM(A1)"');
+  });
+
   it("leaves ordinary values untouched apart from quoting", () => {
     expect(csvEscape("Noah Nguyen")).toBe('"Noah Nguyen"');
+    expect(csvEscape("  Noah Nguyen")).toBe('"  Noah Nguyen"');
+    expect(csvEscape("\nNoah Nguyen")).toBe('"\nNoah Nguyen"');
     expect(csvEscape(42)).toBe('"42"');
   });
 });

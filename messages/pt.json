@@ -3798,7 +3798,25 @@
         "SEND_BIRTHDAY_WISH": "Sent birthday wishes",
         "ADD_GRADING_CANDIDATE": "Added student to grading",
         "SEND_PAYMENT_REMINDER": "Lembrete de pagamento enviado",
-        "QUEUE_CAMPAIGN": "Rascunho de campanha enfileirado"
+        "QUEUE_CAMPAIGN": "Rascunho de campanha enfileirado",
+        "SEND_LEARNER_INVITE": "Convite do portal de aprendizado enviado",
+        "REVOKE_LEARNER_INVITE": "Convite do portal de aprendizado revogado",
+        "ACCEPT_LEARNER_INVITE": "Convite do portal de aprendizado aceito",
+        "DISABLE_LEARNER_ACCOUNT": "Conta de aprendizado desativada",
+        "ENABLE_LEARNER_ACCOUNT": "Conta de aprendizado ativada",
+        "DELETE_LEARNER_ACCOUNT": "Conta de aprendizado excluída",
+        "CHANGE_LEARNER_PASSWORD": "Senha de aprendizado alterada",
+        "RESET_LEARNER_PASSWORD": "Senha de aprendizado redefinida",
+        "CREATE_LEARNING_PAGE": "Página de aprendizado criada",
+        "UPDATE_LEARNING_PAGE": "Página de aprendizado atualizada",
+        "PUBLISH_LEARNING_PAGE": "Página de aprendizado publicada",
+        "UNPUBLISH_LEARNING_PAGE": "Página de aprendizado despublicada",
+        "DELETE_LEARNING_PAGE": "Página de aprendizado excluída",
+        "SET_LEARNING_HOME": "Página inicial de aprendizado definida",
+        "MOVE_LEARNING_PAGE": "Página de aprendizado movida",
+        "CLEANUP_LEARNING_ASSETS": "Imagens de aprendizado não usadas removidas",
+        "SEND_AGREEMENT_REMINDER": "Sent agreement reminder",
+        "REOPEN_INCIDENT": "Reopened incident"
       },
       "errors": {
         "retentionSaved": "Retenção de auditoria salva."
@@ -4230,7 +4248,7 @@
         "noDescription": "No description",
         "deleteBlocked": "In use — reassign users before deleting",
         "seededTitle": "Funções do sistema pré-carregadas",
-        "seededBody": "Admin, Trainer e Viewer são criadas na primeira execução. Admin sempre mantém todas as permissões e não pode ser editada; Trainer e Viewer começam com os padrões e podem ser personalizadas (novas permissões são adicionadas novamente automaticamente ao iniciar). Duplique qualquer função para criar uma cópia personalizada."
+        "seededBody": "Admin, Trainer e Viewer são criadas na primeira execução. Admin sempre mantém todas as permissões e não pode ser editada; Trainer e Viewer começam com os padrões e podem receber permissões extras, mas os padrões removidos são restaurados automaticamente ao iniciar (a personalização é apenas aditiva). Duplique qualquer função para criar uma cópia personalizada."
       },
       "editor": {
         "createTitle": "Criar função",
@@ -4356,12 +4374,11 @@
         "title": "Check-in QR público",
         "hint": "Imprima este QR na porta. Os alunos escaneiam e tocam em seus nomes para fazer check-in – não é necessário nenhum aplicativo ou login.",
         "alt": "QR de check-in para {name}",
-        "notGenerated": "QR ainda não gerado — aparece na primeira vez que esta imagem é carregada.",
         "regenerate": "Regenerar QR",
         "regenerateHint": "A regeneração invalida qualquer QR impresso anteriormente.",
         "inactive": "O check-in fica desativado enquanto este local estiver inativo. Reative o local para usar seu link e QR de check-in.",
         "noToken": "Ainda não há token de check-in. Gere um para criar o link público e o código QR.",
-        "noTokenShort": "Ainda não há link de check-in — gere um em Editar.",
+        "noTokenShort": "Ainda não há link de check-in — gere um abaixo.",
         "generate": "Gerar token QR"
       },
       "danger": {

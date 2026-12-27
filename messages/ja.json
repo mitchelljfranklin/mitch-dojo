@@ -3798,7 +3798,25 @@
         "SEND_BIRTHDAY_WISH": "Sent birthday wishes",
         "ADD_GRADING_CANDIDATE": "Added student to grading",
         "SEND_PAYMENT_REMINDER": "支払いリマインダーを送信",
-        "QUEUE_CAMPAIGN": "キャンペーン下書きをキューに追加"
+        "QUEUE_CAMPAIGN": "キャンペーン下書きをキューに追加",
+        "SEND_LEARNER_INVITE": "学習ポータルの招待を送信しました",
+        "REVOKE_LEARNER_INVITE": "学習ポータルの招待を取り消しました",
+        "ACCEPT_LEARNER_INVITE": "学習ポータルの招待を承諾しました",
+        "DISABLE_LEARNER_ACCOUNT": "学習アカウントを無効化しました",
+        "ENABLE_LEARNER_ACCOUNT": "学習アカウントを有効化しました",
+        "DELETE_LEARNER_ACCOUNT": "学習アカウントを削除しました",
+        "CHANGE_LEARNER_PASSWORD": "学習パスワードを変更しました",
+        "RESET_LEARNER_PASSWORD": "学習パスワードをリセットしました",
+        "CREATE_LEARNING_PAGE": "学習ページを作成しました",
+        "UPDATE_LEARNING_PAGE": "学習ページを更新しました",
+        "PUBLISH_LEARNING_PAGE": "学習ページを公開しました",
+        "UNPUBLISH_LEARNING_PAGE": "学習ページを非公開にしました",
+        "DELETE_LEARNING_PAGE": "学習ページを削除しました",
+        "SET_LEARNING_HOME": "学習ホームページを設定しました",
+        "MOVE_LEARNING_PAGE": "学習ページを移動しました",
+        "CLEANUP_LEARNING_ASSETS": "未使用の学習画像を削除しました",
+        "SEND_AGREEMENT_REMINDER": "Sent agreement reminder",
+        "REOPEN_INCIDENT": "Reopened incident"
       },
       "errors": {
         "retentionSaved": "監査の保持が保存されました。"
@@ -4230,7 +4248,7 @@
         "noDescription": "No description",
         "deleteBlocked": "In use — reassign users before deleting",
         "seededTitle": "初期登録されるシステムロール",
-        "seededBody": "Admin、Trainer、Viewer は初回起動時に作成されます。Admin は常にすべての権限を持ち編集できません。Trainer と Viewer は既定値から始まりカスタマイズできます（新しい権限キーは起動時に自動で戻されます）。ロールを複製してカスタムコピーを作成できます。"
+        "seededBody": "Admin、Trainer、Viewer は初回起動時に作成されます。Admin は常にすべての権限を持ち編集できません。Trainer と Viewer は既定値から始まり、追加の権限を付与できますが、削除した既定の権限は起動時に自動で復元されます（カスタマイズは追加のみ）。ロールを複製してカスタムコピーを作成できます。"
       },
       "editor": {
         "createTitle": "ロールの作成",
@@ -4356,12 +4374,11 @@
         "title": "パブリックQRチェックイン",
         "hint": "この QR を玄関で印刷してください。学生はそれをスキャンし、自分の名前をタップしてチェックインします。アプリやログインは必要ありません。",
         "alt": "チェックインQR {name}",
-        "notGenerated": "QR はまだ生成されていません。この画像が初めて読み込まれるときに表示されます。",
         "regenerate": "QRを再生成する",
         "regenerateHint": "再生成すると、以前に印刷された QR は無効になります。",
         "inactive": "この拠点が無効の間はチェックインが無効です。チェックインリンクとQRを使うには拠点を再有効化してください。",
         "noToken": "チェックイントークンがまだありません。生成すると公開リンクとQRコードが作成されます。",
-        "noTokenShort": "チェックインリンクがまだありません — 編集から生成してください。",
+        "noTokenShort": "チェックインリンクがまだありません — 下のボタンから生成してください。",
         "generate": "QRトークンを生成"
       },
       "danger": {

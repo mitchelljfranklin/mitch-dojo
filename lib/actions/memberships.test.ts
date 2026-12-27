@@ -77,6 +77,12 @@ describe("recordBulkPaymentsAction validation", () => {
         form({ method: "CASH", paidAt: "not-a-date" }, ["inv_1"]),
       ),
     ).toEqual({ error: "Enter a valid payment date." });
+    expect(
+      await recordBulkPaymentsAction(
+        undefined,
+        form({ method: "CASH", paidAt: "2026-02-31" }, ["inv_1"]),
+      ),
+    ).toEqual({ error: "Enter a valid payment date." });
   });
 });
 

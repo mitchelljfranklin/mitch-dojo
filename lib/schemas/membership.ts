@@ -1,5 +1,12 @@
 import { z } from "zod";
 
+import { isValidIsoDateString } from "@/lib/utils";
+
+const isoDate = z
+  .string()
+  .trim()
+  .refine(isValidIsoDateString, { message: "invalidDate" });
+
 export const BILLING_PERIODS = [
   "WEEKLY",
   "MONTHLY",
@@ -73,10 +80,7 @@ export function isValidCalendarDate(value: string): boolean {
 export const enrollmentSchema = z.object({
   studentId: z.string().min(1, "Choose a student"),
   planId: z.string().min(1, "Choose a plan"),
-  startDate: z
-    .string()
-    .regex(/^\d{4}-\d{2}-\d{2}$/, "Enter a valid start date")
-    .refine(isValidCalendarDate, "Enter a valid start date"),
+  startDate: isoDate,
 });
 
 export type EnrollmentInput = z.infer<typeof enrollmentSchema>;
@@ -103,14 +107,8 @@ export const invoiceSchema = z
   .object({
     studentId: z.string().trim().min(1, "Choose a student"),
     planId: z.string().trim().optional().default(""),
-    issueDate: z
-      .string()
-      .regex(/^\d{4}-\d{2}-\d{2}$/, "Enter a valid issue date")
-      .refine(isValidCalendarDate, "Enter a valid issue date"),
-    dueDate: z
-      .string()
-      .regex(/^\d{4}-\d{2}-\d{2}$/, "Enter a valid due date")
-      .refine(isValidCalendarDate, "Enter a valid due date"),
+    issueDate: isoDate,
+    dueDate: isoDate,
     notes: z.string().trim().max(500).optional().default(""),
     items: z
       .array(invoiceLineItemSchema)
@@ -130,9 +128,7 @@ export const paymentSchema = z
       message: "Amount must be greater than zero",
     }),
     method: z.enum(PAYMENT_METHODS),
-    paidAt: z
-      .string()
-      .regex(/^\d{4}-\d{2}-\d{2}$/, "Enter a valid payment date"),
+    paidAt: isoDate,
     reference: z.string().trim().max(120).optional().default(""),
   })
   .refine(
@@ -162,7 +158,7 @@ export const bulkInvoiceReminderSchema = z.object({
 export const bulkPaymentSchema = z.object({
   invoiceIds: bulkInvoiceIdsSchema,
   method: z.enum(PAYMENT_METHODS),
-  paidAt: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Enter a valid payment date"),
+  paidAt: isoDate,
   reference: z.string().trim().max(120).optional().default(""),
 });
 

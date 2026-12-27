@@ -3798,7 +3798,25 @@
         "SEND_BIRTHDAY_WISH": "Sent birthday wishes",
         "ADD_GRADING_CANDIDATE": "Added student to grading",
         "SEND_PAYMENT_REMINDER": "تم إرسال تذكير دفع",
-        "QUEUE_CAMPAIGN": "تمت إضافة مسودة حملة للانتظار"
+        "QUEUE_CAMPAIGN": "تمت إضافة مسودة حملة للانتظار",
+        "SEND_LEARNER_INVITE": "تم إرسال دعوة بوابة التعلّم",
+        "REVOKE_LEARNER_INVITE": "تم إلغاء دعوة بوابة التعلّم",
+        "ACCEPT_LEARNER_INVITE": "تم قبول دعوة بوابة التعلّم",
+        "DISABLE_LEARNER_ACCOUNT": "تم تعطيل حساب المتعلّم",
+        "ENABLE_LEARNER_ACCOUNT": "تم تفعيل حساب المتعلّم",
+        "DELETE_LEARNER_ACCOUNT": "تم حذف حساب المتعلّم",
+        "CHANGE_LEARNER_PASSWORD": "تم تغيير كلمة مرور المتعلّم",
+        "RESET_LEARNER_PASSWORD": "تمت إعادة تعيين كلمة مرور المتعلّم",
+        "CREATE_LEARNING_PAGE": "تم إنشاء صفحة تعلّم",
+        "UPDATE_LEARNING_PAGE": "تم تحديث صفحة تعلّم",
+        "PUBLISH_LEARNING_PAGE": "تم نشر صفحة تعلّم",
+        "UNPUBLISH_LEARNING_PAGE": "تم إلغاء نشر صفحة تعلّم",
+        "DELETE_LEARNING_PAGE": "تم حذف صفحة تعلّم",
+        "SET_LEARNING_HOME": "تم تعيين الصفحة الرئيسية للتعلّم",
+        "MOVE_LEARNING_PAGE": "تم نقل صفحة تعلّم",
+        "CLEANUP_LEARNING_ASSETS": "تمت إزالة صور التعلّم غير المستخدمة",
+        "SEND_AGREEMENT_REMINDER": "Sent agreement reminder",
+        "REOPEN_INCIDENT": "Reopened incident"
       },
       "errors": {
         "retentionSaved": "تم حفظ الاحتفاظ بالتدقيق."
@@ -4230,7 +4248,7 @@
         "noDescription": "No description",
         "deleteBlocked": "In use — reassign users before deleting",
         "seededTitle": "أدوار النظام المبدئية",
-        "seededBody": "تُنشأ أدوار Admin وTrainer وViewer عند أول تشغيل. يحتفظ Admin دائمًا بكل الصلاحيات ولا يمكن تعديله؛ يبدأ Trainer وViewer بالإعدادات الافتراضية ويمكن تخصيصهما (تُضاف مفاتيح الصلاحيات الجديدة تلقائيًا عند التشغيل). انسخ أي دور لإنشاء نسخة مخصصة."
+        "seededBody": "تُنشأ أدوار Admin وTrainer وViewer عند أول تشغيل. يحتفظ Admin دائمًا بكل الصلاحيات ولا يمكن تعديله؛ يبدأ Trainer وViewer بالإعدادات الافتراضية ويمكن منحهما صلاحيات إضافية، لكن الصلاحيات الافتراضية المحذوفة تُستعاد تلقائيًا عند التشغيل (التخصيص إضافي فقط). انسخ أي دور لإنشاء نسخة مخصصة."
       },
       "editor": {
         "createTitle": "إنشاء دور",
@@ -4356,12 +4374,11 @@
         "title": "تسجيل الدخول QR العام",
         "hint": "اطبع QR هذا عند الباب. يقوم الطلاب بمسحه ضوئيًا والنقر على أسمائهم لتسجيل الوصول - لا يلزم وجود تطبيق أو تسجيل الدخول.",
         "alt": "تسجيل الوصول QR لـ {name}",
-        "notGenerated": "لم يتم إنشاء QR بعد - يظهر عند تحميل هذه الصورة لأول مرة.",
         "regenerate": "إعادة إنشاء QR",
         "regenerateHint": "يؤدي التجديد إلى إبطال أي QR مطبوع مسبقًا.",
         "inactive": "تسجيل الحضور معطل أثناء عدم تفعيل هذا الموقع. أعد تفعيل الموقع لاستخدام رابط ورمز QR.",
         "noToken": "لا يوجد رمز تسجيل حضور بعد. أنشئ رمزًا لإنشاء الرابط العام ورمز QR.",
-        "noTokenShort": "لا يوجد رابط تسجيل حضور بعد — أنشئه من تعديل.",
+        "noTokenShort": "لا يوجد رابط تسجيل حضور بعد — أنشئه أدناه.",
         "generate": "إنشاء رمز QR"
       },
       "danger": {

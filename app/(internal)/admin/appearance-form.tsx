@@ -958,6 +958,12 @@ function AppearanceFormInner({
                 </Badge>
               </div>
               <div className="flex items-center justify-between gap-3">
+                <span>{translate("widthRules.learning")}</span>
+                <Badge variant="outline" className="text-xs">
+                  {translate("widthRules.learningValue")}
+                </Badge>
+              </div>
+              <div className="flex items-center justify-between gap-3">
                 <span>{translate("widthRules.setting")}</span>
                 <Badge variant="outline" className="text-xs">
                   {translate("widthRules.settingValue")}

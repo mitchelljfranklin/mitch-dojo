@@ -151,6 +151,65 @@ describe("bulk payment and reminder schemas", () => {
   });
 });
 
+describe("date-only fields", () => {
+  const impossibleDates = ["2026-02-31", "2026-13-01", "2026-04-31"];
+
+  it.each(impossibleDates)(
+    "rejects impossible payment date %s with invalidDate",
+    (paidAt) => {
+      const single = paymentSchema.safeParse({
+        amount: "50.00",
+        method: "CASH",
+        paidAt,
+      });
+      expect(single.success).toBe(false);
+      if (!single.success) {
+        expect(single.error.issues[0]?.message).toBe("invalidDate");
+      }
+
+      const bulk = bulkPaymentSchema.safeParse({
+        invoiceIds: ["inv_1"],
+        method: "CASH",
+        paidAt,
+      });
+      expect(bulk.success).toBe(false);
+      if (!bulk.success) {
+        expect(bulk.error.issues[0]?.message).toBe("invalidDate");
+      }
+    },
+  );
+
+  it.each(impossibleDates)(
+    "rejects impossible invoice due date %s with invalidDate",
+    (dueDate) => {
+      const result = invoiceSchema.safeParse({
+        studentId: "stu_1",
+        planId: "plan_1",
+        dueDate,
+      });
+      expect(result.success).toBe(false);
+      if (!result.success) {
+        expect(result.error.issues[0]?.message).toBe("invalidDate");
+      }
+    },
+  );
+
+  it.each(impossibleDates)(
+    "rejects impossible enrollment start date %s with invalidDate",
+    (startDate) => {
+      const result = enrollmentSchema.safeParse({
+        studentId: "stu_1",
+        planId: "plan_1",
+        startDate,
+      });
+      expect(result.success).toBe(false);
+      if (!result.success) {
+        expect(result.error.issues[0]?.message).toBe("invalidDate");
+      }
+    },
+  );
+});
+
 describe("enrollmentCsvRowSchema", () => {
   it("lowercases the email and defaults optional fields", () => {
     const parsed = enrollmentCsvRowSchema.parse({

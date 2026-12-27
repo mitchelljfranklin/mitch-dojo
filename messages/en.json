@@ -3798,7 +3798,25 @@
         "SEND_BIRTHDAY_WISH": "Sent birthday wishes",
         "ADD_GRADING_CANDIDATE": "Added student to grading",
         "SEND_PAYMENT_REMINDER": "Sent payment reminder",
-        "QUEUE_CAMPAIGN": "Queued campaign draft"
+        "QUEUE_CAMPAIGN": "Queued campaign draft",
+        "SEND_LEARNER_INVITE": "Sent learning portal invite",
+        "REVOKE_LEARNER_INVITE": "Revoked learning portal invite",
+        "ACCEPT_LEARNER_INVITE": "Accepted learning portal invite",
+        "DISABLE_LEARNER_ACCOUNT": "Disabled learner account",
+        "ENABLE_LEARNER_ACCOUNT": "Enabled learner account",
+        "DELETE_LEARNER_ACCOUNT": "Deleted learner account",
+        "CHANGE_LEARNER_PASSWORD": "Changed learner password",
+        "RESET_LEARNER_PASSWORD": "Reset learner password",
+        "CREATE_LEARNING_PAGE": "Created learning page",
+        "UPDATE_LEARNING_PAGE": "Updated learning page",
+        "PUBLISH_LEARNING_PAGE": "Published learning page",
+        "UNPUBLISH_LEARNING_PAGE": "Unpublished learning page",
+        "DELETE_LEARNING_PAGE": "Deleted learning page",
+        "SET_LEARNING_HOME": "Set learning home page",
+        "MOVE_LEARNING_PAGE": "Moved learning page",
+        "CLEANUP_LEARNING_ASSETS": "Removed unused learning images",
+        "SEND_AGREEMENT_REMINDER": "Sent agreement reminder",
+        "REOPEN_INCIDENT": "Reopened incident"
       },
       "errors": {
         "retentionSaved": "Audit retention saved."
@@ -4230,7 +4248,7 @@
         "noDescription": "No description",
         "deleteBlocked": "In use — reassign users before deleting",
         "seededTitle": "Seeded system roles",
-        "seededBody": "Admin, Trainer and Viewer are seeded on first run. Admin always keeps every permission and cannot be edited; Trainer and Viewer start with the shipped defaults and can be customised (new permission keys are added back automatically at boot). Duplicate any role to create a custom copy."
+        "seededBody": "Admin, Trainer and Viewer are seeded on first run. Admin always keeps every permission and cannot be edited; Trainer and Viewer start with the shipped defaults and can be granted extra permissions, but removed defaults are restored automatically at boot (customisation is additive-only). Duplicate any role to create a custom copy."
       },
       "editor": {
         "createTitle": "Create role",
@@ -4356,12 +4374,11 @@
         "title": "Public QR check-in",
         "hint": "Print this QR at the door. Students scan it and tap their name to check in — no app or login required.",
         "alt": "Check-in QR for {name}",
-        "notGenerated": "QR not generated yet — it appears the first time this image loads.",
         "regenerate": "Regenerate QR",
         "regenerateHint": "Regenerating invalidates any previously printed QR.",
         "inactive": "Check-in is disabled while this location is inactive. Reactivate the location to use its check-in link and QR.",
         "noToken": "No check-in token yet. Generate one to create the public check-in link and QR code.",
-        "noTokenShort": "No check-in link yet — generate one from Edit.",
+        "noTokenShort": "No check-in link yet — generate one below.",
         "generate": "Generate QR token"
       },
       "danger": {

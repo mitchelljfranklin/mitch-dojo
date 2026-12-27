@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useActionState } from "react";
 import Link from "next/link";
 import { useFormatter, useTranslations } from "next-intl";
@@ -57,7 +57,10 @@ import { PAYMENT_METHODS } from "@/lib/schemas/membership";
 import { cn } from "@/lib/utils";
 
 import { RecordPaymentSheet } from "./[invoiceId]/record-payment-sheet";
-import { pruneInvoiceSelection } from "./invoice-selection";
+import {
+  pruneInvoiceSelection,
+  toggleInvoiceSelection,
+} from "./invoice-selection";
 import { invoiceStatusTintClass } from "./invoice-status";
 import { SendReminderButton } from "./send-reminder-button";
 
@@ -97,6 +100,12 @@ export function InvoicesTable({
 }) {
   const translate = useTranslations("Memberships.invoices");
   const formatter = useFormatter();
+  const selectableIds = useMemo(
+    () => rows.filter(isSelectable).map((row) => row.id),
+    [rows],
+  );
+  const selectableKey = selectableIds.join("\u0000");
+  const [selectionKey, setSelectionKey] = useState(selectableKey);
   const [selectedState, setSelected] = useState<Set<string>>(new Set());
   const [bulkSucceeded, setBulkSucceeded] = useState(false);
   const markBulkSucceeded = useCallback(() => setBulkSucceeded(true), []);
@@ -121,7 +130,17 @@ export function InvoicesTable({
       currency: displayCurrency,
     });
 
-  const selectableIds = rows.filter(isSelectable).map((row) => row.id);
+  // Reconcile the stored selection whenever the visible selectable rows
+  // change (pagination, filters, paid/void refreshes), so hidden ids are
+  // pruned immediately and cannot come back when returning to a page/filter.
+  if (selectionKey !== selectableKey) {
+    setSelectionKey(selectableKey);
+    setSelected((previous) => {
+      const pruned = pruneInvoiceSelection(previous, selectableIds);
+      return pruned.size === previous.size ? previous : pruned;
+    });
+  }
+
   // Derive the visible selection from the current rows so pagination, filter
   // changes, and paid/void refreshes never leave invisible invoices selected.
   const selected = pruneInvoiceSelection(selectedState, selectableIds);
@@ -134,12 +153,9 @@ export function InvoicesTable({
   }
 
   function toggleOne(id: string, checked: boolean) {
-    setSelected((previous) => {
-      const next = new Set(previous);
-      if (checked) next.add(id);
-      else next.delete(id);
-      return next;
-    });
+    setSelected((previous) =>
+      toggleInvoiceSelection(previous, selectableIds, id, checked),
+    );
   }
 
   return (

@@ -3798,7 +3798,25 @@
         "SEND_BIRTHDAY_WISH": "Sent birthday wishes",
         "ADD_GRADING_CANDIDATE": "Added student to grading",
         "SEND_PAYMENT_REMINDER": "Zahlungserinnerung gesendet",
-        "QUEUE_CAMPAIGN": "Kampagnenentwurf eingereiht"
+        "QUEUE_CAMPAIGN": "Kampagnenentwurf eingereiht",
+        "SEND_LEARNER_INVITE": "Einladung zum Lernportal gesendet",
+        "REVOKE_LEARNER_INVITE": "Einladung zum Lernportal widerrufen",
+        "ACCEPT_LEARNER_INVITE": "Einladung zum Lernportal angenommen",
+        "DISABLE_LEARNER_ACCOUNT": "Lernkonto deaktiviert",
+        "ENABLE_LEARNER_ACCOUNT": "Lernkonto aktiviert",
+        "DELETE_LEARNER_ACCOUNT": "Lernkonto gelöscht",
+        "CHANGE_LEARNER_PASSWORD": "Lernpasswort geändert",
+        "RESET_LEARNER_PASSWORD": "Lernpasswort zurückgesetzt",
+        "CREATE_LEARNING_PAGE": "Lernseite erstellt",
+        "UPDATE_LEARNING_PAGE": "Lernseite aktualisiert",
+        "PUBLISH_LEARNING_PAGE": "Lernseite veröffentlicht",
+        "UNPUBLISH_LEARNING_PAGE": "Veröffentlichung der Lernseite aufgehoben",
+        "DELETE_LEARNING_PAGE": "Lernseite gelöscht",
+        "SET_LEARNING_HOME": "Lern-Startseite festgelegt",
+        "MOVE_LEARNING_PAGE": "Lernseite verschoben",
+        "CLEANUP_LEARNING_ASSETS": "Ungenutzte Lernbilder entfernt",
+        "SEND_AGREEMENT_REMINDER": "Sent agreement reminder",
+        "REOPEN_INCIDENT": "Reopened incident"
       },
       "errors": {
         "retentionSaved": "Audit-Aufbewahrung gespeichert."
@@ -4230,7 +4248,7 @@
         "noDescription": "No description",
         "deleteBlocked": "In use — reassign users before deleting",
         "seededTitle": "Vorinstallierte Systemrollen",
-        "seededBody": "Admin, Trainer und Viewer werden beim ersten Start angelegt. Admin behält immer alle Berechtigungen und kann nicht bearbeitet werden; Trainer und Viewer starten mit den Standardwerten und können angepasst werden (neue Berechtigungsschlüssel werden beim Start automatisch wieder ergänzt). Duplizieren Sie eine Rolle, um eine eigene Kopie zu erstellen."
+        "seededBody": "Admin, Trainer und Viewer werden beim ersten Start angelegt. Admin behält immer alle Berechtigungen und kann nicht bearbeitet werden; Trainer und Viewer starten mit den Standardwerten und können zusätzliche Berechtigungen erhalten, aber entfernte Standardberechtigungen werden beim Start automatisch wiederhergestellt (Anpassungen sind nur additiv). Duplizieren Sie eine Rolle, um eine eigene Kopie zu erstellen."
       },
       "editor": {
         "createTitle": "Rolle erstellen",
@@ -4356,12 +4374,11 @@
         "title": "Öffentlicher QR-Check-in",
         "hint": "Drucken Sie diesen QR an der Tür aus. Die Schüler scannen es und tippen zum Einchecken auf ihren Namen – keine App oder Anmeldung erforderlich.",
         "alt": "Check-in-QR für {name}",
-        "notGenerated": "QR noch nicht generiert – es erscheint, wenn dieses Bild zum ersten Mal geladen wird.",
         "regenerate": "QR neu generieren",
         "regenerateHint": "Durch die Neugenerierung werden alle zuvor gedruckten QR-Codes ungültig.",
         "inactive": "Check-in ist deaktiviert, solange dieser Standort inaktiv ist. Reaktivieren Sie den Standort, um Check-in-Link und QR zu nutzen.",
         "noToken": "Noch kein Check-in-Token. Erzeugen Sie eines, um den öffentlichen Link und QR-Code zu erstellen.",
-        "noTokenShort": "Noch kein Check-in-Link — in Bearbeiten erzeugen.",
+        "noTokenShort": "Noch kein Check-in-Link — erzeugen Sie ihn unten.",
         "generate": "QR-Token erzeugen"
       },
       "danger": {

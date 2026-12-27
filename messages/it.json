@@ -3798,7 +3798,25 @@
         "SEND_BIRTHDAY_WISH": "Sent birthday wishes",
         "ADD_GRADING_CANDIDATE": "Added student to grading",
         "SEND_PAYMENT_REMINDER": "Promemoria di pagamento inviato",
-        "QUEUE_CAMPAIGN": "Bozza campagna messa in coda"
+        "QUEUE_CAMPAIGN": "Bozza campagna messa in coda",
+        "SEND_LEARNER_INVITE": "Invito al portale didattico inviato",
+        "REVOKE_LEARNER_INVITE": "Invito al portale didattico revocato",
+        "ACCEPT_LEARNER_INVITE": "Invito al portale didattico accettato",
+        "DISABLE_LEARNER_ACCOUNT": "Account didattico disattivato",
+        "ENABLE_LEARNER_ACCOUNT": "Account didattico attivato",
+        "DELETE_LEARNER_ACCOUNT": "Account didattico eliminato",
+        "CHANGE_LEARNER_PASSWORD": "Password didattica modificata",
+        "RESET_LEARNER_PASSWORD": "Password didattica reimpostata",
+        "CREATE_LEARNING_PAGE": "Pagina didattica creata",
+        "UPDATE_LEARNING_PAGE": "Pagina didattica aggiornata",
+        "PUBLISH_LEARNING_PAGE": "Pagina didattica pubblicata",
+        "UNPUBLISH_LEARNING_PAGE": "Pubblicazione della pagina didattica annullata",
+        "DELETE_LEARNING_PAGE": "Pagina didattica eliminata",
+        "SET_LEARNING_HOME": "Pagina iniziale didattica impostata",
+        "MOVE_LEARNING_PAGE": "Pagina didattica spostata",
+        "CLEANUP_LEARNING_ASSETS": "Immagini didattiche inutilizzate rimosse",
+        "SEND_AGREEMENT_REMINDER": "Sent agreement reminder",
+        "REOPEN_INCIDENT": "Reopened incident"
       },
       "errors": {
         "retentionSaved": "Conservazione del controllo salvata."
@@ -4230,7 +4248,7 @@
         "noDescription": "No description",
         "deleteBlocked": "In use — reassign users before deleting",
         "seededTitle": "Ruoli di sistema predefiniti",
-        "seededBody": "Admin, Trainer e Viewer vengono creati al primo avvio. Admin mantiene sempre tutti i permessi e non è modificabile; Trainer e Viewer partono dai valori predefiniti e possono essere personalizzati (i nuovi permessi vengono riaggiunti automaticamente all'avvio). Duplica un ruolo per creare una copia personalizzata."
+        "seededBody": "Admin, Trainer e Viewer vengono creati al primo avvio. Admin mantiene sempre tutti i permessi e non è modificabile; Trainer e Viewer partono dai valori predefiniti e possono ricevere permessi aggiuntivi, ma i permessi predefiniti rimossi vengono ripristinati automaticamente all'avvio (la personalizzazione è solo additiva). Duplica un ruolo per creare una copia personalizzata."
       },
       "editor": {
         "createTitle": "Crea ruolo",
@@ -4356,12 +4374,11 @@
         "title": "Check-in QR pubblico",
         "hint": "Stampa questo QR alla porta. Gli studenti lo scansionano e toccano il loro nome per effettuare il check-in: non è richiesta alcuna app o accesso.",
         "alt": "Check-in QR per {name}",
-        "notGenerated": "QR non ancora generato: viene visualizzato la prima volta che viene caricata l'immagine.",
         "regenerate": "Rigenera QR",
         "regenerateHint": "La rigenerazione invalida qualsiasi QR precedentemente stampato.",
         "inactive": "Il check-in è disattivato mentre questa sede è inattiva. Riattivala per usare link e QR di check-in.",
         "noToken": "Nessun token di check-in. Generane uno per creare il link pubblico e il codice QR.",
-        "noTokenShort": "Ancora nessun link di check-in — generalo da Modifica.",
+        "noTokenShort": "Ancora nessun link di check-in — generalo qui sotto.",
         "generate": "Genera token QR"
       },
       "danger": {

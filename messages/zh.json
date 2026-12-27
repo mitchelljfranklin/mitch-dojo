@@ -3798,7 +3798,25 @@
         "SEND_BIRTHDAY_WISH": "Sent birthday wishes",
         "ADD_GRADING_CANDIDATE": "Added student to grading",
         "SEND_PAYMENT_REMINDER": "已发送付款提醒",
-        "QUEUE_CAMPAIGN": "已将活动草稿排队"
+        "QUEUE_CAMPAIGN": "已将活动草稿排队",
+        "SEND_LEARNER_INVITE": "已发送学习门户邀请",
+        "REVOKE_LEARNER_INVITE": "已撤销学习门户邀请",
+        "ACCEPT_LEARNER_INVITE": "已接受学习门户邀请",
+        "DISABLE_LEARNER_ACCOUNT": "已停用学习者账户",
+        "ENABLE_LEARNER_ACCOUNT": "已启用学习者账户",
+        "DELETE_LEARNER_ACCOUNT": "已删除学习者账户",
+        "CHANGE_LEARNER_PASSWORD": "已更改学习者密码",
+        "RESET_LEARNER_PASSWORD": "已重置学习者密码",
+        "CREATE_LEARNING_PAGE": "已创建学习页面",
+        "UPDATE_LEARNING_PAGE": "已更新学习页面",
+        "PUBLISH_LEARNING_PAGE": "已发布学习页面",
+        "UNPUBLISH_LEARNING_PAGE": "已取消发布学习页面",
+        "DELETE_LEARNING_PAGE": "已删除学习页面",
+        "SET_LEARNING_HOME": "已设置学习首页",
+        "MOVE_LEARNING_PAGE": "已移动学习页面",
+        "CLEANUP_LEARNING_ASSETS": "已移除未使用的学习图片",
+        "SEND_AGREEMENT_REMINDER": "Sent agreement reminder",
+        "REOPEN_INCIDENT": "Reopened incident"
       },
       "errors": {
         "retentionSaved": "审计保留已保存。"
@@ -4230,7 +4248,7 @@
         "noDescription": "No description",
         "deleteBlocked": "In use — reassign users before deleting",
         "seededTitle": "预置系统角色",
-        "seededBody": "Admin、Trainer 和 Viewer 在首次运行时创建。Admin 始终拥有全部权限且不可编辑；Trainer 和 Viewer 以默认值开始并可自定义（启动时会自动补回新的权限键）。复制任意角色即可创建自定义副本。"
+        "seededBody": "Admin、Trainer 和 Viewer 在首次运行时创建。Admin 始终拥有全部权限且不可编辑；Trainer 和 Viewer 以默认值开始，可以授予额外权限，但移除的默认权限会在启动时自动恢复（自定义仅限添加）。复制任意角色即可创建自定义副本。"
       },
       "editor": {
         "createTitle": "创建角色",
@@ -4356,12 +4374,11 @@
         "title": "公共二维码签到",
         "hint": "在门口打印此 QR。学生扫描它并点击他们的名字即可签到——无需应用程序或登录。",
         "alt": "签到二维码 {name}",
-        "notGenerated": "尚未生成 QR——该图像第一次加载时会出现。",
         "regenerate": "重新生成二维码",
         "regenerateHint": "重新生成会使之前打印的任何 QR 失效。",
         "inactive": "此地点停用期间签到已禁用。重新启用该地点后即可使用签到链接和二维码。",
         "noToken": "尚无签到令牌。生成一个令牌以创建公开签到链接和二维码。",
-        "noTokenShort": "尚无签到链接 — 请在编辑中生成。",
+        "noTokenShort": "尚无签到链接 — 请在下方生成。",
         "generate": "生成二维码令牌"
       },
       "danger": {

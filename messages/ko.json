@@ -3798,7 +3798,25 @@
         "SEND_BIRTHDAY_WISH": "Sent birthday wishes",
         "ADD_GRADING_CANDIDATE": "Added student to grading",
         "SEND_PAYMENT_REMINDER": "결제 알림 발송",
-        "QUEUE_CAMPAIGN": "캠페인 임시저장 대기열 등록"
+        "QUEUE_CAMPAIGN": "캠페인 임시저장 대기열 등록",
+        "SEND_LEARNER_INVITE": "학습 포털 초대 발송",
+        "REVOKE_LEARNER_INVITE": "학습 포털 초대 취소",
+        "ACCEPT_LEARNER_INVITE": "학습 포털 초대 수락",
+        "DISABLE_LEARNER_ACCOUNT": "학습 계정 비활성화",
+        "ENABLE_LEARNER_ACCOUNT": "학습 계정 활성화",
+        "DELETE_LEARNER_ACCOUNT": "학습 계정 삭제",
+        "CHANGE_LEARNER_PASSWORD": "학습 비밀번호 변경",
+        "RESET_LEARNER_PASSWORD": "학습 비밀번호 재설정",
+        "CREATE_LEARNING_PAGE": "학습 페이지 생성",
+        "UPDATE_LEARNING_PAGE": "학습 페이지 업데이트",
+        "PUBLISH_LEARNING_PAGE": "학습 페이지 게시",
+        "UNPUBLISH_LEARNING_PAGE": "학습 페이지 게시 취소",
+        "DELETE_LEARNING_PAGE": "학습 페이지 삭제",
+        "SET_LEARNING_HOME": "학습 홈 페이지 설정",
+        "MOVE_LEARNING_PAGE": "학습 페이지 이동",
+        "CLEANUP_LEARNING_ASSETS": "사용하지 않는 학습 이미지 삭제",
+        "SEND_AGREEMENT_REMINDER": "Sent agreement reminder",
+        "REOPEN_INCIDENT": "Reopened incident"
       },
       "errors": {
         "retentionSaved": "감사 보존이 저장되었습니다."
@@ -4230,7 +4248,7 @@
         "noDescription": "No description",
         "deleteBlocked": "In use — reassign users before deleting",
         "seededTitle": "초기 시스템 역할",
-        "seededBody": "Admin, Trainer, Viewer는 첫 실행 시 생성됩니다. Admin은 항상 모든 권한을 가지며 편집할 수 없습니다. Trainer와 Viewer는 기본값으로 시작하며 사용자 지정할 수 있습니다(새 권한 키는 시작 시 자동으로 다시 추가됨). 역할을 복제하여 사용자 지정 복사본을 만들 수 있습니다."
+        "seededBody": "Admin, Trainer, Viewer는 첫 실행 시 생성됩니다. Admin은 항상 모든 권한을 가지며 편집할 수 없습니다. Trainer와 Viewer는 기본값으로 시작하며 추가 권한을 부여할 수 있지만, 제거한 기본 권한은 시작 시 자동으로 복원됩니다(맞춤 설정은 추가만 가능). 역할을 복제하여 사용자 지정 복사본을 만들 수 있습니다."
       },
       "editor": {
         "createTitle": "역할 만들기",
@@ -4356,12 +4374,11 @@
         "title": "공개 QR 체크인",
         "hint": "이 QR을 문 앞에서 인쇄하세요. 학생들은 그것을 스캔하고 이름을 탭하여 체크인합니다. 앱이나 로그인이 필요하지 않습니다.",
         "alt": "체크인 QR {name}",
-        "notGenerated": "QR은 아직 생성되지 않았습니다. 이 이미지가 처음 로드될 때 나타납니다.",
         "regenerate": "QR 재생성",
         "regenerateHint": "다시 생성하면 이전에 인쇄된 QR이 무효화됩니다.",
         "inactive": "이 지점이 비활성인 동안 체크인이 비활성화됩니다. 체크인 링크와 QR을 사용하려면 지점을 다시 활성화하세요.",
         "noToken": "체크인 토큰이 아직 없습니다. 공개 체크인 링크와 QR 코드를 만들려면 토큰을 생성하세요.",
-        "noTokenShort": "체크인 링크가 아직 없음 — 편집에서 생성하세요.",
+        "noTokenShort": "체크인 링크가 아직 없음 — 아래에서 생성하세요.",
         "generate": "QR 토큰 생성"
       },
       "danger": {

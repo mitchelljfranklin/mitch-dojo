@@ -3798,7 +3798,25 @@
         "SEND_BIRTHDAY_WISH": "Sent birthday wishes",
         "ADD_GRADING_CANDIDATE": "Added student to grading",
         "SEND_PAYMENT_REMINDER": "Rappel de paiement envoyé",
-        "QUEUE_CAMPAIGN": "Brouillon de campagne mis en file"
+        "QUEUE_CAMPAIGN": "Brouillon de campagne mis en file",
+        "SEND_LEARNER_INVITE": "Invitation au portail d'apprentissage envoyée",
+        "REVOKE_LEARNER_INVITE": "Invitation au portail d'apprentissage révoquée",
+        "ACCEPT_LEARNER_INVITE": "Invitation au portail d'apprentissage acceptée",
+        "DISABLE_LEARNER_ACCOUNT": "Compte d'apprentissage désactivé",
+        "ENABLE_LEARNER_ACCOUNT": "Compte d'apprentissage activé",
+        "DELETE_LEARNER_ACCOUNT": "Compte d'apprentissage supprimé",
+        "CHANGE_LEARNER_PASSWORD": "Mot de passe d'apprentissage modifié",
+        "RESET_LEARNER_PASSWORD": "Mot de passe d'apprentissage réinitialisé",
+        "CREATE_LEARNING_PAGE": "Page d'apprentissage créée",
+        "UPDATE_LEARNING_PAGE": "Page d'apprentissage mise à jour",
+        "PUBLISH_LEARNING_PAGE": "Page d'apprentissage publiée",
+        "UNPUBLISH_LEARNING_PAGE": "Page d'apprentissage dépubliée",
+        "DELETE_LEARNING_PAGE": "Page d'apprentissage supprimée",
+        "SET_LEARNING_HOME": "Page d'accueil d'apprentissage définie",
+        "MOVE_LEARNING_PAGE": "Page d'apprentissage déplacée",
+        "CLEANUP_LEARNING_ASSETS": "Images d'apprentissage inutilisées supprimées",
+        "SEND_AGREEMENT_REMINDER": "Sent agreement reminder",
+        "REOPEN_INCIDENT": "Reopened incident"
       },
       "errors": {
         "retentionSaved": "Conservation de l'audit enregistrée."
@@ -4230,7 +4248,7 @@
         "noDescription": "No description",
         "deleteBlocked": "In use — reassign users before deleting",
         "seededTitle": "Rôles système préchargés",
-        "seededBody": "Admin, Trainer et Viewer sont créés au premier lancement. Admin conserve toujours toutes les permissions et ne peut pas être modifié ; Trainer et Viewer partent des valeurs par défaut et peuvent être personnalisés (les nouvelles permissions sont rajoutées automatiquement au démarrage). Dupliquez un rôle pour créer une copie personnalisée."
+        "seededBody": "Admin, Trainer et Viewer sont créés au premier lancement. Admin conserve toujours toutes les permissions et ne peut pas être modifié ; Trainer et Viewer partent des valeurs par défaut et peuvent recevoir des permissions supplémentaires, mais les permissions par défaut retirées sont rétablies automatiquement au démarrage (la personnalisation est uniquement additive). Dupliquez un rôle pour créer une copie personnalisée."
       },
       "editor": {
         "createTitle": "Créer un rôle",
@@ -4356,12 +4374,11 @@
         "title": "Enregistrement QR public",
         "hint": "Imprimez ce QR à la porte. Les étudiants le scannent et appuient sur leur nom pour s'enregistrer – aucune application ni connexion n'est requise.",
         "alt": "QR d'enregistrement pour {name}",
-        "notGenerated": "QR pas encore généré — il apparaît lors du premier chargement de cette image.",
         "regenerate": "Régénérer le QR",
         "regenerateHint": "La régénération invalide tout QR précédemment imprimé.",
         "inactive": "Le pointage est désactivé tant que ce lieu est inactif. Réactivez le lieu pour utiliser son lien et son QR de pointage.",
         "noToken": "Aucun jeton de pointage pour l'instant. Générez-en un pour créer le lien public et le code QR.",
-        "noTokenShort": "Pas encore de lien de pointage — générez-le depuis Modifier.",
+        "noTokenShort": "Pas encore de lien de pointage — générez-le ci-dessous.",
         "generate": "Générer le jeton QR"
       },
       "danger": {
