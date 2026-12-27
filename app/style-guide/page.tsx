@@ -42,6 +42,7 @@ import { SectionCard } from "@/components/section-card";
 import { SettingsSection } from "@/components/settings-section";
 import { ScoreStatCard, StatCard } from "@/components/stat-card";
 import { StyleGuideErrorSample } from "@/components/style-guide-error-sample";
+import { StyleGuideFlowSamples } from "@/components/style-guide-flow-samples";
 import { StyleGuideFormSamples } from "@/components/style-guide-form-samples";
 import { StyleGuideInteractions } from "@/components/style-guide-interactions";
 import { StyleGuidePagerSample } from "@/components/style-guide-pager-sample";
@@ -218,6 +219,11 @@ const STATUS_VOCABULARY = [
     domain: "Incident status (IncidentStatus)",
     values: "OPEN · CLOSED",
     tones: "Warning · muted",
+  },
+  {
+    domain: "Campaign status (CampaignStatus)",
+    values: "QUEUED · SENDING · SENT · DRAFT",
+    tones: "Info · warning · success · muted",
   },
 ] as const;
 
@@ -559,6 +565,15 @@ export default function StyleGuidePage() {
             </div>
             <div className="flex flex-wrap items-center gap-2">
               <span className="font-subtext text-muted-foreground tracking-label text-xs font-bold uppercase">
+                Campaigns
+              </span>
+              {semanticPill(SEMANTIC_TONE_CLASSES.info, "Queued")}
+              {semanticPill(SEMANTIC_TONE_CLASSES.warning, "Sending")}
+              {semanticPill(SEMANTIC_TONE_CLASSES.success, "Sent")}
+              {semanticPill(SEMANTIC_TONE_CLASSES.muted, "Draft")}
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="font-subtext text-muted-foreground tracking-label text-xs font-bold uppercase">
                 Incident severity (RAG)
               </span>
               {INCIDENT_SEVERITIES.map((severity) => (
@@ -706,6 +721,8 @@ export default function StyleGuidePage() {
         </SectionCard>
 
         <StyleGuideFormSamples />
+
+        <StyleGuideFlowSamples />
 
         <SectionCard
           title="Links and markdown"
