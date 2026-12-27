@@ -56,6 +56,9 @@ test.describe("belts", () => {
     await expect(page.getByText(/requires 99 trainings/).first()).toBeVisible();
 
     await page.getByLabel("Override eligibility requirement").click();
+    await page
+      .getByLabel(/Override reason/)
+      .fill("Make-up grading approved by head instructor");
     await page.getByRole("button", { name: "Record promotion" }).click();
     await expect(page.getByText("Promotion recorded.").first()).toBeVisible();
     await page.getByRole("button", { name: "Done" }).click({ force: true });

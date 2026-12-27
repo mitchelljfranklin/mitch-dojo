@@ -207,7 +207,6 @@ export async function checkInStudent(
   });
   if (!activeLocation) return { outcome: "not_found" };
 
-
   const session = await prisma.classSession.findUnique({
     where: { id: sessionId },
     select: {

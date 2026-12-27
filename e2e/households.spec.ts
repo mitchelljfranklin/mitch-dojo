@@ -59,6 +59,21 @@ test.describe("households", () => {
     const householdSelect = page.locator("#householdId");
     await expect(householdSelect).not.toHaveValue("");
 
+    // Edit sheet exposes the student roster and inheritance guidance.
+    await page.goto(
+      `/students/households?q=${encodeURIComponent(householdName)}`,
+    );
+    await page
+      .getByRole("button", { name: "Edit", exact: true })
+      .first()
+      .click();
+    const editDialog = page.getByRole("dialog");
+    await expect(
+      editDialog.getByText("Inheritance", { exact: true }),
+    ).toBeVisible();
+    await expect(editDialog.getByLabel("Add existing student")).toBeVisible();
+    await editDialog.getByRole("button", { name: "Cancel" }).click();
+
     // Clean up the test household via its confirmed delete action.
     await page.goto(
       `/students/households?q=${encodeURIComponent(householdName)}`,

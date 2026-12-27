@@ -57,8 +57,10 @@ test.describe("history import", () => {
     await writeFile(csvPath, csv, "utf8");
 
     await page.goto("/attendance/import");
-    await page.getByLabel("CSV file").setInputFiles(csvPath);
-    await page.getByRole("button", { name: "Import" }).click();
+    await page.getByLabel("Upload file").setInputFiles(csvPath);
+    await page.getByRole("button", { name: "Check preview" }).click();
+    await expect(page.getByText("Validation preview")).toBeVisible();
+    await page.getByRole("button", { name: /Import 2 valid rows/ }).click();
     await expect(page.getByText(/Imported trainings: 2/).first()).toBeVisible();
   });
 
@@ -80,8 +82,10 @@ test.describe("history import", () => {
 
     await page.goto("/belts/import");
     await page.getByLabel("Discipline").selectOption({ label: "E2E Karate" });
-    await page.getByLabel("CSV file").setInputFiles(csvPath);
-    await page.getByRole("button", { name: "Import" }).click();
+    await page.getByLabel("Upload file").setInputFiles(csvPath);
+    await page.getByRole("button", { name: "Check preview" }).click();
+    await expect(page.getByText("Validation preview")).toBeVisible();
+    await page.getByRole("button", { name: /Import 1 valid row/ }).click();
     await expect(
       page.getByText(/Imported promotions: 1/).first(),
     ).toBeVisible();
