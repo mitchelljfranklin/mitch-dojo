@@ -41,7 +41,7 @@ export default async function ImportStudentsPage() {
             <p className="text-foreground mb-2 font-medium">
               {translate("columns")}
             </p>
-            <ul className="text-muted-foreground list-disc pl-5 text-xs">
+            <ul className="text-muted-foreground list-disc ps-5 text-xs">
               <li>
                 <code>FirstName</code>, <code>LastName</code> —{" "}
                 {translate("required")}

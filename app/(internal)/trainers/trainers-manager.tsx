@@ -344,12 +344,12 @@ export function TrainersManager({
                   <button
                     type="button"
                     onClick={() => openEditor(trainer)}
-                    className="flex flex-1 flex-col items-start text-left"
+                    className="flex flex-1 flex-col items-start text-start"
                   >
                     {identity}
                   </button>
                 ) : (
-                  <div className="flex flex-1 flex-col items-start text-left">
+                  <div className="flex flex-1 flex-col items-start text-start">
                     {identity}
                   </div>
                 )}

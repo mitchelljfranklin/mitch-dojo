@@ -37,8 +37,6 @@ export type BeltRangeView = {
 
 type EditorTarget = BeltRangeView | "new";
 
-const initialState: BeltActionState = undefined;
-
 function normalizeHexForPicker(value: string): string {
   const trimmed = value.trim();
   if (/^#[0-9a-fA-F]{6}$/.test(trimmed)) return trimmed.toUpperCase();
@@ -304,7 +302,7 @@ export function BeltLadderManager({
               </>
             );
             const rowClass =
-              "flex items-center justify-between gap-3 p-3 text-left";
+              "flex items-center justify-between gap-3 p-3 text-start";
             // Read-only roles get a static row, not a disabled button
             // (hidden, never greyed — see AGENTS.md).
             return canEdit ? (

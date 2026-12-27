@@ -126,7 +126,7 @@ export default function StyleGuidePage() {
           <Badge variant="outline">Trial</Badge>
           <Badge variant="destructive">Overdue</Badge>
           <span className="bg-success/10 text-success-text inline-flex items-center rounded-full px-2 py-0.5 text-xs font-semibold">
-            <CircleCheck className="mr-1 size-3.5" aria-hidden="true" />
+            <CircleCheck className="me-1 size-3.5" aria-hidden="true" />
             Present
           </span>
         </div>

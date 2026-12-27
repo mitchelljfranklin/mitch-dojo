@@ -26,7 +26,11 @@ export async function Breadcrumbs({
         {translate("dashboard")}
       </Link>
       {segments.map((segment) => (
-        <span key={segment.label} className="flex min-w-0 items-center gap-1.5">
+        <span
+          key={segment.label}
+          className="flex min-w-0 items-center gap-1.5"
+          dir="auto"
+        >
           <span className="text-muted-foreground">/</span>
           {segment.href ? (
             <Link

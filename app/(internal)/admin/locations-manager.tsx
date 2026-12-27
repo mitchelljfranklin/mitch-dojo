@@ -303,7 +303,7 @@ export function LocationsManager({ locations }: { locations: LocationView[] }) {
               key={location.id}
               type="button"
               onClick={() => setEditing(location)}
-              className="hover:bg-muted/50 flex flex-wrap items-center justify-between gap-2 p-3 text-left"
+              className="hover:bg-muted/50 flex flex-wrap items-center justify-between gap-2 p-3 text-start"
             >
               <div className="flex flex-col">
                 <span className="text-sm font-medium">{location.name}</span>

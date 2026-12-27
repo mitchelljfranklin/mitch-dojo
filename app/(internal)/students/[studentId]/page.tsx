@@ -56,7 +56,7 @@ function DetailRow({ label, value }: { label: string; value: string | null }) {
   return (
     <div className="flex items-center justify-between gap-4 text-sm">
       <span className="text-muted-foreground">{label}</span>
-      <span className="text-right">{value}</span>
+      <span className="text-end">{value}</span>
     </div>
   );
 }
@@ -768,7 +768,7 @@ export default async function StudentDetailPage({
                           ? translateDetail("paid")
                           : translateDetail("open")}
                       </Badge>
-                      <span className="text-right">
+                      <span className="text-end">
                         {money(totalCents - paidCents)}
                       </span>
                     </Link>

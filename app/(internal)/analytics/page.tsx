@@ -209,7 +209,7 @@ export default async function AnalyticsPage({
               <TableHeader>
                 <TableRow>
                   <TableHead>{translate("locations.location")}</TableHead>
-                  <TableHead className="text-right">
+                  <TableHead className="text-end">
                     {translate("locations.members")}
                   </TableHead>
                 </TableRow>
@@ -218,7 +218,7 @@ export default async function AnalyticsPage({
                 {perLocation.map((row) => (
                   <TableRow key={row.locationId}>
                     <TableCell>{row.locationName}</TableCell>
-                    <TableCell className="text-right tabular-nums">
+                    <TableCell className="text-end tabular-nums">
                       {row.members}
                     </TableCell>
                   </TableRow>

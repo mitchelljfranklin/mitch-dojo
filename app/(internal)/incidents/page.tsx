@@ -154,7 +154,7 @@ export default async function IncidentsPage({
                         {translate(`status.${incident.status}`)}
                       </Badge>
                     </TableCell>
-                    <TableCell className="text-right">
+                    <TableCell className="text-end">
                       <Button asChild variant="ghost" size="sm">
                         <Link href={`/incidents/${incident.id}`}>
                           {translate("table.view")}

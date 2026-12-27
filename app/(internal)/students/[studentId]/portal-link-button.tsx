@@ -33,15 +33,12 @@ export function PortalLinkButton({
         {isPending ? translate("sending") : translate("send")}
       </Button>
       {state && "error" in state ? (
-        <p
-          className="text-destructive max-w-xs text-right text-xs"
-          role="alert"
-        >
+        <p className="text-destructive max-w-xs text-end text-xs" role="alert">
           {state.error}
         </p>
       ) : null}
       {state && "ok" in state && state.ok ? (
-        <p className="text-success max-w-xs text-right text-xs" role="status">
+        <p className="text-success max-w-xs text-end text-xs" role="status">
           {state.message}
         </p>
       ) : null}

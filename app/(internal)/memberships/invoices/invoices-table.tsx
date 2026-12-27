@@ -164,10 +164,10 @@ export function InvoicesTable({
             <TableHead>{translate("table.issued")}</TableHead>
             <TableHead>{translate("table.due")}</TableHead>
             <TableHead>{translate("table.status")}</TableHead>
-            <TableHead className="text-right">
+            <TableHead className="text-end">
               {translate("table.total")}
             </TableHead>
-            <TableHead className="text-right">
+            <TableHead className="text-end">
               {translate("table.balance")}
             </TableHead>
             <TableHead />
@@ -207,7 +207,7 @@ export function InvoicesTable({
                   {row.studentName}
                 </Link>
                 {row.locationName ? (
-                  <span className="text-muted-foreground ml-2 text-xs">
+                  <span className="text-muted-foreground ms-2 text-xs">
                     {row.locationName}
                   </span>
                 ) : null}
@@ -225,13 +225,13 @@ export function InvoicesTable({
                   </Badge>
                 )}
               </TableCell>
-              <TableCell className="text-right">
+              <TableCell className="text-end">
                 {formatMoney(row.totalCents, currency)}
               </TableCell>
-              <TableCell className="text-right">
+              <TableCell className="text-end">
                 {formatMoney(row.balanceCents, currency)}
               </TableCell>
-              <TableCell className="text-right">
+              <TableCell className="text-end">
                 <Button asChild variant="ghost" size="sm">
                   <Link href={`/memberships/invoices/${row.id}`}>
                     {translate("table.open")}

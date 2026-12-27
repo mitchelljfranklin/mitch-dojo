@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useActionState } from "react";
 import { useFormatter, useTranslations } from "next-intl";
@@ -9,8 +8,6 @@ import { useFormatter, useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import {
   Table,
   TableBody,
@@ -73,7 +70,6 @@ export function StudentsTable({
   disciplines,
   plans,
 }: StudentsTableProps) {
-  const router = useRouter();
   const translate = useTranslations("Students");
   const formatter = useFormatter();
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
@@ -103,12 +99,6 @@ export function StudentsTable({
   if (latestOk && latestOk !== lastClearedFor) {
     setLastClearedFor(latestOk);
     setSelectedIds(new Set());
-  }
-
-  function handleSortChange(value: string) {
-    const params = new URLSearchParams();
-    params.set("sort", value);
-    router.push(`/students?${params.toString()}`);
   }
 
   const start = (page - 1) * pageSize + 1;

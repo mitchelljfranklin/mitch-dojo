@@ -47,7 +47,7 @@ export default async function ImportEnrollmentsPage() {
             <br />
             ,Sam,Smith,Kids monthly,
           </div>
-          <ul className="text-muted-foreground list-disc pl-5 text-xs">
+          <ul className="text-muted-foreground list-disc ps-5 text-xs">
             <li>
               {translate.rich("studentLine", {
                 strong: (chunks) => <strong>{chunks}</strong>,

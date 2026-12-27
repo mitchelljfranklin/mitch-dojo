@@ -23,6 +23,14 @@ export function SearchInput({
   const currentQuery = searchParams.toString();
   const currentValue = searchParams.get(paramName) ?? "";
   const [value, setValue] = useState(currentValue);
+  const [lastUrlValue, setLastUrlValue] = useState(currentValue);
+
+  // Reflect URL changes (back/forward, clear filters) back into the input
+  // without clobbering in-progress typing.
+  if (currentValue !== lastUrlValue) {
+    setLastUrlValue(currentValue);
+    setValue(currentValue);
+  }
 
   useEffect(() => {
     // The URL already carries this value (including on first mount), so there

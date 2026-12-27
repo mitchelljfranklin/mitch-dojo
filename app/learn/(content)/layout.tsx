@@ -66,7 +66,7 @@ export default async function LearningContentLayout({
       </header>
 
       <div className="mx-auto grid max-w-6xl gap-6 p-4 md:grid-cols-[220px_minmax(0,1fr)] md:items-start">
-        <aside className="hidden md:sticky md:top-4 md:block md:max-h-[calc(100vh-2rem)] md:self-start md:overflow-y-auto md:border-r md:pr-4">
+        <aside className="hidden md:sticky md:top-4 md:block md:max-h-[calc(100vh-2rem)] md:self-start md:overflow-y-auto md:border-e md:pe-4">
           <LearningNav nodes={menu} />
         </aside>
         <main className="min-w-0">{children}</main>

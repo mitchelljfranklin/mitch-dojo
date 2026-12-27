@@ -96,13 +96,13 @@ export default async function ReportsPage() {
               <TableHeader>
                 <TableRow>
                   <TableHead>{translate("attendance.student")}</TableHead>
-                  <TableHead className="text-right">
+                  <TableHead className="text-end">
                     {translate("attendance.attended")}
                   </TableHead>
-                  <TableHead className="text-right">
+                  <TableHead className="text-end">
                     {translate("attendance.eligible")}
                   </TableHead>
-                  <TableHead className="text-right">
+                  <TableHead className="text-end">
                     {translate("attendance.rate")}
                   </TableHead>
                 </TableRow>
@@ -118,9 +118,9 @@ export default async function ReportsPage() {
                         {row.name}
                       </Link>
                     </TableCell>
-                    <TableCell className="text-right">{row.attended}</TableCell>
-                    <TableCell className="text-right">{row.eligible}</TableCell>
-                    <TableCell className="text-right">
+                    <TableCell className="text-end">{row.attended}</TableCell>
+                    <TableCell className="text-end">{row.eligible}</TableCell>
+                    <TableCell className="text-end">
                       {row.ratePercent === null
                         ? "—"
                         : formatPercent(row.ratePercent / 100)}
@@ -273,10 +273,10 @@ export default async function ReportsPage() {
                   <TableHeader>
                     <TableRow>
                       <TableHead>{translate("revenue.plan")}</TableHead>
-                      <TableHead className="text-right">
+                      <TableHead className="text-end">
                         {translate("revenue.payments")}
                       </TableHead>
-                      <TableHead className="text-right">
+                      <TableHead className="text-end">
                         {translate("revenue.collected")}
                       </TableHead>
                     </TableRow>
@@ -285,10 +285,10 @@ export default async function ReportsPage() {
                     {revenue.byPlan.map((row) => (
                       <TableRow key={row.planId ?? "other"}>
                         <TableCell>{row.planName}</TableCell>
-                        <TableCell className="text-right">
+                        <TableCell className="text-end">
                           {row.payments}
                         </TableCell>
-                        <TableCell className="text-right">
+                        <TableCell className="text-end">
                           {formatMoney(row.collectedCents)}
                         </TableCell>
                       </TableRow>
@@ -310,10 +310,10 @@ export default async function ReportsPage() {
                     <TableRow>
                       <TableHead>{translate("revenue.plan")}</TableHead>
                       <TableHead>{translate("revenue.billing")}</TableHead>
-                      <TableHead className="text-right">
+                      <TableHead className="text-end">
                         {translate("revenue.enrollments")}
                       </TableHead>
-                      <TableHead className="text-right">
+                      <TableHead className="text-end">
                         {translate("revenue.monthly")}
                       </TableHead>
                     </TableRow>
@@ -329,10 +329,10 @@ export default async function ReportsPage() {
                               )
                             : "—"}
                         </TableCell>
-                        <TableCell className="text-right">
+                        <TableCell className="text-end">
                           {row.activeEnrollments}
                         </TableCell>
-                        <TableCell className="text-right">
+                        <TableCell className="text-end">
                           {formatMoney(row.monthlyCents)}
                         </TableCell>
                       </TableRow>

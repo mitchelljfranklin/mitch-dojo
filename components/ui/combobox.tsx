@@ -68,7 +68,7 @@ export function Combobox({
             {...aria}
           >
             {selectedLabel || placeholder}
-            <ChevronsUpDown className="ml-2 size-4 shrink-0 opacity-50" />
+            <ChevronsUpDown className="ms-2 size-4 shrink-0 opacity-50" />
           </Button>
         </PopoverTrigger>
         <PopoverContent className="w-[var(--radix-popover-trigger-width)] p-0">
@@ -88,7 +88,7 @@ export function Combobox({
                   >
                     <Check
                       className={cn(
-                        "mr-2 size-4",
+                        "me-2 size-4",
                         selectedId === option.id ? "opacity-100" : "opacity-0",
                       )}
                     />

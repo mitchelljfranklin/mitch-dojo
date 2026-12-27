@@ -156,7 +156,7 @@ async function Table({
     <div className="rounded-lg border">
       <table className="w-full text-sm">
         <thead>
-          <tr className="bg-muted/40 text-muted-foreground border-b text-left text-xs">
+          <tr className="bg-muted/40 text-muted-foreground border-b text-start text-xs">
             <th className="px-3 py-2 font-medium">
               {translate("columns.version")}
             </th>

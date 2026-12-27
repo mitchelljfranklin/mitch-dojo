@@ -234,7 +234,7 @@ export default async function InvoiceDetailPage({
               className="flex items-center justify-between gap-4 rounded-md border p-2 text-sm"
             >
               <span>{item.description}</span>
-              <span className="text-right">
+              <span className="text-end">
                 {formatMoney(item.unitPriceCents * item.quantity, currency)}
               </span>
             </div>

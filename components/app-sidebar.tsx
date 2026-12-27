@@ -19,7 +19,6 @@ import {
   HeartPulse,
   House,
   Inbox,
-  KeyRound,
   LayoutDashboard,
   Mail,
   Receipt,
@@ -372,7 +371,7 @@ function WorkspaceNav({ permissions, pathname, newTrialsCount }: NavProps) {
                           <item.icon />
                           <span>{translate(`items.${item.key}`)}</span>
                           {item.badge ? (
-                            <span className="bg-primary text-primary-foreground ml-auto rounded-full px-2 py-0.5 text-[11px] leading-none font-medium">
+                            <span className="bg-primary text-primary-foreground ms-auto rounded-full px-2 py-0.5 text-[11px] leading-none font-medium">
                               {item.badge > 99 ? "99+" : item.badge}
                             </span>
                           ) : null}

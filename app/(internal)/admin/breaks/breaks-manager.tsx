@@ -246,7 +246,7 @@ function BreakList({
           key={entry.id}
           type="button"
           onClick={() => onSelect(entry)}
-          className="hover:bg-muted/50 flex flex-wrap items-center justify-between gap-2 p-3 text-left"
+          className="hover:bg-muted/50 flex flex-wrap items-center justify-between gap-2 p-3 text-start"
         >
           <div className="flex min-w-0 flex-col">
             <span className="text-sm font-medium">{entry.name}</span>

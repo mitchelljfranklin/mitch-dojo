@@ -134,7 +134,7 @@ function PermissionMatrix({
                 />
                 {translate(`groups.${group.resource}`)}
               </label>
-              <div className="grid gap-2 pl-6 sm:grid-cols-2">
+              <div className="grid gap-2 ps-6 sm:grid-cols-2">
                 {group.permissions.map((permission) => (
                   <label
                     key={permission.key}
@@ -328,7 +328,7 @@ export function RolesManager({ roles }: { roles: RoleView[] }) {
               <button
                 type="button"
                 onClick={() => setEditing(role)}
-                className="hover:text-primary flex flex-1 flex-col items-start gap-1 text-left"
+                className="hover:text-primary flex flex-1 flex-col items-start gap-1 text-start"
               >
                 <span className="flex items-center gap-2 text-sm font-medium">
                   {roleLabel(role.name)}

@@ -37,7 +37,7 @@ export default async function ImportAttendancePage() {
         <div className="flex flex-col gap-4">
           <div className="text-sm">
             <p className="mb-2 font-medium">{translate("columns")}</p>
-            <ul className="text-muted-foreground list-disc pl-5 text-xs">
+            <ul className="text-muted-foreground list-disc ps-5 text-xs">
               <li>
                 <code>Date</code> — {translate("dateLine")}
               </li>
