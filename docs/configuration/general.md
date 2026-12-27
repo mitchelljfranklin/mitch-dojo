@@ -11,6 +11,10 @@ Organization identity — the name everything else picks up.
 | **Default language** | English | Language used across the app and public pages unless someone picks another with the language selector. Ships with English, Spanish, Portuguese, French, German, Italian, Japanese, Korean, Chinese, Arabic, Hindi, and Russian |
 | **Default country** | none | Preselects the country on the student form's address section (ISO 3166 code) |
 
+## Live booking preview and save state
+
+The General page is a two-column workspace: the organization settings form sits beside a **Booking preview** rail that reflects the current organization name as you type, together with the saved booking headline and description from [Appearance](./appearance) (booking copy stays edited on Appearance). The form tracks dirty state — an **Unsaved changes** badge appears in the section header and a sticky bar at the bottom of the page shows **Reset** (restore the saved values) and **Save**. Inline help text and placeholders show examples for the organization name and support email. Quick links on the rail jump to Appearance (when you have `settings:manage`) and Locations (when you have `locations:edit`).
+
 ## Why the org name matters
 
 Change the organization name here and it propagates everywhere: sidebar, browser titles, the [booking page](../user-guides/trials), the [member portal](../user-guides/member-portal), check-in screens, PDFs, and every email via the `{{appName}}` token. One place, no hunting.

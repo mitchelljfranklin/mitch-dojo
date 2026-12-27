@@ -2668,7 +2668,27 @@
       "saving": "Risparmio...",
       "save": "Salva",
       "saved": "Impostazioni dell'organizzazione salvate.",
-      "invalid": "Controlla i dettagli dell'organizzazione e riprova."
+      "invalid": "Controlla i dettagli dell'organizzazione e riprova.",
+      "unsaved": "Unsaved changes",
+      "dirtyHint": "You have unsaved changes.",
+      "cleanHint": "All changes saved.",
+      "reset": "Reset",
+      "nameHint": "e.g. Sakura Martial Arts Academy — shown across the app, portal, PDFs and as the appName token in emails.",
+      "namePlaceholder": "e.g. Sakura Martial Arts Academy",
+      "supportEmailHint": "e.g. hello@yourdojo.com — the school contact address. Not added to emails automatically.",
+      "supportEmailPlaceholder": "e.g. hello@yourdojo.com",
+      "preview": {
+        "title": "Booking preview",
+        "note": "Preview updates as you edit the school name and uses the saved booking copy from Appearance.",
+        "cta": "Choose a class"
+      },
+      "quickLinks": {
+        "title": "Quick links",
+        "appearance": "Appearance",
+        "appearanceHint": "Brand colours, logos, width and booking copy",
+        "locations": "Locations",
+        "locationsHint": "Manage dojo sites and check-in links"
+      }
     },
     "appearance": {
       "metaTitle": "[object Object] — Aspetto",
