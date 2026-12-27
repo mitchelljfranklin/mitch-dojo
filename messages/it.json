@@ -3244,7 +3244,13 @@
         "4": "Giovedì",
         "5": "Venerdì",
         "6": "Sabato"
-      }
+      },
+      "contextLine": "{name} · {disciplines} at {locations}",
+      "contextNameOnly": "{name}",
+      "statusScheduled": "Scheduled",
+      "statusCancelled": "Cancelled",
+      "notLinkedTitle": "Timetable not linked yet",
+      "notLinkedGuidance": "Ask the dojo to link at least one discipline and one location to this student record so their classes can appear here."
     },
     "home": {
       "greeting": "Hi {name}",

@@ -33,6 +33,7 @@ export type LearnerUpcomingSession = {
   startTime: string;
   endTime: string;
   trainerName: string | null;
+  status: "SCHEDULED" | "CANCELLED";
 };
 
 export type LearnerSchedule = {
@@ -118,7 +119,12 @@ async function loadWeeklySlots(
 // portal already does.
 async function loadUpcomingSessions(
   scope: LearnerScope,
-  options: { days?: number; limit?: number; now?: Date },
+  options: {
+    days?: number;
+    limit?: number;
+    now?: Date;
+    includeCancelled?: boolean;
+  },
 ): Promise<LearnerUpcomingSession[]> {
   const days = options.days ?? DEFAULT_UPCOMING_DAYS;
   const limit = options.limit ?? DEFAULT_UPCOMING_LIMIT;
@@ -130,7 +136,9 @@ async function loadUpcomingSessions(
 
   const sessions = await prisma.classSession.findMany({
     where: {
-      status: "SCHEDULED",
+      status: options.includeCancelled
+        ? { in: ["SCHEDULED", "CANCELLED"] }
+        : "SCHEDULED",
       date: { gte: today, lte: horizon },
       locationId: { in: scope.locationIds },
       course: {
@@ -143,6 +151,7 @@ async function loadUpcomingSessions(
       date: true,
       startTime: true,
       endTime: true,
+      status: true,
       course: {
         select: {
           id: true,
@@ -165,6 +174,7 @@ async function loadUpcomingSessions(
     startTime: session.startTime,
     endTime: session.endTime,
     trainerName: session.course.trainer?.name ?? null,
+    status: session.status,
   }));
 }
 
@@ -178,7 +188,12 @@ export async function getLearnerWeeklySchedule(
 
 export async function getLearnerUpcomingSessions(
   studentId: string,
-  options: { days?: number; limit?: number; now?: Date } = {},
+  options: {
+    days?: number;
+    limit?: number;
+    now?: Date;
+    includeCancelled?: boolean;
+  } = {},
 ): Promise<LearnerUpcomingSession[]> {
   const scope = await getLearnerScope(studentId);
   if (!hasScope(scope)) return [];
@@ -187,7 +202,7 @@ export async function getLearnerUpcomingSessions(
 
 export async function getLearnerSchedule(
   studentId: string,
-  options: { days?: number; now?: Date } = {},
+  options: { days?: number; now?: Date; includeCancelled?: boolean } = {},
 ): Promise<LearnerSchedule> {
   const scope = await getLearnerScope(studentId);
   if (!hasScope(scope)) {
@@ -199,4 +214,38 @@ export async function getLearnerSchedule(
     loadUpcomingSessions(scope, options),
   ]);
   return { weekly, upcoming, hasClassScope: true };
+}
+
+export type LearnerScheduleContext = {
+  studentName: string;
+  disciplineNames: string[];
+  locationNames: string[];
+};
+
+// The active student's name plus linked discipline and dojo names, shown as
+// the visible context label above the learner timetable.
+export async function getLearnerScheduleContext(
+  studentId: string,
+): Promise<LearnerScheduleContext | null> {
+  const student = await prisma.student.findUnique({
+    where: { id: studentId },
+    select: {
+      firstName: true,
+      lastName: true,
+      disciplines: {
+        orderBy: { discipline: { name: "asc" } },
+        select: { discipline: { select: { name: true } } },
+      },
+      locations: {
+        orderBy: { location: { name: "asc" } },
+        select: { location: { select: { name: true } } },
+      },
+    },
+  });
+  if (!student) return null;
+  return {
+    studentName: `${student.firstName} ${student.lastName}`,
+    disciplineNames: student.disciplines.map((link) => link.discipline.name),
+    locationNames: student.locations.map((link) => link.location.name),
+  };
 }

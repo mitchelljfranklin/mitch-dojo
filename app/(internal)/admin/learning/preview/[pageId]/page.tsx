@@ -18,7 +18,10 @@ import {
   getLearningPageAccess,
   listPreviewStudents,
 } from "@/lib/db/learning";
-import { getLearnerSchedule } from "@/lib/db/schedule";
+import {
+  getLearnerSchedule,
+  getLearnerScheduleContext,
+} from "@/lib/db/schedule";
 
 import { PreviewStudentForm } from "./preview-student-form";
 
@@ -66,7 +69,11 @@ export default async function LearningPreviewPage({
     : null;
   const schedule =
     page.kind === "SCHEDULE" && selected
-      ? await getLearnerSchedule(selected.id)
+      ? await getLearnerSchedule(selected.id, { includeCancelled: true })
+      : null;
+  const scheduleContext =
+    page.kind === "SCHEDULE" && selected
+      ? await getLearnerScheduleContext(selected.id)
       : null;
 
   return (
@@ -125,6 +132,7 @@ export default async function LearningPreviewPage({
               title={page.title}
               summary={page.summary}
               schedule={schedule}
+              context={scheduleContext}
               showDownload={false}
             />
           ) : (

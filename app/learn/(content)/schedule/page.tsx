@@ -5,7 +5,10 @@ import { getTranslations } from "next-intl/server";
 import { LearningScheduleView } from "@/components/learning/learning-schedule";
 import { LockedPage } from "@/components/learning/locked-page";
 import { getPublishedLearningPageByKind } from "@/lib/db/learning";
-import { getLearnerSchedule } from "@/lib/db/schedule";
+import {
+  getLearnerSchedule,
+  getLearnerScheduleContext,
+} from "@/lib/db/schedule";
 import { getLearningContext } from "@/lib/learning/context";
 
 export const dynamic = "force-dynamic";
@@ -45,12 +48,16 @@ export default async function LearningSchedulePage() {
     return <LockedPage title={page.title} required={page.access.required} />;
   }
 
-  const schedule = await getLearnerSchedule(context.activeStudentId);
+  const [schedule, scheduleContext] = await Promise.all([
+    getLearnerSchedule(context.activeStudentId, { includeCancelled: true }),
+    getLearnerScheduleContext(context.activeStudentId),
+  ]);
   return (
     <LearningScheduleView
       title={page.title}
       summary={page.summary}
       schedule={schedule}
+      context={scheduleContext}
       calendarHref={`/api/learn/calendar?child=${encodeURIComponent(
         context.activeStudentId,
       )}`}

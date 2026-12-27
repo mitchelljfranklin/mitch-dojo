@@ -23,6 +23,10 @@ Staff build the learning portal from **Admin → Learning**. The page tree is th
 
 Add a **Schedule page** once (Type: *Schedule page*). It takes the fixed route `/learn/schedule` and needs no URL slug or body. Learners see their weekly timetable and the classes coming up over the next two weeks, with a **Download calendar** button for an `.ics` file.
 
+- **Context label** — above the timetable the page names the active child and their linked disciplines and dojos (for example "Maya Patel · Karate, Jujitsu at Main Dojo, Northside Dojo"). Switching child in the header reloads that child's timetable; the staff preview shows the previewed student's context too.
+- **Cancelled classes** — upcoming classes include cancelled sessions, muted with a **Cancelled** label and strikethrough (scheduled sessions carry a **Scheduled** label). The `.ics` download includes the same two weeks of sessions, marking cancelled ones with `STATUS:CANCELLED` and a "Cancelled:" summary prefix so calendar apps show the cancellation instead of silently dropping it. Portal upcoming classes and the "next class" shortcut still ignore cancelled sessions.
+- **Not linked yet** — a learner with no linked discipline or location (or only one of the two) sees an actionable explanation asking the dojo to link at least one discipline and location to the student record, instead of an empty grid.
+
 The timetable is derived from the learner's record, not from a separate enrollment: every active course in the **disciplines** they train at the **locations** they attend appears. To add a learner to a class, assign the discipline and location on the student record. Adding a discipline or location is how a learner "joins" a class; a future per-course enrollment feature can tighten this.
 
 - Only one schedule page can exist; the form refuses a second one.
