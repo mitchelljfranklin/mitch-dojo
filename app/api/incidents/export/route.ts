@@ -24,6 +24,7 @@ const COLUMNS = [
   "TreatmentGiven",
   "ActionsTaken",
   "ClosedAt",
+  "ClosingNote",
   "CreatedAt",
 ];
 
@@ -81,6 +82,7 @@ export async function GET(request: Request) {
         incident.treatmentGiven ?? "",
         incident.actionsTaken ?? "",
         isoDateTime(incident.closedAt),
+        incident.closingNote ?? "",
         isoDateTime(incident.createdAt),
       ]
         .map(csvEscape)

@@ -108,6 +108,28 @@ test.describe("incidents", () => {
       page.getByText("Incident closed", { exact: true }).first(),
     ).toBeVisible();
 
+    // Closing note is included in the CSV export now that the report is closed.
+    const closedExport = await page.request.get(
+      `/api/incidents/export?q=${encodeURIComponent(incidentTitle)}`,
+    );
+    expect(closedExport.status()).toBe(200);
+    const closedCsv = await closedExport.text();
+    expect(closedCsv).toContain("ClosingNote");
+    expect(closedCsv).toContain("Follow-up complete; guardian notified.");
+
+    // Reopen returns the report to the open register and clears the note.
+    await page.getByRole("button", { name: "Reopen" }).click();
+    await expect(page.getByText("Open", { exact: true }).first()).toBeVisible();
+    await expect(
+      page.getByText("Follow-up complete; guardian notified."),
+    ).toHaveCount(0);
+    const reopenedExport = await page.request.get(
+      `/api/incidents/export?q=${encodeURIComponent(incidentTitle)}`,
+    );
+    const reopenedCsv = await reopenedExport.text();
+    expect(reopenedCsv).toContain(incidentTitle);
+    expect(reopenedCsv).not.toContain("Follow-up complete; guardian notified.");
+
     // Invalid filter values degrade safely.
     await page.goto("/incidents?status=bogus&severity=bogus&locationId=bogus");
     await expect(page.getByText("Something went wrong")).toHaveCount(0);

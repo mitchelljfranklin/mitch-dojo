@@ -135,18 +135,22 @@ export type EntityAuditTrailEntry = {
   userName: string | null;
 };
 
-// Full audit timeline for one entity (e.g. an incident report), oldest first.
+// Audit timeline for one entity (e.g. an incident report): fetch the latest
+// `limit` entries (newest first) then reverse so callers render oldest first
+// without dropping recent activity on long-lived records.
 export async function listAuditTrailForEntity(
   entityType: string,
   entityId: string,
   limit = 100,
 ): Promise<EntityAuditTrailEntry[]> {
-  const rows = await prisma.auditLog.findMany({
-    where: { entityType, entityId },
-    orderBy: { createdAt: "asc" },
-    take: limit,
-    include: { user: { select: { name: true } } },
-  });
+  const rows = (
+    await prisma.auditLog.findMany({
+      where: { entityType, entityId },
+      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+      take: limit,
+      include: { user: { select: { name: true } } },
+    })
+  ).reverse();
   return rows.map((row) => ({
     id: row.id,
     action: row.action,
@@ -434,6 +438,7 @@ export const AUDIT_ACTIONS = {
   CREATE_INCIDENT: "CREATE_INCIDENT",
   UPDATE_INCIDENT: "UPDATE_INCIDENT",
   CLOSE_INCIDENT: "CLOSE_INCIDENT",
+  REOPEN_INCIDENT: "REOPEN_INCIDENT",
   DELETE_INCIDENT: "DELETE_INCIDENT",
   UPDATE_PORTAL_CONTACT: "UPDATE_PORTAL_CONTACT",
   UPDATE_EMAIL_PREFERENCE: "UPDATE_EMAIL_PREFERENCE",

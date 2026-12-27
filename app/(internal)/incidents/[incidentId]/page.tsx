@@ -56,6 +56,7 @@ const TIMELINE_LABEL_KEYS: Record<string, string> = {
   [AUDIT_ACTIONS.CREATE_INCIDENT]: "timeline.logged",
   [AUDIT_ACTIONS.UPDATE_INCIDENT]: "timeline.updated",
   [AUDIT_ACTIONS.CLOSE_INCIDENT]: "timeline.closed",
+  [AUDIT_ACTIONS.REOPEN_INCIDENT]: "timeline.reopened",
   [AUDIT_ACTIONS.DELETE_INCIDENT]: "timeline.deleted",
 };
 

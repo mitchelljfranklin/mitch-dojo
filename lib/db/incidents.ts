@@ -115,6 +115,7 @@ export type IncidentExportRow = {
   treatmentGiven: string | null;
   actionsTaken: string | null;
   closedAt: Date | null;
+  closingNote: string | null;
   createdAt: Date;
 };
 
@@ -147,6 +148,7 @@ export async function exportIncidents(
     treatmentGiven: row.treatmentGiven,
     actionsTaken: row.actionsTaken,
     closedAt: row.closedAt,
+    closingNote: row.closingNote,
     createdAt: row.createdAt,
   }));
 }

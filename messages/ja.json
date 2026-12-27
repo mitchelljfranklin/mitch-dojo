@@ -1909,6 +1909,7 @@
         "logged": "Incident logged",
         "updated": "Report updated",
         "closed": "Incident closed",
+        "reopened": "インシデントを再開",
         "deleted": "Report deleted"
       },
       "closeSheet": {
@@ -1921,6 +1922,7 @@
         "closing": "Closing…",
         "closed": "Incident closed.",
         "noteRequired": "Enter a closing note before closing the incident.",
+        "alreadyClosed": "このインシデントはすでにクローズされています。",
         "notFound": "Incident not found."
       }
     },

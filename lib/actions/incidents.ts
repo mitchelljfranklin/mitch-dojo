@@ -121,29 +121,44 @@ export async function setIncidentStatusAction(
   await requirePermission(PERMISSIONS.INCIDENTS_MANAGE);
   const incidentId = getField(formData, "incidentId");
   const status = getField(formData, "status") === "CLOSED" ? "CLOSED" : "OPEN";
-  const closingNote = getField(formData, "closingNote").trim();
 
-  // Closing always goes through the closing-note action; this form path is
-  // for reopening (and defensively requires a note if a crafted close lands).
+  // Closing normally goes through closeIncidentAction; this form path remains
+  // as a defensive fallback that validates the note and only transitions from
+  // the expected state so a crafted/repeated POST is a safe no-op.
   if (status === "CLOSED") {
-    if (closingNote.length === 0) return;
-    await setIncidentStatus(incidentId, "CLOSED", closingNote);
+    const existing = await getIncidentDetail(incidentId);
+    if (!existing || existing.status === "CLOSED") return;
+    const parsed = incidentCloseSchema.safeParse({
+      closingNote: getField(formData, "closingNote"),
+    });
+    if (!parsed.success) return;
+    await setIncidentStatus(incidentId, "CLOSED", parsed.data.closingNote);
+    const user = await getCurrentUser();
+    if (user) {
+      await logAudit(
+        user.id,
+        AUDIT_ACTIONS.CLOSE_INCIDENT,
+        "Incident",
+        incidentId,
+        { status, closingNote: parsed.data.closingNote },
+      );
+    }
   } else {
+    const existing = await getIncidentDetail(incidentId);
+    if (!existing || existing.status !== "CLOSED") return;
     await setIncidentStatus(incidentId, "OPEN");
+    const user = await getCurrentUser();
+    if (user) {
+      await logAudit(
+        user.id,
+        AUDIT_ACTIONS.REOPEN_INCIDENT,
+        "Incident",
+        incidentId,
+        { status: "OPEN", previousStatus: "CLOSED" },
+      );
+    }
   }
 
-  const user = await getCurrentUser();
-  if (user) {
-    await logAudit(
-      user.id,
-      status === "CLOSED"
-        ? AUDIT_ACTIONS.CLOSE_INCIDENT
-        : AUDIT_ACTIONS.UPDATE_INCIDENT,
-      "Incident",
-      incidentId,
-      status === "CLOSED" ? { status, closingNote } : { status },
-    );
-  }
   revalidatePath(`/incidents/${incidentId}`);
   revalidatePath("/incidents");
 }
@@ -163,6 +178,9 @@ export async function closeIncidentAction(
   const existing = await getIncidentDetail(incidentId);
   if (!existing) {
     return { ok: false, message: translate("notFound") };
+  }
+  if (existing.status === "CLOSED") {
+    return { ok: false, message: translate("alreadyClosed") };
   }
   const parsed = incidentCloseSchema.safeParse({
     closingNote: getField(formData, "closingNote"),

@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect } from "react";
 import { useTranslations } from "next-intl";
 import { CheckCircle2, X } from "lucide-react";
 
@@ -39,6 +39,12 @@ function CloseIncidentForm({
   >(closeIncidentAction, undefined);
   useActionFeedback(state);
   const saved = state?.ok === true;
+
+  // The server refresh swaps this sheet's trigger for the Reopen form once
+  // the incident closes; close explicitly so focus returns predictably.
+  useEffect(() => {
+    if (saved) onClose();
+  }, [saved, onClose]);
 
   return (
     <ActionForm action={formAction} className="flex flex-col gap-4 px-4">

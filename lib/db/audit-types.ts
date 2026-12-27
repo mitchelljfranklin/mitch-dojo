@@ -96,6 +96,7 @@ export const AUDIT_ACTION_LABELS: Record<string, string> = {
   CREATE_INCIDENT: "Logged incident report",
   UPDATE_INCIDENT: "Updated incident report",
   CLOSE_INCIDENT: "Closed incident report",
+  REOPEN_INCIDENT: "Reopened incident report",
   DELETE_INCIDENT: "Deleted incident report",
   UPDATE_PORTAL_CONTACT: "Updated contact details via portal",
   UPDATE_EMAIL_PREFERENCE: "Updated email preferences via portal",

@@ -1909,6 +1909,7 @@
         "logged": "Incident logged",
         "updated": "Report updated",
         "closed": "Incident closed",
+        "reopened": "事件已重新打开",
         "deleted": "Report deleted"
       },
       "closeSheet": {
@@ -1921,6 +1922,7 @@
         "closing": "Closing…",
         "closed": "Incident closed.",
         "noteRequired": "Enter a closing note before closing the incident.",
+        "alreadyClosed": "此事件已关闭。",
         "notFound": "Incident not found."
       }
     },

@@ -184,6 +184,10 @@ describe.skipIf(!hasTestDatabase)("incidents", () => {
     expect(detail?.closedAt).not.toBeNull();
     expect(detail?.closingNote).toBe("Follow-up complete");
 
+    const closedExport = await exportIncidents({ status: "CLOSED" });
+    const closedRow = closedExport.find((row) => row.id === incidentId);
+    expect(closedRow?.closingNote).toBe("Follow-up complete");
+
     const closed = await listIncidents({ status: "CLOSED" });
     expect(closed.some((row) => row.id === incidentId)).toBe(true);
     const open = await listIncidents({ status: "OPEN" });
@@ -195,6 +199,10 @@ describe.skipIf(!hasTestDatabase)("incidents", () => {
     expect(detail?.status).toBe("OPEN");
     expect(detail?.closedAt).toBeNull();
     expect(detail?.closingNote).toBeNull();
+    const reopenedExport = await exportIncidents({ status: "OPEN" });
+    expect(
+      reopenedExport.find((row) => row.id === incidentId)?.closingNote,
+    ).toBeNull();
     expect(await countOpenIncidents()).toBe(openCountBefore + 1);
   });
 
