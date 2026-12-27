@@ -37,10 +37,11 @@ who saved it, and how many members signed it.
 
 ### Document cards and the editor
 
-Each document card shows its current version, a **Last updated by · date** line
-from the latest saved version, and a signature summary split into **current**
-signatures (against the active version) and **re-sign** (signatures against an
-older version). The card body shows a rendered preview by default; **Edit
+Each document card shows its current version, an explicit **Enabled** or
+**Disabled** badge, a **Last updated by · date** line from the latest saved
+version, and a concise signature count (with a **need re-sign** count appended
+only when signatures are against an older version). The card body shows a
+rendered preview by default; **Edit
 document** opens the title/Markdown editor and **Preview document** returns to
 the rendered view without saving. The editor explains that saving creates a new
 immutable version and warns how many members who signed the current version

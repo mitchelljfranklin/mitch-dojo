@@ -21,6 +21,7 @@ Pages, group headings, ordering, draft/publish and rank rules are managed in **A
 - **Specific students** can be granted any page directly, ahead of their rank (useful for briefing selected students about upcoming gradings). Rank and parent-page rules still apply to everyone else.
 - Images are stored privately and served through an authenticated route.
 - Two learners in one guardian account can have different menus; the active child controls the page tree.
+- The staff **Preview** renders the learner chrome with the selected student's real menu; menu links are inert there so staff cannot navigate out of admin into the learner sign-in.
 
 ## Schedule
 
