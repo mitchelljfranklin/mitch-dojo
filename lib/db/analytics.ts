@@ -297,7 +297,6 @@ export async function getAtRiskStudents(
   locationId?: string,
 ): Promise<AtRiskStudent[]> {
   const activeStudents = await prisma.student.findMany({
-<<<<<<< HEAD
     where: {
       ...atRiskStudentWhere(now, days),
       ...(locationId ? { locations: { some: { locationId } } } : {}),
