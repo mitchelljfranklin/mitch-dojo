@@ -253,3 +253,182 @@ commits.
   close guard with inline error, invite sent/failed status + truthful dedupe +
   retry (supported type only), branded candidate-list PDF and promotion
   certificates; Promote/Absent/Reset preserved.
+
+### People group (`mockups/improvements/people.html`)
+- [x] Students list - URL-backed All / Active / Trial / New this month / At risk
+  segment chips with real counts, shared retention predicate, explicit Open row
+  action, enriched cards, bulk Export selected and filtered CSV export.
+- [x] Student detail - Adult/Junior age badge, medical/agreement safety alerts,
+  deep-linkable tabs with counts (Overview / Attendance / Belts / Agreements /
+  Incidents / Notes), sticky rail, per-discipline belt progress, real attendance
+  totals/rate, attendance View sheet links, accurate portal/learner state.
+- [x] Households - enriched member chips, shared outstanding balance, consent
+  summary/badges, gated learner/portal access state, URL search + portal-state
+  filter, Add child prefill, persisted household notes, inheritance callout and
+  batched queries.
+- [x] Trials pipeline - URL Board/List toggle, per-stage counts, enriched rows
+  with booked class/guardian/last trained, derived follow-up-due callout,
+  one-click Contacted/Lost/Reopen with audit; Convert sheet preserved.
+- [x] Compliance matrix - every active/trial member x enabled agreement with
+  version-aware cell chips, compliant/re-sign/unsigned stats, filters, CSV
+  export, bulk Remind selected (shared dedupe + SMTP guard + audit) and shared
+  paper-signature sheet.
+- [x] Incidents list - summary stats, severity/location/search/status filters,
+  occurrence time, Reported by column, CSV export and print.
+- [x] Incident detail - print, structured read-only view with Edit toggle,
+  separated injury/treatment block, required closing-note sheet with atomic
+  close/reopen and audit timeline, location address and student link.
+  Adds `Incident.closingNote` migration.
+- [x] Trainers roster - readiness banner and attention filter scoped to active
+  trainers/required active types, status/verification filters, Verification
+  types link, phone/bio/linked email, per-type chips and direct Verifications
+  action.
+- [x] Trainer editor sheet - blocks submit while staff accounts load/fail with
+  Retry, linked email, relative expiry text, explicit Add/Renew/Edit labels,
+  retention copy and sticky footer.
+
+### Admin programs & platform (`mockups/improvements/admin-programs.html`)
+- [x] Membership settings - Billing/Tax/Front-door cards, live calendar-safe
+  sample invoice preview, consequence callouts and Reset to saved.
+- [x] Communications - grouped reminder cards, template links, timing hints and
+  accessible inline recipient chips/validation.
+- [x] Email templates - occasion picker + single editor, click-to-insert real
+  token chips with visible target, live preview, saved-template sample send,
+  reset defaults and dirty-switch guard.
+- [x] Agreement documents - last-updated/signature counts (current vs re-sign),
+  preview-by-default editor, version history with counts and conditional delete
+  warning.
+- [x] Verification types - sortable/table columns showing validity/order,
+  help/record-behaviour card, sheet hints and accessible blocked-delete note.
+- [x] Learning tree - health issues with targeted Fix links, grant-count badge
+  and Preview action; new-page persistence preserved.
+- [x] Learning editor - sticky save/dirty bar below app header, carded sections,
+  unsaved indicator/leave guard, permissions callout; Markdown directives and
+  renderer untouched.
+- [x] Learning preview - batched preview roster, Why visible explanation, other
+  state shortcuts, learner-shell preview with draft banner and inert nav links.
+- [x] Email/SMTP - configured status/warning, port/encryption hints, Test
+  delivery card + audited action, uses-email checklist and links.
+- [x] Storage - provider cards, conditional fields, configured secret
+  indicators, real file-rule settings wired to upload validation (safe
+  extension/magic/MIME checks), test result per provider, status and migration
+  warning.
+- [x] Sign-in/SSO - real copyable callback URLs, provider on/off badges,
+  provisioning/anti-lock-out callouts, one-time break-glass URL label.
+- [x] Scheduling - status card, real job list, accurate GET `/api/cron/run`
+  external trigger example, timezone callout.
+- [x] Health - six checks (app, database, storage, email, scheduler, auth/secrets)
+  with remediation links, safe diagnostics copy, refresh and deployment details;
+  new `docs/configuration/health.md` + sidebar entry.
+- [x] Audit log - expandable pretty-printed metadata, safe entity links and full
+  audit action label coverage across catalogs.
+
+### Management group (`mockups/improvements/management.html`)
+- [x] Memberships & plans - real KPI strip (MRR, active members, paused holds,
+  outstanding), inactive/delete states, next billing run and due-soon list.
+- [x] Invoices list - URL status tabs/counts, overdue callout with named
+  invoices, scoped CSV export, row/bulk payment and manual reminders with
+  separate dedupe namespace, sticky selection.
+- [x] Invoice detail - sticky rail, payment progress, qty/unit price, created-by,
+  reminder action, overdue/next action and PAID/VOID guidance.
+- [x] Email campaigns - 3-step composer, real recipient preview, live branded
+  preview, token substitution (prototype-safe + escaped), draft status migration
+  and queue flow, campaign detail/recipients view.
+- [x] Email log - summary strip, status tabs/counts, expandable row detail,
+  retry policy callout, explicit non-retryable reasons.
+- [x] Admin home - `/admin` is now a permission-filtered searchable directory
+  with setup checklist, health summary and recent activity; docs/AGENTS updated.
+- [x] Admin General - booking copy editing shared with Appearance, live preview,
+  dirty/sticky actions, help text and quick links.
+- [x] Admin Appearance - brand colour round-trip, contrast hints, radius/width,
+  logos, booking preview, width rules including locked `/learn`, dirty/sticky
+  reset/save and confirmed reset-to-defaults.
+- [x] Admin Locations - compact cards with inline check-in copy, read-only print
+  QR page, explicit audited token generation/rotation, reactivate, closures card
+  and validation/error mapping.
+- [x] Admin Breaks - collapsible past breaks, badges and read-only impact
+  preview; schema bounds + invalid-ID handling.
+- [x] Admin Users - KPIs, status filter, You marker, self-disable/last-active
+  admin guards (disabled admins excluded), role-aware callouts and action error
+  feedback.
+- [x] User editor - You badge, role/access/sign-in helper copy, sticky Done/Cancel
+  and effective permission preview.
+- [x] Admin Roles - descriptions, permission matrix search/select-all, truthful
+  seeded-role callout and in-use delete blocking.
+
+### Portals, public & auth (`mockups/improvements/portals.html`)
+- [x] Member portal home - next-class card, needs-attention checklist, belt
+  progress/next grading, phone-first layout and remembered last-viewed child.
+- [x] Portal agreements - outstanding-first list, focused signing sheet,
+  transactional version pinning, honest re-sign/history copy and PDFs.
+- [x] Portal details & preferences - read-only record card, invoice totals/issue
+  dates, reset, country labels, emergency-contact decision documented.
+- [x] Learning home - dashboard strip around editable home, rank/continue/next
+  class gating, visible locked-item explanations and constrained shell.
+- [x] Learning content page - read time, access/rank context, richer locked
+  state, prev/next navigation, video figure/figcaption; renderer/directives
+  unchanged.
+- [x] Learning schedule - cancelled sessions with ICS cancellation status,
+  active-child context, actionable empty-scope guidance.
+- [x] Learner auth & account - explicit password/magic-link modes, invite note,
+  consistent InfoCallout feedback, account scope/password state/last sign-in.
+- [x] Public trial booking - 3-step flow with real class cards (coach/spots/
+  full state), privacy-safe receipt URL, success state + public ICS route,
+  server revalidation and pending overlay.
+- [x] QR check-in kiosk - live counts/time, optimistic pending lock, guarded
+  two-minute undo, staff-mark protection (including races/inactive locations)
+  and front-desk note.
+- [x] Staff auth - unified shell/copy, visible break-glass notice, setup/reset
+  password guidance and consistent callouts.
+- [x] Profile & password - independent profile/password cards (current password
+  required to change email), keyed wrapper, role/access and session cards,
+  last sign-in from audit log and sign out.
+
+### Create & edit flows (`mockups/improvements/flows.html`)
+- [x] New/Edit student - sectioned cards, summary/identity rail, sticky footer,
+  inline household sheet without losing form data, required markers, photo
+  controls on edit, unsaved/Cancel path, discipline-history removal warning +
+  server guard and PHI protection.
+- [x] New/Edit class - duplicate slots, inline start/end warnings, real trainer
+  overlap hints (active courses only), schedule check, live preview/roster
+  counts, 14-day notice, sticky footer, zero-slot edits preserved and prefill.
+- [x] New grading event sheet - eligible candidate preview, helper copy,
+  explicit No location, zero-eligible guard/guidance; time field preserved.
+- [x] Record promotion sheet - eligibility context, training breakdown,
+  first-belt credit copy, required override reason recorded in audit metadata
+  and what-happens copy.
+- [x] Convert trial sheet - plan cards, start date/preview, plain conversion
+  without billing permissions/plans, stable result summary until Done, accurate
+  billing dates and structured outcome.
+- [x] Enroll student sheet - plan cards, accurate recurring billing preview
+  (branch fixed), overdue warning, hold/resume guidance and date validation.
+- [x] Record payment sheet - balance strip, full/half/other exact-cent quick
+  amounts, accessible segmented method radio group, bank-transfer reference
+  required client+server (single + bulk), live status preview, recent payments
+  and dynamic submit label.
+- [x] New invoice sheet - searchable student Combobox, issue/due dates with
+  tracking, editable multi-line items, copy from plan, live preview, field
+  focus/errors, server tax/number/audit and optional plan.
+- [x] New incident sheet - searchable student, accessible severity radio cards,
+  highlighted medical toggle, reported-by, time semantics and stay-open Done.
+- [x] Plan form sheet - type consequences, live preview, persisted Active
+  toggle, inline errors and delete-blocked reason/count.
+- [x] Household create/edit sheet - student roster add/remove with atomic
+  transaction, permission/audit guards, inheritance preview, notes, post-save
+  portal invite/Add child shortcuts and stable header sheet.
+- [x] Shared 3-step CSV imports - Upload → Validation preview (no writes) →
+  Results with server revalidation on confirm, row-numbered errors, templates,
+  idempotent re-imports (blank-email match by name+location), invalid-date
+  handling, locked extra fields, preserved file on Back and cross-links.
+- [x] Small sheets & global Create menu - permission-aware Create menu +
+  command palette (including New household + shortcuts), editable-surface
+  safeguards, consistent sticky footers, ActionForm role sheet and destructive
+  confirmations.
+
+### Final review & verification record
+- [ ] Final concurrent peer reviews (mock-up alignment, correctness/security,
+  tests/docs/i18n, UI/accessibility) and resolution of all findings.
+- [ ] Translation pass for new locale keys (machine-assisted, pending native
+  review).
+- [ ] Full gates on fresh test database: `npm run precheck`, `npm run test`,
+  `npm run build`, `npm run docs:build`, `npm run test:e2e`.
