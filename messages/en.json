@@ -1763,8 +1763,10 @@
       "description": "Your display name and sign-in email.",
       "name": "Display name",
       "email": "Email",
-      "emailHelp": "Changing your email signs you out so you can sign in with the new address.",
+      "emailHelp": "Changing your email requires your current password and signs you out so you can sign in with the new address.",
       "emailReadOnly": "Contact an admin to change your email.",
+      "currentPassword": "Current password to change email",
+      "currentPasswordHelp": "Confirm your current password to change the sign-in email.",
       "save": "Save profile",
       "saving": "Saving profile..."
     },
@@ -1805,7 +1807,8 @@
       "lastSignInUnknown": "Not recorded yet",
       "signOut": "Sign out"
     },
-    "tooMany": "Too many attempts — please wait a moment and try again."
+    "tooMany": "Too many attempts — please wait a moment and try again.",
+    "emailPasswordRequired": "Enter your current password to change your email."
   },
   "Admin": {
     "communications": {
@@ -3127,7 +3130,8 @@
     "manualMarked": "{name} already has attendance recorded by staff for this class — please see the front desk.",
     "rateLimited": "Too many attempts — please wait a moment and try again.",
     "failed": "Could not check in — please try again or see the front desk.",
-    "notOnList": "Not on this list? Check in at the front desk — this roster shows active and trial students at {location} who train {discipline}."
+    "notOnList": "Not on this list? Check in at the front desk — this roster shows active and trial students at {location} who train {discipline}.",
+    "staffMarked": "Already recorded by staff"
   },
   "AdminLearning": {
     "metaTitle": "Admin - Learning",
