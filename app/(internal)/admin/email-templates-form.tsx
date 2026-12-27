@@ -83,22 +83,29 @@ export function EmailTemplatesForm(props: EmailTemplatesFormProps) {
   }, []);
   const fingerprint = JSON.stringify(props);
 
-  const [previousRequestedTemplate, setPreviousRequestedTemplate] =
+  const [pendingSwitch, setPendingSwitch] =
+    useState<EditableTemplateKey | null>(null);
+  const [lastRequestedTemplate, setLastRequestedTemplate] =
     useState<EditableTemplateKey | null>(requestedTemplate);
-  if (previousRequestedTemplate !== requestedTemplate) {
-    setPreviousRequestedTemplate(requestedTemplate);
-    if (
-      requestedTemplate &&
-      (!dirty || window.confirm(translate("unsavedSwitch")))
-    ) {
-      setSelectedTemplate(requestedTemplate);
-      setDirty(false);
+
+  if (lastRequestedTemplate !== requestedTemplate) {
+    setLastRequestedTemplate(requestedTemplate);
+    if (requestedTemplate && requestedTemplate !== selectedTemplate) {
+      if (dirty) {
+        setPendingSwitch(requestedTemplate);
+      } else {
+        setSelectedTemplate(requestedTemplate);
+        setDirty(false);
+      }
     }
   }
 
   function selectTemplate(template: EditableTemplateKey) {
     if (template === selectedTemplate) return;
-    if (dirty && !window.confirm(translate("unsavedSwitch"))) return;
+    if (dirty) {
+      setPendingSwitch(template);
+      return;
+    }
     setSelectedTemplate(template);
     setDirty(false);
   }
@@ -152,6 +159,23 @@ export function EmailTemplatesForm(props: EmailTemplatesFormProps) {
         templates={props.templates}
         organizationName={props.organizationName}
         onDirtyChange={handleDirtyChange}
+      />
+      <ConfirmDialog
+        open={pendingSwitch !== null}
+        onOpenChange={(open) => {
+          if (!open) setPendingSwitch(null);
+        }}
+        title={translate("unsavedSwitchTitle")}
+        description={translate("unsavedSwitch")}
+        confirmLabel={translate("unsavedSwitchConfirm")}
+        variant="default"
+        onConfirm={() => {
+          if (pendingSwitch) {
+            setSelectedTemplate(pendingSwitch);
+            setDirty(false);
+          }
+          setPendingSwitch(null);
+        }}
       />
     </div>
   );

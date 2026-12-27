@@ -103,7 +103,8 @@
     "statTrendStable": "No change",
     "ragGood": "On track",
     "ragWarning": "Needs attention",
-    "ragRisk": "At risk"
+    "ragRisk": "At risk",
+    "copyFailedShort": "Copy failed"
   },
   "Metadata": {
     "description": "Open-Source-Dojo-Management-Software"
@@ -874,7 +875,9 @@
       "portalAccessTitle": "Portalzugang",
       "portalAccessBody": "Über eine Haushaltsportaleinladung kann der Erziehungsberechtigte jedes aktuelle und zukünftige Kind im Haushalt einsehen.",
       "viewHouseholds": "Haushalte ansehen",
-      "errorStudents": "Ein oder mehrere ausgewählte Studierende existieren nicht mehr. Aktualisieren Sie und versuchen Sie es erneut."
+      "errorStudents": "Ein oder mehrere ausgewählte Studierende existieren nicht mehr. Aktualisieren Sie und versuchen Sie es erneut.",
+      "errorName": "Enter a household name.",
+      "errorContactEmail": "Enter a valid email address."
     },
     "import": {
       "metaTitle": "Studenten importieren",
@@ -1951,7 +1954,8 @@
         "noStudents": "Keine passenden Studenten.",
         "descriptionPlaceholder": "z.B. Karate-Einstufungsgebühr – lila Gürtel",
         "subtitle": "Manual invoice · not linked to recurring enrollment",
-        "itemDescriptionLabel": "Description"
+        "itemDescriptionLabel": "Description",
+        "unitPricePlaceholder": "0.00"
       },
       "detail": {
         "metaTitle": "Rechnung",
@@ -5097,7 +5101,9 @@
     "tryOtherStatesAs": "Vorschau als {name}",
     "previewRankSummary": "Ränge: {summary}",
     "previewRankEnrolled": "eingeschrieben",
-    "previewNoRanks": "Keine Disziplinen"
+    "previewNoRanks": "Keine Disziplinen",
+    "unsavedLeaveTitle": "Discard unsaved changes?",
+    "unsavedLeaveConfirm": "Leave page"
   },
   "LearningUI": {
     "nav": {

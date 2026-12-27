@@ -103,7 +103,8 @@
     "statTrendStable": "No change",
     "ragGood": "On track",
     "ragWarning": "Needs attention",
-    "ragRisk": "At risk"
+    "ragRisk": "At risk",
+    "copyFailedShort": "Copy failed"
   },
   "Metadata": {
     "description": "Software di gestione del dojo open source"
@@ -874,7 +875,9 @@
       "portalAccessTitle": "Accesso al portale",
       "portalAccessBody": "Un invito sul portale della famiglia consente al tutore di visualizzare tutti i bambini attuali e futuri della famiglia.",
       "viewHouseholds": "Visualizza le famiglie",
-      "errorStudents": "Uno o più studenti selezionati non esistono più. Aggiorna e riprova."
+      "errorStudents": "Uno o più studenti selezionati non esistono più. Aggiorna e riprova.",
+      "errorName": "Enter a household name.",
+      "errorContactEmail": "Enter a valid email address."
     },
     "import": {
       "metaTitle": "Importa studenti",
@@ -1951,7 +1954,8 @@
         "noStudents": "Nessuno studente corrispondente.",
         "descriptionPlaceholder": "ad es. Tassa per la valutazione del karate: cintura viola",
         "subtitle": "Manual invoice · not linked to recurring enrollment",
-        "itemDescriptionLabel": "Description"
+        "itemDescriptionLabel": "Description",
+        "unitPricePlaceholder": "0.00"
       },
       "detail": {
         "metaTitle": "Fattura",
@@ -5097,7 +5101,9 @@
     "tryOtherStatesAs": "Anteprima come {name}",
     "previewRankSummary": "Gradi: {summary}",
     "previewRankEnrolled": "iscritto",
-    "previewNoRanks": "Nessuna disciplina"
+    "previewNoRanks": "Nessuna disciplina",
+    "unsavedLeaveTitle": "Discard unsaved changes?",
+    "unsavedLeaveConfirm": "Leave page"
   },
   "LearningUI": {
     "nav": {

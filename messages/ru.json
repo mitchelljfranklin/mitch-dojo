@@ -103,7 +103,8 @@
     "statTrendStable": "No change",
     "ragGood": "On track",
     "ragWarning": "Needs attention",
-    "ragRisk": "At risk"
+    "ragRisk": "At risk",
+    "copyFailedShort": "Copy failed"
   },
   "Metadata": {
     "description": "Программное обеспечение для управления додзё с открытым исходным кодом"
@@ -874,7 +875,9 @@
       "portalAccessTitle": "Portal access",
       "portalAccessBody": "A household portal invite lets the guardian view every current and future child in the household.",
       "viewHouseholds": "View households",
-      "errorStudents": "One or more selected students no longer exist. Refresh and try again."
+      "errorStudents": "One or more selected students no longer exist. Refresh and try again.",
+      "errorName": "Enter a household name.",
+      "errorContactEmail": "Enter a valid email address."
     },
     "import": {
       "metaTitle": "Импортировать студентов",
@@ -1951,7 +1954,8 @@
         "noStudents": "No matching students.",
         "descriptionPlaceholder": "e.g. Karate grading fee — purple belt",
         "subtitle": "Manual invoice · not linked to recurring enrollment",
-        "itemDescriptionLabel": "Description"
+        "itemDescriptionLabel": "Description",
+        "unitPricePlaceholder": "0.00"
       },
       "detail": {
         "metaTitle": "Счет",
@@ -5097,7 +5101,9 @@
     "tryOtherStatesAs": "Preview as {name}",
     "previewRankSummary": "Ranks: {summary}",
     "previewRankEnrolled": "enrolled",
-    "previewNoRanks": "No disciplines"
+    "previewNoRanks": "No disciplines",
+    "unsavedLeaveTitle": "Discard unsaved changes?",
+    "unsavedLeaveConfirm": "Leave page"
   },
   "LearningUI": {
     "nav": {

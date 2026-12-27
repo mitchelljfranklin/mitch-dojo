@@ -103,7 +103,8 @@
     "statTrendStable": "No change",
     "ragGood": "On track",
     "ragWarning": "Needs attention",
-    "ragRisk": "At risk"
+    "ragRisk": "At risk",
+    "copyFailedShort": "Copy failed"
   },
   "Metadata": {
     "description": "Software de gerenciamento de dojo de código aberto"
@@ -874,7 +875,9 @@
       "portalAccessTitle": "Acesso ao portal",
       "portalAccessBody": "Um convite do portal familiar permite que o responsável visualize todas as crianças atuais e futuras da família.",
       "viewHouseholds": "Ver famílias",
-      "errorStudents": "Um ou mais alunos selecionados não existem mais. Atualize e tente novamente."
+      "errorStudents": "Um ou mais alunos selecionados não existem mais. Atualize e tente novamente.",
+      "errorName": "Enter a household name.",
+      "errorContactEmail": "Enter a valid email address."
     },
     "import": {
       "metaTitle": "Importar alunos",
@@ -1951,7 +1954,8 @@
         "noStudents": "Não há alunos correspondentes.",
         "descriptionPlaceholder": "por exemplo Taxa de classificação de caratê – faixa roxa",
         "subtitle": "Manual invoice · not linked to recurring enrollment",
-        "itemDescriptionLabel": "Description"
+        "itemDescriptionLabel": "Description",
+        "unitPricePlaceholder": "0.00"
       },
       "detail": {
         "metaTitle": "Fatura",
@@ -5097,7 +5101,9 @@
     "tryOtherStatesAs": "Visualizar como {name}",
     "previewRankSummary": "Classificações: {summary}",
     "previewRankEnrolled": "matriculado",
-    "previewNoRanks": "Sem disciplinas"
+    "previewNoRanks": "Sem disciplinas",
+    "unsavedLeaveTitle": "Discard unsaved changes?",
+    "unsavedLeaveConfirm": "Leave page"
   },
   "LearningUI": {
     "nav": {

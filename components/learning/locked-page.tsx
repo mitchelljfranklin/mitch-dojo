@@ -12,20 +12,23 @@ export async function LockedPage({
   required,
   currentRankLabel,
   unlockedPages,
+  preview = false,
 }: {
   title: string;
   required: RequiredRank | null;
   currentRankLabel?: string | null;
   unlockedPages?: LearningPageLink[];
+  preview?: boolean;
 }) {
   const translate = await getTranslations("LearningUI.page");
+  const Heading = preview ? "h2" : "h1";
   return (
     <SectionCard className="mx-auto w-full max-w-md">
       <div className="flex flex-col items-center gap-3 text-center">
         <Lock className="text-muted-foreground size-8" aria-hidden="true" />
-        <h1 className="text-xl font-semibold tracking-tight" dir="auto">
+        <Heading className="text-xl font-semibold tracking-tight" dir="auto">
           {title}
-        </h1>
+        </Heading>
         <p className="text-muted-foreground text-sm">
           {required
             ? translate("lockedBody", {
@@ -42,7 +45,7 @@ export async function LockedPage({
         <p className="text-muted-foreground text-sm">
           {translate("lockedAskInstructor")}
         </p>
-        {unlockedPages && unlockedPages.length > 0 ? (
+        {!preview && unlockedPages && unlockedPages.length > 0 ? (
           <div className="w-full border-t pt-3 text-start">
             <p className="text-muted-foreground tracking-label mb-2 text-xs font-semibold uppercase">
               {translate("lockedUnlockedTitle")}
@@ -71,12 +74,14 @@ export async function LockedPage({
             </ul>
           </div>
         ) : null}
-        <Button asChild size="sm" variant="outline">
-          <Link href="/learn">
-            <ArrowLeft className="size-4 rtl:rotate-180" aria-hidden="true" />
-            {translate("back")}
-          </Link>
-        </Button>
+        {!preview ? (
+          <Button asChild size="sm" variant="outline">
+            <Link href="/learn">
+              <ArrowLeft className="size-4 rtl:rotate-180" aria-hidden="true" />
+              {translate("back")}
+            </Link>
+          </Button>
+        ) : null}
       </div>
     </SectionCard>
   );

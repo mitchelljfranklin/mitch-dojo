@@ -8,10 +8,10 @@ import { PageHeader } from "@/components/page-header";
 import { SectionCard } from "@/components/section-card";
 import { InfoCallout } from "@/components/info-callout";
 import { Breadcrumbs } from "@/components/breadcrumbs";
+import { ConfirmDialog } from "@/components/confirm-dialog";
 import { TableFrame } from "@/components/data-table-shell";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { SubmitButton } from "@/components/ui/submit-button";
 import {
   Table,
   TableBody,
@@ -122,14 +122,25 @@ export default async function AdminCampaignDetailPage({
               </NextLink>
             </Button>
             {campaign.status === "DRAFT" ? (
-              <form action={queueCampaignDraftAction}>
+              <form
+                id={`queue-campaign-${campaign.id}`}
+                action={queueCampaignDraftAction}
+              >
                 <input type="hidden" name="campaignId" value={campaign.id} />
-                <SubmitButton
-                  type="submit"
-                  icon={<Send aria-hidden="true" className="size-4" />}
+                <ConfirmDialog
+                  title={translateDetail("queueConfirmTitle")}
+                  description={translateDetail("queueConfirmDescription", {
+                    count: campaign.recipients.length,
+                  })}
+                  confirmLabel={translate("composer.queueDraft")}
+                  variant="default"
+                  formId={`queue-campaign-${campaign.id}`}
                 >
-                  {translate("composer.queueDraft")}
-                </SubmitButton>
+                  <Button type="button">
+                    <Send aria-hidden="true" className="size-4" />
+                    {translate("composer.queueDraft")}
+                  </Button>
+                </ConfirmDialog>
               </form>
             ) : null}
           </>
