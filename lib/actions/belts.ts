@@ -378,7 +378,6 @@ async function analyzeBeltImportCsv(
   disciplineId: string,
   text: string,
   translate: (key: string, values?: Record<string, string | number>) => string,
-  translateErrors: (key: string) => string,
   translateCommon: (key: string) => string,
 ) {
   const discipline = await prisma.discipline.findUnique({
@@ -433,7 +432,12 @@ async function analyzeBeltImportCsv(
         label,
         status: "error",
         messages: [
-          translate(beltHistoryImportIssueKey(parsed.error.issues[0])),
+          translate("row", {
+            row: rowNumber,
+            message: translate(
+              beltHistoryImportIssueKey(parsed.error.issues[0]),
+            ),
+          }),
         ],
       });
       continue;
@@ -563,7 +567,6 @@ export async function previewBeltHistoryImportAction(
 ): Promise<ImportPreviewState> {
   await requirePermission(PERMISSIONS.BELTS_EDIT);
   const translate = await getTranslations("Belts.import");
-  const translateErrors = await getTranslations("Belts.errors");
   const translateCommon = await getTranslations("Common.import");
   const { disciplineId, file } = await readBeltImportFile(formData);
   if (!disciplineId) {
@@ -579,7 +582,6 @@ export async function previewBeltHistoryImportAction(
     disciplineId,
     await file.text(),
     translate,
-    translateErrors,
     translateCommon,
   );
   if ("error" in analysis) {
@@ -597,7 +599,6 @@ export async function commitBeltHistoryImportAction(
 ): Promise<ImportCommitState> {
   const actor = await requirePermission(PERMISSIONS.BELTS_EDIT);
   const translate = await getTranslations("Belts.import");
-  const translateErrors = await getTranslations("Belts.errors");
   const translateCommon = await getTranslations("Common.import");
   const { disciplineId, file } = await readBeltImportFile(formData);
   if (!disciplineId) {
@@ -613,7 +614,6 @@ export async function commitBeltHistoryImportAction(
     disciplineId,
     await file.text(),
     translate,
-    translateErrors,
     translateCommon,
   );
   if ("error" in analysis) {
@@ -626,9 +626,7 @@ export async function commitBeltHistoryImportAction(
     return {
       ok: false,
       error: translate("none", {
-        error:
-          analysis.preview.rows.find((row) => row.status === "error")
-            ?.messages[0] ?? "",
+        error: analysis.preview.errorMessages[0] ?? "",
       }),
     };
   }
@@ -640,14 +638,11 @@ export async function commitBeltHistoryImportAction(
     if (result === "created") created++;
     else skipped++;
   }
-  const previewErrors = analysis.preview.rows
-    .filter((row) => row.status === "error")
-    .map((row) => row.messages[0] ?? "");
   const summary = buildImportSummary({
     created,
     duplicates: analysis.preview.duplicates + skipped,
     failed: analysis.preview.errors,
-    errors: previewErrors,
+    errors: analysis.preview.errorMessages,
   });
 
   await logAudit(

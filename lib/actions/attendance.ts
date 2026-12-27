@@ -254,9 +254,10 @@ async function analyzeAttendanceCsv(
       .filter(Boolean)
       .join(" · ");
     if (!parsed.success) {
-      const message = translate(
-        attendanceImportIssueKey(parsed.error.issues[0]),
-      );
+      const message = translate("row", {
+        row: rowNumber,
+        message: translate(attendanceImportIssueKey(parsed.error.issues[0])),
+      });
       previewRows.push({
         rowNumber,
         label,
@@ -452,9 +453,7 @@ export async function commitAttendanceImportAction(
     return {
       ok: false,
       error: translate("none", {
-        error:
-          analysis.preview.rows.find((row) => row.status === "error")
-            ?.messages[0] ?? "",
+        error: analysis.preview.errorMessages[0] ?? "",
       }),
     };
   }
@@ -473,14 +472,11 @@ export async function commitAttendanceImportAction(
     else skipped++;
   }
 
-  const previewErrors = analysis.preview.rows
-    .filter((row) => row.status === "error")
-    .map((row) => row.messages[0] ?? "");
   const summary = buildImportSummary({
     created: imported,
     duplicates: analysis.preview.duplicates + skipped,
     failed: analysis.preview.errors,
-    errors: previewErrors,
+    errors: analysis.preview.errorMessages,
   });
 
   await logAudit(

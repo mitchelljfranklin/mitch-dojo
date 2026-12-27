@@ -37,6 +37,27 @@ describe("buildImportPreview", () => {
     expect(preview.rows).toHaveLength(300);
     expect(preview.truncated).toBe(true);
   });
+
+  it("retains error messages from rows beyond the preview slice", () => {
+    const rows: ImportPreviewRow[] = [
+      ...Array.from({ length: 300 }, (_, index) => ({
+        rowNumber: index + 2,
+        label: `Row ${index}`,
+        status: "valid" as const,
+        messages: [],
+      })),
+      {
+        rowNumber: 302,
+        label: "Late failure",
+        status: "error",
+        messages: ["Row 302: bad value"],
+      },
+    ];
+    const preview = buildImportPreview(rows);
+    expect(preview.rows).toHaveLength(300);
+    expect(preview.errors).toBe(1);
+    expect(preview.errorMessages).toEqual(["Row 302: bad value"]);
+  });
 });
 
 describe("buildImportSummary", () => {
@@ -63,5 +84,12 @@ describe("IMPORT_TEMPLATES", () => {
       expect(template.filename.endsWith(".csv")).toBe(true);
       expect(template.content.split("\n").length).toBeGreaterThan(1);
     }
+  });
+
+  it("documents emergency contacts and student names in the sample headers", () => {
+    expect(IMPORT_TEMPLATES.students.content).toContain(
+      "EmergencyContactName,EmergencyContactPhone",
+    );
+    expect(IMPORT_TEMPLATES.belts.content).toContain("FirstName,LastName");
   });
 });

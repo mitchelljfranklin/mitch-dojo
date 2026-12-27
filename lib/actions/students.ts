@@ -492,15 +492,34 @@ async function analyzeStudentCsv(
     locations.map((location) => [location.name.toLowerCase(), location.id]),
   );
   const existingStudents = await prisma.student.findMany({
-    where: { email: { not: null } },
-    select: { email: true },
+    select: {
+      email: true,
+      firstName: true,
+      lastName: true,
+      locations: { select: { locationId: true } },
+    },
   });
   const existingEmails = new Set(
     existingStudents
       .map((student) => student.email?.toLowerCase())
       .filter((email): email is string => Boolean(email)),
   );
+  const nameLocationKey = (
+    firstName: string,
+    lastName: string,
+    locationId: string,
+  ) =>
+    `${firstName.trim().toLowerCase()}|${lastName.trim().toLowerCase()}|${locationId}`;
+  const existingNameLocations = new Set<string>();
+  for (const student of existingStudents) {
+    for (const link of student.locations) {
+      existingNameLocations.add(
+        nameLocationKey(student.firstName, student.lastName, link.locationId),
+      );
+    }
+  }
   const seenEmails = new Set<string>();
+  const seenNameLocations = new Set<string>();
   const previewRows: ImportPreviewRow[] = [];
   const validInputs: { rowNumber: number; input: StudentInput }[] = [];
 
@@ -548,7 +567,13 @@ async function analyzeStudentCsv(
         label: rawName,
         status: "error",
         messages: [
-          studentImportIssueMessage(parsedRow.error.issues[0], translateErrors),
+          translate("row", {
+            row: rowNumber,
+            message: studentImportIssueMessage(
+              parsedRow.error.issues[0],
+              translateErrors,
+            ),
+          }),
         ],
       });
       continue;
@@ -618,16 +643,31 @@ async function analyzeStudentCsv(
         label,
         status: "error",
         messages: [
-          studentImportIssueMessage(input.error.issues[0], translateErrors),
+          translate("row", {
+            row: rowNumber,
+            message: studentImportIssueMessage(
+              input.error.issues[0],
+              translateErrors,
+            ),
+          }),
         ],
       });
       continue;
     }
 
     const email = input.data.email?.toLowerCase() ?? null;
+    const rowNameLocationKeys = locationIds.map((locationId) =>
+      nameLocationKey(input.data.firstName, input.data.lastName, locationId),
+    );
+    const duplicateByNameLocation = rowNameLocationKeys.some(
+      (key) => existingNameLocations.has(key) || seenNameLocations.has(key),
+    );
     const duplicate =
-      email !== null && (existingEmails.has(email) || seenEmails.has(email));
+      email !== null
+        ? existingEmails.has(email) || seenEmails.has(email)
+        : duplicateByNameLocation;
     if (email) seenEmails.add(email);
+    for (const key of rowNameLocationKeys) seenNameLocations.add(key);
     if (duplicate) {
       previewRows.push({
         rowNumber,
@@ -707,7 +747,7 @@ export async function commitStudentsImportAction(
     return {
       ok: false,
       error: translate("noValid", {
-        error: analysis.preview.rows[0]?.messages[0] ?? "",
+        error: analysis.preview.errorMessages[0] ?? "",
       }),
     };
   }
@@ -733,14 +773,11 @@ export async function commitStudentsImportAction(
     }
   }
 
-  const previewErrors = analysis.preview.rows
-    .filter((row) => row.status === "error")
-    .map((row) => row.messages[0] ?? "");
   const summary = buildImportSummary({
     created: count,
     duplicates: analysis.preview.duplicates + runtimeDuplicates,
     failed: analysis.preview.errors + runtimeErrors.length,
-    errors: [...previewErrors, ...runtimeErrors],
+    errors: [...analysis.preview.errorMessages, ...runtimeErrors],
   });
 
   await logAudit(actor.id, AUDIT_ACTIONS.IMPORT_STUDENT, "Student", undefined, {

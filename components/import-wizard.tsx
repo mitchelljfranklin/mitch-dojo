@@ -77,7 +77,7 @@ export function ImportWizard({
   const [file, setFile] = useState<File | null>(null);
   const [localError, setLocalError] = useState<string | null>(null);
   const [fileInputKey, setFileInputKey] = useState(0);
-  const fieldsRef = useRef<HTMLDivElement>(null);
+  const fieldsRef = useRef<HTMLFieldSetElement>(null);
 
   const [previewState, setPreviewState] =
     useState<ImportPreviewState>(undefined);
@@ -182,9 +182,13 @@ export function ImportWizard({
       </ol>
 
       {extraFields && stage !== "result" ? (
-        <div ref={fieldsRef} className="max-w-sm">
+        <fieldset
+          ref={fieldsRef}
+          disabled={stage === "preview"}
+          className="m-0 max-w-sm min-w-0 border-0 p-0"
+        >
           {extraFields}
-        </div>
+        </fieldset>
       ) : null}
 
       {stage === "upload" ? (
@@ -276,6 +280,9 @@ export function ImportWizard({
 
       {stage === "preview" && preview ? (
         <div className="flex flex-col gap-3">
+          <h2 className="text-base font-semibold">
+            {translate("previewTitle")}
+          </h2>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
             <div className="rounded-xl border p-3 text-center">
               <p className="text-muted-foreground text-xs">
@@ -386,7 +393,14 @@ export function ImportWizard({
             </p>
           ) : null}
           <div className="flex flex-wrap items-center gap-2">
-            <Button type="button" variant="outline" onClick={reset}>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => {
+                setLocalError(null);
+                setStage("upload");
+              }}
+            >
               <ArrowLeft aria-hidden="true" className="size-4 rtl:rotate-180" />
               {translate("back")}
             </Button>

@@ -13,6 +13,7 @@ export type ImportPreview = {
   errors: number;
   duplicates: number;
   rows: ImportPreviewRow[];
+  errorMessages: string[];
   truncated?: boolean;
 };
 
@@ -45,10 +46,15 @@ export function buildImportPreview(
   let valid = 0;
   let errors = 0;
   let duplicates = 0;
+  const errorMessages: string[] = [];
   for (const row of rows) {
     if (row.status === "valid") valid++;
-    else if (row.status === "error") errors++;
-    else duplicates++;
+    else if (row.status === "error") {
+      errors++;
+      for (const message of row.messages) {
+        if (message) errorMessages.push(message);
+      }
+    } else duplicates++;
   }
   const truncated = rows.length > PREVIEW_ROW_LIMIT;
   return {
@@ -62,6 +68,7 @@ export function buildImportPreview(
         : includeRows
           ? rows
           : [],
+    errorMessages,
     ...(truncated ? { truncated: true } : {}),
   };
 }
@@ -90,7 +97,7 @@ export const IMPORT_TEMPLATES: Record<
   students: {
     filename: "students-template.csv",
     content:
-      "FirstName,LastName,Email,Phone,DateOfBirth,GuardianName,GuardianEmail,GuardianPhone,Status,Locations,PrimaryLocation,Notes\nJane,Doe,jane@example.com,0400 100 100,1990-05-14,Jane Parent,parent@example.com,0400 100 101,ACTIVE,Main Dojo,Main Dojo,Example row\n",
+      "FirstName,LastName,Email,Phone,DateOfBirth,EmergencyContactName,EmergencyContactPhone,GuardianName,GuardianEmail,GuardianPhone,Status,Locations,PrimaryLocation,Notes\nJane,Doe,jane@example.com,0400 100 100,1990-05-14,Emergency Contact,0400 100 102,Jane Parent,parent@example.com,0400 100 101,ACTIVE,Main Dojo,Main Dojo,Example row\n",
   },
   attendance: {
     filename: "attendance-history-template.csv",

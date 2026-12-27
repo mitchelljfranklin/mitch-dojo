@@ -60,6 +60,13 @@ test.describe("history import", () => {
     await page.getByLabel("Upload file").setInputFiles(csvPath);
     await page.getByRole("button", { name: "Check preview" }).click();
     await expect(page.getByText("Validation preview")).toBeVisible();
+    // Back preserves the selected file so it can be previewed again.
+    await page.getByRole("button", { name: "Back" }).click();
+    await expect(
+      page.getByText("mitch-dojo-attendance-import.csv", { exact: true }),
+    ).toBeVisible();
+    await page.getByRole("button", { name: "Check preview" }).click();
+    await expect(page.getByText("Validation preview")).toBeVisible();
     await page.getByRole("button", { name: /Import 2 valid rows/ }).click();
     await expect(page.getByText(/Imported trainings: 2/).first()).toBeVisible();
   });

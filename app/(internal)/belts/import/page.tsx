@@ -67,6 +67,10 @@ export default async function ImportBeltHistoryPage() {
                 <code>Email</code> — {translate("studentLine")}
               </li>
               <li>
+                <code>FirstName</code>, <code>LastName</code> —{" "}
+                {translate("nameLine")}
+              </li>
+              <li>
                 <code>Belt</code> — {translate("beltLine")}
               </li>
               <li>
