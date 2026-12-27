@@ -132,12 +132,24 @@ export default async function GradingEventPage({
           message={translateEvent("bulkAbsent", { count: bulkAbsentCount })}
         />
       ) : null}
-      {query.bulkError === "none" || query.bulkError === "closed" ? (
+      {query.bulkError === "none" ||
+      query.bulkError === "closed" ||
+      query.bulkError === "missing" ? (
         <FlashToast
           variant="error"
           message={translateEvent(
-            query.bulkError === "none" ? "bulkNone" : "bulkClosed",
+            query.bulkError === "none"
+              ? "bulkNone"
+              : query.bulkError === "missing"
+                ? "bulkMissing"
+                : "bulkClosed",
           )}
+        />
+      ) : null}
+      {query.inviteError === "closed" ? (
+        <FlashToast
+          variant="error"
+          message={translateEvent("invites.closed")}
         />
       ) : null}
       <Breadcrumbs
@@ -201,6 +213,11 @@ export default async function GradingEventPage({
               <>
                 <form action={sendGradingInvitesAction}>
                   <input type="hidden" name="eventId" value={event.id} />
+                  <input
+                    type="hidden"
+                    name="disciplineId"
+                    value={disciplineId}
+                  />
                   <SubmitButton
                     type="submit"
                     variant="outline"

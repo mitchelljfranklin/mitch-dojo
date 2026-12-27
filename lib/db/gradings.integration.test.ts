@@ -12,6 +12,7 @@ import {
   listGradingEvents,
   listUpcomingGradingEvents,
   markGradingStudentsAbsent,
+  resendGradingInvite,
   sendGradingInvites,
   setGradingOutcome,
 } from "@/lib/db/gradings";
@@ -162,7 +163,40 @@ describe.skipIf(!hasTestDatabase)("grading events", () => {
     expect(row?.nextBeltName).toBe("White");
     expect(row?.requiredTrainings).toBe(0);
     expect(row?.isEligible).toBe(true);
+    const eventRow = (await listGradingEvents(disciplineId)).find(
+      (entry) => entry.id === tempEvent.id,
+    );
+    expect(eventRow?.absentCount).toBe(1);
+    expect(eventRow?.promotedCount).toBe(0);
+    expect(eventRow?.pendingCount).toBe(0);
     await prisma.gradingEvent.delete({ where: { id: tempEvent.id } });
+  });
+
+  it("refuses invitation retries for decided candidates", async () => {
+    const log = await prisma.notificationLog.create({
+      data: {
+        assessmentId: `grading-invite:${eventId}:${studentId}`,
+        type: "GRADINGINVITE",
+        sentTo: "decided@example.test",
+        status: "FAILED",
+        errorMessage: "SMTP unavailable",
+      },
+    });
+    try {
+      const result = await resendGradingInvite({
+        eventId,
+        studentId,
+        logId: log.id,
+        sentById: null,
+      });
+      expect(result.ok).toBe(false);
+      const after = await prisma.notificationLog.findUniqueOrThrow({
+        where: { id: log.id },
+      });
+      expect(after.status).toBe("FAILED");
+    } finally {
+      await prisma.notificationLog.delete({ where: { id: log.id } });
+    }
   });
 
   it("follows the event target belt's requirement change", async () => {
@@ -296,12 +330,13 @@ describe.skipIf(!hasTestDatabase)("grading events", () => {
       },
     });
     await sendGradingInvites(inviteEvent.id);
+    expect(logCountAfterFirst).toBe(1);
     const logCountAfterSecond = await prisma.notificationLog.count({
       where: {
         assessmentId: `grading-invite:${inviteEvent.id}:${studentId}`,
       },
     });
-    expect(logCountAfterSecond).toBe(logCountAfterFirst);
+    expect(logCountAfterSecond).toBe(1);
     await prisma.gradingEvent.delete({ where: { id: inviteEvent.id } });
     await prisma.notificationLog.deleteMany({
       where: {
@@ -310,12 +345,13 @@ describe.skipIf(!hasTestDatabase)("grading events", () => {
     });
   });
 
-  it("closes the event", async () => {
+  it("closes the event and refuses closed-event invites", async () => {
     await closeGradingEvent(eventId);
     const detail = await getGradingEvent(eventId);
     expect(detail?.status).toBe("CLOSED");
 
     const closedAdd = await addStudentToGradingEvent(eventId, studentId);
     expect(closedAdd.status).toBe("not_open");
+    await expect(sendGradingInvites(eventId)).rejects.toThrow("closed");
   });
 });

@@ -52,6 +52,8 @@ export type GradingEventListRow = {
   locationName: string | null;
   studentCount: number;
   promotedCount: number;
+  absentCount: number;
+  pendingCount: number;
 };
 
 export async function listGradingEvents(
@@ -67,19 +69,27 @@ export async function listGradingEvents(
     },
   });
 
-  return events.map((event) => ({
-    id: event.id,
-    disciplineId: event.disciplineId,
-    disciplineName: event.discipline.name,
-    name: event.name,
-    date: event.date,
-    status: event.status,
-    locationName: event.location?.name ?? null,
-    studentCount: event.students.length,
-    promotedCount: event.students.filter(
+  return events.map((event) => {
+    const promotedCount = event.students.filter(
       (student) => student.outcome === "PROMOTED",
-    ).length,
-  }));
+    ).length;
+    const absentCount = event.students.filter(
+      (student) => student.outcome === "ABSENT",
+    ).length;
+    return {
+      id: event.id,
+      disciplineId: event.disciplineId,
+      disciplineName: event.discipline.name,
+      name: event.name,
+      date: event.date,
+      status: event.status,
+      locationName: event.location?.name ?? null,
+      studentCount: event.students.length,
+      promotedCount,
+      absentCount,
+      pendingCount: event.students.length - promotedCount - absentCount,
+    };
+  });
 }
 
 export async function listUpcomingGradingEvents(
@@ -100,19 +110,27 @@ export async function listUpcomingGradingEvents(
     },
   });
 
-  return events.map((event) => ({
-    id: event.id,
-    disciplineId: event.disciplineId,
-    disciplineName: event.discipline.name,
-    name: event.name,
-    date: event.date,
-    status: event.status,
-    locationName: event.location?.name ?? null,
-    studentCount: event.students.length,
-    promotedCount: event.students.filter(
+  return events.map((event) => {
+    const promotedCount = event.students.filter(
       (student) => student.outcome === "PROMOTED",
-    ).length,
-  }));
+    ).length;
+    const absentCount = event.students.filter(
+      (student) => student.outcome === "ABSENT",
+    ).length;
+    return {
+      id: event.id,
+      disciplineId: event.disciplineId,
+      disciplineName: event.discipline.name,
+      name: event.name,
+      date: event.date,
+      status: event.status,
+      locationName: event.location?.name ?? null,
+      studentCount: event.students.length,
+      promotedCount,
+      absentCount,
+      pendingCount: event.students.length - promotedCount - absentCount,
+    };
+  });
 }
 
 export async function getGradingEvent(eventId: string) {
@@ -438,7 +456,7 @@ export async function resendGradingInvite(input: {
   });
   if (!event || event.status !== "OPEN") return { ok: false };
   const row = event.students[0];
-  if (!row) return { ok: false };
+  if (!row || row.outcome !== "PENDING") return { ok: false };
   const recipient =
     row.student.email?.trim() || row.student.guardianEmail?.trim();
   if (!recipient) return { ok: false };
@@ -489,6 +507,9 @@ export async function sendGradingInvites(eventId: string): Promise<number> {
     },
   });
   if (!event) throw new Error("Grading event not found.");
+  if (event.status !== "OPEN") {
+    throw new Error("This grading event is closed.");
+  }
 
   const { name: appName, defaultLocale } = await getOrganizationSettings();
   const eventDate = formatDateUtc(event.date, defaultLocale);

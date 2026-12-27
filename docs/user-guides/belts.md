@@ -5,7 +5,7 @@ Belt progression is per **discipline**, with eligibility computed from cumulativ
 ## Belts overview
 
 The Belts landing page (`/belts`) is a discipline overview: a stats strip
-(disciplines, students ranked, gradings open/closed, students eligible soon)
+(disciplines, students ranked, gradings open/closed, students eligible now)
 above discipline cards that show the belt colour chain (with named chain text),
 active student count, eligible count, next grading date and direct **Ladder**,
 **Student progress** and **Gradings** links. The side rail lists upcoming open
@@ -77,7 +77,7 @@ A **grading day** for a discipline is scheduled from the discipline's **Gradings
 
 1. **New grading** — name, date, optional start time and optional location. Every student currently eligible for their next belt is added automatically, with that belt as the target.
 2. **Event detail** — shows an event summary/details card (discipline, date, time, location, status, created by, created at, notes and outcome counts) beside each candidate's readiness context: current belt, target belt, cumulative trainings vs requirement progress, "Meets/Below requirement" status, any starting trainings credit, and invitation status from the email log.
-3. **Email invitations** to the guardians (or student email fallback) of pending invitees using the grading invitation template. Invitations are deduplicated per candidate: an existing log row (sent or failed) blocks a repeat blast, and failed invitations show a **Retry** action that re-sends through the same log row (supported type only). Closed or non-invite log types cannot be retried here.
+3. **Email invitations** to the student (falling back to the guardian email) of pending invitees using the grading invitation template. Invitations are deduplicated per candidate: an existing log row (sent or failed) blocks a repeat blast, and failed invitations for still-pending candidates show a **Retry** action that re-sends through the same log row (supported type only). Closed events cannot send invitations, and closed or non-invite log types cannot be retried here.
 4. On the day, record each outcome: **Promote** awards the belt on the grading date (reusing the normal promotion rules — counter and history update), **Absent** marks a no-show, **Reset** returns a row to pending. Promotions are recorded once each and lock afterwards. Pending candidates can be selected and marked absent in bulk.
 5. **Close grading** is guarded: if any candidate is still pending, closing is refused with an inline message instead of failing; mark them promoted/absent or reset them first.
 6. **Print pack** — **Print candidate list** downloads a branded PDF of all candidates; **Certificates (PDF)** downloads a branded certificate page per promoted candidate once at least one promotion exists.

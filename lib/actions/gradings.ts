@@ -135,6 +135,14 @@ export async function recordGradingOutcomeAction(formData: FormData) {
       eventId,
       { studentId },
     );
+  } else {
+    await logAudit(
+      actor.id,
+      AUDIT_ACTIONS.UPDATE_GRADING_EVENT,
+      "GradingEvent",
+      eventId,
+      { studentId, outcome },
+    );
   }
   revalidatePath(`/belts`);
 }
@@ -189,8 +197,18 @@ export async function bulkMarkGradingAbsentAction(formData: FormData) {
       parsed.data.eventId,
       parsed.data.studentIds,
     );
-  } catch {
-    redirect(`/belts/${disciplineId}/gradings/${eventId}?bulkError=closed`);
+  } catch (error: unknown) {
+    if (error instanceof Error) {
+      if (error.message === "Grading event not found.") {
+        redirect(
+          `/belts/${disciplineId}/gradings/${eventId}?bulkError=missing`,
+        );
+      }
+      if (error.message === "This grading event is closed.") {
+        redirect(`/belts/${disciplineId}/gradings/${eventId}?bulkError=closed`);
+      }
+    }
+    throw error;
   }
 
   await logAudit(
@@ -207,8 +225,20 @@ export async function bulkMarkGradingAbsentAction(formData: FormData) {
 export async function sendGradingInvitesAction(formData: FormData) {
   await requirePermission(PERMISSIONS.BELTS_EDIT);
   const eventId = getField(formData, "eventId");
+  const disciplineId = getField(formData, "disciplineId");
 
-  const sent = await sendGradingInvites(eventId);
+  let sent = 0;
+  try {
+    sent = await sendGradingInvites(eventId);
+  } catch (error: unknown) {
+    if (
+      error instanceof Error &&
+      error.message === "This grading event is closed."
+    ) {
+      redirect(`/belts/${disciplineId}/gradings/${eventId}?inviteError=closed`);
+    }
+    throw error;
+  }
 
   const user = await getCurrentUser();
   if (user) {

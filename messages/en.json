@@ -1281,6 +1281,7 @@
         "bulkAbsentButton": "Mark selected absent",
         "bulkAbsent": "{count, plural, one {# candidate marked absent.} other {# candidates marked absent.}}",
         "bulkNone": "Select at least one pending candidate.",
+        "bulkMissing": "This grading event no longer exists.",
         "bulkClosed": "This grading event is closed.",
         "detailsTitle": "Event details",
         "date": "Date",
@@ -1315,7 +1316,8 @@
           "retryFailed": "Could not re-send the invitation.",
           "retryInvalid": "Invalid request.",
           "retryUnsupported": "This email type cannot be retried from here.",
-          "retryOnlyFailed": "Only failed invitations can be retried."
+          "retryOnlyFailed": "Only failed invitations can be retried.",
+          "closed": "This grading event is closed; invitations cannot be sent."
         }
       },
       "addToGrading": {
@@ -1390,8 +1392,8 @@
         "studentsNote": "{active, plural, one {# active discipline} other {# active disciplines}}",
         "gradings": "Gradings",
         "gradingsNote": "{closed} closed",
-        "eligible": "Eligible soon",
-        "eligibleNote": "{close, plural, one {# needs review} other {# need review}}"
+        "eligible": "Eligible now",
+        "eligibleNote": "{close, plural, =0 {None close to eligible} one {# close to eligible} other {# close to eligible}}"
       },
       "noBelts": "No belt levels yet",
       "beltChainAria": "Belt ladder: {names}",
@@ -1976,6 +1978,7 @@
     "statsNotes": {
       "joinedInRange": "{count, plural, one {# joined in {range}} other {# joined in {range}}}",
       "trialsFollowUp": "{count, plural, =0 {No open trials} one {# open trial total} other {# open trials total}}",
+      "trialsOpenedInRange": "{count, plural, one {# new open trial in {range}} other {# new open trials in {range}}}",
       "paymentsInRange": "{count, plural, one {# recorded payment in {range}} other {# recorded payments in {range}}}",
       "deltaUp": "+{delta} vs previous {range}",
       "deltaDown": "−{delta} vs previous {range}",
