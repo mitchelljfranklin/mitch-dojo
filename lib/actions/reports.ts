@@ -8,7 +8,10 @@ import { PERMISSIONS } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
 import { logAudit, AUDIT_ACTIONS } from "@/lib/db/audit";
 import { sendEmail } from "@/lib/email/mailer";
-import { getOrganizationSettings } from "@/lib/settings";
+import {
+  getCommunicationsSettings,
+  getOrganizationSettings,
+} from "@/lib/settings";
 import { getField } from "@/lib/utils";
 
 const birthdayWishSchema = z.object({
@@ -24,6 +27,11 @@ export async function sendBirthdayWishAction(
 ): Promise<BirthdayWishState> {
   const actor = await requirePermission(PERMISSIONS.COMMUNICATIONS_EDIT);
   const translate = await getTranslations("Reports.wishes");
+
+  const communications = await getCommunicationsSettings();
+  if (!communications.birthdayEmailsEnabled) {
+    return { error: translate("disabled") };
+  }
 
   const parsed = birthdayWishSchema.safeParse({
     studentId: getField(formData, "studentId"),
@@ -65,11 +73,15 @@ export async function sendBirthdayWishAction(
   if (!recipient) return { error: translate("noRecipient") };
 
   const dedupKey = `birthday:${student.id}:${year}`;
-  const existing = await prisma.notificationLog.findFirst({
+  const previousLogs = await prisma.notificationLog.findMany({
     where: { assessmentId: dedupKey },
-    select: { id: true },
+    orderBy: { sentAt: "desc" },
+    select: { id: true, status: true },
   });
-  if (existing) return { error: translate("alreadySent") };
+  if (previousLogs.some((log) => log.status === "SENT")) {
+    return { error: translate("alreadySent") };
+  }
+  const failedLog = previousLogs.find((log) => log.status === "FAILED");
 
   const { name: appName } = await getOrganizationSettings();
 
@@ -80,7 +92,11 @@ export async function sendBirthdayWishAction(
       studentName: `${student.firstName} ${student.lastName}`,
       appName,
     },
-    { assessmentId: dedupKey, sentById: actor.id },
+    {
+      assessmentId: dedupKey,
+      sentById: actor.id,
+      updateLogId: failedLog?.id,
+    },
   );
   if (!result.ok) return { error: translate("sendFailed") };
 

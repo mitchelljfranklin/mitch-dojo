@@ -2067,6 +2067,7 @@
       "optedOut": "This student has opted out of email.",
       "noRecipient": "No student or guardian email on file.",
       "alreadySent": "Birthday wishes were already sent this year.",
+      "disabled": "Birthday emails are turned off in Admin → Communication.",
       "sendFailed": "Could not send the email. Check the email log."
     }
   },

@@ -36,9 +36,12 @@ Two lists for the current month (narrowed by the location filter if active):
 
 Each row shows the student's locations and available guardian contact details.
 On a student's actual birthday, staff with `communications:edit` can send
-**birthday wishes** using the birthday email template when the student has not
-opted out and a student/guardian email exists. Sends are deduplicated once per
-student per year and recorded in the audit log. Export either list from its card.
+**birthday wishes** using the birthday email template when **Birthday emails**
+is enabled in Admin → Communication, the student has not opted out, and a
+student/guardian email exists. Only a successfully sent email counts as sent
+for the year; a failed send is logged and can be retried from the same button,
+which reuses the failed log row. Sends are deduplicated once per student per
+year and recorded in the audit log. Export either list from its card.
 
 ## Revenue
 

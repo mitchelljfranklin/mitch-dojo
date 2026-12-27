@@ -42,7 +42,10 @@ import {
   parseReportTab,
 } from "@/lib/report-filters";
 import { listAssignableLocations } from "@/lib/db/locations";
-import { getMembershipsSettings } from "@/lib/settings";
+import {
+  getCommunicationsSettings,
+  getMembershipsSettings,
+} from "@/lib/settings";
 import { ScoreThresholds } from "@/lib/utils";
 import {
   getAttendanceRates,
@@ -84,12 +87,14 @@ export default async function ReportsPage({ searchParams }: ReportsPageProps) {
       : undefined;
   const now = new Date();
 
-  const [attendance, celebrations, revenue, memberships] = await Promise.all([
-    getAttendanceRates(days, locationId, now),
-    getCelebrations(now, locationId),
-    getRevenueReport(months, now, locationId),
-    getMembershipsSettings(),
-  ]);
+  const [attendance, celebrations, revenue, memberships, communications] =
+    await Promise.all([
+      getAttendanceRates(days, locationId, now),
+      getCelebrations(now, locationId),
+      getRevenueReport(months, now, locationId),
+      getMembershipsSettings(),
+      getCommunicationsSettings(),
+    ]);
   const currency = memberships.currency;
   const formatMoney = (cents: number) =>
     formatter.number(cents / 100, { style: "currency", currency });
@@ -251,7 +256,9 @@ export default async function ReportsPage({ searchParams }: ReportsPageProps) {
                   >
                     {translate("wishes.sentBadge")}
                   </Badge>
-                ) : canSendWishes && hasRecipient ? (
+                ) : canSendWishes &&
+                  communications.birthdayEmailsEnabled &&
+                  hasRecipient ? (
                   <SendBirthdayWishButton
                     studentId={row.studentId}
                     studentName={row.name}

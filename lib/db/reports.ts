@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { computeInvoiceFinancials } from "@/lib/db/memberships";
+import { getCommunicationsSettings } from "@/lib/settings";
 import {
   TRAINED_STATUSES,
   type AttendanceStatusValue,
@@ -277,9 +278,10 @@ export async function getCelebrations(
   const birthdayKeys = birthdays.map(
     (row) => `birthday:${row.studentId}:${year}`,
   );
-  if (birthdayKeys.length > 0) {
+  const { birthdayEmailsEnabled } = await getCommunicationsSettings();
+  if (birthdayEmailsEnabled && birthdayKeys.length > 0) {
     const logs = await prisma.notificationLog.findMany({
-      where: { assessmentId: { in: birthdayKeys } },
+      where: { assessmentId: { in: birthdayKeys }, status: "SENT" },
       select: { assessmentId: true },
     });
     const sentKeys = new Set(
