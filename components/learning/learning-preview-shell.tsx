@@ -10,7 +10,8 @@ import type { LearningMenuNode } from "@/lib/db/learning";
 
 // Learner chrome rendered with the selected student's real menu for staff
 // preview; it is explicitly marked as a staff-only preview and never exposes
-// learner account actions.
+// learner account actions. Menu entries render as non-navigating text so
+// clicking them cannot leave the admin preview for the learner login.
 export async function LearningPreviewShell({
   menu,
   studentName,
@@ -21,7 +22,6 @@ export async function LearningPreviewShell({
   children: ReactNode;
 }) {
   const translate = await getTranslations("AdminLearning");
-  const translateNav = await getTranslations("LearningUI.nav");
 
   return (
     <div className="bg-background overflow-hidden rounded-xl border shadow-sm">
@@ -39,18 +39,16 @@ export async function LearningPreviewShell({
           </div>
           <div className="md:hidden">
             <LearningMobileNav>
-              <LearningNav nodes={menu} />
+              <LearningNav nodes={menu} preview />
             </LearningMobileNav>
           </div>
         </div>
       </header>
       <div className="grid gap-6 p-4 md:grid-cols-[220px_minmax(0,1fr)] md:items-start">
         <aside className="hidden md:sticky md:top-4 md:block md:max-h-[calc(100vh-2rem)] md:self-start md:overflow-y-auto md:border-e md:pe-4">
-          <nav aria-label={translateNav("menu")}>
-            <LearningNav nodes={menu} />
-          </nav>
+          <LearningNav nodes={menu} preview />
         </aside>
-        <main className="min-w-0">{children}</main>
+        <div className="min-w-0">{children}</div>
       </div>
     </div>
   );

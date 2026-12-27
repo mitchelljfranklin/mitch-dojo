@@ -5,7 +5,13 @@ import { LearningMenuGroup } from "@/components/learning/learning-menu-group";
 import { LearningNavLink } from "@/components/learning/learning-nav-link";
 import type { LearningMenuNode } from "@/lib/db/learning";
 
-async function MenuNode({ node }: { node: LearningMenuNode }) {
+async function MenuNode({
+  node,
+  preview,
+}: {
+  node: LearningMenuNode;
+  preview: boolean;
+}) {
   const translate = await getTranslations("LearningUI.nav");
   const href =
     node.kind === "SCHEDULE"
@@ -39,7 +45,7 @@ async function MenuNode({ node }: { node: LearningMenuNode }) {
       <li>
         <LearningMenuGroup label={node.label}>
           {node.children.map((child) => (
-            <MenuNode key={child.id} node={child} />
+            <MenuNode key={child.id} node={child} preview={preview} />
           ))}
         </LearningMenuGroup>
       </li>
@@ -69,13 +75,13 @@ async function MenuNode({ node }: { node: LearningMenuNode }) {
 
   return (
     <li>
-      <LearningNavLink href={href}>
+      <LearningNavLink href={href} preview={preview}>
         <span dir="auto">{node.label}</span>
       </LearningNavLink>
       {node.children.length > 0 ? (
         <ul className="mt-0.5 flex flex-col gap-0.5 border-s ps-2">
           {node.children.map((child) => (
-            <MenuNode key={child.id} node={child} />
+            <MenuNode key={child.id} node={child} preview={preview} />
           ))}
         </ul>
       ) : null}
@@ -83,11 +89,21 @@ async function MenuNode({ node }: { node: LearningMenuNode }) {
   );
 }
 
-export async function LearningNav({ nodes }: { nodes: LearningMenuNode[] }) {
+export async function LearningNav({
+  nodes,
+  preview = false,
+}: {
+  nodes: LearningMenuNode[];
+  preview?: boolean;
+}) {
   const translate = await getTranslations("LearningUI.nav");
   return (
     <nav aria-label={translate("menu")} className="flex flex-col gap-1">
-      <LearningNavLink href="/learn" className="font-semibold">
+      <LearningNavLink
+        href="/learn"
+        className="font-semibold"
+        preview={preview}
+      >
         {translate("home")}
       </LearningNavLink>
       {nodes.length === 0 ? (
@@ -97,7 +113,7 @@ export async function LearningNav({ nodes }: { nodes: LearningMenuNode[] }) {
       ) : (
         <ul className="flex flex-col gap-0.5">
           {nodes.map((node) => (
-            <MenuNode key={node.id} node={node} />
+            <MenuNode key={node.id} node={node} preview={preview} />
           ))}
         </ul>
       )}

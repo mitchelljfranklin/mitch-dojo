@@ -7,6 +7,7 @@ import { useTranslations } from "next-intl";
 import { Lock, Save } from "lucide-react";
 
 import { InfoCallout } from "@/components/info-callout";
+import { useLearningEditorSaveState } from "@/components/learning/learning-editor-save-state";
 import { MarkdownContent } from "@/components/learning/markdown-content";
 import { MarkdownEditor } from "@/components/learning/markdown-editor";
 import { LearningRulesEditor } from "@/components/learning/learning-rules-editor";
@@ -62,6 +63,13 @@ export function LearningPageEditor({
     FormData
   >(updateLearningPageAction, undefined);
   useActionFeedback(state);
+  const { setPending } = useLearningEditorSaveState();
+  useEffect(() => {
+    setPending(isPending);
+  }, [isPending, setPending]);
+  useEffect(() => {
+    return () => setPending(false);
+  }, [setPending]);
   // React resets an uncontrolled form after a server-action submission, even
   // when the action returns a validation error. Controlled fields keep the
   // author's input on failure instead of reverting to the last saved values.
@@ -144,7 +152,7 @@ export function LearningPageEditor({
     >
       <input type="hidden" name="pageId" value={page.id} />
 
-      <div className="bg-background/95 supports-[backdrop-filter]:bg-background/80 sticky top-2 z-10 flex flex-wrap items-center justify-between gap-2 rounded-lg border px-3 py-2 backdrop-blur">
+      <div className="bg-background/95 supports-[backdrop-filter]:bg-background/80 sticky top-[calc(var(--app-header-height)+0.5rem)] z-[5] flex flex-wrap items-center justify-between gap-2 rounded-lg border px-3 py-2 backdrop-blur">
         <div
           className="flex items-center gap-2"
           role="status"
@@ -374,7 +382,10 @@ export function LearningPageEditor({
         )}
       </SectionCard>
 
-      <SectionCard id="rules" className="scroll-mt-24">
+      <SectionCard
+        id="rules"
+        className="scroll-mt-[calc(var(--app-header-height)+4rem)]"
+      >
         <LearningRulesEditor
           disciplines={disciplines}
           initialRules={page.rules.map((rule) => ({
@@ -385,7 +396,10 @@ export function LearningPageEditor({
         />
       </SectionCard>
 
-      <SectionCard id="grants" className="scroll-mt-24">
+      <SectionCard
+        id="grants"
+        className="scroll-mt-[calc(var(--app-header-height)+4rem)]"
+      >
         <LearningStudentGrantsEditor
           students={students}
           initialStudentIds={page.grantedStudentIds}

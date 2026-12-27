@@ -20,8 +20,7 @@ import {
   getAdminLearningPage,
   getLearningAccessExplanation,
   getLearningMenu,
-  getLearningPageAccess,
-  listPreviewStudents,
+  getLearningPreviewRoster,
   type LearningAccessExplanation,
 } from "@/lib/db/learning";
 import { getLearnerSchedule } from "@/lib/db/schedule";
@@ -62,30 +61,23 @@ export default async function LearningPreviewPage({
   const page = await getAdminLearningPage(pageId);
   if (!page) notFound();
 
-  const students = await listPreviewStudents();
+  const { students, accessByStudentId } = await getLearningPreviewRoster(
+    page.id,
+  );
   const selected =
     students.find((student) => student.id === query.studentId) ??
     students[0] ??
     null;
-  const [access, explanation, menu, schedule, studentStates] =
-    await Promise.all([
-      selected
-        ? getLearningPageAccess(selected.id, page.id)
-        : Promise.resolve(null),
-      selected
-        ? getLearningAccessExplanation(selected.id, page.id)
-        : Promise.resolve(null),
-      selected ? getLearningMenu(selected.id) : Promise.resolve([]),
-      page.kind === "SCHEDULE" && selected
-        ? getLearnerSchedule(selected.id)
-        : Promise.resolve(null),
-      Promise.all(
-        students.map(async (student) => ({
-          id: student.id,
-          access: await getLearningPageAccess(student.id, page.id),
-        })),
-      ),
-    ]);
+  const [explanation, menu, schedule] = await Promise.all([
+    selected
+      ? getLearningAccessExplanation(selected.id, page.id)
+      : Promise.resolve(null),
+    selected ? getLearningMenu(selected.id) : Promise.resolve([]),
+    page.kind === "SCHEDULE" && selected
+      ? getLearnerSchedule(selected.id)
+      : Promise.resolve(null),
+  ]);
+  const access = selected ? (accessByStudentId.get(selected.id) ?? null) : null;
   const stateLabel = (state: "VISIBLE" | "LOCKED" | "HIDDEN") =>
     state === "VISIBLE"
       ? translate("previewVisible")
@@ -97,12 +89,11 @@ export default async function LearningPreviewPage({
     "VISIBLE" | "LOCKED" | "HIDDEN",
     (typeof students)[number]
   >();
-  for (const entry of studentStates) {
-    if (entry.id === selected?.id) continue;
-    const state = entry.access.state;
+  for (const student of students) {
+    if (student.id === selected?.id) continue;
+    const state = accessByStudentId.get(student.id)?.state ?? "HIDDEN";
     if (!representativeByState.has(state)) {
-      const student = students.find((candidate) => candidate.id === entry.id);
-      if (student) representativeByState.set(state, student);
+      representativeByState.set(state, student);
     }
   }
   const otherStates = (["VISIBLE", "LOCKED", "HIDDEN"] as const).flatMap(
