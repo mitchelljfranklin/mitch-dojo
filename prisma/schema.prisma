@@ -1095,6 +1095,7 @@ model GradingEvent {
   discipline   Discipline         @relation(fields: [disciplineId], references: [id], onDelete: Cascade)
   name         String
   date         DateTime
+  time         String?
   locationId   String?
   location     Location?          @relation(fields: [locationId], references: [id], onDelete: SetNull)
   status       GradingEventStatus @default(OPEN)

@@ -166,6 +166,18 @@
       "date": "日付",
       "dateSigned": "署名日",
       "footer": "{org} — {title} (v{version}） のために {student}"
+    },
+    "grading": {
+      "candidateTitle": "Grading candidate list",
+      "columnStudent": "Student",
+      "columnCurrentBelt": "Current belt",
+      "columnTargetBelt": "Target belt",
+      "columnOutcome": "Outcome",
+      "noCandidates": "No candidates.",
+      "candidateFooter": "{org} — candidates for {eventName} on {date}",
+      "certificateTitle": "Certificate of promotion",
+      "certificateBody": "This certifies that {studentName} has been awarded {beltName} in {disciplineName} at {eventName} on {date}.",
+      "signature": "Instructor signature"
     }
   },
   "Nav": {
@@ -1228,11 +1240,13 @@
         "notes": "注記 (オプション)",
         "creating": "作成...",
         "create": "グレーディングの作成",
-        "cancel": "キャンセル"
+        "cancel": "キャンセル",
+        "time": "Time (optional)"
       },
       "errors": {
         "nameRequired": "グレーディング名は必須です。",
-        "invalidDate": "有効なグレーディング日を入力してください。"
+        "invalidDate": "有効なグレーディング日を入力してください。",
+        "invalidTime": "Enter a valid time (HH:MM)."
       },
       "created": "グレーディングが作成されました。",
       "event": {
@@ -1252,7 +1266,50 @@
         "absent": "不在",
         "reset": "リセット",
         "closeTitle": "この審査を閉じますか？",
-        "closeDescription": "閉じると審査がロックされ、最終結果が記録されます。この画面からは再開できません。"
+        "closeDescription": "閉じると審査がロックされ、最終結果が記録されます。この画面からは再開できません。",
+        "printCandidateList": "Print candidate list",
+        "certificates": "Certificates (PDF)",
+        "closePendingError": "{count, plural, one {# candidate is still pending. Promote or mark them absent before closing.} other {# candidates are still pending. Promote or mark them absent before closing.}}",
+        "bulkSelectAria": "Select {name} as absent",
+        "bulkAbsentButton": "Mark selected absent",
+        "bulkAbsent": "{count, plural, one {# candidate marked absent.} other {# candidates marked absent.}}",
+        "bulkNone": "Select at least one pending candidate.",
+        "bulkClosed": "This grading event is closed.",
+        "detailsTitle": "Event details",
+        "date": "Date",
+        "time": "Time",
+        "noTime": "No time set",
+        "location": "Location",
+        "discipline": "Discipline",
+        "status": "Status",
+        "createdBy": "Created by",
+        "createdAt": "Created",
+        "notes": "Notes",
+        "readiness": {
+          "unranked": "Unranked",
+          "trainingsAria": "{current} of {required} trainings",
+          "trainings": "{current} of {required} trainings",
+          "trainingsNoRequirement": "{current} trainings",
+          "meets": "Meets requirement",
+          "below": "Below requirement",
+          "credit": "Includes {count} starting credit"
+        },
+        "invites": {
+          "summaryTitle": "Invitations",
+          "sent": "Invite sent",
+          "failed": "Invite failed",
+          "notSent": "Not invited",
+          "noEmail": "No email on file",
+          "summary": "{sent} sent · {failed} failed · {notSent} not sent",
+          "helper": "Invitations are deduplicated per candidate; failed sends can be retried here.",
+          "retry": "Retry",
+          "retryAria": "Retry invitation for {name}",
+          "retried": "Invitation re-sent.",
+          "retryFailed": "Could not re-send the invitation.",
+          "retryInvalid": "Invalid request.",
+          "retryUnsupported": "This email type cannot be retried from here.",
+          "retryOnlyFailed": "Only failed invitations can be retried."
+        }
       },
       "addToGrading": {
         "button": "Add to grading",

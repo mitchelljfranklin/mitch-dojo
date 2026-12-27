@@ -10,11 +10,19 @@ import {
   addStudentToGradingEvent,
   closeGradingEvent,
   createGradingEvent,
+  markGradingStudentsAbsent,
+  resendGradingInvite,
   sendGradingInvites,
   setGradingOutcome,
 } from "@/lib/db/gradings";
 import { logAudit, AUDIT_ACTIONS } from "@/lib/db/audit";
-import { addToGradingSchema } from "@/lib/schemas/belt";
+import { getEmailLogById } from "@/lib/db/email-log";
+import {
+  addToGradingSchema,
+  bulkAbsentSchema,
+  gradingTimeSchema,
+  retryGradingInviteSchema,
+} from "@/lib/schemas/belt";
 import { getField, isValidIsoDateString } from "@/lib/utils";
 
 export type GradingActionState =
@@ -30,6 +38,7 @@ export async function createGradingEventAction(
   const disciplineId = getField(formData, "disciplineId");
   const name = getField(formData, "name").trim();
   const date = getField(formData, "date").trim();
+  const time = getField(formData, "time").trim();
   const locationId = getField(formData, "locationId").trim();
   const notes = getField(formData, "notes").trim();
 
@@ -39,11 +48,15 @@ export async function createGradingEventAction(
   if (!isValidIsoDateString(date)) {
     return { error: translate("errors.invalidDate") };
   }
+  if (!gradingTimeSchema.safeParse(time).success) {
+    return { error: translate("errors.invalidTime") };
+  }
 
   const { id } = await createGradingEvent({
     disciplineId,
     name,
     date: new Date(date),
+    time: time.length > 0 ? time : null,
     locationId: locationId.length > 0 ? locationId : null,
     notes: notes.length > 0 ? notes : null,
     createdById: actor.id,
@@ -129,8 +142,19 @@ export async function recordGradingOutcomeAction(formData: FormData) {
 export async function closeGradingEventAction(formData: FormData) {
   await requirePermission(PERMISSIONS.BELTS_EDIT);
   const eventId = getField(formData, "eventId");
+  const disciplineId = getField(formData, "disciplineId");
 
-  await closeGradingEvent(eventId);
+  try {
+    await closeGradingEvent(eventId);
+  } catch (error: unknown) {
+    if (
+      error instanceof Error &&
+      error.message.startsWith("Cannot close a grading event")
+    ) {
+      redirect(`/belts/${disciplineId}/gradings/${eventId}?closeError=pending`);
+    }
+    throw error;
+  }
 
   const user = await getCurrentUser();
   if (user) {
@@ -143,6 +167,41 @@ export async function closeGradingEventAction(formData: FormData) {
     );
   }
   revalidatePath(`/belts`);
+}
+
+export async function bulkMarkGradingAbsentAction(formData: FormData) {
+  const actor = await requirePermission(PERMISSIONS.BELTS_EDIT);
+  const eventId = getField(formData, "eventId");
+  const disciplineId = getField(formData, "disciplineId");
+  const studentIds = formData
+    .getAll("studentIds")
+    .map((value) => String(value))
+    .filter(Boolean);
+
+  const parsed = bulkAbsentSchema.safeParse({ eventId, studentIds });
+  if (!parsed.success) {
+    redirect(`/belts/${disciplineId}/gradings/${eventId}?bulkError=none`);
+  }
+
+  let count = 0;
+  try {
+    count = await markGradingStudentsAbsent(
+      parsed.data.eventId,
+      parsed.data.studentIds,
+    );
+  } catch {
+    redirect(`/belts/${disciplineId}/gradings/${eventId}?bulkError=closed`);
+  }
+
+  await logAudit(
+    actor.id,
+    AUDIT_ACTIONS.UPDATE_GRADING_EVENT,
+    "GradingEvent",
+    parsed.data.eventId,
+    { outcome: "ABSENT", count, bulk: true },
+  );
+  revalidatePath("/belts");
+  redirect(`/belts/${disciplineId}/gradings/${eventId}?bulkAbsent=${count}`);
 }
 
 export async function sendGradingInvitesAction(formData: FormData) {
@@ -162,4 +221,52 @@ export async function sendGradingInvitesAction(formData: FormData) {
     );
   }
   revalidatePath(`/belts`);
+}
+
+// Feeds useActionState — must not revalidatePath (see AGENTS.md).
+export async function retryGradingInviteAction(
+  _previousState: GradingActionState,
+  formData: FormData,
+): Promise<GradingActionState> {
+  const actor = await requirePermission(PERMISSIONS.BELTS_EDIT);
+  const translate = await getTranslations("Belts.gradings.event.invites");
+  const parsed = retryGradingInviteSchema.safeParse({
+    logId: getField(formData, "logId"),
+  });
+  if (!parsed.success) return { error: translate("retryInvalid") };
+
+  const log = await getEmailLogById(parsed.data.logId);
+  if (!log) return { error: translate("retryUnsupported") };
+  if (log.type !== "GRADINGINVITE") {
+    return { error: translate("retryUnsupported") };
+  }
+  if (log.status !== "FAILED") {
+    return { error: translate("retryOnlyFailed") };
+  }
+  if (!log.dedupKey || !log.dedupKey.startsWith("grading-invite:")) {
+    return { error: translate("retryUnsupported") };
+  }
+  const parts = log.dedupKey.split(":");
+  const eventId = parts[1] ?? "";
+  const studentId = parts[2] ?? "";
+  if (!eventId || !studentId) {
+    return { error: translate("retryUnsupported") };
+  }
+
+  const result = await resendGradingInvite({
+    eventId,
+    studentId,
+    logId: log.id,
+    sentById: actor.id,
+  });
+  await logAudit(
+    actor.id,
+    AUDIT_ACTIONS.RETRY_EMAIL_SEND,
+    "NotificationLog",
+    log.id,
+    { emailed: result.ok },
+  );
+  return result.ok
+    ? { ok: true, message: translate("retried") }
+    : { error: translate("retryFailed") };
 }

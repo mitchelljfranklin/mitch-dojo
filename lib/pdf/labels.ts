@@ -178,6 +178,70 @@ export async function getAttendancePdfLabels(): Promise<AttendancePdfLabels> {
   };
 }
 
+export type GradingPdfLabels = {
+  locale: string;
+  fontFamily: PdfFontFamily;
+  direction: "ltr" | "rtl";
+  candidateTitle: string;
+  columnStudent: string;
+  columnCurrentBelt: string;
+  columnTargetBelt: string;
+  columnOutcome: string;
+  noCandidates: string;
+  outcomes: Record<string, string>;
+  candidateFooter: (orgName: string, eventName: string, date: string) => string;
+  certificateTitle: string;
+  certificateBody: (
+    studentName: string,
+    beltName: string,
+    disciplineName: string,
+    eventName: string,
+    date: string,
+  ) => string;
+  signature: string;
+};
+
+export async function getGradingPdfLabels(): Promise<GradingPdfLabels> {
+  const locale = await getLocale();
+  const translate = await getTranslations({ locale, namespace: "Pdf" });
+  const translateOutcomes = await getTranslations({
+    locale,
+    namespace: "Belts.gradings.event.outcomes",
+  });
+  return {
+    locale,
+    fontFamily: pdfFontFamily(locale),
+    direction: locale === "ar" ? "rtl" : "ltr",
+    candidateTitle: translate("grading.candidateTitle"),
+    columnStudent: translate("grading.columnStudent"),
+    columnCurrentBelt: translate("grading.columnCurrentBelt"),
+    columnTargetBelt: translate("grading.columnTargetBelt"),
+    columnOutcome: translate("grading.columnOutcome"),
+    noCandidates: translate("grading.noCandidates"),
+    outcomes: {
+      PENDING: translateOutcomes("PENDING"),
+      PROMOTED: translateOutcomes("PROMOTED"),
+      ABSENT: translateOutcomes("ABSENT"),
+    },
+    candidateFooter: (orgName, eventName, date) =>
+      translate("grading.candidateFooter", {
+        org: orgName,
+        eventName,
+        date,
+      }),
+    certificateTitle: translate("grading.certificateTitle"),
+    certificateBody: (studentName, beltName, disciplineName, eventName, date) =>
+      translate("grading.certificateBody", {
+        studentName,
+        beltName,
+        disciplineName,
+        eventName,
+        date,
+      }),
+    signature: translate("grading.signature"),
+  };
+}
+
 export type AgreementPdfLabels = {
   locale: string;
   fontFamily: PdfFontFamily;

@@ -166,6 +166,18 @@
       "date": "日期",
       "dateSigned": "签署日期",
       "footer": "{org} — {title} （v{version}） 为了 {student}"
+    },
+    "grading": {
+      "candidateTitle": "Grading candidate list",
+      "columnStudent": "Student",
+      "columnCurrentBelt": "Current belt",
+      "columnTargetBelt": "Target belt",
+      "columnOutcome": "Outcome",
+      "noCandidates": "No candidates.",
+      "candidateFooter": "{org} — candidates for {eventName} on {date}",
+      "certificateTitle": "Certificate of promotion",
+      "certificateBody": "This certifies that {studentName} has been awarded {beltName} in {disciplineName} at {eventName} on {date}.",
+      "signature": "Instructor signature"
     }
   },
   "Nav": {
@@ -1228,11 +1240,13 @@
         "notes": "注释（可选）",
         "creating": "创造...",
         "create": "创建评分",
-        "cancel": "取消"
+        "cancel": "取消",
+        "time": "Time (optional)"
       },
       "errors": {
         "nameRequired": "评分名称为必填项。",
-        "invalidDate": "请输入有效的评分日期。"
+        "invalidDate": "请输入有效的评分日期。",
+        "invalidTime": "Enter a valid time (HH:MM)."
       },
       "created": "评分已创建。",
       "event": {
@@ -1252,7 +1266,50 @@
         "absent": "缺席的",
         "reset": "重置",
         "closeTitle": "关闭此次晋级考核？",
-        "closeDescription": "关闭后将锁定考核并记录最终结果，无法从此页面重新打开。"
+        "closeDescription": "关闭后将锁定考核并记录最终结果，无法从此页面重新打开。",
+        "printCandidateList": "Print candidate list",
+        "certificates": "Certificates (PDF)",
+        "closePendingError": "{count, plural, one {# candidate is still pending. Promote or mark them absent before closing.} other {# candidates are still pending. Promote or mark them absent before closing.}}",
+        "bulkSelectAria": "Select {name} as absent",
+        "bulkAbsentButton": "Mark selected absent",
+        "bulkAbsent": "{count, plural, one {# candidate marked absent.} other {# candidates marked absent.}}",
+        "bulkNone": "Select at least one pending candidate.",
+        "bulkClosed": "This grading event is closed.",
+        "detailsTitle": "Event details",
+        "date": "Date",
+        "time": "Time",
+        "noTime": "No time set",
+        "location": "Location",
+        "discipline": "Discipline",
+        "status": "Status",
+        "createdBy": "Created by",
+        "createdAt": "Created",
+        "notes": "Notes",
+        "readiness": {
+          "unranked": "Unranked",
+          "trainingsAria": "{current} of {required} trainings",
+          "trainings": "{current} of {required} trainings",
+          "trainingsNoRequirement": "{current} trainings",
+          "meets": "Meets requirement",
+          "below": "Below requirement",
+          "credit": "Includes {count} starting credit"
+        },
+        "invites": {
+          "summaryTitle": "Invitations",
+          "sent": "Invite sent",
+          "failed": "Invite failed",
+          "notSent": "Not invited",
+          "noEmail": "No email on file",
+          "summary": "{sent} sent · {failed} failed · {notSent} not sent",
+          "helper": "Invitations are deduplicated per candidate; failed sends can be retried here.",
+          "retry": "Retry",
+          "retryAria": "Retry invitation for {name}",
+          "retried": "Invitation re-sent.",
+          "retryFailed": "Could not re-send the invitation.",
+          "retryInvalid": "Invalid request.",
+          "retryUnsupported": "This email type cannot be retried from here.",
+          "retryOnlyFailed": "Only failed invitations can be retried."
+        }
       },
       "addToGrading": {
         "button": "Add to grading",

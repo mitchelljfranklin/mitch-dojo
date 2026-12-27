@@ -247,4 +247,9 @@ commits.
   legacy /gradings redirect, header eligible/active counts, sticky-column
   progress table, cumulative-rule copy, safe Add to grading action
   (zod+audit+eligibility recheck), Promote sheet preserved.
-- [ ] Grading event detail
+- [x] Grading event detail - candidate readiness (current/target belt,
+  trainings vs requirement, starting credit), event summary/details with
+  created by and optional `GradingEvent.time` migration, bulk absent, pending
+  close guard with inline error, invite sent/failed status + truthful dedupe +
+  retry (supported type only), branded candidate-list PDF and promotion
+  certificates; Promote/Absent/Reset preserved.

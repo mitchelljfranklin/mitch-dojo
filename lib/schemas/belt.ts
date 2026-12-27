@@ -57,6 +57,24 @@ export const addToGradingSchema = z.object({
 
 export type AddToGradingInput = z.infer<typeof addToGradingSchema>;
 
+export const gradingTimeSchema = z
+  .string()
+  .trim()
+  .refine((value) => value === "" || /^([01]\d|2[0-3]):[0-5]\d$/.test(value), {
+    message: "Enter a time as HH:MM",
+  });
+
+export const bulkAbsentSchema = z.object({
+  eventId: z.string().trim().min(1),
+  studentIds: z.array(z.string().trim().min(1)).min(1).max(200),
+});
+
+export const retryGradingInviteSchema = z.object({
+  logId: z.string().trim().min(1),
+});
+
+export type BulkAbsentInput = z.infer<typeof bulkAbsentSchema>;
+
 // CSV row for the belt-history import. The discipline is chosen on the
 // import page (not per row); belts must already exist in that discipline's
 // ladder.

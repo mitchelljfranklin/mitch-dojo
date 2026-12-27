@@ -71,15 +71,20 @@ function NewGradingEventForm({
           })}
         />
       </FormField>
-      <FormField label={translate("sheet.date")} htmlFor="grading-date">
-        <Input
-          id="grading-date"
-          name="date"
-          type="date"
-          required
-          defaultValue={todayIso()}
-        />
-      </FormField>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <FormField label={translate("sheet.date")} htmlFor="grading-date">
+          <Input
+            id="grading-date"
+            name="date"
+            type="date"
+            required
+            defaultValue={todayIso()}
+          />
+        </FormField>
+        <FormField label={translate("sheet.time")} htmlFor="grading-time">
+          <Input id="grading-time" name="time" type="time" />
+        </FormField>
+      </div>
       {locations.length > 0 ? (
         <FormField
           label={translate("sheet.location")}

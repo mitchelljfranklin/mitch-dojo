@@ -18,7 +18,7 @@ test.describe("belts", () => {
     // Navigate to the discipline's progression page (global-setup creates
     // "E2E Karate" with the Novice/Advanced ladder and the attendance kid).
     await page.goto("/belts");
-    await page.getByText("E2E Karate", { exact: true }).first().click();
+    await page.getByRole("link", { name: "E2E Karate" }).first().click();
     await page.waitForURL("**/belts/*");
 
     // The progression table lists only students assigned to the discipline:
@@ -26,7 +26,8 @@ test.describe("belts", () => {
     await expect(page.getByText("E2E Attend Kid")).toBeVisible();
     await expect(page.getByText("E2E NoDiscipline Kid")).toHaveCount(0);
 
-    // The ladder from global-setup is visible
+    // The ladder from global-setup is visible on the Ladder tab
+    await page.getByRole("link", { name: /^Ladder/ }).click();
     const ladder = page
       .locator('[data-slot="section-card"]')
       .filter({ has: page.getByRole("heading", { name: "Belt ladder" }) });
@@ -36,6 +37,7 @@ test.describe("belts", () => {
     // Promote the attendance kid to Novice (entry rank — always eligible).
     // The sheet defaults to the next belt in the ladder, which for an
     // unranked student is the entry belt.
+    await page.getByRole("link", { name: /^Progress/ }).click();
     await page.getByRole("button", { name: "Promote" }).first().click();
     await page.getByRole("button", { name: "Record promotion" }).click();
     await expect(page.getByText("Promotion recorded.").first()).toBeVisible();
@@ -43,7 +45,9 @@ test.describe("belts", () => {
 
     // Wait for the post-promotion refresh so the next sheet's default belt
     // is computed from the kid's NEW rank (Novice → next: Advanced).
-    await expect(page.getByText(/trainings? on this discipline/)).toBeVisible();
+    await expect(
+      page.getByText("Advanced", { exact: true }).first(),
+    ).toBeVisible();
 
     // Kid has at most a couple of trainings since the award — Advanced needs
     // 99, so the promotion is blocked until the instructor ticks Override.

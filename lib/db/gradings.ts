@@ -11,6 +11,7 @@ export async function createGradingEvent(input: {
   disciplineId: string;
   name: string;
   date: Date;
+  time?: string | null;
   locationId: string | null;
   notes: string | null;
   createdById: string | null;
@@ -23,6 +24,7 @@ export async function createGradingEvent(input: {
       disciplineId: input.disciplineId,
       name: input.name,
       date: input.date,
+      time: input.time ?? null,
       locationId: input.locationId,
       notes: input.notes,
       createdById: input.createdById,
@@ -119,6 +121,7 @@ export async function getGradingEvent(eventId: string) {
     include: {
       discipline: { select: { id: true, name: true } },
       location: { select: { name: true } },
+      createdBy: { select: { name: true } },
       students: {
         orderBy: [
           { student: { lastName: "asc" } },
@@ -134,7 +137,7 @@ export async function getGradingEvent(eventId: string) {
               email: true,
             },
           },
-          targetBeltRangeEntry: { select: { name: true } },
+          targetBeltRangeEntry: { select: { name: true, colorHex: true } },
         },
       },
     },
@@ -238,13 +241,187 @@ export async function setGradingOutcome(
 }
 
 export async function closeGradingEvent(eventId: string): Promise<void> {
+  const pending = await prisma.gradingEventStudent.count({
+    where: { eventId, outcome: "PENDING" },
+  });
+  if (pending > 0) {
+    throw new Error(
+      "Cannot close a grading event while candidates are pending.",
+    );
+  }
   await prisma.gradingEvent.update({
     where: { id: eventId },
     data: { status: "CLOSED" },
   });
 }
 
-// Emails the guardians of every still-pending invitee, once per student.
+export async function markGradingStudentsAbsent(
+  eventId: string,
+  studentIds: string[],
+): Promise<number> {
+  const event = await prisma.gradingEvent.findUnique({
+    where: { id: eventId },
+    select: { status: true },
+  });
+  if (!event) throw new Error("Grading event not found.");
+  if (event.status !== "OPEN") {
+    throw new Error("This grading event is closed.");
+  }
+  const result = await prisma.gradingEventStudent.updateMany({
+    where: {
+      eventId,
+      studentId: { in: studentIds },
+      outcome: "PENDING",
+    },
+    data: { outcome: "ABSENT" },
+  });
+  return result.count;
+}
+
+export type GradingInviteLog = {
+  id: string;
+  studentId: string;
+  status: string;
+  errorMessage: string | null;
+  sentAt: Date;
+  sentTo: string;
+};
+
+export async function getGradingEventInvites(
+  eventId: string,
+): Promise<GradingInviteLog[]> {
+  const prefix = `grading-invite:${eventId}:`;
+  const logs = await prisma.notificationLog.findMany({
+    where: { assessmentId: { startsWith: prefix } },
+    orderBy: { sentAt: "desc" },
+    select: {
+      id: true,
+      assessmentId: true,
+      status: true,
+      errorMessage: true,
+      sentAt: true,
+      sentTo: true,
+    },
+  });
+  const seen = new Set<string>();
+  const rows: GradingInviteLog[] = [];
+  for (const log of logs) {
+    if (!log.assessmentId) continue;
+    const studentId = log.assessmentId.slice(prefix.length);
+    if (!studentId || seen.has(studentId)) continue;
+    seen.add(studentId);
+    rows.push({
+      id: log.id,
+      studentId,
+      status: log.status,
+      errorMessage: log.errorMessage,
+      sentAt: log.sentAt,
+      sentTo: log.sentTo,
+    });
+  }
+  return rows;
+}
+
+export type GradingCandidateReadiness = {
+  currentBeltName: string | null;
+  currentBeltColor: string | null;
+  trainingsTotal: number;
+  requiredTrainings: number | null;
+  nextBeltName: string | null;
+  isEligible: boolean;
+  trainingsCredit: number;
+};
+
+export async function getGradingEventReadiness(
+  disciplineId: string,
+  studentIds: string[],
+): Promise<Map<string, GradingCandidateReadiness>> {
+  const [{ rows }, credits] = await Promise.all([
+    getDisciplineProgress(disciplineId),
+    prisma.studentDiscipline.findMany({
+      where: {
+        disciplineId,
+        studentId: { in: studentIds },
+      },
+      select: { studentId: true, trainingsCredit: true },
+    }),
+  ]);
+  const creditByStudent = new Map(
+    credits.map((row) => [row.studentId, row.trainingsCredit]),
+  );
+  const result = new Map<string, GradingCandidateReadiness>();
+  for (const row of rows) {
+    if (!studentIds.includes(row.studentId)) continue;
+    result.set(row.studentId, {
+      currentBeltName: row.currentBeltName,
+      currentBeltColor: row.currentBeltColor,
+      trainingsTotal: row.trainingsTotal,
+      requiredTrainings: row.requiredTrainings,
+      nextBeltName: row.nextBeltName,
+      isEligible: row.isEligible,
+      trainingsCredit: creditByStudent.get(row.studentId) ?? 0,
+    });
+  }
+  return result;
+}
+
+export async function resendGradingInvite(input: {
+  eventId: string;
+  studentId: string;
+  logId: string;
+  sentById: string | null;
+}): Promise<{ ok: boolean }> {
+  const event = await prisma.gradingEvent.findUnique({
+    where: { id: input.eventId },
+    include: {
+      discipline: { select: { name: true } },
+      students: {
+        where: { studentId: input.studentId },
+        include: {
+          student: {
+            select: {
+              id: true,
+              firstName: true,
+              lastName: true,
+              email: true,
+              guardianEmail: true,
+            },
+          },
+        },
+      },
+    },
+  });
+  if (!event || event.status !== "OPEN") return { ok: false };
+  const row = event.students[0];
+  if (!row) return { ok: false };
+  const recipient =
+    row.student.email?.trim() || row.student.guardianEmail?.trim();
+  if (!recipient) return { ok: false };
+
+  const { name: appName, defaultLocale } = await getOrganizationSettings();
+  const eventDate = formatDateUtc(event.date, defaultLocale);
+  const result = await sendEmail(
+    recipient,
+    "gradingInvite",
+    {
+      appName,
+      studentName: `${row.student.firstName} ${row.student.lastName}`,
+      disciplineName: event.discipline.name,
+      eventName: event.name,
+      eventDate,
+    },
+    {
+      assessmentId: `grading-invite:${input.eventId}:${input.studentId}`,
+      sentById: input.sentById ?? undefined,
+      updateLogId: input.logId,
+    },
+  );
+  return { ok: result.ok };
+}
+
+// Emails the guardians of every still-pending invitee. Deduped honestly: a
+// student is invited once (an existing log row — including a failed send —
+// blocks a repeat blast; failed rows can be retried explicitly).
 export async function sendGradingInvites(eventId: string): Promise<number> {
   const event = await prisma.gradingEvent.findUnique({
     where: { id: eventId },
@@ -270,9 +447,26 @@ export async function sendGradingInvites(eventId: string): Promise<number> {
 
   const { name: appName, defaultLocale } = await getOrganizationSettings();
   const eventDate = formatDateUtc(event.date, defaultLocale);
+  const keys = event.students.map(
+    (row) => `grading-invite:${eventId}:${row.student.id}`,
+  );
+  const existing =
+    keys.length > 0
+      ? await prisma.notificationLog.findMany({
+          where: { assessmentId: { in: keys } },
+          select: { assessmentId: true },
+        })
+      : [];
+  const existingKeys = new Set(
+    existing
+      .map((log) => log.assessmentId)
+      .filter((key): key is string => key !== null),
+  );
   let sent = 0;
 
   for (const row of event.students) {
+    const dedupKey = `grading-invite:${eventId}:${row.student.id}`;
+    if (existingKeys.has(dedupKey)) continue;
     const recipient =
       row.student.email?.trim() || row.student.guardianEmail?.trim();
     if (!recipient) continue;
@@ -286,7 +480,7 @@ export async function sendGradingInvites(eventId: string): Promise<number> {
         eventName: event.name,
         eventDate,
       },
-      { assessmentId: `grading-invite:${eventId}:${row.student.id}` },
+      { assessmentId: dedupKey },
     );
     if (result.ok) sent++;
   }

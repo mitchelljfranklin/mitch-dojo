@@ -8,10 +8,15 @@ import {
   shapeAttendanceSheet,
 } from "./attendance-sheet";
 import type { PdfBrand } from "./brand";
+import {
+  GradingCandidateListPdfDocument,
+  GradingCertificatePdfDocument,
+} from "./grading";
 import { InvoicePdfDocument, shapeInvoiceForPdf } from "./invoice";
 import type {
   AgreementPdfLabels,
   AttendancePdfLabels,
+  GradingPdfLabels,
   InvoicePdfLabels,
   ReportCardPdfLabels,
 } from "./labels";
@@ -105,6 +110,25 @@ const ATTENDANCE_LABELS: AttendancePdfLabels = {
     `${orgName} — asistencia de ${courseName} el ${date}`,
 };
 
+const GRADING_LABELS: GradingPdfLabels = {
+  locale: "en",
+  fontFamily: "NotoSans",
+  direction: "ltr",
+  candidateTitle: "Grading candidate list",
+  columnStudent: "Student",
+  columnCurrentBelt: "Current belt",
+  columnTargetBelt: "Target belt",
+  columnOutcome: "Outcome",
+  noCandidates: "No candidates.",
+  outcomes: { PENDING: "Pending", PROMOTED: "Promoted", ABSENT: "Absent" },
+  candidateFooter: (orgName, eventName, date) =>
+    `${orgName} — candidates for ${eventName} on ${date}`,
+  certificateTitle: "Certificate of promotion",
+  certificateBody: (studentName, beltName, disciplineName, eventName, date) =>
+    `${studentName} — ${beltName} — ${disciplineName} — ${eventName} — ${date}`,
+  signature: "Instructor signature",
+};
+
 const AGREEMENT_LABELS: AgreementPdfLabels = {
   locale: "es",
   fontFamily: "NotoSans",
@@ -183,6 +207,48 @@ describe("PDF documents", () => {
       }) as ReactElement<DocumentProps>,
     );
     expect(startsWithPdf(buffer)).toBe(true);
+  });
+
+  it("renders grading candidate lists and certificates", async () => {
+    const candidateList = await renderToBuffer(
+      createElement(GradingCandidateListPdfDocument, {
+        brand: BRAND,
+        labels: GRADING_LABELS,
+        data: {
+          eventName: "Autumn grading",
+          disciplineName: "Karate",
+          date: new Date("2026-10-10"),
+          time: "09:00",
+          locationName: "Main Dojo",
+          entries: [
+            {
+              name: "Ava Patel",
+              currentBeltName: "White",
+              targetBeltName: "Yellow",
+              outcome: "PENDING",
+            },
+          ],
+          generatedAt: new Date(),
+        },
+      }) as ReactElement<DocumentProps>,
+    );
+    expect(startsWithPdf(candidateList)).toBe(true);
+
+    const certificates = await renderToBuffer(
+      createElement(GradingCertificatePdfDocument, {
+        brand: BRAND,
+        labels: GRADING_LABELS,
+        data: {
+          eventName: "Autumn grading",
+          disciplineName: "Karate",
+          date: new Date("2026-10-10"),
+          locationName: "Main Dojo",
+          certificates: [{ studentName: "Ava Patel", beltName: "Yellow" }],
+          generatedAt: new Date(),
+        },
+      }) as ReactElement<DocumentProps>,
+    );
+    expect(startsWithPdf(certificates)).toBe(true);
   });
 
   it("renders an attendance sheet with localized labels", async () => {

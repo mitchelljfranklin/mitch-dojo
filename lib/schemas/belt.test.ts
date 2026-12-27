@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { beltLevelSchema, promotionSchema } from "@/lib/schemas/belt";
+import {
+  beltLevelSchema,
+  bulkAbsentSchema,
+  gradingTimeSchema,
+  promotionSchema,
+} from "@/lib/schemas/belt";
 
 describe("beltLevelSchema", () => {
   const base = { name: "Yellow", order: "1", requiredTrainings: "20" };
@@ -109,5 +114,30 @@ describe("promotionSchema date rollover", () => {
       awardedAt: "2026-02-28",
     });
     expect(result.success).toBe(true);
+  });
+});
+
+describe("grading input schemas", () => {
+  it("validates optional HH:MM grading times", () => {
+    expect(gradingTimeSchema.safeParse("").success).toBe(true);
+    expect(gradingTimeSchema.safeParse("09:30").success).toBe(true);
+    expect(gradingTimeSchema.safeParse("23:59").success).toBe(true);
+    expect(gradingTimeSchema.safeParse("24:00").success).toBe(false);
+    expect(gradingTimeSchema.safeParse("9:30").success).toBe(false);
+  });
+
+  it("requires at least one student for bulk absent", () => {
+    expect(
+      bulkAbsentSchema.safeParse({
+        eventId: "event-1",
+        studentIds: ["student-1"],
+      }).success,
+    ).toBe(true);
+    expect(
+      bulkAbsentSchema.safeParse({
+        eventId: "event-1",
+        studentIds: [],
+      }).success,
+    ).toBe(false);
   });
 });

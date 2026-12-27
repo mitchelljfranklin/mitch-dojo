@@ -10,6 +10,8 @@ import {
   getGradingEvent,
   listGradingEvents,
   listUpcomingGradingEvents,
+  markGradingStudentsAbsent,
+  sendGradingInvites,
   setGradingOutcome,
 } from "@/lib/db/gradings";
 
@@ -165,6 +167,65 @@ describe.skipIf(!hasTestDatabase)("grading events", () => {
       where: { eventId, studentId: lateStudentId },
     });
     await deleteStudent(lateStudentId).catch(() => undefined);
+  });
+
+  it("guards closing pending candidates and bulk-marks absentees", async () => {
+    const tempEvent = await prisma.gradingEvent.create({
+      data: {
+        disciplineId,
+        name: `Pending guard ${suffix}`,
+        date: new Date("2026-10-20"),
+        students: {
+          create: [{ studentId, outcome: "PENDING" }],
+        },
+      },
+      select: { id: true },
+    });
+
+    await expect(closeGradingEvent(tempEvent.id)).rejects.toThrow("pending");
+    const absentCount = await markGradingStudentsAbsent(tempEvent.id, [
+      studentId,
+    ]);
+    expect(absentCount).toBe(1);
+    await expect(closeGradingEvent(tempEvent.id)).resolves.toBeUndefined();
+    await prisma.gradingEvent.delete({ where: { id: tempEvent.id } });
+
+    const events = await listGradingEvents(disciplineId);
+    expect(events[0]?.disciplineName).toBeTruthy();
+  });
+
+  it("deduplicates grading invitations per candidate", async () => {
+    const inviteEvent = await prisma.gradingEvent.create({
+      data: {
+        disciplineId,
+        name: `Invite dedupe ${suffix}`,
+        date: new Date("2026-11-01"),
+        students: {
+          create: [{ studentId, outcome: "PENDING" }],
+        },
+      },
+      select: { id: true },
+    });
+    const first = await sendGradingInvites(inviteEvent.id);
+    expect(first).toBeGreaterThanOrEqual(0);
+    const logCountAfterFirst = await prisma.notificationLog.count({
+      where: {
+        assessmentId: `grading-invite:${inviteEvent.id}:${studentId}`,
+      },
+    });
+    await sendGradingInvites(inviteEvent.id);
+    const logCountAfterSecond = await prisma.notificationLog.count({
+      where: {
+        assessmentId: `grading-invite:${inviteEvent.id}:${studentId}`,
+      },
+    });
+    expect(logCountAfterSecond).toBe(logCountAfterFirst);
+    await prisma.gradingEvent.delete({ where: { id: inviteEvent.id } });
+    await prisma.notificationLog.deleteMany({
+      where: {
+        assessmentId: `grading-invite:${inviteEvent.id}:${studentId}`,
+      },
+    });
   });
 
   it("closes the event", async () => {
