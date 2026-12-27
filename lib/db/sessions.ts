@@ -184,6 +184,8 @@ export type SessionListItem = {
   status: string;
   marked: number;
   trained: number;
+  eligible: number;
+  cancelledByBreakName: string | null;
 };
 
 export async function listSessions(
@@ -242,6 +244,7 @@ export async function listSessions(
           },
         },
         location: { select: { name: true } },
+        cancelledByBreak: { select: { name: true } },
       },
     }),
     prisma.classSession.count({ where }),
@@ -249,6 +252,40 @@ export async function listSessions(
 
   // Marked/trained counts per listed row (existing shared aggregation).
   const counts = await getAttendanceCountsBySession(rows.map((row) => row.id));
+
+  // Eligible roster size per (location, discipline) pair — the same population
+  // the attendance sheet lists, batched so a page of sessions is two queries.
+  const pairKeys = new Set(
+    rows.map((row) => `${row.locationId}|${row.course.disciplineId}`),
+  );
+  const eligibleCounts = new Map<string, number>();
+  if (pairKeys.size > 0) {
+    const locationIds = [...new Set(rows.map((row) => row.locationId))];
+    const disciplineIds = [
+      ...new Set(rows.map((row) => row.course.disciplineId)),
+    ];
+    const students = await prisma.student.findMany({
+      where: {
+        status: { in: ["ACTIVE", "TRIAL"] },
+        locations: { some: { locationId: { in: locationIds } } },
+        disciplines: { some: { disciplineId: { in: disciplineIds } } },
+      },
+      select: {
+        locations: { select: { locationId: true } },
+        disciplines: { select: { disciplineId: true } },
+      },
+    });
+    for (const student of students) {
+      for (const location of student.locations) {
+        for (const discipline of student.disciplines) {
+          const key = `${location.locationId}|${discipline.disciplineId}`;
+          if (pairKeys.has(key)) {
+            eligibleCounts.set(key, (eligibleCounts.get(key) ?? 0) + 1);
+          }
+        }
+      }
+    }
+  }
 
   const items = rows.map((session) => ({
     id: session.id,
@@ -263,6 +300,11 @@ export async function listSessions(
     status: session.status,
     marked: counts.get(session.id)?.total ?? 0,
     trained: counts.get(session.id)?.trained ?? 0,
+    eligible:
+      eligibleCounts.get(
+        `${session.locationId}|${session.course.disciplineId}`,
+      ) ?? 0,
+    cancelledByBreakName: session.cancelledByBreak?.name ?? null,
   }));
 
   return { sessions: items, totalCount: counted };

@@ -38,7 +38,15 @@
     "done": "완료",
     "print": "인쇄",
     "clearSearch": "검색 지우기",
-    "clearFilters": "필터 지우기"
+    "clearFilters": "필터 지우기",
+    "createMenu": {
+      "button": "Create",
+      "student": "New student",
+      "trial": "New trial",
+      "class": "New class",
+      "payment": "Record payment",
+      "incident": "Log incident"
+    }
   },
   "Metadata": {
     "description": "오픈 소스 도장 관리 소프트웨어"
@@ -278,12 +286,19 @@
       "disciplines": "{count, plural, one {#개 종목} other {#개 종목}}",
       "oldestOverdue": "{days, plural, one {가장 오래됨: #일 연체} other {가장 오래됨: #일 연체}}",
       "allCurrent": "모든 청구서 최신",
-      "lastDays": "최근 {days}일"
+      "lastDays": "최근 {days}일",
+      "overdueDetail": "{count, plural, one {# invoice} other {# invoices}} · oldest {days} days"
     },
     "actionsColumn": "작업",
     "viewInvoice": "청구서 보기",
     "healthBreakdownLabel": "기록된 출석 분포",
-    "gradingsPending": "{count, plural, one {#건의 대기 중 승급} other {#건의 대기 중 승급}}"
+    "gradingsPending": "{count, plural, one {#건의 대기 중 승급} other {#건의 대기 중 승급}}",
+    "quickLogIncident": "Log incident",
+    "quickNewTrial": "New trial",
+    "cancelledByBreak": "Cancelled · {name}",
+    "rosterProgress": "{marked} of {eligible} marked",
+    "rosterProgressAria": "{marked} of {eligible} eligible students marked",
+    "gradingsProgressAria": "{promoted} of {total} candidates promoted"
   },
   "Students": {
     "metaTitle": "학생",
@@ -2912,6 +2927,26 @@
       "adminScheduling": {
         "label": "관리 · 일정",
         "subtitle": "스케줄러 및 알림"
+      },
+      "createStudent": {
+        "label": "New student",
+        "subtitle": "Create a student record"
+      },
+      "createTrial": {
+        "label": "New trial",
+        "subtitle": "Add a trial lead"
+      },
+      "createClass": {
+        "label": "New class",
+        "subtitle": "Create a course"
+      },
+      "createPayment": {
+        "label": "Record payment",
+        "subtitle": "Open invoices"
+      },
+      "createIncident": {
+        "label": "Log incident",
+        "subtitle": "Accident book"
       }
     },
     "description": "페이지를 검색해 이동합니다."

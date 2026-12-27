@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect, useRef } from "react";
 import { useTranslations } from "next-intl";
 import { CheckCircle2, Plus, X } from "lucide-react";
 
@@ -222,12 +222,22 @@ function NewIncidentForm({
 export function NewIncidentSheet({
   students,
   locations,
+  defaultOpen = false,
 }: {
   students: Option[];
   locations: Option[];
+  defaultOpen?: boolean;
 }) {
   const translateNew = useTranslations("Incidents.new");
   const { open, setOpen, close, onOpenChange, triggerRef } = useActionSheet();
+  const initializedRef = useRef(false);
+
+  useEffect(() => {
+    if (defaultOpen && !initializedRef.current) {
+      initializedRef.current = true;
+      setOpen(true);
+    }
+  }, [defaultOpen, setOpen]);
 
   return (
     <>

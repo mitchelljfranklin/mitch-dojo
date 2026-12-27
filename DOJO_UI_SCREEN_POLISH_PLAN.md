@@ -202,3 +202,26 @@ security/tests, and remaining surfaces. Resolved before delivery:
 - Added `prisma/seed-demo.ts` (`npm run db:seed:demo`) for a rich, idempotent
   demo dataset against a guarded `*test*` database, documented in
   `docs/advanced/demo-seed.md`.
+
+---
+
+## Part C - Round-two screen improvement mock-ups
+
+Source of truth: `mockups/improvements/*.html`. Implemented screen by screen
+with real data/actions, i18n keys in all 12 catalogs, tests, docs and separate
+commits.
+
+### Operations group (`mockups/improvements/operations.html`)
+- [x] Dashboard - overdue KPI total balance, session roster progress/eligible
+  count, cancelled break name, Log incident + New trial quick actions, global
+  Create menu + command-palette create actions, grading progress bar.
+- [ ] Analytics
+- [ ] Reports
+- [ ] Weekly schedule
+- [ ] Classes list
+- [ ] Class detail
+- [ ] Attendance browser
+- [ ] Session attendance workspace
+- [ ] Belts & gradings
+- [ ] Discipline detail
+- [ ] Grading event detail

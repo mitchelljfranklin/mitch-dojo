@@ -20,9 +20,21 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: translate("actions.new") };
 }
 
-export default async function NewStudentPage() {
+export default async function NewStudentPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | undefined>>;
+}) {
   const user = await requirePermission(PERMISSIONS.STUDENTS_CREATE);
   const translate = await getTranslations("Students");
+  const query = await searchParams;
+  const defaultStatus =
+    query.status === "ACTIVE" ||
+    query.status === "TRIAL" ||
+    query.status === "INACTIVE" ||
+    query.status === "ALUMNI"
+      ? query.status
+      : undefined;
   const [locations, disciplines, households, organization] = await Promise.all([
     listAssignableLocations(),
     prisma.discipline.findMany({
@@ -60,6 +72,7 @@ export default async function NewStudentPage() {
               user.permissions,
               PERMISSIONS.STUDENTS_MEDICAL,
             )}
+            defaultStatus={defaultStatus}
           />
         </div>
       </SectionCard>

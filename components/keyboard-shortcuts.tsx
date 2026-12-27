@@ -20,6 +20,31 @@ type PaletteItem = {
 };
 
 const ALL_ITEMS: PaletteItem[] = [
+  {
+    key: "createStudent",
+    href: "/students/new",
+    permission: PERMISSIONS.STUDENTS_CREATE,
+  },
+  {
+    key: "createTrial",
+    href: "/students/new?status=TRIAL",
+    permission: PERMISSIONS.STUDENTS_CREATE,
+  },
+  {
+    key: "createClass",
+    href: "/classes/new",
+    permission: PERMISSIONS.CLASSES_EDIT,
+  },
+  {
+    key: "createPayment",
+    href: "/memberships/invoices?status=OPEN",
+    permission: PERMISSIONS.MEMBERSHIPS_EDIT,
+  },
+  {
+    key: "createIncident",
+    href: "/incidents?new=1",
+    permission: PERMISSIONS.INCIDENTS_MANAGE,
+  },
   { key: "dashboard", href: "/dashboard" },
   {
     key: "analytics",

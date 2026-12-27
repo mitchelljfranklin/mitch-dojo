@@ -17,6 +17,7 @@ import {
   resumeEnrollment,
   getStudentSuspension,
   getInvoiceDetail,
+  getOverdueInvoiceSummary,
   listInvoices,
   listOverdueStudents,
   recordBulkPayments,
@@ -406,6 +407,11 @@ describe.skipIf(!hasTestDatabase)("invoice lifecycle", () => {
         (row) => row.studentId === studentId && row.daysOverdue > 0,
       ),
     ).toBe(true);
+
+    const summary = await getOverdueInvoiceSummary();
+    expect(summary.count).toBeGreaterThanOrEqual(1);
+    expect(summary.totalBalanceCents).toBeGreaterThanOrEqual(4000);
+    expect(summary.oldestDaysOverdue).toBeGreaterThanOrEqual(45);
 
     await prisma.invoice.delete({ where: { id: invoice.id } });
   });

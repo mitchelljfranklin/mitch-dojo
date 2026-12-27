@@ -38,7 +38,15 @@
     "done": "تم",
     "print": "طباعة",
     "clearSearch": "مسح البحث",
-    "clearFilters": "مسح عوامل التصفية"
+    "clearFilters": "مسح عوامل التصفية",
+    "createMenu": {
+      "button": "Create",
+      "student": "New student",
+      "trial": "New trial",
+      "class": "New class",
+      "payment": "Record payment",
+      "incident": "Log incident"
+    }
   },
   "Metadata": {
     "description": "برنامج إدارة دوجو مفتوح المصدر"
@@ -278,12 +286,19 @@
       "disciplines": "{count, plural, one {تخصص واحد} other {# تخصصات}}",
       "oldestOverdue": "{days, plural, one {الأقدم: يوم واحد متأخر} other {الأقدم: # أيام متأخرة}}",
       "allCurrent": "جميع الفواتير محدثة",
-      "lastDays": "آخر {days} يوماً"
+      "lastDays": "آخر {days} يوماً",
+      "overdueDetail": "{count, plural, one {# invoice} other {# invoices}} · oldest {days} days"
     },
     "actionsColumn": "الإجراءات",
     "viewInvoice": "عرض الفاتورة",
     "healthBreakdownLabel": "توزيع الحضور المسجل",
-    "gradingsPending": "{count, plural, one {ترقية واحدة معلقة} other {# ترقيات معلقة}}"
+    "gradingsPending": "{count, plural, one {ترقية واحدة معلقة} other {# ترقيات معلقة}}",
+    "quickLogIncident": "Log incident",
+    "quickNewTrial": "New trial",
+    "cancelledByBreak": "Cancelled · {name}",
+    "rosterProgress": "{marked} of {eligible} marked",
+    "rosterProgressAria": "{marked} of {eligible} eligible students marked",
+    "gradingsProgressAria": "{promoted} of {total} candidates promoted"
   },
   "Students": {
     "metaTitle": "الطلاب",
@@ -2912,6 +2927,26 @@
       "adminScheduling": {
         "label": "المشرف · الجدولة",
         "subtitle": "جدولة والتذكير"
+      },
+      "createStudent": {
+        "label": "New student",
+        "subtitle": "Create a student record"
+      },
+      "createTrial": {
+        "label": "New trial",
+        "subtitle": "Add a trial lead"
+      },
+      "createClass": {
+        "label": "New class",
+        "subtitle": "Create a course"
+      },
+      "createPayment": {
+        "label": "Record payment",
+        "subtitle": "Open invoices"
+      },
+      "createIncident": {
+        "label": "Log incident",
+        "subtitle": "Accident book"
       }
     },
     "description": "ابحث عن الصفحات وانتقل إليها."

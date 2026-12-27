@@ -159,6 +159,41 @@ describe.skipIf(!hasTestDatabase)("listSessions", () => {
     const ours = result.sessions.find((row) => row.id === session.id);
     expect(ours?.marked).toBe(1);
     expect(ours?.trained).toBe(1);
+    expect(ours?.eligible).toBeGreaterThanOrEqual(1);
+    expect(ours?.cancelledByBreakName).toBeNull();
+  });
+
+  it("exposes the calendar break that cancelled a session", async () => {
+    const calendarBreak = await prisma.calendarBreak.create({
+      data: {
+        name: `Winter break ${suffix}`,
+        startDate: daysFromToday(-10),
+        endDate: daysFromToday(-9),
+      },
+    });
+    const session = await prisma.classSession.create({
+      data: {
+        courseId,
+        locationId,
+        date: daysFromToday(-9),
+        startTime: "22:00",
+        endTime: "23:00",
+        status: "CANCELLED",
+        cancelledAt: new Date(),
+        cancelledByBreakId: calendarBreak.id,
+      },
+    });
+
+    const result = await listSessions({
+      courseId,
+      fromDate: daysFromToday(-10),
+      toDate: daysFromToday(-9),
+    });
+    const ours = result.sessions.find((row) => row.id === session.id);
+    expect(ours?.cancelledByBreakName).toBe(`Winter break ${suffix}`);
+
+    await prisma.classSession.delete({ where: { id: session.id } });
+    await prisma.calendarBreak.delete({ where: { id: calendarBreak.id } });
   });
 
   it("filters by location and excludes out-of-range dates", async () => {

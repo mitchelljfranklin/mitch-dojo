@@ -17,6 +17,7 @@ import { PageMain } from "@/components/page-main";
 import { ScrollToTop } from "@/components/scroll-to-top";
 import { ScrollLockFix } from "@/components/scroll-lock-fix";
 import { KeyboardShortcuts } from "@/components/keyboard-shortcuts";
+import { GlobalCreateMenu } from "@/components/global-create-menu";
 import { IdleTimer } from "@/components/idle-timer";
 import { requireUser } from "@/lib/auth";
 import {
@@ -69,6 +70,7 @@ export default async function InternalLayout({
             <SidebarTrigger label={translate("toggleSidebar")} />
             <Separator orientation="vertical" className="me-2 h-4" />
             <div className="flex-1" />
+            <GlobalCreateMenu permissions={user.permissions} />
             {canAccessAdmin ? <AdminNavButton /> : null}
             <LocaleSwitcher />
             <ThemeToggle />

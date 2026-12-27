@@ -38,7 +38,15 @@
     "done": "Готово",
     "print": "Печать",
     "clearSearch": "Очистить поиск",
-    "clearFilters": "Сбросить фильтры"
+    "clearFilters": "Сбросить фильтры",
+    "createMenu": {
+      "button": "Create",
+      "student": "New student",
+      "trial": "New trial",
+      "class": "New class",
+      "payment": "Record payment",
+      "incident": "Log incident"
+    }
   },
   "Metadata": {
     "description": "Программное обеспечение для управления додзё с открытым исходным кодом"
@@ -278,12 +286,19 @@
       "disciplines": "{count, plural, one {# дисциплина} other {# дисциплин}}",
       "oldestOverdue": "{days, plural, one {Самая старая: просрочка # день} other {Самая старая: просрочка # дней}}",
       "allCurrent": "Все счета актуальны",
-      "lastDays": "Последние {days} дней"
+      "lastDays": "Последние {days} дней",
+      "overdueDetail": "{count, plural, one {# invoice} other {# invoices}} · oldest {days} days"
     },
     "actionsColumn": "Действия",
     "viewInvoice": "Просмотреть счет",
     "healthBreakdownLabel": "Разбивка отмеченной посещаемости",
-    "gradingsPending": "{count, plural, one {# ожидающее повышение} other {# ожидающих повышений}}"
+    "gradingsPending": "{count, plural, one {# ожидающее повышение} other {# ожидающих повышений}}",
+    "quickLogIncident": "Log incident",
+    "quickNewTrial": "New trial",
+    "cancelledByBreak": "Cancelled · {name}",
+    "rosterProgress": "{marked} of {eligible} marked",
+    "rosterProgressAria": "{marked} of {eligible} eligible students marked",
+    "gradingsProgressAria": "{promoted} of {total} candidates promoted"
   },
   "Students": {
     "metaTitle": "Ученики",
@@ -2912,6 +2927,26 @@
       "adminScheduling": {
         "label": "Администратор · Планирование",
         "subtitle": "Планировщик и напоминания"
+      },
+      "createStudent": {
+        "label": "New student",
+        "subtitle": "Create a student record"
+      },
+      "createTrial": {
+        "label": "New trial",
+        "subtitle": "Add a trial lead"
+      },
+      "createClass": {
+        "label": "New class",
+        "subtitle": "Create a course"
+      },
+      "createPayment": {
+        "label": "Record payment",
+        "subtitle": "Open invoices"
+      },
+      "createIncident": {
+        "label": "Log incident",
+        "subtitle": "Accident book"
       }
     },
     "description": "Ищите страницы и переходите на них."

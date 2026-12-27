@@ -835,6 +835,41 @@ export type OverdueStudentRow = {
   balanceCents: number;
 };
 
+export type OverdueInvoiceSummary = {
+  count: number;
+  totalBalanceCents: number;
+  oldestDaysOverdue: number;
+};
+
+export async function getOverdueInvoiceSummary(
+  now: Date = new Date(),
+): Promise<OverdueInvoiceSummary> {
+  const today = startOfToday(now);
+  const invoices = await prisma.invoice.findMany({
+    where: { status: "OPEN", dueDate: { lt: today } },
+    include: {
+      items: { select: { quantity: true, unitPriceCents: true } },
+      payments: { select: { amountCents: true } },
+    },
+  });
+
+  let count = 0;
+  let totalBalanceCents = 0;
+  let oldestDaysOverdue = 0;
+  for (const invoice of invoices) {
+    const balanceCents = computeInvoiceFinancials(invoice).balanceCents;
+    if (balanceCents <= 0) continue;
+    count += 1;
+    totalBalanceCents += balanceCents;
+    const daysOverdue = Math.floor(
+      (today.getTime() - invoice.dueDate.getTime()) / 86_400_000,
+    );
+    if (daysOverdue > oldestDaysOverdue) oldestDaysOverdue = daysOverdue;
+  }
+
+  return { count, totalBalanceCents, oldestDaysOverdue };
+}
+
 export async function listOverdueStudents(
   limit = 10,
   now: Date = new Date(),

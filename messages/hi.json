@@ -38,7 +38,15 @@
     "done": "हो गया",
     "print": "प्रिंट करें",
     "clearSearch": "खोज साफ़ करें",
-    "clearFilters": "फ़िल्टर साफ़ करें"
+    "clearFilters": "फ़िल्टर साफ़ करें",
+    "createMenu": {
+      "button": "Create",
+      "student": "New student",
+      "trial": "New trial",
+      "class": "New class",
+      "payment": "Record payment",
+      "incident": "Log incident"
+    }
   },
   "Metadata": {
     "description": "ओपन-सोर्स डोजो प्रबंधन सॉफ्टवेयर"
@@ -278,12 +286,19 @@
       "disciplines": "{count, plural, one {# अनुशासन} other {# अनुशासन}}",
       "oldestOverdue": "{days, plural, one {सबसे पुराना: # दिन अतिदेय} other {सबसे पुराना: # दिन अतिदेय}}",
       "allCurrent": "सभी चालान अद्यतित",
-      "lastDays": "अंतिम {days} दिन"
+      "lastDays": "अंतिम {days} दिन",
+      "overdueDetail": "{count, plural, one {# invoice} other {# invoices}} · oldest {days} days"
     },
     "actionsColumn": "क्रियाएँ",
     "viewInvoice": "चालान देखें",
     "healthBreakdownLabel": "दर्ज उपस्थिति का विभाजन",
-    "gradingsPending": "{count, plural, one {# लंबित पदोन्नति} other {# लंबित पदोन्नतियाँ}}"
+    "gradingsPending": "{count, plural, one {# लंबित पदोन्नति} other {# लंबित पदोन्नतियाँ}}",
+    "quickLogIncident": "Log incident",
+    "quickNewTrial": "New trial",
+    "cancelledByBreak": "Cancelled · {name}",
+    "rosterProgress": "{marked} of {eligible} marked",
+    "rosterProgressAria": "{marked} of {eligible} eligible students marked",
+    "gradingsProgressAria": "{promoted} of {total} candidates promoted"
   },
   "Students": {
     "metaTitle": "छात्र",
@@ -2912,6 +2927,26 @@
       "adminScheduling": {
         "label": "व्यवस्थापक · शेड्यूलिंग",
         "subtitle": "शेड्यूलर और अनुस्मारक"
+      },
+      "createStudent": {
+        "label": "New student",
+        "subtitle": "Create a student record"
+      },
+      "createTrial": {
+        "label": "New trial",
+        "subtitle": "Add a trial lead"
+      },
+      "createClass": {
+        "label": "New class",
+        "subtitle": "Create a course"
+      },
+      "createPayment": {
+        "label": "Record payment",
+        "subtitle": "Open invoices"
+      },
+      "createIncident": {
+        "label": "Log incident",
+        "subtitle": "Accident book"
       }
     },
     "description": "पृष्ठ खोजें और उन पर जाएँ।"

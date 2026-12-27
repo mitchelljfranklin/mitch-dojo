@@ -123,6 +123,7 @@ export default async function IncidentsPage({
               <NewIncidentSheet
                 students={options.students}
                 locations={options.locations}
+                defaultOpen={query.new === "1"}
               />
             ) : null}
           </>

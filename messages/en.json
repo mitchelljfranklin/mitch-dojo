@@ -38,7 +38,15 @@
     "done": "Done",
     "print": "Print",
     "clearSearch": "Clear search",
-    "clearFilters": "Clear filters"
+    "clearFilters": "Clear filters",
+    "createMenu": {
+      "button": "Create",
+      "student": "New student",
+      "trial": "New trial",
+      "class": "New class",
+      "payment": "Record payment",
+      "incident": "Log incident"
+    }
   },
   "Metadata": {
     "description": "Open-source dojo management software"
@@ -278,12 +286,19 @@
       "disciplines": "{count, plural, one {# discipline} other {# disciplines}}",
       "oldestOverdue": "{days, plural, one {Oldest # day overdue} other {Oldest # days overdue}}",
       "allCurrent": "All invoices current",
-      "lastDays": "Last {days} days"
+      "lastDays": "Last {days} days",
+      "overdueDetail": "{count, plural, one {# invoice} other {# invoices}} · oldest {days} days"
     },
     "actionsColumn": "Actions",
     "viewInvoice": "View invoice",
     "healthBreakdownLabel": "Marked attendance split",
-    "gradingsPending": "{count, plural, one {# pending promotion} other {# pending promotions}}"
+    "gradingsPending": "{count, plural, one {# pending promotion} other {# pending promotions}}",
+    "quickLogIncident": "Log incident",
+    "quickNewTrial": "New trial",
+    "cancelledByBreak": "Cancelled · {name}",
+    "rosterProgress": "{marked} of {eligible} marked",
+    "rosterProgressAria": "{marked} of {eligible} eligible students marked",
+    "gradingsProgressAria": "{promoted} of {total} candidates promoted"
   },
   "Students": {
     "metaTitle": "Students",
@@ -2912,6 +2927,26 @@
       "adminScheduling": {
         "label": "Admin · Scheduling",
         "subtitle": "Scheduler & reminders"
+      },
+      "createStudent": {
+        "label": "New student",
+        "subtitle": "Create a student record"
+      },
+      "createTrial": {
+        "label": "New trial",
+        "subtitle": "Add a trial lead"
+      },
+      "createClass": {
+        "label": "New class",
+        "subtitle": "Create a course"
+      },
+      "createPayment": {
+        "label": "Record payment",
+        "subtitle": "Open invoices"
+      },
+      "createIncident": {
+        "label": "Log incident",
+        "subtitle": "Accident book"
       }
     },
     "description": "Search pages and jump to them."

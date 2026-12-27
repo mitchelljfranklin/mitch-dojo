@@ -38,7 +38,15 @@
     "done": "Fertig",
     "print": "Drucken",
     "clearSearch": "Suche löschen",
-    "clearFilters": "Filter zurücksetzen"
+    "clearFilters": "Filter zurücksetzen",
+    "createMenu": {
+      "button": "Create",
+      "student": "New student",
+      "trial": "New trial",
+      "class": "New class",
+      "payment": "Record payment",
+      "incident": "Log incident"
+    }
   },
   "Metadata": {
     "description": "Open-Source-Dojo-Management-Software"
@@ -278,12 +286,19 @@
       "disciplines": "{count, plural, one {# Disziplin} other {# Disziplinen}}",
       "oldestOverdue": "{days, plural, one {Älteste: # Tag überfällig} other {Älteste: # Tage überfällig}}",
       "allCurrent": "Alle Rechnungen aktuell",
-      "lastDays": "Letzte {days} Tage"
+      "lastDays": "Letzte {days} Tage",
+      "overdueDetail": "{count, plural, one {# invoice} other {# invoices}} · oldest {days} days"
     },
     "actionsColumn": "Aktionen",
     "viewInvoice": "Rechnung ansehen",
     "healthBreakdownLabel": "Aufteilung der erfassten Anwesenheit",
-    "gradingsPending": "{count, plural, one {# ausstehende Beförderung} other {# ausstehende Beförderungen}}"
+    "gradingsPending": "{count, plural, one {# ausstehende Beförderung} other {# ausstehende Beförderungen}}",
+    "quickLogIncident": "Log incident",
+    "quickNewTrial": "New trial",
+    "cancelledByBreak": "Cancelled · {name}",
+    "rosterProgress": "{marked} of {eligible} marked",
+    "rosterProgressAria": "{marked} of {eligible} eligible students marked",
+    "gradingsProgressAria": "{promoted} of {total} candidates promoted"
   },
   "Students": {
     "metaTitle": "Schüler",
@@ -2912,6 +2927,26 @@
       "adminScheduling": {
         "label": "Admin · Terminplanung",
         "subtitle": "Terminplaner und Erinnerungen"
+      },
+      "createStudent": {
+        "label": "New student",
+        "subtitle": "Create a student record"
+      },
+      "createTrial": {
+        "label": "New trial",
+        "subtitle": "Add a trial lead"
+      },
+      "createClass": {
+        "label": "New class",
+        "subtitle": "Create a course"
+      },
+      "createPayment": {
+        "label": "Record payment",
+        "subtitle": "Open invoices"
+      },
+      "createIncident": {
+        "label": "Log incident",
+        "subtitle": "Accident book"
       }
     },
     "description": "Seiten suchen und direkt öffnen."

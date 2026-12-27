@@ -38,7 +38,15 @@
     "done": "完了",
     "print": "印刷",
     "clearSearch": "検索をクリア",
-    "clearFilters": "フィルターをクリア"
+    "clearFilters": "フィルターをクリア",
+    "createMenu": {
+      "button": "Create",
+      "student": "New student",
+      "trial": "New trial",
+      "class": "New class",
+      "payment": "Record payment",
+      "incident": "Log incident"
+    }
   },
   "Metadata": {
     "description": "オープンソースの道場管理ソフトウェア"
@@ -278,12 +286,19 @@
       "disciplines": "{count, plural, one {# つの種目} other {# つの種目}}",
       "oldestOverdue": "{days, plural, one {最も古いもの: # 日延滞} other {最も古いもの: # 日延滞}}",
       "allCurrent": "すべての請求書が最新",
-      "lastDays": "直近 {days} 日"
+      "lastDays": "直近 {days} 日",
+      "overdueDetail": "{count, plural, one {# invoice} other {# invoices}} · oldest {days} days"
     },
     "actionsColumn": "操作",
     "viewInvoice": "請求書を表示",
     "healthBreakdownLabel": "記録された出席の内訳",
-    "gradingsPending": "{count, plural, one {# 件の保留中の昇級} other {# 件の保留中の昇級}}"
+    "gradingsPending": "{count, plural, one {# 件の保留中の昇級} other {# 件の保留中の昇級}}",
+    "quickLogIncident": "Log incident",
+    "quickNewTrial": "New trial",
+    "cancelledByBreak": "Cancelled · {name}",
+    "rosterProgress": "{marked} of {eligible} marked",
+    "rosterProgressAria": "{marked} of {eligible} eligible students marked",
+    "gradingsProgressAria": "{promoted} of {total} candidates promoted"
   },
   "Students": {
     "metaTitle": "生徒",
@@ -2912,6 +2927,26 @@
       "adminScheduling": {
         "label": "管理者 · スケジュール設定",
         "subtitle": "スケジューラーとリマインダー"
+      },
+      "createStudent": {
+        "label": "New student",
+        "subtitle": "Create a student record"
+      },
+      "createTrial": {
+        "label": "New trial",
+        "subtitle": "Add a trial lead"
+      },
+      "createClass": {
+        "label": "New class",
+        "subtitle": "Create a course"
+      },
+      "createPayment": {
+        "label": "Record payment",
+        "subtitle": "Open invoices"
+      },
+      "createIncident": {
+        "label": "Log incident",
+        "subtitle": "Accident book"
       }
     },
     "description": "ページを検索して移動します。"

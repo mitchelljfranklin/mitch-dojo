@@ -40,8 +40,8 @@ import { getFailedEmailCount } from "@/lib/db/email-log";
 import { listUpcomingGradingEvents } from "@/lib/db/gradings";
 import { listIncidents } from "@/lib/db/incidents";
 import {
+  getOverdueInvoiceSummary,
   listActivePlansForSelection,
-  listInvoices,
   listOverdueStudents,
 } from "@/lib/db/memberships";
 import {
@@ -168,6 +168,10 @@ export default async function DashboardPage() {
     user.permissions,
     PERMISSIONS.INCIDENTS_VIEW,
   );
+  const canManageIncidents = hasPermission(
+    user.permissions,
+    PERMISSIONS.INCIDENTS_MANAGE,
+  );
   const canViewAudit = hasPermission(user.permissions, PERMISSIONS.AUDIT_VIEW);
 
   const now = new Date();
@@ -184,7 +188,7 @@ export default async function DashboardPage() {
     trialRows,
     plans,
     classesToday,
-    overdueInvoices,
+    overdueSummary,
     attendanceRates,
     attendanceBreakdown,
     openIncidents,
@@ -214,9 +218,7 @@ export default async function DashboardPage() {
           }),
         )
       : Promise.resolve(null),
-    canViewMemberships
-      ? listInvoices({ overdueOnly: true }, 1, 1)
-      : Promise.resolve(null),
+    canViewMemberships ? getOverdueInvoiceSummary() : Promise.resolve(null),
     canViewAnalytics
       ? getAttendanceRates(ATTENDANCE_WINDOW_DAYS)
       : Promise.resolve(null),
@@ -250,11 +252,9 @@ export default async function DashboardPage() {
   const disciplineCount = new Set(
     activeTodaySessions.map((session) => session.disciplineName),
   ).size;
-  const overdueCount = overdueInvoices?.total ?? 0;
-  const oldestOverdueDays = overdue.reduce(
-    (oldest, row) => Math.max(oldest, row.daysOverdue),
-    0,
-  );
+  const overdueCount = overdueSummary?.count ?? 0;
+  const overdueTotalCents = overdueSummary?.totalBalanceCents ?? 0;
+  const oldestOverdueDays = overdueSummary?.oldestDaysOverdue ?? 0;
   const averageAttendance = attendanceRates?.averageRatePercent ?? null;
   const attendancePercent =
     averageAttendance !== null ? Math.round(averageAttendance) : null;
@@ -297,6 +297,20 @@ export default async function DashboardPage() {
           href: "/attendance",
           label: translateAttendance("title"),
           icon: ClipboardCheck,
+        }
+      : null,
+    canManageIncidents
+      ? {
+          href: "/incidents?new=1",
+          label: translate("quickLogIncident"),
+          icon: AlertTriangle,
+        }
+      : null,
+    canCreateStudent
+      ? {
+          href: "/students/new?status=TRIAL",
+          label: translate("quickNewTrial"),
+          icon: Target,
         }
       : null,
   ].filter((action): action is NonNullable<typeof action> => action !== null);
@@ -446,13 +460,14 @@ export default async function DashboardPage() {
           {canViewMemberships ? (
             <StatCard
               label={translate("stats.overduePayments")}
-              value={overdueCount}
+              value={money(overdueTotalCents)}
               tone={overdueCount > 0 ? "danger" : "neutral"}
               icon={<Receipt className="size-4" aria-hidden="true" />}
               href="/memberships/invoices?status=OVERDUE"
               note={
-                oldestOverdueDays > 0
-                  ? translate("statsNotes.oldestOverdue", {
+                overdueCount > 0
+                  ? translate("statsNotes.overdueDetail", {
+                      count: overdueCount,
                       days: oldestOverdueDays,
                     })
                   : translate("statsNotes.allCurrent")
@@ -515,11 +530,11 @@ export default async function DashboardPage() {
                           key={session.id}
                           className="border-border/60 flex flex-wrap items-center justify-between gap-3 rounded-lg border p-3 text-sm"
                         >
-                          <div className="flex min-w-0 items-center gap-3">
+                          <div className="flex min-w-0 flex-1 items-start gap-3">
                             <span className="bg-muted text-muted-foreground font-subtext grid size-10 shrink-0 place-items-center rounded-lg text-xs font-bold tabular-nums">
                               {formatTime(session.startTime, formatter)}
                             </span>
-                            <div className="flex min-w-0 flex-col">
+                            <div className="flex min-w-0 flex-1 flex-col gap-1">
                               <span
                                 className="truncate text-sm font-medium"
                                 dir="auto"
@@ -538,6 +553,44 @@ export default async function DashboardPage() {
                                   .filter(Boolean)
                                   .join(" · ")}
                               </span>
+                              {session.status === "CANCELLED" &&
+                              session.cancelledByBreakName ? (
+                                <span
+                                  className="text-muted-foreground text-xs"
+                                  dir="auto"
+                                >
+                                  {translate("cancelledByBreak", {
+                                    name: session.cancelledByBreakName,
+                                  })}
+                                </span>
+                              ) : null}
+                              {session.status !== "CANCELLED" &&
+                              session.eligible > 0 ? (
+                                <div className="flex max-w-xs items-center gap-2">
+                                  <div className="min-w-0 flex-1">
+                                    <ProgressBar
+                                      value={Math.min(
+                                        100,
+                                        Math.round(
+                                          (session.marked / session.eligible) *
+                                            100,
+                                        ),
+                                      )}
+                                      label={translate("rosterProgressAria", {
+                                        marked: session.marked,
+                                        eligible: session.eligible,
+                                      })}
+                                      tone="success"
+                                    />
+                                  </div>
+                                  <span className="text-muted-foreground text-xs tabular-nums">
+                                    {translate("rosterProgress", {
+                                      marked: session.marked,
+                                      eligible: session.eligible,
+                                    })}
+                                  </span>
+                                </div>
+                              ) : null}
                             </div>
                           </div>
                           <div className="flex flex-wrap items-center gap-2">
@@ -560,13 +613,23 @@ export default async function DashboardPage() {
                                     })
                                   : translateAttendance("status.scheduled")}
                             </Badge>
-                            {session.marked === 0 ? (
+                            {session.status !== "CANCELLED" &&
+                            session.marked === 0 ? (
                               <span className="text-muted-foreground text-xs">
                                 {translate("classesNotMarked")}
                               </span>
                             ) : null}
-                            {canViewAttendance ? (
-                              <Button asChild size="sm" variant="outline">
+                            {canViewAttendance &&
+                            session.status !== "CANCELLED" ? (
+                              <Button
+                                asChild
+                                size="sm"
+                                variant={
+                                  canEditAttendance && session.marked === 0
+                                    ? "default"
+                                    : "outline"
+                                }
+                              >
                                 <Link href={`/sessions/${session.id}`}>
                                   <ClipboardCheck
                                     aria-hidden="true"
@@ -867,7 +930,7 @@ export default async function DashboardPage() {
                       const Icon = action.icon;
                       return (
                         <Button
-                          key={action.href}
+                          key={`${action.href}-${action.label}`}
                           asChild
                           variant="outline"
                           className="w-full justify-start"
@@ -1015,6 +1078,21 @@ export default async function DashboardPage() {
                               {translateGradings(`status.${event.status}`)}
                             </Badge>
                           </div>
+                          <ProgressBar
+                            value={
+                              event.studentCount > 0
+                                ? Math.round(
+                                    (event.promotedCount / event.studentCount) *
+                                      100,
+                                  )
+                                : 0
+                            }
+                            label={translate("gradingsProgressAria", {
+                              promoted: event.promotedCount,
+                              total: event.studentCount,
+                            })}
+                            tone="accent"
+                          />
                           <div className="text-muted-foreground flex flex-wrap items-center justify-between gap-2 text-xs tabular-nums">
                             <span>
                               {translate("gradingsCandidates", {

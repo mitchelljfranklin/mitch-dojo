@@ -97,6 +97,7 @@ type StudentFormProps = {
   submitLabel: string;
   studentId?: string;
   canViewMedical: boolean;
+  defaultStatus?: string;
 };
 
 // The form's uncontrolled inputs (checkboxes, selects) only read their
@@ -112,6 +113,7 @@ export function StudentForm(props: StudentFormProps) {
     props.households,
     props.defaultCountry,
     props.canViewMedical,
+    props.defaultStatus,
   ]);
   return <StudentFormInner key={fingerprint} {...props} />;
 }
@@ -126,6 +128,7 @@ function StudentFormInner({
   submitLabel,
   studentId,
   canViewMedical,
+  defaultStatus,
 }: StudentFormProps) {
   const translate = useTranslations("Students.form");
   const translateStatus = useTranslations("Students.status");
@@ -251,7 +254,7 @@ function StudentFormInner({
           <select
             id="status"
             name="status"
-            defaultValue={values?.status ?? "TRIAL"}
+            defaultValue={values?.status ?? defaultStatus ?? "TRIAL"}
             className="border-input bg-background focus-visible:border-ring focus-visible:ring-ring/50 h-9 w-full rounded-md border px-3 text-sm outline-none focus-visible:ring-2"
           >
             {STUDENT_STATUSES.map((status) => (

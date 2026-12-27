@@ -38,7 +38,15 @@
     "done": "Fatto",
     "print": "Stampa",
     "clearSearch": "Cancella ricerca",
-    "clearFilters": "Cancella filtri"
+    "clearFilters": "Cancella filtri",
+    "createMenu": {
+      "button": "Create",
+      "student": "New student",
+      "trial": "New trial",
+      "class": "New class",
+      "payment": "Record payment",
+      "incident": "Log incident"
+    }
   },
   "Metadata": {
     "description": "Software di gestione del dojo open source"
@@ -278,12 +286,19 @@
       "disciplines": "{count, plural, one {# disciplina} other {# discipline}}",
       "oldestOverdue": "{days, plural, one {Più vecchia: # giorno di ritardo} other {Più vecchia: # giorni di ritardo}}",
       "allCurrent": "Tutte le fatture in regola",
-      "lastDays": "Ultimi {days} giorni"
+      "lastDays": "Ultimi {days} giorni",
+      "overdueDetail": "{count, plural, one {# invoice} other {# invoices}} · oldest {days} days"
     },
     "actionsColumn": "Azioni",
     "viewInvoice": "Visualizza fattura",
     "healthBreakdownLabel": "Ripartizione delle presenze registrate",
-    "gradingsPending": "{count, plural, one {# promozione in sospeso} other {# promozioni in sospeso}}"
+    "gradingsPending": "{count, plural, one {# promozione in sospeso} other {# promozioni in sospeso}}",
+    "quickLogIncident": "Log incident",
+    "quickNewTrial": "New trial",
+    "cancelledByBreak": "Cancelled · {name}",
+    "rosterProgress": "{marked} of {eligible} marked",
+    "rosterProgressAria": "{marked} of {eligible} eligible students marked",
+    "gradingsProgressAria": "{promoted} of {total} candidates promoted"
   },
   "Students": {
     "metaTitle": "Studenti",
@@ -2912,6 +2927,26 @@
       "adminScheduling": {
         "label": "Amministrazione · Pianificazione",
         "subtitle": "Pianificatore e promemoria"
+      },
+      "createStudent": {
+        "label": "New student",
+        "subtitle": "Create a student record"
+      },
+      "createTrial": {
+        "label": "New trial",
+        "subtitle": "Add a trial lead"
+      },
+      "createClass": {
+        "label": "New class",
+        "subtitle": "Create a course"
+      },
+      "createPayment": {
+        "label": "Record payment",
+        "subtitle": "Open invoices"
+      },
+      "createIncident": {
+        "label": "Log incident",
+        "subtitle": "Accident book"
       }
     },
     "description": "Cerca pagine e vai direttamente ad esse."
