@@ -11,6 +11,7 @@ import {
   hashBreakGlassToken,
 } from "@/lib/break-glass";
 import { PERMISSIONS } from "@/lib/permissions";
+import { parsePageWidth } from "@/lib/page-width";
 import { logAudit, AUDIT_ACTIONS } from "@/lib/db/audit";
 import {
   createDocument,
@@ -126,7 +127,7 @@ export async function saveAppearanceSettings(
     (formData.get("borderRadius") as string) || "10",
     10,
   );
-  const pageWidth = (formData.get("pageWidth") as string) || "constrained";
+  const pageWidth = parsePageWidth(formData.get("pageWidth") as string | null);
 
   if (primaryHex && !/^#[0-9a-fA-F]{6}$/.test(primaryHex)) {
     return {
@@ -192,10 +193,7 @@ export async function saveAppearanceSettings(
       isNaN(borderRadius) || borderRadius < 0 || borderRadius > 16
         ? 10
         : borderRadius,
-    pageWidth:
-      pageWidth === "constrained" || pageWidth === "full"
-        ? pageWidth
-        : "constrained",
+    pageWidth,
     bookingHeadline:
       bookingHeadline.length > 0
         ? bookingHeadline.slice(0, 120)

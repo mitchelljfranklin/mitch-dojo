@@ -1,6 +1,17 @@
 import { describe, expect, it } from "vitest";
 
-import { resolvePageWidth } from "./page-width";
+import { parsePageWidth, resolvePageWidth } from "./page-width";
+
+describe("parsePageWidth", () => {
+  it("accepts every width mode and falls back to constrained", () => {
+    expect(parsePageWidth("constrained")).toBe("constrained");
+    expect(parsePageWidth("wide")).toBe("wide");
+    expect(parsePageWidth("full")).toBe("full");
+    expect(parsePageWidth("bogus")).toBe("constrained");
+    expect(parsePageWidth(null)).toBe("constrained");
+    expect(parsePageWidth(undefined)).toBe("constrained");
+  });
+});
 
 describe("resolvePageWidth", () => {
   it("keeps the global setting for unlisted routes", () => {

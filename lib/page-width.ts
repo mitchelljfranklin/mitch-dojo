@@ -31,6 +31,12 @@ export const WIDE_ROUTES = [
   "/admin/campaigns",
 ];
 
+export function parsePageWidth(value: string | null | undefined): PageWidth {
+  return value === "constrained" || value === "wide" || value === "full"
+    ? value
+    : "constrained";
+}
+
 function matches(route: string, pathname: string): boolean {
   return pathname === route || pathname.startsWith(`${route}/`);
 }
