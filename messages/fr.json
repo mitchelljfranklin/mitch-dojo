@@ -2183,7 +2183,9 @@
       "columns": {
         "version": "Version",
         "title": "Titre",
-        "savedBy": "Enregistré par"
+        "savedBy": "Enregistré par",
+        "created": "Created",
+        "signatures": "Signatures"
       },
       "addTitle": "Ajouter un document",
       "addDescription": "Un nouvel accord commence à la version 0 — sa première modification devient la version 1. Les membres le voient par son titre.",
@@ -2196,14 +2198,23 @@
         "saveVersion": "Enregistrer sous version {version}",
         "newTitlePlaceholder": "par ex. Code de conduite",
         "adding": "Ajout…",
-        "add": "Ajouter un document"
+        "add": "Ajouter un document",
+        "staleWarning": "Saving creates version {version} as a new immutable version. {count, plural, one {# member who signed the current version} other {# members who signed the current version}} will need to re-sign.",
+        "versionNotice": "Saving creates version {version} as a new immutable version; earlier versions and their signatures stay in history."
       },
       "errors": {
         "titleRequired": "Donnez un titre au document.",
         "bodyRequired": "Le corps du document ne peut pas être vide.",
         "added": "Document ajouté (version 0) — les membres peuvent le signer maintenant.",
         "saved": "Enregistré en tant que version {version} — les membres doivent re-signer la nouvelle version."
-      }
+      },
+      "lastUpdated": "Last updated by {name} · {date}",
+      "signatureSummary": "{current} current · {stale} re-sign",
+      "editDocument": "Edit document",
+      "previewDocument": "Preview document",
+      "complianceLink": "Compliance",
+      "newDocument": "New document",
+      "deleteDescriptionWithSignatures": "\"{title}\" has {count, plural, one {# signature} other {# signatures}}. Deleting it removes the document, all versions and every signature, and compliance records recalculate for affected members. Disable it instead if you only want to hide it."
     },
     "verifications": {
       "metaTitle": "[object Object] — Vérifications",

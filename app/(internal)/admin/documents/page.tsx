@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
-import { getTranslations } from "next-intl/server";
+import { getFormatter, getTranslations } from "next-intl/server";
 import { PageHeader } from "@/components/page-header";
 import { SectionCard } from "@/components/section-card";
-import { FileCheck2, Power, Trash2 } from "lucide-react";
+import { FileCheck2, Plus, ShieldCheck, Power, Trash2 } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Link as UiLink } from "@/components/ui/link";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { TableFrame } from "@/components/data-table-shell";
 import {
@@ -17,14 +18,15 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { requirePermission } from "@/lib/auth";
-import { PERMISSIONS } from "@/lib/permissions";
+import { PERMISSIONS, hasPermission } from "@/lib/permissions";
 import { listDocuments, listDocumentVersions } from "@/lib/db/agreements";
 import {
   toggleAgreementDocumentAction,
   deleteAgreementDocumentAction,
 } from "../actions";
 
-import { AgreementDocForm, AddDocumentForm } from "./agreement-doc-form";
+import { AddDocumentForm } from "./agreement-doc-form";
+import { DocumentEditorPanel } from "./document-editor-panel";
 
 export const dynamic = "force-dynamic";
 
@@ -34,13 +36,25 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function AdminDocumentsPage() {
-  await requirePermission(PERMISSIONS.SETTINGS_MANAGE);
+  const user = await requirePermission(PERMISSIONS.SETTINGS_MANAGE);
+  const canViewCompliance = hasPermission(
+    user.permissions,
+    PERMISSIONS.STUDENTS_VIEW,
+  );
   const translate = await getTranslations("Admin.documents");
   const translateCommon = await getTranslations("Common");
+  const formatter = await getFormatter();
   const documents = await listDocuments(false);
   const versionsPerDocument = await Promise.all(
     documents.map((document) => listDocumentVersions(document.id)),
   );
+  const formatDate = (date: Date) =>
+    formatter.dateTime(date, {
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+      timeZone: "UTC",
+    });
 
   return (
     <div className="flex flex-col gap-6">
@@ -48,10 +62,29 @@ export default async function AdminDocumentsPage() {
         icon={FileCheck2}
         title={translate("title")}
         description={translate("subtitle")}
+        actions={
+          <>
+            {canViewCompliance ? (
+              <Button asChild variant="outline" size="sm">
+                <UiLink href="/compliance">
+                  <ShieldCheck aria-hidden="true" className="size-4" />
+                  {translate("complianceLink")}
+                </UiLink>
+              </Button>
+            ) : null}
+            <Button asChild size="sm">
+              <UiLink href="#add-document">
+                <Plus aria-hidden="true" className="size-4" />
+                {translate("newDocument")}
+              </UiLink>
+            </Button>
+          </>
+        }
       />
 
       {documents.map((document, index) => {
         const versions = versionsPerDocument[index]!;
+        const latestVersion = versions[0];
         return (
           <SectionCard
             key={document.id}
@@ -59,17 +92,30 @@ export default async function AdminDocumentsPage() {
               <div className="border-border/60 flex flex-wrap items-center justify-between gap-3 border-b px-6 py-4">
                 <div className="min-w-0">
                   <h2 className="flex flex-wrap items-center gap-2 text-base font-semibold">
-                    <span className="truncate">{document.title}</span>
+                    <span className="truncate" dir="auto">
+                      {document.title}
+                    </span>
                     <Badge variant="secondary">v{document.version}</Badge>
                     {document.enabled ? null : (
                       <Badge variant="outline">{translate("disabled")}</Badge>
                     )}
                   </h2>
-                  <p className="text-muted-foreground mt-0.5 text-sm">
-                    {translate("signedBy", {
-                      count: document.signatureCount,
-                    })}
-                  </p>
+                  <div className="text-muted-foreground mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+                    {latestVersion ? (
+                      <span>
+                        {translate("lastUpdated", {
+                          name: latestVersion.createdByName ?? "—",
+                          date: formatDate(latestVersion.createdAt),
+                        })}
+                      </span>
+                    ) : null}
+                    <span className="tabular-nums">
+                      {translate("signatureSummary", {
+                        current: document.currentSignatureCount,
+                        stale: document.staleSignatureCount,
+                      })}
+                    </span>
+                  </div>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
                   <form action={toggleAgreementDocumentAction}>
@@ -92,9 +138,16 @@ export default async function AdminDocumentsPage() {
                   </form>
                   <ConfirmDialog
                     title={translate("deleteTitle")}
-                    description={translate("deleteDescription", {
-                      title: document.title,
-                    })}
+                    description={
+                      document.signatureCount > 0
+                        ? translate("deleteDescriptionWithSignatures", {
+                            title: document.title,
+                            count: document.signatureCount,
+                          })
+                        : translate("deleteDescription", {
+                            title: document.title,
+                          })
+                    }
                     formId={`delete-document-${document.id}`}
                   >
                     <Button
@@ -122,11 +175,12 @@ export default async function AdminDocumentsPage() {
             }
           >
             <div className="flex flex-col gap-4">
-              <AgreementDocForm
+              <DocumentEditorPanel
                 documentId={document.id}
                 title={document.title}
                 bodyMarkdown={document.bodyMarkdown}
                 version={document.version}
+                currentSignatureCount={document.currentSignatureCount}
               />
 
               <details className="text-sm">
@@ -134,7 +188,12 @@ export default async function AdminDocumentsPage() {
                   {translate("versionHistory", { count: versions.length })}
                 </summary>
                 <div className="mt-2">
-                  <VersionHistoryTable rows={versions} />
+                  <VersionHistoryTable
+                    rows={versions.map((version) => ({
+                      ...version,
+                      createdLabel: formatDate(version.createdAt),
+                    }))}
+                  />
                 </div>
               </details>
             </div>
@@ -142,13 +201,15 @@ export default async function AdminDocumentsPage() {
         );
       })}
 
-      <SectionCard
-        className="border-dashed"
-        title={translate("addTitle")}
-        description={translate("addDescription")}
-      >
-        <AddDocumentForm />
-      </SectionCard>
+      <div id="add-document" className="scroll-mt-6">
+        <SectionCard
+          className="border-dashed"
+          title={translate("addTitle")}
+          description={translate("addDescription")}
+        >
+          <AddDocumentForm />
+        </SectionCard>
+      </div>
     </div>
   );
 }
@@ -160,8 +221,9 @@ async function VersionHistoryTable({
     id: string;
     version: number;
     title: string;
-    createdAt: Date;
+    createdLabel: string;
     createdByName: string | null;
+    signatureCount: number;
   }[];
 }) {
   const translate = await getTranslations("Admin.documents");
@@ -172,16 +234,24 @@ async function VersionHistoryTable({
           <TableRow>
             <TableHead>{translate("columns.version")}</TableHead>
             <TableHead>{translate("columns.title")}</TableHead>
+            <TableHead>{translate("columns.created")}</TableHead>
             <TableHead>{translate("columns.savedBy")}</TableHead>
+            <TableHead className="text-end">
+              {translate("columns.signatures")}
+            </TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
           {rows.map((row) => (
             <TableRow key={row.id}>
               <TableCell>v{row.version}</TableCell>
-              <TableCell>{row.title}</TableCell>
+              <TableCell dir="auto">{row.title}</TableCell>
+              <TableCell className="tabular-nums">{row.createdLabel}</TableCell>
               <TableCell className="text-muted-foreground">
                 {row.createdByName ?? "—"}
+              </TableCell>
+              <TableCell className="text-end tabular-nums">
+                {row.signatureCount}
               </TableCell>
             </TableRow>
           ))}

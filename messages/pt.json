@@ -2183,7 +2183,9 @@
       "columns": {
         "version": "Versão",
         "title": "Título",
-        "savedBy": "Salvo por"
+        "savedBy": "Salvo por",
+        "created": "Created",
+        "signatures": "Signatures"
       },
       "addTitle": "Adicionar um documento",
       "addDescription": "Um novo acordo começa na versão 0 — sua primeira edição torna-se a versão 1. Os membros o veem pelo título.",
@@ -2196,14 +2198,23 @@
         "saveVersion": "Salvar como versão {version}",
         "newTitlePlaceholder": "por exemplo Código de Conduta",
         "adding": "Adicionando…",
-        "add": "Adicionar documento"
+        "add": "Adicionar documento",
+        "staleWarning": "Saving creates version {version} as a new immutable version. {count, plural, one {# member who signed the current version} other {# members who signed the current version}} will need to re-sign.",
+        "versionNotice": "Saving creates version {version} as a new immutable version; earlier versions and their signatures stay in history."
       },
       "errors": {
         "titleRequired": "Dê um título ao documento.",
         "bodyRequired": "O corpo do documento não pode estar vazio.",
         "added": "Documento adicionado (versão 0) — os membros podem assiná-lo agora.",
         "saved": "Salvo como versão {version} — os membros devem assinar novamente a nova versão."
-      }
+      },
+      "lastUpdated": "Last updated by {name} · {date}",
+      "signatureSummary": "{current} current · {stale} re-sign",
+      "editDocument": "Edit document",
+      "previewDocument": "Preview document",
+      "complianceLink": "Compliance",
+      "newDocument": "New document",
+      "deleteDescriptionWithSignatures": "\"{title}\" has {count, plural, one {# signature} other {# signatures}}. Deleting it removes the document, all versions and every signature, and compliance records recalculate for affected members. Disable it instead if you only want to hide it."
     },
     "verifications": {
       "metaTitle": "[object Object] — Verificações",

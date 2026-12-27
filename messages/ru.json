@@ -2183,7 +2183,9 @@
       "columns": {
         "version": "Версия",
         "title": "Заголовок",
-        "savedBy": "Сохранено"
+        "savedBy": "Сохранено",
+        "created": "Created",
+        "signatures": "Signatures"
       },
       "addTitle": "Добавить документ",
       "addDescription": "Новое соглашение начинается с версии 0 — его первое изменение становится версией 1. Участники видят его по названию.",
@@ -2196,14 +2198,23 @@
         "saveVersion": "Сохранить как версию {version}",
         "newTitlePlaceholder": "например Нормы поведения",
         "adding": "Добавление…",
-        "add": "Добавить документ"
+        "add": "Добавить документ",
+        "staleWarning": "Saving creates version {version} as a new immutable version. {count, plural, one {# member who signed the current version} other {# members who signed the current version}} will need to re-sign.",
+        "versionNotice": "Saving creates version {version} as a new immutable version; earlier versions and their signatures stay in history."
       },
       "errors": {
         "titleRequired": "Дайте документу название.",
         "bodyRequired": "Тело документа не может быть пустым.",
         "added": "Документ добавлен (версия 0) — участники могут подписать его сейчас.",
         "saved": "Сохранено как версия {version} — участники должны повторно подписать новую версию."
-      }
+      },
+      "lastUpdated": "Last updated by {name} · {date}",
+      "signatureSummary": "{current} current · {stale} re-sign",
+      "editDocument": "Edit document",
+      "previewDocument": "Preview document",
+      "complianceLink": "Compliance",
+      "newDocument": "New document",
+      "deleteDescriptionWithSignatures": "\"{title}\" has {count, plural, one {# signature} other {# signatures}}. Deleting it removes the document, all versions and every signature, and compliance records recalculate for affected members. Disable it instead if you only want to hide it."
     },
     "verifications": {
       "metaTitle": "[object Object] — Проверки",

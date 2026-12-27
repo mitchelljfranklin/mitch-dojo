@@ -2183,7 +2183,9 @@
       "columns": {
         "version": "版本",
         "title": "标题",
-        "savedBy": "保存者"
+        "savedBy": "保存者",
+        "created": "Created",
+        "signatures": "Signatures"
       },
       "addTitle": "添加文档",
       "addDescription": "新协议从版本 0 开始 - 其第一次编辑成为版本 1。成员通过其标题查看它。",
@@ -2196,14 +2198,23 @@
         "saveVersion": "另存为版本 {version}",
         "newTitlePlaceholder": "例如行为守则",
         "adding": "添加...",
-        "add": "添加文档"
+        "add": "添加文档",
+        "staleWarning": "Saving creates version {version} as a new immutable version. {count, plural, one {# member who signed the current version} other {# members who signed the current version}} will need to re-sign.",
+        "versionNotice": "Saving creates version {version} as a new immutable version; earlier versions and their signatures stay in history."
       },
       "errors": {
         "titleRequired": "给文档一个标题。",
         "bodyRequired": "文档正文不能为空。",
         "added": "添加文档（版本 0）——成员现在可以签名。",
         "saved": "另存为版本 {version} — 成员必须重新签署新版本。"
-      }
+      },
+      "lastUpdated": "Last updated by {name} · {date}",
+      "signatureSummary": "{current} current · {stale} re-sign",
+      "editDocument": "Edit document",
+      "previewDocument": "Preview document",
+      "complianceLink": "Compliance",
+      "newDocument": "New document",
+      "deleteDescriptionWithSignatures": "\"{title}\" has {count, plural, one {# signature} other {# signatures}}. Deleting it removes the document, all versions and every signature, and compliance records recalculate for affected members. Disable it instead if you only want to hide it."
     },
     "verifications": {
       "metaTitle": "[object Object] — 验证",

@@ -1,5 +1,7 @@
 import { prisma } from "@/lib/prisma";
 
+import { summarizeDocumentSignatures } from "./agreement-summary";
+
 // Compliance documents: school-managed agreements (privacy notice, informed
 // consent, safety expectations — or anything else a school adds). The count
 // is not fixed: documents can be added, renamed (the title IS the display
@@ -19,6 +21,8 @@ export type ActiveDocument = {
   enabled: boolean;
   version: number;
   signatureCount: number;
+  currentSignatureCount: number;
+  staleSignatureCount: number;
 };
 
 // All documents in display order (creation order). `enabledOnly` trims to
@@ -29,16 +33,24 @@ export async function listDocuments(
   const rows = await prisma.agreementDocument.findMany({
     where: enabledOnly ? { enabled: true } : undefined,
     orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
-    include: { _count: { select: { signatures: true } } },
+    include: { signatures: { select: { version: true } } },
   });
-  return rows.map((row) => ({
-    id: row.id,
-    title: row.title,
-    bodyMarkdown: row.bodyMarkdown,
-    enabled: row.enabled,
-    version: row.version,
-    signatureCount: row._count.signatures,
-  }));
+  return rows.map((row) => {
+    const summary = summarizeDocumentSignatures(
+      row.version,
+      row.signatures.map((signature) => signature.version),
+    );
+    return {
+      id: row.id,
+      title: row.title,
+      bodyMarkdown: row.bodyMarkdown,
+      enabled: row.enabled,
+      version: row.version,
+      signatureCount: summary.total,
+      currentSignatureCount: summary.current,
+      staleSignatureCount: summary.stale,
+    };
+  });
 }
 
 export async function getAgreementDocumentById(
@@ -46,16 +58,22 @@ export async function getAgreementDocumentById(
 ): Promise<ActiveDocument | null> {
   const row = await prisma.agreementDocument.findUnique({
     where: { id: documentId },
-    include: { _count: { select: { signatures: true } } },
+    include: { signatures: { select: { version: true } } },
   });
   if (!row) return null;
+  const summary = summarizeDocumentSignatures(
+    row.version,
+    row.signatures.map((signature) => signature.version),
+  );
   return {
     id: row.id,
     title: row.title,
     bodyMarkdown: row.bodyMarkdown,
     enabled: row.enabled,
     version: row.version,
-    signatureCount: row._count.signatures,
+    signatureCount: summary.total,
+    currentSignatureCount: summary.current,
+    staleSignatureCount: summary.stale,
   };
 }
 
@@ -65,22 +83,37 @@ export type DocumentVersionRow = {
   title: string;
   createdAt: Date;
   createdByName: string | null;
+  signatureCount: number;
 };
 
 export async function listDocumentVersions(
   documentId: string,
 ): Promise<DocumentVersionRow[]> {
-  const rows = await prisma.agreementVersion.findMany({
-    where: { documentId },
-    orderBy: { version: "desc" },
-    include: { createdBy: { select: { name: true } } },
-  });
+  const [rows, signatures] = await Promise.all([
+    prisma.agreementVersion.findMany({
+      where: { documentId },
+      orderBy: { version: "desc" },
+      include: { createdBy: { select: { name: true } } },
+    }),
+    prisma.studentAgreement.findMany({
+      where: { documentId },
+      select: { version: true },
+    }),
+  ]);
+  const countByVersion = new Map<number, number>();
+  for (const signature of signatures) {
+    countByVersion.set(
+      signature.version,
+      (countByVersion.get(signature.version) ?? 0) + 1,
+    );
+  }
   return rows.map((row) => ({
     id: row.id,
     version: row.version,
     title: row.title,
     createdAt: row.createdAt,
     createdByName: row.createdBy?.name ?? null,
+    signatureCount: countByVersion.get(row.version) ?? 0,
   }));
 }
 

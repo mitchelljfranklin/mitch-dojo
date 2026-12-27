@@ -2183,7 +2183,9 @@
       "columns": {
         "version": "إصدار",
         "title": "عنوان",
-        "savedBy": "تم الحفظ بواسطة"
+        "savedBy": "تم الحفظ بواسطة",
+        "created": "Created",
+        "signatures": "Signatures"
       },
       "addTitle": "أضف مستندًا",
       "addDescription": "تبدأ الاتفاقية الجديدة عند الإصدار 0 — ويصبح التعديل الأول لها هو الإصدار 1. ويشاهدها الأعضاء من خلال عنوانها.",
@@ -2196,14 +2198,23 @@
         "saveVersion": "حفظ كإصدار {version}",
         "newTitlePlaceholder": "على سبيل المثال مدونة لقواعد السلوك",
         "adding": "جارٍ الإضافة…",
-        "add": "أضف وثيقة"
+        "add": "أضف وثيقة",
+        "staleWarning": "Saving creates version {version} as a new immutable version. {count, plural, one {# member who signed the current version} other {# members who signed the current version}} will need to re-sign.",
+        "versionNotice": "Saving creates version {version} as a new immutable version; earlier versions and their signatures stay in history."
       },
       "errors": {
         "titleRequired": "أعط الوثيقة عنوانا.",
         "bodyRequired": "لا يمكن أن يكون نص المستند فارغًا.",
         "added": "تمت إضافة المستند (الإصدار 0) — يمكن للأعضاء التوقيع عليه الآن.",
         "saved": "تم الحفظ كإصدار {version} - يجب على الأعضاء إعادة التوقيع على الإصدار الجديد."
-      }
+      },
+      "lastUpdated": "Last updated by {name} · {date}",
+      "signatureSummary": "{current} current · {stale} re-sign",
+      "editDocument": "Edit document",
+      "previewDocument": "Preview document",
+      "complianceLink": "Compliance",
+      "newDocument": "New document",
+      "deleteDescriptionWithSignatures": "\"{title}\" has {count, plural, one {# signature} other {# signatures}}. Deleting it removes the document, all versions and every signature, and compliance records recalculate for affected members. Disable it instead if you only want to hide it."
     },
     "verifications": {
       "metaTitle": "[object Object] — التحقق",

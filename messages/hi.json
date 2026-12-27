@@ -2183,7 +2183,9 @@
       "columns": {
         "version": "संस्करण",
         "title": "शीर्षक",
-        "savedBy": "द्वारा सहेजा गया"
+        "savedBy": "द्वारा सहेजा गया",
+        "created": "Created",
+        "signatures": "Signatures"
       },
       "addTitle": "एक दस्तावेज़ जोड़ें",
       "addDescription": "एक नया अनुबंध संस्करण 0 से शुरू होता है - इसका पहला संपादन संस्करण 1 बन जाता है। सदस्य इसे इसके शीर्षक से देखते हैं।",
@@ -2196,14 +2198,23 @@
         "saveVersion": "संस्करण के रूप में सहेजें {version}",
         "newTitlePlaceholder": "जैसे आचार संहिता",
         "adding": "जोड़ा जा रहा है...",
-        "add": "दस्तावेज़ जोड़ें"
+        "add": "दस्तावेज़ जोड़ें",
+        "staleWarning": "Saving creates version {version} as a new immutable version. {count, plural, one {# member who signed the current version} other {# members who signed the current version}} will need to re-sign.",
+        "versionNotice": "Saving creates version {version} as a new immutable version; earlier versions and their signatures stay in history."
       },
       "errors": {
         "titleRequired": "दस्तावेज़ को एक शीर्षक दें.",
         "bodyRequired": "दस्तावेज़ का मुख्य भाग खाली नहीं हो सकता.",
         "added": "दस्तावेज़ जोड़ा गया (संस्करण 0) - सदस्य अब इस पर हस्ताक्षर कर सकते हैं।",
         "saved": "संस्करण के रूप में सहेजा गया {version} - सदस्यों को नए संस्करण पर फिर से हस्ताक्षर करना होगा।"
-      }
+      },
+      "lastUpdated": "Last updated by {name} · {date}",
+      "signatureSummary": "{current} current · {stale} re-sign",
+      "editDocument": "Edit document",
+      "previewDocument": "Preview document",
+      "complianceLink": "Compliance",
+      "newDocument": "New document",
+      "deleteDescriptionWithSignatures": "\"{title}\" has {count, plural, one {# signature} other {# signatures}}. Deleting it removes the document, all versions and every signature, and compliance records recalculate for affected members. Disable it instead if you only want to hide it."
     },
     "verifications": {
       "metaTitle": "[object Object] — सत्यापन",

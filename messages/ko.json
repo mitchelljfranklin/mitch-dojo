@@ -2183,7 +2183,9 @@
       "columns": {
         "version": "버전",
         "title": "제목",
-        "savedBy": "저장한 사람"
+        "savedBy": "저장한 사람",
+        "created": "Created",
+        "signatures": "Signatures"
       },
       "addTitle": "문서 추가",
       "addDescription": "새 계약은 버전 0에서 시작됩니다. 첫 번째 편집은 버전 1이 됩니다. 회원은 제목으로 계약을 볼 수 있습니다.",
@@ -2196,14 +2198,23 @@
         "saveVersion": "버전으로 저장 {version}",
         "newTitlePlaceholder": "예를 들어 행동강령",
         "adding": "첨가…",
-        "add": "문서 추가"
+        "add": "문서 추가",
+        "staleWarning": "Saving creates version {version} as a new immutable version. {count, plural, one {# member who signed the current version} other {# members who signed the current version}} will need to re-sign.",
+        "versionNotice": "Saving creates version {version} as a new immutable version; earlier versions and their signatures stay in history."
       },
       "errors": {
         "titleRequired": "문서에 제목을 지정하십시오.",
         "bodyRequired": "문서 본문은 비워둘 수 없습니다.",
         "added": "문서 추가됨(버전 0) — 회원이 지금 서명할 수 있습니다.",
         "saved": "버전으로 저장됨 {version} — 회원은 새 버전에 다시 서명해야 합니다."
-      }
+      },
+      "lastUpdated": "Last updated by {name} · {date}",
+      "signatureSummary": "{current} current · {stale} re-sign",
+      "editDocument": "Edit document",
+      "previewDocument": "Preview document",
+      "complianceLink": "Compliance",
+      "newDocument": "New document",
+      "deleteDescriptionWithSignatures": "\"{title}\" has {count, plural, one {# signature} other {# signatures}}. Deleting it removes the document, all versions and every signature, and compliance records recalculate for affected members. Disable it instead if you only want to hide it."
     },
     "verifications": {
       "metaTitle": "[object Object] — 검증",

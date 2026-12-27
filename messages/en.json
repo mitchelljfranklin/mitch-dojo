@@ -2183,7 +2183,9 @@
       "columns": {
         "version": "Version",
         "title": "Title",
-        "savedBy": "Saved by"
+        "savedBy": "Saved by",
+        "created": "Created",
+        "signatures": "Signatures"
       },
       "addTitle": "Add a document",
       "addDescription": "A new agreement starts at version 0 — its first edit becomes version 1. Members see it by its title.",
@@ -2196,14 +2198,23 @@
         "saveVersion": "Save as version {version}",
         "newTitlePlaceholder": "e.g. Code of conduct",
         "adding": "Adding…",
-        "add": "Add document"
+        "add": "Add document",
+        "staleWarning": "Saving creates version {version} as a new immutable version. {count, plural, one {# member who signed the current version} other {# members who signed the current version}} will need to re-sign.",
+        "versionNotice": "Saving creates version {version} as a new immutable version; earlier versions and their signatures stay in history."
       },
       "errors": {
         "titleRequired": "Give the document a title.",
         "bodyRequired": "The document body cannot be empty.",
         "added": "Document added (version 0) — members can sign it now.",
         "saved": "Saved as version {version} — members must re-sign the new version."
-      }
+      },
+      "lastUpdated": "Last updated by {name} · {date}",
+      "signatureSummary": "{current} current · {stale} re-sign",
+      "editDocument": "Edit document",
+      "previewDocument": "Preview document",
+      "complianceLink": "Compliance",
+      "newDocument": "New document",
+      "deleteDescriptionWithSignatures": "\"{title}\" has {count, plural, one {# signature} other {# signatures}}. Deleting it removes the document, all versions and every signature, and compliance records recalculate for affected members. Disable it instead if you only want to hide it."
     },
     "verifications": {
       "metaTitle": "Admin — Verifications",
