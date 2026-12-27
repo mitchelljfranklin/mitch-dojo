@@ -25,13 +25,27 @@ Invites expire after 14 days. A pending invite can be revoked from the student's
 
 ## Sign-in options
 
-The learner sign-in page supports all three paths at once:
+The learner sign-in page (`/learn/login`) shares the centered `LearnAuthCard` shell with invite acceptance, password reset and magic-link sign-in. Its copy points learners to "Use the email address your dojo invited. Staff accounts sign in at the main login." and notes that new learners open the invite link from their dojo email to create a password.
 
-- **Email and password** — set when the invite is accepted; changed from **Your account**.
+A mode switch chooses between the password form (the default) and **Email me a sign-in link instead**:
+
+- **Password** — email and password set when the invite is accepted; changed from **Your account**. **Forgot password?** leads to the reset flow.
+- **Email me a sign-in link** — explains that no password is needed, that a single-use link is emailed to the invited address, that it expires in 15 minutes, and to check the spam/junk folder if it doesn't arrive. The form only validates the email address (no password error).
 - **Single sign-on** — Microsoft, Google, or the school's custom OIDC provider, using the same provider configuration as staff SSO.
-- **Email me a sign-in link** — a one-time link valid for 15 minutes.
+
+The invite acceptance, forgot-password, reset-password and magic-link pages use the same constrained card and consistent success/error callouts.
 
 SSO is invite-only too: an unknown email is never auto-provisioned. Signing in with an IdP only works when the email it reports matches an existing learner account or a pending invite; an identity the IdP explicitly marks as unverified is rejected.
+
+### Your account
+
+The learner **Your account** page (`/learn/account`) stays on the same constrained learning shell and shows:
+
+- **Profile** — email, name, **Password** state (*Password set* or *Sign-in link only*), and **Last sign-in** (recorded when the account signs in; shows "Not recorded yet" for new accounts), with **Open member portal** and **Sign out**.
+- **Linked members** — the students the account or its household can open, each tagged *Student* or *Guardian* (household-linked students are tagged *Guardian*), with a line naming the linked household(s).
+- **Password** — set a password or change it (current password required only when one is already set; 12+ characters), cleared after a successful save.
+
+The account page keeps the standard page header inside the constrained learning layout rather than the single-column `LearnAuthCard` because it carries two columns; it exposes no staff settings or admin links.
 
 ## Disabling or deleting an account
 

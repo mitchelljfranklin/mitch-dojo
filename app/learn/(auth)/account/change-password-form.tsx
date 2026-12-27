@@ -46,7 +46,7 @@ export function ChangePasswordForm({ hasPassword }: { hasPassword: boolean }) {
         </FormField>
       ) : (
         <p className="text-muted-foreground text-sm">
-          {translate("passwordSubtitle")}
+          {translate("passwordNotSet")}
         </p>
       )}
       <FormField label={translate("newPassword")} htmlFor="new-password">

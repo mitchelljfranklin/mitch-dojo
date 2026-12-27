@@ -3269,7 +3269,7 @@
   "Learner": {
     "login": {
       "title": "लर्निंग पोर्टल",
-      "subtitle": "अपने लर्निंग पोर्टल में साइन इन करें।",
+      "subtitle": "Use the email address your dojo invited. Staff accounts sign in at the main login.",
       "email": "ईमेल",
       "password": "पासवर्ड",
       "signIn": "साइन इन",
@@ -3291,7 +3291,13 @@
       "ssoFailed": "वह साइन-इन पूरा नहीं हो सका। अपने डोजो से आमंत्रण माँगें, या अपने ईमेल और पासवर्ड का उपयोग करें।",
       "signedInAs": "{email} के रूप में साइन इन हैं।",
       "signOut": "साइन आउट",
-      "continue": "जारी रखें"
+      "continue": "जारी रखें",
+      "modeLabel": "Sign-in method",
+      "modePassword": "Password",
+      "modeMagic": "Email me a sign-in link instead",
+      "magicPurpose": "No password needed — we'll email you a single-use sign-in link to the address your dojo invited.",
+      "magicNote": "The link expires in 15 minutes. If it hasn't arrived, check your spam or junk folder.",
+      "inviteNote": "New learner? Open the invite link from your dojo email to create your password."
     },
     "invite": {
       "title": "लर्निंग पोर्टल से जुड़ें",
@@ -3375,7 +3381,17 @@
       "invalidPassword": "कम से कम 12 अक्षरों वाला पासवर्ड उपयोग करें।",
       "wrongPassword": "वर्तमान पासवर्ड गलत है।",
       "passwordSaved": "पासवर्ड अपडेट हो गया।",
-      "tooMany": "बहुत अधिक प्रयास। कृपया थोड़ी देर रुककर फिर से प्रयास करें।"
+      "tooMany": "बहुत अधिक प्रयास। कृपया थोड़ी देर रुककर फिर से प्रयास करें।",
+      "passwordStatus": "Password",
+      "passwordSet": "Password set",
+      "passwordLinkOnly": "Sign-in link only",
+      "passwordNotSet": "No password is set yet. Set one below to sign in with email and password.",
+      "lastSignIn": "Last sign-in",
+      "lastSignInNever": "Not recorded yet",
+      "membersHouseholdContext": "Linked through household: {households}.",
+      "membersDirectContext": "These students are linked directly to your account.",
+      "relationshipSelf": "Student",
+      "relationshipGuardian": "Guardian"
     }
   },
   "LearningInvite": {

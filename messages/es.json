@@ -3269,7 +3269,7 @@
   "Learner": {
     "login": {
       "title": "Portal de aprendizaje",
-      "subtitle": "Inicia sesión en tu portal de aprendizaje.",
+      "subtitle": "Use the email address your dojo invited. Staff accounts sign in at the main login.",
       "email": "Correo electrónico",
       "password": "Contraseña",
       "signIn": "Iniciar sesión",
@@ -3291,7 +3291,13 @@
       "ssoFailed": "No se pudo completar ese inicio de sesión. Pide una invitación a tu dojo o usa tu correo y contraseña.",
       "signedInAs": "Sesión iniciada como {email}.",
       "signOut": "Cerrar sesión",
-      "continue": "Continuar"
+      "continue": "Continuar",
+      "modeLabel": "Sign-in method",
+      "modePassword": "Password",
+      "modeMagic": "Email me a sign-in link instead",
+      "magicPurpose": "No password needed — we'll email you a single-use sign-in link to the address your dojo invited.",
+      "magicNote": "The link expires in 15 minutes. If it hasn't arrived, check your spam or junk folder.",
+      "inviteNote": "New learner? Open the invite link from your dojo email to create your password."
     },
     "invite": {
       "title": "Únete al portal de aprendizaje",
@@ -3375,7 +3381,17 @@
       "invalidPassword": "Usa una contraseña de al menos 12 caracteres.",
       "wrongPassword": "La contraseña actual es incorrecta.",
       "passwordSaved": "Contraseña actualizada.",
-      "tooMany": "Demasiados intentos. Espera un momento e inténtalo de nuevo."
+      "tooMany": "Demasiados intentos. Espera un momento e inténtalo de nuevo.",
+      "passwordStatus": "Password",
+      "passwordSet": "Password set",
+      "passwordLinkOnly": "Sign-in link only",
+      "passwordNotSet": "No password is set yet. Set one below to sign in with email and password.",
+      "lastSignIn": "Last sign-in",
+      "lastSignInNever": "Not recorded yet",
+      "membersHouseholdContext": "Linked through household: {households}.",
+      "membersDirectContext": "These students are linked directly to your account.",
+      "relationshipSelf": "Student",
+      "relationshipGuardian": "Guardian"
     }
   },
   "LearningInvite": {

@@ -3269,7 +3269,7 @@
   "Learner": {
     "login": {
       "title": "학습 포털",
-      "subtitle": "학습 포털에 로그인합니다.",
+      "subtitle": "Use the email address your dojo invited. Staff accounts sign in at the main login.",
       "email": "이메일",
       "password": "비밀번호",
       "signIn": "로그인",
@@ -3291,7 +3291,13 @@
       "ssoFailed": "로그인을 완료할 수 없습니다. 도장에 초대를 요청하거나 이메일과 비밀번호를 사용하세요.",
       "signedInAs": "{email} 계정으로 로그인되었습니다.",
       "signOut": "로그아웃",
-      "continue": "계속"
+      "continue": "계속",
+      "modeLabel": "Sign-in method",
+      "modePassword": "Password",
+      "modeMagic": "Email me a sign-in link instead",
+      "magicPurpose": "No password needed — we'll email you a single-use sign-in link to the address your dojo invited.",
+      "magicNote": "The link expires in 15 minutes. If it hasn't arrived, check your spam or junk folder.",
+      "inviteNote": "New learner? Open the invite link from your dojo email to create your password."
     },
     "invite": {
       "title": "학습 포털 가입",
@@ -3375,7 +3381,17 @@
       "invalidPassword": "비밀번호는 12자 이상이어야 합니다.",
       "wrongPassword": "현재 비밀번호가 올바르지 않습니다.",
       "passwordSaved": "비밀번호를 변경했습니다.",
-      "tooMany": "시도 횟수가 너무 많습니다. 잠시 후 다시 시도하세요."
+      "tooMany": "시도 횟수가 너무 많습니다. 잠시 후 다시 시도하세요.",
+      "passwordStatus": "Password",
+      "passwordSet": "Password set",
+      "passwordLinkOnly": "Sign-in link only",
+      "passwordNotSet": "No password is set yet. Set one below to sign in with email and password.",
+      "lastSignIn": "Last sign-in",
+      "lastSignInNever": "Not recorded yet",
+      "membersHouseholdContext": "Linked through household: {households}.",
+      "membersDirectContext": "These students are linked directly to your account.",
+      "relationshipSelf": "Student",
+      "relationshipGuardian": "Guardian"
     }
   },
   "LearningInvite": {

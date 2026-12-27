@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { ArrowRight, LogIn, LogOut, Send } from "lucide-react";
 
 import { ActionForm } from "@/components/action-form";
+import { InfoCallout } from "@/components/info-callout";
 import { Button } from "@/components/ui/button";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { Input } from "@/components/ui/input";
@@ -49,6 +50,7 @@ export function LearnerLoginForm({
   // email so a failed sign-in does not force the learner to retype it.
   const [email, setEmail] = useState("");
   const [magicEmail, setMagicEmail] = useState("");
+  const [mode, setMode] = useState<"password" | "magic">("password");
 
   if (signedInEmail) {
     return (
@@ -79,93 +81,118 @@ export function LearnerLoginForm({
 
   return (
     <div className="flex flex-col gap-5">
-      <ActionForm action={formAction} className="flex flex-col gap-3">
-        <input type="hidden" name="next" value={next} />
-        <FormField label={translate("email")} htmlFor="learner-email">
-          <Input
-            id="learner-email"
-            name="email"
-            type="email"
-            dir="auto"
-            autoComplete="email"
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
-            required
-          />
-        </FormField>
-        <FormField label={translate("password")} htmlFor="learner-password">
-          <Input
-            id="learner-password"
-            name="password"
-            type="password"
-            autoComplete="current-password"
-            required
-          />
-        </FormField>
-        {state && "error" in state ? (
-          <p className="text-destructive-text text-sm" role="alert">
-            {state.error}
-          </p>
-        ) : null}
-        <SubmitButton
-          type="submit"
-          pending={isPending}
-          icon={<LogIn className="size-4" aria-hidden="true" />}
+      <div
+        role="group"
+        aria-label={translate("modeLabel")}
+        className="grid grid-cols-2 gap-2"
+      >
+        <Button
+          type="button"
+          size="sm"
+          variant={mode === "password" ? "default" : "outline"}
+          aria-pressed={mode === "password"}
+          onClick={() => setMode("password")}
         >
-          {isPending ? translate("signingIn") : translate("signIn")}
-        </SubmitButton>
-        <div className="flex justify-end">
-          <TextLink
-            href="/learn/auth/forgot"
-            variant="muted"
-            className="text-xs"
-          >
-            {translate("forgot")}
-          </TextLink>
-        </div>
-      </ActionForm>
+          {translate("modePassword")}
+        </Button>
+        <Button
+          type="button"
+          size="sm"
+          variant={mode === "magic" ? "default" : "outline"}
+          aria-pressed={mode === "magic"}
+          onClick={() => setMode("magic")}
+        >
+          {translate("modeMagic")}
+        </Button>
+      </div>
 
-      <details className="rounded-lg border p-3">
-        <summary className="cursor-pointer text-sm font-medium">
-          {translate("magicTitle")}
-        </summary>
-        <ActionForm action={magicAction} className="mt-3 flex flex-col gap-3">
-          <p className="text-muted-foreground text-xs">
-            {translate("magicHint")}
-          </p>
-          <FormField label={translate("email")} htmlFor="learner-magic-email">
+      {mode === "password" ? (
+        <ActionForm action={formAction} className="flex flex-col gap-3">
+          <input type="hidden" name="next" value={next} />
+          <FormField label={translate("email")} htmlFor="learner-email">
             <Input
-              id="learner-magic-email"
+              id="learner-email"
               name="email"
               type="email"
               dir="auto"
               autoComplete="email"
-              value={magicEmail}
-              onChange={(event) => setMagicEmail(event.target.value)}
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
               required
             />
           </FormField>
-          {magicState && "error" in magicState ? (
+          <FormField label={translate("password")} htmlFor="learner-password">
+            <Input
+              id="learner-password"
+              name="password"
+              type="password"
+              autoComplete="current-password"
+              required
+            />
+          </FormField>
+          {state && "error" in state ? (
             <p className="text-destructive-text text-sm" role="alert">
-              {magicState.error}
-            </p>
-          ) : null}
-          {magicState && "ok" in magicState ? (
-            <p className="text-success-text text-sm" role="status">
-              {magicState.message}
+              {state.error}
             </p>
           ) : null}
           <SubmitButton
             type="submit"
-            size="sm"
-            variant="secondary"
-            pending={isMagicPending}
-            icon={<Send className="size-4" aria-hidden="true" />}
+            pending={isPending}
+            icon={<LogIn className="size-4" aria-hidden="true" />}
           >
-            {isMagicPending ? translate("sending") : translate("magicSend")}
+            {isPending ? translate("signingIn") : translate("signIn")}
           </SubmitButton>
+          <div className="flex justify-end">
+            <TextLink
+              href="/learn/auth/forgot"
+              variant="muted"
+              className="text-xs"
+            >
+              {translate("forgot")}
+            </TextLink>
+          </div>
         </ActionForm>
-      </details>
+      ) : (
+        <div className="flex flex-col gap-3">
+          <InfoCallout tone="info">{translate("magicPurpose")}</InfoCallout>
+          <ActionForm action={magicAction} className="flex flex-col gap-3">
+            <FormField label={translate("email")} htmlFor="learner-magic-email">
+              <Input
+                id="learner-magic-email"
+                name="email"
+                type="email"
+                dir="auto"
+                autoComplete="email"
+                value={magicEmail}
+                onChange={(event) => setMagicEmail(event.target.value)}
+                required
+              />
+            </FormField>
+            {magicState && "error" in magicState ? (
+              <p className="text-destructive-text text-sm" role="alert">
+                {magicState.error}
+              </p>
+            ) : null}
+            {magicState && "ok" in magicState ? (
+              <p className="text-success-text text-sm" role="status">
+                {magicState.message}
+              </p>
+            ) : null}
+            <SubmitButton
+              type="submit"
+              pending={isMagicPending}
+              icon={<Send className="size-4" aria-hidden="true" />}
+            >
+              {isMagicPending ? translate("sending") : translate("magicSend")}
+            </SubmitButton>
+          </ActionForm>
+          <p className="text-muted-foreground text-xs">
+            {translate("magicNote")}
+          </p>
+        </div>
+      )}
+
+      <InfoCallout tone="neutral">{translate("inviteNote")}</InfoCallout>
 
       {ssoButtons.length > 0 ? (
         <>

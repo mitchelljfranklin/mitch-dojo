@@ -198,6 +198,84 @@ export async function listAccessibleStudents(
   );
 }
 
+export type LearnerAccountScopeStudent = {
+  id: string;
+  firstName: string;
+  lastName: string;
+  relationship: "SELF" | "GUARDIAN";
+  viaHousehold: boolean;
+};
+
+export type LearnerAccountScope = {
+  householdNames: string[];
+  students: LearnerAccountScopeStudent[];
+};
+
+// Linked students plus the households behind them, for the learner account
+// page's "what this account can open" context.
+export async function getLearnerAccountScope(
+  accountId: string,
+): Promise<LearnerAccountScope> {
+  const [directLinks, householdLinks] = await Promise.all([
+    prisma.learnerAccountStudent.findMany({
+      where: { accountId },
+      select: {
+        relationship: true,
+        student: {
+          select: { id: true, firstName: true, lastName: true },
+        },
+      },
+    }),
+    prisma.learnerAccountHousehold.findMany({
+      where: { accountId },
+      select: {
+        household: {
+          select: {
+            name: true,
+            students: {
+              select: { id: true, firstName: true, lastName: true },
+            },
+          },
+        },
+      },
+    }),
+  ]);
+
+  const byId = new Map<string, LearnerAccountScopeStudent>();
+  for (const link of directLinks) {
+    byId.set(link.student.id, {
+      ...link.student,
+      relationship: link.relationship,
+      viaHousehold: false,
+    });
+  }
+  for (const link of householdLinks) {
+    for (const student of link.household.students) {
+      const existing = byId.get(student.id);
+      if (existing) {
+        existing.viaHousehold = true;
+      } else {
+        byId.set(student.id, {
+          ...student,
+          relationship: "GUARDIAN",
+          viaHousehold: true,
+        });
+      }
+    }
+  }
+
+  return {
+    householdNames: householdLinks
+      .map((link) => link.household.name)
+      .sort((a, b) => a.localeCompare(b)),
+    students: [...byId.values()].sort((a, b) =>
+      `${a.lastName} ${a.firstName}`.localeCompare(
+        `${b.lastName} ${b.firstName}`,
+      ),
+    ),
+  };
+}
+
 export async function accountCanAccessStudent(
   accountId: string,
   studentId: string,

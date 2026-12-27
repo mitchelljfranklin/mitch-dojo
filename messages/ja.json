@@ -3269,7 +3269,7 @@
   "Learner": {
     "login": {
       "title": "学習ポータル",
-      "subtitle": "学習ポータルにサインインします。",
+      "subtitle": "Use the email address your dojo invited. Staff accounts sign in at the main login.",
       "email": "メールアドレス",
       "password": "パスワード",
       "signIn": "サインイン",
@@ -3291,7 +3291,13 @@
       "ssoFailed": "サインインを完了できませんでした。道場に招待を依頼するか、メールアドレスとパスワードをご利用ください。",
       "signedInAs": "{email} でサインインしています。",
       "signOut": "サインアウト",
-      "continue": "続行"
+      "continue": "続行",
+      "modeLabel": "Sign-in method",
+      "modePassword": "Password",
+      "modeMagic": "Email me a sign-in link instead",
+      "magicPurpose": "No password needed — we'll email you a single-use sign-in link to the address your dojo invited.",
+      "magicNote": "The link expires in 15 minutes. If it hasn't arrived, check your spam or junk folder.",
+      "inviteNote": "New learner? Open the invite link from your dojo email to create your password."
     },
     "invite": {
       "title": "学習ポータルに参加",
@@ -3375,7 +3381,17 @@
       "invalidPassword": "12文字以上のパスワードを設定してください。",
       "wrongPassword": "現在のパスワードが正しくありません。",
       "passwordSaved": "パスワードを更新しました。",
-      "tooMany": "試行回数が多すぎます。しばらく待ってからもう一度お試しください。"
+      "tooMany": "試行回数が多すぎます。しばらく待ってからもう一度お試しください。",
+      "passwordStatus": "Password",
+      "passwordSet": "Password set",
+      "passwordLinkOnly": "Sign-in link only",
+      "passwordNotSet": "No password is set yet. Set one below to sign in with email and password.",
+      "lastSignIn": "Last sign-in",
+      "lastSignInNever": "Not recorded yet",
+      "membersHouseholdContext": "Linked through household: {households}.",
+      "membersDirectContext": "These students are linked directly to your account.",
+      "relationshipSelf": "Student",
+      "relationshipGuardian": "Guardian"
     }
   },
   "LearningInvite": {

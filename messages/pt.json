@@ -3269,7 +3269,7 @@
   "Learner": {
     "login": {
       "title": "Portal de aprendizado",
-      "subtitle": "Entre no seu portal de aprendizado.",
+      "subtitle": "Use the email address your dojo invited. Staff accounts sign in at the main login.",
       "email": "E-mail",
       "password": "Senha",
       "signIn": "Entrar",
@@ -3291,7 +3291,13 @@
       "ssoFailed": "Não foi possível concluir esse acesso. Peça um convite ao seu dojo ou use seu e-mail e senha.",
       "signedInAs": "Conectado como {email}.",
       "signOut": "Sair",
-      "continue": "Continuar"
+      "continue": "Continuar",
+      "modeLabel": "Sign-in method",
+      "modePassword": "Password",
+      "modeMagic": "Email me a sign-in link instead",
+      "magicPurpose": "No password needed — we'll email you a single-use sign-in link to the address your dojo invited.",
+      "magicNote": "The link expires in 15 minutes. If it hasn't arrived, check your spam or junk folder.",
+      "inviteNote": "New learner? Open the invite link from your dojo email to create your password."
     },
     "invite": {
       "title": "Entre no portal de aprendizado",
@@ -3375,7 +3381,17 @@
       "invalidPassword": "Use uma senha com pelo menos 12 caracteres.",
       "wrongPassword": "A senha atual está incorreta.",
       "passwordSaved": "Senha atualizada.",
-      "tooMany": "Muitas tentativas. Aguarde um momento e tente novamente."
+      "tooMany": "Muitas tentativas. Aguarde um momento e tente novamente.",
+      "passwordStatus": "Password",
+      "passwordSet": "Password set",
+      "passwordLinkOnly": "Sign-in link only",
+      "passwordNotSet": "No password is set yet. Set one below to sign in with email and password.",
+      "lastSignIn": "Last sign-in",
+      "lastSignInNever": "Not recorded yet",
+      "membersHouseholdContext": "Linked through household: {households}.",
+      "membersDirectContext": "These students are linked directly to your account.",
+      "relationshipSelf": "Student",
+      "relationshipGuardian": "Guardian"
     }
   },
   "LearningInvite": {

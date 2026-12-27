@@ -3269,7 +3269,7 @@
   "Learner": {
     "login": {
       "title": "Learning portal",
-      "subtitle": "Sign in to your learning portal.",
+      "subtitle": "Use the email address your dojo invited. Staff accounts sign in at the main login.",
       "email": "Email",
       "password": "Password",
       "signIn": "Sign in",
@@ -3291,7 +3291,13 @@
       "ssoFailed": "That sign-in could not be completed. Ask your dojo for an invitation, or use your email and password.",
       "signedInAs": "Signed in as {email}.",
       "signOut": "Sign out",
-      "continue": "Continue"
+      "continue": "Continue",
+      "modeLabel": "Sign-in method",
+      "modePassword": "Password",
+      "modeMagic": "Email me a sign-in link instead",
+      "magicPurpose": "No password needed — we'll email you a single-use sign-in link to the address your dojo invited.",
+      "magicNote": "The link expires in 15 minutes. If it hasn't arrived, check your spam or junk folder.",
+      "inviteNote": "New learner? Open the invite link from your dojo email to create your password."
     },
     "invite": {
       "title": "Join the learning portal",
@@ -3375,7 +3381,17 @@
       "invalidPassword": "Use a password with at least 12 characters.",
       "wrongPassword": "The current password is incorrect.",
       "passwordSaved": "Password updated.",
-      "tooMany": "Too many attempts. Please wait a moment and try again."
+      "tooMany": "Too many attempts. Please wait a moment and try again.",
+      "passwordStatus": "Password",
+      "passwordSet": "Password set",
+      "passwordLinkOnly": "Sign-in link only",
+      "passwordNotSet": "No password is set yet. Set one below to sign in with email and password.",
+      "lastSignIn": "Last sign-in",
+      "lastSignInNever": "Not recorded yet",
+      "membersHouseholdContext": "Linked through household: {households}.",
+      "membersDirectContext": "These students are linked directly to your account.",
+      "relationshipSelf": "Student",
+      "relationshipGuardian": "Guardian"
     }
   },
   "LearningInvite": {

@@ -3269,7 +3269,7 @@
   "Learner": {
     "login": {
       "title": "Portale didattico",
-      "subtitle": "Accedi al tuo portale didattico.",
+      "subtitle": "Use the email address your dojo invited. Staff accounts sign in at the main login.",
       "email": "E-mail",
       "password": "Password",
       "signIn": "Accedi",
@@ -3291,7 +3291,13 @@
       "ssoFailed": "Impossibile completare l'accesso. Chiedi un invito al tuo dojo oppure usa email e password.",
       "signedInAs": "Accesso effettuato come {email}.",
       "signOut": "Esci",
-      "continue": "Continua"
+      "continue": "Continua",
+      "modeLabel": "Sign-in method",
+      "modePassword": "Password",
+      "modeMagic": "Email me a sign-in link instead",
+      "magicPurpose": "No password needed — we'll email you a single-use sign-in link to the address your dojo invited.",
+      "magicNote": "The link expires in 15 minutes. If it hasn't arrived, check your spam or junk folder.",
+      "inviteNote": "New learner? Open the invite link from your dojo email to create your password."
     },
     "invite": {
       "title": "Entra nel portale didattico",
@@ -3375,7 +3381,17 @@
       "invalidPassword": "Usa una password di almeno 12 caratteri.",
       "wrongPassword": "La password attuale non è corretta.",
       "passwordSaved": "Password aggiornata.",
-      "tooMany": "Troppi tentativi. Attendi un attimo e riprova."
+      "tooMany": "Troppi tentativi. Attendi un attimo e riprova.",
+      "passwordStatus": "Password",
+      "passwordSet": "Password set",
+      "passwordLinkOnly": "Sign-in link only",
+      "passwordNotSet": "No password is set yet. Set one below to sign in with email and password.",
+      "lastSignIn": "Last sign-in",
+      "lastSignInNever": "Not recorded yet",
+      "membersHouseholdContext": "Linked through household: {households}.",
+      "membersDirectContext": "These students are linked directly to your account.",
+      "relationshipSelf": "Student",
+      "relationshipGuardian": "Guardian"
     }
   },
   "LearningInvite": {
