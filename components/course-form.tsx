@@ -56,6 +56,8 @@ type CourseFormProps = {
   trainers: { id: string; name: string }[];
   submitLabel: string;
   courseId?: string;
+  defaultLocationId?: string;
+  defaultWeekday?: number;
 };
 
 type SlotRow = {
@@ -84,6 +86,8 @@ export function CourseForm(props: CourseFormProps) {
     props.locations,
     props.disciplines,
     props.trainers,
+    props.defaultLocationId,
+    props.defaultWeekday,
   ]);
   return <CourseFormInner key={fingerprint} {...props} />;
 }
@@ -96,6 +100,8 @@ function CourseFormInner({
   trainers,
   submitLabel,
   courseId,
+  defaultLocationId,
+  defaultWeekday,
 }: CourseFormProps) {
   const translate = useTranslations("Classes.form");
   const translateClasses = useTranslations("Classes");
@@ -129,7 +135,18 @@ function CourseFormInner({
           // Existing rows saved before the flag default to bookable.
           trialBookable: slot.trialBookable ?? true,
         }))
-      : [{ ...initialSlot }],
+      : [
+          {
+            ...initialSlot,
+            weekday:
+              defaultWeekday !== undefined &&
+              WEEKDAY_ORDER.includes(
+                defaultWeekday as (typeof WEEKDAY_ORDER)[number],
+              )
+                ? defaultWeekday
+                : initialSlot.weekday,
+          },
+        ],
   );
 
   function addSlot() {
@@ -174,7 +191,10 @@ function CourseFormInner({
           error={fieldError("locationId")}
         >
           {(controlProps) => (
-            <Select name="locationId" defaultValue={values?.locationId ?? ""}>
+            <Select
+              name="locationId"
+              defaultValue={values?.locationId ?? defaultLocationId ?? ""}
+            >
               <SelectTrigger {...controlProps}>
                 <SelectValue placeholder={translate("chooseLocation")} />
               </SelectTrigger>

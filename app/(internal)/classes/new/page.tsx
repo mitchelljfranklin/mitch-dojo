@@ -19,14 +19,30 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: translate("page.newTitle") };
 }
 
-export default async function NewCoursePage() {
+export default async function NewCoursePage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | undefined>>;
+}) {
   await requirePermission(PERMISSIONS.CLASSES_EDIT);
   const translate = await getTranslations("Classes");
+  const query = await searchParams;
   const [locations, disciplines, trainers] = await Promise.all([
     listAssignableLocations(),
     listDisciplines(),
     listTrainers(),
   ]);
+  const requestedLocationId = query.locationId;
+  const defaultLocationId = locations.some(
+    (location) => location.id === requestedLocationId,
+  )
+    ? requestedLocationId
+    : undefined;
+  const parsedWeekday = Number(query.weekday);
+  const defaultWeekday =
+    Number.isInteger(parsedWeekday) && parsedWeekday >= 0 && parsedWeekday <= 6
+      ? parsedWeekday
+      : undefined;
 
   return (
     <div className="flex flex-col gap-6">
@@ -56,6 +72,8 @@ export default async function NewCoursePage() {
               name: trainer.name,
             }))}
             submitLabel={translate("form.create")}
+            defaultLocationId={defaultLocationId}
+            defaultWeekday={defaultWeekday}
           />
         </div>
       </SectionCard>

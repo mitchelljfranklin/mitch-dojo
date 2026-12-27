@@ -45,7 +45,11 @@ Inside a break no new sessions are generated, so the timetable, check-in, member
 
 ## Timetable
 
-The schedule page shows the week's timetable as responsive weekday cards (time, course, location, coach, with inactive classes marked neutrally). Open a course from any slot to see its sessions or take attendance; a **Schedule actions** card links to **New course**, **View courses**, and **Attendance** when permitted.
+The schedule page shows the selected week's timetable (URL-backed Prev / Today / Next navigator, Monday–Sunday) as responsive weekday cards that become a vertical agenda on narrow screens. Location, trainer and discipline filters sit beside the navigator and are preserved while moving between weeks.
+
+Each slot card shows time, course, location, coach, discipline, trial-bookable status and capacity; inactive classes are marked neutrally, and cancelled sessions stay visible with the break name (or "Configured manually") instead of disappearing. Slots that overlap for the same trainer on the same day flag a trainer conflict. Today's column is highlighted with a primary outline and badge.
+
+Empty days show a dashed **Add class here** affordance (requires `classes:edit`) that opens the new-course form pre-filled with that weekday and the active location filter. A week summary shows class count, trial-bookable slots, cancellations and trainer conflicts. Open a course from any slot to see its sessions or take attendance; a **Schedule actions** card links to **New course**, **View courses**, and **Attendance** when permitted.
 
 ## Permissions
 

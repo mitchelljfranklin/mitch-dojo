@@ -1,7 +1,12 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { prisma } from "@/lib/prisma";
-import { listSessions } from "@/lib/db/sessions";
+import {
+  getScheduleFilterOptions,
+  getWeeklySchedule,
+  listSessions,
+  listWeekCancelledSessions,
+} from "@/lib/db/sessions";
 import { createLocation, deleteLocation } from "@/lib/db/locations";
 import { createDiscipline, deleteDiscipline } from "@/lib/db/belts";
 import { createStudent, deleteStudent } from "@/lib/db/students";
@@ -192,8 +197,45 @@ describe.skipIf(!hasTestDatabase)("listSessions", () => {
     const ours = result.sessions.find((row) => row.id === session.id);
     expect(ours?.cancelledByBreakName).toBe(`Winter break ${suffix}`);
 
+    const cancelledWeek = await listWeekCancelledSessions(daysFromToday(-9));
+    expect(
+      cancelledWeek.some(
+        (row) =>
+          row.id === session.id &&
+          row.cancelledByBreakName === `Winter break ${suffix}`,
+      ),
+    ).toBe(true);
+
     await prisma.classSession.delete({ where: { id: session.id } });
     await prisma.calendarBreak.delete({ where: { id: calendarBreak.id } });
+  });
+
+  it("returns weekly schedule fields and filters by location/discipline", async () => {
+    const trainingTime = await prisma.trainingTime.create({
+      data: {
+        courseId,
+        weekday: 3,
+        startTime: "17:00",
+        endTime: "18:00",
+        trialBookable: false,
+        capacity: 8,
+      },
+    });
+    const slots = await getWeeklySchedule({ locationId, disciplineId });
+    const ours = slots.find((slot) => slot.id === trainingTime.id);
+    expect(ours).toMatchObject({
+      courseId,
+      disciplineName: `Sessions Karate ${suffix}`,
+      trialBookable: false,
+      capacity: 8,
+    });
+    const options = await getScheduleFilterOptions();
+    expect(options.locations.some((row) => row.id === locationId)).toBe(true);
+    expect(options.disciplines.some((row) => row.id === disciplineId)).toBe(
+      true,
+    );
+
+    await prisma.trainingTime.delete({ where: { id: trainingTime.id } });
   });
 
   it("filters by location and excludes out-of-range dates", async () => {

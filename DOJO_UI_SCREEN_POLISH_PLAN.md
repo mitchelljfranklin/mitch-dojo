@@ -222,7 +222,10 @@ commits.
   routes, visible window + last-updated stamp, print-hidden chrome, revenue
   outstanding card, celebration location/guardian info and guarded
   birthday-wishes action (birthday template, dedupe, audit).
-- [ ] Weekly schedule
+- [x] Weekly schedule - URL week navigator (Prev/Today/Next, Monday start),
+  location/trainer/discipline filters, mobile vertical agenda, rich slot cards
+  (trial-bookable, capacity, cancelled break reason), today highlight, week
+  summary, trainer conflict flags, permission-gated Add class here prefill.
 - [ ] Classes list
 - [ ] Class detail
 - [ ] Attendance browser

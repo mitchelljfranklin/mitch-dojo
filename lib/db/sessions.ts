@@ -327,23 +327,43 @@ export async function setSessionStatus(
 }
 
 export type WeeklyScheduleSlot = {
+  id: string;
   weekday: number;
   startTime: string;
   endTime: string;
   courseId: string;
   courseName: string;
+  disciplineId: string;
+  disciplineName: string;
   locationId: string;
   locationName: string;
+  trainerId: string | null;
   trainerName: string | null;
+  trialBookable: boolean;
+  capacity: number | null;
   isActive: boolean;
 };
 
+export type WeeklyScheduleFilters = {
+  locationId?: string;
+  trainerId?: string;
+  disciplineId?: string;
+};
+
 // The full weekly timetable across all courses, for the schedule view.
-export async function getWeeklySchedule(): Promise<WeeklyScheduleSlot[]> {
+export async function getWeeklySchedule(
+  filters: WeeklyScheduleFilters = {},
+): Promise<WeeklyScheduleSlot[]> {
   const courses = await prisma.course.findMany({
+    where: {
+      ...(filters.locationId ? { locationId: filters.locationId } : {}),
+      ...(filters.trainerId ? { trainerId: filters.trainerId } : {}),
+      ...(filters.disciplineId ? { disciplineId: filters.disciplineId } : {}),
+    },
     include: {
+      discipline: { select: { id: true, name: true } },
       location: { select: { id: true, name: true } },
-      trainer: { select: { name: true } },
+      trainer: { select: { id: true, name: true } },
       trainingTimes: true,
     },
   });
@@ -352,17 +372,100 @@ export async function getWeeklySchedule(): Promise<WeeklyScheduleSlot[]> {
   for (const course of courses) {
     for (const slot of course.trainingTimes) {
       slots.push({
+        id: slot.id,
         weekday: slot.weekday,
         startTime: slot.startTime,
         endTime: slot.endTime,
         courseId: course.id,
         courseName: course.name,
+        disciplineId: course.discipline.id,
+        disciplineName: course.discipline.name,
         locationId: course.location.id,
         locationName: course.location.name,
+        trainerId: course.trainer?.id ?? null,
         trainerName: course.trainer?.name ?? null,
+        trialBookable: slot.trialBookable,
+        capacity: slot.capacity,
         isActive: course.isActive,
       });
     }
   }
   return slots;
+}
+
+export type ScheduleFilterOptions = {
+  locations: { id: string; name: string }[];
+  trainers: { id: string; name: string }[];
+  disciplines: { id: string; name: string }[];
+};
+
+export async function getScheduleFilterOptions(): Promise<ScheduleFilterOptions> {
+  const [locations, trainers, disciplines] = await Promise.all([
+    prisma.location.findMany({
+      where: { isActive: true },
+      select: { id: true, name: true },
+      orderBy: { name: "asc" },
+    }),
+    prisma.trainer.findMany({
+      select: { id: true, name: true },
+      orderBy: { name: "asc" },
+    }),
+    prisma.discipline.findMany({
+      where: { isActive: true },
+      select: { id: true, name: true },
+      orderBy: { name: "asc" },
+    }),
+  ]);
+  return { locations, trainers, disciplines };
+}
+
+export type WeeklyCancelledSession = {
+  id: string;
+  courseId: string;
+  courseName: string;
+  disciplineName: string;
+  locationId: string;
+  locationName: string;
+  trainerName: string | null;
+  date: Date;
+  startTime: string;
+  endTime: string;
+  cancelledByBreakName: string | null;
+};
+
+export async function listWeekCancelledSessions(
+  weekStart: Date,
+): Promise<WeeklyCancelledSession[]> {
+  const weekEnd = new Date(weekStart);
+  weekEnd.setUTCDate(weekEnd.getUTCDate() + 7);
+  const sessions = await prisma.classSession.findMany({
+    where: {
+      status: "CANCELLED",
+      date: { gte: weekStart, lt: weekEnd },
+    },
+    include: {
+      course: {
+        include: {
+          discipline: { select: { name: true } },
+          trainer: { select: { name: true } },
+        },
+      },
+      location: { select: { id: true, name: true } },
+      cancelledByBreak: { select: { name: true } },
+    },
+    orderBy: [{ date: "asc" }, { startTime: "asc" }],
+  });
+  return sessions.map((session) => ({
+    id: session.id,
+    courseId: session.courseId,
+    courseName: session.course.name,
+    disciplineName: session.course.discipline.name,
+    locationId: session.locationId,
+    locationName: session.location.name,
+    trainerName: session.course.trainer?.name ?? null,
+    date: session.date,
+    startTime: session.startTime,
+    endTime: session.endTime,
+    cancelledByBreakName: session.cancelledByBreak?.name ?? null,
+  }));
 }
