@@ -46,33 +46,37 @@ export function RecipientListField({
           : undefined
       }
     >
-      <Input
-        id={htmlFor}
-        name={name}
-        type="text"
-        inputMode="email"
-        placeholder={placeholder}
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-      />
-      {recipients.length > 0 ? (
-        <div className="mt-1 flex flex-wrap gap-1.5">
-          {recipients.map((address, index) =>
-            invalidRecipients.includes(address) ? (
-              <Badge
-                key={`${address}-${index}`}
-                className="bg-destructive/10 text-destructive-text"
-              >
-                {address}
-              </Badge>
-            ) : (
-              <Badge key={`${address}-${index}`} variant="secondary">
-                {address}
-              </Badge>
-            ),
-          )}
+      {(controlProps) => (
+        <div className="flex flex-col">
+          <Input
+            {...controlProps}
+            name={name}
+            type="text"
+            inputMode="email"
+            placeholder={placeholder}
+            value={value}
+            onChange={(event) => onChange(event.target.value)}
+          />
+          {recipients.length > 0 ? (
+            <div className="mt-1 flex flex-wrap gap-1.5">
+              {recipients.map((address, index) =>
+                invalidRecipients.includes(address) ? (
+                  <Badge
+                    key={`${address}-${index}`}
+                    className="bg-destructive/10 text-destructive-text"
+                  >
+                    {address}
+                  </Badge>
+                ) : (
+                  <Badge key={`${address}-${index}`} variant="secondary">
+                    {address}
+                  </Badge>
+                ),
+              )}
+            </div>
+          ) : null}
         </div>
-      ) : null}
+      )}
     </FormField>
   );
 }
