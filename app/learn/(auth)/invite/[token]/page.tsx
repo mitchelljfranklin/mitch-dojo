@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
+import { LogIn } from "lucide-react";
 
-import { SectionCard } from "@/components/section-card";
 import { Button } from "@/components/ui/button";
 import { getLearnerSession } from "@/lib/learner-auth";
 import { learnerSignOutAction } from "@/lib/actions/learner-auth";
@@ -11,6 +11,7 @@ import {
   findLearnerInviteByToken,
 } from "@/lib/db/learners";
 
+import { LearnAuthCard } from "../../learn-auth-card";
 import { InviteAcceptForm } from "./invite-form";
 
 export const dynamic = "force-dynamic";
@@ -34,35 +35,41 @@ export default async function LearnerInvitePage({ params }: InvitePageProps) {
 
   if (!invite) {
     return (
-      <InviteCard title={translate("invalidTitle")}>
+      <LearnAuthCard title={translate("invalidTitle")}>
         <p className="text-muted-foreground text-sm">
           {translate("invalidBody")}
         </p>
-        <Button asChild size="sm" className="mt-4">
-          <Link href="/learn/login">{translate("goToLogin")}</Link>
+        <Button asChild size="sm" className="mt-4 w-fit">
+          <Link href="/learn/login">
+            <LogIn className="size-4" aria-hidden="true" />
+            {translate("goToLogin")}
+          </Link>
         </Button>
-      </InviteCard>
+      </LearnAuthCard>
     );
   }
 
   if (invite.acceptedAt) {
     return (
-      <InviteCard title={translate("usedTitle")}>
+      <LearnAuthCard title={translate("usedTitle")}>
         <p className="text-muted-foreground text-sm">{translate("usedBody")}</p>
-        <Button asChild size="sm" className="mt-4">
-          <Link href="/learn/login">{translate("goToLogin")}</Link>
+        <Button asChild size="sm" className="mt-4 w-fit">
+          <Link href="/learn/login">
+            <LogIn className="size-4" aria-hidden="true" />
+            {translate("goToLogin")}
+          </Link>
         </Button>
-      </InviteCard>
+      </LearnAuthCard>
     );
   }
 
   if (invite.expiresAt < new Date()) {
     return (
-      <InviteCard title={translate("expiredTitle")}>
+      <LearnAuthCard title={translate("expiredTitle")}>
         <p className="text-muted-foreground text-sm">
           {translate("expiredBody")}
         </p>
-      </InviteCard>
+      </LearnAuthCard>
     );
   }
 
@@ -72,7 +79,7 @@ export default async function LearnerInvitePage({ params }: InvitePageProps) {
   const next = `/learn/invite/${encodeURIComponent(token)}`;
 
   return (
-    <InviteCard
+    <LearnAuthCard
       title={translate("joinTitle", { scope })}
       description={translate("joinSubtitle", { email: invite.email })}
     >
@@ -91,6 +98,7 @@ export default async function LearnerInvitePage({ params }: InvitePageProps) {
             <form action={learnerSignOutAction}>
               <input type="hidden" name="next" value={next} />
               <Button type="submit" size="sm" variant="outline">
+                <LogIn className="size-4" aria-hidden="true" />
                 {translate("goToLogin")}
               </Button>
             </form>
@@ -101,8 +109,9 @@ export default async function LearnerInvitePage({ params }: InvitePageProps) {
           <p className="text-muted-foreground text-sm">
             {translate("accountExists")}
           </p>
-          <Button asChild size="sm">
+          <Button asChild size="sm" className="w-fit">
             <Link href={`/learn/login?next=${encodeURIComponent(next)}`}>
+              <LogIn className="size-4" aria-hidden="true" />
               {translate("signInToAccept")}
             </Link>
           </Button>
@@ -114,24 +123,6 @@ export default async function LearnerInvitePage({ params }: InvitePageProps) {
           defaultName={invite.name ?? ""}
         />
       )}
-    </InviteCard>
-  );
-}
-
-function InviteCard({
-  title,
-  description,
-  children,
-}: {
-  title: string;
-  description?: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <div className="mx-auto max-w-md">
-      <SectionCard title={title} description={description}>
-        {children}
-      </SectionCard>
-    </div>
+    </LearnAuthCard>
   );
 }

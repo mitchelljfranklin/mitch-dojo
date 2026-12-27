@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { useTranslations } from "next-intl";
+import { Loader2, UserPlus } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -52,6 +53,11 @@ export function SetupForm() {
         </p>
       ) : null}
       <Button type="submit" disabled={isPending}>
+        {isPending ? (
+          <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+        ) : (
+          <UserPlus className="size-4" aria-hidden="true" />
+        )}
         {isPending ? translate("submitting") : translate("submit")}
       </Button>
     </form>

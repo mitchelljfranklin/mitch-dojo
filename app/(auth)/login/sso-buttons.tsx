@@ -1,4 +1,5 @@
 import { getTranslations } from "next-intl/server";
+import { LogIn } from "lucide-react";
 
 import { SubmitButton } from "@/components/ui/submit-button";
 
@@ -17,7 +18,11 @@ export async function SsoButtons({ providers }: { providers: SsoButton[] }) {
       {providers.map((provider) => (
         <form key={provider.id} action={ssoSignInAction}>
           <input type="hidden" name="provider" value={provider.id} />
-          <SubmitButton variant="outline" className="w-full">
+          <SubmitButton
+            variant="outline"
+            className="w-full"
+            icon={<LogIn className="size-4" aria-hidden="true" />}
+          >
             {translate("ssoWith", { provider: provider.label })}
           </SubmitButton>
         </form>

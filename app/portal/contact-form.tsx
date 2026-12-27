@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { useTranslations } from "next-intl";
+import { Loader2, Save } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -71,26 +72,28 @@ export function PortalContactForm({ contact }: { contact: PortalContact }) {
           placeholder={translate("countryPlaceholder")}
         />
       </FormField>
-      <FormField
-        label={translate("emergencyName")}
-        htmlFor="emergencyContactName"
-      >
-        <Input
-          id="emergencyContactName"
-          name="emergencyContactName"
-          defaultValue={contact.emergencyContactName ?? ""}
-        />
-      </FormField>
-      <FormField
-        label={translate("emergencyPhone")}
-        htmlFor="emergencyContactPhone"
-      >
-        <Input
-          id="emergencyContactPhone"
-          name="emergencyContactPhone"
-          defaultValue={contact.emergencyContactPhone ?? ""}
-        />
-      </FormField>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <FormField
+          label={translate("emergencyName")}
+          htmlFor="emergencyContactName"
+        >
+          <Input
+            id="emergencyContactName"
+            name="emergencyContactName"
+            defaultValue={contact.emergencyContactName ?? ""}
+          />
+        </FormField>
+        <FormField
+          label={translate("emergencyPhone")}
+          htmlFor="emergencyContactPhone"
+        >
+          <Input
+            id="emergencyContactPhone"
+            name="emergencyContactPhone"
+            defaultValue={contact.emergencyContactPhone ?? ""}
+          />
+        </FormField>
+      </div>
       <div className="grid gap-4 sm:grid-cols-2">
         <FormField label={translate("guardianName")} htmlFor="guardianName">
           <Input
@@ -129,6 +132,11 @@ export function PortalContactForm({ contact }: { contact: PortalContact }) {
       </div>
       <div>
         <Button type="submit" disabled={isPending}>
+          {isPending ? (
+            <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+          ) : (
+            <Save className="size-4" aria-hidden="true" />
+          )}
           {isPending ? translate("saving") : translate("save")}
         </Button>
       </div>
@@ -153,13 +161,22 @@ export function PortalPreferencesForm({
   return (
     <form action={formAction} className="grid gap-3">
       <input type="hidden" name="studentId" value={studentId} />
-      <label className="flex w-fit items-center gap-2 text-sm">
-        <Checkbox name="emailOptOut" defaultChecked={emailOptOut} />
-        {translate("pause")}
+      <label className="flex w-fit items-start gap-2 text-sm">
+        <Checkbox
+          name="emailOptOut"
+          defaultChecked={emailOptOut}
+          className="mt-0.5"
+        />
+        <span>{translate("pause")}</span>
       </label>
       <p className="text-muted-foreground text-xs">{translate("note")}</p>
       <div>
         <Button type="submit" variant="outline" disabled={isPending}>
+          {isPending ? (
+            <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+          ) : (
+            <Save className="size-4" aria-hidden="true" />
+          )}
           {isPending ? translate("saving") : translate("save")}
         </Button>
       </div>

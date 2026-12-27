@@ -2,16 +2,11 @@ import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
+import { CheckCircle2, UserRound } from "lucide-react";
 
 import { BrandMark } from "@/components/brand-mark";
 import { LocaleSwitcher } from "@/components/locale-switcher";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 import { SectionCard } from "@/components/section-card";
 import { getClientIp } from "@/lib/client-ip";
 import {
@@ -52,11 +47,22 @@ export default async function CheckinPage({
   const clientIp = getClientIp(requestHeaders);
   if (!rateLimit("checkin-page", clientIp, CHECKIN_PAGE_LOADS_PER_MIN)) {
     return (
-      <div className="mx-auto max-w-md p-8" id="main-content">
+      <div
+        className="mx-auto flex min-h-svh w-full max-w-md flex-col justify-center p-6"
+        id="main-content"
+      >
         <SectionCard
           flush
-          title={translate("rateLimitedTitle")}
-          description={translate("rateLimitedDescription")}
+          header={
+            <div className="border-border/60 border-b px-6 py-4">
+              <h1 className="text-lg font-semibold tracking-tight">
+                {translate("rateLimitedTitle")}
+              </h1>
+              <p className="text-muted-foreground mt-0.5 text-sm">
+                {translate("rateLimitedDescription")}
+              </p>
+            </div>
+          }
         >
           <></>
         </SectionCard>
@@ -77,14 +83,26 @@ export default async function CheckinPage({
     // fills a front-desk tablet.
     <div
       id="main-content"
-      className={kiosk ? "flex min-h-svh flex-col p-4" : "mx-auto max-w-md p-6"}
+      className={
+        kiosk
+          ? "flex min-h-svh flex-col p-4"
+          : "mx-auto w-full max-w-lg p-4 sm:p-6"
+      }
     >
-      <div className="mb-4 flex items-center justify-end gap-2">
-        <LocaleSwitcher />
-        <KioskToggle kiosk={kiosk} />
+      <div
+        className={
+          kiosk
+            ? "mb-4 flex items-center justify-end gap-2"
+            : "mb-4 flex flex-wrap items-center justify-between gap-3"
+        }
+      >
+        {kiosk ? null : <BrandMark />}
+        <div className="flex flex-wrap items-center gap-2">
+          <LocaleSwitcher />
+          <KioskToggle kiosk={kiosk} />
+        </div>
       </div>
-      {kiosk ? null : <BrandMark />}
-      <div className={kiosk ? "mb-6 text-center" : "mb-6 text-center"}>
+      <div className="mb-6 text-center">
         <h1
           className={
             kiosk
@@ -136,34 +154,33 @@ export default async function CheckinPage({
           }
         >
           {sessions.map((session) => (
-            <Card key={session.id}>
-              <CardHeader className="pb-2">
-                <CardTitle className={kiosk ? "text-2xl" : "text-lg"}>
-                  {session.courseName}
-                </CardTitle>
-                <CardDescription>
-                  <span className="font-mono text-xs">
+            <SectionCard
+              key={session.id}
+              title={session.courseName}
+              titleClassName={kiosk ? "text-2xl" : undefined}
+              description={
+                <>
+                  <span className="font-mono text-xs tabular-nums">
                     {session.startTime}–{session.endTime}
                   </span>
                   {session.trainerName ? (
                     <span> · {session.trainerName}</span>
                   ) : null}
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <p className="text-muted-foreground mb-2 text-xs">
-                  {translate("tapToCheckIn")}
-                </p>
-                <CheckinSessionGroup
-                  token={token}
-                  sessionId={session.id}
-                  students={session.students}
-                  action={checkInAction}
-                  kiosk={kiosk}
-                  emptyLabel={translate("noStudents")}
-                />
-              </CardContent>
-            </Card>
+                </>
+              }
+            >
+              <p className="text-muted-foreground mb-3 text-xs">
+                {translate("tapToCheckIn")}
+              </p>
+              <CheckinSessionGroup
+                token={token}
+                sessionId={session.id}
+                students={session.students}
+                action={checkInAction}
+                kiosk={kiosk}
+                emptyLabel={translate("noStudents")}
+              />
+            </SectionCard>
           ))}
         </div>
       )}
@@ -193,20 +210,29 @@ function CheckinSessionGroup({
           <input type="hidden" name="token" value={token} />
           <input type="hidden" name="sessionId" value={sessionId} />
           <input type="hidden" name="studentId" value={student.studentId} />
-          <button
+          <Button
             type="submit"
             disabled={student.checkedIn}
-            className={`rounded-full border transition-colors ${
-              kiosk ? "px-6 py-4 text-xl" : "px-4 py-2 text-sm"
+            variant={student.checkedIn ? "secondary" : "outline"}
+            size={kiosk ? "lg" : "sm"}
+            className={`max-w-full rounded-full border whitespace-normal transition-colors ${
+              kiosk
+                ? "h-auto px-6 py-4 text-xl"
+                : "px-4 py-2 text-start text-sm"
             } ${
               student.checkedIn
-                ? "bg-success/15 border-success/30 text-success-text cursor-default"
+                ? "bg-success/15 border-success/30 text-success-text disabled:opacity-100"
                 : "hover:bg-accent hover:border-primary/40"
             }`}
           >
-            {student.checkedIn ? "✓ " : ""}
-            {student.name}
-          </button>
+            {student.checkedIn ? (
+              <CheckCircle2 className="size-4" aria-hidden="true" />
+            ) : (
+              <UserRound className="size-4" aria-hidden="true" />
+            )}
+            {student.checkedIn ? <span className="sr-only">✓ </span> : null}
+            <span dir="auto">{student.name}</span>
+          </Button>
         </form>
       ))}
       {students.length === 0 ? (

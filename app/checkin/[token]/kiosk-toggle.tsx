@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { Maximize2, Minimize2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 
@@ -28,6 +29,11 @@ export function KioskToggle({ kiosk }: { kiosk: boolean }) {
 
   return (
     <Button type="button" variant="outline" size="sm" onClick={toggle}>
+      {kiosk ? (
+        <Minimize2 className="size-4" aria-hidden="true" />
+      ) : (
+        <Maximize2 className="size-4" aria-hidden="true" />
+      )}
       {kiosk ? translate("kioskExit") : translate("kioskEnter")}
     </Button>
   );

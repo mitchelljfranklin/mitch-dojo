@@ -3,9 +3,11 @@
 import { ActionForm } from "@/components/action-form";
 import { useActionState } from "react";
 import { useTranslations } from "next-intl";
+import { KeyRound, Loader2, Save, UserRound } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { SectionCard } from "@/components/section-card";
+import { InfoCallout } from "@/components/info-callout";
+import { SettingsSection } from "@/components/settings-section";
 import { Input } from "@/components/ui/input";
 import { FormField } from "@/components/ui/form-field";
 import { type ProfileState, updateProfileAction } from "@/lib/actions/profile";
@@ -33,90 +35,94 @@ function ProfileFormInner({ name, email, hasLocalPassword }: ProfileFormProps) {
   useActionFeedback(state);
 
   return (
-    <ActionForm action={formAction} className="flex max-w-3xl flex-col gap-6">
-      <SectionCard
-        title={translate("account.title")}
-        description={translate("account.description")}
-      >
-        <div className="grid gap-4 sm:grid-cols-2">
-          <FormField label={translate("account.name")} htmlFor="name">
-            <Input id="name" name="name" defaultValue={name} required />
-          </FormField>
-          <FormField label={translate("account.email")} htmlFor="email">
-            <Input
-              id="email"
-              name="email"
-              type="email"
-              defaultValue={email}
-              required={hasLocalPassword}
-              readOnly={!hasLocalPassword}
-              aria-readonly={!hasLocalPassword}
-              className={
-                !hasLocalPassword ? "text-muted-foreground" : undefined
-              }
-            />
-          </FormField>
-        </div>
-      </SectionCard>
-
-      {hasLocalPassword ? (
-        <SectionCard
-          title={translate("password.title")}
-          description={translate("password.description")}
+    <ActionForm action={formAction} className="flex flex-col gap-6">
+      <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
+        <SettingsSection
+          icon={UserRound}
+          title={translate("account.title")}
+          description={translate("account.description")}
         >
           <div className="grid gap-4">
-            <FormField
-              label={translate("password.current")}
-              htmlFor="currentPassword"
-            >
+            <FormField label={translate("account.name")} htmlFor="name">
+              <Input id="name" name="name" defaultValue={name} required />
+            </FormField>
+            <FormField label={translate("account.email")} htmlFor="email">
               <Input
-                id="currentPassword"
-                name="currentPassword"
-                type="password"
-                autoComplete="current-password"
-                required
+                id="email"
+                name="email"
+                type="email"
+                defaultValue={email}
+                required={hasLocalPassword}
+                readOnly={!hasLocalPassword}
+                aria-readonly={!hasLocalPassword}
+                className={
+                  !hasLocalPassword ? "text-muted-foreground" : undefined
+                }
               />
             </FormField>
-            <div className="grid gap-4 sm:grid-cols-2">
-              <FormField
-                label={
-                  <>
-                    {translate("password.new")}{" "}
-                    <span className="text-muted-foreground font-normal">
-                      {translate("password.optional")}
-                    </span>
-                  </>
-                }
-                htmlFor="newPassword"
-              >
-                <Input
-                  id="newPassword"
-                  name="newPassword"
-                  type="password"
-                  autoComplete="new-password"
-                  minLength={12}
-                />
-              </FormField>
-              <FormField
-                label={translate("password.confirm")}
-                htmlFor="confirmNewPassword"
-              >
-                <Input
-                  id="confirmNewPassword"
-                  name="confirmNewPassword"
-                  type="password"
-                  autoComplete="new-password"
-                  minLength={12}
-                />
-              </FormField>
-            </div>
           </div>
-        </SectionCard>
-      ) : (
-        <p className="text-muted-foreground text-sm">
-          {translate("password.noLocal")}
-        </p>
-      )}
+        </SettingsSection>
+
+        {hasLocalPassword ? (
+          <SettingsSection
+            icon={KeyRound}
+            title={translate("password.title")}
+            description={translate("password.description")}
+          >
+            <div className="grid gap-4">
+              <FormField
+                label={translate("password.current")}
+                htmlFor="currentPassword"
+              >
+                <Input
+                  id="currentPassword"
+                  name="currentPassword"
+                  type="password"
+                  autoComplete="current-password"
+                  required
+                />
+              </FormField>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <FormField
+                  label={
+                    <>
+                      {translate("password.new")}{" "}
+                      <span className="text-muted-foreground font-normal">
+                        {translate("password.optional")}
+                      </span>
+                    </>
+                  }
+                  htmlFor="newPassword"
+                >
+                  <Input
+                    id="newPassword"
+                    name="newPassword"
+                    type="password"
+                    autoComplete="new-password"
+                    minLength={12}
+                  />
+                </FormField>
+                <FormField
+                  label={translate("password.confirm")}
+                  htmlFor="confirmNewPassword"
+                >
+                  <Input
+                    id="confirmNewPassword"
+                    name="confirmNewPassword"
+                    type="password"
+                    autoComplete="new-password"
+                    minLength={12}
+                  />
+                </FormField>
+              </div>
+            </div>
+          </SettingsSection>
+        ) : (
+          <InfoCallout tone="neutral" title={translate("password.title")}>
+            {translate("password.noLocal")}
+          </InfoCallout>
+        )}
+      </div>
 
       {state?.message && !state.ok ? (
         <p className="text-destructive-text text-sm" role="alert">
@@ -124,8 +130,13 @@ function ProfileFormInner({ name, email, hasLocalPassword }: ProfileFormProps) {
         </p>
       ) : null}
 
-      <div className="flex items-center gap-3">
+      <div className="flex items-center justify-end gap-3">
         <Button type="submit" disabled={isPending}>
+          {isPending ? (
+            <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+          ) : (
+            <Save className="size-4" aria-hidden="true" />
+          )}
           {isPending ? translate("saving") : translate("save")}
         </Button>
       </div>

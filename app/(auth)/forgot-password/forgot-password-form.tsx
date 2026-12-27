@@ -1,9 +1,10 @@
 "use client";
 
-import Link from "next/link";
 import { useActionState } from "react";
 import { useTranslations } from "next-intl";
+import { Loader2, Send } from "lucide-react";
 
+import { Link } from "@/components/ui/link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FormField } from "@/components/ui/form-field";
@@ -24,7 +25,9 @@ export function ForgotPasswordForm() {
   return (
     <form action={formAction} className="grid gap-4">
       {state?.ok ? (
-        <p className="text-success-text text-sm">{state.message}</p>
+        <p className="text-success-text text-sm" role="status">
+          {state.message}
+        </p>
       ) : (
         <>
           <FormField label={translate("email")} htmlFor="email">
@@ -42,14 +45,16 @@ export function ForgotPasswordForm() {
             </p>
           ) : null}
           <Button type="submit" disabled={isPending}>
+            {isPending ? (
+              <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+            ) : (
+              <Send className="size-4" aria-hidden="true" />
+            )}
             {isPending ? translate("submitting") : translate("submit")}
           </Button>
         </>
       )}
-      <Link
-        href="/login"
-        className="text-muted-foreground text-center text-xs hover:underline"
-      >
+      <Link href="/login" variant="muted" className="text-center text-xs">
         {translate("back")}
       </Link>
     </form>

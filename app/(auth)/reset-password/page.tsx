@@ -1,9 +1,10 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 
+import { InfoCallout } from "@/components/info-callout";
 import { SectionCard } from "@/components/section-card";
+import { Link } from "@/components/ui/link";
 import { getCurrentUser } from "@/lib/auth";
 import { countUsers } from "@/lib/db/users";
 import { findValidResetToken } from "@/lib/db/users";
@@ -40,13 +41,10 @@ export default async function ResetPasswordPage({
         title={translate("title")}
         description={translate("description")}
       >
-        <p className="text-muted-foreground text-sm">
+        <InfoCallout tone="neutral">
           {translate("missing")}{" "}
-          <Link href="/forgot-password" className="hover:underline">
-            {translate("forgotLink")}
-          </Link>
-          .
-        </p>
+          <Link href="/forgot-password">{translate("forgotLink")}</Link>.
+        </InfoCallout>
       </SectionCard>
     );
   }
@@ -59,13 +57,10 @@ export default async function ResetPasswordPage({
         title={translate("title")}
         description={translate("description")}
       >
-        <p className="text-muted-foreground text-sm">
+        <InfoCallout tone="warning">
           {translate("expired")}{" "}
-          <Link href="/forgot-password" className="hover:underline">
-            {translate("forgotLink")}
-          </Link>
-          .
-        </p>
+          <Link href="/forgot-password">{translate("forgotLink")}</Link>.
+        </InfoCallout>
       </SectionCard>
     );
   }

@@ -3,10 +3,13 @@
 import Link from "next/link";
 import { useActionState, useState } from "react";
 import { useTranslations } from "next-intl";
+import { ArrowRight, Loader2, LogIn, LogOut, Send } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { SubmitButton } from "@/components/ui/submit-button";
 import { Input } from "@/components/ui/input";
 import { FormField } from "@/components/ui/form-field";
+import { Link as TextLink } from "@/components/ui/link";
 import { Separator } from "@/components/ui/separator";
 import {
   learnerLoginAction,
@@ -55,11 +58,18 @@ export function LearnerLoginForm({
         <div className="flex flex-wrap gap-2">
           <form action={learnerSignOutAction}>
             <Button type="submit" size="sm" variant="outline">
+              <LogOut className="size-4" aria-hidden="true" />
               {translate("signOut")}
             </Button>
           </form>
           <Button asChild size="sm">
-            <Link href={next || "/learn"}>{translate("continue")}</Link>
+            <Link href={next || "/learn"}>
+              <ArrowRight
+                className="size-4 rtl:rotate-180"
+                aria-hidden="true"
+              />
+              {translate("continue")}
+            </Link>
           </Button>
         </div>
       </div>
@@ -96,19 +106,25 @@ export function LearnerLoginForm({
           </p>
         ) : null}
         <Button type="submit" disabled={isPending}>
+          {isPending ? (
+            <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+          ) : (
+            <LogIn className="size-4" aria-hidden="true" />
+          )}
           {isPending ? translate("signingIn") : translate("signIn")}
         </Button>
         <div className="flex justify-end">
-          <Link
+          <TextLink
             href="/learn/auth/forgot"
-            className="text-muted-foreground text-xs underline"
+            variant="muted"
+            className="text-xs"
           >
             {translate("forgot")}
-          </Link>
+          </TextLink>
         </div>
       </form>
 
-      <details className="rounded-md border p-3">
+      <details className="rounded-lg border p-3">
         <summary className="cursor-pointer text-sm font-medium">
           {translate("magicTitle")}
         </summary>
@@ -143,6 +159,11 @@ export function LearnerLoginForm({
             variant="secondary"
             disabled={isMagicPending}
           >
+            {isMagicPending ? (
+              <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+            ) : (
+              <Send className="size-4" aria-hidden="true" />
+            )}
             {isMagicPending ? translate("sending") : translate("magicSend")}
           </Button>
         </form>
@@ -162,9 +183,13 @@ export function LearnerLoginForm({
               <form key={button.id} action={learnerSsoSignInAction}>
                 <input type="hidden" name="provider" value={button.id} />
                 <input type="hidden" name="next" value={next} />
-                <Button type="submit" variant="outline" className="w-full">
+                <SubmitButton
+                  variant="outline"
+                  className="w-full"
+                  icon={<LogIn className="size-4" aria-hidden="true" />}
+                >
                   {translate("sso", { provider: button.label })}
-                </Button>
+                </SubmitButton>
               </form>
             ))}
           </div>

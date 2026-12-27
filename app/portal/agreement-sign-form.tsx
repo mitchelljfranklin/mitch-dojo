@@ -3,11 +3,12 @@
 import { useActionState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { Loader2, PenLine } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { signPortalAgreementAction } from "./sign-action";
 
 type PortalAgreementSignFormProps = {
@@ -45,11 +46,13 @@ export function PortalAgreementSignForm({
       <input type="hidden" name="documentId" value={documentId} />
       <input type="hidden" name="studentId" value={studentId} />
       <label className="flex items-start gap-2 text-sm">
-        <Checkbox name="confirmed" required />
+        <Checkbox name="confirmed" required className="mt-0.5" />
         <span>{translate("confirmation")}</span>
       </label>
-      <div className="grid gap-2">
-        <Label htmlFor={`signer-${documentId}`}>{translate("nameLabel")}</Label>
+      <FormField
+        label={translate("nameLabel")}
+        htmlFor={`signer-${documentId}`}
+      >
         <Input
           id={`signer-${documentId}`}
           name="signedByName"
@@ -57,7 +60,7 @@ export function PortalAgreementSignForm({
           maxLength={60}
           placeholder={translate("namePlaceholder")}
         />
-      </div>
+      </FormField>
       {state && !state.ok ? (
         <p className="text-destructive-text text-sm" role="alert">
           {state.message}
@@ -65,6 +68,11 @@ export function PortalAgreementSignForm({
       ) : null}
       <div>
         <Button type="submit" size="sm" disabled={isPending}>
+          {isPending ? (
+            <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+          ) : (
+            <PenLine className="size-4" aria-hidden="true" />
+          )}
           {isPending
             ? translate("submitting")
             : translate("submit", { document: documentLabel })}

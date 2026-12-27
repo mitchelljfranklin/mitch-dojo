@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
+import { ExternalLink, LogOut, UserRound } from "lucide-react";
 
 import { BrandMark } from "@/components/brand-mark";
 import { LocaleSwitcher } from "@/components/locale-switcher";
@@ -33,10 +34,13 @@ export default async function LearningContentLayout({
   ]);
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-svh">
       <header className="border-b">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 p-4">
-          <Link href="/learn" className="shrink-0">
+          <Link
+            href="/learn"
+            className="focus-visible:ring-ring shrink-0 rounded-sm outline-none focus-visible:ring-2"
+          >
             <BrandMark />
           </Link>
           <div className="flex flex-wrap items-center gap-2">
@@ -51,13 +55,20 @@ export default async function LearningContentLayout({
             />
             <LocaleSwitcher />
             <Button asChild size="sm" variant="outline">
-              <Link href="/portal">{translateAccount("openPortal")}</Link>
+              <Link href="/portal">
+                <ExternalLink className="size-4" aria-hidden="true" />
+                {translateAccount("openPortal")}
+              </Link>
             </Button>
             <Button asChild size="sm" variant="outline">
-              <Link href="/learn/account">{translateAccount("title")}</Link>
+              <Link href="/learn/account">
+                <UserRound className="size-4" aria-hidden="true" />
+                {translateAccount("title")}
+              </Link>
             </Button>
             <form action={learnerSignOutAction}>
               <Button type="submit" size="sm" variant="outline">
+                <LogOut className="size-4" aria-hidden="true" />
                 {translateAccount("signOut")}
               </Button>
             </form>
@@ -69,7 +80,9 @@ export default async function LearningContentLayout({
         <aside className="hidden md:sticky md:top-4 md:block md:max-h-[calc(100vh-2rem)] md:self-start md:overflow-y-auto md:border-e md:pe-4">
           <LearningNav nodes={menu} />
         </aside>
-        <main className="min-w-0">{children}</main>
+        <main id="main-content" className="min-w-0">
+          {children}
+        </main>
       </div>
     </div>
   );

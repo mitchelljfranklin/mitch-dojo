@@ -2,10 +2,10 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
-import { SectionCard } from "@/components/section-card";
 import { getLearnerSession } from "@/lib/learner-auth";
 import { getSsoSettings } from "@/lib/settings";
 
+import { LearnAuthCard } from "../learn-auth-card";
 import { LearnerLoginForm, type LearnerSsoButton } from "./login-form";
 
 export const dynamic = "force-dynamic";
@@ -67,38 +67,36 @@ export default async function LearnerLoginPage({
   const ssoButtons = await enabledSsoButtons();
 
   return (
-    <div className="mx-auto max-w-md">
-      <SectionCard
-        title={translate("title")}
-        description={translate("subtitle")}
-      >
-        {query.reset ? (
-          <p className="text-success-text mb-4 text-sm" role="status">
-            {translate("resetDone")}
-          </p>
-        ) : null}
-        {query.invited ? (
-          <p className="text-success-text mb-4 text-sm" role="status">
-            {translate("inviteDone")}
-          </p>
-        ) : null}
-        {query.error === "magic" ? (
-          <p className="text-destructive-text mb-4 text-sm" role="alert">
-            {translate("magicInvalid")}
-          </p>
-        ) : null}
-        {query.error && query.error !== "magic" ? (
-          <p className="text-destructive-text mb-4 text-sm" role="alert">
-            {translate("ssoFailed")}
-          </p>
-        ) : null}
+    <LearnAuthCard
+      title={translate("title")}
+      description={translate("subtitle")}
+    >
+      {query.reset ? (
+        <p className="text-success-text mb-4 text-sm" role="status">
+          {translate("resetDone")}
+        </p>
+      ) : null}
+      {query.invited ? (
+        <p className="text-success-text mb-4 text-sm" role="status">
+          {translate("inviteDone")}
+        </p>
+      ) : null}
+      {query.error === "magic" ? (
+        <p className="text-destructive-text mb-4 text-sm" role="alert">
+          {translate("magicInvalid")}
+        </p>
+      ) : null}
+      {query.error && query.error !== "magic" ? (
+        <p className="text-destructive-text mb-4 text-sm" role="alert">
+          {translate("ssoFailed")}
+        </p>
+      ) : null}
 
-        <LearnerLoginForm
-          next={next}
-          ssoButtons={ssoButtons}
-          signedInEmail={session?.email ?? null}
-        />
-      </SectionCard>
-    </div>
+      <LearnerLoginForm
+        next={next}
+        ssoButtons={ssoButtons}
+        signedInEmail={session?.email ?? null}
+      />
+    </LearnAuthCard>
   );
 }

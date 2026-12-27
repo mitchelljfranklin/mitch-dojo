@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
+import { LogIn } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { SectionCard } from "@/components/section-card";
+import { SubmitButton } from "@/components/ui/submit-button";
 import { learnerMagicSignInAction } from "@/lib/actions/learner-auth";
+
+import { LearnAuthCard } from "../../learn-auth-card";
 
 export const dynamic = "force-dynamic";
 
@@ -28,32 +31,35 @@ export default async function LearnerMagicLinkPage({
   const token = query.token ?? "";
 
   return (
-    <div className="mx-auto max-w-md">
-      <SectionCard
-        title={translate("title")}
-        description={translate("subtitle")}
-      >
-        {!token ? (
-          <div className="flex flex-col gap-3">
-            <p className="text-muted-foreground text-sm">
-              {translate("invalid")}
-            </p>
-            <Button asChild size="sm" variant="outline">
-              <Link href="/learn/login">{translate("back")}</Link>
-            </Button>
-          </div>
-        ) : (
-          <form
-            action={learnerMagicSignInAction}
-            className="flex flex-col gap-3"
+    <LearnAuthCard
+      title={translate("title")}
+      description={translate("subtitle")}
+    >
+      {!token ? (
+        <div className="flex flex-col gap-3">
+          <p className="text-muted-foreground text-sm">
+            {translate("invalid")}
+          </p>
+          <Button asChild size="sm" variant="outline" className="w-fit">
+            <Link href="/learn/login">
+              <LogIn className="size-4" aria-hidden="true" />
+              {translate("back")}
+            </Link>
+          </Button>
+        </div>
+      ) : (
+        <form action={learnerMagicSignInAction} className="flex flex-col gap-3">
+          <input type="hidden" name="token" value={token} />
+          <input type="hidden" name="next" value={query.next ?? "/learn"} />
+          <p className="text-muted-foreground text-sm">{translate("hint")}</p>
+          <SubmitButton
+            className="w-fit"
+            icon={<LogIn className="size-4" aria-hidden="true" />}
           >
-            <input type="hidden" name="token" value={token} />
-            <input type="hidden" name="next" value={query.next ?? "/learn"} />
-            <p className="text-muted-foreground text-sm">{translate("hint")}</p>
-            <Button type="submit">{translate("continue")}</Button>
-          </form>
-        )}
-      </SectionCard>
-    </div>
+            {translate("continue")}
+          </SubmitButton>
+        </form>
+      )}
+    </LearnAuthCard>
   );
 }

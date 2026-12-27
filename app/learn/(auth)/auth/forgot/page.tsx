@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 
-import { SectionCard } from "@/components/section-card";
+import { Link } from "@/components/ui/link";
 
+import { LearnAuthCard } from "../../learn-auth-card";
 import { ForgotPasswordForm } from "./forgot-form";
 
 export const dynamic = "force-dynamic";
@@ -19,21 +19,16 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function LearnerForgotPasswordPage() {
   const translate = await getTranslations("Learner.forgot");
   return (
-    <div className="mx-auto max-w-md">
-      <SectionCard
-        title={translate("title")}
-        description={translate("subtitle")}
-      >
-        <div className="flex flex-col gap-4">
-          <ForgotPasswordForm />
-          <Link
-            href="/learn/login"
-            className="text-muted-foreground text-xs underline"
-          >
-            {translate("back")}
-          </Link>
-        </div>
-      </SectionCard>
-    </div>
+    <LearnAuthCard
+      title={translate("title")}
+      description={translate("subtitle")}
+    >
+      <div className="flex flex-col gap-4">
+        <ForgotPasswordForm />
+        <Link href="/learn/login" variant="muted" className="text-xs">
+          {translate("back")}
+        </Link>
+      </div>
+    </LearnAuthCard>
   );
 }

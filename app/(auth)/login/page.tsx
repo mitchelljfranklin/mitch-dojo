@@ -4,15 +4,13 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 
 import { SectionCard } from "@/components/section-card";
+import { Link } from "@/components/ui/link";
+import { Separator } from "@/components/ui/separator";
 import { getCurrentUser } from "@/lib/auth";
 import { getClientIp } from "@/lib/client-ip";
 import { countUsers } from "@/lib/db/users";
 import { rateLimit } from "@/lib/rate-limit";
-import {
-  getOperationsSettings,
-  getOrganizationSettings,
-  getSsoSettings,
-} from "@/lib/settings";
+import { getOperationsSettings, getSsoSettings } from "@/lib/settings";
 import {
   verifyBreakGlassToken,
   shouldShowLocalAuth,
@@ -116,7 +114,6 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
   }
 
   const query = await searchParams;
-  const organization = await getOrganizationSettings();
   const ssoSettings = await getSsoSettings();
   const ssoButtons = await enabledSsoButtons();
   const translate = await getTranslations("Auth.login");
@@ -130,7 +127,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
 
   return (
     <SectionCard
-      title={organization.name}
+      title={translate("title")}
       description={translate("description")}
     >
       <div className="flex flex-col gap-4">
@@ -145,17 +142,22 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
         {showLocalAuth ? (
           <>
             {ssoButtons.length > 0 ? (
-              <p className="text-muted-foreground text-center text-xs">
-                {translate("orEmail")}
-              </p>
+              <div className="flex items-center gap-3">
+                <Separator className="flex-1" />
+                <span className="text-muted-foreground text-xs">
+                  {translate("orEmail")}
+                </span>
+                <Separator className="flex-1" />
+              </div>
             ) : null}
             <LoginForm />
-            <a
+            <Link
               href="/forgot-password"
-              className="hover:text-primary-text text-muted-foreground text-center text-xs hover:underline"
+              variant="muted"
+              className="text-center text-xs"
             >
               {translate("forgot")}
-            </a>
+            </Link>
           </>
         ) : null}
 

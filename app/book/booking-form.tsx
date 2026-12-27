@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { useFormStatus } from "react-dom";
 import { useFormatter, useTranslations } from "next-intl";
-import { Loader2 } from "lucide-react";
+import { CalendarDays, Loader2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -135,15 +135,15 @@ function BookingFormFields({
             <FormField label={translate("guardianName")} htmlFor="guardianName">
               <Input id="guardianName" name="guardianName" maxLength={60} />
             </FormField>
-            <div className="grid gap-2">
-              <Label htmlFor="guardianRelationship">
-                {translate("guardianRelationship")}
-              </Label>
+            <FormField
+              label={translate("guardianRelationship")}
+              htmlFor="guardianRelationship"
+            >
               <select
                 id="guardianRelationship"
                 name="guardianRelationship"
                 defaultValue=""
-                className="border-input bg-background h-9 rounded-md border px-3 text-sm"
+                className="border-input bg-background focus-visible:border-ring focus-visible:ring-ring/50 h-9 w-full rounded-md border px-3 text-sm outline-none focus-visible:ring-2"
               >
                 <option value="">{translate("preferNotToSay")}</option>
                 {GUARDIAN_RELATIONSHIPS.map((relationship) => (
@@ -154,7 +154,7 @@ function BookingFormFields({
                   </option>
                 ))}
               </select>
-            </div>
+            </FormField>
           </div>
         ) : null}
 
@@ -267,7 +267,10 @@ function BookingFormFields({
               {translate("submitting")}
             </>
           ) : (
-            translate("submit")
+            <>
+              <CalendarDays className="size-4" aria-hidden="true" />
+              {translate("submit")}
+            </>
           )}
         </Button>
       </fieldset>
