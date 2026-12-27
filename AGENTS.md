@@ -323,6 +323,18 @@ proxy.ts             # Next.js 16 proxy (CSP nonce + security headers)
 
 - **Styling = tokens only.** No hardcoded hex colours/spacing; extend shadcn
   primitives via `cva` + `cn`.
+- **Use the shared composites.** Pages compose `PageHeader` (the only `h1`),
+  `SectionCard`, `SettingsSection`, `FilterBar`/`FilterField`, `DataTableShell`/
+  `TableFrame`, `EmptyState`, `Pagination`/`ListPager`, `StatCard`/`ScoreStatCard`,
+  `ConfirmDialog`, `FormField`, `InfoCallout`, `PageSkeleton`, `RouteError`,
+  `MarkdownContent` and `ui/Link` rather than rebuilding local equivalents. The
+  live `/style-guide` page is the reference; `DOJO_UI_POLISH_PLAYBOOK.md` has the
+  full design contract. Status/RAG/belt colours are data, not branding.
+- **Three colour families:** fixed RAG tokens for score/severity/compliance data;
+  semantic tokens (`primary`/`success`/`warning`/`info`/`destructive` + `-text`
+  variants for text on tints) for workflow/feedback; neutral `secondary`/`outline`
+  badges for metadata. Use logical spacing (`ms-`/`me-`/`ps-`/`pe-`, `text-start`/
+  `text-end`) so RTL mirrors cleanly.
 - **One home per concern.** UI primitives `components/ui/`; composites
   `components/`; cross-cutting logic `lib/`; shared zod schemas
   `lib/schemas/`.

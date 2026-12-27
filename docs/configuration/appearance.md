@@ -26,7 +26,7 @@ A custom domain is configured at the **deployment** layer, not here: point the h
 | **Logo (dark backgrounds)** | none | Optional light/white knockout version; shown automatically on dark-mode surfaces |
 | **Email logo** | Primary | Primary logo, or the dark logo on a dark plate; the dark option is available once a dark logo exists |
 | **Corner radius** | 10 (0–16) | UI roundness, from sharp to soft |
-| **Page width** | constrained | `constrained` or `full`; controls the staff content area (the dashboard is always full-width) |
+| **Page width** | constrained | `constrained`, `wide`, or `full`; controls the staff content area (the dashboard is always full-width; analytics and dense lists are at least wide) |
 | **Booking headline** | "Book a free trial class" | Up to 120 characters; shown at the top of `/book` |
 | **Booking description** | "Try a class - no experience needed, all ages welcome." | Up to 300 characters; the organization name sits above it automatically |
 

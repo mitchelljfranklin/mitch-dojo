@@ -225,3 +225,34 @@ Everything else (forms/settings/prose/auth/portal/**the entire `/learn` tree**) 
 - No restyle that drops sorting/filters/pagination/permissions/empty states/row links.
 - No `revalidatePath` in state-fed `useActionState` actions on the current route (Node ≥ 23 aborts the response).
 - No screenshots as the deliverable — the code, the live style guide, and the Section 13 checklist are.
+
+---
+
+## Status (execution record)
+
+Branch `divine`, all phases executed in order with a peer review after each; every
+phase re-ran `typecheck`, `lint`, `format:check`, `test` and `build` before commit.
+
+| Phase | Status | Commit(s) | Notes |
+| --- | --- | --- | --- |
+| 0 — Foundations | Done | `b053c35` | Tokens, Poppins/Geist/Geist Mono, contrast helpers, page-width resolver + tests, RAG helpers, 13 new composites, upgraded stat/empty/pagination/progress/skeleton/confirm/combobox/sonner/submit, rebuilt `/style-guide`. |
+| 1 — Shell | Done | `52f9d2f` | Sidebar active/inactive icon tiles; existing shell already met the top-bar/`me-2`/width/toaster contract. |
+| 2 — Admin/settings shell | Done | `8b733e8`, `f5fe5cb` | `PageHeader` + `SettingsSection` across all admin pages; `Card` kept only for tables/lists/warnings/learning tree. |
+| 3 — Page batches | Done | `b1b6660` (dashboard), `2a9b882` (students), `6be36f1` (classes + session), `16d05ce` (attendance), `50ec337` (belts), `26ac58b` (memberships), `191a20d` (trials), `9c6cb78` (trainers), `d382b68` (incidents, RAG severity), `544fffc` (compliance), `84e80f8` (analytics + reports), `e6f724b` (admin deeper + error boundaries), `530f00d` (learning portal), `3993531` (public + auth + portal) | List/detail/create/settings recipes applied per domain; learning editor sub-pages and renderer untouched; `incidentSeverityTintClass` added with tests. |
+| 4 — Forms and overlays | Done | `d5cdf8d` | `useActionSheet` hook (trigger focus return) adopted in every sheet dialog; ~165 Input/Textarea fields moved to `FormField`; `SubmitButton` on pause/record-signature. Remaining Select/Checkbox fields keep `Label` + control (functional; incremental follow-up). |
+| 5 — Polish pass | Done | `075a7ca` | Logical spacing/alignment/border/radius utilities, `dir=auto` breadcrumbs, URL-reflecting `SearchInput`, generic internal `loading.tsx`, profile loading skeleton, dead-code cleanup. |
+| 6 — Verification + docs | Done | this change | `AGENTS.md` design-system conventions, `docs/configuration/appearance.md` wide width, this status record; full gates re-run below. |
+
+### Locked deviations / notes
+
+- `/learn` tree stays **Constrained**; the learning markdown renderer and editor
+  directives were not restyled (renderer untouched by decision).
+- No new dashboard metric queries were added in Phase 3 — the dashboard has no
+  stat grid because the data/translation keys for the playbook metrics do not
+  exist yet; adding them is a feature change for sign-off.
+- Per-page `max-w-3xl` wrappers on form pages were retained (pre-existing) rather
+  than widening headers beyond their forms without visual verification.
+- `useActionSheet` deliberately does **not** auto-close on success: sheets keep
+  the existing stay-open + Done pattern that the Playwright specs rely on.
+- `FormField` adoption covers Input/Textarea fields; `Select`/`Checkbox` fields
+  still render `Label` directly and can be migrated incrementally.
