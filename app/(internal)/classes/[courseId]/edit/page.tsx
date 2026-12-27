@@ -4,13 +4,16 @@ import { getTranslations } from "next-intl/server";
 
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { PageHeader } from "@/components/page-header";
-import { SectionCard } from "@/components/section-card";
 import { GraduationCap } from "lucide-react";
 import { CourseForm } from "@/components/course-form";
 import { updateCourseAction } from "@/lib/actions/courses";
 import { requirePermission } from "@/lib/auth";
 import { PERMISSIONS } from "@/lib/permissions";
-import { getCourse } from "@/lib/db/courses";
+import {
+  getCourse,
+  getEligibleRosterCountsByPair,
+  listTrainerScheduleSlots,
+} from "@/lib/db/courses";
 import { listAssignableLocations } from "@/lib/db/locations";
 import { listDisciplines } from "@/lib/db/belts";
 import { listTrainers } from "@/lib/db/trainers";
@@ -30,11 +33,20 @@ export default async function EditCoursePage({ params }: EditCoursePageProps) {
   await requirePermission(PERMISSIONS.CLASSES_EDIT);
   const translate = await getTranslations("Classes");
   const { courseId } = await params;
-  const [course, locations, disciplines, trainers] = await Promise.all([
+  const [
+    course,
+    locations,
+    disciplines,
+    trainers,
+    existingSlots,
+    rosterCounts,
+  ] = await Promise.all([
     getCourse(courseId),
     listAssignableLocations(),
     listDisciplines(),
     listTrainers(),
+    listTrainerScheduleSlots(),
+    getEligibleRosterCountsByPair(),
   ]);
   if (!course) {
     notFound();
@@ -54,40 +66,39 @@ export default async function EditCoursePage({ params }: EditCoursePageProps) {
         title={translate("page.editTitle")}
         description={translate("page.editDescription")}
       />
-      <SectionCard title={translate("page.detailsTitle")}>
-        <div className="max-w-2xl">
-          <CourseForm
-            action={updateCourseAction}
-            courseId={course.id}
-            locations={locations}
-            disciplines={disciplines.map((discipline) => ({
-              id: discipline.id,
-              name: discipline.name,
-              isActive: discipline.isActive,
-            }))}
-            trainers={trainers.map((trainer) => ({
-              id: trainer.id,
-              name: trainer.name,
-            }))}
-            submitLabel={translate("form.save")}
-            values={{
-              name: course.name,
-              description: course.description,
-              locationId: course.locationId,
-              disciplineId: course.disciplineId,
-              trainerId: course.trainerId,
-              isActive: course.isActive,
-              trainingTimes: course.trainingTimes.map((slot) => ({
-                weekday: slot.weekday,
-                startTime: slot.startTime,
-                endTime: slot.endTime,
-                trialBookable: slot.trialBookable,
-                capacity: slot.capacity,
-              })),
-            }}
-          />
-        </div>
-      </SectionCard>
+      <CourseForm
+        action={updateCourseAction}
+        courseId={course.id}
+        locations={locations}
+        disciplines={disciplines.map((discipline) => ({
+          id: discipline.id,
+          name: discipline.name,
+          isActive: discipline.isActive,
+        }))}
+        trainers={trainers.map((trainer) => ({
+          id: trainer.id,
+          name: trainer.name,
+        }))}
+        submitLabel={translate("form.save")}
+        cancelHref={`/classes/${course.id}`}
+        existingSlots={existingSlots}
+        rosterCounts={rosterCounts}
+        values={{
+          name: course.name,
+          description: course.description,
+          locationId: course.locationId,
+          disciplineId: course.disciplineId,
+          trainerId: course.trainerId,
+          isActive: course.isActive,
+          trainingTimes: course.trainingTimes.map((slot) => ({
+            weekday: slot.weekday,
+            startTime: slot.startTime,
+            endTime: slot.endTime,
+            trialBookable: slot.trialBookable,
+            capacity: slot.capacity,
+          })),
+        }}
+      />
     </div>
   );
 }

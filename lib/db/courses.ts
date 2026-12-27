@@ -233,6 +233,63 @@ export async function getCourseRosterSnapshot(
   return { totalCount, students };
 }
 
+export async function listTrainerScheduleSlots(): Promise<
+  {
+    courseId: string;
+    courseName: string;
+    trainerId: string;
+    weekday: number;
+    startTime: string;
+    endTime: string;
+  }[]
+> {
+  const courses = await prisma.course.findMany({
+    where: { trainerId: { not: null }, trainingTimes: { some: {} } },
+    select: {
+      id: true,
+      name: true,
+      trainerId: true,
+      trainingTimes: {
+        select: { weekday: true, startTime: true, endTime: true },
+      },
+    },
+  });
+  return courses.flatMap((course) =>
+    course.trainerId
+      ? course.trainingTimes.map((slot) => ({
+          courseId: course.id,
+          courseName: course.name,
+          trainerId: course.trainerId!,
+          weekday: slot.weekday,
+          startTime: slot.startTime,
+          endTime: slot.endTime,
+        }))
+      : [],
+  );
+}
+
+export async function getEligibleRosterCountsByPair(): Promise<
+  Record<string, number>
+> {
+  const students = await prisma.student.findMany({
+    where: { status: { in: ["ACTIVE", "TRIAL"] } },
+    select: {
+      locations: { select: { locationId: true } },
+      disciplines: { select: { disciplineId: true } },
+    },
+  });
+  const counts: Record<string, number> = {};
+  for (const student of students) {
+    for (const location of student.locations) {
+      for (const discipline of student.disciplines) {
+        const key = `${location.locationId}|${discipline.disciplineId}`;
+        counts[key] = (counts[key] ?? 0) + 1;
+      }
+    }
+  }
+  return counts;
+}
+
 export async function getCourse(id: string) {
   return prisma.course.findUnique({
     where: { id },

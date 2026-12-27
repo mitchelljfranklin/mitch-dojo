@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { timesOverlap } from "../schedule-week";
+
 const optionalString = z
   .string()
   .trim()
@@ -73,3 +75,42 @@ export const courseFormSchema = z
   );
 
 export type CourseFormInput = z.infer<typeof courseFormSchema>;
+
+export type TrainerScheduleSlot = {
+  courseId: string;
+  courseName: string;
+  trainerId: string;
+  weekday: number;
+  startTime: string;
+  endTime: string;
+};
+
+// Inline schedule hints for the course form: a proposed slot conflicts with
+// an existing class (excluding the course being edited) when it is on the
+// same weekday and overlaps another scheduled slot for the same trainer.
+export function findSlotTrainerConflicts(
+  slot: { weekday: number; startTime: string; endTime: string },
+  trainerId: string | null,
+  existingSlots: TrainerScheduleSlot[],
+  excludeCourseId?: string,
+): TrainerScheduleSlot[] {
+  if (!trainerId) return [];
+  if (
+    !/^\d{2}:\d{2}$/.test(slot.startTime) ||
+    !/^\d{2}:\d{2}$/.test(slot.endTime)
+  ) {
+    return [];
+  }
+  return existingSlots.filter(
+    (existing) =>
+      existing.trainerId === trainerId &&
+      existing.courseId !== excludeCourseId &&
+      existing.weekday === slot.weekday &&
+      timesOverlap(
+        slot.startTime,
+        slot.endTime,
+        existing.startTime,
+        existing.endTime,
+      ),
+  );
+}

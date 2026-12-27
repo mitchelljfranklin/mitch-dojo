@@ -3,7 +3,6 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { GraduationCap } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
-import { SectionCard } from "@/components/section-card";
 import { CourseForm } from "@/components/course-form";
 import { createCourseAction } from "@/lib/actions/courses";
 import { requirePermission } from "@/lib/auth";
@@ -11,6 +10,10 @@ import { PERMISSIONS } from "@/lib/permissions";
 import { listAssignableLocations } from "@/lib/db/locations";
 import { listDisciplines } from "@/lib/db/belts";
 import { listTrainers } from "@/lib/db/trainers";
+import {
+  getEligibleRosterCountsByPair,
+  listTrainerScheduleSlots,
+} from "@/lib/db/courses";
 
 export const dynamic = "force-dynamic";
 
@@ -27,11 +30,14 @@ export default async function NewCoursePage({
   await requirePermission(PERMISSIONS.CLASSES_EDIT);
   const translate = await getTranslations("Classes");
   const query = await searchParams;
-  const [locations, disciplines, trainers] = await Promise.all([
-    listAssignableLocations(),
-    listDisciplines(),
-    listTrainers(),
-  ]);
+  const [locations, disciplines, trainers, existingSlots, rosterCounts] =
+    await Promise.all([
+      listAssignableLocations(),
+      listDisciplines(),
+      listTrainers(),
+      listTrainerScheduleSlots(),
+      getEligibleRosterCountsByPair(),
+    ]);
   const requestedLocationId = query.locationId;
   const defaultLocationId = locations.some(
     (location) => location.id === requestedLocationId,
@@ -57,26 +63,25 @@ export default async function NewCoursePage({
         title={translate("page.newTitle")}
         description={translate("page.createDescription")}
       />
-      <SectionCard title={translate("page.detailsTitle")}>
-        <div className="max-w-2xl">
-          <CourseForm
-            action={createCourseAction}
-            locations={locations}
-            disciplines={disciplines.map((discipline) => ({
-              id: discipline.id,
-              name: discipline.name,
-              isActive: discipline.isActive,
-            }))}
-            trainers={trainers.map((trainer) => ({
-              id: trainer.id,
-              name: trainer.name,
-            }))}
-            submitLabel={translate("form.create")}
-            defaultLocationId={defaultLocationId}
-            defaultWeekday={defaultWeekday}
-          />
-        </div>
-      </SectionCard>
+      <CourseForm
+        action={createCourseAction}
+        locations={locations}
+        disciplines={disciplines.map((discipline) => ({
+          id: discipline.id,
+          name: discipline.name,
+          isActive: discipline.isActive,
+        }))}
+        trainers={trainers.map((trainer) => ({
+          id: trainer.id,
+          name: trainer.name,
+        }))}
+        submitLabel={translate("form.create")}
+        defaultLocationId={defaultLocationId}
+        defaultWeekday={defaultWeekday}
+        cancelHref="/classes"
+        existingSlots={existingSlots}
+        rosterCounts={rosterCounts}
+      />
     </div>
   );
 }

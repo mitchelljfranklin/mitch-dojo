@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   courseFormSchema,
   trainingTimeSchema,
+  findSlotTrainerConflicts,
   WEEKDAY_LABELS,
 } from "@/lib/schemas/course";
 import { trainerSchema } from "@/lib/schemas/trainer";
@@ -148,5 +149,60 @@ describe("locationSchema", () => {
   it("requires a name", () => {
     const result = locationSchema.safeParse({ name: "  ", sortOrder: "0" });
     expect(result.success).toBe(false);
+  });
+});
+
+describe("findSlotTrainerConflicts", () => {
+  const existing = [
+    {
+      courseId: "c1",
+      courseName: "Adults Karate",
+      trainerId: "t1",
+      weekday: 2,
+      startTime: "16:30",
+      endTime: "17:30",
+    },
+  ];
+
+  it("reports overlapping slots for the same trainer", () => {
+    expect(
+      findSlotTrainerConflicts(
+        { weekday: 2, startTime: "17:00", endTime: "18:00" },
+        "t1",
+        existing,
+      ),
+    ).toHaveLength(1);
+  });
+
+  it("ignores other trainers, days, the edited course and non-overlap", () => {
+    expect(
+      findSlotTrainerConflicts(
+        { weekday: 2, startTime: "17:00", endTime: "18:00" },
+        "t2",
+        existing,
+      ),
+    ).toHaveLength(0);
+    expect(
+      findSlotTrainerConflicts(
+        { weekday: 3, startTime: "17:00", endTime: "18:00" },
+        "t1",
+        existing,
+      ),
+    ).toHaveLength(0);
+    expect(
+      findSlotTrainerConflicts(
+        { weekday: 2, startTime: "16:30", endTime: "17:30" },
+        "t1",
+        existing,
+        "c1",
+      ),
+    ).toHaveLength(0);
+    expect(
+      findSlotTrainerConflicts(
+        { weekday: 2, startTime: "17:30", endTime: "18:30" },
+        "t1",
+        existing,
+      ),
+    ).toHaveLength(0);
   });
 });
