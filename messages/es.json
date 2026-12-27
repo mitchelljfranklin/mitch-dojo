@@ -939,7 +939,10 @@
       "filter": "Filtrar",
       "clear": "Limpiar",
       "presets": "Presets",
-      "presetsAria": "Date range presets"
+      "presetsAria": "Date range presets",
+      "courseScope": "Scoped to {course}",
+      "clearCourseScope": "Clear course scope",
+      "courseOverridePlaceholder": "Course name to override scope…"
     },
     "empty": {
       "title": "No hay sesiones en esta ventana",
@@ -1004,7 +1007,9 @@
       "notesEmpty": "No session notes.",
       "checkinHelper": "Students can scan the location QR or open the check-in page to mark themselves Present; staff marks save as Manual.",
       "checkinLink": "Open check-in page",
-      "checkinUnavailable": "No check-in link is configured for this location yet."
+      "checkinUnavailable": "No check-in link is configured for this location yet.",
+      "cancelledReadOnly": "This session is cancelled, so attendance is read-only.",
+      "unsavedConfirm": "You have unsaved attendance changes. Leave this page?"
     },
     "form": {
       "markAllPresent": "Marcar todos presentes",
@@ -1015,7 +1020,9 @@
       "notMarked": "Sin marcar",
       "invalid": "Revisa las entradas de asistencia e inténtalo de nuevo.",
       "saved": "Asistencia guardada.",
-      "manual": "Manual"
+      "manual": "Manual",
+      "notFound": "Session not found.",
+      "cancelledReadOnly": "This session is cancelled and cannot be edited."
     },
     "past": {
       "button": "Añadir asistencia pasada",
@@ -1308,8 +1315,10 @@
           "retryFailed": "Could not re-send the invitation.",
           "retryInvalid": "Invalid request.",
           "retryUnsupported": "This email type cannot be retried from here.",
-          "retryOnlyFailed": "Only failed invitations can be retried."
-        }
+          "retryOnlyFailed": "Only failed invitations can be retried.",
+          "closed": "This grading event is closed; invitations cannot be sent."
+        },
+        "bulkMissing": "This grading event no longer exists."
       },
       "addToGrading": {
         "button": "Add to grading",
@@ -1383,8 +1392,8 @@
         "studentsNote": "{active, plural, one {# active discipline} other {# active disciplines}}",
         "gradings": "Gradings",
         "gradingsNote": "{closed} closed",
-        "eligible": "Eligible soon",
-        "eligibleNote": "{close, plural, one {# needs review} other {# need review}}"
+        "eligible": "Eligible now",
+        "eligibleNote": "{close, plural, =0 {None close to eligible} one {# close to eligible} other {# close to eligible}}"
       },
       "noBelts": "No belt levels yet",
       "beltChainAria": "Belt ladder: {names}",
@@ -1970,7 +1979,15 @@
       "joinedInRange": "{count, plural, one {# joined in {range}} other {# joined in {range}}}",
       "trialsFollowUp": "{count, plural, =0 {No open trials} one {# open trial total} other {# open trials total}}",
       "paymentsInRange": "{count, plural, one {# recorded payment in {range}} other {# recorded payments in {range}}}",
-      "ratedStudents": "{count, plural, one {# student rated · attended ÷ eligible sessions} other {# students rated · attended ÷ eligible sessions}}"
+      "ratedStudents": "{count, plural, one {# student rated · attended ÷ eligible sessions} other {# students rated · attended ÷ eligible sessions}}",
+      "deltaUp": "+{delta} vs previous {range}",
+      "deltaDown": "−{delta} vs previous {range}",
+      "deltaSame": "No change vs previous {range}",
+      "deltaPointsUp": "+{delta} pts vs previous {range}",
+      "deltaPointsDown": "−{delta} pts vs previous {range}",
+      "deltaMoneyUp": "+{delta} vs previous {range}",
+      "deltaMoneyDown": "−{delta} vs previous {range}",
+      "trialsOpenedInRange": "{count, plural, one {# new open trial in {range}} other {# new open trials in {range}}}"
     },
     "insight": {
       "atRisk": "{count, plural, one {# active student has not trained in {days}+ days; oldest lapse is {oldest} days.} other {# active students have not trained in {days}+ days; oldest lapse is {oldest} days.}}",
@@ -2067,7 +2084,8 @@
       "optedOut": "This student has opted out of email.",
       "noRecipient": "No student or guardian email on file.",
       "alreadySent": "Birthday wishes were already sent this year.",
-      "sendFailed": "Could not send the email. Check the email log."
+      "sendFailed": "Could not send the email. Check the email log.",
+      "disabled": "Birthday emails are turned off in Admin → Communication."
     }
   },
   "Profile": {
