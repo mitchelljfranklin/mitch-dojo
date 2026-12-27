@@ -303,6 +303,7 @@ function AppearanceFormInner({
               <SelectItem value="constrained">
                 {translate("layout.constrained")}
               </SelectItem>
+              <SelectItem value="wide">{translate("layout.wide")}</SelectItem>
               <SelectItem value="full">{translate("layout.full")}</SelectItem>
             </SelectContent>
           </Select>

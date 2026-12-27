@@ -2369,7 +2369,8 @@
         "width": "页宽",
         "widthHint": "将内容限制在可读宽度或使用全屏。",
         "constrained": "受约束",
-        "full": "全宽"
+        "full": "全宽",
+        "wide": "宽"
       },
       "booking": {
         "headline": "预订页面标题",

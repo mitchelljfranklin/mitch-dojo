@@ -17,6 +17,9 @@ const Toaster = ({ ...props }: ToasterProps) => {
     <Sonner
       theme={theme as ToasterProps["theme"]}
       className="toaster group"
+      position="bottom-right"
+      duration={5000}
+      richColors
       icons={{
         success: <CircleCheckIcon className="size-4" />,
         info: <InfoIcon className="size-4" />,
@@ -29,6 +32,12 @@ const Toaster = ({ ...props }: ToasterProps) => {
           "--normal-bg": "var(--popover)",
           "--normal-text": "var(--popover-foreground)",
           "--normal-border": "var(--border)",
+          "--success-bg": "var(--toast-success-bg)",
+          "--success-text": "var(--toast-success-fg)",
+          "--success-border": "var(--toast-success-bg)",
+          "--error-bg": "var(--toast-error-bg)",
+          "--error-text": "var(--toast-error-fg)",
+          "--error-border": "var(--toast-error-bg)",
           "--border-radius": "var(--radius)",
         } as React.CSSProperties
       }

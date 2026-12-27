@@ -2369,7 +2369,8 @@
         "width": "Page width",
         "widthHint": "Constrain content to a readable width or use the full screen.",
         "constrained": "Constrained",
-        "full": "Full width"
+        "full": "Full width",
+        "wide": "Wide"
       },
       "booking": {
         "headline": "Booking page headline",

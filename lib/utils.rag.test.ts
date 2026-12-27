@@ -1,0 +1,37 @@
+import { describe, expect, it } from "vitest";
+
+import {
+  ragIndicatorClass,
+  ragProgressClass,
+  ragTextClass,
+  ragTintClass,
+  ScoreThresholds,
+} from "./utils";
+
+describe("RAG score helpers", () => {
+  it("maps score bands to the fixed green/amber/red palette", () => {
+    expect(ragTextClass(0.9)).toBe("text-[var(--rag-green-text)]");
+    expect(ragTextClass(0.7)).toBe("text-[var(--rag-amber-text)]");
+    expect(ragTextClass(0.4)).toBe("text-[var(--rag-red-text)]");
+    expect(ragTextClass(null)).toBe("text-muted-foreground");
+    expect(ragTextClass(undefined)).toBe("text-muted-foreground");
+  });
+
+  it("tint uses a light fill plus the contrast text token", () => {
+    expect(ragTintClass(0.9)).toBe(
+      "bg-[var(--rag-green)]/10 text-[var(--rag-green-text)]",
+    );
+    expect(ragTintClass(null)).toBe("bg-muted text-muted-foreground");
+  });
+
+  it("progress and indicator share the solid RAG fill", () => {
+    expect(ragProgressClass(0.3)).toBe("bg-[var(--rag-red)]");
+    expect(ragIndicatorClass(0.3)).toBe("bg-[var(--rag-red)]");
+    expect(ragProgressClass(undefined)).toBe("bg-muted");
+  });
+
+  it("exposes the dojo thresholds", () => {
+    expect(ScoreThresholds.green).toBe(0.85);
+    expect(ScoreThresholds.amber).toBe(0.6);
+  });
+});

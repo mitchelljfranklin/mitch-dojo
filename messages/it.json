@@ -2369,7 +2369,8 @@
         "width": "Larghezza della pagina",
         "widthHint": "Limita il contenuto a una larghezza leggibile o utilizza lo schermo intero.",
         "constrained": "Costretto",
-        "full": "Tutta la larghezza"
+        "full": "Tutta la larghezza",
+        "wide": "Ampio"
       },
       "booking": {
         "headline": "Titolo della pagina di prenotazione",

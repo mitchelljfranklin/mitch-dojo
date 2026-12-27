@@ -47,8 +47,34 @@
   --success-foreground: oklch(0.985 0 0);
   --warning: oklch(0.769 0.16 70);
   --warning-foreground: oklch(0.279 0.047 65);
+  --destructive-foreground: oklch(0.985 0 0);
   --highlight: oklch(0.95 0.13 95);
   --highlight-foreground: oklch(0.27 0.07 60);
+  /* Semantic contrast-text and status tokens (port Phase 0.1). The base
+     success/warning/info values are for fills/bars/accents; the -text variants
+     are the AA-safe text colours for tinted labels. */
+  --primary-text: #4338ca;
+  --success-text: #166534;
+  --warning-text: #92400e;
+  --destructive-text: #b91c1c;
+  --info: #2563eb;
+  --info-text: #1d4ed8;
+  --rag-blue: #2563eb;
+  --rag-green-text: #166534;
+  --rag-amber-text: #b45309;
+  --rag-blue-text: #1d4ed8;
+  --rag-red-text: #b91c1c;
+  --toast-success-bg: #18181b;
+  --toast-success-fg: #fafafa;
+  --toast-success-icon: #4ade80;
+  --toast-error-bg: #7f1d1d;
+  --toast-error-fg: #fef2f2;
+  --toast-error-icon: #fca5a5;
+  --label-tracking: 0.07em;
+  --radius-header: 1.125rem;
+}
+:root[dir="rtl"] {
+  --label-tracking: 0;
 }
 
 .dark {
@@ -91,8 +117,26 @@
   --success-foreground: oklch(0.985 0 0);
   --warning: oklch(0.666 0.179 58);
   --warning-foreground: oklch(0.985 0 0);
+  --destructive-foreground: oklch(0.985 0 0);
   --highlight: oklch(0.88 0.16 100);
   --highlight-foreground: oklch(0.27 0.07 60);
+  --primary-text: #818cf8;
+  --success-text: #4ade80;
+  --warning-text: #fbbf24;
+  --destructive-text: #f87171;
+  --info: #60a5fa;
+  --info-text: #60a5fa;
+  --rag-blue: #60a5fa;
+  --rag-green-text: #4ade80;
+  --rag-amber-text: #fbbf24;
+  --rag-blue-text: #60a5fa;
+  --rag-red-text: #f87171;
+  --toast-success-bg: #27272a;
+  --toast-success-fg: #fafafa;
+  --toast-success-icon: #4ade80;
+  --toast-error-bg: #7f1d1d;
+  --toast-error-fg: #fef2f2;
+  --toast-error-icon: #fca5a5;
 }
 
 @theme inline {
@@ -115,6 +159,7 @@
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
@@ -133,6 +178,9 @@
   --color-sidebar-ring: var(--sidebar-ring);
   --font-sans: var(--font-sans);
   --font-mono: var(--font-mono);
+  --font-subtext: var(--font-subtext);
+  --radius-header: var(--radius-header);
+  --tracking-label: var(--label-tracking);
   --rag-green: var(--rag-green);
   --rag-amber: var(--rag-amber);
   --rag-red: var(--rag-red);
@@ -141,6 +189,16 @@
   --color-success-foreground: var(--success-foreground);
   --color-warning: var(--warning);
   --color-warning-foreground: var(--warning-foreground);
+  --color-primary-text: var(--primary-text);
+  --color-success-text: var(--success-text);
+  --color-warning-text: var(--warning-text);
+  --color-destructive-text: var(--destructive-text);
+  --color-info: var(--info);
+  --color-info-text: var(--info-text);
+  --color-rag-green-text: var(--rag-green-text);
+  --color-rag-amber-text: var(--rag-amber-text);
+  --color-rag-blue-text: var(--rag-blue-text);
+  --color-rag-red-text: var(--rag-red-text);
 }
 
 @layer base {

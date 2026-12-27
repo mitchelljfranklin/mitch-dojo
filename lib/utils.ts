@@ -122,9 +122,41 @@ export function csvEscape(value: unknown): string {
  * Tailwind text-colour class for a 0–1 compliance score using the RAG palette.
  * RAG tokens are reserved for score/compliance indicators (not UI chrome).
  */
+export const ScoreThresholds = {
+  green: 0.85,
+  amber: 0.6,
+} as const;
+
+type RagTone = "green" | "amber" | "red";
+
+function ragTone(score: number | null | undefined): RagTone | null {
+  if (score === null || score === undefined) return null;
+  if (score >= ScoreThresholds.green) return "green";
+  if (score >= ScoreThresholds.amber) return "amber";
+  return "red";
+}
+
 export function ragTextClass(score: number | null | undefined): string {
-  if (score === null || score === undefined) return "text-muted-foreground";
-  if (score >= 0.85) return "text-[var(--rag-green)]";
-  if (score >= 0.6) return "text-[var(--rag-amber)]";
-  return "text-[var(--rag-red)]";
+  const tone = ragTone(score);
+  if (!tone) return "text-muted-foreground";
+  return `text-[var(--rag-${tone}-text)]`;
+}
+
+// Tinted pill: light `bg-x/10` fill plus the AA-safe `-text` foreground.
+export function ragTintClass(score: number | null | undefined): string {
+  const tone = ragTone(score);
+  if (!tone) return "bg-muted text-muted-foreground";
+  return `bg-[var(--rag-${tone})]/10 text-[var(--rag-${tone}-text)]`;
+}
+
+// Solid fill for a progress bar track segment.
+export function ragProgressClass(score: number | null | undefined): string {
+  const tone = ragTone(score);
+  if (!tone) return "bg-muted";
+  return `bg-[var(--rag-${tone})]`;
+}
+
+// Small status/severity dot or indicator fill.
+export function ragIndicatorClass(score: number | null | undefined): string {
+  return ragProgressClass(score);
 }

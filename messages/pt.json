@@ -2369,7 +2369,8 @@
         "width": "Largura da página",
         "widthHint": "Restrinja o conteúdo a uma largura legível ou use a tela inteira.",
         "constrained": "Restrito",
-        "full": "Largura total"
+        "full": "Largura total",
+        "wide": "Largo"
       },
       "booking": {
         "headline": "Título da página de reserva",

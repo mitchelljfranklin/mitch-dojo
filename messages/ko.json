@@ -2369,7 +2369,8 @@
         "width": "페이지 너비",
         "widthHint": "콘텐츠를 읽을 수 있는 너비로 제한하거나 전체 화면을 사용하세요.",
         "constrained": "제약됨",
-        "full": "전폭"
+        "full": "전폭",
+        "wide": "넓게"
       },
       "booking": {
         "headline": "예약 페이지 헤드라인",

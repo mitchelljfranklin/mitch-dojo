@@ -1,154 +1,200 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
+import { ArrowDownRight, ArrowUpRight, Minus } from "lucide-react";
 
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { SparklineSvg } from "@/components/sparkline";
+import { cn } from "@/lib/utils";
 
-const TREND_CONFIG: Record<string, { icon: string; color: string }> = {
-  up: { icon: "↑", color: "text-[var(--rag-green)]" },
-  down: { icon: "↓", color: "text-[var(--rag-red)]" },
+type StatTone =
+  "neutral" | "accent" | "info" | "warning" | "success" | "danger";
+
+const ICON_TILE: Record<StatTone, string> = {
+  neutral: "bg-muted text-muted-foreground",
+  accent: "bg-primary/10 text-primary-text",
+  info: "bg-[var(--info)]/10 text-info-text",
+  warning: "bg-warning/10 text-warning-text",
+  success: "bg-success/10 text-success-text",
+  danger: "bg-destructive/10 text-destructive-text",
 };
 
 function useCountUp(end: number, durationMs = 800) {
-  const [value, setValue] = useState(0);
+  const [value, setValue] = useState(end <= 0 ? end : 0);
 
   useEffect(() => {
-    if (end <= 0) {
-      return;
+    if (end <= 0) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      const frame = requestAnimationFrame(() => setValue(end));
+      return () => cancelAnimationFrame(frame);
     }
-
-    const start = performance.now();
     let frame: number;
-
+    const start = performance.now();
     function tick(now: number) {
       const elapsed = now - start;
       const progress = Math.min(elapsed / durationMs, 1);
       const eased = 1 - Math.pow(1 - progress, 3);
       setValue(progress < 1 ? Math.round(eased * end) : end);
-      if (progress < 1) {
-        frame = requestAnimationFrame(tick);
-      }
+      if (progress < 1) frame = requestAnimationFrame(tick);
     }
-
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
   }, [end, durationMs]);
 
-  return end <= 0 ? end : value;
+  return value;
 }
 
 type StatCardProps = {
   label: string;
-  value: number;
+  value: number | string | null;
+  tone?: StatTone;
+  icon?: React.ReactNode;
+  note?: string;
+  href?: string;
   suffix?: string;
   format?: "number" | "percent";
-  // Fraction digits for money-style values (e.g. 2 for currency cents).
   decimals?: number;
-  // Pre-formatted (locale-aware) value; bypasses the numeric display.
   formattedValue?: string;
-  colorClass?: string;
   trend?: "up" | "down" | "stable";
+  trendPolarity?: "positive-up" | "positive-down" | "neutral";
   sparklineData?: number[];
 };
 
 export function StatCard({
   label,
   value,
+  tone = "neutral",
+  icon,
+  note,
+  href,
   suffix,
   format = "number",
   decimals = 0,
   formattedValue,
-  colorClass,
   trend,
+  trendPolarity = "positive-up",
   sparklineData,
 }: StatCardProps) {
-  const animated = useCountUp(value);
-  const trendIcon = TREND_CONFIG[trend ?? ""]?.icon ?? null;
-  const trendColor = TREND_CONFIG[trend ?? ""]?.color ?? "";
+  const numeric = typeof value === "number" ? value : 0;
+  const animated = useCountUp(numeric);
 
-  const amount = animated.toFixed(decimals);
   const display =
-    formattedValue ??
-    (format === "percent"
-      ? `${amount}%`
-      : suffix
-        ? `${amount} ${suffix}`
-        : amount);
+    value === null || value === undefined
+      ? "—"
+      : (formattedValue ??
+        (format === "percent"
+          ? `${animated}%`
+          : suffix
+            ? `${animated} ${suffix}`
+            : decimals > 0
+              ? animated.toFixed(decimals)
+              : String(animated)));
+
+  const trendIcon =
+    trend === "up" ? (
+      <ArrowUpRight className="size-3.5" aria-hidden="true" />
+    ) : trend === "down" ? (
+      <ArrowDownRight className="size-3.5" aria-hidden="true" />
+    ) : trend === "stable" ? (
+      <Minus className="size-3.5" aria-hidden="true" />
+    ) : null;
+
+  const trendColor =
+    trendPolarity === "neutral"
+      ? "text-muted-foreground"
+      : trendPolarity === "positive-down"
+        ? trend === "up"
+          ? "text-destructive-text"
+          : "text-success-text"
+        : trend === "up"
+          ? "text-success-text"
+          : "text-destructive-text";
+
+  const body = (
+    <>
+      <div className="flex items-start justify-between gap-2">
+        <span className="text-muted-foreground font-subtext tracking-label text-xs font-bold uppercase">
+          {label}
+        </span>
+        {icon ? (
+          <span
+            className={cn(
+              "grid size-8 shrink-0 place-items-center rounded-lg",
+              ICON_TILE[tone],
+            )}
+          >
+            {icon}
+          </span>
+        ) : null}
+      </div>
+      <p className="text-2xl font-semibold tabular-nums">
+        {display}
+        {trendIcon ? (
+          <span className={cn("ms-1 align-middle text-sm", trendColor)}>
+            {trendIcon}
+          </span>
+        ) : null}
+      </p>
+      {note ? <p className="text-muted-foreground text-xs">{note}</p> : null}
+      {sparklineData && sparklineData.length > 1 ? (
+        <SparklineSvg
+          data={sparklineData}
+          className="text-primary/40 h-6 w-full"
+        />
+      ) : null}
+    </>
+  );
+
+  if (href) {
+    return (
+      <Link
+        href={href}
+        className="bg-card border-border/60 focus-visible:ring-ring block rounded-xl border p-6 shadow-sm outline-none focus-visible:ring-2"
+      >
+        {body}
+      </Link>
+    );
+  }
 
   return (
-    <Card>
-      <CardHeader className="pb-2">
-        <CardTitle className="text-muted-foreground text-xs font-normal">
-          {label}
-        </CardTitle>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-1">
-        <p
-          className={`text-2xl font-semibold tabular-nums ${colorClass ?? ""}`}
-        >
-          {display}
-          {trendIcon ? (
-            <span className={`ml-1 text-sm ${trendColor}`}>{trendIcon}</span>
-          ) : null}
-        </p>
-        {sparklineData && sparklineData.length > 1 ? (
-          <SparklineSvg
-            data={sparklineData}
-            className="text-primary/40 h-6 w-full"
-          />
-        ) : null}
-      </CardContent>
-    </Card>
+    <div className="bg-card border-border/60 rounded-xl border p-6 shadow-sm">
+      {body}
+    </div>
   );
 }
 
 type ScoreStatCardProps = {
   label: string;
   score: number | null;
-  trend?: "up" | "down" | "stable";
-  sparklineData?: number[];
+  note?: string;
+  thresholds?: { green: number; amber: number };
 };
 
 export function ScoreStatCard({
   label,
   score,
-  trend,
-  sparklineData,
+  note,
+  thresholds = { green: 0.85, amber: 0.6 },
 }: ScoreStatCardProps) {
-  const numericScore = score !== null ? Math.round(score * 100) : 0;
-  const animated = useCountUp(numericScore);
-
-  const colorClass =
-    score !== null
-      ? score >= 0.85
-        ? "text-[var(--rag-green)]"
-        : score >= 0.6
-          ? "text-[var(--rag-amber)]"
-          : "text-[var(--rag-red)]"
-      : "text-muted-foreground";
-
-  const trendIcon = TREND_CONFIG[trend ?? ""]?.icon ?? null;
-  const trendColor = TREND_CONFIG[trend ?? ""]?.color ?? "";
+  const percent = score !== null ? Math.round(score * 100) : null;
+  const tone =
+    score === null
+      ? "text-muted-foreground"
+      : score >= thresholds.green
+        ? "text-[var(--rag-green-text)]"
+        : score >= thresholds.amber
+          ? "text-[var(--rag-amber-text)]"
+          : "text-[var(--rag-red-text)]";
 
   return (
-    <Card>
-      <CardHeader className="pb-2">
-        <CardTitle className="text-muted-foreground text-xs font-normal">
-          {label}
-        </CardTitle>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-1">
-        <p className={`text-2xl font-semibold tabular-nums ${colorClass}`}>
-          {score !== null ? `${animated}%` : "—"}
-          {trendIcon ? (
-            <span className={`ml-1 text-sm ${trendColor}`}>{trendIcon}</span>
-          ) : null}
-        </p>
-        {sparklineData && sparklineData.length > 1 ? (
-          <SparklineSvg data={sparklineData} className="h-6 w-full" />
-        ) : null}
-      </CardContent>
-    </Card>
+    <div className="bg-card border-border/60 rounded-xl border p-6 shadow-sm">
+      <span className="text-muted-foreground font-subtext tracking-label text-xs font-bold uppercase">
+        {label}
+      </span>
+      <p className={cn("text-2xl font-semibold tabular-nums", tone)}>
+        {percent !== null ? `${percent}%` : "—"}
+      </p>
+      {note ? <p className="text-muted-foreground text-xs">{note}</p> : null}
+    </div>
   );
 }

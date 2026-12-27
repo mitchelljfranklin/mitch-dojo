@@ -2369,7 +2369,8 @@
         "width": "Seitenbreite",
         "widthHint": "Beschränken Sie den Inhalt auf eine lesbare Breite oder nutzen Sie den Vollbildmodus.",
         "constrained": "Eingeschränkt",
-        "full": "Volle Breite"
+        "full": "Volle Breite",
+        "wide": "Breit"
       },
       "booking": {
         "headline": "Überschrift der Buchungsseite",

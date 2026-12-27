@@ -1,7 +1,11 @@
 import { Skeleton } from "@/components/ui/skeleton";
 
 function PageSkeletonWrapper({ children }: { children: React.ReactNode }) {
-  return <div className="flex flex-col gap-6">{children}</div>;
+  return (
+    <div className="flex flex-col gap-6" aria-hidden="true">
+      {children}
+    </div>
+  );
 }
 
 function Title({ width = "w-48" }: { width?: string }) {
@@ -10,6 +14,28 @@ function Title({ width = "w-48" }: { width?: string }) {
 
 function Subtitle({ width = "w-56" }: { width?: string }) {
   return <Skeleton className={`${width} h-4`} />;
+}
+
+function Breadcrumbs() {
+  return (
+    <div className="flex items-center gap-2">
+      <Skeleton className="h-4 w-16" />
+      <Skeleton className="h-4 w-3" />
+      <Skeleton className="h-4 w-24" />
+    </div>
+  );
+}
+
+function Header() {
+  return (
+    <div className="bg-muted/70 rounded-header flex items-center gap-3 p-3">
+      <Skeleton className="size-10 rounded-xl" />
+      <div className="flex-1 space-y-2">
+        <Skeleton className="h-7 w-48" />
+        <Skeleton className="h-4 w-72" />
+      </div>
+    </div>
+  );
 }
 
 function Filters({ widths = ["w-48", "w-32"] }: { widths?: string[] }) {
@@ -92,6 +118,22 @@ function FormCard({ inputRows = 3 }: { inputRows?: number }) {
   );
 }
 
+function FieldGrid({
+  rows = 4,
+  className = "sm:grid-cols-2",
+}: {
+  rows?: number;
+  className?: string;
+}) {
+  return (
+    <div className={`grid gap-4 ${className}`}>
+      {Array.from({ length: rows }).map((_, index) => (
+        <Skeleton key={index} className="h-10 w-full rounded-md" />
+      ))}
+    </div>
+  );
+}
+
 function Content({ height = "h-48" }: { height?: string }) {
   return <Skeleton className={`${height} w-full rounded-lg`} />;
 }
@@ -99,6 +141,8 @@ function Content({ height = "h-48" }: { height?: string }) {
 export const PageSkeleton = Object.assign(PageSkeletonWrapper, {
   Title,
   Subtitle,
+  Breadcrumbs,
+  Header,
   Filters,
   Tabs,
   Cards,
@@ -106,5 +150,6 @@ export const PageSkeleton = Object.assign(PageSkeletonWrapper, {
   Table,
   Form,
   FormCard,
+  FieldGrid,
   Content,
 });

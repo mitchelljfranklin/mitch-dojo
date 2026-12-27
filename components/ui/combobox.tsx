@@ -29,6 +29,9 @@ type ComboboxProps = {
   value?: string;
   required?: boolean;
   className?: string;
+  id?: string;
+  "aria-describedby"?: string;
+  "aria-invalid"?: boolean;
 };
 
 export function Combobox({
@@ -39,6 +42,8 @@ export function Combobox({
   value: defaultValue,
   required,
   className,
+  id,
+  ...aria
 }: ComboboxProps) {
   const [open, setOpen] = useState(false);
   const [selectedId, setSelectedId] = useState(defaultValue ?? "");
@@ -51,6 +56,7 @@ export function Combobox({
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>
           <Button
+            id={id}
             variant="outline"
             role="combobox"
             aria-expanded={open}
@@ -59,6 +65,7 @@ export function Combobox({
               !selectedId && "text-muted-foreground",
               className,
             )}
+            {...aria}
           >
             {selectedLabel || placeholder}
             <ChevronsUpDown className="ml-2 size-4 shrink-0 opacity-50" />

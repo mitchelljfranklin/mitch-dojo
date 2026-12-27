@@ -175,7 +175,7 @@ export const appearanceSettingsSchema = z.object({
   // no dark logo is uploaded).
   emailLogoVariant: z.enum(["primary", "dark"]).default("primary"),
   borderRadius: z.coerce.number().min(0).max(16).default(10),
-  pageWidth: z.enum(["constrained", "full"]).default("constrained"),
+  pageWidth: z.enum(["constrained", "wide", "full"]).default("constrained"),
   // White-label copy for the public booking page (Phase 11).
   bookingHeadline: z
     .string()

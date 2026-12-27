@@ -2369,7 +2369,8 @@
         "width": "Ancho de página",
         "widthHint": "Limita el contenido a un ancho legible o usa toda la pantalla.",
         "constrained": "Limitado",
-        "full": "Ancho completo"
+        "full": "Ancho completo",
+        "wide": "Ancho"
       },
       "booking": {
         "headline": "Titular de la página de reservas",

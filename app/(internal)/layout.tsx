@@ -68,7 +68,7 @@ export default async function InternalLayout({
         <SidebarInset>
           <header className="bg-background sticky top-0 z-10 flex h-[var(--app-header-height)] items-center gap-2 border-b px-4">
             <SidebarTrigger label={translate("toggleSidebar")} />
-            <Separator orientation="vertical" className="mr-2 h-4" />
+            <Separator orientation="vertical" className="me-2 h-4" />
             <div className="flex-1" />
             {canAccessAdmin ? <AdminNavButton /> : null}
             <LocaleSwitcher />

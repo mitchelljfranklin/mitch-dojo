@@ -1,0 +1,227 @@
+# Dojo UI Polish — Implementation Plan
+
+**Companion to:** `DOJO_UI_POLISH_PLAYBOOK.md` (the design contract and review checklist).
+**Status:** Draft for review — no code has been changed yet.
+**Goal:** move `mitch-dojo` from the default shadcn neutral theme to the polished, token-driven design system used by the reference app, in controlled, confirmable phases.
+
+This plan turns the playbook into an ordered, verifiable sequence. Each phase ends with a **Confirm works** gate: the listed checks must pass and the listed surfaces must be visually confirmed before the next phase starts. Work proceeds one phase at a time; nothing in a later phase begins until the previous phase is confirmed.
+
+---
+
+## Locked decisions (from review sign-off)
+
+1. **Proceed with the playbook's recommendation**: run **Phase 0 (foundations) first**, then page batches one domain at a time.
+2. **Typography**: adopt the reference split — **Poppins** as the UI sans (`--font-sans`), **Geist** as `--font-subtext` (labels/metadata/numbers), **Geist Mono** as `--font-mono`. Add the `--font-subtext` token + `@theme` mapping and the `tracking-label` uppercase-label token.
+3. **Uppercase labels / subtext numerals**: yes — apply `font-subtext text-xs font-bold uppercase tracking-label` to table headers and labels, `tabular-nums` to numbers.
+4. **In-place server table (`use-server-table`)**: **not adopted** in this pass. Lists keep full navigations; do not half-implement it.
+5. **Shared markdown**: add a **new** shared `components/markdown-content.tsx` (general, token-styled, `dir="auto"`, `break-words`). Leave `components/learning/markdown-content.tsx` (learning-specific sanitization/directives/video/assets) untouched.
+6. **Controlled phased approach** with per-phase confirmation gates (this document).
+
+### Decisions resolved while writing this plan (deviations from the playbook — flagged for review)
+
+- **`/learn` routes are Constrained, not Wide.** The learner portal is a sidebar menu + prose/article surface, not a dense table. The playbook's worksheet marks `/learn` and `/learn/schedule` "Wide min" but `/learn/[slug]` "Constrained"; the resolver matches by exact-or-prefix, so a `/learn` prefix would widen the article and login/account pages too. Resolution: keep the whole `/learn` tree **Constrained** and do not list it in `WIDE_ROUTES`.
+- **No `STYLEGUIDE.md` in dojo.** The live `/style-guide` page is the source of truth; rebuild it in Phase 2 and update this playbook as part of Phase 6. No new `STYLEGUIDE.md` will be introduced unless requested.
+- **`lib/tokens.ts` is not a theme file** (it holds auth-token crypto). The theme helper is `lib/theme-tokens.tsx`; all token work targets `app/globals.css` + `lib/theme-tokens.tsx`.
+- **Reference score-helper names do not exist in dojo.** `lib/utils.ts` only has `ragTextClass`. Port `ragTintClass`, `ragProgressClass`, `ragIndicatorClass` and `ScoreThresholds` in Phase 0 rather than importing them.
+- **Dojo has three incident severities** (MINOR/MODERATE/SERIOUS → RAG green/amber/red). `--rag-blue` is kept for reference parity but has no current dojo consumer.
+
+---
+
+## Phase 0 — Foundations (gate for everything else)
+
+Doing page work before this means doing it twice.
+
+### 0.1 Tokens — `app/globals.css`
+
+Add the semantic, contrast-text, RAG, toast and layout tokens on top of the existing neutral base; do **not** replace the neutral palette wholesale. Keep `--highlight`, `--highlight-foreground`, `--app-header-height`, the `--chart-1..5` palette, and the logo keys.
+
+- Add in `:root`: `--primary-text`, `--success-text`, `--warning-text`, `--destructive-text`, `--info`, `--info-text`, `--rag-blue`, `--rag-green-text`, `--rag-amber-text`, `--rag-blue-text`, `--rag-red-text`, `--toast-success-*`, `--toast-error-*`, `--label-tracking: 0.07em`, and `--radius-header: 1.125rem`.
+- Add the `.dark` overrides for the same tokens.
+- Add `:root[dir="rtl"] { --label-tracking: 0; }`.
+- Fix the pre-existing gap: add `--destructive-foreground` in `:root` and `.dark`, and its `--color-destructive-foreground` mapping.
+- Add the `--font-subtext` mapping and the matching `--color-*` entries in `@theme inline` (`--color-primary-text`, `--color-success-text`, `--color-warning-text`, `--color-info`, `--color-info-text`, `--color-destructive-text`, `--color-rag-green-text`, `--color-rag-amber-text`, `--color-rag-blue-text`, `--color-rag-red-text`, `--color-rag-unscored`, `--radius-header`, `--tracking-label`, `--font-subtext`).
+- Add the base anchor focus ring and `#main-content:target { scroll-margin-top: 1rem; }` (keep the existing thin token scrollbars).
+
+**Confirm works:** `npm run build` succeeds; a scratch render shows `text-primary-text`, `text-success-text`, `tracking-label` and `bg-success/10 text-success-text` resolve in light and dark; existing RAG/`--highlight`/learning surfaces still render.
+
+### 0.2 Typography — `app/layout.tsx` + tokens
+
+- Add **Poppins** via `next/font/google` and repoint `--font-sans` to it; repurpose the existing **Geist** as `--font-subtext`; keep **Geist Mono** as `--font-mono`.
+- Update the root `<html>` `className` to include all three font variables; wire `--font-subtext` into `@theme inline`.
+
+**Confirm works:** `font-sans`, `font-subtext`, `font-mono` classes apply; uppercase labels with `tracking-label` render; Arabic resets `--label-tracking` to 0.
+
+### 0.3 Contrast helpers — `lib/theme-tokens.tsx`
+
+- Keep `relativeLuminance`/`foregroundFor`; add `contrastRatio`, `accentForDarkBackground`, `textColorForTint`.
+- Emit derived `--primary-text` for light **and** dark; keep primary/secondary scoped to light mode, and lighten a too-dark custom primary in OKLCH (same hue) for dark mode instead of falling back to indigo.
+- Add unit tests (mirror the reference coverage: contrast floor, foreground choice, dark accent lightening, tint text colour).
+
+**Confirm works:** `npm run test`; custom primary in light and dark clears AA and produces a readable `--primary-text`.
+
+### 0.4 Page width — `lib/page-width.ts` + `components/page-main.tsx`
+
+- Add `PageWidth = "constrained" | "wide" | "full"` and `WIDTH_CLASSES` (`72rem` / `96rem` / fluid).
+- Add `resolvePageWidth(pageWidth, pathname)` with `FULL_WIDTH_ROUTES` (always full) and `WIDE_ROUTES` (minimum wide), exact-or-prefix matching.
+- Resolved lists (see Section "Route widths" below) plus unit tests.
+- Update `PageMain` to use the resolver; keep `id="main-content"` and `p-6`.
+
+**Confirm works:** unit tests for exact/prefix/mode priority; 390/768/1024/1280/1440 spot-checks; forms on wide/full pages still cap fields inside cards.
+
+### 0.5 Appearance schema/form — add `wide`
+
+- Extend the page-width setting and its schema (`lib/settings/schema.ts`, the appearance settings accessor) to `constrained | wide | full` (radius already 0–16, default 10).
+- Add `Wide` to the Appearance selector (`app/(internal)/admin/appearance-form.tsx`).
+
+**Confirm works:** the selector round-trips `constrained`/`wide`/`full`; `PageMain` reacts to the setting and to route minimums.
+
+### 0.6 Shared helpers — `lib/utils.ts`
+
+- Port `ragTintClass`, `ragProgressClass`, `ragIndicatorClass` and `ScoreThresholds` (dojo thresholds: green ≥ 0.85, amber ≥ 0.6), beside the existing `ragTextClass`, with tests.
+
+**Confirm works:** unit tests for thresholds and class output in both themes.
+
+### 0.7 Composites — port the missing ones once
+
+Create (from the reference patterns, not domain-forked): `components/page-header.tsx`, `section-card.tsx`, `settings-section.tsx`, `filter-bar.tsx`, `filter-field.tsx`, `filter-search-bar.tsx`, `data-table-shell.tsx` (`DataTableShell` + `TableFrame`), `data-table-column-header.tsx`, `list-pager.tsx`, `info-callout.tsx`, `route-error.tsx`, `markdown-content.tsx` (shared), `ui/link.tsx`.
+
+### 0.8 Composites — upgrade the older versions
+
+- `progress-bar.tsx` — `tone`, `label`, `role="progressbar"`, aria values, `StackedProgressBar`.
+- `page-skeleton.tsx` — presets `Title/Subtitle/Breadcrumbs/Header/Filters/Tabs/Cards/StatCards/Table/Form/FormCard/FieldGrid/Content`, `aria-hidden` wrapper.
+- `search-input.tsx` — debounce 250ms, reset page, preserve filters, reflect back/forward.
+- `view-toggle.tsx` — cookie-persisted, `aria-pressed`, sr-only labels.
+- `action-group.tsx` — wrap desktop, horizontal-scroll mobile.
+- `auto-submit-select.tsx` — submit surrounding form, accessible labels.
+- `breadcrumbs.tsx` — `nav` label, home link, truncation, `dir="auto"`.
+- `copy-link.tsx` — consistent feedback.
+- `confirm-dialog.tsx` — rich `ReactNode` description, `formId` + `onConfirm`, controlled `open`/`onOpenChange`, `confirmDisabled`, stop propagation.
+- `stat-card.tsx` — token card (24px body), `tone`/`icon`/`note`/`href`, `trendPolarity`, `format`/`suffix`, string values, `tabular-nums`, `-text` tokens for trends, `prefers-reduced-motion`; keep `ScoreStatCard`.
+- `pagination.tsx` — `showRange`, `summary`, `variant`, `onPageChange`, clamping; keep footer `Pagination` + toolbar `ListPager`.
+- `empty-state.tsx` — icon tile, `action` slot, `compact`; replace reference vendor/assessment/framework icons with dojo icons.
+- `ui/form-field.tsx` — render-prop API, help below, inline error `role="alert"`, `aria-describedby`/`aria-invalid`.
+- `ui/combobox.tsx` — hidden input, accessible label, ARIA, optional `value`/`required`.
+- `ui/sonner.tsx` — inverse success/error surfaces, semantic icon tints, larger card, bottom-right, 5000ms.
+- `ui/submit-button.tsx` — `useFormStatus`, single `Loader2`, optional leading icon.
+- `ui/dialog.tsx` / `ui/sheet.tsx` — `data-slot`, token classes, close label, logical positioning.
+- `app/(internal)/layout.tsx` — `mr-2` → `me-2`; confirm `Toaster` and `ThemeTokens` mounted.
+- `hooks/use-error-toast.ts` — surface load/action errors with the shared toast styling.
+- `hooks/use-action-sheet.ts` — sheet focus-return and close-on-success helper (used by Phase 4 sheet editors).
+
+**Confirm works:** `npm run precheck`, `npm run test`, `npm run build`; composites render in isolation.
+
+### 0.9 Rebuild `/style-guide`
+
+Rebuild `app/style-guide/page.tsx` on the ported composites/tokens, organised into Foundations / Components / Patterns / Accessibility & RTL / Content & status. English-only showcase (excluded from catalog localization); production surfaces stay localized.
+
+**Confirm works (end of Phase 0):** all of the above plus the Section 13 checklist against the style guide itself; the user confirms the token/composite inventory matches the playbook.
+
+**Gate:** stop here for user confirmation before any production page is restyled.
+
+---
+
+## Phase 1 — Shell + foundations
+
+- Sidebar: active item uses `sidebar-primary`/`sidebar-accent`; icon tile active `bg-primary text-primary-foreground`; icon-only controls `aria-label`; fixed logo max width.
+- Top bar: sticky `h-[var(--app-header-height)]`, border-b, `me-2` separator, theme toggle + user menu.
+- `PageMain` applies the resolved width; `id="main-content"` present.
+- Mobile drawer + reachable trigger; header actions wrap.
+- Keep scroll-to-top, command palette, idle timeout, theme toggle, one shared `Toaster`.
+
+**Confirm works:** shell renders in light/dark + RTL at 390/768/1024; no horizontal overflow; theme toggle works on every page.
+
+---
+
+## Phase 2 — Shared composites applied to the shell
+
+- Replace bespoke page headers/cards with `PageHeader`/`SectionCard`/`SettingsSection` on the admin/settings shell only (no production list/detail restyle yet).
+- Confirm `TableFrame embedded`/`FilterBar embedded` contract inside settings sections.
+
+**Confirm works:** settings/admin shell uses composites; `precheck`/`test`/`build` green.
+
+---
+
+## Phase 3 — Page batches (one domain at a time)
+
+Order and recipe (from Section 6). Finish and confirm each before the next.
+
+1. **Dashboard** (`/dashboard`, Full) — `PageHeader` → stat grid (`StatCard`/`ScoreStatCard`) → insight `SectionCard`s → capped recent lists.
+2. **Students** — `/students` list, `/students/new`, `/students/[studentId]`, edit, households, import (list/detail/create recipes).
+3. **Classes** — `/classes`, new/edit, detail, `/classes/schedule`, `/sessions/[sessionId]`.
+4. **Attendance** — roster/list + import.
+5. **Belts** — list, detail, gradings list/detail, import.
+6. **Memberships** — list, import, invoices list/detail.
+7. **Trials** — pipeline.
+8. **Trainers** — roster + verifications.
+9. **Incidents** — list + detail (severity = RAG, status = semantic).
+10. **Compliance** — outstanding agreements.
+11. **Analytics & Reports** — charts (fixed palette, accessible summaries) + report lists/export.
+12. **Admin** — settings sections, users/roles/sign-in, logs, campaigns, learning, health.
+13. **Learning portal** — learner shell, menu, article, schedule (Constrained); keep the editor's inline-colour/directive behaviour intact.
+14. **Public & auth** — `/`, `/book`, `/checkin/[token]`, `/portal`, auth pages.
+
+Per-batch checklist = Section 13 of the playbook. Commit each batch separately (`polish(students): align list and detail with the design system`).
+
+**Confirm works (each batch):** `precheck` + `test` + `build`; Playwright where a list/detail/flow exists; filters/sort/pagination/permissions/empty states preserved; light/dark + RTL + 390–1440 spot-check; user visually confirms before the next batch.
+
+---
+
+## Phase 4 — Forms and overlays
+
+- `FormField` render-prop adoption on forms; help below, inline errors with focus.
+- `SubmitButton` pending state; sheet editors with title/description, `form` footer wiring, `useActionSheet` focus return.
+- `ConfirmDialog` `formId`/`onConfirm` on all destructive actions.
+- URL-preserving filters/page/sort; `AutoSubmitSelect` proxy-submit pattern.
+
+**Confirm works:** every write path has a pending/disabled state, inline errors, and a toast; destructive flows confirm and submit.
+
+---
+
+## Phase 5 — Polish pass
+
+- Responsive 390/768/1024/1280/1440, dark mode, RTL, focus order, empty/loading/error states, motion (`prefers-reduced-motion`), `dir="auto"`, logical spacing.
+- Remove old markup/CSS; no dead code, commented-out blocks or TODOs.
+
+---
+
+## Phase 6 — Verification + docs
+
+- Full gate: `npm run precheck`, `npm run test`, `npm run build`; relevant integration + Playwright suites.
+- Update `/style-guide` and this playbook/plan; update affected `docs/` pages and `AGENTS.md`/`ARCHITECTURE.md` if conventions changed.
+- Final Section 13 checklist pass over every touched route; confirm no fourth width mode, no raw colours, no second component/icon/table/toast library.
+
+---
+
+## Route widths (resolved for the dojo)
+
+`FULL_WIDTH_ROUTES`: `/dashboard`, `/analytics`.
+
+`WIDE_ROUTES` (minimum wide; prefix widens descendants — treated as intended for these dense list/detail parents):
+
+- `/students` (incl. new/edit/detail/households/import)
+- `/classes` (incl. schedule, detail, sessions)
+- `/attendance`
+- `/belts`
+- `/memberships` (incl. invoices/import)
+- `/trials`
+- `/trainers`
+- `/incidents`
+- `/compliance`
+- `/reports`
+- `/admin/users`, `/admin/roles`, `/admin/sign-in`
+- `/admin/email-log`, `/admin/audit`
+- `/admin/campaigns`
+
+Everything else (forms/settings/prose/auth/portal/**the entire `/learn` tree**) stays **Constrained** and uses the global setting.
+
+---
+
+## Non-goals (do not do)
+
+- No fourth width mode; no per-page `max-w-*` wrappers.
+- No second component library, icon set, table library, or toast library.
+- No copying Mitch‑Risk domain components (vendors/assessments/risk register) — copy the patterns only.
+- No RAG/status/belt colours as branding controls; no semantic colours for severity/scores.
+- No restyle that drops sorting/filters/pagination/permissions/empty states/row links.
+- No `revalidatePath` in state-fed `useActionState` actions on the current route (Node ≥ 23 aborts the response).
+- No screenshots as the deliverable — the code, the live style guide, and the Section 13 checklist are.
