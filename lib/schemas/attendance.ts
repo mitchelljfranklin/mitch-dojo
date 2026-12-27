@@ -30,6 +30,11 @@ export const attendanceEntrySchema = z.object({
   status: z.enum(ATTENDANCE_STATUSES),
 });
 
+export const sessionNotesSchema = z
+  .string()
+  .trim()
+  .max(1000, "Session notes are too long");
+
 export const attendanceBulkSchema = z.object({
   entries: z
     .array(attendanceEntrySchema)

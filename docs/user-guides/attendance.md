@@ -12,7 +12,9 @@ A **needs marking** banner counts scheduled sessions from the last 30 days up to
 
 Open a session from the timetable or a course page. The sheet lists the students training that **course's discipline** — a Judo class does not show the Karate kids. Use **Show everyone here** to widen the roster to every active/trial student at the location for drop-ins (the toggle carries through to the PDF).
 
-The session page uses a two-column workspace: the roster in the main column with labelled Present/Late/Excused/Absent status buttons, live status counts, **Mark all present** and **Save attendance**, plus a side rail with the **Session summary** (course, time, location, status) and **Attendance health** (session check-in ring, progress bar, trained/roster count and status split). Unmarked students stay neutral (not counted as absent) until you mark them.
+The session page uses a two-column workspace: the roster in the main column with roster search, labelled Present/Late/Excused/Absent status buttons, explicit **QR check-in** / **Manual** source tags, **Mark all present**, and a sticky side rail holding the **Session summary** (course, time, location, status), **Attendance health** (live check-in ring, progress bar, trained/roster count and live status counts), optional **Session notes**, a helper copy with a link to the location's public check-in page when configured, the **Save attendance** action and an **Unsaved changes** indicator that warns before leaving with unsaved edits. Unmarked students stay neutral (not counted as absent) until you mark them.
+
+The optional session note is saved with the attendance sheet (max 1000 characters), stored on the session, and included on the attendance PDF.
 
 The sheet offers four statuses:
 

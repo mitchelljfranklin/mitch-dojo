@@ -150,7 +150,8 @@
       "studentCount": "{count, plural, one {# طالب} other {# طلاب}}",
       "notMarked": "{count} لم يتم وضع علامة",
       "totals": "{present} حاضر · {trained} تدريب",
-      "footer": "{org} - الحضور ل {course} على {date}"
+      "footer": "{org} - الحضور ل {course} على {date}",
+      "notes": "Notes"
     },
     "attendanceStatuses": {
       "PRESENT": "حاضر",
@@ -981,7 +982,17 @@
       "trainedCount": "{trained} / {total} تدربوا",
       "summaryEmpty": "لم يتم تسجيل الحضور بعد.",
       "healthProgressAria": "تقدم حضور الجلسة {percent}%",
-      "healthDescriptionSaved": "الحضور المحفوظ - معدل تسجيل الحضور للجلسة"
+      "healthDescriptionSaved": "الحضور المحفوظ - معدل تسجيل الحضور للجلسة",
+      "unsaved": "Unsaved changes",
+      "searchPlaceholder": "Search roster…",
+      "searchAria": "Search roster",
+      "searchEmpty": "No students match your search.",
+      "notesLabel": "Session notes",
+      "notesPlaceholder": "Optional note for this session…",
+      "notesEmpty": "No session notes.",
+      "checkinHelper": "Students can scan the location QR or open the check-in page to mark themselves Present; staff marks save as Manual.",
+      "checkinLink": "Open check-in page",
+      "checkinUnavailable": "No check-in link is configured for this location yet."
     },
     "form": {
       "markAllPresent": "ضع علامة على كل الحاضرين",
@@ -991,7 +1002,8 @@
       "attendanceAria": "الحضور ل {name}",
       "notMarked": "لم يتم وضع علامة",
       "invalid": "تحقق من إدخالات الحضور وحاول مرة أخرى.",
-      "saved": "تم حفظ الحضور."
+      "saved": "تم حفظ الحضور.",
+      "manual": "Manual"
     },
     "past": {
       "button": "إضافة الحضور الماضي",

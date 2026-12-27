@@ -18,6 +18,7 @@ import {
   attendanceBulkSchema,
   attendanceCsvRowSchema,
   pastAttendanceSchema,
+  sessionNotesSchema,
   ATTENDANCE_STATUSES,
   type AttendanceStatusValue,
 } from "@/lib/schemas/attendance";
@@ -49,21 +50,38 @@ export async function saveAttendanceAction(
     );
 
   const parsed = attendanceBulkSchema.safeParse({ entries });
-  if (!parsed.success) {
+  const hasNotesField = formData.has("notes");
+  const parsedNotes = hasNotesField
+    ? sessionNotesSchema.safeParse(getField(formData, "notes"))
+    : null;
+  if (!parsed.success || (parsedNotes && !parsedNotes.success)) {
     return {
       ok: false,
       message: translate("invalid"),
     };
   }
+  const notesValue = parsedNotes?.success
+    ? parsedNotes.data.length > 0
+      ? parsedNotes.data
+      : null
+    : undefined;
 
-  await setSessionAttendance(sessionId, parsed.data.entries, user.id);
+  await setSessionAttendance(
+    sessionId,
+    parsed.data.entries,
+    user.id,
+    notesValue,
+  );
 
   await logAudit(
     user.id,
     AUDIT_ACTIONS.UPDATE_ATTENDANCE,
     "ClassSession",
     sessionId,
-    { entries: parsed.data.entries.length },
+    {
+      entries: parsed.data.entries.length,
+      ...(hasNotesField ? { notes: notesValue !== null } : {}),
+    },
   );
   return { ok: true, message: translate("saved") };
 }

@@ -150,7 +150,8 @@
       "studentCount": "{count, plural, one {# studente} other {# studenti}}",
       "notMarked": "{count} non segnato",
       "totals": "{present} presente · {trained} addestrato",
-      "footer": "{org} — presenza per {course} SU {date}"
+      "footer": "{org} — presenza per {course} SU {date}",
+      "notes": "Notes"
     },
     "attendanceStatuses": {
       "PRESENT": "Presente",
@@ -981,7 +982,17 @@
       "trainedCount": "{trained} / {total} hanno partecipato",
       "summaryEmpty": "Nessuna presenza ancora registrata.",
       "healthProgressAria": "Progresso presenze della sessione {percent}%",
-      "healthDescriptionSaved": "Presenze salvate - tasso di presenza della sessione"
+      "healthDescriptionSaved": "Presenze salvate - tasso di presenza della sessione",
+      "unsaved": "Unsaved changes",
+      "searchPlaceholder": "Search roster…",
+      "searchAria": "Search roster",
+      "searchEmpty": "No students match your search.",
+      "notesLabel": "Session notes",
+      "notesPlaceholder": "Optional note for this session…",
+      "notesEmpty": "No session notes.",
+      "checkinHelper": "Students can scan the location QR or open the check-in page to mark themselves Present; staff marks save as Manual.",
+      "checkinLink": "Open check-in page",
+      "checkinUnavailable": "No check-in link is configured for this location yet."
     },
     "form": {
       "markAllPresent": "Segna tutti i presenti",
@@ -991,7 +1002,8 @@
       "attendanceAria": "Partecipazione per {name}",
       "notMarked": "Non segnato",
       "invalid": "Controllare le voci delle presenze e riprovare.",
-      "saved": "Presenze salvate."
+      "saved": "Presenze salvate.",
+      "manual": "Manual"
     },
     "past": {
       "button": "Aggiungi le presenze passate",

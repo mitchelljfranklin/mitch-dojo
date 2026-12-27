@@ -150,7 +150,8 @@
       "studentCount": "{count, plural, one {# 학생} other {# 재학생}}",
       "notMarked": "{count} 표시되지 않음",
       "totals": "{present} 현재의 · {trained} 훈련받은",
-      "footer": "{org} — 출석 {course} ~에 {date}"
+      "footer": "{org} — 출석 {course} ~에 {date}",
+      "notes": "Notes"
     },
     "attendanceStatuses": {
       "PRESENT": "현재의",
@@ -981,7 +982,17 @@
       "trainedCount": "{trained} / {total}명 참석",
       "summaryEmpty": "아직 출석이 기록되지 않았습니다.",
       "healthProgressAria": "세션 출석 진행률 {percent}%",
-      "healthDescriptionSaved": "저장된 출석 - 세션 출석률"
+      "healthDescriptionSaved": "저장된 출석 - 세션 출석률",
+      "unsaved": "Unsaved changes",
+      "searchPlaceholder": "Search roster…",
+      "searchAria": "Search roster",
+      "searchEmpty": "No students match your search.",
+      "notesLabel": "Session notes",
+      "notesPlaceholder": "Optional note for this session…",
+      "notesEmpty": "No session notes.",
+      "checkinHelper": "Students can scan the location QR or open the check-in page to mark themselves Present; staff marks save as Manual.",
+      "checkinLink": "Open check-in page",
+      "checkinUnavailable": "No check-in link is configured for this location yet."
     },
     "form": {
       "markAllPresent": "참석자 모두 표시",
@@ -991,7 +1002,8 @@
       "attendanceAria": "출석 {name}",
       "notMarked": "표시되지 않음",
       "invalid": "출석 항목을 확인하고 다시 시도해 주세요.",
-      "saved": "출석이 저장되었습니다."
+      "saved": "출석이 저장되었습니다.",
+      "manual": "Manual"
     },
     "past": {
       "button": "과거 출석 추가",

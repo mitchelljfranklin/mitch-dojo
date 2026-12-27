@@ -2,24 +2,17 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { getFormatter, getTranslations } from "next-intl/server";
-import { ArrowLeft, ClipboardCheck, Download, Users } from "lucide-react";
+import { ArrowLeft, ClipboardCheck, Download } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Link as UiLink } from "@/components/ui/link";
 import { PageHeader } from "@/components/page-header";
-import { ProgressBar } from "@/components/progress-bar";
-import { ScoreRing } from "@/components/score-ring";
-import { SectionCard } from "@/components/section-card";
 import { Breadcrumbs } from "@/components/breadcrumbs";
-import { EmptyState } from "@/components/empty-state";
+import { AttendanceForm } from "@/components/attendance-form";
 import { requirePermission } from "@/lib/auth";
 import { PERMISSIONS, hasPermission } from "@/lib/permissions";
 import { getSessionRoster } from "@/lib/db/attendance";
-import { ATTENDANCE_STATUSES } from "@/lib/schemas/attendance";
-import { summarizeAttendance } from "@/lib/attendance-session";
-import { attendanceStatusTintClass, cn, ScoreThresholds } from "@/lib/utils";
-import { AttendanceForm } from "@/components/attendance-form";
+import { getCheckinToken } from "@/lib/db/checkin";
 
 export const dynamic = "force-dynamic";
 
@@ -54,19 +47,13 @@ export default async function SessionAttendancePage({
   if (!session) {
     notFound();
   }
+  const checkinToken = await getCheckinToken(session.locationId);
   const formattedDate = formatter.dateTime(session.date, {
     day: "2-digit",
     month: "short",
     year: "numeric",
     timeZone: "UTC",
   });
-  const summary = summarizeAttendance(roster.map((entry) => entry.status));
-  const {
-    counts: countByStatus,
-    trained: trainedCount,
-    unmarked: unmarkedCount,
-    percent: checkInPercent,
-  } = summary;
   const rosterKey = roster
     .map((entry) => `${entry.studentId}:${entry.status ?? ""}:${entry.source}`)
     .join("|");
@@ -148,187 +135,41 @@ export default async function SessionAttendancePage({
         }
       />
 
-      <div className="grid gap-4 lg:grid-cols-3 lg:items-start">
-        <SectionCard
-          className="lg:col-span-2"
-          title={translate("attendanceTitle")}
-          description={description}
-          actions={
-            <Button asChild variant="outline" size="sm">
-              <Link
-                href={
-                  includeAll
-                    ? `/sessions/${session.id}`
-                    : `/sessions/${session.id}?scope=all`
-                }
-              >
-                <Users aria-hidden="true" className="size-4" />
-                {includeAll
-                  ? translate("showDiscipline")
-                  : translate("showEveryone")}
-              </Link>
-            </Button>
-          }
-        >
-          {roster.length > 0 ? (
-            <AttendanceForm
-              key={rosterKey}
-              sessionId={session.id}
-              canMark={canMark}
-              students={roster.map((entry) => ({
-                studentId: entry.studentId,
-                name: `${entry.firstName} ${entry.lastName}`,
-                photoKey: entry.photoKey,
-                status: entry.status,
-                source: entry.source,
-              }))}
-            />
-          ) : (
-            <EmptyState
-              icon="attendance"
-              compact
-              title={
-                includeAll
-                  ? translate("emptyAll", { location: session.locationName })
-                  : translate("emptyDiscipline", {
-                      discipline: session.disciplineName,
-                      location: session.locationName,
-                    })
-              }
-              description={translate("assignHint", {
-                discipline: session.disciplineName,
-                location: session.locationName,
-              })}
-            />
-          )}
-        </SectionCard>
-
-        <aside className="flex min-w-0 flex-col gap-4">
-          <SectionCard
-            title={translate("summaryTitle")}
-            description={
-              session.trainerName
-                ? `${formattedDate} · ${translate("trainer", {
-                    name: session.trainerName,
-                  })}`
-                : formattedDate
-            }
-          >
-            <div className="flex flex-col gap-4 text-sm">
-              <dl className="flex flex-col gap-3">
-                <div className="flex items-start justify-between gap-3">
-                  <dt className="text-muted-foreground">
-                    {translateAttendance("table.course")}
-                  </dt>
-                  <dd className="text-end font-medium" dir="auto">
-                    <UiLink href={`/classes/${session.courseId}`}>
-                      {session.courseName}
-                    </UiLink>
-                  </dd>
-                </div>
-                <div className="flex items-start justify-between gap-3">
-                  <dt className="text-muted-foreground">
-                    {translateAttendance("table.time")}
-                  </dt>
-                  <dd className="text-end font-mono text-xs">
-                    {session.startTime}–{session.endTime}
-                  </dd>
-                </div>
-                <div className="flex items-start justify-between gap-3">
-                  <dt className="text-muted-foreground">
-                    {translateAttendance("table.location")}
-                  </dt>
-                  <dd className="text-end font-medium" dir="auto">
-                    {session.locationName}
-                  </dd>
-                </div>
-                <div className="flex items-start justify-between gap-3">
-                  <dt className="text-muted-foreground">
-                    {translateAttendance("table.status")}
-                  </dt>
-                  <dd className="text-end">{statusBadge}</dd>
-                </div>
-              </dl>
-              {roster.length === 0 ? (
-                <p className="text-muted-foreground border-t pt-3 text-sm">
-                  {translateAttendance("table.noStudents")}
-                </p>
-              ) : null}
-            </div>
-          </SectionCard>
-
-          {roster.length > 0 ? (
-            <SectionCard
-              title={translate("healthTitle")}
-              description={translate("healthDescriptionSaved")}
-            >
-              {checkInPercent === null ? (
-                <p className="text-muted-foreground text-sm">
-                  {translate("summaryEmpty")}
-                </p>
-              ) : (
-                <div className="flex flex-col gap-4">
-                  <div className="flex items-center gap-4">
-                    <ScoreRing
-                      score={checkInPercent / 100}
-                      ariaLabel={translate("healthAria", {
-                        percent: checkInPercent,
-                      })}
-                    />
-                    <div className="min-w-0 flex-1">
-                      <p className="text-sm font-medium tabular-nums">
-                        {translate("trainedCount", {
-                          trained: trainedCount,
-                          total: roster.length,
-                        })}
-                      </p>
-                      <div className="mt-2">
-                        <ProgressBar
-                          value={checkInPercent}
-                          label={translate("healthProgressAria", {
-                            percent: checkInPercent,
-                          })}
-                          tone={
-                            checkInPercent >= ScoreThresholds.green * 100
-                              ? "rag-green"
-                              : checkInPercent >= ScoreThresholds.amber * 100
-                                ? "rag-amber"
-                                : "rag-red"
-                          }
-                        />
-                      </div>
-                    </div>
-                  </div>
-                  <div className="flex flex-wrap gap-x-3 gap-y-1.5">
-                    {ATTENDANCE_STATUSES.map((status) => {
-                      const count = countByStatus[status];
-                      return (
-                        <Badge
-                          key={status}
-                          variant="secondary"
-                          className={cn(
-                            "text-xs tabular-nums",
-                            count > 0
-                              ? attendanceStatusTintClass(status)
-                              : "bg-muted text-muted-foreground",
-                          )}
-                        >
-                          {translateAttendance(`status.${status}`)} {count}
-                        </Badge>
-                      );
-                    })}
-                    {unmarkedCount > 0 ? (
-                      <Badge variant="outline" className="text-xs tabular-nums">
-                        {translateAttendance("form.notMarked")} {unmarkedCount}
-                      </Badge>
-                    ) : null}
-                  </div>
-                </div>
-              )}
-            </SectionCard>
-          ) : null}
-        </aside>
-      </div>
+      <AttendanceForm
+        key={rosterKey}
+        session={{
+          id: session.id,
+          courseId: session.courseId,
+          courseName: session.courseName,
+          disciplineName: session.disciplineName,
+          locationName: session.locationName,
+          trainerName: session.trainerName,
+          dateLabel: formattedDate,
+          startTime: session.startTime,
+          endTime: session.endTime,
+          status: session.status,
+        }}
+        canMark={canMark}
+        students={roster.map((entry) => ({
+          studentId: entry.studentId,
+          name: `${entry.firstName} ${entry.lastName}`,
+          photoKey: entry.photoKey,
+          status: entry.status,
+          source: entry.source,
+        }))}
+        initialNotes={session.notes ?? ""}
+        description={description}
+        includeAll={includeAll}
+        scopeHref={
+          includeAll
+            ? `/sessions/${session.id}`
+            : `/sessions/${session.id}?scope=all`
+        }
+        scopeLabel={
+          includeAll ? translate("showDiscipline") : translate("showEveryone")
+        }
+        checkinHref={checkinToken ? `/checkin/${checkinToken}` : null}
+      />
     </div>
   );
 }

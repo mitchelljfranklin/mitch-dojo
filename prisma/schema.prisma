@@ -866,6 +866,7 @@ model ClassSession {
   startTime   String
   endTime     String
   status      SessionStatus @default(SCHEDULED)
+  notes       String?
   cancelledAt DateTime?
   // Set when a calendar break cancelled this session, so the break can be
   // edited or removed and the session restored without touching manual

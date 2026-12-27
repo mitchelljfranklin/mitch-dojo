@@ -17,6 +17,7 @@ export async function setSessionAttendance(
   sessionId: string,
   entries: AttendanceEntryInput[],
   markedById: string | null,
+  notes?: string | null,
 ): Promise<void> {
   await prisma.$transaction(async (tx) => {
     for (const entry of entries) {
@@ -37,6 +38,12 @@ export async function setSessionAttendance(
           source: "MANUAL",
           markedById,
         },
+      });
+    }
+    if (notes !== undefined) {
+      await tx.classSession.update({
+        where: { id: sessionId },
+        data: { notes },
       });
     }
   });
@@ -108,6 +115,7 @@ export async function getSessionRoster(
     startTime: string;
     endTime: string;
     status: string;
+    notes: string | null;
     courseName: string;
     courseId: string;
     disciplineName: string;
@@ -183,6 +191,7 @@ export async function getSessionRoster(
       startTime: session.startTime,
       endTime: session.endTime,
       status: session.status,
+      notes: session.notes,
     },
     roster,
   };

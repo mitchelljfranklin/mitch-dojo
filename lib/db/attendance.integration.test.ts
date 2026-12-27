@@ -274,6 +274,16 @@ describe.skipIf(!hasTestDatabase)("attendance data layer", () => {
     expect(overwritten?.source).toBe("MANUAL");
   });
 
+  it("saves optional session notes and returns them with the roster", async () => {
+    await setSessionAttendance(sessionTodayId!, [], null, "Focus on katas");
+    const { session } = await getSessionRoster(sessionTodayId!);
+    expect(session?.notes).toBe("Focus on katas");
+
+    await setSessionAttendance(sessionTodayId!, [], null, null);
+    const { session: cleared } = await getSessionRoster(sessionTodayId!);
+    expect(cleared?.notes).toBeNull();
+  });
+
   it("shows recent attendance on the student record", async () => {
     const rows = await getStudentRecentAttendance(studentAId);
     expect(rows.length).toBeGreaterThanOrEqual(1);

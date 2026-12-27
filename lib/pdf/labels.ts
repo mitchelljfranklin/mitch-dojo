@@ -136,6 +136,7 @@ export type AttendancePdfLabels = {
   status: string;
   noStudents: string;
   statuses: Record<string, string>;
+  notes: string;
   studentCount: (count: number) => string;
   notMarked: (count: number) => string;
   totals: (present: number, trained: number) => string;
@@ -163,6 +164,7 @@ export async function getAttendancePdfLabels(): Promise<AttendancePdfLabels> {
       EXCUSED: translate("attendanceStatuses.EXCUSED"),
       ABSENT: translate("attendanceStatuses.ABSENT"),
     },
+    notes: translate("attendance.notes"),
     studentCount: (count) => translate("attendance.studentCount", { count }),
     notMarked: (count) => translate("attendance.notMarked", { count }),
     totals: (present, trained) =>

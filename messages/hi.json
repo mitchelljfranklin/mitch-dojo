@@ -150,7 +150,8 @@
       "studentCount": "{count, plural, one {# विद्यार्थी} other {# छात्र}}",
       "notMarked": "{count} अंकित नहीं",
       "totals": "{present} उपस्थित · {trained} प्रशिक्षित",
-      "footer": "{org} - उपस्थिति के लिए {course} पर {date}"
+      "footer": "{org} - उपस्थिति के लिए {course} पर {date}",
+      "notes": "Notes"
     },
     "attendanceStatuses": {
       "PRESENT": "उपस्थित",
@@ -981,7 +982,17 @@
       "trainedCount": "{trained} / {total} प्रशिक्षित",
       "summaryEmpty": "अभी तक कोई उपस्थिति दर्ज नहीं।",
       "healthProgressAria": "सत्र उपस्थिति प्रगति {percent}%",
-      "healthDescriptionSaved": "सहेजी गई उपस्थिति - सत्र उपस्थिति दर"
+      "healthDescriptionSaved": "सहेजी गई उपस्थिति - सत्र उपस्थिति दर",
+      "unsaved": "Unsaved changes",
+      "searchPlaceholder": "Search roster…",
+      "searchAria": "Search roster",
+      "searchEmpty": "No students match your search.",
+      "notesLabel": "Session notes",
+      "notesPlaceholder": "Optional note for this session…",
+      "notesEmpty": "No session notes.",
+      "checkinHelper": "Students can scan the location QR or open the check-in page to mark themselves Present; staff marks save as Manual.",
+      "checkinLink": "Open check-in page",
+      "checkinUnavailable": "No check-in link is configured for this location yet."
     },
     "form": {
       "markAllPresent": "सभी उपस्थित लोगों को चिह्नित करें",
@@ -991,7 +1002,8 @@
       "attendanceAria": "के लिए उपस्थिति {name}",
       "notMarked": "अंकित नहीं",
       "invalid": "उपस्थिति प्रविष्टियाँ जाँचें और पुनः प्रयास करें।",
-      "saved": "उपस्थिति सहेजी गई."
+      "saved": "उपस्थिति सहेजी गई.",
+      "manual": "Manual"
     },
     "past": {
       "button": "पिछली उपस्थिति जोड़ें",

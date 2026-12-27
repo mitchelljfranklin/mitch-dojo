@@ -237,7 +237,9 @@ commits.
   weeks/Next 7 days), needs-marking banner + filter, marked/eligible roster
   progress, primary Mark attendance, cancelled break name + View break,
   ensureUpcomingSessions and courseId deep link from class detail.
-- [ ] Session attendance workspace
+- [x] Session attendance workspace - sticky live summary rail with notes +
+  unsaved indicator, roster search, explicit Manual/QR source tags, helper copy
+  + check-in link, optional `ClassSession.notes` schema/migration/action/PDF.
 - [ ] Belts & gradings
 - [ ] Discipline detail
 - [ ] Grading event detail

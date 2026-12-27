@@ -150,7 +150,8 @@
       "studentCount": "{count, plural, one {# 学生} other {# 学生}}",
       "notMarked": "{count} 未标记",
       "totals": "{present} 展示 · {trained} 训练有素的",
-      "footer": "{org} — 出席人数 {course} 在 {date}"
+      "footer": "{org} — 出席人数 {course} 在 {date}",
+      "notes": "Notes"
     },
     "attendanceStatuses": {
       "PRESENT": "展示",
@@ -981,7 +982,17 @@
       "trainedCount": "{trained} / {total} 人参加",
       "summaryEmpty": "尚未记录出勤。",
       "healthProgressAria": "课程出勤进度 {percent}%",
-      "healthDescriptionSaved": "已保存出勤 - 课程出勤率"
+      "healthDescriptionSaved": "已保存出勤 - 课程出勤率",
+      "unsaved": "Unsaved changes",
+      "searchPlaceholder": "Search roster…",
+      "searchAria": "Search roster",
+      "searchEmpty": "No students match your search.",
+      "notesLabel": "Session notes",
+      "notesPlaceholder": "Optional note for this session…",
+      "notesEmpty": "No session notes.",
+      "checkinHelper": "Students can scan the location QR or open the check-in page to mark themselves Present; staff marks save as Manual.",
+      "checkinLink": "Open check-in page",
+      "checkinUnavailable": "No check-in link is configured for this location yet."
     },
     "form": {
       "markAllPresent": "标记所有存在",
@@ -991,7 +1002,8 @@
       "attendanceAria": "出席人数 {name}",
       "notMarked": "未标记",
       "invalid": "检查出勤条目并重试。",
-      "saved": "出勤已保存。"
+      "saved": "出勤已保存。",
+      "manual": "Manual"
     },
     "past": {
       "button": "添加过去的出勤",

@@ -15,14 +15,14 @@ test.describe("attendance", () => {
     await page.waitForURL("**/dashboard");
 
     await page.goto("/classes");
-    await page.getByText("E2E Attend Course").first().click();
+    await page.getByRole("link", { name: "E2E Attend Course" }).first().click();
     await page.waitForURL("**/classes/*");
 
     // The per-session sheet link in the course's upcoming list — scoped to
     // main content so the sidebar's Attendance entry (the browser) can't win
     await page
       .getByRole("main")
-      .getByRole("link", { name: "Attendance" })
+      .getByRole("link", { name: "Mark attendance" })
       .first()
       .click();
     await page.waitForURL("**/sessions/*");
@@ -81,7 +81,7 @@ test.describe("attendance", () => {
     // with marked/trained counts and open their sheets
     const row = page.getByRole("row", { name: /E2E Attend Course/ }).first();
     await expect(row).toBeVisible();
-    await row.getByRole("link", { name: "Open sheet" }).click();
+    await row.getByRole("link", { name: "Mark attendance" }).click();
     await page.waitForURL("**/sessions/*");
     await expect(page.getByText("E2E Attend Kid")).toBeVisible();
   });
@@ -96,7 +96,7 @@ test.describe("attendance", () => {
     // Reach a sheet through the browser
     await page.goto("/attendance");
     const row = page.getByRole("row", { name: /E2E Attend Course/ }).first();
-    await row.getByRole("link", { name: "Open sheet" }).click();
+    await row.getByRole("link", { name: "Mark attendance" }).click();
     await page.waitForURL("**/sessions/*");
 
     const pdfHref = await page

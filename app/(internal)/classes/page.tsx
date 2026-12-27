@@ -419,32 +419,48 @@ export default async function ClassesPage({ searchParams }: ClassesPageProps) {
             <SectionCard
               key={course.id}
               className="flex h-full flex-col"
-              title={course.name}
-              description={`${course.locationName}${
-                course.trainerName ? ` · ${course.trainerName}` : ""
-              }`}
-              actions={
-                <div className="flex flex-wrap items-center gap-1">
-                  {course.isActive ? null : (
-                    <Badge variant="outline" className="shrink-0">
-                      {translate("card.inactive")}
-                    </Badge>
-                  )}
-                  {course.trialBookableSlotCount > 0 ? (
-                    <Badge
-                      variant="secondary"
-                      className="bg-info/10 text-info-text shrink-0 text-xs"
+              header={
+                <div className="border-border/60 flex flex-wrap items-center justify-between gap-2 border-b px-6 py-4">
+                  <div className="min-w-0">
+                    <h2 className="text-base font-semibold">
+                      <Link
+                        href={`/classes/${course.id}`}
+                        className="hover:underline"
+                        dir="auto"
+                      >
+                        {course.name}
+                      </Link>
+                    </h2>
+                    <p
+                      className="text-muted-foreground mt-0.5 text-sm"
+                      dir="auto"
                     >
-                      {translate("card.trialBookable", {
-                        count: course.trialBookableSlotCount,
-                        total: course.weeklySlotCount,
-                      })}
-                    </Badge>
-                  ) : (
-                    <Badge variant="outline" className="shrink-0 text-xs">
-                      {translate("card.notTrialBookable")}
-                    </Badge>
-                  )}
+                      {course.locationName}
+                      {course.trainerName ? ` · ${course.trainerName}` : ""}
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-1">
+                    {course.isActive ? null : (
+                      <Badge variant="outline" className="shrink-0">
+                        {translate("card.inactive")}
+                      </Badge>
+                    )}
+                    {course.trialBookableSlotCount > 0 ? (
+                      <Badge
+                        variant="secondary"
+                        className="bg-info/10 text-info-text shrink-0 text-xs"
+                      >
+                        {translate("card.trialBookable", {
+                          count: course.trialBookableSlotCount,
+                          total: course.weeklySlotCount,
+                        })}
+                      </Badge>
+                    ) : (
+                      <Badge variant="outline" className="shrink-0 text-xs">
+                        {translate("card.notTrialBookable")}
+                      </Badge>
+                    )}
+                  </div>
                 </div>
               }
             >

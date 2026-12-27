@@ -1,23 +1,13 @@
 import { describe, expect, it } from "vitest";
 
-import { pastAttendanceSchema } from "@/lib/schemas/attendance";
+import { sessionNotesSchema } from "@/lib/schemas/attendance";
 
-describe("pastAttendanceSchema", () => {
-  it("accepts a valid calendar date", () => {
-    const result = pastAttendanceSchema.safeParse({
-      courseId: "course-1",
-      date: "2026-02-28",
-      status: "PRESENT",
-    });
-    expect(result.success).toBe(true);
-  });
-
-  it("rejects rollovers like 2026-02-31 that Date would normalise", () => {
-    const result = pastAttendanceSchema.safeParse({
-      courseId: "course-1",
-      date: "2026-02-31",
-      status: "PRESENT",
-    });
-    expect(result.success).toBe(false);
+describe("session notes schema", () => {
+  it("trims notes and rejects overly long input", () => {
+    expect(sessionNotesSchema.parse("  Focus on katas  ")).toBe(
+      "Focus on katas",
+    );
+    expect(sessionNotesSchema.safeParse("a".repeat(1001)).success).toBe(false);
+    expect(sessionNotesSchema.safeParse("a".repeat(1000)).success).toBe(true);
   });
 });

@@ -97,6 +97,7 @@ const ATTENDANCE_LABELS: AttendancePdfLabels = {
     EXCUSED: "Justificado",
     ABSENT: "Ausente",
   },
+  notes: "Notas",
   studentCount: (count) => `${count} alumnos`,
   notMarked: (count) => `${count} sin marcar`,
   totals: (present, trained) => `${present} presentes · ${trained} entrenados`,

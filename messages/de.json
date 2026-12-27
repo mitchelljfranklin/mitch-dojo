@@ -150,7 +150,8 @@
       "studentCount": "{count, plural, one {# Student} other {# Studenten}}",
       "notMarked": "{count} nicht markiert",
       "totals": "{present} gegenwärtig · {trained} ausgebildet",
-      "footer": "{org} — Anwesenheit für {course} An {date}"
+      "footer": "{org} — Anwesenheit für {course} An {date}",
+      "notes": "Notes"
     },
     "attendanceStatuses": {
       "PRESENT": "Gegenwärtig",
@@ -981,7 +982,17 @@
       "trainedCount": "{trained} / {total} trainiert",
       "summaryEmpty": "Noch keine Anwesenheit erfasst.",
       "healthProgressAria": "Anwesenheitsfortschritt der Einheit {percent}%",
-      "healthDescriptionSaved": "Gespeicherte Anwesenheit - Anwesenheitsquote der Einheit"
+      "healthDescriptionSaved": "Gespeicherte Anwesenheit - Anwesenheitsquote der Einheit",
+      "unsaved": "Unsaved changes",
+      "searchPlaceholder": "Search roster…",
+      "searchAria": "Search roster",
+      "searchEmpty": "No students match your search.",
+      "notesLabel": "Session notes",
+      "notesPlaceholder": "Optional note for this session…",
+      "notesEmpty": "No session notes.",
+      "checkinHelper": "Students can scan the location QR or open the check-in page to mark themselves Present; staff marks save as Manual.",
+      "checkinLink": "Open check-in page",
+      "checkinUnavailable": "No check-in link is configured for this location yet."
     },
     "form": {
       "markAllPresent": "Markieren Sie alle Anwesenden",
@@ -991,7 +1002,8 @@
       "attendanceAria": "Anwesenheit für {name}",
       "notMarked": "Nicht markiert",
       "invalid": "Überprüfen Sie die Anwesenheitseinträge und versuchen Sie es erneut.",
-      "saved": "Anwesenheit gespeichert."
+      "saved": "Anwesenheit gespeichert.",
+      "manual": "Manual"
     },
     "past": {
       "button": "Fügen Sie frühere Anwesenheiten hinzu",

@@ -150,7 +150,8 @@
       "studentCount": "{count, plural, one {# 学生} other {# 学生}}",
       "notMarked": "{count} マークされていない",
       "totals": "{present} 現在 ・ {trained} 訓練された",
-      "footer": "{org} — 出席 {course} の上 {date}"
+      "footer": "{org} — 出席 {course} の上 {date}",
+      "notes": "Notes"
     },
     "attendanceStatuses": {
       "PRESENT": "現在",
@@ -981,7 +982,17 @@
       "trainedCount": "{trained} / {total} 名参加",
       "summaryEmpty": "まだ出席が記録されていません。",
       "healthProgressAria": "セッション出席進捗 {percent}%",
-      "healthDescriptionSaved": "保存済み出席 - セッション出席率"
+      "healthDescriptionSaved": "保存済み出席 - セッション出席率",
+      "unsaved": "Unsaved changes",
+      "searchPlaceholder": "Search roster…",
+      "searchAria": "Search roster",
+      "searchEmpty": "No students match your search.",
+      "notesLabel": "Session notes",
+      "notesPlaceholder": "Optional note for this session…",
+      "notesEmpty": "No session notes.",
+      "checkinHelper": "Students can scan the location QR or open the check-in page to mark themselves Present; staff marks save as Manual.",
+      "checkinLink": "Open check-in page",
+      "checkinUnavailable": "No check-in link is configured for this location yet."
     },
     "form": {
       "markAllPresent": "出席者全員にマークを付ける",
@@ -991,7 +1002,8 @@
       "attendanceAria": "出席 {name}",
       "notMarked": "マークなし",
       "invalid": "出席エントリを確認して、再試行してください。",
-      "saved": "出席が保存されました。"
+      "saved": "出席が保存されました。",
+      "manual": "Manual"
     },
     "past": {
       "button": "過去の出席状況を追加",

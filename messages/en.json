@@ -150,7 +150,8 @@
       "studentCount": "{count, plural, one {# student} other {# students}}",
       "notMarked": "{count} not marked",
       "totals": "{present} present · {trained} trained",
-      "footer": "{org} — attendance for {course} on {date}"
+      "footer": "{org} — attendance for {course} on {date}",
+      "notes": "Notes"
     },
     "attendanceStatuses": {
       "PRESENT": "Present",
@@ -981,7 +982,17 @@
       "trainedCount": "{trained} / {total} trained",
       "summaryEmpty": "No attendance marked yet.",
       "healthProgressAria": "Session attendance progress {percent}%",
-      "healthDescriptionSaved": "Saved attendance - session check-in rate"
+      "healthDescriptionSaved": "Saved attendance - session check-in rate",
+      "unsaved": "Unsaved changes",
+      "searchPlaceholder": "Search roster…",
+      "searchAria": "Search roster",
+      "searchEmpty": "No students match your search.",
+      "notesLabel": "Session notes",
+      "notesPlaceholder": "Optional note for this session…",
+      "notesEmpty": "No session notes.",
+      "checkinHelper": "Students can scan the location QR or open the check-in page to mark themselves Present; staff marks save as Manual.",
+      "checkinLink": "Open check-in page",
+      "checkinUnavailable": "No check-in link is configured for this location yet."
     },
     "form": {
       "markAllPresent": "Mark all present",
@@ -991,7 +1002,8 @@
       "attendanceAria": "Attendance for {name}",
       "notMarked": "Not marked",
       "invalid": "Check the attendance entries and try again.",
-      "saved": "Attendance saved."
+      "saved": "Attendance saved.",
+      "manual": "Manual"
     },
     "past": {
       "button": "Add past attendance",

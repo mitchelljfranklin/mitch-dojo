@@ -150,7 +150,8 @@
       "studentCount": "{count, plural, one {# студент} other {# студенты}}",
       "notMarked": "{count} не отмечено",
       "totals": "{present} подарок · {trained} обученный",
-      "footer": "{org} — присутствие на {course} на {date}"
+      "footer": "{org} — присутствие на {course} на {date}",
+      "notes": "Notes"
     },
     "attendanceStatuses": {
       "PRESENT": "Подарок",
@@ -981,7 +982,17 @@
       "trainedCount": "{trained} / {total} посетили",
       "summaryEmpty": "Посещаемость ещё не отмечена.",
       "healthProgressAria": "Прогресс посещаемости занятия {percent}%",
-      "healthDescriptionSaved": "Сохранённая посещаемость - явка на занятие"
+      "healthDescriptionSaved": "Сохранённая посещаемость - явка на занятие",
+      "unsaved": "Unsaved changes",
+      "searchPlaceholder": "Search roster…",
+      "searchAria": "Search roster",
+      "searchEmpty": "No students match your search.",
+      "notesLabel": "Session notes",
+      "notesPlaceholder": "Optional note for this session…",
+      "notesEmpty": "No session notes.",
+      "checkinHelper": "Students can scan the location QR or open the check-in page to mark themselves Present; staff marks save as Manual.",
+      "checkinLink": "Open check-in page",
+      "checkinUnavailable": "No check-in link is configured for this location yet."
     },
     "form": {
       "markAllPresent": "Отметить все присутствующие",
@@ -991,7 +1002,8 @@
       "attendanceAria": "Посещаемость для {name}",
       "notMarked": "Не отмечено",
       "invalid": "Проверьте записи посещаемости и повторите попытку.",
-      "saved": "Посещаемость сохранена."
+      "saved": "Посещаемость сохранена.",
+      "manual": "Manual"
     },
     "past": {
       "button": "Добавить прошлую посещаемость",

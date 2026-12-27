@@ -18,6 +18,7 @@ export type AttendanceSheetInput = {
   startTime: string;
   endTime: string;
   status: string;
+  notes?: string | null;
   entries: AttendanceSheetEntry[];
   generatedAt: Date;
 };
@@ -132,6 +133,13 @@ export function AttendanceSheetPdfDocument({
             {labels.totals(data.presentCount, data.trainedCount)}
           </Text>
         </View>
+
+        {data.notes ? (
+          <View style={{ marginTop: 12 }}>
+            <Text style={pdfStyles.sectionTitle}>{labels.notes}</Text>
+            <Text>{data.notes}</Text>
+          </View>
+        ) : null}
 
         <Text style={pdfStyles.footer} fixed>
           {labels.footer(brand.orgName, data.courseName, date)}

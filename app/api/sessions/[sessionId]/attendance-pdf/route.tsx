@@ -40,6 +40,7 @@ export async function GET(
     startTime: session.startTime,
     endTime: session.endTime,
     status: session.status,
+    notes: session.notes,
     entries: roster.map((entry) => ({
       name: `${entry.firstName} ${entry.lastName}`,
       status: entry.status,
