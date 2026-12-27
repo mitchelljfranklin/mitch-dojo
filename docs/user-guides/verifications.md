@@ -19,12 +19,14 @@ Types with records against them can be **disabled** but not deleted — disable 
 
 ## Record a verification (Trainers)
 
-Open **Trainers**, click a trainer, and use the **Verifications** section on their card. Each active type shows its status; click **Record** (or **Edit**) to enter:
+Open **Trainers**, click a trainer's **Edit** (or the direct **Verifications** action, which opens the editor sheet scrolled to the verifications section) and use the **Verifications** section. Each active type shows its status and relative expiry (for example "expires in 40 days" or "expired 12 days ago"); the row action is **Add** when nothing is recorded, **Renew** when a record is expired or expiring soon, and **Edit** for a current record. Clicking it opens the record sheet to enter:
 
 - **Reference / number** (e.g. the card number)
 - **Issued** and **Expires** dates
 - **Document** - a scanned card or certificate (PDF/PNG/JPG; replaces any previous file); an uploaded file can be downloaded from the verification row
 - **Notes**
+
+The editor sheet's **Save** button stays disabled while staff-account options are loading or failed (use **Retry** to reload); an already linked account is always shown in the picker so a failed load can never clear the link. The save/cancel footer is sticky while the sheet scrolls, and deleting a trainer warns that courses stay in place with no trainer assigned while audit history is preserved.
 
 One current record is kept per type; renewing overwrites it, and the [audit log](../configuration/audit) preserves the change history. The Trainers roster opens with a **readiness banner** summarising trainers who need verification attention (counts of expired, expiring, and missing required credentials) and a clickable action that filters the roster to just those trainers. The roster also has URL-backed, validated filters for search, trainer **status** (active/inactive) and **verification state** (needs attention, expired, expiring, missing, up to date), plus a **Verification types** link to Admin → Verifications for roles with `settings:manage`.
 

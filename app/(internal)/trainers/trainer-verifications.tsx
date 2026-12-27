@@ -38,6 +38,7 @@ import {
   saveTrainerVerificationAction,
   type VerificationActionState,
 } from "@/lib/actions/verifications";
+import { verificationExpiryDayOffset } from "@/lib/verification-dates";
 import { cn } from "@/lib/utils";
 
 type VerificationRow = {
@@ -82,6 +83,14 @@ function RecordForm({
   >(saveTrainerVerificationAction, undefined);
   useActionFeedback(state);
   const saved = state !== undefined && "ok" in state && state.ok;
+  const isRenew =
+    row.recordId !== null &&
+    (row.status === "EXPIRED" || row.status === "EXPIRING");
+  const submitLabel = !row.recordId
+    ? translate("add")
+    : isRenew
+      ? translate("renew")
+      : translate("save");
 
   useEffect(() => {
     if (saved) {
@@ -172,7 +181,7 @@ function RecordForm({
             disabled={isPending}
             icon={<Save aria-hidden="true" className="size-4" />}
           >
-            {isPending ? translate("saving") : translate("save")}
+            {isPending ? translate("saving") : submitLabel}
           </SubmitButton>
         )}
         <Button type="button" variant="outline" onClick={onClose}>
@@ -195,6 +204,14 @@ function RecordSheet({
 }) {
   const translate = useTranslations("Trainers.verifications");
   const { open, setOpen, close, onOpenChange, triggerRef } = useActionSheet();
+  const isRenew =
+    row.recordId !== null &&
+    (row.status === "EXPIRED" || row.status === "EXPIRING");
+  const triggerLabel = !row.recordId
+    ? translate("add")
+    : isRenew
+      ? translate("renew")
+      : translate("edit");
 
   return (
     <>
@@ -204,12 +221,14 @@ function RecordSheet({
         ref={triggerRef}
         onClick={() => setOpen(true)}
       >
-        {row.recordId ? (
+        {isRenew ? (
+          <RotateCcw aria-hidden="true" className="size-4" />
+        ) : row.recordId ? (
           <Pencil aria-hidden="true" className="size-4" />
         ) : (
           <ClipboardCheck aria-hidden="true" className="size-4" />
         )}
-        {row.recordId ? translate("edit") : translate("record")}
+        {triggerLabel}
       </Button>
       <Sheet open={open} onOpenChange={onOpenChange}>
         <SheetContent className="w-full overflow-y-auto sm:max-w-md">
@@ -282,6 +301,29 @@ export function TrainerVerifications({ trainerId }: { trainerId: string }) {
   const formatter = useFormatter();
   const [rows, setRows] = useState<VerificationRow[] | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
+
+  function formatExpiryDate(value: string): string {
+    return formatter.dateTime(new Date(value), {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+      timeZone: "UTC",
+    });
+  }
+
+  function relativeExpiryLabel(
+    value: string,
+    status: VerificationRow["status"],
+  ): string {
+    const offset = verificationExpiryDayOffset(new Date(value));
+    if (offset > 0) return translate("expiresInDays", { days: offset });
+    if (offset === 0) {
+      return status === "EXPIRED"
+        ? translate("expiredToday")
+        : translate("expiresToday");
+    }
+    return translate("expiredDaysAgo", { days: Math.abs(offset) });
+  }
 
   const load = useCallback(async () => {
     try {
@@ -379,16 +421,23 @@ export function TrainerVerifications({ trainerId }: { trainerId: string }) {
               {row.referenceNumber
                 ? row.referenceNumber
                 : translate("noReference")}
-              {row.expiresAt
-                ? ` · ${translate("expiresOn", {
-                    date: formatter.dateTime(new Date(row.expiresAt), {
-                      day: "2-digit",
-                      month: "short",
-                      year: "numeric",
-                      timeZone: "UTC",
-                    }),
-                  })}`
-                : ""}
+              {row.expiresAt ? (
+                <>
+                  {" · "}
+                  {translate("expiresOn", {
+                    date: formatExpiryDate(row.expiresAt),
+                  })}
+                  {" · "}
+                  <span
+                    className={cn(
+                      row.status === "EXPIRED" && "text-destructive-text",
+                      row.status === "EXPIRING" && "text-warning-text",
+                    )}
+                  >
+                    {relativeExpiryLabel(row.expiresAt, row.status)}
+                  </span>
+                </>
+              ) : null}
               {row.documentKey && row.recordId ? (
                 <a
                   href={`/api/trainers/${trainerId}/verifications/${row.recordId}/document`}

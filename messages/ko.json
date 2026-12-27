@@ -1665,7 +1665,7 @@
       "cancel": "취소",
       "danger": "위험지대",
       "delete": "트레이너 삭제",
-      "deleteHint": "이 트레이너가 가르치는 강좌는 계속 존재하지만 트레이너 할당이 손실됩니다.",
+      "deleteHint": "Courses taught by this trainer stay in place with no trainer assigned. Audit history is preserved. This cannot be undone.",
       "verifications": "검증",
       "created": "트레이너가 생성되었습니다.",
       "updated": "트레이너가 업데이트되었습니다.",
@@ -1710,7 +1710,13 @@
       "invalid": "인증 세부정보를 확인하고 다시 시도하세요.",
       "loadError": "인증 정보를 불러올 수 없습니다.",
       "retry": "다시 시도",
-      "downloadDocument": "서류"
+      "downloadDocument": "서류",
+      "add": "Add",
+      "renew": "Renew",
+      "expiresToday": "expires today",
+      "expiredToday": "expired today",
+      "expiresInDays": "{days, plural, one {expires in # day} other {expires in # days}}",
+      "expiredDaysAgo": "{days, plural, one {expired # day ago} other {expired # days ago}}"
     }
   },
   "Compliance": {

@@ -1665,7 +1665,7 @@
       "cancel": "キャンセル",
       "danger": "危険地帯",
       "delete": "トレーナーの削除",
-      "deleteHint": "このトレーナーが教えるコースは存続しますが、トレーナーの割り当ては失われます。",
+      "deleteHint": "Courses taught by this trainer stay in place with no trainer assigned. Audit history is preserved. This cannot be undone.",
       "verifications": "検証",
       "created": "トレーナーが作成しました。",
       "updated": "トレーナーが更新されました。",
@@ -1710,7 +1710,13 @@
       "invalid": "検証の詳細を確認して、再試行してください。",
       "loadError": "資格情報を読み込めませんでした。",
       "retry": "再試行",
-      "downloadDocument": "書類"
+      "downloadDocument": "書類",
+      "add": "Add",
+      "renew": "Renew",
+      "expiresToday": "expires today",
+      "expiredToday": "expired today",
+      "expiresInDays": "{days, plural, one {expires in # day} other {expires in # days}}",
+      "expiredDaysAgo": "{days, plural, one {expired # day ago} other {expired # days ago}}"
     }
   },
   "Compliance": {

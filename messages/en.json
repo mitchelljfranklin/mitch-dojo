@@ -1665,7 +1665,7 @@
       "cancel": "Cancel",
       "danger": "Danger zone",
       "delete": "Delete trainer",
-      "deleteHint": "Courses taught by this trainer keep existing but lose their trainer assignment.",
+      "deleteHint": "Courses taught by this trainer stay in place with no trainer assigned. Audit history is preserved. This cannot be undone.",
       "verifications": "Verifications",
       "created": "Trainer created.",
       "updated": "Trainer updated.",
@@ -1710,7 +1710,13 @@
       "invalid": "Check the verification details and try again.",
       "loadError": "Could not load verifications.",
       "retry": "Retry",
-      "downloadDocument": "Document"
+      "downloadDocument": "Document",
+      "add": "Add",
+      "renew": "Renew",
+      "expiresToday": "expires today",
+      "expiredToday": "expired today",
+      "expiresInDays": "{days, plural, one {expires in # day} other {expires in # days}}",
+      "expiredDaysAgo": "{days, plural, one {expired # day ago} other {expired # days ago}}"
     }
   },
   "Compliance": {

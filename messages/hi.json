@@ -1665,7 +1665,7 @@
       "cancel": "रद्द करना",
       "danger": "खतरा क्षेत्र",
       "delete": "प्रशिक्षक हटाएँ",
-      "deleteHint": "इस प्रशिक्षक द्वारा पढ़ाए गए पाठ्यक्रम विद्यमान रहते हैं लेकिन उनका प्रशिक्षक कार्यभार समाप्त हो जाता है।",
+      "deleteHint": "Courses taught by this trainer stay in place with no trainer assigned. Audit history is preserved. This cannot be undone.",
       "verifications": "सत्यापन",
       "created": "प्रशिक्षक बनाया गया.",
       "updated": "ट्रेनर अपडेट किया गया.",
@@ -1710,7 +1710,13 @@
       "invalid": "सत्यापन विवरण जांचें और पुनः प्रयास करें।",
       "loadError": "सत्यापन लोड नहीं हो सके।",
       "retry": "पुनः प्रयास करें",
-      "downloadDocument": "दस्तावेज़"
+      "downloadDocument": "दस्तावेज़",
+      "add": "Add",
+      "renew": "Renew",
+      "expiresToday": "expires today",
+      "expiredToday": "expired today",
+      "expiresInDays": "{days, plural, one {expires in # day} other {expires in # days}}",
+      "expiredDaysAgo": "{days, plural, one {expired # day ago} other {expired # days ago}}"
     }
   },
   "Compliance": {

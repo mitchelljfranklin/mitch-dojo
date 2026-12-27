@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 
+import { prisma } from "@/lib/prisma";
 import { E2E_ADMIN_EMAIL, E2E_ADMIN_PASSWORD } from "./global-setup";
 
 const suffix = Date.now().toString(36);
@@ -68,5 +69,93 @@ test.describe("trainers roster", () => {
     await expect(page.getByRole("dialog")).toBeVisible();
     await expect(page.getByText("Verifications").first()).toBeVisible();
     await page.keyboard.press("Escape");
+  });
+
+  test("editor blocks save while accounts load or fail, shows relative expiry and Add/Renew", async ({
+    page,
+  }) => {
+    const trainerName = `Editor Sensei ${suffix}`;
+    const type = await prisma.verificationType.create({
+      data: {
+        name: `E2E Credential ${suffix}`,
+        required: true,
+        requiresExpiry: true,
+        isActive: true,
+        sortOrder: 999,
+      },
+    });
+    try {
+      await signIn(page);
+      await page.goto("/trainers");
+      await page.getByRole("button", { name: "New trainer" }).click();
+      const createDialog = page.getByRole("dialog");
+      await createDialog.getByLabel("Name").fill(trainerName);
+      await createDialog
+        .getByRole("button", { name: "Create trainer" })
+        .click();
+      await expect(page.getByText(trainerName).first()).toBeVisible();
+
+      const card = page
+        .locator('[data-slot="section-card"]')
+        .filter({ hasText: trainerName })
+        .first();
+
+      // Error loading staff accounts: block save, show Retry, keep danger copy.
+      await page.route("**/api/trainers/linkable-users", (route) =>
+        route.fulfill({ status: 500, body: "{}" }),
+      );
+      await card.getByRole("button", { name: `Edit ${trainerName}` }).click();
+      const dialog = page.getByRole("dialog");
+      await expect(dialog.getByRole("button", { name: "Retry" })).toBeVisible();
+      await expect(
+        dialog.getByRole("button", { name: "Save", exact: true }),
+      ).toBeDisabled();
+      await expect(
+        dialog.getByText(/Audit history is preserved/).first(),
+      ).toBeVisible();
+
+      // Retry while loading keeps Save disabled until options resolve.
+      await page.unroute("**/api/trainers/linkable-users");
+      await page.route("**/api/trainers/linkable-users", async (route) => {
+        await new Promise((resolve) => setTimeout(resolve, 400));
+        await route.continue();
+      });
+      await dialog.getByRole("button", { name: "Retry" }).click();
+      await expect(
+        dialog.getByRole("button", { name: "Save", exact: true }),
+      ).toBeDisabled();
+      await expect(
+        dialog.getByRole("button", { name: "Save", exact: true }),
+      ).toBeEnabled({ timeout: 5000 });
+      await page.unroute("**/api/trainers/linkable-users");
+
+      // Verification rows show Add, then Renew with relative expiry text.
+      const row = dialog
+        .locator("div.rounded-lg.border")
+        .filter({ hasText: `E2E Credential ${suffix}` })
+        .first();
+      await expect(row.getByRole("button", { name: "Add" })).toBeVisible();
+      await row.getByRole("button", { name: "Add" }).click();
+      const recordDialog = page.getByRole("dialog").last();
+      await recordDialog.getByLabel("Expires").fill("2020-01-01");
+      await recordDialog.getByRole("button", { name: "Add" }).click();
+      await expect(page.getByText("Verification saved.").first()).toBeVisible();
+      await recordDialog.getByRole("button", { name: "Done" }).click();
+      await expect(row.getByRole("button", { name: "Renew" })).toBeVisible();
+      await expect(row.getByText(/expired .* ago/)).toBeVisible();
+    } finally {
+      await page
+        .unrouteAll({ behavior: "ignoreErrors" })
+        .catch(() => undefined);
+      await prisma.trainerVerification
+        .deleteMany({ where: { typeId: type.id } })
+        .catch(() => undefined);
+      await prisma.verificationType
+        .delete({ where: { id: type.id } })
+        .catch(() => undefined);
+      await prisma.trainer
+        .deleteMany({ where: { name: trainerName } })
+        .catch(() => undefined);
+    }
   });
 });

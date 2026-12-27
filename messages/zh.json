@@ -1665,7 +1665,7 @@
       "cancel": "取消",
       "danger": "危险区域",
       "delete": "删除教练",
-      "deleteHint": "该培训师教授的课程仍然存在，但失去了培训师任务。",
+      "deleteHint": "Courses taught by this trainer stay in place with no trainer assigned. Audit history is preserved. This cannot be undone.",
       "verifications": "验证",
       "created": "教练创建。",
       "updated": "教练更新了。",
@@ -1710,7 +1710,13 @@
       "invalid": "检查验证详细信息并重试。",
       "loadError": "无法加载验证信息。",
       "retry": "重试",
-      "downloadDocument": "文件"
+      "downloadDocument": "文件",
+      "add": "Add",
+      "renew": "Renew",
+      "expiresToday": "expires today",
+      "expiredToday": "expired today",
+      "expiresInDays": "{days, plural, one {expires in # day} other {expires in # days}}",
+      "expiredDaysAgo": "{days, plural, one {expired # day ago} other {expired # days ago}}"
     }
   },
   "Compliance": {

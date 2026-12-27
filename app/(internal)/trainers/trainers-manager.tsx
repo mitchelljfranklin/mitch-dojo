@@ -171,7 +171,7 @@ function TrainerFields({
             <Select
               name="userId"
               defaultValue={trainer?.userId ?? ""}
-              disabled={linkableUsersLoading}
+              disabled={linkableUsersLoading || linkableUsersError}
             >
               <SelectTrigger {...controlProps}>
                 <SelectValue placeholder={translate("noAccount")} />
@@ -180,9 +180,11 @@ function TrainerFields({
                 <SelectItem value="">{translate("noAccount")}</SelectItem>
                 {linkedUserMissing && trainer?.userId ? (
                   <SelectItem value={trainer.userId}>
-                    {trainer.userName ??
-                      trainer.email ??
-                      translate("linkedAccount")}
+                    {trainer.userName
+                      ? `${trainer.userName}${trainer.userEmail ? ` (${trainer.userEmail})` : ""}`
+                      : (trainer.userEmail ??
+                        trainer.email ??
+                        translate("linkedAccount"))}
                   </SelectItem>
                 ) : null}
                 {userOptions.map((user) => (
@@ -271,11 +273,11 @@ function NewTrainerForm({
           {state.error}
         </p>
       ) : null}
-      <SheetFooter className="px-0">
+      <SheetFooter className="bg-background sticky bottom-0 z-10 border-t px-0 pt-3">
         <SubmitButton
           type="submit"
           pending={isPending}
-          disabled={isPending || linkableUsersLoading}
+          disabled={isPending || linkableUsersLoading || linkableUsersError}
           icon={<Plus aria-hidden="true" className="size-4" />}
         >
           {isPending ? translate("creating") : translate("create")}
@@ -368,12 +370,12 @@ function EditTrainerForm({
         </p>
       </div>
 
-      <SheetFooter className="px-0">
+      <SheetFooter className="bg-background sticky bottom-0 z-10 border-t px-0 pt-3">
         <SubmitButton
           type="submit"
           form={`edit-trainer-${trainer.id}`}
           pending={isPending}
-          disabled={isPending || linkableUsersLoading}
+          disabled={isPending || linkableUsersLoading || linkableUsersError}
           icon={<Save aria-hidden="true" className="size-4" />}
         >
           {isPending ? translate("saving") : translate("save")}
