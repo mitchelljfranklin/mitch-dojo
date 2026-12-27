@@ -57,7 +57,7 @@ Each open invoice row offers **Record payment**, **Send reminder**, **PDF**, and
 
 ## Recording payments
 
-Open an invoice (click its **#** or the **View** button on the list) and record a payment: amount, date, and method (cash, transfer, terminal). The invoice's balance updates and its status reflects paid/partial/overdue. Full payment history is kept on the invoice, and **Download PDF** produces a branded, printable invoice (line items, payment history, balance due).
+Open an invoice (click its **#** or the **View** button on the list) and record a payment: amount, date, and method (cash, transfer, terminal, other). The **Record payment** sheet shows the invoice total, amount already paid and remaining balance, offers quick **Full balance**, **Half** (rounded down to exact cents so it can never exceed the balance) and **Other** amount choices, and previews the balance/status after payment. The reference field is optional for cash/card/other but **required for bank transfers** (server- and client-validated, max 120 characters); recent payments are listed in the sheet. The invoice's balance updates and its status reflects paid/partial/overdue. Full payment history is kept on the invoice, and **Download PDF** produces a branded, printable invoice (line items, payment history, balance due).
 
 ### Recording several at once
 

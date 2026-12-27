@@ -435,11 +435,19 @@ export async function recordPaymentAction(
   const translate = await getTranslations("Memberships.invoices.record");
   const invoiceId = getField(formData, "invoiceId");
 
+  const methodField = getField(formData, "method") ?? "CASH";
+  const referenceField = getField(formData, "reference") ?? "";
+  if (referenceField.trim().length > 120) {
+    return { error: translate("referenceTooLong") };
+  }
+  if (methodField === "BANK_TRANSFER" && referenceField.trim().length === 0) {
+    return { error: translate("referenceRequired") };
+  }
   const parsed = paymentSchema.safeParse({
     amount: getField(formData, "amount"),
-    method: getField(formData, "method") ?? "CASH",
+    method: methodField,
     paidAt: getField(formData, "paidAt"),
-    reference: getField(formData, "reference") ?? "",
+    reference: referenceField,
   });
   if (!parsed.success) {
     return { error: translate("invalid") };

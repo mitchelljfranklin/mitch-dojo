@@ -284,6 +284,12 @@ export function InvoicesTable({
                           invoiceId={row.id}
                           invoiceNumber={row.number}
                           balanceCents={row.balanceCents}
+                          totalCents={row.totalCents}
+                          paidCents={Math.max(
+                            0,
+                            row.totalCents - row.balanceCents,
+                          )}
+                          studentName={row.studentName}
                           triggerVariant="ghost"
                           triggerSize="sm"
                           triggerClassName="h-8 px-2 text-xs"

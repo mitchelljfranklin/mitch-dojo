@@ -186,3 +186,32 @@ describe("enrollmentSchema", () => {
     ).toBe(false);
   });
 });
+
+describe("payment reference rules", () => {
+  it("requires a reference for bank transfers and caps references at 120 characters", () => {
+    expect(
+      paymentSchema.safeParse({
+        amount: "10.00",
+        method: "BANK_TRANSFER",
+        paidAt: "2026-12-27",
+        reference: "",
+      }).success,
+    ).toBe(false);
+    expect(
+      paymentSchema.safeParse({
+        amount: "10.00",
+        method: "BANK_TRANSFER",
+        paidAt: "2026-12-27",
+        reference: "TRF-1",
+      }).success,
+    ).toBe(true);
+    expect(
+      paymentSchema.safeParse({
+        amount: "10.00",
+        method: "CASH",
+        paidAt: "2026-12-27",
+        reference: "r".repeat(121),
+      }).success,
+    ).toBe(false);
+  });
+});

@@ -438,6 +438,19 @@ export default async function InvoiceDetailPage({
                     invoiceId={invoice.id}
                     invoiceNumber={invoice.number}
                     balanceCents={balanceCents}
+                    totalCents={totalCents}
+                    paidCents={paidCents}
+                    studentName={`${invoice.student.firstName} ${invoice.student.lastName}`}
+                    recentPayments={invoice.payments
+                      .slice(0, 3)
+                      .map((payment) => ({
+                        id: payment.id,
+                        amountCents: payment.amountCents,
+                        method: payment.method,
+                        reference: payment.reference,
+                        paidAtLabel: formatDate(payment.paidAt),
+                        recordedByName: payment.recordedBy?.name ?? null,
+                      }))}
                     triggerClassName="w-full"
                   />
                 ) : null}

@@ -89,14 +89,25 @@ export const invoiceSchema = z.object({
 
 export type InvoiceInput = z.infer<typeof invoiceSchema>;
 
-export const paymentSchema = z.object({
-  amount: priceInputSchema.refine((cents) => cents > 0, {
-    message: "Amount must be greater than zero",
-  }),
-  method: z.enum(PAYMENT_METHODS),
-  paidAt: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Enter a valid payment date"),
-  reference: z.string().trim().max(120).optional().default(""),
-});
+export const paymentSchema = z
+  .object({
+    amount: priceInputSchema.refine((cents) => cents > 0, {
+      message: "Amount must be greater than zero",
+    }),
+    method: z.enum(PAYMENT_METHODS),
+    paidAt: z
+      .string()
+      .regex(/^\d{4}-\d{2}-\d{2}$/, "Enter a valid payment date"),
+    reference: z.string().trim().max(120).optional().default(""),
+  })
+  .refine(
+    (payment) =>
+      payment.method !== "BANK_TRANSFER" || payment.reference.trim().length > 0,
+    {
+      message: "A reference is required for bank transfers",
+      path: ["reference"],
+    },
+  );
 
 export type PaymentInput = z.infer<typeof paymentSchema>;
 

@@ -98,7 +98,7 @@ test.describe("memberships", () => {
     // to the dialog so the click cannot race the sheet's mount.
     await page
       .getByRole("dialog")
-      .getByRole("button", { name: "Record payment" })
+      .getByRole("button", { name: /Record .*payment/ })
       .click();
     await expect(page.getByText("Payment recorded.").first()).toBeVisible();
     // Recording the final payment flips the invoice to PAID — the page
