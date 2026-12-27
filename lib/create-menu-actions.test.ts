@@ -12,7 +12,6 @@ describe("global create menu permissions", () => {
     expect(keysFor([PERMISSIONS.STUDENTS_CREATE])).toEqual([
       "student",
       "trial",
-      "household",
     ]);
     expect(keysFor([PERMISSIONS.CLASSES_EDIT])).toEqual(["class"]);
     expect(keysFor([])).toEqual([]);
@@ -35,6 +34,7 @@ describe("global create menu permissions", () => {
 describe("global create menu shortcuts and household action", () => {
   it("exposes unique single-key shortcuts for the quick actions", () => {
     const shortcuts = getVisibleCreateMenuActions([
+      PERMISSIONS.STUDENTS_VIEW,
       PERMISSIONS.STUDENTS_CREATE,
       PERMISSIONS.CLASSES_EDIT,
       PERMISSIONS.MEMBERSHIPS_VIEW,
@@ -47,7 +47,18 @@ describe("global create menu shortcuts and household action", () => {
     expect(new Set(shortcuts).size).toBe(shortcuts.length);
   });
 
-  it("lets edit-only staff open the household sheet", () => {
-    expect(keysFor([PERMISSIONS.STUDENTS_EDIT])).toEqual(["household"]);
+  it("requires students:view plus create or edit for the household action", () => {
+    expect(keysFor([PERMISSIONS.STUDENTS_VIEW])).toEqual([]);
+    expect(keysFor([PERMISSIONS.STUDENTS_CREATE])).toEqual([
+      "student",
+      "trial",
+    ]);
+    expect(keysFor([PERMISSIONS.STUDENTS_EDIT])).toEqual([]);
+    expect(
+      keysFor([PERMISSIONS.STUDENTS_VIEW, PERMISSIONS.STUDENTS_EDIT]),
+    ).toEqual(["household"]);
+    expect(
+      keysFor([PERMISSIONS.STUDENTS_VIEW, PERMISSIONS.STUDENTS_CREATE]),
+    ).toEqual(["student", "trial", "household"]);
   });
 });

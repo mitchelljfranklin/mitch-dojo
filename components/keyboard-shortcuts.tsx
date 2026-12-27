@@ -13,11 +13,18 @@ import {
 import { Input } from "@/components/ui/input";
 import { PERMISSIONS, hasPermission, type Permission } from "@/lib/permissions";
 import { getVisibleCreateMenuActions } from "@/lib/create-menu-actions";
+import {
+  hasOpenModal,
+  isEditableEventTarget,
+  isRichTextTarget,
+  isShortcutBlocked,
+} from "@/lib/keyboard-shortcuts";
 
 type PaletteItem = {
   key: string;
   href: string;
   permission?: Permission | Permission[];
+  anyPermission?: Permission[];
 };
 
 const ALL_ITEMS: PaletteItem[] = [
@@ -45,6 +52,12 @@ const ALL_ITEMS: PaletteItem[] = [
     key: "createIncident",
     href: "/incidents?new=1",
     permission: [PERMISSIONS.INCIDENTS_VIEW, PERMISSIONS.INCIDENTS_MANAGE],
+  },
+  {
+    key: "createHousehold",
+    href: "/students/households?new=1",
+    permission: PERMISSIONS.STUDENTS_VIEW,
+    anyPermission: [PERMISSIONS.STUDENTS_CREATE, PERMISSIONS.STUDENTS_EDIT],
   },
   { key: "dashboard", href: "/dashboard" },
   {
@@ -192,6 +205,14 @@ export function KeyboardShortcuts({ permissions }: CommandPaletteProps) {
       ) {
         return false;
       }
+      if (
+        item.anyPermission &&
+        !item.anyPermission.some((permission) =>
+          hasPermission(permissions, permission),
+        )
+      ) {
+        return false;
+      }
       return fuzzyMatch(item, query);
     });
   }, [items, permissions, query]);
@@ -232,39 +253,75 @@ export function KeyboardShortcuts({ permissions }: CommandPaletteProps) {
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
-      const isInput =
-        event.target instanceof HTMLInputElement ||
-        event.target instanceof HTMLTextAreaElement ||
-        event.target instanceof HTMLSelectElement;
-
+      const editableTarget = isEditableEventTarget(event.target);
+      const richTextTarget = isRichTextTarget(event.target);
+      const dialogOpen = hasOpenModal();
       const meta = event.metaKey || event.ctrlKey;
 
-      if (meta && event.key === "k") {
-        event.preventDefault();
-        setOpen((prev) => !prev);
-        return;
-      }
-
-      if (event.key === "?" && !isInput) {
-        event.preventDefault();
-        setOpen((prev) => !prev);
-        return;
-      }
-
       if (
-        !open &&
-        !meta &&
+        meta &&
         !event.altKey &&
-        !isInput &&
-        event.key.length === 1
+        !event.shiftKey &&
+        event.key.toLowerCase() === "k"
       ) {
-        const shortcutAction = getVisibleCreateMenuActions(permissions).find(
-          (action) => action.shortcut === event.key.toLowerCase(),
-        );
-        if (shortcutAction) {
+        if (open) {
           event.preventDefault();
-          router.push(shortcutAction.href);
+          close();
           return;
+        }
+        if (dialogOpen || richTextTarget) return;
+        event.preventDefault();
+        setOpen((prev) => !prev);
+        return;
+      }
+
+      if (open) {
+        if (
+          event.key === "?" &&
+          !editableTarget &&
+          !meta &&
+          !event.altKey &&
+          !event.repeat &&
+          !event.isComposing
+        ) {
+          event.preventDefault();
+          close();
+          return;
+        }
+      } else {
+        if (
+          event.key === "?" &&
+          !editableTarget &&
+          !meta &&
+          !event.altKey &&
+          !event.repeat &&
+          !event.isComposing &&
+          !dialogOpen
+        ) {
+          event.preventDefault();
+          setOpen((prev) => !prev);
+          return;
+        }
+        const blocked = isShortcutBlocked({
+          editableTarget,
+          richTextTarget,
+          dialogOpen,
+          ctrlKey: event.ctrlKey,
+          metaKey: event.metaKey,
+          altKey: event.altKey,
+          shiftKey: event.shiftKey,
+          repeat: event.repeat,
+          isComposing: event.isComposing,
+        });
+        if (!blocked && /^[a-z]$/i.test(event.key) && event.key.length === 1) {
+          const shortcutAction = getVisibleCreateMenuActions(permissions).find(
+            (action) => action.shortcut === event.key.toLowerCase(),
+          );
+          if (shortcutAction) {
+            event.preventDefault();
+            router.push(shortcutAction.href);
+            return;
+          }
         }
       }
 

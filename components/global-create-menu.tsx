@@ -60,7 +60,7 @@ export function GlobalCreateMenu({ permissions }: { permissions: string[] }) {
                 <Icon aria-hidden="true" className="size-4" />
                 <span className="flex-1">{translate(action.key)}</span>
                 {action.shortcut ? (
-                  <kbd className="bg-muted text-muted-foreground ms-auto rounded border px-1.5 font-mono text-[10px] uppercase">
+                  <kbd className="bg-muted text-muted-foreground ms-auto rounded border px-1.5 font-mono text-xs uppercase">
                     {action.shortcut}
                   </kbd>
                 ) : null}

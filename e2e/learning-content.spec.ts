@@ -334,14 +334,17 @@ test.describe("learning content", () => {
     await page.getByRole("button", { name: "Add page" }).click();
     await page.waitForURL(/\/admin\/learning\/[a-z0-9]+$/);
 
-    // Text color from the palette wraps the selection.
-    await page.locator('[contenteditable="true"]').click();
-    await page.keyboard.type("Color me");
+    // Text color from the palette wraps the selection. Typing shortcut letters
+    // (S/C/P/I) inside the MDX editor must stay in the editor, not navigate.
+    const editor = page.locator('[contenteditable="true"]');
+    await editor.click();
+    await page.keyboard.type("Color me spic");
+    await expect(page).toHaveURL(/\/admin\/learning\/[a-z0-9]+$/);
     await page.keyboard.press("Control+A");
     await page.getByRole("button", { name: "Text color" }).click();
     await page.getByRole("button", { name: "#c81e1e" }).click();
     await expect(page.locator('input[name="bodyMarkdown"]')).toHaveValue(
-      /:color\[Color me\]\{color="#c81e1e"\}/,
+      /:color\[Color me spic\]\{color="#c81e1e"\}/,
     );
 
     await page.getByLabel("Summary").fill("Created by the e2e suite.");

@@ -121,6 +121,11 @@ of the page uses theme tokens.
   underline the selected text.
 - The formatting toolbar stays at the top of the editor while you scroll
   through a long page.
+- Global single-key create shortcuts (**S/C/P/I**) and **?** are ignored while
+  the rich-text/MDX editor has focus (including contenteditable, textboxes and
+  `designMode`), while a dialog or sheet is open, and for modifier, shift or
+  repeated key presses, so typing in the editor never navigates away. **Ctrl/⌘+K**
+  still toggles the command palette from ordinary inputs.
 
 ## Unused images
 

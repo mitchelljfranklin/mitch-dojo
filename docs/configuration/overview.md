@@ -35,4 +35,4 @@ Everything on the page is permission-filtered; a restricted role (for example a 
 
 ## Keyboard access
 
-The command palette (`Ctrl+K` / `⌘K`) jumps straight to the most-used admin sections — General, Appearance, Users, Roles, Templates, Audit, Email log, Scheduling.
+The command palette (`Ctrl+K` / `⌘K`) jumps straight to the most-used admin sections - General, Appearance, Users, Roles, Templates, Audit, Email log, Scheduling - and includes the permission-gated New student, New trial, New class, Record payment, Log incident and New household create actions. Single-key create shortcuts are ignored while typing (including the rich-text/contenteditable editor) or while a dialog/sheet is open.
