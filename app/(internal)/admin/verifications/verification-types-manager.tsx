@@ -427,18 +427,15 @@ export function VerificationTypesManager({
                           </ConfirmDialog>
                         </form>
                       ) : (
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="sm"
-                          disabled
-                          title={translate("deleteBlockedHint", {
+                        <span className="text-muted-foreground inline-flex max-w-56 items-start gap-1 px-1.5 text-xs">
+                          <Ban
+                            aria-hidden="true"
+                            className="mt-0.5 size-3.5 shrink-0"
+                          />
+                          {translate("deleteBlockedHint", {
                             count: type.recordCount,
                           })}
-                        >
-                          <Trash2 aria-hidden="true" className="size-4" />
-                          {translateCommon("delete")}
-                        </Button>
+                        </span>
                       )}
                     </div>
                   </TableCell>

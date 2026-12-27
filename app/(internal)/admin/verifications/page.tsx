@@ -52,21 +52,24 @@ export default async function AdminVerificationsPage({
           <VerificationTypesManager types={types} />
         </SettingsSection>
 
-        <SectionCard
-          title={translate("recordsTitle")}
-          description={translate("introTitle")}
-        >
-          <ul className="text-muted-foreground flex list-disc flex-col gap-2 ps-4 text-sm">
-            <li>{translate("introRequired")}</li>
-            <li>{translate("introExpiry")}</li>
-            <li>{translate("introValidity")}</li>
-            <li>{translate("recordsOneCurrent")}</li>
-            <li>{translate("recordsRenew")}</li>
-            <li>{translate("recordsStatuses")}</li>
-            <li>{translate("recordsWindow")}</li>
-            <li>{translate("recordsDocs")}</li>
-          </ul>
-        </SectionCard>
+        <div className="flex min-w-0 flex-col gap-4">
+          <SectionCard title={translate("introTitle")}>
+            <ul className="text-muted-foreground flex list-disc flex-col gap-2 ps-4 text-sm">
+              <li>{translate("introRequired")}</li>
+              <li>{translate("introExpiry")}</li>
+              <li>{translate("introValidity")}</li>
+            </ul>
+          </SectionCard>
+          <SectionCard title={translate("recordsTitle")}>
+            <ul className="text-muted-foreground flex list-disc flex-col gap-2 ps-4 text-sm">
+              <li>{translate("recordsOneCurrent")}</li>
+              <li>{translate("recordsRenew")}</li>
+              <li>{translate("recordsStatuses")}</li>
+              <li>{translate("recordsWindow")}</li>
+              <li>{translate("recordsDocs")}</li>
+            </ul>
+          </SectionCard>
+        </div>
       </div>
     </div>
   );
