@@ -12,12 +12,6 @@ export function countUsers(): Promise<number> {
   return prisma.user.count();
 }
 
-export function countUsersWithPermission(permission: string): Promise<number> {
-  return prisma.user.count({
-    where: { disabled: false, role: { permissions: { has: permission } } },
-  });
-}
-
 export function listUsers() {
   return prisma.user.findMany({
     orderBy: { name: "asc" },
@@ -63,35 +57,33 @@ export async function listStaffAccounts(): Promise<StaffAccount[]> {
   }));
 }
 
-export function toggleUserDisabled(id: string, disabled: boolean) {
-  return prisma.user.update({ where: { id }, data: { disabled } });
-}
-
-export function changeUserRole(id: string, roleId: string) {
-  return prisma.user.update({ where: { id }, data: { roleId } });
-}
-
-export function deleteUser(id: string) {
-  return prisma.user.delete({ where: { id } });
-}
-
-export function countAdminsExcluding(
-  userId: string,
-  permission: string,
-): Promise<number> {
-  return prisma.user.count({
-    where: {
-      id: { not: userId },
-      disabled: false,
-      role: { permissions: { has: permission } },
-    },
-  });
-}
-
 export type UserGuardFailure = "not_found" | "self" | "last_admin";
 
 export type UserGuardResult =
   { ok: true } | { ok: false; reason: UserGuardFailure };
+
+// Serialises admin-guard mutations: locks every active admin row (in a
+// deterministic id order) plus the target row, so two simultaneous demotions
+// cannot both observe "another admin exists" and leave zero admins.
+async function lockAdminGuardRows(
+  tx: Prisma.TransactionClient,
+  userId: string,
+  permission: string,
+): Promise<void> {
+  await tx.$queryRaw`
+    SELECT u."id" FROM "users" u
+    WHERE u."disabled" = false
+      AND EXISTS (
+        SELECT 1 FROM "roles" r
+        WHERE r."id" = u."roleId" AND ${permission}::text = ANY(r."permissions")
+      )
+    ORDER BY u."id"
+    FOR UPDATE
+  `;
+  await tx.$queryRaw`
+    SELECT "id" FROM "users" WHERE "id" = ${userId} FOR UPDATE
+  `;
+}
 
 async function hasOtherActiveAdmin(
   tx: Prisma.TransactionClient,
@@ -115,6 +107,7 @@ export async function setUserDisabledGuarded(input: {
   adminPermission: string;
 }): Promise<UserGuardResult> {
   return prisma.$transaction(async (tx) => {
+    await lockAdminGuardRows(tx, input.userId, input.adminPermission);
     const target = await tx.user.findUnique({
       where: { id: input.userId },
       select: { disabled: true, role: { select: { permissions: true } } },
@@ -148,6 +141,7 @@ export async function changeUserRoleGuarded(input: {
   adminPermission: string;
 }): Promise<ChangeRoleGuardResult> {
   return prisma.$transaction(async (tx) => {
+    await lockAdminGuardRows(tx, input.userId, input.adminPermission);
     const target = await tx.user.findUnique({
       where: { id: input.userId },
       select: { disabled: true, role: { select: { permissions: true } } },
@@ -187,6 +181,7 @@ export async function deleteUserGuarded(input: {
   adminPermission: string;
 }): Promise<DeleteUserGuardResult> {
   return prisma.$transaction(async (tx) => {
+    await lockAdminGuardRows(tx, input.userId, input.adminPermission);
     const target = await tx.user.findUnique({
       where: { id: input.userId },
       select: {

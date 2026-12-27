@@ -3,7 +3,7 @@ import "dotenv/config";
 import { writeFileSync } from "node:fs";
 
 import { ensureSystemRoles, getRoleByName } from "@/lib/db/roles";
-import { createUser, toggleUserDisabled } from "@/lib/db/users";
+import { createUser } from "@/lib/db/users";
 import { SYSTEM_ROLE_NAMES } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
 import { ensureUpcomingSessions } from "@/lib/db/sessions";
@@ -226,7 +226,7 @@ export default async function globalSetup() {
     throw new Error("Admin role not found during e2e setup.");
   }
   await prisma.user.deleteMany({ where: { email: E2E_ADMIN_EMAIL } });
-  const admin = await createUser({
+  await createUser({
     name: "E2E Admin",
     email: E2E_ADMIN_EMAIL,
     password: E2E_ADMIN_PASSWORD,
@@ -238,7 +238,7 @@ export default async function globalSetup() {
     throw new Error("Viewer role not found during e2e setup.");
   }
   await prisma.user.deleteMany({ where: { email: E2E_VIEWER_EMAIL } });
-  const viewer = await createUser({
+  await createUser({
     name: "E2E Viewer",
     email: E2E_VIEWER_EMAIL,
     password: E2E_VIEWER_PASSWORD,
@@ -250,16 +250,12 @@ export default async function globalSetup() {
     throw new Error("Trainer role not found during e2e setup.");
   }
   await prisma.user.deleteMany({ where: { email: E2E_TRAINER_EMAIL } });
-  const trainer = await createUser({
+  await createUser({
     name: "E2E Trainer",
     email: E2E_TRAINER_EMAIL,
     password: E2E_TRAINER_PASSWORD,
     roleId: trainerRole.id,
   });
-
-  await toggleUserDisabled(admin.id, false);
-  await toggleUserDisabled(viewer.id, false);
-  await toggleUserDisabled(trainer.id, false);
 
   await prisma.$disconnect();
 }
