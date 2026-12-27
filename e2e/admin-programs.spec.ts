@@ -22,19 +22,47 @@ test.describe("admin programs & platform screens", () => {
     await expect(
       page.getByText("Billing", { exact: true }).first(),
     ).toBeVisible();
-    await page.getByLabel("Tax / GST rate (%)").fill("10");
-    await expect(page.getByText("$198.00").first()).toBeVisible();
+    const autoGenerateName = "Generate recurring invoices automatically";
     const autoGenerate = page.getByRole("checkbox", {
-      name: "Generate recurring invoices automatically",
+      name: autoGenerateName,
     });
-    if (await autoGenerate.isChecked()) {
-      await autoGenerate.uncheck();
+    const wasChecked = await autoGenerate.isChecked();
+    if (!wasChecked) {
+      // Make the saved value true first so turning it off is a real change
+      // against the persisted settings (a seeded test DB may start false).
+      await autoGenerate.check();
+      await page
+        .getByRole("button", { name: "Save membership settings" })
+        .click();
+      await expect(
+        page.getByText("Membership settings saved.").first(),
+      ).toBeVisible();
+      await page.reload();
+      await page.waitForLoadState("networkidle");
     }
+    const autoGenerateCurrent = page.getByRole("checkbox", {
+      name: autoGenerateName,
+    });
+    await autoGenerateCurrent.uncheck();
     await expect(
       page
         .getByText("Recurring invoices will stop being generated automatically")
         .first(),
     ).toBeVisible();
+    if (wasChecked) {
+      await autoGenerateCurrent.check();
+    } else {
+      // Persist the original false value back before checking the preview.
+      await page
+        .getByRole("button", { name: "Save membership settings" })
+        .click();
+      await expect(
+        page.getByText("Membership settings saved.").first(),
+      ).toBeVisible();
+    }
+
+    await page.getByLabel("Tax / GST rate (%)").fill("10");
+    await expect(page.getByText("$198.00").first()).toBeVisible();
   });
 
   test("storage screen shows provider cards, upload rules and status", async ({

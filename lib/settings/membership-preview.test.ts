@@ -1,11 +1,13 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  clampInvoiceDueDays,
   computeSampleInvoicePreview,
   formatMoney,
   getMembershipConsequences,
   normalizeCurrencyCode,
   SAMPLE_PLAN_PRICE_CENTS,
+  startOfUtcDay,
 } from "./membership-preview";
 
 describe("computeSampleInvoicePreview", () => {
@@ -39,7 +41,7 @@ describe("computeSampleInvoicePreview", () => {
     expect(preview.taxCents).toBe(0);
     expect(preview.totalCents).toBe(SAMPLE_PLAN_PRICE_CENTS);
     expect(preview.dueOn.toISOString()).toBe(issuedOn.toISOString());
-    expect(preview.taxLabel).toBe("Tax");
+    expect(preview.taxLabel).toBe("");
   });
 
   it("clamps invalid tax rates and currency codes", () => {
@@ -55,6 +57,23 @@ describe("computeSampleInvoicePreview", () => {
 
     expect(preview.currency).toBe("USD");
     expect(preview.taxCents).toBe(0);
+  });
+
+  it("clamps due days and normalizes the issue date to UTC midnight", () => {
+    expect(clampInvoiceDueDays(-5)).toBe(0);
+    expect(clampInvoiceDueDays(365)).toBe(90);
+    expect(clampInvoiceDueDays(Number.NaN)).toBe(0);
+    expect(
+      startOfUtcDay(new Date("2026-12-27T23:45:00.000Z")).toISOString(),
+    ).toBe("2026-12-27T00:00:00.000Z");
+
+    const preview = computeSampleInvoicePreview(
+      { currency: "USD", invoiceDueDays: 400, taxRatePercent: 0, taxLabel: "" },
+      new Date("2026-12-27T23:45:00.000Z"),
+    );
+    expect(preview.issuedOn.toISOString()).toBe("2026-12-27T00:00:00.000Z");
+    // 90 days after 2026-12-27 (UTC calendar days)
+    expect(preview.dueOn.toISOString().slice(0, 10)).toBe("2027-03-27");
   });
 
   it("rounds tax to the nearest cent", () => {

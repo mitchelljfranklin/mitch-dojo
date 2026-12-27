@@ -22,6 +22,7 @@ import { Input } from "@/components/ui/input";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { useActionFeedback } from "@/hooks/use-action-feedback";
 import {
+  clampInvoiceDueDays,
   computeSampleInvoicePreview,
   formatMoney,
   getMembershipConsequences,
@@ -89,7 +90,7 @@ function MembershipsFormInner(props: MembershipsFormProps) {
 
   const previewInput = {
     currency: values.currency,
-    invoiceDueDays: Number(values.invoiceDueDays) || 0,
+    invoiceDueDays: clampInvoiceDueDays(Number(values.invoiceDueDays)),
     taxRatePercent: Number(values.taxRatePercent) || 0,
     taxLabel: values.taxLabel,
     autoGenerateInvoices: values.autoGenerateInvoices,

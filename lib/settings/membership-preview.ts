@@ -18,10 +18,25 @@ export type SampleInvoicePreview = {
 };
 
 export const SAMPLE_PLAN_PRICE_CENTS = 18000;
+export const MAX_INVOICE_DUE_DAYS = 90;
+const DAY_MS = 24 * 60 * 60 * 1000;
 
 export function normalizeCurrencyCode(value: string): string {
   const code = value.trim().toUpperCase();
   return /^[A-Z]{3}$/.test(code) ? code : "USD";
+}
+
+export function clampInvoiceDueDays(value: number): number {
+  if (!Number.isFinite(value)) return 0;
+  return Math.min(Math.max(Math.trunc(value), 0), MAX_INVOICE_DUE_DAYS);
+}
+
+// Calendar dates are represented at UTC midnight so adding whole days and
+// formatting with timeZone: "UTC" can never drift a day across time zones.
+export function startOfUtcDay(date: Date): Date {
+  return new Date(
+    Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()),
+  );
 }
 
 export function computeSampleInvoicePreview(
@@ -36,10 +51,9 @@ export function computeSampleInvoicePreview(
     ? Math.min(Math.max(input.taxRatePercent, 0), 100)
     : 0;
   const taxCents = Math.round((subtotalCents * taxRate) / 100);
-  const dueDays = Number.isFinite(input.invoiceDueDays)
-    ? Math.max(0, Math.trunc(input.invoiceDueDays))
-    : 0;
-  const dueOn = new Date(issuedOn.getTime() + dueDays * 24 * 60 * 60 * 1000);
+  const dueDays = clampInvoiceDueDays(input.invoiceDueDays);
+  const issuedDate = startOfUtcDay(issuedOn);
+  const dueOn = new Date(issuedDate.getTime() + dueDays * DAY_MS);
   const currency = normalizeCurrencyCode(input.currency);
 
   return {
@@ -47,8 +61,8 @@ export function computeSampleInvoicePreview(
     subtotalCents,
     taxCents,
     totalCents: subtotalCents + taxCents,
-    taxLabel: input.taxLabel.trim() || "Tax",
-    issuedOn,
+    taxLabel: input.taxLabel.trim(),
+    issuedOn: issuedDate,
     dueOn,
   };
 }
