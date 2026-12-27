@@ -1,4 +1,10 @@
+import type { StudentStatus } from "../../prisma/generated/prisma/client";
+
 import { prisma } from "@/lib/prisma";
+import type {
+  ComplianceCellState,
+  ComplianceStatusFilter,
+} from "@/lib/schemas/compliance";
 
 // Compliance documents: school-managed agreements (privacy notice, informed
 // consent, safety expectations — or anything else a school adds). The count
@@ -378,6 +384,229 @@ export async function listOutstandingAgreements(): Promise<
     });
   }
   return result;
+}
+
+export function agreementReminderDedupKey(
+  studentId: string,
+  documentId: string,
+  version: number,
+): string {
+  return `agreement-reminder:${studentId}:${documentId}:${version}`;
+}
+
+// --------------- compliance matrix ---------------
+
+export type ComplianceMatrixDocument = {
+  id: string;
+  title: string;
+  version: number;
+};
+
+export type ComplianceMatrixCell = {
+  documentId: string;
+  state: ComplianceCellState;
+  activeVersion: number;
+  signedVersion: number | null;
+  signedAt: Date | null;
+  signedByName: string | null;
+  method: "PORTAL" | "STAFF" | null;
+};
+
+export type ComplianceMatrixRow = {
+  studentId: string;
+  firstName: string;
+  lastName: string;
+  email: string | null;
+  guardianEmail: string | null;
+  guardianName: string | null;
+  status: StudentStatus;
+  dateOfBirth: Date | null;
+  locationIds: string[];
+  locationNames: string[];
+  primaryLocationName: string | null;
+  cells: ComplianceMatrixCell[];
+  signedCount: number;
+  total: number;
+  reSignCount: number;
+  unsignedCount: number;
+  fullyCompliant: boolean;
+};
+
+export type ComplianceMatrixStats = {
+  totalStudents: number;
+  compliantStudents: number;
+  studentsWithOutstanding: number;
+  reSignSignatures: number;
+  unsignedSignatures: number;
+};
+
+export type ComplianceMatrix = {
+  documents: ComplianceMatrixDocument[];
+  rows: ComplianceMatrixRow[];
+  stats: ComplianceMatrixStats;
+};
+
+// Student × enabled-document matrix for ACTIVE/TRIAL students, including
+// fully compliant students so the whole roster is auditable in one place.
+export async function listComplianceMatrix(): Promise<ComplianceMatrix> {
+  const [documents, students] = await Promise.all([
+    listDocuments(true),
+    prisma.student.findMany({
+      where: { status: { in: ["ACTIVE", "TRIAL"] } },
+      orderBy: [{ lastName: "asc" }, { firstName: "asc" }],
+      select: {
+        id: true,
+        firstName: true,
+        lastName: true,
+        email: true,
+        guardianName: true,
+        guardianEmail: true,
+        dateOfBirth: true,
+        status: true,
+        locations: {
+          select: {
+            isPrimary: true,
+            location: { select: { id: true, name: true } },
+          },
+        },
+        agreements: {
+          select: {
+            documentId: true,
+            version: true,
+            signedAt: true,
+            signedByName: true,
+            method: true,
+          },
+        },
+      },
+    }),
+  ]);
+
+  const matrixDocuments: ComplianceMatrixDocument[] = documents.map(
+    (document) => ({
+      id: document.id,
+      title: document.title,
+      version: document.version,
+    }),
+  );
+
+  const rows: ComplianceMatrixRow[] = students.map((student) => {
+    const cells: ComplianceMatrixCell[] = documents.map((document) => {
+      const signature = student.agreements.find(
+        (row) => row.documentId === document.id,
+      );
+      const state: ComplianceCellState = !signature
+        ? "unsigned"
+        : signature.version === document.version
+          ? "signed"
+          : "re_sign";
+      return {
+        documentId: document.id,
+        state,
+        activeVersion: document.version,
+        signedVersion: signature?.version ?? null,
+        signedAt: signature?.signedAt ?? null,
+        signedByName: signature?.signedByName ?? null,
+        method: signature?.method ?? null,
+      };
+    });
+    const signedCount = cells.filter((cell) => cell.state === "signed").length;
+    const reSignCount = cells.filter((cell) => cell.state === "re_sign").length;
+    const unsignedCount = cells.filter(
+      (cell) => cell.state === "unsigned",
+    ).length;
+    const locationNames = student.locations.map((link) => link.location.name);
+    return {
+      studentId: student.id,
+      firstName: student.firstName,
+      lastName: student.lastName,
+      email: student.email,
+      guardianEmail: student.guardianEmail,
+      guardianName: student.guardianName,
+      status: student.status,
+      dateOfBirth: student.dateOfBirth,
+      locationIds: student.locations.map((link) => link.location.id),
+      locationNames,
+      primaryLocationName:
+        student.locations.find((link) => link.isPrimary)?.location.name ??
+        locationNames[0] ??
+        null,
+      cells,
+      signedCount,
+      total: cells.length,
+      reSignCount,
+      unsignedCount,
+      fullyCompliant: cells.length > 0 && signedCount === cells.length,
+    };
+  });
+
+  const compliantStudents = rows.filter((row) => row.fullyCompliant).length;
+  const stats: ComplianceMatrixStats = {
+    totalStudents: rows.length,
+    compliantStudents,
+    studentsWithOutstanding: rows.length - compliantStudents,
+    reSignSignatures: rows.reduce((sum, row) => sum + row.reSignCount, 0),
+    unsignedSignatures: rows.reduce((sum, row) => sum + row.unsignedCount, 0),
+  };
+
+  return { documents: matrixDocuments, rows, stats };
+}
+
+export type ComplianceMatrixFilters = {
+  query?: string;
+  locationId?: string;
+  documentId?: string;
+  status?: ComplianceStatusFilter;
+};
+
+export function filterComplianceMatrix(
+  matrix: ComplianceMatrix,
+  filters: ComplianceMatrixFilters,
+): ComplianceMatrix {
+  const term = filters.query?.trim().toLowerCase() ?? "";
+  const documentId = matrix.documents.some(
+    (document) => document.id === filters.documentId,
+  )
+    ? filters.documentId
+    : undefined;
+  const status = filters.status ?? "all";
+  const documents = documentId
+    ? matrix.documents.filter((document) => document.id === documentId)
+    : matrix.documents;
+
+  const rows = matrix.rows.filter((row) => {
+    if (filters.locationId && !row.locationIds.includes(filters.locationId)) {
+      return false;
+    }
+    if (term) {
+      const haystack = [
+        row.firstName,
+        row.lastName,
+        row.email,
+        row.guardianEmail,
+        row.guardianName,
+        ...row.locationNames,
+      ]
+        .filter(Boolean)
+        .join(" ")
+        .toLowerCase();
+      if (!haystack.includes(term)) return false;
+    }
+    if (status === "all") return true;
+    const focusedCell = documentId
+      ? row.cells.find((cell) => cell.documentId === documentId)
+      : undefined;
+    if (documentId) {
+      if (status === "outstanding") return focusedCell?.state !== "signed";
+      if (status === "compliant") return focusedCell?.state === "signed";
+      return focusedCell?.state === "re_sign";
+    }
+    if (status === "outstanding") return !row.fullyCompliant;
+    if (status === "compliant") return row.fullyCompliant;
+    return row.reSignCount > 0;
+  });
+
+  return { documents, rows, stats: matrix.stats };
 }
 
 // Records a signature (staff-recorded paper signing). Upsert semantics per

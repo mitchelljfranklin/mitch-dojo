@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { sendEmail } from "@/lib/email/mailer";
-import { listDocuments } from "@/lib/db/agreements";
+import { agreementReminderDedupKey, listDocuments } from "@/lib/db/agreements";
 import {
   getCommunicationsSettings,
   getEmailSettings,
@@ -404,7 +404,11 @@ export async function sendAgreementReminders(): Promise<number> {
       );
       if (signature && signature.version === document.version) continue;
 
-      const dedupKey = `agreement-reminder:${student.id}:${document.id}:${document.version}`;
+      const dedupKey = agreementReminderDedupKey(
+        student.id,
+        document.id,
+        document.version,
+      );
       if (!(await notYetSent(dedupKey))) continue;
 
       const recipient = resolveRecipient(student);

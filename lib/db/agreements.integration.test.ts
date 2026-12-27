@@ -8,6 +8,7 @@ import {
   getStudentAgreementStatuses,
   getStudentAgreementSummary,
   hasOutstandingAgreements,
+  listComplianceMatrix,
   listDocuments,
   listOutstandingAgreements,
   recordStudentSignature,
@@ -91,6 +92,15 @@ describe.skipIf(!hasTestDatabase)("agreements", () => {
     );
     expect(starters).toHaveLength(3);
     expect(starters.every((status) => !status.signed)).toBe(true);
+  });
+
+  it("includes every active/trial student in the compliance matrix", async () => {
+    const matrix = await listComplianceMatrix();
+    const row = matrix.rows.find((item) => item.studentId === studentId);
+    const documents = await listDocuments(true);
+    expect(row).toBeDefined();
+    expect(row?.total).toBe(documents.length);
+    expect(matrix.stats.totalStudents).toBeGreaterThanOrEqual(1);
   });
 
   it("adds a new document at version 0 and hides disabled ones", async () => {

@@ -1693,16 +1693,77 @@
   "Compliance": {
     "metaTitle": "コンプライアンス",
     "title": "コンプライアンス",
-    "subtitle": "契約書はまだ署名待ちです。ドキュメントは、署名されていない場合、または最後の署名以降に更新されている場合、未処理としてカウントされます。",
+    "subtitle": "Screening matrix of active and trial students against every enabled agreement document. A document counts as outstanding when it has never been signed, or when the signed version is older than the current one.",
     "stats": {
       "students": "やるべき仕事がある学生",
-      "signatures": "優れた署名"
+      "signatures": "優れた署名",
+      "compliant": "Fully compliant",
+      "compliantNote": "of {total} active and trial students",
+      "reSign": "Re-sign required",
+      "reSignNote": "Signed an older version",
+      "unsigned": "Unsigned",
+      "unsignedNote": "Never signed"
     },
     "card": {
       "title": "未処理の契約",
       "description": "学生を開いて紙の署名を記録するか、メンバーポータルで署名してもらいます。",
       "empty": "アクティブな学生は全員最新情報を入手できます。追うものは何もない。",
       "reSign": " （辞任する）"
+    },
+    "actions": {
+      "export": "Export CSV"
+    },
+    "filters": {
+      "filter": "Filter",
+      "clear": "Clear filters",
+      "search": "Search",
+      "searchPlaceholder": "Student, guardian or location",
+      "location": "Location",
+      "locationAria": "Filter compliance by location",
+      "allLocations": "All locations",
+      "document": "Document",
+      "documentAria": "Filter compliance by document",
+      "allDocuments": "All documents",
+      "status": "Status",
+      "statusAria": "Filter compliance by status",
+      "statusAll": "All statuses",
+      "statusOutstanding": "Outstanding",
+      "statusCompliant": "Fully compliant",
+      "statusReSign": "Re-sign required"
+    },
+    "matrix": {
+      "title": "Compliance matrix",
+      "description": "Showing {students} of {total} active and trial students.",
+      "student": "Student",
+      "version": "v{version}",
+      "minor": "Minor",
+      "guardian": "Guardian: {name}",
+      "noLocation": "No location",
+      "moreLocations": "(+{count} more)",
+      "progress": "{signed} / {total} signed",
+      "select": "Select {name}",
+      "selectAll": "Select all students with outstanding agreements",
+      "cellSigned": "Signed v{version}",
+      "cellReSign": "Re-sign v{signed} → v{active}",
+      "cellUnsigned": "Not signed v{version}",
+      "signedTitle": "Signed v{version} by {name} on {date} (current v{active})",
+      "unsignedTitle": "Not signed against v{version} (never signed)",
+      "recordAria": "Record signature — {document} for {name}",
+      "noDocuments": "No enabled agreement documents. Add one under Admin → Documents.",
+      "noStudents": "No active or trial students to show.",
+      "emptyFiltered": "No students match the selected filters."
+    },
+    "remind": {
+      "button": "Remind selected",
+      "sending": "Sending…",
+      "selected": "{count, plural, one {# selected} other {# selected}}",
+      "clear": "Clear",
+      "noneSelected": "Select at least one student with an outstanding agreement.",
+      "smtp": "Set up email (SMTP) before sending reminders.",
+      "failed": "Reminders could not be sent. Check the email log and try again.",
+      "alreadySent": "Already reminded for this document version.",
+      "noneSent": "No reminders were sent — the selected members are missing an email or have opted out.",
+      "sent": "{sent, plural, one {# reminder sent} other {# reminders sent}} · {skipped} skipped"
     }
   },
   "Incidents": {

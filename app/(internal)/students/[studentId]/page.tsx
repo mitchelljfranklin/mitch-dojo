@@ -36,7 +36,7 @@ import { calculateAge, isAdult } from "@/lib/age";
 import { getStudentAgreementStatuses } from "@/lib/db/agreements";
 import { listStudentIncidents } from "@/lib/db/incidents";
 import { getStudentAttendanceRate } from "@/lib/db/reports";
-import { RecordSignatureSheet } from "./record-signature-sheet";
+import { RecordSignatureSheet } from "@/components/record-signature-sheet";
 import { requirePermission } from "@/lib/auth";
 import { PERMISSIONS, hasPermission } from "@/lib/permissions";
 import { getStudent } from "@/lib/db/students";

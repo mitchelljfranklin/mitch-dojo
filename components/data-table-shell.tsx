@@ -6,10 +6,12 @@ export function TableFrame({
   children,
   busy = false,
   embedded = false,
+  className,
 }: {
   children: ReactNode;
   busy?: boolean;
   embedded?: boolean;
+  className?: string;
 }) {
   return (
     <div
@@ -18,6 +20,7 @@ export function TableFrame({
         "overflow-x-auto",
         !embedded && "border-border/60 rounded-xl border",
         busy && "pointer-events-none opacity-60",
+        className,
       )}
     >
       {children}

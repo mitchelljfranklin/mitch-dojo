@@ -52,7 +52,13 @@ The student record's **Agreements & consent** card shows, per document: the acti
 
 ## Keeping track
 
-The **Compliance** page (sidebar → People) is the school-wide view: every active/trial member with at least one **outstanding** signature — either never signed, or signed before a document's latest version — with a count of students and signatures to chase. Open a student to record a paper signature or send them to the portal.
+The **Compliance** page (sidebar → People) shows a **student × enabled-document matrix** for every active and trial member — including fully compliant students — with three summary stats at the top (fully compliant students, re-sign-required signatures, never-signed signatures). Each row shows the student's status, a **Minor** badge when their date of birth is under 18, guardian name, primary location, and per-student **x / y signed** progress; each cell is a status chip with version context:
+
+- **Signed v1** — signed against the current version (hover/accessible title shows who signed and when)
+- **Re-sign v0 → v1** — a signature exists but is stale against an older version
+- **Not signed v1** — never signed for the current version
+
+Filters for **search**, **location**, **document** (narrows matrix columns) and **status** (all / outstanding / fully compliant / re-sign required) are URL-backed and validated; **Export CSV** respects the active filters and requires `students:view`. Clicking a student opens their record directly on the Agreements tab. With `students:edit`, outstanding cells offer a compact **Record signature** button (same paper-signature sheet as the student record — portal signing stays in the member portal), and row checkboxes allow selecting students for **Remind selected**. That bulk action sends the `agreementReminder` email template to each outstanding document version, skips versions already reminded (the shared dedup key `agreement-reminder:<studentId>:<documentId>:<version>`), honours email opt-outs, requires SMTP to be configured, and writes an audit-log entry with the counts.
 
 Two optional helpers keep it moving:
 
@@ -68,5 +74,6 @@ Injuries and incidents are recorded separately in the [accident book](./incident
 | View medical & health information | `students:medical` |
 | Edit medical fields, record signatures | `students:edit` (+ medical to see the section) |
 | Edit document templates | `settings:manage` |
-| View the outstanding-signature report | `students:view` |
+| View the compliance matrix and export CSV | `students:view` |
+| Record a signature from the matrix, send selected reminders | `students:edit` |
 | Digital signing | The member's own portal link |

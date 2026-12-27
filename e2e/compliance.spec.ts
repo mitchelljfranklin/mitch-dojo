@@ -11,6 +11,11 @@ import {
 const suffix = Date.now().toString(36);
 let studentId: string;
 
+async function expectPageRendered(page: import("@playwright/test").Page) {
+  await expect(page.getByText("Something went wrong")).toHaveCount(0);
+  await expect(page.locator("h1").first()).toBeVisible();
+}
+
 async function loginAs(
   page: import("@playwright/test").Page,
   email: string,
@@ -131,6 +136,70 @@ test.describe("compliance (medical + agreements)", () => {
         .getByText(/Signed/)
         .first(),
     ).toBeVisible();
+  });
+
+  test("compliance matrix lists compliant and outstanding students, exports CSV, and records a signature from a row", async ({
+    page,
+  }) => {
+    await loginAs(page, E2E_ADMIN_EMAIL, E2E_ADMIN_PASSWORD);
+
+    await page.goto("/compliance");
+    await expect(
+      page.getByRole("heading", { name: "Compliance" }),
+    ).toBeVisible();
+    await expect(page.getByText("Fully compliant").first()).toBeVisible();
+    await expect(page.getByText("Compliance matrix")).toBeVisible();
+
+    // Search narrows to the seeded attend kid without losing the matrix.
+    const search = page.getByLabel("Search");
+    await search.fill("E2E Attend Kid");
+    await page.getByRole("button", { name: "Filter" }).click();
+    await expect(page).toHaveURL(/q=E2E/);
+    const row = page
+      .getByRole("row")
+      .filter({ hasText: "Attend Kid, E2E" })
+      .first();
+    await expect(row).toBeVisible();
+
+    // CSV export respects the active search filter.
+    const exportHref = await page
+      .getByRole("link", { name: "Export CSV" })
+      .getAttribute("href");
+    const csvResponse = await page.request.get(exportHref ?? "");
+    expect(csvResponse.status()).toBe(200);
+    expect(csvResponse.headers()["content-type"]).toContain("text/csv");
+    const csv = await csvResponse.text();
+    expect(csv).toContain("Attend Kid");
+
+    // Unknown filters degrade safely.
+    await page.goto(
+      "/compliance?status=bogus&documentId=bogus&locationId=bogus",
+    );
+    await expectPageRendered(page);
+
+    // Record a paper signature directly from an outstanding matrix cell.
+    await page.goto("/compliance?q=E2E%20Attend%20Kid");
+    const recordButton = page
+      .getByRole("button", {
+        name: /^Record signature — .* for E2E Attend Kid/,
+      })
+      .first();
+    await recordButton.click();
+    const dialog = page.getByRole("dialog");
+    await dialog.getByLabel("Who signed").fill("Matrix Guardian");
+    await dialog.getByRole("button", { name: "Record signature" }).click();
+    await expect(page.getByText("Signature recorded.").first()).toBeVisible();
+
+    // Clean up the recorded signature so other runs stay idempotent.
+    const attendKid = await prisma.student.findFirst({
+      where: { firstName: "E2E", lastName: "Attend Kid" },
+      select: { id: true },
+    });
+    if (attendKid) {
+      await prisma.studentAgreement.deleteMany({
+        where: { studentId: attendKid.id, signedByName: "Matrix Guardian" },
+      });
+    }
   });
 
   test.afterAll(async () => {
