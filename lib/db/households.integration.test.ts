@@ -26,7 +26,6 @@ import {
 import {
   createLearnerAccount,
   createLearnerInvite,
-  getHouseholdLearnerAccess,
   getHouseholdsLearnerAccess,
 } from "@/lib/db/learners";
 
@@ -320,7 +319,12 @@ describe.skipIf(!hasTestDatabase)("households", () => {
       expect(summary?.pendingInvite?.email).toBe(
         `pending-${suffix}@example.com`,
       );
-      const single = await getHouseholdLearnerAccess(householdId);
+      const single = (await getHouseholdsLearnerAccess([householdId])).get(
+        householdId,
+      ) ?? {
+        accounts: [],
+        pendingInvite: null,
+      };
       expect(single.accounts).toHaveLength(summary?.accounts.length ?? 0);
       expect(single.pendingInvite?.id).toBe(summary?.pendingInvite?.id);
       expect(batched.get("missing-household")).toEqual({

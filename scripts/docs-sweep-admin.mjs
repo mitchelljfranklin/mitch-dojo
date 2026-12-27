@@ -4,7 +4,7 @@
 // once turned every 'c' into 'o' in a docs file and was reverted).
 import { readFileSync, writeFileSync } from "node:fs";
 import { join, dirname } from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
 
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -42,14 +42,6 @@ const REPLACEMENTS = [
 
 // Characters that must survive the sweep untouched (mojibake detection).
 const NON_ASCII_SENTINELS = ["—", "‑", "→", "é", "ü", "¶"];
-
-function assertNonAsciiIntact(content, file) {
-  for (const sentinel of NON_ASCII_SENTINELS) {
-    if (content.includes(sentinel)) return;
-  }
-  // Files that originally contained a sentinel but no longer do were corrupted.
-  throw new Error(`Non-ASCII sentinel lost in ${file} — encoding corruption`);
-}
 
 function countAndReplace(content, file) {
   let updated = content;

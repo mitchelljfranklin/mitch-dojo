@@ -27,7 +27,6 @@ const suffix = Date.now().toString(36);
 
 let locationAId: string;
 let locationBId: string;
-let trainerId: string;
 let courseId: string;
 let disciplineId: string;
 

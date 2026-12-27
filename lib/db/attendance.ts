@@ -1,7 +1,4 @@
-import {
-  type Prisma,
-  type AttendanceStatus,
-} from "../../prisma/generated/prisma/client";
+import { type AttendanceStatus } from "../../prisma/generated/prisma/client";
 
 import { prisma } from "@/lib/prisma";
 import { ensureHistoricalSession } from "@/lib/db/sessions";

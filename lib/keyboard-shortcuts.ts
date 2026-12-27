@@ -1,4 +1,4 @@
-﻿export type ShortcutTargetState = {
+export type ShortcutTargetState = {
   editableTarget: boolean;
   richTextTarget: boolean;
   dialogOpen: boolean;
