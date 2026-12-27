@@ -1,4 +1,6 @@
 import { prisma } from "@/lib/prisma";
+import { listDocuments } from "@/lib/db/agreements";
+import { computeInvoiceFinancials } from "@/lib/db/memberships";
 
 // A family grouping — siblings share a household and its contact details.
 // Purely organisational; invoices stay per student.
@@ -10,13 +12,46 @@ export type HouseholdInput = {
   notes: string | null;
 };
 
+export type HouseholdMember = {
+  id: string;
+  firstName: string;
+  lastName: string;
+  status: "TRIAL" | "ACTIVE" | "INACTIVE" | "ALUMNI";
+  beltName: string | null;
+  beltColorHex: string | null;
+  primaryLocationName: string | null;
+};
+
 export async function listHouseholds() {
   const households = await prisma.household.findMany({
     orderBy: { name: "asc" },
     include: {
       students: {
         orderBy: [{ lastName: "asc" }, { firstName: "asc" }],
-        select: { id: true, firstName: true, lastName: true },
+        select: {
+          id: true,
+          firstName: true,
+          lastName: true,
+          status: true,
+          locations: {
+            select: {
+              isPrimary: true,
+              location: { select: { name: true } },
+            },
+          },
+          belts: {
+            orderBy: [
+              { awardedAt: "desc" },
+              { beltRangeEntry: { order: "desc" } },
+            ],
+            take: 1,
+            select: {
+              beltName: true,
+              colorHex: true,
+              beltRangeEntry: { select: { name: true, colorHex: true } },
+            },
+          },
+        },
       },
     },
   });
@@ -27,8 +62,149 @@ export async function listHouseholds() {
     contactEmail: household.contactEmail,
     contactPhone: household.contactPhone,
     notes: household.notes,
-    members: household.students,
+    members: household.students.map((student): HouseholdMember => {
+      const latestBelt = student.belts[0];
+      const primaryLocation =
+        student.locations.find((link) => link.isPrimary)?.location.name ??
+        student.locations[0]?.location.name ??
+        null;
+      return {
+        id: student.id,
+        firstName: student.firstName,
+        lastName: student.lastName,
+        status: student.status,
+        beltName:
+          latestBelt?.beltName ?? latestBelt?.beltRangeEntry?.name ?? null,
+        beltColorHex:
+          latestBelt?.colorHex ?? latestBelt?.beltRangeEntry?.colorHex ?? null,
+        primaryLocationName: primaryLocation,
+      };
+    }),
   }));
+}
+
+export type HouseholdListItem = Awaited<
+  ReturnType<typeof listHouseholds>
+>[number];
+
+export type HouseholdConsentSummary = {
+  signed: number;
+  total: number;
+  needsReSign: number;
+  unsigned: number;
+  current: boolean;
+};
+
+// Enabled documents × household member signatures, matching the student
+// record's agreement status rules (a signature counts only for the current
+// document version).
+export async function getHouseholdConsentSummaries(
+  households: { id: string; memberIds: string[] }[],
+): Promise<Map<string, HouseholdConsentSummary>> {
+  const summaries = new Map<string, HouseholdConsentSummary>();
+  if (households.length === 0) return summaries;
+
+  const memberIds = [...new Set(households.flatMap((row) => row.memberIds))];
+  const [documents, signatures] = await Promise.all([
+    listDocuments(true),
+    memberIds.length > 0
+      ? prisma.studentAgreement.findMany({
+          where: { studentId: { in: memberIds } },
+          select: { studentId: true, documentId: true, version: true },
+        })
+      : Promise.resolve([]),
+  ]);
+  const signedVersion = new Map<string, number>();
+  for (const signature of signatures) {
+    signedVersion.set(
+      `${signature.studentId}:${signature.documentId}`,
+      signature.version,
+    );
+  }
+
+  for (const household of households) {
+    let signed = 0;
+    let needsReSign = 0;
+    let unsigned = 0;
+    for (const memberId of household.memberIds) {
+      for (const document of documents) {
+        const version = signedVersion.get(`${memberId}:${document.id}`);
+        if (version === undefined) unsigned += 1;
+        else if (version === document.version) signed += 1;
+        else needsReSign += 1;
+      }
+    }
+    const total = household.memberIds.length * documents.length;
+    summaries.set(household.id, {
+      signed,
+      total,
+      needsReSign,
+      unsigned,
+      current: total > 0 && signed === total,
+    });
+  }
+  return summaries;
+}
+
+// Positive outstanding invoice balances summed across a household's children.
+export async function getHouseholdOutstandingBalances(
+  householdIds: string[],
+): Promise<Map<string, number>> {
+  const balances = new Map<string, number>();
+  if (householdIds.length === 0) return balances;
+
+  const invoices = await prisma.invoice.findMany({
+    where: {
+      student: { householdId: { in: householdIds } },
+      status: { not: "VOID" },
+    },
+    select: {
+      taxCents: true,
+      items: { select: { quantity: true, unitPriceCents: true } },
+      payments: { select: { amountCents: true } },
+      student: { select: { householdId: true } },
+    },
+  });
+
+  for (const invoice of invoices) {
+    const householdId = invoice.student.householdId;
+    if (!householdId) continue;
+    const { balanceCents } = computeInvoiceFinancials(invoice);
+    if (balanceCents > 0) {
+      balances.set(
+        householdId,
+        (balances.get(householdId) ?? 0) + balanceCents,
+      );
+    }
+  }
+  return balances;
+}
+
+export type HouseholdPortalLinkState = {
+  expiresAt: Date;
+  active: boolean;
+};
+
+export async function getHouseholdPortalLinkStates(
+  householdIds: string[],
+  now: Date = new Date(),
+): Promise<Map<string, HouseholdPortalLinkState>> {
+  const states = new Map<string, HouseholdPortalLinkState>();
+  if (householdIds.length === 0) return states;
+
+  const tokens = await prisma.portalToken.findMany({
+    where: { householdId: { in: householdIds } },
+    orderBy: { createdAt: "desc" },
+    select: { householdId: true, expiresAt: true },
+  });
+  for (const token of tokens) {
+    if (!token.householdId || states.has(token.householdId)) continue;
+    states.set(token.householdId, {
+      expiresAt: token.expiresAt,
+      active: token.expiresAt > now,
+    });
+  }
+  return states;
 }
 
 export function listHouseholdOptions() {

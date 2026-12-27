@@ -98,6 +98,7 @@ type StudentFormProps = {
   studentId?: string;
   canViewMedical: boolean;
   defaultStatus?: string;
+  defaultHouseholdId?: string;
 };
 
 // The form's uncontrolled inputs (checkboxes, selects) only read their
@@ -114,6 +115,7 @@ export function StudentForm(props: StudentFormProps) {
     props.defaultCountry,
     props.canViewMedical,
     props.defaultStatus,
+    props.defaultHouseholdId,
   ]);
   return <StudentFormInner key={fingerprint} {...props} />;
 }
@@ -129,6 +131,7 @@ function StudentFormInner({
   studentId,
   canViewMedical,
   defaultStatus,
+  defaultHouseholdId,
 }: StudentFormProps) {
   const translate = useTranslations("Students.form");
   const translateStatus = useTranslations("Students.status");
@@ -580,7 +583,7 @@ function StudentFormInner({
             <select
               id="householdId"
               name="householdId"
-              defaultValue={values?.householdId ?? ""}
+              defaultValue={values?.householdId ?? defaultHouseholdId ?? ""}
               className="border-input bg-background focus-visible:border-ring focus-visible:ring-ring/50 h-9 w-full rounded-md border px-3 text-sm outline-none focus-visible:ring-2"
             >
               <option value="">{translate("noHousehold")}</option>

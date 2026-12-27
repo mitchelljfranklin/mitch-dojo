@@ -12,26 +12,23 @@ import {
 } from "@/lib/db/households";
 import { logAudit, AUDIT_ACTIONS } from "@/lib/db/audit";
 import { getField } from "@/lib/utils";
+import {
+  householdSchema,
+  type HouseholdInputData,
+} from "@/lib/schemas/household";
 
 export type HouseholdActionState =
   { error: string } | { ok: true; message: string } | undefined;
 
-function parseHousehold(formData: FormData) {
-  const name = getField(formData, "name").trim();
-  const contactName = getField(formData, "contactName").trim();
-  const contactEmail = getField(formData, "contactEmail").trim();
-  const contactPhone = getField(formData, "contactPhone").trim();
-  if (name.length === 0) return null;
-  if (contactEmail.length > 0 && !/^\S+@\S+\.\S+$/.test(contactEmail)) {
-    return null;
-  }
-  return {
-    name,
-    contactName: contactName || null,
-    contactEmail: contactEmail || null,
-    contactPhone: contactPhone || null,
-    notes: null,
-  };
+function parseHousehold(formData: FormData): HouseholdInputData | null {
+  const parsed = householdSchema.safeParse({
+    name: getField(formData, "name"),
+    contactName: getField(formData, "contactName"),
+    contactEmail: getField(formData, "contactEmail"),
+    contactPhone: getField(formData, "contactPhone"),
+    notes: getField(formData, "notes"),
+  });
+  return parsed.success ? parsed.data : null;
 }
 
 export async function createHouseholdAction(
@@ -48,6 +45,7 @@ export async function createHouseholdAction(
   const id = await createHousehold(input);
   await logAudit(actor.id, AUDIT_ACTIONS.UPDATE_STUDENT, "Household", id, {
     created: input.name,
+    hasNotes: input.notes !== null,
   });
   return { ok: true, message: translate("created") };
 }
@@ -73,6 +71,7 @@ export async function updateHouseholdAction(
     AUDIT_ACTIONS.UPDATE_STUDENT,
     "Household",
     householdId,
+    { updated: input.name, notesChanged: input.notes !== null },
   );
   // State-fed action — must not revalidatePath (see AGENTS.md).
   return { ok: true, message: translate("updated") };

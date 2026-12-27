@@ -8,6 +8,7 @@ import { ActionForm } from "@/components/action-form";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FormField } from "@/components/ui/form-field";
+import { Textarea } from "@/components/ui/textarea";
 import { SubmitButton } from "@/components/ui/submit-button";
 import {
   Sheet,
@@ -30,6 +31,7 @@ type HouseholdView = {
   contactName: string | null;
   contactEmail: string | null;
   contactPhone: string | null;
+  notes: string | null;
 };
 
 function EditHouseholdForm({
@@ -96,6 +98,17 @@ function EditHouseholdForm({
           dir="auto"
           maxLength={40}
           defaultValue={household.contactPhone ?? ""}
+        />
+      </FormField>
+      <FormField label={translate("notes")} htmlFor="edit-household-notes">
+        <Textarea
+          id="edit-household-notes"
+          name="notes"
+          dir="auto"
+          rows={3}
+          maxLength={2000}
+          defaultValue={household.notes ?? ""}
+          placeholder={translate("notesPlaceholder")}
         />
       </FormField>
       {state && "error" in state ? (

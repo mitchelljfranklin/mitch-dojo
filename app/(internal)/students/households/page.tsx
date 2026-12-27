@@ -1,21 +1,39 @@
 import type { Metadata } from "next";
-import { getTranslations } from "next-intl/server";
-import { Trash2, Users } from "lucide-react";
+import Link from "next/link";
+import { getFormatter, getTranslations } from "next-intl/server";
+import { RotateCcw, Trash2, UserPlus, Users } from "lucide-react";
 
 import { PageHeader } from "@/components/page-header";
 import { SectionCard } from "@/components/section-card";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { EmptyState } from "@/components/empty-state";
 import { InfoCallout } from "@/components/info-callout";
+import { AutoSubmitSelect } from "@/components/auto-submit-select";
+import { FilterField } from "@/components/filter-bar";
+import { FilterSearchBar } from "@/components/filter-search-bar";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Link as UiLink } from "@/components/ui/link";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { requirePermission } from "@/lib/auth";
 import { PERMISSIONS, hasPermission } from "@/lib/permissions";
 import { deleteHouseholdAction } from "@/lib/actions/households";
-import { listHouseholds } from "@/lib/db/households";
+import {
+  getHouseholdConsentSummaries,
+  getHouseholdOutstandingBalances,
+  getHouseholdPortalLinkStates,
+  listHouseholds,
+} from "@/lib/db/households";
 import { getHouseholdLearnerAccess } from "@/lib/db/learners";
 import { LearnerAccessCard } from "@/components/learner-access-card";
+import { getMembershipsSettings } from "@/lib/settings";
+import {
+  parseHouseholdPortalState,
+  type HouseholdPortalState,
+} from "@/lib/schemas/household";
+import { cn } from "@/lib/utils";
+import type { StudentStatus } from "@/lib/schemas/student";
 
 import { CreateHouseholdSheet } from "./create-household-form";
 import { EditHouseholdSheet } from "./edit-household-sheet";
@@ -30,11 +48,41 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: translate("metaTitle") };
 }
 
-export default async function HouseholdsPage() {
+const MEMBER_STATUS_CLASSES: Record<StudentStatus, string> = {
+  TRIAL: "bg-info/10 text-info-text",
+  ACTIVE: "bg-success/10 text-success-text",
+  INACTIVE: "bg-muted text-muted-foreground",
+  ALUMNI: "bg-secondary text-secondary-foreground",
+};
+
+const PORTAL_STATE_LABEL_KEYS: Record<
+  Exclude<HouseholdPortalState, "all">,
+  string
+> = {
+  linked: "portalStateLinked",
+  pending: "portalStatePending",
+  none: "portalStateNone",
+};
+
+export default async function HouseholdsPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | undefined>>;
+}) {
   const user = await requirePermission(PERMISSIONS.STUDENTS_VIEW);
   const translate = await getTranslations("Students.households");
   const translateStudents = await getTranslations("Students");
+  const formatter = await getFormatter();
+  const query = await searchParams;
   const canEdit = hasPermission(user.permissions, PERMISSIONS.STUDENTS_EDIT);
+  const canCreate = hasPermission(
+    user.permissions,
+    PERMISSIONS.STUDENTS_CREATE,
+  );
+  const canViewMemberships = hasPermission(
+    user.permissions,
+    PERMISSIONS.MEMBERSHIPS_VIEW,
+  );
   const canInviteToLearning = hasPermission(
     user.permissions,
     PERMISSIONS.LEARNING_INVITE,
@@ -43,20 +91,89 @@ export default async function HouseholdsPage() {
     user.permissions,
     PERMISSIONS.LEARNING_MANAGE,
   );
-  const households = await listHouseholds();
-  const householdAccess = new Map(
-    canInviteToLearning || canManageLearning
-      ? await Promise.all(
-          households.map(
-            async (household) =>
-              [
-                household.id,
-                await getHouseholdLearnerAccess(household.id),
-              ] as const,
-          ),
-        )
-      : [],
+  const canViewLearning = hasPermission(
+    user.permissions,
+    PERMISSIONS.LEARNING_VIEW,
   );
+
+  const allHouseholds = await listHouseholds();
+  const householdIds = allHouseholds.map((household) => household.id);
+  const now = new Date();
+  const [
+    accessEntries,
+    consentSummaries,
+    balances,
+    portalLinkStates,
+    membershipsSettings,
+  ] = await Promise.all([
+    Promise.all(
+      allHouseholds.map(
+        async (household) =>
+          [
+            household.id,
+            await getHouseholdLearnerAccess(household.id),
+          ] as const,
+      ),
+    ),
+    getHouseholdConsentSummaries(
+      allHouseholds.map((household) => ({
+        id: household.id,
+        memberIds: household.members.map((member) => member.id),
+      })),
+    ),
+    canViewMemberships
+      ? getHouseholdOutstandingBalances(householdIds)
+      : Promise.resolve(new Map<string, number>()),
+    getHouseholdPortalLinkStates(householdIds, now),
+    canViewMemberships ? getMembershipsSettings() : Promise.resolve(null),
+  ]);
+  const accessByHousehold = new Map(accessEntries);
+  const currency = membershipsSettings?.currency ?? "USD";
+  const money = (cents: number) => {
+    try {
+      return formatter.number(cents / 100, { style: "currency", currency });
+    } catch {
+      return `${(cents / 100).toFixed(2)} ${currency}`;
+    }
+  };
+  const formatDay = (value: Date) =>
+    formatter.dateTime(value, {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+    });
+
+  const searchTerm = (query.q ?? "").trim().slice(0, 100);
+  const portalState = parseHouseholdPortalState(query.portalState);
+  const normalizedSearch = searchTerm.toLowerCase();
+  const filteredHouseholds = allHouseholds.filter((household) => {
+    if (normalizedSearch) {
+      const haystack = [
+        household.name,
+        household.contactName,
+        household.contactEmail,
+        household.contactPhone,
+        ...household.members.map(
+          (member) => `${member.firstName} ${member.lastName}`,
+        ),
+      ]
+        .filter(Boolean)
+        .join(" ")
+        .toLowerCase();
+      if (!haystack.includes(normalizedSearch)) return false;
+    }
+    if (portalState !== "all") {
+      const access = accessByHousehold.get(household.id);
+      const hasAccount = (access?.accounts.length ?? 0) > 0;
+      const hasPending = Boolean(access?.pendingInvite);
+      if (portalState === "linked" && !hasAccount) return false;
+      if (portalState === "pending" && (hasAccount || !hasPending))
+        return false;
+      if (portalState === "none" && (hasAccount || hasPending)) return false;
+    }
+    return true;
+  });
+  const hasFilters = searchTerm.length > 0 || portalState !== "all";
 
   return (
     <div className="flex flex-col gap-6">
@@ -71,18 +188,72 @@ export default async function HouseholdsPage() {
         title={translate("title")}
         description={translate("subtitle")}
         actions={
-          canEdit && households.length > 0 ? (
+          canEdit && allHouseholds.length > 0 ? (
             <CreateHouseholdSheet />
           ) : undefined
         }
       />
 
+      {allHouseholds.length > 0 ? (
+        <form>
+          <FilterSearchBar
+            buttonLabel={translate("filter")}
+            search={
+              <FilterField
+                label={translate("searchLabel")}
+                htmlFor="household-search"
+              >
+                <Input
+                  id="household-search"
+                  name="q"
+                  placeholder={translate("searchPlaceholder")}
+                  defaultValue={searchTerm}
+                  className="w-56"
+                />
+              </FilterField>
+            }
+            trailing={
+              <>
+                <FilterField
+                  label={translate("portalStateLabel")}
+                  htmlFor="household-portal-state"
+                >
+                  <AutoSubmitSelect
+                    name="portalState"
+                    defaultValue={portalState === "all" ? "" : portalState}
+                    key={`portal-${portalState}`}
+                    emptyOptionLabel={translate("portalStateAll")}
+                    id="household-portal-state"
+                    className="w-44"
+                    ariaLabel={translate("portalStateAria")}
+                    options={(["linked", "pending", "none"] as const).map(
+                      (state) => ({
+                        value: state,
+                        label: translate(PORTAL_STATE_LABEL_KEYS[state]),
+                      }),
+                    )}
+                  />
+                </FilterField>
+                {hasFilters ? (
+                  <Button asChild variant="ghost" size="sm">
+                    <Link href="/students/households">
+                      <RotateCcw aria-hidden="true" className="size-4" />
+                      {translate("clearFilters")}
+                    </Link>
+                  </Button>
+                ) : null}
+              </>
+            }
+          />
+        </form>
+      ) : null}
+
       <SectionCard
         title={translate("allTitle")}
         description={translate("allDescription")}
       >
-        <div className="flex flex-col gap-2">
-          {households.length === 0 ? (
+        <div className="flex flex-col gap-3">
+          {allHouseholds.length === 0 ? (
             <EmptyState
               compact
               icon="students"
@@ -90,19 +261,90 @@ export default async function HouseholdsPage() {
               description=""
               action={canEdit ? <CreateHouseholdSheet /> : undefined}
             />
+          ) : filteredHouseholds.length === 0 ? (
+            <EmptyState
+              compact
+              icon="students"
+              title={translate("filteredEmpty")}
+              description=""
+              action={
+                <UiLink href="/students/households">
+                  {translate("clearFilters")}
+                </UiLink>
+              }
+            />
           ) : (
-            households.map((household) => {
-              const access = householdAccess.get(household.id);
+            filteredHouseholds.map((household) => {
+              const access = accessByHousehold.get(household.id);
+              const consent = consentSummaries.get(household.id);
+              const portalLink = portalLinkStates.get(household.id);
+              const portalLabel =
+                access && access.accounts.length > 0
+                  ? translate("portalLinkedBadge")
+                  : access?.pendingInvite
+                    ? translate("portalPendingBadge")
+                    : translate("portalNoneBadge");
+              const portalClass =
+                access && access.accounts.length > 0
+                  ? "bg-success/10 text-success-text"
+                  : access?.pendingInvite
+                    ? "bg-info/10 text-info-text"
+                    : "bg-muted text-muted-foreground";
               return (
                 <div
                   key={household.id}
-                  className="flex flex-col gap-3 rounded-md border p-3"
+                  className="border-border/70 flex flex-col gap-3 rounded-lg border p-4"
                 >
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex flex-col">
-                      <span className="text-sm font-medium" dir="auto">
-                        {household.name}
-                      </span>
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div className="flex min-w-0 flex-col gap-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-sm font-medium" dir="auto">
+                          {household.name}
+                        </span>
+                        <Badge
+                          variant="secondary"
+                          className={cn("text-xs", portalClass)}
+                        >
+                          {portalLabel}
+                        </Badge>
+                        {consent ? (
+                          consent.total === 0 ? (
+                            <Badge
+                              variant="secondary"
+                              className="bg-muted text-muted-foreground text-xs"
+                            >
+                              {translate("consentNone")}
+                            </Badge>
+                          ) : consent.current ? (
+                            <Badge
+                              variant="secondary"
+                              className="bg-success/10 text-success-text text-xs"
+                            >
+                              {translate("consentCurrent")}
+                            </Badge>
+                          ) : (
+                            <Badge
+                              variant="secondary"
+                              className="bg-warning/10 text-warning-text text-xs"
+                            >
+                              {translate("consentProgress", {
+                                signed: consent.signed,
+                                total: consent.total,
+                              })}
+                            </Badge>
+                          )
+                        ) : null}
+                        {consent && consent.needsReSign > 0 ? (
+                          <Badge
+                            variant="secondary"
+                            className="bg-warning/10 text-warning-text text-xs"
+                          >
+                            {translate("consentReSign", {
+                              count: consent.needsReSign,
+                            })}
+                          </Badge>
+                        ) : null}
+                      </div>
                       <span
                         className="text-muted-foreground text-xs"
                         dir="auto"
@@ -115,20 +357,33 @@ export default async function HouseholdsPage() {
                           .filter(Boolean)
                           .join(" · ") || translate("noContact")}
                       </span>
-                      <span
-                        className="text-muted-foreground text-xs"
-                        dir="auto"
-                      >
-                        {translate("members", {
-                          count: household.members.length,
-                        })}
-                        {household.members.length > 0
-                          ? `: ${household.members.map((member) => `${member.firstName} ${member.lastName}`).join(", ")}`
-                          : ""}
-                      </span>
+                      {household.notes ? (
+                        <p
+                          className="text-muted-foreground max-w-2xl text-xs whitespace-pre-wrap"
+                          dir="auto"
+                        >
+                          <span className="font-medium">
+                            {translate("notes")}:
+                          </span>{" "}
+                          {household.notes}
+                        </p>
+                      ) : null}
                     </div>
-                    {canEdit || canInviteToLearning ? (
+                    {canEdit ||
+                    canCreate ||
+                    canInviteToLearning ||
+                    canManageLearning ? (
                       <div className="flex flex-wrap items-center gap-2">
+                        {canCreate ? (
+                          <Button asChild size="sm" variant="outline">
+                            <Link
+                              href={`/students/new?householdId=${household.id}`}
+                            >
+                              <UserPlus aria-hidden="true" className="size-4" />
+                              {translate("addChild")}
+                            </Link>
+                          </Button>
+                        ) : null}
                         {canEdit ? (
                           <>
                             <EditHouseholdSheet
@@ -138,6 +393,7 @@ export default async function HouseholdsPage() {
                                 contactName: household.contactName,
                                 contactEmail: household.contactEmail,
                                 contactPhone: household.contactPhone,
+                                notes: household.notes,
                               }}
                             />
                             <SendPortalLinkButton householdId={household.id} />
@@ -179,8 +435,86 @@ export default async function HouseholdsPage() {
                       </div>
                     ) : null}
                   </div>
+
+                  {household.members.length === 0 ? (
+                    <p className="text-muted-foreground text-xs">
+                      {translate("noMembers")}
+                    </p>
+                  ) : (
+                    <div className="flex flex-wrap gap-2">
+                      {household.members.map((member) => (
+                        <div
+                          key={member.id}
+                          className="border-border/60 bg-muted/20 flex flex-wrap items-center gap-2 rounded-md border px-2.5 py-1.5 text-xs"
+                        >
+                          <Link
+                            href={`/students/${member.id}`}
+                            className="focus-visible:ring-ring/50 font-medium hover:underline focus-visible:ring-2 focus-visible:outline-none"
+                            dir="auto"
+                          >
+                            {member.firstName} {member.lastName}
+                          </Link>
+                          <Badge
+                            variant="secondary"
+                            className={cn(
+                              "text-xs",
+                              MEMBER_STATUS_CLASSES[member.status],
+                            )}
+                          >
+                            {translateStudents(`status.${member.status}`)}
+                          </Badge>
+                          <span className="inline-flex items-center gap-1.5">
+                            {member.beltColorHex ? (
+                              <span
+                                aria-hidden="true"
+                                className="border-border size-2.5 shrink-0 rounded-full border"
+                                style={{ backgroundColor: member.beltColorHex }}
+                              />
+                            ) : null}
+                            {member.beltName ? (
+                              <span dir="auto">{member.beltName}</span>
+                            ) : (
+                              <span className="text-muted-foreground">
+                                {translate("memberUnranked")}
+                              </span>
+                            )}
+                          </span>
+                          {member.primaryLocationName ? (
+                            <span className="text-muted-foreground" dir="auto">
+                              {member.primaryLocationName}
+                            </span>
+                          ) : null}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  <div className="text-muted-foreground flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
+                    {canViewMemberships ? (
+                      <span className="text-foreground tabular-nums">
+                        {translate("outstandingBalance", {
+                          amount: money(balances.get(household.id) ?? 0),
+                        })}
+                      </span>
+                    ) : null}
+                    <span>
+                      {translate("portalLinkLabel")}:{" "}
+                      {portalLink
+                        ? translate(
+                            portalLink.active
+                              ? "portalLinkActive"
+                              : "portalLinkExpired",
+                            { date: formatDay(portalLink.expiresAt) },
+                          )
+                        : translate("portalLinkNever")}
+                    </span>
+                  </div>
+
                   {access &&
-                  (access.accounts.length > 0 || access.pendingInvite) ? (
+                  (access.accounts.length > 0 || access.pendingInvite) &&
+                  (canInviteToLearning ||
+                    canManageLearning ||
+                    canViewLearning) ? (
                     <LearnerAccessCard
                       access={access}
                       canManage={canManageLearning}
@@ -195,8 +529,9 @@ export default async function HouseholdsPage() {
         </div>
       </SectionCard>
 
-      <InfoCallout tone="neutral">
-        <p className="text-xs">
+      <InfoCallout tone="neutral" title={translate("inheritanceTitle")}>
+        <p className="text-xs">{translate("inheritanceBody")}</p>
+        <p className="mt-1 text-xs">
           {translate("tipBefore")}{" "}
           <UiLink href="/students">{translate("tipLink")}</UiLink>
           {translate("tipAfter")}
