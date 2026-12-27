@@ -1,7 +1,8 @@
 "use client";
 
-import { useActionState, useEffect, useRef } from "react";
+import { useActionState, useCallback, useEffect } from "react";
 import { useTranslations } from "next-intl";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { CheckCircle2, Plus, X } from "lucide-react";
 
 import { ActionForm } from "@/components/action-form";
@@ -222,22 +223,43 @@ function NewIncidentForm({
 export function NewIncidentSheet({
   students,
   locations,
-  defaultOpen = false,
 }: {
   students: Option[];
   locations: Option[];
-  defaultOpen?: boolean;
 }) {
   const translateNew = useTranslations("Incidents.new");
   const { open, setOpen, close, onOpenChange, triggerRef } = useActionSheet();
-  const initializedRef = useRef(false);
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const newParam = searchParams.get("new") === "1";
+
+  const clearNewParam = useCallback(() => {
+    if (!newParam) return;
+    const next = new URLSearchParams(searchParams.toString());
+    next.delete("new");
+    const query = next.toString();
+    router.replace(query ? `${pathname}?${query}` : pathname, {
+      scroll: false,
+    });
+  }, [newParam, pathname, router, searchParams]);
 
   useEffect(() => {
-    if (defaultOpen && !initializedRef.current) {
-      initializedRef.current = true;
-      setOpen(true);
-    }
-  }, [defaultOpen, setOpen]);
+    if (newParam) setOpen(true);
+  }, [newParam, setOpen]);
+
+  const closeSheet = useCallback(() => {
+    close();
+    clearNewParam();
+  }, [clearNewParam, close]);
+
+  const handleOpenChange = useCallback(
+    (next: boolean) => {
+      onOpenChange(next);
+      if (!next) clearNewParam();
+    },
+    [clearNewParam, onOpenChange],
+  );
 
   return (
     <>
@@ -245,7 +267,7 @@ export function NewIncidentSheet({
         <Plus aria-hidden="true" className="size-4" />
         {translateNew("button")}
       </Button>
-      <Sheet open={open} onOpenChange={onOpenChange}>
+      <Sheet open={open} onOpenChange={handleOpenChange}>
         <SheetContent className="w-full overflow-y-auto sm:max-w-lg">
           <SheetHeader>
             <SheetTitle>{translateNew("title")}</SheetTitle>
@@ -255,7 +277,7 @@ export function NewIncidentSheet({
             key={open ? "open" : "closed"}
             students={students}
             locations={locations}
-            onClose={close}
+            onClose={closeSheet}
           />
         </SheetContent>
       </Sheet>
