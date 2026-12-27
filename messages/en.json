@@ -1977,6 +1977,13 @@
       "joinedInRange": "{count, plural, one {# joined in {range}} other {# joined in {range}}}",
       "trialsFollowUp": "{count, plural, =0 {No open trials} one {# open trial total} other {# open trials total}}",
       "paymentsInRange": "{count, plural, one {# recorded payment in {range}} other {# recorded payments in {range}}}",
+      "deltaUp": "+{delta} vs previous {range}",
+      "deltaDown": "−{delta} vs previous {range}",
+      "deltaSame": "No change vs previous {range}",
+      "deltaPointsUp": "+{delta} pts vs previous {range}",
+      "deltaPointsDown": "−{delta} pts vs previous {range}",
+      "deltaMoneyUp": "+{delta} vs previous {range}",
+      "deltaMoneyDown": "−{delta} vs previous {range}",
       "ratedStudents": "{count, plural, one {# student rated · attended ÷ eligible sessions} other {# students rated · attended ÷ eligible sessions}}"
     },
     "insight": {

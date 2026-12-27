@@ -171,6 +171,7 @@ type ScoreStatCardProps = {
   icon?: React.ReactNode;
   tone?: StatTone;
   note?: string;
+  trend?: "up" | "down" | "stable";
   thresholds?: { green: number; amber: number };
 };
 
@@ -180,9 +181,18 @@ export function ScoreStatCard({
   icon,
   tone = "neutral",
   note,
+  trend,
   thresholds = ScoreThresholds,
 }: ScoreStatCardProps) {
   const percent = score !== null ? Math.round(score * 100) : null;
+  const trendIcon =
+    trend === "up" ? (
+      <ArrowUpRight className="size-3.5" aria-hidden="true" />
+    ) : trend === "down" ? (
+      <ArrowDownRight className="size-3.5" aria-hidden="true" />
+    ) : trend === "stable" ? (
+      <Minus className="size-3.5" aria-hidden="true" />
+    ) : null;
 
   return (
     <div className="bg-card border-border/60 rounded-xl border p-6 shadow-sm">
@@ -208,6 +218,20 @@ export function ScoreStatCard({
         )}
       >
         {percent !== null ? `${percent}%` : "—"}
+        {trendIcon ? (
+          <span
+            className={cn(
+              "ms-1 align-middle text-sm",
+              trend === "up"
+                ? "text-success-text"
+                : trend === "down"
+                  ? "text-destructive-text"
+                  : "text-muted-foreground",
+            )}
+          >
+            {trendIcon}
+          </span>
+        ) : null}
       </p>
       {note ? <p className="text-muted-foreground text-xs">{note}</p> : null}
     </div>

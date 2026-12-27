@@ -177,6 +177,70 @@ describe.skipIf(!hasTestDatabase)("analytics overview", () => {
     expect(overview.paymentsInRange).toBeGreaterThanOrEqual(0);
   });
 
+  it("compares joins and collections with the previous equal-length period", async () => {
+    const previousStudent = await prisma.student.create({
+      data: {
+        firstName: "Previous",
+        lastName: `Join${suffix}`,
+        status: "ACTIVE",
+        joinedAt: daysAgo(45),
+        locations: { create: { locationId, isPrimary: true } },
+      },
+    });
+    const plan = await createMembershipPlan({
+      name: `Analytics Previous Plan ${suffix}`,
+      description: null,
+      planType: "ITEM",
+      billingPeriod: null,
+      priceCents: 1800,
+    });
+    const previousInvoice = await prisma.invoice.create({
+      data: {
+        number: 650_000 + Math.floor(Math.random() * 40_000),
+        studentId: eagerId,
+        locationId,
+        status: "PAID",
+        issueDate: daysAgo(45),
+        dueDate: daysAgo(40),
+        items: {
+          create: {
+            description: plan.name,
+            quantity: 1,
+            unitPriceCents: 1800,
+          },
+        },
+      },
+    });
+    await prisma.payment.create({
+      data: {
+        invoiceId: previousInvoice.id,
+        amountCents: 1800,
+        method: "CASH",
+        paidAt: daysAgo(45),
+      },
+    });
+
+    try {
+      const now = new Date();
+      const overview = await getAnalyticsOverview(now, locationId, 30);
+      expect(overview.newActiveInRange).toBeGreaterThanOrEqual(2);
+      expect(overview.newActiveInPreviousRange).toBeGreaterThanOrEqual(1);
+      expect(overview.collectedInPreviousRangeCents).toBeGreaterThanOrEqual(
+        1800,
+      );
+      expect(overview.paymentsInPreviousRange).toBeGreaterThanOrEqual(1);
+      expect(overview).not.toHaveProperty("revenueThisMonthCents");
+      expect(overview).not.toHaveProperty("paymentsThisMonth");
+    } finally {
+      await prisma.payment.deleteMany({
+        where: { invoiceId: previousInvoice.id },
+      });
+      await prisma.invoice.delete({ where: { id: previousInvoice.id } });
+      await prisma.membershipPlan.delete({ where: { id: plan.id } });
+      await prisma.student.delete({ where: { id: previousStudent.id } });
+    }
+  });
+
   it("applies the location filter to overview, at-risk and per-location counts", async () => {
     const otherOverview = await getAnalyticsOverview(
       new Date(),

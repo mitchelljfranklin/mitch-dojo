@@ -9,6 +9,7 @@ import {
   getMembersPerLocation,
   getRevenueTrend,
 } from "@/lib/db/analytics";
+import { listAssignableLocations } from "@/lib/db/locations";
 import { csvEscape } from "@/lib/utils";
 
 const COLUMNS = ["Section", "Label", "Value", "Detail"];
@@ -21,10 +22,15 @@ export async function GET(request: Request) {
     url.searchParams.get("range") ?? undefined,
   );
   const range = getAnalyticsRange(rangeKey);
+  const locations = await listAssignableLocations();
   const requestedLocationId = parseIdParam(
     url.searchParams.get("location") ?? undefined,
   );
-  const locationId = requestedLocationId ?? undefined;
+  const locationId =
+    requestedLocationId &&
+    locations.some((location) => location.id === requestedLocationId)
+      ? requestedLocationId
+      : undefined;
   const now = new Date();
 
   const [overview, attendanceTrend, revenueTrend, atRisk, perLocation] =

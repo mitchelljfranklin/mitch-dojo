@@ -7,7 +7,7 @@ The school's numbers, all on one page (`/analytics`): attendance, revenue, reten
 | Widget | What it shows |
 |---|---|
 | **Control bar** | A sticky range preset row (30 days / 90 days / 12 months) beside the location filter; the chosen scope drives the KPI cards, charts, at-risk list, per-location table and CSV export |
-| **Overview counters** | Active students (with the number joined in range), open trials needing follow-up, collected payments in range (with payment count) and attendance rate (with the number of students rated) — each with a plain-language note |
+| **Overview counters** | Active students (with the number joined in range), open trials needing follow-up, collected payments in range (with payment count) and attendance rate (with the number of students rated) — each with a plain-language note and a delta against the previous equal-length period in the same location scope |
 | **Attendance trend** | Trained sessions per week (Present + Late) for the selected range and location |
 | **Revenue** | Recorded payments per month for the selected range and location |
 | **At-risk students** | Active students with no trained session in the last 14 days, ordered worst first, with last-seen date, days away and one-click Open student / Call / Email actions |
@@ -25,6 +25,7 @@ The at-risk list surfaces active students whose recent attendance has dropped of
 
 - The weekly trend counts **Present** and **Late** attendance — the same basis used for belt eligibility. The solid bar counts **marks**: a member training two classes in a week counts once per class (e.g. a member who trains at two locations), so it can exceed the member count; the second-colour bar shows **unique members** and caps at your member count.
 - Revenue counts recorded payments, not invoiced amounts, so the chart reflects money actually received.
+- KPI deltas compare the selected window and location scope with the immediately preceding window of the same length (new joins/trials, collected payments, and attendance rate); they are computed from stored records, not estimates.
 - Invoices may be tagged to a location for per-location revenue; recurring invoices stay school-wide and count only towards "All locations".
 
 Requires the `analytics:view` permission. All roles except administration-only custom roles have it by default.

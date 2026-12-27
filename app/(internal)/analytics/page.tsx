@@ -88,6 +88,9 @@ export default async function AnalyticsPage({
   const rangeLabel = translate(`ranges.${rangeKey}`);
   const now = new Date();
 
+  const previousPeriodNow = new Date(
+    now.getTime() - range.days * 86_400_000,
+  );
   const [
     overview,
     attendanceTrend,
@@ -95,6 +98,7 @@ export default async function AnalyticsPage({
     atRiskRows,
     perLocation,
     attendanceRates,
+    previousAttendanceRates,
     { currency },
   ] = await Promise.all([
     getAnalyticsOverview(now, locationId, range.days),
@@ -103,6 +107,7 @@ export default async function AnalyticsPage({
     getAtRiskStudents(AT_RISK_WINDOW_DAYS, 1000, now, locationId),
     getMembersPerLocation(locationId),
     getAttendanceRates(range.days, locationId, now),
+    getAttendanceRates(range.days, locationId, previousPeriodNow),
     getMembershipsSettings(),
   ]);
 
@@ -148,6 +153,38 @@ export default async function AnalyticsPage({
       hour: "2-digit",
       minute: "2-digit",
     });
+  const trendFor = (delta: number): "up" | "down" | "stable" =>
+    delta > 0 ? "up" : delta < 0 ? "down" : "stable";
+  const formatDeltaNote = (
+    delta: number,
+    kind: "count" | "points" | "money",
+  ): string => {
+    const prefix =
+      kind === "points" ? "deltaPoints" : kind === "money" ? "deltaMoney" : "delta";
+    if (delta === 0) {
+      return translate("statsNotes.deltaSame", { range: rangeLabel });
+    }
+    const value =
+      kind === "money"
+        ? formatMoney(Math.abs(delta))
+        : String(Math.abs(delta));
+    return translate(
+      delta > 0 ? `statsNotes.${prefix}Up` : `statsNotes.${prefix}Down`,
+      { delta: value, range: rangeLabel },
+    );
+  };
+  const activeJoinDelta =
+    overview.newActiveInRange - overview.newActiveInPreviousRange;
+  const trialsDelta =
+    overview.newOpenTrialsInRange - overview.newOpenTrialsInPreviousRange;
+  const revenueDelta =
+    overview.collectedInRangeCents - overview.collectedInPreviousRangeCents;
+  const attendanceDelta =
+    attendanceRates.averageRatePercent !== null &&
+    previousAttendanceRates.averageRatePercent !== null
+      ? attendanceRates.averageRatePercent -
+        previousAttendanceRates.averageRatePercent
+      : null;
 
   const scopeQuery = new URLSearchParams();
   scopeQuery.set("range", rangeKey);
@@ -252,10 +289,11 @@ export default async function AnalyticsPage({
           tone="accent"
           icon={<Users aria-hidden="true" className="size-4" />}
           href="/students?status=ACTIVE"
-          note={translate("statsNotes.joinedInRange", {
+          trend={trendFor(activeJoinDelta)}
+          note={`${translate("statsNotes.joinedInRange", {
             count: overview.newActiveInRange,
             range: rangeLabel,
-          })}
+          })} · ${formatDeltaNote(activeJoinDelta, "count")}`}
         />
         <StatCard
           label={translate("stats.trialsNeedingFollowUp")}
@@ -263,9 +301,10 @@ export default async function AnalyticsPage({
           tone="info"
           icon={<Target aria-hidden="true" className="size-4" />}
           href="/trials"
-          note={translate("statsNotes.trialsFollowUp", {
+          trend={trendFor(trialsDelta)}
+          note={`${translate("statsNotes.trialsFollowUp", {
             count: overview.trialStudents,
-          })}
+          })} · ${formatDeltaNote(trialsDelta, "count")}`}
         />
         <StatCard
           label={translate("stats.collectedInRange")}
@@ -274,10 +313,11 @@ export default async function AnalyticsPage({
           tone="success"
           icon={<Receipt aria-hidden="true" className="size-4" />}
           href="/reports?tab=revenue"
-          note={translate("statsNotes.paymentsInRange", {
+          trend={trendFor(revenueDelta)}
+          note={`${translate("statsNotes.paymentsInRange", {
             count: overview.paymentsInRange,
             range: rangeLabel,
-          })}
+          })} · ${formatDeltaNote(revenueDelta, "money")}`}
         />
         <ScoreStatCard
           label={translate("stats.attendanceRate")}
@@ -288,9 +328,16 @@ export default async function AnalyticsPage({
           }
           tone="accent"
           icon={<Gauge aria-hidden="true" className="size-4" />}
-          note={translate("statsNotes.ratedStudents", {
+          trend={
+            attendanceDelta !== null ? trendFor(attendanceDelta) : undefined
+          }
+          note={`${translate("statsNotes.ratedStudents", {
             count: ratedStudentCount,
-          })}
+          })}${
+            attendanceDelta !== null
+              ? ` · ${formatDeltaNote(attendanceDelta, "points")}`
+              : ""
+          }`}
         />
       </div>
 

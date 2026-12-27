@@ -25,13 +25,16 @@ function addDays(date: Date, days: number): Date {
 export type AnalyticsOverview = {
   activeStudents: number;
   newActiveInRange: number;
+  newActiveInPreviousRange: number;
   trialStudents: number;
   openTrialsNeedingFollowUp: number;
+  newOpenTrialsInRange: number;
+  newOpenTrialsInPreviousRange: number;
   activeEnrollments: number;
-  revenueThisMonthCents: number;
-  paymentsThisMonth: number;
   collectedInRangeCents: number;
   paymentsInRange: number;
+  collectedInPreviousRangeCents: number;
+  paymentsInPreviousRange: number;
 };
 
 export async function getAnalyticsOverview(
@@ -39,11 +42,11 @@ export async function getAnalyticsOverview(
   locationId?: string,
   rangeDays = 30,
 ): Promise<AnalyticsOverview> {
-  const monthStart = new Date(Date.UTC(now.getFullYear(), now.getMonth(), 1));
-  const monthEnd = new Date(Date.UTC(now.getFullYear(), now.getMonth() + 1, 1));
+  const days = Math.max(1, rangeDays);
   const today = utcMidnightOf(now);
   const rangeEnd = addDays(today, 1);
-  const rangeStart = addDays(rangeEnd, -Math.max(1, rangeDays));
+  const rangeStart = addDays(rangeEnd, -days);
+  const previousStart = addDays(rangeStart, -days);
   const locationStudentFilter = locationId
     ? { locations: { some: { locationId } } }
     : {};
@@ -52,11 +55,14 @@ export async function getAnalyticsOverview(
   const [
     activeStudents,
     newActiveInRange,
+    newActiveInPreviousRange,
     trialStudents,
     openTrialsNeedingFollowUp,
+    newOpenTrialsInRange,
+    newOpenTrialsInPreviousRange,
     activeEnrollments,
-    monthPayments,
     rangePayments,
+    previousRangePayments,
   ] = await Promise.all([
     prisma.student.count({
       where: { status: "ACTIVE", ...locationStudentFilter },
@@ -64,7 +70,14 @@ export async function getAnalyticsOverview(
     prisma.student.count({
       where: {
         status: "ACTIVE",
-        joinedAt: { gte: addDays(today, -(Math.max(1, rangeDays) - 1)) },
+        joinedAt: { gte: rangeStart, lt: rangeEnd },
+        ...locationStudentFilter,
+      },
+    }),
+    prisma.student.count({
+      where: {
+        status: "ACTIVE",
+        joinedAt: { gte: previousStart, lt: rangeStart },
         ...locationStudentFilter,
       },
     }),
@@ -78,6 +91,22 @@ export async function getAnalyticsOverview(
         ...locationStudentFilter,
       },
     }),
+    prisma.student.count({
+      where: {
+        status: "TRIAL",
+        trialStage: { in: ["NEW", "CONTACTED"] },
+        joinedAt: { gte: rangeStart, lt: rangeEnd },
+        ...locationStudentFilter,
+      },
+    }),
+    prisma.student.count({
+      where: {
+        status: "TRIAL",
+        trialStage: { in: ["NEW", "CONTACTED"] },
+        joinedAt: { gte: previousStart, lt: rangeStart },
+        ...locationStudentFilter,
+      },
+    }),
     prisma.enrollment.count({
       where: {
         status: "ACTIVE",
@@ -88,40 +117,40 @@ export async function getAnalyticsOverview(
       },
     }),
     prisma.payment.findMany({
-      where: { paidAt: { gte: monthStart, lt: monthEnd } },
-      select: { amountCents: true, paidAt: true },
-    }),
-    prisma.payment.findMany({
       where: {
         paidAt: { gte: rangeStart, lt: rangeEnd },
         ...paymentLocationFilter,
       },
       select: { amountCents: true },
     }),
+    prisma.payment.findMany({
+      where: {
+        paidAt: { gte: previousStart, lt: rangeStart },
+        ...paymentLocationFilter,
+      },
+      select: { amountCents: true },
+    }),
   ]);
-
-  const inMonth = monthPayments.filter(
-    (payment) =>
-      payment.paidAt.getTime() >= monthStart.getTime() &&
-      payment.paidAt.getTime() < monthEnd.getTime(),
-  );
 
   return {
     activeStudents,
     newActiveInRange,
+    newActiveInPreviousRange,
     trialStudents,
     openTrialsNeedingFollowUp,
+    newOpenTrialsInRange,
+    newOpenTrialsInPreviousRange,
     activeEnrollments,
-    revenueThisMonthCents: inMonth.reduce(
-      (sum, payment) => sum + payment.amountCents,
-      0,
-    ),
-    paymentsThisMonth: inMonth.length,
     collectedInRangeCents: rangePayments.reduce(
       (sum, payment) => sum + payment.amountCents,
       0,
     ),
     paymentsInRange: rangePayments.length,
+    collectedInPreviousRangeCents: previousRangePayments.reduce(
+      (sum, payment) => sum + payment.amountCents,
+      0,
+    ),
+    paymentsInPreviousRange: previousRangePayments.length,
   };
 }
 
