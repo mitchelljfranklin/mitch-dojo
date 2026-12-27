@@ -274,6 +274,38 @@ describe.skipIf(!hasTestDatabase)("attendance data layer", () => {
     expect(overwritten?.source).toBe("MANUAL");
   });
 
+  it("preserves CHECKIN source and timestamp on a notes-only save", async () => {
+    const checkinResult = await checkInStudent(
+      locationId,
+      sessionTodayId!,
+      studentBId,
+    );
+    expect(checkinResult).toBe("ok");
+    const before = await prisma.attendance.findFirstOrThrow({
+      where: { sessionId: sessionTodayId!, studentId: studentBId },
+    });
+    expect(before.source).toBe("CHECKIN");
+    expect(before.status).toBe("PRESENT");
+
+    await setSessionAttendance(
+      sessionTodayId!,
+      [{ studentId: studentBId, status: "PRESENT" }],
+      null,
+      "Note only edit",
+    );
+
+    const after = await prisma.attendance.findFirstOrThrow({
+      where: { sessionId: sessionTodayId!, studentId: studentBId },
+    });
+    expect(after.status).toBe("PRESENT");
+    expect(after.source).toBe("CHECKIN");
+    expect(after.markedAt.getTime()).toBe(before.markedAt.getTime());
+    expect(after.markedById).toBe(before.markedById);
+
+    const { session } = await getSessionRoster(sessionTodayId!);
+    expect(session?.notes).toBe("Note only edit");
+  });
+
   it("saves optional session notes and returns them with the roster", async () => {
     await setSessionAttendance(sessionTodayId!, [], null, "Focus on katas");
     const { session } = await getSessionRoster(sessionTodayId!);

@@ -10,9 +10,11 @@ import {
   type AttendanceEntryInput,
 } from "@/lib/schemas/attendance";
 
-// Replaces the full attendance sheet for one session in a transaction.
-// source/markedBy describe who marked it; a staff save stamps the row MANUAL
-// (a QR CHECKIN row it overwrote is no longer a pure check-in).
+// Saves the attendance sheet for one session in a transaction. Only rows
+// whose status actually changes are rewritten, so a notes-only save leaves
+// existing QR CHECKIN rows (and their source/markedAt/markedById) untouched.
+// A status change by staff stamps the row MANUAL (a QR CHECKIN row it
+// overwrote is no longer a pure check-in).
 export async function setSessionAttendance(
   sessionId: string,
   entries: AttendanceEntryInput[],
@@ -20,7 +22,17 @@ export async function setSessionAttendance(
   notes?: string | null,
 ): Promise<void> {
   await prisma.$transaction(async (tx) => {
+    const existingRows = await tx.attendance.findMany({
+      where: { sessionId },
+      select: { studentId: true, status: true },
+    });
+    const existingByStudent = new Map(
+      existingRows.map((row) => [row.studentId, row.status]),
+    );
+
     for (const entry of entries) {
+      const existingStatus = existingByStudent.get(entry.studentId);
+      if (existingStatus === entry.status) continue;
       await tx.attendance.upsert({
         where: {
           sessionId_studentId: { sessionId, studentId: entry.studentId },

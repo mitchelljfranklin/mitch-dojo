@@ -34,7 +34,13 @@ export default async function SessionAttendancePage({
   const translate = await getTranslations("Attendance.session");
   const translateAttendance = await getTranslations("Attendance");
   const formatter = await getFormatter();
-  const canMark = hasPermission(user.permissions, PERMISSIONS.ATTENDANCE_MARK);
+  const canMarkByPermission = hasPermission(
+    user.permissions,
+    PERMISSIONS.ATTENDANCE_MARK,
+  );
+  const canShareCheckin =
+    canMarkByPermission ||
+    hasPermission(user.permissions, PERMISSIONS.LOCATIONS_EDIT);
 
   const { sessionId } = await params;
   const query = await searchParams;
@@ -47,7 +53,11 @@ export default async function SessionAttendancePage({
   if (!session) {
     notFound();
   }
-  const checkinToken = await getCheckinToken(session.locationId);
+  const isCancelled = session.status === "CANCELLED";
+  const canMark = canMarkByPermission && !isCancelled;
+  const checkinToken = canShareCheckin
+    ? await getCheckinToken(session.locationId)
+    : null;
   const formattedDate = formatter.dateTime(session.date, {
     day: "2-digit",
     month: "short",
@@ -57,7 +67,6 @@ export default async function SessionAttendancePage({
   const rosterKey = roster
     .map((entry) => `${entry.studentId}:${entry.status ?? ""}:${entry.source}`)
     .join("|");
-  const isCancelled = session.status === "CANCELLED";
   const statusBadge = (
     <Badge
       variant="secondary"
@@ -75,13 +84,15 @@ export default async function SessionAttendancePage({
   const description =
     roster.length === 0
       ? undefined
-      : canMark
-        ? includeAll
-          ? translate("markAll")
-          : translate("markDiscipline", {
-              discipline: session.disciplineName,
-            })
-        : translate("readOnly");
+      : isCancelled
+        ? translate("cancelledReadOnly")
+        : canMark
+          ? includeAll
+            ? translate("markAll")
+            : translate("markDiscipline", {
+                discipline: session.disciplineName,
+              })
+          : translate("readOnly");
 
   return (
     <div className="flex flex-col gap-6">

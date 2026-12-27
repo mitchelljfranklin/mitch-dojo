@@ -35,6 +35,16 @@ export async function saveAttendanceAction(
   const user = await requirePermission(PERMISSIONS.ATTENDANCE_MARK);
   const translate = await getTranslations("Attendance.form");
   const sessionId = getField(formData, "sessionId");
+  const session = await prisma.classSession.findUnique({
+    where: { id: sessionId },
+    select: { status: true },
+  });
+  if (!session) {
+    return { ok: false, message: translate("notFound") };
+  }
+  if (session.status === "CANCELLED") {
+    return { ok: false, message: translate("cancelledReadOnly") };
+  }
 
   const studentIds = getField(formData, "studentIds")
     .split(",")

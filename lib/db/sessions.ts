@@ -208,7 +208,7 @@ export async function listSessions(
     }
   }
   if (filters?.needsMarking) {
-    where.status = "SCHEDULED";
+    if (!where.status) where.status = "SCHEDULED";
     where.attendance = { none: {} };
   }
   const courseName = filters?.courseNameContains?.trim().toLowerCase();

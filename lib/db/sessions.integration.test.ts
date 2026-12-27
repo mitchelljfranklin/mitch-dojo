@@ -348,6 +348,33 @@ describe.skipIf(!hasTestDatabase)("listSessions", () => {
     expect(scheduled.sessions.some((row) => row.id === session.id)).toBe(false);
   });
 
+  it("does not force SCHEDULED when needsMarking is combined with CANCELLED", async () => {
+    const cancelled = await prisma.classSession.create({
+      data: {
+        courseId,
+        locationId,
+        date: daysFromToday(-5),
+        startTime: "23:00",
+        endTime: "23:30",
+        status: "CANCELLED",
+        cancelledAt: new Date(),
+      },
+    });
+    const result = await listSessions({
+      needsMarking: true,
+      status: "CANCELLED",
+      fromDate: daysFromToday(-7),
+      toDate: daysFromToday(0),
+      pageSize: 100,
+    });
+    expect(result.sessions.every((row) => row.status === "CANCELLED")).toBe(
+      true,
+    );
+    expect(result.sessions.some((row) => row.id === cancelled.id)).toBe(true);
+
+    await prisma.classSession.delete({ where: { id: cancelled.id } });
+  });
+
   it("filters by course-name fragment with a correct totalCount", async () => {
     const otherLocation = await createLocation({
       name: `Sessions Other Dojo ${suffix}`,

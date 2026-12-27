@@ -46,6 +46,7 @@ import {
 } from "@/lib/attendance-presets";
 import { ensureUpcomingSessions, listSessions } from "@/lib/db/sessions";
 import { listAssignableLocations } from "@/lib/db/locations";
+import { getCourse } from "@/lib/db/courses";
 
 export const dynamic = "force-dynamic";
 
@@ -119,8 +120,14 @@ export default async function AttendancePage({
       : "";
   const statusFilter = statusInput || undefined;
   const page = parsePageParam(query.page);
-  const courseId = parseIdParam(query.courseId) ?? undefined;
+  const requestedCourseId = parseIdParam(query.courseId);
+  const scopedCourse = requestedCourseId
+    ? await getCourse(requestedCourseId)
+    : null;
   const courseName = query.course?.trim() ?? "";
+  const courseId = courseName
+    ? undefined
+    : (scopedCourse?.id ?? undefined);
 
   const todayIso = isoDaysFromToday(0);
   const [result, needsMarkingCountResult] = await Promise.all([
@@ -143,6 +150,7 @@ export default async function AttendancePage({
       courseId,
       courseNameContains: courseName || undefined,
       locationId: location || undefined,
+      status: statusFilter,
       needsMarking: true,
       page: 1,
       pageSize: 1,
@@ -180,6 +188,15 @@ export default async function AttendancePage({
     if (courseId) params.set("courseId", courseId);
     if (statusInput) params.set("status", statusInput);
     return params;
+  };
+  const clearCourseScopeHref = () => {
+    const params = baseFilterParams();
+    params.delete("courseId");
+    params.delete("course");
+    if (presetKey) params.set("preset", presetKey);
+    if (needsMarking) params.set("needsMarking", "1");
+    const search = params.toString();
+    return search ? `/attendance?${search}` : "/attendance";
   };
   const presetHref = (key: string) => {
     const params = baseFilterParams();
@@ -257,12 +274,30 @@ export default async function AttendancePage({
         </InfoCallout>
       ) : null}
 
-      <form>
+      <form className="flex flex-col gap-3">
         {courseId ? (
           <input type="hidden" name="courseId" value={courseId} />
         ) : null}
         {needsMarking ? (
           <input type="hidden" name="needsMarking" value="1" />
+        ) : null}
+        {scopedCourse ? (
+          <div className="flex flex-wrap items-center gap-2">
+            <Badge
+              variant="secondary"
+              className="bg-info/10 text-info-text text-xs"
+            >
+              {translate("filters.courseScope", {
+                course: scopedCourse.name,
+              })}
+            </Badge>
+            <Button asChild size="sm" variant="ghost">
+              <Link href={clearCourseScopeHref()}>
+                <RotateCcw aria-hidden="true" className="size-3.5" />
+                {translate("filters.clearCourseScope")}
+              </Link>
+            </Button>
+          </div>
         ) : null}
         <FilterBar>
           <FilterField
@@ -319,7 +354,11 @@ export default async function AttendancePage({
             <Input
               id="attendance-course"
               name="course"
-              placeholder={translate("filters.coursePlaceholder")}
+              placeholder={
+                scopedCourse
+                  ? translate("filters.courseOverridePlaceholder")
+                  : translate("filters.coursePlaceholder")
+              }
               defaultValue={query.course ?? ""}
               className="w-44"
             />

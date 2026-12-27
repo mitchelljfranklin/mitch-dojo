@@ -6,15 +6,15 @@ Attendance drives everything downstream — belt eligibility, retention analytic
 
 **Sidebar → Attendance** lists **every session - past and upcoming** - in one filterable table. The default window covers the last 4 weeks plus the next 2 (today's classes on top); adjust the **from/to dates**, use one-tap **Today / This week / Last 4 weeks / Next 7 days** presets (URL-backed, preserving location, course and status filters), and filter by course name, location, or status. Opening Attendance also generates upcoming sessions so the future window is populated.
 
-A **needs marking** banner counts scheduled sessions from the last 30 days up to today with no attendance recorded and offers a one-click filter to show just those sessions. Cancelled sessions show the break name (or "cancelled manually") instead of a marking action; staff with `locations:edit` get a **View break** link. Each row shows date, time, course, location, trainer, status, a small marked/eligible roster progress bar with trained count, and a primary **Mark attendance** action when the user has `attendance:mark` (otherwise **Open sheet**). Cancelled rows are excluded from marking and only offer the read-only sheet.
+A **needs marking** banner counts scheduled sessions from the last 30 days up to today with no attendance recorded and offers a one-click filter to show just those sessions. Cancelled sessions show the break name (or "cancelled manually") instead of a marking action; staff with `locations:edit` get a **View break** link. Each row shows date, time, course, location, trainer, status, a small marked/eligible roster progress bar with trained count, and a primary **Mark attendance** action when the user has `attendance:mark` (otherwise **Open sheet**). Cancelled rows are excluded from marking and offer a read-only sheet (the server rejects saves for cancelled sessions).
 
 ## Taking attendance
 
 Open a session from the timetable or a course page. The sheet lists the students training that **course's discipline** — a Judo class does not show the Karate kids. Use **Show everyone here** to widen the roster to every active/trial student at the location for drop-ins (the toggle carries through to the PDF).
 
-The session page uses a two-column workspace: the roster in the main column with roster search, labelled Present/Late/Excused/Absent status buttons, explicit **QR check-in** / **Manual** source tags, **Mark all present**, and a sticky side rail holding the **Session summary** (course, time, location, status), **Attendance health** (live check-in ring, progress bar, trained/roster count and live status counts), optional **Session notes**, a helper copy with a link to the location's public check-in page when configured, the **Save attendance** action and an **Unsaved changes** indicator that warns before leaving with unsaved edits. Unmarked students stay neutral (not counted as absent) until you mark them.
+The session page uses a two-column workspace: the roster in the main column with roster search, labelled Present/Late/Excused/Absent status buttons, explicit **QR check-in** / **Manual** source tags, **Mark all present**, and a sticky side rail holding the **Session summary** (course, time, location, status), **Attendance health** (live check-in ring, progress bar, trained/roster count and live status counts), optional **Session notes**, a helper copy with a link to the location's public check-in page when configured (requires `attendance:mark` or `locations:edit`), the **Save attendance** action and an **Unsaved changes** indicator that warns before closing the tab or following an in-app link. Unmarked students stay neutral (not counted as absent) until you mark them. Cancelled sessions are read-only, including their notes.
 
-The optional session note is saved with the attendance sheet (max 1000 characters), stored on the session, and included on the attendance PDF.
+The optional session note is saved with the attendance sheet (max 1000 characters), stored on the session, and included on the attendance PDF. A notes-only save leaves existing QR check-in rows and their source/timestamps untouched; changing a status marks that row as manually updated.
 
 The sheet offers four statuses:
 
@@ -26,7 +26,7 @@ The sheet offers four statuses:
 | **Absent** | No-show | No |
 
 - **Mark all present** — set everyone to Present, then adjust the exceptions.
-- Saving a sheet with status changes keeps those rows' source as `MANUAL`.
+- Saving a sheet with status changes marks only the changed rows as `MANUAL` (unchanged QR check-ins keep their `CHECKIN` source and timestamp).
 - **Download PDF** — a branded, printable record of the session: roster with each student's recorded status and the present/trained totals. Reachable from any sheet, however old.
 
 ## QR check-in
