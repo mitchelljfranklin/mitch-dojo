@@ -67,11 +67,18 @@ export default async function CourseDetailPage({
     user.permissions,
     PERMISSIONS.ATTENDANCE_VIEW,
   );
-  const canMarkAttendance = hasPermission(
-    user.permissions,
-    PERMISSIONS.ATTENDANCE_MARK,
-  );
+  const canMarkAttendance =
+    canViewAttendance &&
+    hasPermission(user.permissions, PERMISSIONS.ATTENDANCE_MARK);
   const canEdit = hasPermission(user.permissions, PERMISSIONS.CLASSES_EDIT);
+  const canViewStudents = hasPermission(
+    user.permissions,
+    PERMISSIONS.STUDENTS_VIEW,
+  );
+  const canViewTrainers = hasPermission(
+    user.permissions,
+    PERMISSIONS.CLASSES_VIEW,
+  );
 
   const { courseId } = await params;
   const query = await searchParams;
@@ -549,9 +556,15 @@ export default async function CourseDetailPage({
                       aria-hidden="true"
                       className="text-muted-foreground size-4 shrink-0"
                     />
-                    <UiLink href={`/students/${student.id}`} dir="auto">
-                      {student.firstName} {student.lastName}
-                    </UiLink>
+                    {canViewStudents ? (
+                      <UiLink href={`/students/${student.id}`} dir="auto">
+                        {student.firstName} {student.lastName}
+                      </UiLink>
+                    ) : (
+                      <span dir="auto">
+                        {student.firstName} {student.lastName}
+                      </span>
+                    )}
                   </li>
                 ))}
               </ul>
@@ -591,9 +604,11 @@ export default async function CourseDetailPage({
                     {course.trainer.phone}
                   </a>
                 ) : null}
-                <UiLink href="/trainers" className="mt-1 text-xs">
-                  {translateDetail("viewTrainers")}
-                </UiLink>
+                {canViewTrainers ? (
+                  <UiLink href="/trainers" className="mt-1 text-xs">
+                    {translateDetail("viewTrainers")}
+                  </UiLink>
+                ) : null}
               </div>
             ) : (
               <p className="text-muted-foreground text-sm">

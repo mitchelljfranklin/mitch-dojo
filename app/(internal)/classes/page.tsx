@@ -88,10 +88,9 @@ export default async function ClassesPage({ searchParams }: ClassesPageProps) {
     user.permissions,
     PERMISSIONS.ATTENDANCE_MARK,
   );
-  const canMarkAttendance = hasPermission(
-    user.permissions,
-    PERMISSIONS.ATTENDANCE_MARK,
-  );
+  const canMarkAttendance =
+    hasPermission(user.permissions, PERMISSIONS.ATTENDANCE_VIEW) &&
+    hasPermission(user.permissions, PERMISSIONS.ATTENDANCE_MARK);
 
   const query = await searchParams;
   const cookieStore = await cookies();

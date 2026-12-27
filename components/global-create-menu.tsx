@@ -19,53 +19,22 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { PERMISSIONS, hasPermission, type Permission } from "@/lib/permissions";
+import {
+  getVisibleCreateMenuActions,
+  type CreateMenuActionKey,
+} from "@/lib/create-menu-actions";
 
-type CreateAction = {
-  key: string;
-  href: string;
-  permission: Permission;
-  icon: typeof Plus;
+const ICONS: Record<CreateMenuActionKey, typeof Plus> = {
+  student: Users,
+  trial: Target,
+  class: CalendarDays,
+  payment: Receipt,
+  incident: AlertTriangle,
 };
-
-const CREATE_ACTIONS: CreateAction[] = [
-  {
-    key: "student",
-    href: "/students/new",
-    permission: PERMISSIONS.STUDENTS_CREATE,
-    icon: Users,
-  },
-  {
-    key: "trial",
-    href: "/students/new?status=TRIAL",
-    permission: PERMISSIONS.STUDENTS_CREATE,
-    icon: Target,
-  },
-  {
-    key: "class",
-    href: "/classes/new",
-    permission: PERMISSIONS.CLASSES_EDIT,
-    icon: CalendarDays,
-  },
-  {
-    key: "payment",
-    href: "/memberships/invoices?status=OPEN",
-    permission: PERMISSIONS.MEMBERSHIPS_EDIT,
-    icon: Receipt,
-  },
-  {
-    key: "incident",
-    href: "/incidents?new=1",
-    permission: PERMISSIONS.INCIDENTS_MANAGE,
-    icon: AlertTriangle,
-  },
-];
 
 export function GlobalCreateMenu({ permissions }: { permissions: string[] }) {
   const translate = useTranslations("Common.createMenu");
-  const visible = CREATE_ACTIONS.filter((action) =>
-    hasPermission(permissions, action.permission),
-  );
+  const visible = getVisibleCreateMenuActions(permissions);
   if (visible.length === 0) return null;
 
   return (
@@ -79,7 +48,7 @@ export function GlobalCreateMenu({ permissions }: { permissions: string[] }) {
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
         {visible.map((action) => {
-          const Icon = action.icon;
+          const Icon = ICONS[action.key];
           return (
             <DropdownMenuItem key={action.key} asChild>
               <Link href={action.href}>
