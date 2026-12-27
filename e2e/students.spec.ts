@@ -146,6 +146,31 @@ test.describe("students", () => {
     await expect(page).not.toHaveURL(/__all__/);
   });
 
+  test("student record tabs are deep-linkable and keep alerts visible", async ({
+    page,
+  }) => {
+    await page.goto("/login");
+    await page.getByLabel("Email").fill(E2E_ADMIN_EMAIL);
+    await page.getByLabel("Password").fill(E2E_ADMIN_PASSWORD);
+    await page.getByRole("button", { name: "Sign in" }).click();
+    await page.waitForURL("**/dashboard");
+
+    await page.goto("/students");
+    await page.getByText("E2E Student").first().click();
+    await page.waitForURL("**/students/*");
+
+    const baseUrl = page.url().split("?")[0]!;
+    await expect(page.getByRole("link", { name: /^Agreements/ })).toBeVisible();
+    await page.getByRole("link", { name: /^Belts/ }).click();
+    await expect(page).toHaveURL(/tab=belts/);
+    await page.goto(`${baseUrl}?tab=attendance`);
+    await expect(
+      page.getByRole("link", { name: /^Attendance/ }),
+    ).toHaveAttribute("aria-current", "page");
+    // Medical card stays in the rail on every tab for an admin.
+    await expect(page.getByText("Health & medical")).toBeVisible();
+  });
+
   test("segment chips update the URL and selected rows export as CSV", async ({
     page,
   }) => {

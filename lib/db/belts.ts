@@ -267,6 +267,121 @@ export async function getDisciplineProgress(disciplineId: string): Promise<{
   };
 }
 
+export type StudentBeltProgress = {
+  disciplineId: string;
+  disciplineName: string;
+  currentBeltName: string | null;
+  currentBeltColor: string | null;
+  nextBeltName: string | null;
+  nextBeltColor: string | null;
+  trainingsTotal: number;
+  requiredTrainings: number | null;
+  isEligible: boolean;
+};
+
+// Per-discipline progression for one student, using the same rules as the
+// roster progression table: cumulative trained attendance across every course
+// of the discipline plus any transfer trainings credit.
+export async function getStudentBeltProgress(
+  studentId: string,
+): Promise<StudentBeltProgress[]> {
+  const links = await prisma.studentDiscipline.findMany({
+    where: { studentId },
+    orderBy: { discipline: { name: "asc" } },
+    select: {
+      disciplineId: true,
+      trainingsCredit: true,
+      discipline: {
+        select: {
+          name: true,
+          beltRangeEntries: { orderBy: { order: "asc" } },
+          courses: { select: { id: true } },
+        },
+      },
+    },
+  });
+  if (links.length === 0) return [];
+
+  const history = await prisma.studentBelt.findMany({
+    where: { studentId },
+    orderBy: [{ awardedAt: "desc" }, { beltRangeEntry: { order: "desc" } }],
+    select: {
+      beltName: true,
+      colorHex: true,
+      beltRangeEntryId: true,
+      beltRangeEntry: { select: { disciplineId: true } },
+    },
+  });
+
+  const latestByDiscipline = new Map<string, (typeof history)[number]>();
+  for (const record of history) {
+    const disciplineId = record.beltRangeEntry?.disciplineId;
+    if (!disciplineId || latestByDiscipline.has(disciplineId)) continue;
+    latestByDiscipline.set(disciplineId, record);
+  }
+
+  const courseIds = links.flatMap((link) =>
+    link.discipline.courses.map((course) => course.id),
+  );
+  const attendanceByDiscipline = new Map<string, number>();
+  if (courseIds.length > 0) {
+    const attendance = await prisma.attendance.findMany({
+      where: {
+        studentId,
+        status: {
+          in: TRAINED_STATUSES as unknown as AttendanceStatusValue[],
+        },
+        session: { courseId: { in: courseIds } },
+      },
+      select: {
+        session: { select: { course: { select: { disciplineId: true } } } },
+      },
+    });
+    for (const row of attendance) {
+      const disciplineId = row.session.course.disciplineId;
+      attendanceByDiscipline.set(
+        disciplineId,
+        (attendanceByDiscipline.get(disciplineId) ?? 0) + 1,
+      );
+    }
+  }
+
+  const progress: StudentBeltProgress[] = [];
+  for (const link of links) {
+    const belts = link.discipline.beltRangeEntries;
+    const currentRecord = latestByDiscipline.get(link.disciplineId) ?? null;
+    const currentBelt = currentRecord
+      ? (belts.find((belt) => belt.id === currentRecord.beltRangeEntryId) ??
+        null)
+      : null;
+    const nextBelt = currentBelt
+      ? (belts
+          .filter((belt) => belt.order > currentBelt.order)
+          .sort((a, b) => a.order - b.order)[0] ?? null)
+      : (belts[0] ?? null);
+    if (!currentRecord && !nextBelt) continue;
+
+    const trainingsTotal =
+      link.trainingsCredit +
+      (attendanceByDiscipline.get(link.disciplineId) ?? 0);
+    const requiredTrainings = nextBelt ? nextBelt.requiredTrainings : null;
+
+    progress.push({
+      disciplineId: link.disciplineId,
+      disciplineName: link.discipline.name,
+      currentBeltName: currentRecord?.beltName ?? null,
+      currentBeltColor: currentRecord?.colorHex ?? null,
+      nextBeltName: nextBelt?.name ?? null,
+      nextBeltColor: nextBelt?.colorHex ?? null,
+      trainingsTotal,
+      requiredTrainings,
+      isEligible:
+        requiredTrainings !== null && trainingsTotal >= requiredTrainings,
+    });
+  }
+  return progress;
+}
+
 // --------------- promotion history ---------------
 
 export async function getStudentBeltHistory(studentId: string) {

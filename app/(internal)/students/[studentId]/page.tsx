@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import {
   CircleStop,
+  ExternalLink,
   FileDown,
   Pencil,
   RotateCcw,
@@ -19,12 +20,19 @@ import { ScoreRing } from "@/components/score-ring";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { FlashToast } from "@/components/flash-toast";
+import { InfoCallout } from "@/components/info-callout";
+import { ProgressBar } from "@/components/progress-bar";
 import { StudentAttachments } from "@/components/student-attachments";
 import { PastAttendanceSheet } from "@/components/past-attendance-sheet";
 import { deleteStudentAction } from "@/lib/actions/students";
 import { deletePromotionAction } from "@/lib/actions/belts";
-import { type StudentStatus } from "@/lib/schemas/student";
+import {
+  parseStudentDetailTab,
+  type StudentDetailTab,
+  type StudentStatus,
+} from "@/lib/schemas/student";
 import { cn, incidentSeverityTintClass } from "@/lib/utils";
+import { calculateAge, isAdult } from "@/lib/age";
 import { getStudentAgreementStatuses } from "@/lib/db/agreements";
 import { listStudentIncidents } from "@/lib/db/incidents";
 import { getStudentAttendanceRate } from "@/lib/db/reports";
@@ -34,7 +42,7 @@ import { PERMISSIONS, hasPermission } from "@/lib/permissions";
 import { getStudent } from "@/lib/db/students";
 import { getStudentHousehold } from "@/lib/db/households";
 import { getStudentRecentAttendance } from "@/lib/db/attendance";
-import { getStudentBeltHistory } from "@/lib/db/belts";
+import { getStudentBeltHistory, getStudentBeltProgress } from "@/lib/db/belts";
 import { listCoursesForStudent } from "@/lib/db/courses";
 import { countryName } from "@/lib/countries";
 import {
@@ -153,9 +161,18 @@ export default async function StudentDetailPage({
     user.permissions,
     PERMISSIONS.ANALYTICS_VIEW,
   );
+  const canViewAttendance = hasPermission(
+    user.permissions,
+    PERMISSIONS.ATTENDANCE_VIEW,
+  );
+  const canViewLearning = hasPermission(
+    user.permissions,
+    PERMISSIONS.LEARNING_VIEW,
+  );
 
   const { studentId } = await params;
   const query = await searchParams;
+  const requestedTab = parseStudentDetailTab(query.tab);
   const [
     student,
     attachments,
@@ -182,13 +199,75 @@ export default async function StudentDetailPage({
     canViewAnalytics
       ? getStudentAttendanceRate(studentId, 90)
       : Promise.resolve(null),
-    canInviteToLearning || canManageLearning
+    canInviteToLearning || canManageLearning || canViewLearning
       ? getStudentLearnerAccess(studentId)
       : Promise.resolve(null),
   ]);
   if (!student) {
     notFound();
   }
+  const activeTab: StudentDetailTab =
+    requestedTab === "incidents" && !canViewIncidents
+      ? "overview"
+      : requestedTab;
+  const now = new Date();
+  const studentAge = student.dateOfBirth
+    ? calculateAge(student.dateOfBirth, now)
+    : null;
+  const studentIsAdult = student.dateOfBirth
+    ? isAdult(student.dateOfBirth, now)
+    : null;
+  const [beltProgress, latestPortalLink] = await Promise.all([
+    getStudentBeltProgress(studentId),
+    prisma.portalToken.findFirst({
+      where: {
+        OR: household
+          ? [{ studentId }, { householdId: household.id }]
+          : [{ studentId }],
+      },
+      orderBy: { createdAt: "desc" },
+      select: { createdAt: true, expiresAt: true },
+    }),
+  ]);
+  const medicalAlertItems = canViewMedical
+    ? [
+        {
+          label: translateDetail("conditions"),
+          value: student.medicalConditions,
+        },
+        {
+          label: translateDetail("medications"),
+          value: student.medicalMedications,
+        },
+        {
+          label: translateDetail("injuries"),
+          value: student.medicalInjuries,
+        },
+      ].filter((item): item is { label: string; value: string } =>
+        Boolean(item.value && item.value.trim().length > 0),
+      )
+    : [];
+  const signedAgreementCount = agreementStatuses.filter(
+    (status) => status.signed,
+  ).length;
+  const unsignedAgreementCount = agreementStatuses.filter(
+    (status) => !status.signed && !status.reSignRequired,
+  ).length;
+  const reSignAgreementCount = agreementStatuses.filter(
+    (status) => status.reSignRequired,
+  ).length;
+  const agreementsOutstanding = unsignedAgreementCount + reSignAgreementCount;
+  const portalLinkActive = Boolean(
+    latestPortalLink && latestPortalLink.expiresAt > now,
+  );
+  const learningAccountSummary =
+    learnerAccess === null
+      ? null
+      : learnerAccess.accounts.length > 0
+        ? translateDetail("learningAccountLinked")
+        : learnerAccess.pendingInvite
+          ? translateDetail("learningInvitePending")
+          : translateDetail("learningAccountNone");
 
   const membershipsEnabled = hasPermission(
     user.permissions,
@@ -252,6 +331,78 @@ export default async function StudentDetailPage({
   const otherLinks = student.locations.filter((link) => !link.isPrimary);
   const fullName = `${student.firstName} ${student.lastName}`;
 
+  const tabs: {
+    value: StudentDetailTab;
+    label: string;
+    count?: string;
+  }[] = [
+    { value: "overview", label: translateDetail("tabs.overview") },
+    {
+      value: "attendance",
+      label: translateDetail("tabs.attendance"),
+      count: String(recentAttendance.length),
+    },
+    {
+      value: "belts",
+      label: translateDetail("tabs.belts"),
+      count: String(beltHistory.length),
+    },
+    {
+      value: "agreements",
+      label: translateDetail("tabs.agreements"),
+      count: `${signedAgreementCount}/${agreementStatuses.length}`,
+    },
+    ...(canViewIncidents
+      ? [
+          {
+            value: "incidents" as const,
+            label: translateDetail("tabs.incidents"),
+            count: String(incidents.length),
+          },
+        ]
+      : []),
+    { value: "notes", label: translateDetail("tabs.notes") },
+  ];
+
+  function tabHref(tab: StudentDetailTab): string {
+    return tab === "overview"
+      ? `/students/${studentId}`
+      : `/students/${studentId}?tab=${tab}`;
+  }
+
+  function attendanceRow(row: (typeof recentAttendance)[number]) {
+    return (
+      <div
+        key={row.sessionId}
+        className="flex flex-wrap items-center justify-between gap-2 rounded-md border p-2 text-sm"
+      >
+        <div className="flex min-w-0 flex-col">
+          <span dir="auto">{row.courseName}</span>
+          <span className="text-muted-foreground text-xs" dir="auto">
+            {formatDay(row.date)}
+            {row.startTime ? ` · ${row.startTime}` : ""} · {row.locationName}
+          </span>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <Badge
+            variant="secondary"
+            className={cn("text-xs", ATTENDANCE_STATUS_CLASSES[row.status])}
+          >
+            {translateDetail(`attendanceStatus.${row.status}`)}
+          </Badge>
+          {canViewAttendance ? (
+            <Button asChild size="sm" variant="ghost">
+              <Link href={`/sessions/${row.sessionId}`}>
+                <ExternalLink aria-hidden="true" className="size-4" />
+                {translateDetail("viewSheet")}
+              </Link>
+            </Button>
+          ) : null}
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="flex flex-col gap-6">
       <Breadcrumbs
@@ -285,7 +436,7 @@ export default async function StudentDetailPage({
               </a>
             </Button>
             {canEdit ? (
-              <Button asChild variant="outline">
+              <Button asChild>
                 <Link href={`/students/${student.id}/edit`}>
                   <Pencil aria-hidden="true" className="size-4" />
                   {translateDetail("edit")}
@@ -338,6 +489,13 @@ export default async function StudentDetailPage({
             >
               {translate(`status.${student.status}`)}
             </Badge>
+            {studentAge !== null && studentIsAdult !== null ? (
+              <Badge variant="outline" className="tabular-nums">
+                {translateDetail(studentIsAdult ? "ageAdult" : "ageJunior", {
+                  age: studentAge,
+                })}
+              </Badge>
+            ) : null}
             {primaryLink ? (
               <Badge variant="outline">{primaryLink.location.name}</Badge>
             ) : (
@@ -361,105 +519,215 @@ export default async function StudentDetailPage({
 
       <div className="grid gap-4 lg:grid-cols-3 lg:items-start">
         <div className="flex min-w-0 flex-col gap-4 lg:col-span-2">
-          <SectionCard
-            title={translateDetail("profile")}
-            description={translate("form.editDescription")}
-            actions={
-              canEdit ? (
-                <Button asChild size="sm" variant="outline">
-                  <Link href={`/students/${student.id}/edit`}>
-                    <Pencil aria-hidden="true" className="size-4" />
-                    {translateDetail("edit")}
-                  </Link>
-                </Button>
-              ) : undefined
-            }
-          >
-            <div className="flex flex-col gap-2">
-              <DetailRow
-                label={translateDetail("email")}
-                value={student.email}
-              />
-              <DetailRow
-                label={translateDetail("phone")}
-                value={student.phone}
-              />
-              <DetailRow
-                label={translateDetail("address")}
-                value={
-                  [
-                    student.addressLine,
-                    student.city,
-                    student.state,
-                    student.postcode,
-                    student.country ? countryName(student.country, locale) : "",
-                  ]
-                    .filter((part) => part && part.length > 0)
-                    .join(", ") || null
-                }
-              />
-              <DetailRow
-                label={translateDetail("dateOfBirth")}
-                value={
-                  student.dateOfBirth
-                    ? formatter.dateTime(student.dateOfBirth, {
-                        day: "2-digit",
-                        month: "short",
-                        year: "numeric",
-                        timeZone: "UTC",
-                      })
-                    : null
-                }
-              />
-              <div className="mt-2" />
-              <DetailRow
-                label={translateDetail("guardian")}
-                value={
-                  student.guardianName
-                    ? [
-                        student.guardianRelationship,
-                        student.guardianName,
-                        student.guardianPhone ?? student.guardianEmail ?? "",
-                      ]
-                        .filter(Boolean)
-                        .join(" · ")
-                    : null
-                }
-              />
-              <DetailRow
-                label={translateDetail("emergency")}
-                value={
-                  student.emergencyContactName
-                    ? [
-                        student.emergencyContactName,
-                        student.emergencyContactPhone ?? "",
-                      ]
-                        .filter(Boolean)
-                        .join(" · ")
-                    : null
-                }
-              />
-            </div>
-          </SectionCard>
+          {medicalAlertItems.length > 0 ? (
+            <InfoCallout
+              tone="warning"
+              title={translateDetail("medicalAlertTitle")}
+            >
+              <p className="flex flex-wrap gap-x-3 gap-y-1">
+                {medicalAlertItems.map((item) => (
+                  <span key={item.label}>
+                    <span className="font-medium">{item.label}:</span>{" "}
+                    <span dir="auto">{item.value}</span>
+                  </span>
+                ))}
+              </p>
+              <p className="mt-1 text-xs">
+                {translateDetail("medicalAlertNote")}
+              </p>
+            </InfoCallout>
+          ) : null}
+          {agreementsOutstanding > 0 ? (
+            <InfoCallout
+              tone="warning"
+              title={translateDetail("agreementsAlertTitle")}
+            >
+              <span>
+                {translateDetail("agreementsAlertSummary", {
+                  unsigned: unsignedAgreementCount,
+                  reSign: reSignAgreementCount,
+                })}
+              </span>{" "}
+              <Link
+                href={tabHref("agreements")}
+                className="font-medium underline underline-offset-2"
+              >
+                {translateDetail("agreementsAlertLink")}
+              </Link>
+            </InfoCallout>
+          ) : null}
 
-          {recentAttendance.length > 0 || canMarkAttendance ? (
+          <nav
+            aria-label={translateDetail("tabs.aria")}
+            className="border-border flex flex-wrap items-center gap-1 border-b"
+          >
+            {tabs.map((tab) => {
+              const active = activeTab === tab.value;
+              return (
+                <Link
+                  key={tab.value}
+                  href={tabHref(tab.value)}
+                  aria-current={active ? "page" : undefined}
+                  className={cn(
+                    "focus-visible:ring-ring/50 inline-flex items-center gap-1.5 border-b-2 px-3 py-2 text-sm font-medium transition-colors outline-none focus-visible:ring-2",
+                    active
+                      ? "border-primary text-foreground"
+                      : "text-muted-foreground hover:text-foreground border-transparent",
+                  )}
+                >
+                  {tab.label}
+                  {tab.count !== undefined ? (
+                    <span
+                      className={cn(
+                        "rounded-full px-1.5 text-xs tabular-nums",
+                        active
+                          ? "bg-primary/10 text-foreground"
+                          : "bg-muted text-muted-foreground",
+                      )}
+                    >
+                      {tab.count}
+                    </span>
+                  ) : null}
+                </Link>
+              );
+            })}
+          </nav>
+
+          {activeTab === "overview" ? (
+            <>
+              <SectionCard
+                title={translateDetail("profile")}
+                description={translate("form.editDescription")}
+                actions={
+                  canEdit ? (
+                    <Button asChild size="sm" variant="outline">
+                      <Link href={`/students/${student.id}/edit`}>
+                        <Pencil aria-hidden="true" className="size-4" />
+                        {translateDetail("edit")}
+                      </Link>
+                    </Button>
+                  ) : undefined
+                }
+              >
+                <div className="flex flex-col gap-2">
+                  <DetailRow
+                    label={translateDetail("email")}
+                    value={student.email}
+                  />
+                  <DetailRow
+                    label={translateDetail("phone")}
+                    value={student.phone}
+                  />
+                  <DetailRow
+                    label={translateDetail("address")}
+                    value={
+                      [
+                        student.addressLine,
+                        student.city,
+                        student.state,
+                        student.postcode,
+                        student.country
+                          ? countryName(student.country, locale)
+                          : "",
+                      ]
+                        .filter((part) => part && part.length > 0)
+                        .join(", ") || null
+                    }
+                  />
+                  <DetailRow
+                    label={translateDetail("dateOfBirth")}
+                    value={
+                      student.dateOfBirth
+                        ? formatter.dateTime(student.dateOfBirth, {
+                            day: "2-digit",
+                            month: "short",
+                            year: "numeric",
+                            timeZone: "UTC",
+                          })
+                        : null
+                    }
+                  />
+                  <div className="mt-2" />
+                  <DetailRow
+                    label={translateDetail("guardian")}
+                    value={
+                      student.guardianName
+                        ? [
+                            student.guardianRelationship,
+                            student.guardianName,
+                            student.guardianPhone ??
+                              student.guardianEmail ??
+                              "",
+                          ]
+                            .filter(Boolean)
+                            .join(" · ")
+                        : null
+                    }
+                  />
+                  <DetailRow
+                    label={translateDetail("emergency")}
+                    value={
+                      student.emergencyContactName
+                        ? [
+                            student.emergencyContactName,
+                            student.emergencyContactPhone ?? "",
+                          ]
+                            .filter(Boolean)
+                            .join(" · ")
+                        : null
+                    }
+                  />
+                </div>
+              </SectionCard>
+
+              <SectionCard
+                title={translateDetail("recentAttendanceTitle")}
+                description={translateDetail("recentAttendanceDescription")}
+                actions={
+                  recentAttendance.length > 0 ? (
+                    <Button asChild size="sm" variant="ghost">
+                      <Link href={tabHref("attendance")}>
+                        {translateDetail("viewAllAttendance")}
+                      </Link>
+                    </Button>
+                  ) : undefined
+                }
+              >
+                {recentAttendance.length === 0 ? (
+                  <p className="text-muted-foreground text-sm">
+                    {translateDetail("noAttendance")}
+                  </p>
+                ) : (
+                  <div className="flex flex-col gap-2">
+                    {recentAttendance
+                      .slice(0, 5)
+                      .map((row) => attendanceRow(row))}
+                  </div>
+                )}
+              </SectionCard>
+            </>
+          ) : null}
+
+          {activeTab === "attendance" ? (
             <SectionCard
               title={translateDetail("attendanceTitle")}
               description={translateDetail("attendanceDescription", {
                 count: recentAttendance.length,
               })}
               actions={
-                <PastAttendanceSheet
-                  studentId={student.id}
-                  studentName={fullName}
-                  courses={backfillCourses.map((course) => ({
-                    id: course.id,
-                    name: course.name,
-                    locationName: course.locationName,
-                    isActive: course.isActive,
-                  }))}
-                  canMark={canMarkAttendance}
-                />
+                canMarkAttendance ? (
+                  <PastAttendanceSheet
+                    studentId={student.id}
+                    studentName={fullName}
+                    courses={backfillCourses.map((course) => ({
+                      id: course.id,
+                      name: course.name,
+                      locationName: course.locationName,
+                      isActive: course.isActive,
+                    }))}
+                    canMark={canMarkAttendance}
+                  />
+                ) : undefined
               }
             >
               <div className="flex flex-col gap-4">
@@ -476,119 +744,192 @@ export default async function StudentDetailPage({
                     </span>
                   </div>
                 ) : null}
-                <div className="flex flex-col gap-2">
-                  {recentAttendance.map((row) => (
-                    <div
-                      key={row.sessionId}
-                      className="flex flex-wrap items-center justify-between gap-2 rounded-md border p-2 text-sm"
-                    >
-                      <div className="flex min-w-0 flex-col">
-                        <span dir="auto">{row.courseName}</span>
-                        <span
-                          className="text-muted-foreground text-xs"
-                          dir="auto"
-                        >
-                          {formatDay(row.date)} · {row.locationName}
-                        </span>
-                      </div>
-                      <Badge
-                        variant="secondary"
-                        className={cn(
-                          "text-xs",
-                          ATTENDANCE_STATUS_CLASSES[row.status],
-                        )}
-                      >
-                        {translateDetail(`attendanceStatus.${row.status}`)}
-                      </Badge>
-                    </div>
-                  ))}
-                </div>
+                {recentAttendance.length === 0 ? (
+                  <p className="text-muted-foreground text-sm">
+                    {translateDetail("noAttendance")}
+                  </p>
+                ) : (
+                  <div className="flex flex-col gap-2">
+                    {recentAttendance.map((row) => attendanceRow(row))}
+                  </div>
+                )}
               </div>
             </SectionCard>
           ) : null}
 
-          <SectionCard
-            title={translateDetail("agreementsTitle")}
-            description={translateDetail("agreementsDescription")}
-          >
-            <div className="flex flex-col gap-3">
-              {agreementStatuses.map((status) => (
-                <div
-                  key={status.documentId}
-                  className="flex flex-wrap items-center justify-between gap-3 rounded-md border p-3 text-sm"
-                >
-                  <div className="min-w-0">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-medium" dir="auto">
-                        {status.title}
-                      </span>
-                      <Badge variant="outline">
-                        {translateDetail("version", {
-                          version: status.activeVersion,
-                        })}
-                      </Badge>
-                      {status.signed ? (
-                        <Badge
-                          variant="secondary"
-                          className="bg-success/10 text-success-text"
-                        >
-                          {translateDetail("signed", {
-                            date: localDay(status.signedAt!),
-                          })}
-                        </Badge>
-                      ) : (
-                        <Badge
-                          variant="secondary"
-                          className="bg-destructive/10 text-destructive-text"
-                        >
-                          {translateDetail("notSigned")}
-                        </Badge>
-                      )}
-                      {status.reSignRequired ? (
-                        <Badge
-                          variant="secondary"
-                          className="bg-warning/10 text-warning-text"
-                        >
-                          {translateDetail("reSign")}
-                        </Badge>
-                      ) : null}
+          {activeTab === "belts" ? (
+            <SectionCard
+              title={translateDetail("beltTitle")}
+              description={translateDetail("beltDescription")}
+            >
+              {beltHistory.length === 0 ? (
+                <p className="text-muted-foreground text-sm">
+                  {translateDetail("noBelts")}
+                </p>
+              ) : (
+                <div className="flex flex-col gap-2">
+                  {beltHistory.map((record) => (
+                    <div
+                      key={record.id}
+                      className="flex flex-wrap items-center justify-between gap-2 rounded-md border p-2 text-sm"
+                    >
+                      <div className="flex min-w-0 items-center gap-3">
+                        <span
+                          aria-hidden="true"
+                          className="border-border h-3 w-6 shrink-0 rounded-full border"
+                          style={{ backgroundColor: record.colorHex }}
+                        />
+                        <span className="text-sm font-medium" dir="auto">
+                          {record.beltName}
+                        </span>
+                        <span className="text-muted-foreground truncate text-xs">
+                          {record.beltRangeEntry?.discipline.name ??
+                            translateDetail("disciplineRemoved")}{" "}
+                          · {formatDay(record.awardedAt)}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        {record.notes ? (
+                          <span
+                            className="text-muted-foreground max-w-64 truncate text-xs"
+                            dir="auto"
+                          >
+                            {record.notes}
+                          </span>
+                        ) : null}
+                        {canDeleteBelts ? (
+                          <form
+                            id={`delete-promotion-${record.id}`}
+                            action={deletePromotionAction}
+                          >
+                            <input
+                              type="hidden"
+                              name="promotionId"
+                              value={record.id}
+                            />
+                            <ConfirmDialog
+                              title={translateDetail("deletePromotionTitle")}
+                              description={translateDetail(
+                                "deletePromotionDescription",
+                                {
+                                  belt: record.beltName,
+                                  date: formatDay(record.awardedAt),
+                                  name: fullName,
+                                },
+                              )}
+                              confirmLabel={translateDetail("delete")}
+                              formId={`delete-promotion-${record.id}`}
+                            >
+                              <Button
+                                type="button"
+                                size="sm"
+                                variant="ghost"
+                                className="text-destructive-text"
+                              >
+                                <Trash2 aria-hidden="true" className="size-4" />
+                                {translateDetail("delete")}
+                              </Button>
+                            </ConfirmDialog>
+                          </form>
+                        ) : null}
+                      </div>
                     </div>
-                    <p className="text-muted-foreground mt-1 text-xs">
-                      {status.signed
-                        ? translateDetail(
-                            status.method === "PORTAL"
-                              ? "signedByPortal"
-                              : "signedByStaff",
-                            { name: status.signedByName ?? "" },
-                          )
-                        : translateDetail("awaiting")}
-                    </p>
-                  </div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <Button asChild variant="outline" size="sm">
-                      <a
-                        href={`/api/agreements/${status.documentId}/pdf?studentId=${student.id}`}
-                        download
-                      >
-                        <FileDown aria-hidden="true" className="size-4" />
-                        {translateDetail("printForm")}
-                      </a>
-                    </Button>
-                    {canEdit ? (
-                      <RecordSignatureSheet
-                        studentId={student.id}
-                        documentId={status.documentId}
-                        documentLabel={status.title}
-                        activeVersion={status.activeVersion}
-                      />
-                    ) : null}
-                  </div>
+                  ))}
                 </div>
-              ))}
-            </div>
-          </SectionCard>
+              )}
+            </SectionCard>
+          ) : null}
 
-          {canViewIncidents ? (
+          {activeTab === "agreements" ? (
+            <SectionCard
+              title={translateDetail("agreementsTitle")}
+              description={translateDetail("agreementsDescription")}
+            >
+              {agreementStatuses.length === 0 ? (
+                <p className="text-muted-foreground text-sm">
+                  {translateDetail("noAgreements")}
+                </p>
+              ) : (
+                <div className="flex flex-col gap-3">
+                  {agreementStatuses.map((status) => (
+                    <div
+                      key={status.documentId}
+                      className="flex flex-wrap items-center justify-between gap-3 rounded-md border p-3 text-sm"
+                    >
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="font-medium" dir="auto">
+                            {status.title}
+                          </span>
+                          <Badge variant="outline">
+                            {translateDetail("version", {
+                              version: status.activeVersion,
+                            })}
+                          </Badge>
+                          {status.signed ? (
+                            <Badge
+                              variant="secondary"
+                              className="bg-success/10 text-success-text"
+                            >
+                              {translateDetail("signed", {
+                                date: localDay(status.signedAt!),
+                              })}
+                            </Badge>
+                          ) : (
+                            <Badge
+                              variant="secondary"
+                              className="bg-destructive/10 text-destructive-text"
+                            >
+                              {translateDetail("notSigned")}
+                            </Badge>
+                          )}
+                          {status.reSignRequired ? (
+                            <Badge
+                              variant="secondary"
+                              className="bg-warning/10 text-warning-text"
+                            >
+                              {translateDetail("reSign")}
+                            </Badge>
+                          ) : null}
+                        </div>
+                        <p className="text-muted-foreground mt-1 text-xs">
+                          {status.signed
+                            ? translateDetail(
+                                status.method === "PORTAL"
+                                  ? "signedByPortal"
+                                  : "signedByStaff",
+                                { name: status.signedByName ?? "" },
+                              )
+                            : translateDetail("awaiting")}
+                        </p>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <Button asChild variant="outline" size="sm">
+                          <a
+                            href={`/api/agreements/${status.documentId}/pdf?studentId=${student.id}`}
+                            download
+                          >
+                            <FileDown aria-hidden="true" className="size-4" />
+                            {translateDetail("printForm")}
+                          </a>
+                        </Button>
+                        {canEdit ? (
+                          <RecordSignatureSheet
+                            studentId={student.id}
+                            documentId={status.documentId}
+                            documentLabel={status.title}
+                            activeVersion={status.activeVersion}
+                          />
+                        ) : null}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </SectionCard>
+          ) : null}
+
+          {activeTab === "incidents" && canViewIncidents ? (
             <SectionCard
               title={translateDetail("incidentsTitle")}
               description={translateDetail("incidentsDescription")}
@@ -637,15 +978,21 @@ export default async function StudentDetailPage({
             </SectionCard>
           ) : null}
 
-          {student.notes ? (
+          {activeTab === "notes" ? (
             <SectionCard title={translateDetail("notesTitle")}>
-              <p className="text-sm whitespace-pre-wrap" dir="auto">
-                {student.notes}
-              </p>
+              {student.notes ? (
+                <p className="text-sm whitespace-pre-wrap" dir="auto">
+                  {student.notes}
+                </p>
+              ) : (
+                <p className="text-muted-foreground text-sm">
+                  {translateDetail("noNotes")}
+                </p>
+              )}
             </SectionCard>
           ) : null}
 
-          {canEdit ? (
+          {activeTab === "notes" && canEdit ? (
             <StudentAttachments
               studentId={student.id}
               attachments={attachments.map((attachment) => ({
@@ -659,15 +1006,7 @@ export default async function StudentDetailPage({
           ) : null}
         </div>
 
-        <aside className="flex min-w-0 flex-col gap-4">
-          {learnerAccess ? (
-            <LearnerAccessCard
-              access={learnerAccess}
-              canManage={canManageLearning}
-              canInvite={canInviteToLearning}
-            />
-          ) : null}
-
+        <aside className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-6 lg:self-start">
           {membershipsEnabled ? (
             <SectionCard
               title={translateDetail("membershipsTitle")}
@@ -877,85 +1216,80 @@ export default async function StudentDetailPage({
             </SectionCard>
           ) : null}
 
-          {beltHistory.length > 0 ? (
+          {beltProgress.length > 0 ? (
             <SectionCard
-              title={translateDetail("beltTitle")}
-              description={translateDetail("beltDescription")}
+              title={translateDetail("beltProgressTitle")}
+              description={translateDetail("beltProgressDescription")}
             >
-              <div className="flex flex-col gap-2">
-                {beltHistory.map((record) => (
-                  <div
-                    key={record.id}
-                    className="flex flex-wrap items-center justify-between gap-2 rounded-md border p-2 text-sm"
-                  >
-                    <div className="flex min-w-0 items-center gap-3">
-                      <span
-                        aria-hidden="true"
-                        className="border-border h-3 w-6 shrink-0 rounded-full border"
-                        style={{ backgroundColor: record.colorHex }}
-                      />
-                      <span className="text-sm font-medium" dir="auto">
-                        {record.beltName}
-                      </span>
-                      <span className="text-muted-foreground truncate text-xs">
-                        {record.beltRangeEntry?.discipline.name ??
-                          translateDetail("disciplineRemoved")}{" "}
-                        · {formatDay(record.awardedAt)}
-                      </span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      {record.notes ? (
+              <div className="flex flex-col gap-3">
+                {beltProgress.map((item) => {
+                  const required = item.requiredTrainings;
+                  const percent =
+                    required !== null && required > 0
+                      ? Math.min(100, (item.trainingsTotal / required) * 100)
+                      : 100;
+                  return (
+                    <div
+                      key={item.disciplineId}
+                      className="flex flex-col gap-1.5 text-sm"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="font-medium" dir="auto">
+                          {item.disciplineName}
+                        </span>
                         <span
-                          className="text-muted-foreground max-w-64 truncate text-xs"
+                          className="text-muted-foreground text-xs"
                           dir="auto"
                         >
-                          {record.notes}
+                          {item.nextBeltName
+                            ? translateDetail("beltCurrentToNext", {
+                                current:
+                                  item.currentBeltName ??
+                                  translateDetail("unranked"),
+                                next: item.nextBeltName,
+                              })
+                            : (item.currentBeltName ??
+                              translateDetail("unranked"))}
+                        </span>
+                      </div>
+                      {item.nextBeltName && required !== null ? (
+                        <div className="flex items-center gap-2">
+                          <div className="flex-1">
+                            <ProgressBar
+                              value={percent}
+                              tone={item.isEligible ? "success" : "accent"}
+                              label={translateDetail("beltProgressCount", {
+                                current: item.trainingsTotal,
+                                required,
+                              })}
+                            />
+                          </div>
+                          <span className="text-muted-foreground text-xs tabular-nums">
+                            {translateDetail("beltProgressCount", {
+                              current: item.trainingsTotal,
+                              required,
+                            })}
+                          </span>
+                        </div>
+                      ) : (
+                        <span className="text-muted-foreground text-xs">
+                          {translateDetail("beltProgressMax")}
+                        </span>
+                      )}
+                      {item.isEligible ? (
+                        <span className="text-success-text text-xs font-medium">
+                          {translateDetail("beltProgressEligible")}
                         </span>
                       ) : null}
-                      {canDeleteBelts ? (
-                        <form
-                          id={`delete-promotion-${record.id}`}
-                          action={deletePromotionAction}
-                        >
-                          <input
-                            type="hidden"
-                            name="promotionId"
-                            value={record.id}
-                          />
-                          <ConfirmDialog
-                            title={translateDetail("deletePromotionTitle")}
-                            description={translateDetail(
-                              "deletePromotionDescription",
-                              {
-                                belt: record.beltName,
-                                date: formatDay(record.awardedAt),
-                                name: fullName,
-                              },
-                            )}
-                            confirmLabel={translateDetail("delete")}
-                            formId={`delete-promotion-${record.id}`}
-                          >
-                            <Button
-                              type="button"
-                              size="sm"
-                              variant="ghost"
-                              className="text-destructive-text"
-                            >
-                              <Trash2 aria-hidden="true" className="size-4" />
-                              {translateDetail("delete")}
-                            </Button>
-                          </ConfirmDialog>
-                        </form>
-                      ) : null}
                     </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             </SectionCard>
           ) : null}
 
           <SectionCard
-            title={translateDetail("householdTitle")}
+            title={translateDetail("householdPortalTitle")}
             description={translateDetail("householdDescription")}
           >
             <div className="flex flex-col gap-2 text-sm">
@@ -1000,8 +1334,41 @@ export default async function StudentDetailPage({
                   </UiLink>
                 </p>
               )}
+              <dl className="border-border mt-1 flex flex-col gap-1 border-t pt-2 text-xs">
+                <div className="flex items-center justify-between gap-2">
+                  <dt className="text-muted-foreground">
+                    {translateDetail("portalAccessLabel")}
+                  </dt>
+                  <dd className="text-end">
+                    {latestPortalLink
+                      ? translateDetail(
+                          portalLinkActive
+                            ? "portalLinkActive"
+                            : "portalLinkExpired",
+                          { date: localDay(latestPortalLink.expiresAt) },
+                        )
+                      : translateDetail("portalNotSent")}
+                  </dd>
+                </div>
+                {learningAccountSummary !== null ? (
+                  <div className="flex items-center justify-between gap-2">
+                    <dt className="text-muted-foreground">
+                      {translateDetail("learningAccountLabel")}
+                    </dt>
+                    <dd className="text-end">{learningAccountSummary}</dd>
+                  </div>
+                ) : null}
+              </dl>
             </div>
           </SectionCard>
+
+          {learnerAccess ? (
+            <LearnerAccessCard
+              access={learnerAccess}
+              canManage={canManageLearning}
+              canInvite={canInviteToLearning}
+            />
+          ) : null}
 
           <SectionCard
             title={translateDetail("locationsTitle")}

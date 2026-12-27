@@ -99,11 +99,14 @@ test.describe("compliance (medical + agreements)", () => {
     await page.waitForURL("**/students/*");
     studentId = page.url().split("/").pop()!;
 
-    // The medical card renders for a permitted role
+    // The medical card renders for a permitted role (always in the context
+    // rail, whichever record tab is open)
     await expect(page.getByText("Health & medical")).toBeVisible();
-    await expect(page.getByText("None declared")).toBeVisible();
+    await expect(page.getByText("None declared").first()).toBeVisible();
 
-    // The compliance card lists the three agreements, unsigned
+    // Agreements live on their own deep-linkable tab with signed/total counts
+    await page.getByRole("link", { name: /^Agreements/ }).click();
+    await expect(page).toHaveURL(/tab=agreements/);
     await expect(page.getByText("Agreements & consent")).toBeVisible();
     const privacyRow = page
       .locator("div.rounded-md.border")

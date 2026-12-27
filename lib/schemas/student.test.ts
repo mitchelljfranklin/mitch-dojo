@@ -6,8 +6,10 @@ import {
   studentCsvRowSchema,
   STUDENT_STATUSES,
   STUDENT_SEGMENTS,
+  STUDENT_DETAIL_TABS,
   parseStudentStatus,
   parseStudentSegment,
+  parseStudentDetailTab,
   applyMedicalPermission,
   type StudentInput,
 } from "@/lib/schemas/student";
@@ -42,6 +44,20 @@ describe("parseStudentSegment", () => {
     expect(parseStudentSegment("__all__")).toBe("all");
     expect(parseStudentSegment("")).toBe("all");
     expect(parseStudentSegment(undefined)).toBe("all");
+  });
+});
+
+describe("parseStudentDetailTab", () => {
+  it("accepts every supported tab", () => {
+    for (const tab of STUDENT_DETAIL_TABS) {
+      expect(parseStudentDetailTab(tab)).toBe(tab);
+    }
+  });
+
+  it("falls back to overview for unknown, empty and missing values", () => {
+    expect(parseStudentDetailTab("bogus")).toBe("overview");
+    expect(parseStudentDetailTab("")).toBe("overview");
+    expect(parseStudentDetailTab(undefined)).toBe("overview");
   });
 });
 
