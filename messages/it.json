@@ -1678,13 +1678,19 @@
     "filters": {
       "locationAria": "Filtra le presenze per località",
       "allLocations": "Tutte le località",
-      "locationHint": "Filtro per località attivo: le fatture (ricorrenti) a livello scolastico sono escluse dal grafico delle entrate; non portano alcuna posizione."
+      "locationHint": "Filtro per località attivo: le fatture (ricorrenti) a livello scolastico sono escluse dal grafico delle entrate; non portano alcuna posizione.",
+      "range": "Date range",
+      "rangeAria": "Date range preset"
     },
     "stats": {
       "activeMembers": "Membri attivi",
       "trials": "Prove",
       "activeMemberships": "Abbonamenti attivi",
-      "revenue": "Entrate questo mese"
+      "revenue": "Entrate questo mese",
+      "activeStudents": "Active students",
+      "trialsNeedingFollowUp": "Trials needing follow-up",
+      "collectedInRange": "Collected",
+      "attendanceRate": "Attendance rate"
     },
     "retention": {
       "title": "Conservazione: membri a rischio",
@@ -1692,7 +1698,10 @@
       "empty": "Tutti si allenano regolarmente, niente da segnalare.",
       "lastSeen": "Visto l'ultima volta {date}",
       "joined": "Partecipato {days} giorni fa, mai allenato",
-      "days": "{count}D"
+      "days": "{count}D",
+      "openStudent": "Open student",
+      "call": "Call",
+      "email": "Email"
     },
     "locations": {
       "title": "Membri per sede",
@@ -1710,7 +1719,33 @@
       "revenueDescription": "Pagamenti registrati mensilmente (in contanti).",
       "revenueEmpty": "Nessun pagamento registrato ancora in questo periodo.",
       "collected": "Raccolto",
-      "period": "Periodo"
+      "period": "Periodo",
+      "attendanceTitleRange": "Attendance — {range}",
+      "revenueTitleRange": "Revenue — {range}"
+    },
+    "scopeLine": "Scope: {location} · {range} · updated {time}",
+    "actions": {
+      "export": "Export CSV"
+    },
+    "presetLabels": {
+      "30d": "30 days",
+      "90d": "90 days",
+      "12m": "12 months"
+    },
+    "ranges": {
+      "30d": "Last 30 days",
+      "90d": "Last 90 days",
+      "12m": "Last 12 months"
+    },
+    "statsNotes": {
+      "joinedInRange": "{count, plural, one {# joined in {range}} other {# joined in {range}}}",
+      "trialsFollowUp": "{count, plural, =0 {No open trials} one {# open trial total} other {# open trials total}}",
+      "paymentsInRange": "{count, plural, one {# recorded payment in {range}} other {# recorded payments in {range}}}",
+      "ratedStudents": "{count, plural, one {# student rated · attended ÷ eligible sessions} other {# students rated · attended ÷ eligible sessions}}"
+    },
+    "insight": {
+      "atRisk": "{count, plural, one {# active student has not trained in {days}+ days; oldest lapse is {oldest} days.} other {# active students have not trained in {days}+ days; oldest lapse is {oldest} days.}}",
+      "healthy": "Every active student has trained in the last {days} days."
     }
   },
   "Reports": {

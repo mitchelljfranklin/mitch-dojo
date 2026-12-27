@@ -24,33 +24,81 @@ function addDays(date: Date, days: number): Date {
 
 export type AnalyticsOverview = {
   activeStudents: number;
+  newActiveInRange: number;
   trialStudents: number;
+  openTrialsNeedingFollowUp: number;
   activeEnrollments: number;
   revenueThisMonthCents: number;
   paymentsThisMonth: number;
+  collectedInRangeCents: number;
+  paymentsInRange: number;
 };
 
 export async function getAnalyticsOverview(
   now: Date = new Date(),
+  locationId?: string,
+  rangeDays = 30,
 ): Promise<AnalyticsOverview> {
   const monthStart = new Date(Date.UTC(now.getFullYear(), now.getMonth(), 1));
   const monthEnd = new Date(Date.UTC(now.getFullYear(), now.getMonth() + 1, 1));
+  const today = utcMidnightOf(now);
+  const rangeEnd = addDays(today, 1);
+  const rangeStart = addDays(rangeEnd, -Math.max(1, rangeDays));
+  const locationStudentFilter = locationId
+    ? { locations: { some: { locationId } } }
+    : {};
+  const paymentLocationFilter = locationId ? { invoice: { locationId } } : {};
 
-  const [activeStudents, trialStudents, activeEnrollments, monthPayments] =
-    await Promise.all([
-      prisma.student.count({ where: { status: "ACTIVE" } }),
-      prisma.student.count({ where: { status: "TRIAL" } }),
-      prisma.enrollment.count({
-        where: {
-          status: "ACTIVE",
-          student: { status: { in: ["ACTIVE", "TRIAL"] } },
+  const [
+    activeStudents,
+    newActiveInRange,
+    trialStudents,
+    openTrialsNeedingFollowUp,
+    activeEnrollments,
+    monthPayments,
+    rangePayments,
+  ] = await Promise.all([
+    prisma.student.count({
+      where: { status: "ACTIVE", ...locationStudentFilter },
+    }),
+    prisma.student.count({
+      where: {
+        status: "ACTIVE",
+        joinedAt: { gte: addDays(today, -(Math.max(1, rangeDays) - 1)) },
+        ...locationStudentFilter,
+      },
+    }),
+    prisma.student.count({
+      where: { status: "TRIAL", ...locationStudentFilter },
+    }),
+    prisma.student.count({
+      where: {
+        status: "TRIAL",
+        trialStage: { in: ["NEW", "CONTACTED"] },
+        ...locationStudentFilter,
+      },
+    }),
+    prisma.enrollment.count({
+      where: {
+        status: "ACTIVE",
+        student: {
+          status: { in: ["ACTIVE", "TRIAL"] },
+          ...locationStudentFilter,
         },
-      }),
-      prisma.payment.findMany({
-        where: { paidAt: { gte: monthStart, lt: monthEnd } },
-        select: { amountCents: true, paidAt: true },
-      }),
-    ]);
+      },
+    }),
+    prisma.payment.findMany({
+      where: { paidAt: { gte: monthStart, lt: monthEnd } },
+      select: { amountCents: true, paidAt: true },
+    }),
+    prisma.payment.findMany({
+      where: {
+        paidAt: { gte: rangeStart, lt: rangeEnd },
+        ...paymentLocationFilter,
+      },
+      select: { amountCents: true },
+    }),
+  ]);
 
   const inMonth = monthPayments.filter(
     (payment) =>
@@ -60,13 +108,20 @@ export async function getAnalyticsOverview(
 
   return {
     activeStudents,
+    newActiveInRange,
     trialStudents,
+    openTrialsNeedingFollowUp,
     activeEnrollments,
     revenueThisMonthCents: inMonth.reduce(
       (sum, payment) => sum + payment.amountCents,
       0,
     ),
     paymentsThisMonth: inMonth.length,
+    collectedInRangeCents: rangePayments.reduce(
+      (sum, payment) => sum + payment.amountCents,
+      0,
+    ),
+    paymentsInRange: rangePayments.length,
   };
 }
 
@@ -202,6 +257,10 @@ export type AtRiskStudent = {
   photoKey: string | null;
   lastAttendedAt: Date | null;
   daysSince: number;
+  email: string | null;
+  phone: string | null;
+  guardianEmail: string | null;
+  guardianPhone: string | null;
 };
 
 // ACTIVE students with no trained session in the last `days` days. For
@@ -211,17 +270,25 @@ export async function getAtRiskStudents(
   days = 14,
   limit = 10,
   now: Date = new Date(),
+  locationId?: string,
 ): Promise<AtRiskStudent[]> {
   const today = utcMidnightOf(now);
 
   const activeStudents = await prisma.student.findMany({
-    where: { status: "ACTIVE" },
+    where: {
+      status: "ACTIVE",
+      ...(locationId ? { locations: { some: { locationId } } } : {}),
+    },
     select: {
       id: true,
       firstName: true,
       lastName: true,
       photoKey: true,
       joinedAt: true,
+      email: true,
+      phone: true,
+      guardianEmail: true,
+      guardianPhone: true,
       attendance: {
         where: {
           status: {
@@ -249,6 +316,10 @@ export async function getAtRiskStudents(
               (today.getTime() - utcMidnightOf(student.joinedAt).getTime()) /
                 86_400_000,
             ),
+        email: student.email,
+        phone: student.phone,
+        guardianEmail: student.guardianEmail,
+        guardianPhone: student.guardianPhone,
       };
     })
     .filter((row) => row.daysSince >= days)
@@ -264,9 +335,11 @@ export type LocationMembership = {
   members: number;
 };
 
-export async function getMembersPerLocation(): Promise<LocationMembership[]> {
+export async function getMembersPerLocation(
+  locationId?: string,
+): Promise<LocationMembership[]> {
   const locations = await prisma.location.findMany({
-    where: { isActive: true },
+    where: { isActive: true, ...(locationId ? { id: locationId } : {}) },
     select: {
       id: true,
       name: true,

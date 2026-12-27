@@ -1,8 +1,20 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { getFormatter, getTranslations } from "next-intl/server";
+import {
+  BarChart3,
+  Download,
+  Gauge,
+  Mail,
+  Phone,
+  Receipt,
+  Target,
+  UserRound,
+  Users,
+} from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import {
   Table,
   TableBody,
@@ -11,20 +23,26 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { StatCard } from "@/components/stat-card";
+import { ScoreStatCard, StatCard } from "@/components/stat-card";
 import { AutoSubmitSelect } from "@/components/auto-submit-select";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { PageHeader } from "@/components/page-header";
+import { PrintButton } from "@/components/print-button";
 import { SectionCard } from "@/components/section-card";
 import { TableFrame } from "@/components/data-table-shell";
 import { EmptyState } from "@/components/empty-state";
+import { InfoCallout } from "@/components/info-callout";
 import { FilterBar, FilterField } from "@/components/filter-bar";
-import { BarChart3, CreditCard, Receipt, Target, Users } from "lucide-react";
 import { AttendanceChart } from "@/components/analytics-attendance-chart";
 import { RevenueChart } from "@/components/analytics-revenue-chart";
 import { requirePermission } from "@/lib/auth";
 import { PERMISSIONS } from "@/lib/permissions";
 import { parseIdParam } from "@/lib/query-params";
+import {
+  ANALYTICS_RANGE_KEYS,
+  getAnalyticsRange,
+  parseAnalyticsRange,
+} from "@/lib/analytics-range";
 import {
   getAnalyticsOverview,
   getAttendanceTrend,
@@ -32,6 +50,7 @@ import {
   getMembersPerLocation,
   getRevenueTrend,
 } from "@/lib/db/analytics";
+import { getAttendanceRates } from "@/lib/db/reports";
 import { listAssignableLocations } from "@/lib/db/locations";
 import { getMembershipsSettings } from "@/lib/settings";
 
@@ -41,6 +60,9 @@ export async function generateMetadata(): Promise<Metadata> {
   const translate = await getTranslations("Analytics");
   return { title: translate("metaTitle") };
 }
+
+const AT_RISK_WINDOW_DAYS = 14;
+const AT_RISK_VISIBLE_ROWS = 10;
 
 type AnalyticsPageProps = {
   searchParams: Promise<Record<string, string | undefined>>;
@@ -61,22 +83,38 @@ export default async function AnalyticsPage({
     locations.some((location) => location.id === requestedLocationId)
       ? requestedLocationId
       : undefined;
+  const rangeKey = parseAnalyticsRange(query.range);
+  const range = getAnalyticsRange(rangeKey);
+  const rangeLabel = translate(`ranges.${rangeKey}`);
+  const now = new Date();
 
   const [
     overview,
     attendanceTrend,
     revenueTrend,
-    atRisk,
+    atRiskRows,
     perLocation,
+    attendanceRates,
     { currency },
   ] = await Promise.all([
-    getAnalyticsOverview(),
-    getAttendanceTrend(12, locationId),
-    getRevenueTrend(6, locationId),
-    getAtRiskStudents(14, 10),
-    getMembersPerLocation(),
+    getAnalyticsOverview(now, locationId, range.days),
+    getAttendanceTrend(range.attendanceWeeks, locationId, now),
+    getRevenueTrend(range.revenueMonths, locationId, now),
+    getAtRiskStudents(AT_RISK_WINDOW_DAYS, 1000, now, locationId),
+    getMembersPerLocation(locationId),
+    getAttendanceRates(range.days, locationId, now),
     getMembershipsSettings(),
   ]);
+
+  const atRisk = atRiskRows.slice(0, AT_RISK_VISIBLE_ROWS);
+  const atRiskCount = atRiskRows.length;
+  const oldestLapseDays = atRiskRows.reduce(
+    (oldest, row) => Math.max(oldest, row.daysSince),
+    0,
+  );
+  const ratedStudentCount = attendanceRates.rows.filter(
+    (row) => row.ratePercent !== null,
+  ).length;
 
   const attendanceData = attendanceTrend.map((bucket) => ({
     label: formatter.dateTime(new Date(`${bucket.weekStart}T00:00:00Z`), {
@@ -105,6 +143,25 @@ export default async function AnalyticsPage({
     });
   const formatMoney = (cents: number) =>
     formatter.number(cents / 100, { style: "currency", currency });
+  const formatUpdatedTime = (value: Date) =>
+    formatter.dateTime(value, {
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+
+  const scopeQuery = new URLSearchParams();
+  scopeQuery.set("range", rangeKey);
+  if (locationId) scopeQuery.set("location", locationId);
+  const exportHref = `/api/analytics/export?${scopeQuery.toString()}`;
+  const rangeHref = (key: string) => {
+    const params = new URLSearchParams();
+    params.set("range", key);
+    if (locationId) params.set("location", locationId);
+    return `/analytics?${params.toString()}`;
+  };
+  const scopeLabel = locationId
+    ? (locations.find((location) => location.id === locationId)?.name ?? "")
+    : translate("filters.allLocations");
 
   return (
     <div className="flex flex-col gap-6">
@@ -113,68 +170,149 @@ export default async function AnalyticsPage({
         icon={BarChart3}
         title={translate("title")}
         description={translate("subtitle")}
+        meta={
+          <span className="text-muted-foreground text-xs">
+            {translate("scopeLine", {
+              location: scopeLabel,
+              range: rangeLabel,
+              time: formatUpdatedTime(now),
+            })}
+          </span>
+        }
+        actions={
+          <>
+            <Button asChild variant="outline" size="sm">
+              <a href={exportHref} download>
+                <Download aria-hidden="true" className="size-4" />
+                {translate("actions.export")}
+              </a>
+            </Button>
+            <PrintButton />
+          </>
+        }
       />
 
-      <form>
-        <FilterBar>
-          <FilterField
-            label={translate("locations.location")}
-            htmlFor="analytics-location"
-          >
-            <AutoSubmitSelect
-              name="location"
-              id="analytics-location"
-              defaultValue={locationId ?? "ALL"}
-              className="w-56"
-              ariaLabel={translate("filters.locationAria")}
-              options={[
-                { value: "ALL", label: translate("filters.allLocations") },
-                ...locations.map((location) => ({
-                  value: location.id,
-                  label: location.name,
-                })),
-              ]}
-            />
-          </FilterField>
-        </FilterBar>
-      </form>
+      <div className="bg-background/95 sticky top-[var(--app-header-height)] z-10 rounded-xl">
+        <form>
+          <input type="hidden" name="range" value={rangeKey} />
+          <FilterBar>
+            <FilterField
+              label={translate("filters.range")}
+              className="shrink-0"
+            >
+              <div
+                className="flex flex-wrap items-center gap-1"
+                role="group"
+                aria-label={translate("filters.rangeAria")}
+              >
+                {ANALYTICS_RANGE_KEYS.map((key) => (
+                  <Button
+                    key={key}
+                    asChild
+                    size="sm"
+                    variant={key === rangeKey ? "default" : "outline"}
+                  >
+                    <Link
+                      href={rangeHref(key)}
+                      aria-current={key === rangeKey ? "page" : undefined}
+                    >
+                      {translate(`presetLabels.${key}`)}
+                    </Link>
+                  </Button>
+                ))}
+              </div>
+            </FilterField>
+            <FilterField
+              label={translate("locations.location")}
+              htmlFor="analytics-location"
+            >
+              <AutoSubmitSelect
+                name="location"
+                id="analytics-location"
+                defaultValue={locationId ?? "ALL"}
+                className="w-56"
+                ariaLabel={translate("filters.locationAria")}
+                options={[
+                  { value: "ALL", label: translate("filters.allLocations") },
+                  ...locations.map((location) => ({
+                    value: location.id,
+                    label: location.name,
+                  })),
+                ]}
+              />
+            </FilterField>
+          </FilterBar>
+        </form>
+      </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard
-          label={translate("stats.activeMembers")}
+          label={translate("stats.activeStudents")}
           value={overview.activeStudents}
           tone="accent"
           icon={<Users aria-hidden="true" className="size-4" />}
+          href="/students?status=ACTIVE"
+          note={translate("statsNotes.joinedInRange", {
+            count: overview.newActiveInRange,
+            range: rangeLabel,
+          })}
         />
         <StatCard
-          label={translate("stats.trials")}
-          value={overview.trialStudents}
+          label={translate("stats.trialsNeedingFollowUp")}
+          value={overview.openTrialsNeedingFollowUp}
           tone="info"
           icon={<Target aria-hidden="true" className="size-4" />}
+          href="/trials"
+          note={translate("statsNotes.trialsFollowUp", {
+            count: overview.trialStudents,
+          })}
         />
         <StatCard
-          label={translate("stats.activeMemberships")}
-          value={overview.activeEnrollments}
-          icon={<CreditCard aria-hidden="true" className="size-4" />}
-        />
-        <StatCard
-          label={translate("stats.revenue")}
-          value={overview.revenueThisMonthCents / 100}
-          formattedValue={formatMoney(overview.revenueThisMonthCents)}
+          label={translate("stats.collectedInRange")}
+          value={overview.collectedInRangeCents / 100}
+          formattedValue={formatMoney(overview.collectedInRangeCents)}
           tone="success"
           icon={<Receipt aria-hidden="true" className="size-4" />}
+          href="/reports?tab=revenue"
+          note={translate("statsNotes.paymentsInRange", {
+            count: overview.paymentsInRange,
+            range: rangeLabel,
+          })}
+        />
+        <ScoreStatCard
+          label={translate("stats.attendanceRate")}
+          score={
+            attendanceRates.averageRatePercent !== null
+              ? attendanceRates.averageRatePercent / 100
+              : null
+          }
+          tone="accent"
+          icon={<Gauge aria-hidden="true" className="size-4" />}
+          note={translate("statsNotes.ratedStudents", {
+            count: ratedStudentCount,
+          })}
         />
       </div>
 
       <div className="grid gap-4 xl:grid-cols-2">
-        <AttendanceChart data={attendanceData} />
+        <AttendanceChart
+          data={attendanceData}
+          title={translate("charts.attendanceTitleRange", {
+            range: rangeLabel,
+          })}
+          description={translate("charts.attendanceDescription")}
+        />
         <div className="flex flex-col gap-2">
           {locationId ? (
             <p className="text-muted-foreground text-xs">
               {translate("filters.locationHint")}
             </p>
           ) : null}
-          <RevenueChart data={revenueData} />
+          <RevenueChart
+            data={revenueData}
+            title={translate("charts.revenueTitleRange", { range: rangeLabel })}
+            description={translate("charts.revenueDescription")}
+          />
         </div>
       </div>
 
@@ -183,47 +321,96 @@ export default async function AnalyticsPage({
           title={translate("retention.title")}
           description={translate("retention.description")}
         >
-          {atRisk.length === 0 ? (
-            <EmptyState
-              icon="students"
-              title={translate("retention.empty")}
-              description=""
-              compact
-            />
-          ) : (
-            <div className="flex flex-col gap-2">
-              {atRisk.map((row) => (
-                <Link
-                  key={row.studentId}
-                  href={`/students/${row.studentId}`}
-                  className="hover:bg-accent/40 focus-visible:ring-ring/50 flex flex-wrap items-center justify-between gap-2 rounded-md border p-2 text-sm outline-none focus-visible:ring-2"
-                >
-                  <span className="min-w-0 font-medium break-words" dir="auto">
-                    {row.name}
-                  </span>
-                  <span className="flex items-center gap-2">
-                    <span className="text-muted-foreground text-xs">
-                      {row.lastAttendedAt
-                        ? translate("retention.lastSeen", {
-                            date: formatDate(row.lastAttendedAt),
-                          })
-                        : translate("retention.joined", {
-                            days: row.daysSince,
-                          })}
-                    </span>
-                    <Badge
-                      variant="secondary"
-                      className="bg-warning/10 text-warning-text"
+          <div className="flex flex-col gap-3">
+            {overview.activeStudents > 0 && atRiskCount > 0 ? (
+              <InfoCallout tone="warning">
+                {translate("insight.atRisk", {
+                  count: atRiskCount,
+                  days: AT_RISK_WINDOW_DAYS,
+                  oldest: oldestLapseDays,
+                })}
+              </InfoCallout>
+            ) : null}
+            {overview.activeStudents > 0 && atRiskCount === 0 ? (
+              <InfoCallout tone="info">
+                {translate("insight.healthy", {
+                  days: AT_RISK_WINDOW_DAYS,
+                })}
+              </InfoCallout>
+            ) : null}
+            {atRisk.length === 0 ? (
+              <EmptyState
+                icon="students"
+                title={translate("retention.empty")}
+                description=""
+                compact
+              />
+            ) : (
+              <div className="flex flex-col gap-2">
+                {atRisk.map((row) => {
+                  const phone = row.phone?.trim() || row.guardianPhone?.trim();
+                  const email = row.email?.trim() || row.guardianEmail?.trim();
+                  return (
+                    <div
+                      key={row.studentId}
+                      className="border-border/60 flex flex-wrap items-center justify-between gap-3 rounded-lg border p-3 text-sm"
                     >
-                      {translate("retention.days", {
-                        count: row.daysSince,
-                      })}
-                    </Badge>
-                  </span>
-                </Link>
-              ))}
-            </div>
-          )}
+                      <div className="min-w-0">
+                        <Link
+                          href={`/students/${row.studentId}`}
+                          className="font-medium hover:underline"
+                          dir="auto"
+                        >
+                          {row.name}
+                        </Link>
+                        <div className="text-muted-foreground text-xs">
+                          {row.lastAttendedAt
+                            ? translate("retention.lastSeen", {
+                                date: formatDate(row.lastAttendedAt),
+                              })
+                            : translate("retention.joined", {
+                                days: row.daysSince,
+                              })}
+                        </div>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <Badge
+                          variant="secondary"
+                          className="bg-warning/10 text-warning-text"
+                        >
+                          {translate("retention.days", {
+                            count: row.daysSince,
+                          })}
+                        </Badge>
+                        <Button asChild size="sm" variant="outline">
+                          <Link href={`/students/${row.studentId}`}>
+                            <UserRound aria-hidden="true" className="size-4" />
+                            {translate("retention.openStudent")}
+                          </Link>
+                        </Button>
+                        {phone ? (
+                          <Button asChild size="sm" variant="outline">
+                            <a href={`tel:${phone}`}>
+                              <Phone aria-hidden="true" className="size-4" />
+                              {translate("retention.call")}
+                            </a>
+                          </Button>
+                        ) : null}
+                        {email ? (
+                          <Button asChild size="sm" variant="outline">
+                            <a href={`mailto:${email}`}>
+                              <Mail aria-hidden="true" className="size-4" />
+                              {translate("retention.email")}
+                            </a>
+                          </Button>
+                        ) : null}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
         </SectionCard>
 
         <SectionCard

@@ -172,6 +172,31 @@ describe.skipIf(!hasTestDatabase)("analytics overview", () => {
   it("counts active and trial students", async () => {
     const overview = await getAnalyticsOverview();
     expect(overview.activeStudents).toBeGreaterThanOrEqual(2);
+    expect(overview.newActiveInRange).toBeGreaterThanOrEqual(0);
+    expect(overview.openTrialsNeedingFollowUp).toBeGreaterThanOrEqual(0);
+    expect(overview.paymentsInRange).toBeGreaterThanOrEqual(0);
+  });
+
+  it("applies the location filter to overview, at-risk and per-location counts", async () => {
+    const otherOverview = await getAnalyticsOverview(
+      new Date(),
+      otherLocationId,
+      30,
+    );
+    expect(otherOverview.activeStudents).toBe(0);
+    expect(otherOverview.activeEnrollments).toBe(0);
+
+    const otherAtRisk = await getAtRiskStudents(
+      14,
+      1000,
+      new Date(),
+      otherLocationId,
+    );
+    expect(otherAtRisk.length).toBe(0);
+
+    const otherMembers = await getMembersPerLocation(otherLocationId);
+    expect(otherMembers).toHaveLength(1);
+    expect(otherMembers[0]?.members).toBe(0);
   });
 });
 

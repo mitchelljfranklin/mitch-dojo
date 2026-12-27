@@ -1678,13 +1678,19 @@
     "filters": {
       "locationAria": "按地点过滤出席情况",
       "allLocations": "所有地点",
-      "locationHint": "位置过滤器处于活动状态 - 学校范围内的（经常性）发票不包括在收入图表中；它们没有位置。"
+      "locationHint": "位置过滤器处于活动状态 - 学校范围内的（经常性）发票不包括在收入图表中；它们没有位置。",
+      "range": "Date range",
+      "rangeAria": "Date range preset"
     },
     "stats": {
       "activeMembers": "活跃会员",
       "trials": "试炼",
       "activeMemberships": "活跃会员",
-      "revenue": "本月收入"
+      "revenue": "本月收入",
+      "activeStudents": "Active students",
+      "trialsNeedingFollowUp": "Trials needing follow-up",
+      "collectedInRange": "Collected",
+      "attendanceRate": "Attendance rate"
     },
     "retention": {
       "title": "保留——高风险成员",
@@ -1692,7 +1698,10 @@
       "empty": "每个人都在定期训练——没有什么值得标记的。",
       "lastSeen": "最后一次见到 {date}",
       "joined": "已加入 {days} 前几天，没训练过",
-      "days": "{count}d"
+      "days": "{count}d",
+      "openStudent": "Open student",
+      "call": "Call",
+      "email": "Email"
     },
     "locations": {
       "title": "每个地点的成员",
@@ -1710,7 +1719,33 @@
       "revenueDescription": "每月记录付款（现金制）。",
       "revenueEmpty": "此期间尚未记录任何付款。",
       "collected": "集",
-      "period": "期间"
+      "period": "期间",
+      "attendanceTitleRange": "Attendance — {range}",
+      "revenueTitleRange": "Revenue — {range}"
+    },
+    "scopeLine": "Scope: {location} · {range} · updated {time}",
+    "actions": {
+      "export": "Export CSV"
+    },
+    "presetLabels": {
+      "30d": "30 days",
+      "90d": "90 days",
+      "12m": "12 months"
+    },
+    "ranges": {
+      "30d": "Last 30 days",
+      "90d": "Last 90 days",
+      "12m": "Last 12 months"
+    },
+    "statsNotes": {
+      "joinedInRange": "{count, plural, one {# joined in {range}} other {# joined in {range}}}",
+      "trialsFollowUp": "{count, plural, =0 {No open trials} one {# open trial total} other {# open trials total}}",
+      "paymentsInRange": "{count, plural, one {# recorded payment in {range}} other {# recorded payments in {range}}}",
+      "ratedStudents": "{count, plural, one {# student rated · attended ÷ eligible sessions} other {# students rated · attended ÷ eligible sessions}}"
+    },
+    "insight": {
+      "atRisk": "{count, plural, one {# active student has not trained in {days}+ days; oldest lapse is {oldest} days.} other {# active students have not trained in {days}+ days; oldest lapse is {oldest} days.}}",
+      "healthy": "Every active student has trained in the last {days} days."
     }
   },
   "Reports": {

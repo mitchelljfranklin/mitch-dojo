@@ -215,7 +215,9 @@ commits.
 - [x] Dashboard - overdue KPI total balance, session roster progress/eligible
   count, cancelled break name, Log incident + New trial quick actions, global
   Create menu + command-palette create actions, grading progress bar.
-- [ ] Analytics
+- [x] Analytics - URL range presets (30d/90d/12m), location filter applied to
+  all data, aligned KPIs with definitions/deltas, at-risk next actions,
+  real-data insight callout and scoped CSV export + print.
 - [ ] Reports
 - [ ] Weekly schedule
 - [ ] Classes list

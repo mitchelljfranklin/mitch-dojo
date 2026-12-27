@@ -22,10 +22,14 @@ export type RevenueChartPoint = {
 
 type RevenueChartProps = {
   data: RevenueChartPoint[];
+  title?: string;
+  description?: string;
 };
 
-export function RevenueChart({ data }: RevenueChartProps) {
+export function RevenueChart({ data, title, description }: RevenueChartProps) {
   const translate = useTranslations("Analytics.charts");
+  const chartTitle = title ?? translate("revenueTitle");
+  const chartDescription = description ?? translate("revenueDescription");
   const formatter = useFormatter();
   const currency = data[0]?.currency ?? "USD";
   const formatMoney = (cents: number) =>
@@ -36,10 +40,7 @@ export function RevenueChart({ data }: RevenueChartProps) {
     });
 
   return (
-    <SectionCard
-      title={translate("revenueTitle")}
-      description={translate("revenueDescription")}
-    >
+    <SectionCard title={chartTitle} description={chartDescription}>
       {data.every((point) => point.collected === 0) ? (
         <EmptyState
           icon="reports"
@@ -52,7 +53,7 @@ export function RevenueChart({ data }: RevenueChartProps) {
           <div
             className="h-72 w-full"
             role="img"
-            aria-label={`${translate("revenueTitle")}. ${translate("revenueDescription")}`}
+            aria-label={`${chartTitle}. ${chartDescription}`}
           >
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={data} margin={{ top: 8, right: 8, left: -8 }}>
@@ -95,7 +96,7 @@ export function RevenueChart({ data }: RevenueChartProps) {
             </ResponsiveContainer>
           </div>
           <table className="sr-only">
-            <caption>{translate("revenueTitle")}</caption>
+            <caption>{chartTitle}</caption>
             <thead>
               <tr>
                 <th>{translate("period")}</th>

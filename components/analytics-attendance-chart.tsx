@@ -23,15 +23,20 @@ export type AttendanceChartPoint = {
 
 type AttendanceChartProps = {
   data: AttendanceChartPoint[];
+  title?: string;
+  description?: string;
 };
 
-export function AttendanceChart({ data }: AttendanceChartProps) {
+export function AttendanceChart({
+  data,
+  title,
+  description,
+}: AttendanceChartProps) {
   const translate = useTranslations("Analytics.charts");
+  const chartTitle = title ?? translate("attendanceTitle");
+  const chartDescription = description ?? translate("attendanceDescription");
   return (
-    <SectionCard
-      title={translate("attendanceTitle")}
-      description={translate("attendanceDescription")}
-    >
+    <SectionCard title={chartTitle} description={chartDescription}>
       {data.every((point) => point.attendances === 0) ? (
         <EmptyState
           icon="attendance"
@@ -44,7 +49,7 @@ export function AttendanceChart({ data }: AttendanceChartProps) {
           <div
             className="h-72 w-full"
             role="img"
-            aria-label={`${translate("attendanceTitle")}. ${translate("attendanceDescription")}`}
+            aria-label={`${chartTitle}. ${chartDescription}`}
           >
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={data} margin={{ top: 8, right: 8, left: -16 }}>
@@ -92,7 +97,7 @@ export function AttendanceChart({ data }: AttendanceChartProps) {
             </ResponsiveContainer>
           </div>
           <table className="sr-only">
-            <caption>{translate("attendanceTitle")}</caption>
+            <caption>{chartTitle}</caption>
             <thead>
               <tr>
                 <th>{translate("period")}</th>
