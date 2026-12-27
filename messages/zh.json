@@ -2739,7 +2739,8 @@
         "constrainedHint": "阅读和表单页面",
         "wideHint": "列表和详情工作区使用 96rem",
         "fullHint": "仪表板和分析始终使用全宽",
-        "selected": "已选择"
+        "selected": "已选择",
+        "radiusSlider": "Border radius slider"
       },
       "booking": {
         "headline": "预订页面标题",
@@ -2788,7 +2789,31 @@
         "setting": "表单、个人资料、学习门户",
         "settingValue": "使用设置"
       },
-      "openStyleGuide": "打开实时样式指南"
+      "openStyleGuide": "打开实时样式指南",
+      "unsaved": "Unsaved changes",
+      "dirtyHint": "You have unsaved changes.",
+      "cleanHint": "All changes saved.",
+      "resetChanges": "Reset changes",
+      "lastUpdated": "Last updated {date} by {name}",
+      "system": "System",
+      "contrast": {
+        "title": "Contrast check",
+        "hint": "Button text contrast for your brand colours; 4.5:1 or higher meets WCAG AA for normal text.",
+        "primaryLight": "Primary button (light)",
+        "primaryDark": "Primary button (dark)",
+        "secondaryLight": "Secondary button (light)",
+        "secondaryDarkNote": "In dark mode secondary uses the fixed dark-theme palette.",
+        "accentLight": "Accent text on light",
+        "accentDark": "Accent text on dark",
+        "ratio": "{ratio}:1",
+        "pass": "Pass",
+        "fail": "Below AA"
+      },
+      "bookingPreview": {
+        "title": "Booking page preview",
+        "note": "Uses the current headline and description; the dojo name sits above automatically.",
+        "cta": "Choose a class"
+      }
     },
     "users": {
       "metaTitle": "[object Object] — 用户",

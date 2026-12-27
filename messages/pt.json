@@ -2739,7 +2739,8 @@
         "constrainedHint": "Páginas de leitura e formulários",
         "wideHint": "96rem para listas e áreas de detalhe",
         "fullHint": "Painel e análises usam sempre largura total",
-        "selected": "Selecionado"
+        "selected": "Selecionado",
+        "radiusSlider": "Border radius slider"
       },
       "booking": {
         "headline": "Título da página de reserva",
@@ -2788,7 +2789,31 @@
         "setting": "Formulários, perfil, portal de aprendizagem",
         "settingValue": "Usa a configuração"
       },
-      "openStyleGuide": "Abrir guia de estilo ao vivo"
+      "openStyleGuide": "Abrir guia de estilo ao vivo",
+      "unsaved": "Unsaved changes",
+      "dirtyHint": "You have unsaved changes.",
+      "cleanHint": "All changes saved.",
+      "resetChanges": "Reset changes",
+      "lastUpdated": "Last updated {date} by {name}",
+      "system": "System",
+      "contrast": {
+        "title": "Contrast check",
+        "hint": "Button text contrast for your brand colours; 4.5:1 or higher meets WCAG AA for normal text.",
+        "primaryLight": "Primary button (light)",
+        "primaryDark": "Primary button (dark)",
+        "secondaryLight": "Secondary button (light)",
+        "secondaryDarkNote": "In dark mode secondary uses the fixed dark-theme palette.",
+        "accentLight": "Accent text on light",
+        "accentDark": "Accent text on dark",
+        "ratio": "{ratio}:1",
+        "pass": "Pass",
+        "fail": "Below AA"
+      },
+      "bookingPreview": {
+        "title": "Booking page preview",
+        "note": "Uses the current headline and description; the dojo name sits above automatically.",
+        "cta": "Choose a class"
+      }
     },
     "users": {
       "metaTitle": "[object Object] — Usuários",

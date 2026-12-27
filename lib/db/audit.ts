@@ -61,6 +61,30 @@ export function logAuditSafe(
   );
 }
 
+export type LatestSettingUpdate = {
+  createdAt: Date;
+  userName: string | null;
+};
+
+export async function getLatestSettingUpdate(
+  entityId: string,
+): Promise<LatestSettingUpdate | null> {
+  const row = await prisma.auditLog.findFirst({
+    where: {
+      action: "UPDATE_SETTINGS",
+      entityType: "Setting",
+      entityId,
+    },
+    select: {
+      createdAt: true,
+      user: { select: { name: true } },
+    },
+    orderBy: { createdAt: "desc" },
+  });
+  if (!row) return null;
+  return { createdAt: row.createdAt, userName: row.user?.name ?? null };
+}
+
 const DEFAULT_AUDIT_PAGE_SIZE = 10;
 
 function buildAuditLogWhere(

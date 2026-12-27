@@ -2739,7 +2739,8 @@
         "constrainedHint": "읽기 및 양식 페이지",
         "wideHint": "목록과 상세 작업 영역용 96rem",
         "fullHint": "대시보드와 분석은 항상 전체 너비",
-        "selected": "선택됨"
+        "selected": "선택됨",
+        "radiusSlider": "Border radius slider"
       },
       "booking": {
         "headline": "예약 페이지 헤드라인",
@@ -2788,7 +2789,31 @@
         "setting": "양식, 프로필, 학습 포털",
         "settingValue": "설정 사용"
       },
-      "openStyleGuide": "실시간 스타일 가이드 열기"
+      "openStyleGuide": "실시간 스타일 가이드 열기",
+      "unsaved": "Unsaved changes",
+      "dirtyHint": "You have unsaved changes.",
+      "cleanHint": "All changes saved.",
+      "resetChanges": "Reset changes",
+      "lastUpdated": "Last updated {date} by {name}",
+      "system": "System",
+      "contrast": {
+        "title": "Contrast check",
+        "hint": "Button text contrast for your brand colours; 4.5:1 or higher meets WCAG AA for normal text.",
+        "primaryLight": "Primary button (light)",
+        "primaryDark": "Primary button (dark)",
+        "secondaryLight": "Secondary button (light)",
+        "secondaryDarkNote": "In dark mode secondary uses the fixed dark-theme palette.",
+        "accentLight": "Accent text on light",
+        "accentDark": "Accent text on dark",
+        "ratio": "{ratio}:1",
+        "pass": "Pass",
+        "fail": "Below AA"
+      },
+      "bookingPreview": {
+        "title": "Booking page preview",
+        "note": "Uses the current headline and description; the dojo name sits above automatically.",
+        "cta": "Choose a class"
+      }
     },
     "users": {
       "metaTitle": "[object Object] — 사용자",

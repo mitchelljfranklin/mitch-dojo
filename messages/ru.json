@@ -2739,7 +2739,8 @@
         "constrainedHint": "Страницы чтения и формы",
         "wideHint": "96rem для списков и рабочих областей",
         "fullHint": "Панель и аналитика всегда на всю ширину",
-        "selected": "Выбрано"
+        "selected": "Выбрано",
+        "radiusSlider": "Border radius slider"
       },
       "booking": {
         "headline": "Заголовок страницы бронирования",
@@ -2788,7 +2789,31 @@
         "setting": "Формы, профиль, учебный портал",
         "settingValue": "По настройке"
       },
-      "openStyleGuide": "Открыть живой стайлгайд"
+      "openStyleGuide": "Открыть живой стайлгайд",
+      "unsaved": "Unsaved changes",
+      "dirtyHint": "You have unsaved changes.",
+      "cleanHint": "All changes saved.",
+      "resetChanges": "Reset changes",
+      "lastUpdated": "Last updated {date} by {name}",
+      "system": "System",
+      "contrast": {
+        "title": "Contrast check",
+        "hint": "Button text contrast for your brand colours; 4.5:1 or higher meets WCAG AA for normal text.",
+        "primaryLight": "Primary button (light)",
+        "primaryDark": "Primary button (dark)",
+        "secondaryLight": "Secondary button (light)",
+        "secondaryDarkNote": "In dark mode secondary uses the fixed dark-theme palette.",
+        "accentLight": "Accent text on light",
+        "accentDark": "Accent text on dark",
+        "ratio": "{ratio}:1",
+        "pass": "Pass",
+        "fail": "Below AA"
+      },
+      "bookingPreview": {
+        "title": "Booking page preview",
+        "note": "Uses the current headline and description; the dojo name sits above automatically.",
+        "cta": "Choose a class"
+      }
     },
     "users": {
       "metaTitle": "[object Object] — Пользователи",

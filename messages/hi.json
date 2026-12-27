@@ -2739,7 +2739,8 @@
         "constrainedHint": "पठन और फ़ॉर्म पृष्ठ",
         "wideHint": "सूचियों और विवरण कार्यक्षेत्र के लिए 96rem",
         "fullHint": "डैशबोर्ड और विश्लेषण हमेशा पूर्ण चौड़ाई",
-        "selected": "चयनित"
+        "selected": "चयनित",
+        "radiusSlider": "Border radius slider"
       },
       "booking": {
         "headline": "बुकिंग पेज का शीर्षक",
@@ -2788,7 +2789,31 @@
         "setting": "फ़ॉर्म, प्रोफ़ाइल, लर्निंग पोर्टल",
         "settingValue": "सेटिंग का उपयोग"
       },
-      "openStyleGuide": "लाइव स्टाइल गाइड खोलें"
+      "openStyleGuide": "लाइव स्टाइल गाइड खोलें",
+      "unsaved": "Unsaved changes",
+      "dirtyHint": "You have unsaved changes.",
+      "cleanHint": "All changes saved.",
+      "resetChanges": "Reset changes",
+      "lastUpdated": "Last updated {date} by {name}",
+      "system": "System",
+      "contrast": {
+        "title": "Contrast check",
+        "hint": "Button text contrast for your brand colours; 4.5:1 or higher meets WCAG AA for normal text.",
+        "primaryLight": "Primary button (light)",
+        "primaryDark": "Primary button (dark)",
+        "secondaryLight": "Secondary button (light)",
+        "secondaryDarkNote": "In dark mode secondary uses the fixed dark-theme palette.",
+        "accentLight": "Accent text on light",
+        "accentDark": "Accent text on dark",
+        "ratio": "{ratio}:1",
+        "pass": "Pass",
+        "fail": "Below AA"
+      },
+      "bookingPreview": {
+        "title": "Booking page preview",
+        "note": "Uses the current headline and description; the dojo name sits above automatically.",
+        "cta": "Choose a class"
+      }
     },
     "users": {
       "metaTitle": "[object Object] — उपयोगकर्ता",

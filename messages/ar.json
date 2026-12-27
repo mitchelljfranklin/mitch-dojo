@@ -2739,7 +2739,8 @@
         "constrainedHint": "صفحات القراءة والنماذج",
         "wideHint": "96rem للقوائم ومساحات التفاصيل",
         "fullHint": "لوحة التحكم والتحليلات تستخدم العرض الكامل دائماً",
-        "selected": "محدد"
+        "selected": "محدد",
+        "radiusSlider": "Border radius slider"
       },
       "booking": {
         "headline": "عنوان صفحة الحجز",
@@ -2788,7 +2789,31 @@
         "setting": "النماذج والملف الشخصي وبوابة التعلم",
         "settingValue": "يستخدم الإعداد"
       },
-      "openStyleGuide": "فتح دليل الأنماط الحي"
+      "openStyleGuide": "فتح دليل الأنماط الحي",
+      "unsaved": "Unsaved changes",
+      "dirtyHint": "You have unsaved changes.",
+      "cleanHint": "All changes saved.",
+      "resetChanges": "Reset changes",
+      "lastUpdated": "Last updated {date} by {name}",
+      "system": "System",
+      "contrast": {
+        "title": "Contrast check",
+        "hint": "Button text contrast for your brand colours; 4.5:1 or higher meets WCAG AA for normal text.",
+        "primaryLight": "Primary button (light)",
+        "primaryDark": "Primary button (dark)",
+        "secondaryLight": "Secondary button (light)",
+        "secondaryDarkNote": "In dark mode secondary uses the fixed dark-theme palette.",
+        "accentLight": "Accent text on light",
+        "accentDark": "Accent text on dark",
+        "ratio": "{ratio}:1",
+        "pass": "Pass",
+        "fail": "Below AA"
+      },
+      "bookingPreview": {
+        "title": "Booking page preview",
+        "note": "Uses the current headline and description; the dojo name sits above automatically.",
+        "cta": "Choose a class"
+      }
     },
     "users": {
       "metaTitle": "[object Object] — المستخدمون",

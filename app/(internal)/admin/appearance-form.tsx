@@ -7,7 +7,7 @@ import {
   useState,
   type CSSProperties,
 } from "react";
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import {
   CalendarDays,
   CheckCircle2,
@@ -33,6 +33,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { useActionFeedback } from "@/hooks/use-action-feedback";
 import {
   accentForDarkBackground,
+  contrastRatio,
+  fillContrastInfo,
   foregroundFor,
   textColorForTint,
 } from "@/lib/theme-colors";
@@ -52,6 +54,8 @@ type AppearanceFormProps = {
   pageWidth: string;
   bookingHeadline: string;
   bookingDescription: string;
+  lastUpdatedAt: string | null;
+  lastUpdatedByName: string | null;
 };
 
 type PageWidthValue = "constrained" | "wide" | "full";
@@ -156,6 +160,8 @@ function AppearanceFormInner({
   pageWidth,
   bookingHeadline,
   bookingDescription,
+  lastUpdatedAt,
+  lastUpdatedByName,
   state,
   action,
   isPending,
@@ -166,6 +172,34 @@ function AppearanceFormInner({
 }) {
   const translate = useTranslations("Admin.appearance");
   const translateCommon = useTranslations("Common");
+  const formatter = useFormatter();
+  const logoFileRef = useRef<HTMLInputElement>(null);
+  const logoDarkFileRef = useRef<HTMLInputElement>(null);
+  const savedWidth: PageWidthValue = WIDTH_MODES.includes(
+    pageWidth as PageWidthValue,
+  )
+    ? (pageWidth as PageWidthValue)
+    : "constrained";
+  const savedEmailVariant =
+    emailLogoVariant === "dark" && hasLogoDark ? "dark" : "primary";
+
+  const [previewMode, setPreviewMode] = useState<"light" | "dark">("light");
+  const [primaryColor, setPrimaryColor] = useState(primaryHex || "#0a0a0a");
+  const [secondaryColor, setSecondaryColor] = useState(
+    secondaryHex || "#f5f5f5",
+  );
+  const [radiusValue, setRadiusValue] = useState(String(borderRadius));
+  const [widthValue, setWidthValue] = useState<PageWidthValue>(savedWidth);
+  const [emailVariantValue, setEmailVariantValue] = useState(savedEmailVariant);
+  const [bookingHeadlineValue, setBookingHeadlineValue] =
+    useState(bookingHeadline);
+  const [bookingDescriptionValue, setBookingDescriptionValue] =
+    useState(bookingDescription);
+  const [removeLogo, setRemoveLogo] = useState(false);
+  const [removeLogoDark, setRemoveLogoDark] = useState(false);
+  const [newLogoSelected, setNewLogoSelected] = useState(false);
+  const [newLogoDarkSelected, setNewLogoDarkSelected] = useState(false);
+
   useEffect(() => {
     if (!state) return;
     for (const id of [
@@ -176,22 +210,52 @@ function AppearanceFormInner({
       const input = document.getElementById(id) as HTMLInputElement | null;
       if (input) input.value = "false";
     }
+    setRemoveLogo(false);
+    setRemoveLogoDark(false);
+    setNewLogoSelected(false);
+    setNewLogoDarkSelected(false);
+    if (logoFileRef.current) logoFileRef.current.value = "";
+    if (logoDarkFileRef.current) logoDarkFileRef.current.value = "";
   }, [state]);
 
-  const [previewMode, setPreviewMode] = useState<"light" | "dark">("light");
-  const [primaryColor, setPrimaryColor] = useState(primaryHex || "#0a0a0a");
-  const [secondaryColor, setSecondaryColor] = useState(
-    secondaryHex || "#f5f5f5",
-  );
-  const [radiusValue, setRadiusValue] = useState(String(borderRadius));
-  const [widthValue, setWidthValue] = useState<PageWidthValue>(
-    WIDTH_MODES.includes(pageWidth as PageWidthValue)
-      ? (pageWidth as PageWidthValue)
-      : "constrained",
-  );
-  const [emailVariantValue, setEmailVariantValue] = useState(
-    emailLogoVariant === "dark" && hasLogoDark ? "dark" : "primary",
-  );
+  const dirty =
+    primaryColor !== (primaryHex || "#0a0a0a") ||
+    secondaryColor !== (secondaryHex || "#f5f5f5") ||
+    radiusValue !== String(borderRadius) ||
+    widthValue !== savedWidth ||
+    emailVariantValue !== savedEmailVariant ||
+    bookingHeadlineValue !== bookingHeadline ||
+    bookingDescriptionValue !== bookingDescription ||
+    removeLogo ||
+    removeLogoDark ||
+    newLogoSelected ||
+    newLogoDarkSelected;
+
+  function resetToSaved() {
+    setPrimaryColor(primaryHex || "#0a0a0a");
+    setSecondaryColor(secondaryHex || "#f5f5f5");
+    setRadiusValue(String(borderRadius));
+    setWidthValue(savedWidth);
+    setEmailVariantValue(savedEmailVariant);
+    setBookingHeadlineValue(bookingHeadline);
+    setBookingDescriptionValue(bookingDescription);
+    setRemoveLogo(false);
+    setRemoveLogoDark(false);
+    setNewLogoSelected(false);
+    setNewLogoDarkSelected(false);
+    if (logoFileRef.current) logoFileRef.current.value = "";
+    if (logoDarkFileRef.current) logoDarkFileRef.current.value = "";
+  }
+
+  function handleRadiusInput(rawValue: string) {
+    if (rawValue === "") {
+      setRadiusValue("");
+      return;
+    }
+    const parsed = Number.parseInt(rawValue, 10);
+    if (Number.isNaN(parsed)) return;
+    setRadiusValue(String(Math.min(16, Math.max(0, parsed))));
+  }
 
   const previewPrimary = normalizeHex(primaryColor);
   const previewSecondary = /^#[0-9a-fA-F]{6}$/.test(secondaryColor)
@@ -230,19 +294,58 @@ function AppearanceFormInner({
         }),
   } as CSSProperties;
 
+  const primaryLightContrast = fillContrastInfo(previewPrimary);
+  const primaryDarkContrast = fillContrastInfo(effectivePrimary);
+  const secondaryLightContrast = fillContrastInfo(previewSecondary);
+  const accentLightRatio = contrastRatio(
+    textColorForTint(previewPrimary, "#ffffff"),
+    "#ffffff",
+  );
+  const accentDarkRatio = contrastRatio(
+    textColorForTint(effectivePrimary, "#18181b"),
+    "#18181b",
+  );
+  const contrastRows = [
+    {
+      label: translate("contrast.primaryLight"),
+      ratio: primaryLightContrast.ratio,
+      passes: primaryLightContrast.passesAA,
+    },
+    {
+      label: translate("contrast.primaryDark"),
+      ratio: primaryDarkContrast.ratio,
+      passes: primaryDarkContrast.passesAA,
+    },
+    {
+      label: translate("contrast.secondaryLight"),
+      ratio: secondaryLightContrast.ratio,
+      passes: secondaryLightContrast.passesAA,
+    },
+    {
+      label: translate("contrast.accentLight"),
+      ratio: accentLightRatio,
+      passes: accentLightRatio >= 4.5,
+    },
+    {
+      label: translate("contrast.accentDark"),
+      ratio: accentDarkRatio,
+      passes: accentDarkRatio >= 4.5,
+    },
+  ];
+
   return (
     <form id="appearance-form" action={action} className="flex flex-col gap-6">
       <input
         id="removeLogoInput"
         name="removeLogo"
         type="hidden"
-        value="false"
+        defaultValue="false"
       />
       <input
         id="removeLogoDarkInput"
         name="removeLogoDark"
         type="hidden"
-        value="false"
+        defaultValue="false"
       />
       <input
         id="resetAppearanceInput"
@@ -255,34 +358,49 @@ function AppearanceFormInner({
         icon={Palette}
         title={translate("title")}
         description={translate("subtitle")}
+        meta={
+          dirty || lastUpdatedAt ? (
+            <div className="flex flex-wrap items-center gap-2">
+              {dirty ? (
+                <Badge
+                  variant="secondary"
+                  className="bg-warning/10 text-warning-text border-transparent text-xs"
+                >
+                  {translate("unsaved")}
+                </Badge>
+              ) : null}
+              {lastUpdatedAt ? (
+                <span className="text-muted-foreground text-sm">
+                  {translate("lastUpdated", {
+                    date: formatter.dateTime(new Date(lastUpdatedAt), {
+                      dateStyle: "medium",
+                      timeStyle: "short",
+                    }),
+                    name: lastUpdatedByName ?? translate("system"),
+                  })}
+                </span>
+              ) : null}
+            </div>
+          ) : undefined
+        }
         actions={
-          <>
-            <ConfirmDialog
-              title={translate("resetTitle")}
-              description={translate("resetDescription")}
-              confirmLabel={translate("resetConfirm")}
-              formId="appearance-form"
-              onConfirm={() => {
-                const input = document.getElementById(
-                  "resetAppearanceInput",
-                ) as HTMLInputElement | null;
-                if (input) input.value = "true";
-              }}
-            >
-              <Button type="button" variant="outline" size="sm">
-                <RotateCcw aria-hidden="true" className="size-4" />
-                {translate("resetConfirm")}
-              </Button>
-            </ConfirmDialog>
-            <SubmitButton
-              type="submit"
-              size="sm"
-              pending={isPending}
-              icon={<Save aria-hidden="true" className="size-4" />}
-            >
-              {isPending ? translate("saving") : translate("save")}
-            </SubmitButton>
-          </>
+          <ConfirmDialog
+            title={translate("resetTitle")}
+            description={translate("resetDescription")}
+            confirmLabel={translate("resetConfirm")}
+            formId="appearance-form"
+            onConfirm={() => {
+              const input = document.getElementById(
+                "resetAppearanceInput",
+              ) as HTMLInputElement | null;
+              if (input) input.value = "true";
+            }}
+          >
+            <Button type="button" variant="outline" size="sm">
+              <RotateCcw aria-hidden="true" className="size-4" />
+              {translate("resetConfirm")}
+            </Button>
+          </ConfirmDialog>
         }
       />
 
@@ -311,11 +429,17 @@ function AppearanceFormInner({
                     helpText={translate("logo.hint")}
                   >
                     <Input
+                      ref={logoFileRef}
                       id="logoFile"
                       name="logoFile"
                       type="file"
                       accept="image/*"
                       className="cursor-pointer"
+                      onChange={(event) =>
+                        setNewLogoSelected(
+                          (event.target.files?.length ?? 0) > 0,
+                        )
+                      }
                     />
                   </FormField>
                   {hasLogo ? (
@@ -337,6 +461,7 @@ function AppearanceFormInner({
                             "removeLogoInput",
                           ) as HTMLInputElement | null;
                           if (input) input.value = "true";
+                          setRemoveLogo(true);
                         }}
                       >
                         <Button
@@ -364,11 +489,17 @@ function AppearanceFormInner({
                     helpText={translate("logoDark.hint")}
                   >
                     <Input
+                      ref={logoDarkFileRef}
                       id="logoDarkFile"
                       name="logoDarkFile"
                       type="file"
                       accept="image/*"
                       className="cursor-pointer"
+                      onChange={(event) =>
+                        setNewLogoDarkSelected(
+                          (event.target.files?.length ?? 0) > 0,
+                        )
+                      }
                     />
                   </FormField>
                   {hasLogoDark ? (
@@ -392,6 +523,7 @@ function AppearanceFormInner({
                             "removeLogoDarkInput",
                           ) as HTMLInputElement | null;
                           if (input) input.value = "true";
+                          setRemoveLogoDark(true);
                         }}
                       >
                         <Button
@@ -427,6 +559,50 @@ function AppearanceFormInner({
                   name="secondaryHex"
                 />
               </div>
+
+              <div className="border-border/60 border-t pt-5">
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <h3 className="text-sm font-semibold">
+                    {translate("contrast.title")}
+                  </h3>
+                  <p className="text-muted-foreground text-xs">
+                    {translate("contrast.hint")}
+                  </p>
+                </div>
+                <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+                  {contrastRows.map((row) => (
+                    <li
+                      key={row.label}
+                      className="border-border/60 flex items-center justify-between gap-2 rounded-md border px-3 py-2 text-sm"
+                    >
+                      <span>{row.label}</span>
+                      <span className="flex items-center gap-2">
+                        <span className="text-muted-foreground tabular-nums">
+                          {translate("contrast.ratio", {
+                            ratio: row.ratio.toFixed(2),
+                          })}
+                        </span>
+                        <Badge
+                          variant="secondary"
+                          className={cn(
+                            "border-transparent text-xs",
+                            row.passes
+                              ? "bg-success/10 text-success-text"
+                              : "bg-warning/10 text-warning-text",
+                          )}
+                        >
+                          {row.passes
+                            ? translate("contrast.pass")
+                            : translate("contrast.fail")}
+                        </Badge>
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+                <p className="text-muted-foreground mt-2 text-xs">
+                  {translate("contrast.secondaryDarkNote")}
+                </p>
+              </div>
             </div>
           </SettingsSection>
 
@@ -442,16 +618,36 @@ function AppearanceFormInner({
                   htmlFor="borderRadius"
                   helpText={translate("layout.radiusHint")}
                 >
-                  <Input
-                    id="borderRadius"
-                    name="borderRadius"
-                    type="number"
-                    min={0}
-                    max={16}
-                    value={radiusValue}
-                    onChange={(event) => setRadiusValue(event.target.value)}
-                    className="w-32"
-                  />
+                  {(controlProps) => (
+                    <div className="flex flex-col gap-2">
+                      <Input
+                        {...controlProps}
+                        id="borderRadius"
+                        name="borderRadius"
+                        type="number"
+                        min={0}
+                        max={16}
+                        value={radiusValue}
+                        onChange={(event) =>
+                          handleRadiusInput(event.target.value)
+                        }
+                        onBlur={() => {
+                          if (radiusValue === "") setRadiusValue("0");
+                        }}
+                        className="w-24"
+                      />
+                      <input
+                        type="range"
+                        min={0}
+                        max={16}
+                        step={1}
+                        value={previewRadius}
+                        onChange={(event) => setRadiusValue(event.target.value)}
+                        aria-label={translate("layout.radiusSlider")}
+                        className="accent-primary w-full cursor-pointer"
+                      />
+                    </div>
+                  )}
                 </FormField>
                 <div className="grid gap-2">
                   <span className="font-subtext text-muted-foreground tracking-label text-xs font-bold uppercase">
@@ -593,7 +789,10 @@ function AppearanceFormInner({
                   id="bookingHeadline"
                   name="bookingHeadline"
                   maxLength={120}
-                  defaultValue={bookingHeadline}
+                  value={bookingHeadlineValue}
+                  onChange={(event) =>
+                    setBookingHeadlineValue(event.target.value)
+                  }
                 />
               </FormField>
               <FormField
@@ -606,7 +805,10 @@ function AppearanceFormInner({
                   name="bookingDescription"
                   rows={2}
                   maxLength={300}
-                  defaultValue={bookingDescription}
+                  value={bookingDescriptionValue}
+                  onChange={(event) =>
+                    setBookingDescriptionValue(event.target.value)
+                  }
                 />
               </FormField>
             </div>
@@ -715,6 +917,35 @@ function AppearanceFormInner({
             </div>
           </SectionCard>
 
+          <SectionCard title={translate("bookingPreview.title")}>
+            <div className="bg-muted/20 rounded-xl border p-4">
+              <p
+                className="text-muted-foreground text-xs font-medium tracking-wide uppercase"
+                dir="auto"
+              >
+                {organizationName}
+              </p>
+              <h3
+                className="mt-2 text-lg font-semibold tracking-tight"
+                dir="auto"
+              >
+                {bookingHeadlineValue}
+              </h3>
+              <p
+                className="text-muted-foreground mt-1 text-sm break-words"
+                dir="auto"
+              >
+                {bookingDescriptionValue}
+              </p>
+              <span className="bg-primary text-primary-foreground mt-4 inline-flex h-9 items-center rounded-md px-3 text-sm font-medium">
+                {translate("bookingPreview.cta")}
+              </span>
+            </div>
+            <p className="text-muted-foreground mt-3 text-xs">
+              {translate("bookingPreview.note")}
+            </p>
+          </SectionCard>
+
           <SectionCard
             title={translate("widthRulesTitle")}
             description={translate("widthRulesDescription")}
@@ -749,6 +980,33 @@ function AppearanceFormInner({
             </div>
           </SectionCard>
         </aside>
+      </div>
+
+      <div className="border-border/60 bg-card/95 sticky bottom-2 z-10 flex flex-wrap items-center justify-between gap-3 rounded-xl border p-3 shadow-sm backdrop-blur">
+        <span className="text-sm font-medium" role="status" aria-live="polite">
+          {dirty ? translate("dirtyHint") : translate("cleanHint")}
+        </span>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={!dirty || isPending}
+            onClick={resetToSaved}
+          >
+            <RotateCcw aria-hidden="true" className="size-4" />
+            {translate("resetChanges")}
+          </Button>
+          <SubmitButton
+            type="submit"
+            size="sm"
+            pending={isPending}
+            disabled={isPending}
+            icon={<Save aria-hidden="true" className="size-4" />}
+          >
+            {isPending ? translate("saving") : translate("save")}
+          </SubmitButton>
+        </div>
       </div>
     </form>
   );

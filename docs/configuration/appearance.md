@@ -32,7 +32,12 @@ A custom domain is configured at the **deployment** layer, not here: point the h
 
 ## Colour and theme behaviour
 
-The Appearance page uses a two-column workspace: Branding, Layout, Email logo and Booking copy sections on the left, and a **Live brand preview** plus **Page width rules** panel on the right. The preview updates with the selected primary/secondary colours, corner radius and page width (it follows the interface direction), and has a **Light / Dark** toggle so contrast and button styling can be checked in both themes before saving (uploaded logos are not previewed there). **Reset to defaults** (confirmed) restores brand colours, radius, page width, email logo variant and booking copy to defaults and removes uploaded logos; **Save appearance** persists the changes.
+The Appearance page uses a two-column workspace: Branding, Layout, Email logo and Booking copy sections on the left, and a **Live brand preview**, **Booking page preview** (using the current headline/description fields) plus **Page width rules** panel on the right. The preview updates with the selected primary/secondary colours, corner radius and page width (it follows the interface direction), and has a **Light / Dark** toggle so contrast and button styling can be checked in both themes before saving (uploaded logos are not previewed there).
+
+- **Unsaved changes and sticky actions** — the page tracks edits (colours, radius, width, email logo variant, booking copy, logo uploads/removals) and shows an **Unsaved changes** badge plus a sticky bar with **Reset changes** (restore the last saved values) and **Save appearance**. **Reset to defaults** stays in the page header with its confirmation dialog and restores the shipped defaults, removing uploaded logos.
+- **Contrast check** — button text and accent contrast ratios are computed for the current primary/secondary colours in light and dark preview modes using the real theme helpers; any combination below 4.5:1 is reported as **Below AA** rather than claimed as passing. Secondary uses the fixed dark-theme palette in dark mode.
+- **Radius** — the border-radius control combines a number input and a slider, both constrained to 0–16 px.
+- **Last updated** — when the audit log has a recorded appearance update, the page header shows the last saved time and user (omitted when no audit entry exists).
 
 Primary, secondary and ring colours apply to the **light theme**. In dark mode a custom primary is lightened to a same-hue accent that stays readable on dark surfaces, while secondary and neutral tokens keep the built-in dark palette. Foreground colours are calculated automatically for readable text; use the **Reset** button beside a colour to return to the default.
 
