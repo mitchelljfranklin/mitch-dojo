@@ -16,6 +16,10 @@ Billing rules for invoices and overdue handling. Plan/enrollment management live
 
 The tax rate is applied at **invoice creation** and stored on the invoice (`taxCents` + `taxLabel`), so changing the rate later never rewrites issued invoices. Existing invoices keep the tax captured when they were raised.
 
+## Settings screen
+
+The admin screen groups these rules into **Billing**, **Tax** and **Front-door gate** cards. A **Sample invoice preview** beside the form updates as you edit: it shows the sample plan price, tax (using the current currency, tax rate and tax label) and the due date derived from invoice due days. Consequence callouts appear when a change would turn auto-generation off or lower/disable the overdue suspension threshold compared with the saved values, and **Reset to saved** discards unsaved edits without persisting anything.
+
 ## How the pieces connect
 
 1. Auto-generation creates invoices for active enrollments (due date = today + *invoice due days*). Plans with **Charge only with attendance** ([plan option](../user-guides/memberships#charge-only-with-attendance)) generate only when the member trained since the previous invoice — the scheduler result reports `generatedInvoices` and `skippedInvoices` (also shown by the manual **Generate now**).
