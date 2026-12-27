@@ -1372,7 +1372,34 @@
         "delete": "消去",
         "invoiceMissing": "その請求書はもう存在しません。",
         "voidPaid": "支払い済みの請求書を無効にすることはできません。最初に支払いを削除してください。",
-        "voidHasPayments": "この請求書には支払いが記録されています。無効にする前に削除してください。"
+        "voidHasPayments": "この請求書には支払いが記録されています。無効にする前に削除してください。",
+        "description": "Description",
+        "qty": "Qty",
+        "unitPrice": "Unit price",
+        "amount": "Amount",
+        "paymentProgress": "{paid} of {total} paid",
+        "balanceDue": "Balance due",
+        "dueDate": "Due date",
+        "status": "Status",
+        "createdBy": "Created by",
+        "createdBySystem": "System",
+        "openStudent": "Open student",
+        "recordedAt": "Recorded {date}",
+        "nextAction": {
+          "title": "Next action",
+          "overdue": "This invoice is {days, plural, one {# day} other {# days}} overdue. Record the remaining {amount} or send a payment reminder.",
+          "dueSoon": "Payment is due by {date}. Record a payment or send a reminder.",
+          "paid": "This invoice is paid in full. No further action is needed.",
+          "void": "This invoice is void. No payment is required."
+        },
+        "banner": {
+          "paidTitle": "Paid in full",
+          "paidBody": "This invoice has been paid in full. Payment history stays available below.",
+          "voidTitle": "Voided invoice",
+          "voidBody": "This invoice is void and can no longer receive payments. It is kept for your records."
+        },
+        "details": "Details",
+        "enrollmentLabel": "Enrollment"
       },
       "record": {
         "title": "支払いを記録します — #{number}",

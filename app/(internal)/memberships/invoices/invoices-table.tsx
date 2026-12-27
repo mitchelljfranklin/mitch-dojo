@@ -51,7 +51,6 @@ import { useActionSheet } from "@/hooks/use-action-sheet";
 import {
   type MembershipActionState,
   recordBulkPaymentsAction,
-  sendInvoiceReminderAction,
   sendInvoiceReminderBulkAction,
 } from "@/lib/actions/memberships";
 import { PAYMENT_METHODS } from "@/lib/schemas/membership";
@@ -59,6 +58,7 @@ import { cn } from "@/lib/utils";
 
 import { RecordPaymentSheet } from "./[invoiceId]/record-payment-sheet";
 import { invoiceStatusTintClass } from "./invoice-status";
+import { SendReminderButton } from "./send-reminder-button";
 
 export type InvoiceRowView = {
   id: string;
@@ -286,7 +286,12 @@ export function InvoicesTable({
                         />
                       ) : null}
                       {canEdit && isSelectable(row) ? (
-                        <SendReminderButton invoiceId={row.id} />
+                        <SendReminderButton
+                          invoiceId={row.id}
+                          variant="ghost"
+                          size="sm"
+                          className="h-8 px-2 text-xs"
+                        />
                       ) : null}
                       <Button
                         asChild
@@ -348,32 +353,6 @@ export function InvoicesTable({
         </SheetContent>
       </Sheet>
     </div>
-  );
-}
-
-function SendReminderButton({ invoiceId }: { invoiceId: string }) {
-  const translate = useTranslations("Memberships.invoices");
-  const [state, formAction, isPending] = useActionState<
-    MembershipActionState,
-    FormData
-  >(sendInvoiceReminderAction, undefined);
-  useActionFeedback(state);
-
-  return (
-    <ActionForm action={formAction}>
-      <input type="hidden" name="invoiceId" value={invoiceId} />
-      <SubmitButton
-        type="submit"
-        variant="ghost"
-        size="sm"
-        className="h-8 px-2 text-xs"
-        pending={isPending}
-        disabled={isPending}
-        icon={<Send aria-hidden="true" className="size-4" />}
-      >
-        {translate("table.remind")}
-      </SubmitButton>
-    </ActionForm>
   );
 }
 

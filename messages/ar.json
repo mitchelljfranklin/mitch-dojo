@@ -1372,7 +1372,34 @@
         "delete": "يمسح",
         "invoiceMissing": "هذه الفاتورة لم تعد موجودة.",
         "voidPaid": "لا يمكن إبطال الفاتورة المدفوعة — احذف دفعاتها أولاً.",
-        "voidHasPayments": "تحتوي هذه الفاتورة على مدفوعات مسجلة - احذفها قبل الإلغاء."
+        "voidHasPayments": "تحتوي هذه الفاتورة على مدفوعات مسجلة - احذفها قبل الإلغاء.",
+        "description": "Description",
+        "qty": "Qty",
+        "unitPrice": "Unit price",
+        "amount": "Amount",
+        "paymentProgress": "{paid} of {total} paid",
+        "balanceDue": "Balance due",
+        "dueDate": "Due date",
+        "status": "Status",
+        "createdBy": "Created by",
+        "createdBySystem": "System",
+        "openStudent": "Open student",
+        "recordedAt": "Recorded {date}",
+        "nextAction": {
+          "title": "Next action",
+          "overdue": "This invoice is {days, plural, one {# day} other {# days}} overdue. Record the remaining {amount} or send a payment reminder.",
+          "dueSoon": "Payment is due by {date}. Record a payment or send a reminder.",
+          "paid": "This invoice is paid in full. No further action is needed.",
+          "void": "This invoice is void. No payment is required."
+        },
+        "banner": {
+          "paidTitle": "Paid in full",
+          "paidBody": "This invoice has been paid in full. Payment history stays available below.",
+          "voidTitle": "Voided invoice",
+          "voidBody": "This invoice is void and can no longer receive payments. It is kept for your records."
+        },
+        "details": "Details",
+        "enrollmentLabel": "Enrollment"
       },
       "record": {
         "title": "سجل الدفع — #{number}",

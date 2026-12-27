@@ -13,3 +13,11 @@ export function invoiceStatusTintClass(
   }
   return "bg-[var(--info)]/10 text-info-text";
 }
+
+export function invoicePaymentProgressPercent(
+  totalCents: number,
+  paidCents: number,
+): number {
+  if (totalCents <= 0) return 0;
+  return Math.min(100, Math.max(0, Math.round((paidCents / totalCents) * 100)));
+}

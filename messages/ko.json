@@ -1372,7 +1372,34 @@
         "delete": "삭제",
         "invoiceMissing": "해당 송장은 더 이상 존재하지 않습니다.",
         "voidPaid": "결제된 송장은 무효화할 수 없습니다. 먼저 결제를 삭제하세요.",
-        "voidHasPayments": "이 송장에는 결제가 기록되어 있습니다. 무효화되기 전에 삭제하세요."
+        "voidHasPayments": "이 송장에는 결제가 기록되어 있습니다. 무효화되기 전에 삭제하세요.",
+        "description": "Description",
+        "qty": "Qty",
+        "unitPrice": "Unit price",
+        "amount": "Amount",
+        "paymentProgress": "{paid} of {total} paid",
+        "balanceDue": "Balance due",
+        "dueDate": "Due date",
+        "status": "Status",
+        "createdBy": "Created by",
+        "createdBySystem": "System",
+        "openStudent": "Open student",
+        "recordedAt": "Recorded {date}",
+        "nextAction": {
+          "title": "Next action",
+          "overdue": "This invoice is {days, plural, one {# day} other {# days}} overdue. Record the remaining {amount} or send a payment reminder.",
+          "dueSoon": "Payment is due by {date}. Record a payment or send a reminder.",
+          "paid": "This invoice is paid in full. No further action is needed.",
+          "void": "This invoice is void. No payment is required."
+        },
+        "banner": {
+          "paidTitle": "Paid in full",
+          "paidBody": "This invoice has been paid in full. Payment history stays available below.",
+          "voidTitle": "Voided invoice",
+          "voidBody": "This invoice is void and can no longer receive payments. It is kept for your records."
+        },
+        "details": "Details",
+        "enrollmentLabel": "Enrollment"
       },
       "record": {
         "title": "기록 결제 — #{number}",

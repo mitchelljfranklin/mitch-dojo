@@ -86,6 +86,10 @@ Record multiple payments against one invoice — a deposit now, the rest next we
 
 Every generated invoice is also visible to the student in their [member portal](./member-portal) with the current balance.
 
+## Invoice detail
+
+Opening an invoice shows the document (Billed to, line items with quantity and unit price, and payment history) beside a sticky summary rail on desktop. The rail keeps the balance due, status, due date, payment progress bar, totals, and actions together: **Record payment**, **Send reminder**, **Download PDF** and **Void**. Payment history records the method, reference, recorder, paid date and the time the payment was recorded. Details show who created the invoice; paid and void invoices show an explanatory banner and hide payment actions while keeping the PDF available. A **Next action** callout highlights overdue days and the remaining balance.
+
 ## Permissions
 
 | Action | Permission |

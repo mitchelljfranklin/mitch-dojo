@@ -1,7 +1,8 @@
 import { notFound } from "next/navigation";
+import NextLink from "next/link";
 import type { Metadata } from "next";
 import { getFormatter, getTranslations } from "next-intl/server";
-import { Ban, FileDown, Receipt, Trash2 } from "lucide-react";
+import { ArrowUpRight, Ban, FileDown, Receipt, Trash2 } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -11,15 +12,31 @@ import { PageHeader } from "@/components/page-header";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { FlashToast } from "@/components/flash-toast";
+import { InfoCallout } from "@/components/info-callout";
+import { ProgressBar } from "@/components/progress-bar";
+import { TableFrame } from "@/components/data-table-shell";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { RecordPaymentSheet } from "./record-payment-sheet";
-import { invoiceStatusTintClass } from "../invoice-status";
+import {
+  invoicePaymentProgressPercent,
+  invoiceStatusTintClass,
+} from "../invoice-status";
+import { SendReminderButton } from "../send-reminder-button";
 import {
   deletePaymentAction,
   voidInvoiceAction,
 } from "@/lib/actions/memberships";
 import { requirePermission } from "@/lib/auth";
 import { PERMISSIONS, hasPermission } from "@/lib/permissions";
-import { getInvoiceDetail } from "@/lib/db/memberships";
+import { getInvoiceDetail, startOfToday } from "@/lib/db/memberships";
+import { countOverdueDays } from "@/lib/db/membership-metrics";
 import { getMembershipsSettings } from "@/lib/settings";
 import { cn } from "@/lib/utils";
 
@@ -58,12 +75,44 @@ export default async function InvoiceDetailPage({
       year: "numeric",
       timeZone: "UTC",
     });
+  const formatDateTime = (value: Date) =>
+    formatter.dateTime(value, {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+    });
 
   const { invoiceId } = await params;
   const query = await searchParams;
   const invoice = await getInvoiceDetail(invoiceId);
   if (!invoice) {
     notFound();
+  }
+
+  const { totalCents, paidCents, balanceCents } = invoice.financials;
+  const progressPercent = invoicePaymentProgressPercent(totalCents, paidCents);
+  const overdueDays = invoice.isOverdue
+    ? countOverdueDays(invoice.dueDate, startOfToday())
+    : 0;
+  const canRecordPayment =
+    canEdit && invoice.status === "OPEN" && balanceCents > 0;
+
+  let nextActionText: string;
+  if (invoice.status === "PAID") {
+    nextActionText = translate("nextAction.paid");
+  } else if (invoice.status === "VOID") {
+    nextActionText = translate("nextAction.void");
+  } else if (invoice.isOverdue) {
+    nextActionText = translate("nextAction.overdue", {
+      days: overdueDays,
+      amount: formatMoney(balanceCents),
+    });
+  } else {
+    nextActionText = translate("nextAction.dueSoon", {
+      date: formatDate(invoice.dueDate),
+    });
   }
 
   return (
@@ -106,63 +155,103 @@ export default async function InvoiceDetailPage({
             </span>
           </>
         }
-        actions={
-          <>
-            <Button asChild variant="outline">
-              <a href={`/api/invoices/${invoice.id}/pdf`} download>
-                <FileDown aria-hidden="true" className="size-4" />
-                {translate("downloadPdf")}
-              </a>
-            </Button>
-            {canEdit && invoice.status === "OPEN" ? (
-              <RecordPaymentSheet
-                currency={currency}
-                invoiceId={invoice.id}
-                invoiceNumber={invoice.number}
-                balanceCents={invoice.financials.balanceCents}
-              />
-            ) : null}
-            {canEdit && invoice.status === "OPEN" ? (
-              <form
-                id={`void-invoice-${invoice.id}`}
-                action={voidInvoiceAction}
-              >
-                <input type="hidden" name="invoiceId" value={invoice.id} />
-                <ConfirmDialog
-                  title={translate("voidTitle", { number: invoice.number })}
-                  description={translate("voidDescription")}
-                  confirmLabel={translate("voidConfirm")}
-                  formId={`void-invoice-${invoice.id}`}
-                >
-                  <Button type="button" variant="outline">
-                    <Ban aria-hidden="true" className="size-4" />
-                    {translate("void")}
-                  </Button>
-                </ConfirmDialog>
-              </form>
-            ) : null}
-          </>
-        }
       />
 
-      <div className="grid gap-4 lg:grid-cols-3">
+      {invoice.status === "PAID" ? (
+        <InfoCallout tone="neutral" title={translate("banner.paidTitle")}>
+          {translate("banner.paidBody")}
+        </InfoCallout>
+      ) : null}
+      {invoice.status === "VOID" ? (
+        <InfoCallout tone="neutral" title={translate("banner.voidTitle")}>
+          {translate("banner.voidBody")}
+        </InfoCallout>
+      ) : null}
+
+      <div className="grid gap-4 lg:grid-cols-3 lg:items-start">
         <div className="flex min-w-0 flex-col gap-4 lg:col-span-2">
-          <SectionCard title={translate("lineItems")}>
-            <div className="border-border/60 divide-border/60 divide-y rounded-lg border">
-              {invoice.items.map((item) => (
-                <div
-                  key={item.id}
-                  className="flex items-center justify-between gap-4 p-3 text-sm"
+          <SectionCard title={translate("billedTo")}>
+            <div className="flex flex-col gap-2 text-sm">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <UiLink
+                  href={`/students/${invoice.student.id}`}
+                  className="font-medium"
+                  dir="auto"
                 >
-                  <span className="min-w-0" dir="auto">
-                    {item.description}
-                  </span>
-                  <span className="shrink-0 text-end tabular-nums">
-                    {formatMoney(item.unitPriceCents * item.quantity, currency)}
-                  </span>
-                </div>
-              ))}
+                  {invoice.student.firstName} {invoice.student.lastName}
+                </UiLink>
+                <span className="text-muted-foreground font-mono text-xs">
+                  #{invoice.number}
+                </span>
+              </div>
+              {invoice.student.email ? (
+                <span className="text-muted-foreground" dir="auto">
+                  {invoice.student.email}
+                </span>
+              ) : null}
+              {invoice.location ? (
+                <span className="text-muted-foreground text-xs">
+                  {translate("location", { name: invoice.location.name })}
+                </span>
+              ) : null}
+              {invoice.enrollment ? (
+                <span className="text-muted-foreground text-xs">
+                  {translate("enrollment", {
+                    plan: invoice.enrollment.plan.name,
+                  })}
+                </span>
+              ) : null}
+              {invoice.notes ? (
+                <p
+                  className="text-muted-foreground mt-2 text-sm whitespace-pre-wrap"
+                  dir="auto"
+                >
+                  {invoice.notes}
+                </p>
+              ) : null}
             </div>
+          </SectionCard>
+
+          <SectionCard title={translate("lineItems")} flush>
+            <TableFrame embedded>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>{translate("description")}</TableHead>
+                    <TableHead className="text-end">
+                      {translate("qty")}
+                    </TableHead>
+                    <TableHead className="text-end">
+                      {translate("unitPrice")}
+                    </TableHead>
+                    <TableHead className="text-end">
+                      {translate("amount")}
+                    </TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {invoice.items.map((item) => (
+                    <TableRow key={item.id}>
+                      <TableCell className="min-w-0" dir="auto">
+                        {item.description}
+                      </TableCell>
+                      <TableCell className="text-end tabular-nums">
+                        {item.quantity}
+                      </TableCell>
+                      <TableCell className="text-end tabular-nums">
+                        {formatMoney(item.unitPriceCents, currency)}
+                      </TableCell>
+                      <TableCell className="text-end tabular-nums">
+                        {formatMoney(
+                          item.unitPriceCents * item.quantity,
+                          currency,
+                        )}
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </TableFrame>
           </SectionCard>
 
           <SectionCard
@@ -192,10 +281,15 @@ export default async function InvoiceDetailPage({
                       </span>
                       <span className="text-muted-foreground text-xs">
                         {translateInvoices(`paymentMethod.${payment.method}`)} ·{" "}
-                        {formatDate(payment.paidAt)}
+                        {translate("recordedAt", {
+                          date: formatDateTime(payment.createdAt),
+                        })}
                         {payment.recordedBy
                           ? ` · ${translate("by", { name: payment.recordedBy.name })}`
                           : ""}
+                      </span>
+                      <span className="text-muted-foreground text-xs tabular-nums">
+                        {translate("paid")} {formatDate(payment.paidAt)}
                       </span>
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
@@ -247,91 +341,204 @@ export default async function InvoiceDetailPage({
           </SectionCard>
         </div>
 
-        <aside className="flex flex-col gap-4">
+        <aside className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-4">
           <SectionCard title={translate("summary")}>
-            <div className="flex flex-col gap-2 text-sm">
-              {invoice.taxCents > 0 ? (
-                <>
-                  <div className="flex justify-between gap-3">
-                    <span className="text-muted-foreground">
-                      {translate("subtotal")}
-                    </span>
-                    <span className="tabular-nums">
-                      {formatMoney(
-                        invoice.financials.totalCents - invoice.taxCents,
-                        currency,
-                      )}
-                    </span>
-                  </div>
-                  <div className="flex justify-between gap-3">
-                    <span className="text-muted-foreground">
-                      {invoice.taxLabel ?? translate("tax")}
-                    </span>
-                    <span className="tabular-nums">
-                      {formatMoney(invoice.taxCents, currency)}
-                    </span>
-                  </div>
-                </>
-              ) : null}
-              <div className="flex justify-between gap-3">
-                <span className="text-muted-foreground">
-                  {translate("total")}
-                </span>
-                <span className="tabular-nums">
-                  {formatMoney(invoice.financials.totalCents, currency)}
-                </span>
+            <div className="flex flex-col gap-4">
+              <div>
+                <div className="text-muted-foreground font-subtext tracking-label text-xs font-bold uppercase">
+                  {translate("balanceDue")}
+                </div>
+                <div className="text-3xl font-semibold tabular-nums">
+                  {formatMoney(balanceCents, currency)}
+                </div>
+                <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
+                  <Badge
+                    variant="secondary"
+                    className={cn(
+                      "text-xs",
+                      invoiceStatusTintClass(invoice.status, invoice.isOverdue),
+                    )}
+                  >
+                    {invoice.isOverdue
+                      ? translateInvoices("status.OVERDUE")
+                      : translateInvoices(`status.${invoice.status}`)}
+                  </Badge>
+                  <span className="text-muted-foreground tabular-nums">
+                    {translate("dueDate")}: {formatDate(invoice.dueDate)}
+                  </span>
+                </div>
               </div>
-              <div className="flex justify-between gap-3">
-                <span className="text-muted-foreground">
-                  {translate("paid")}
-                </span>
-                <span className="tabular-nums">
-                  {formatMoney(invoice.financials.paidCents, currency)}
-                </span>
+
+              <div className="flex flex-col gap-2">
+                <ProgressBar
+                  value={progressPercent}
+                  tone={invoice.status === "PAID" ? "success" : "accent"}
+                  label={translate("paymentProgress", {
+                    paid: formatMoney(paidCents, currency),
+                    total: formatMoney(totalCents, currency),
+                  })}
+                />
+                <p className="text-muted-foreground text-xs tabular-nums">
+                  {translate("paymentProgress", {
+                    paid: formatMoney(paidCents, currency),
+                    total: formatMoney(totalCents, currency),
+                  })}
+                </p>
               </div>
-              <div className="flex justify-between gap-3 border-t pt-2 text-base font-semibold">
-                <span>{translate("balance")}</span>
-                <span className="tabular-nums">
-                  {formatMoney(invoice.financials.balanceCents, currency)}
-                </span>
+
+              <div className="flex flex-col gap-2 border-t pt-3 text-sm">
+                {invoice.taxCents > 0 ? (
+                  <>
+                    <div className="flex justify-between gap-3">
+                      <span className="text-muted-foreground">
+                        {translate("subtotal")}
+                      </span>
+                      <span className="tabular-nums">
+                        {formatMoney(totalCents - invoice.taxCents, currency)}
+                      </span>
+                    </div>
+                    <div className="flex justify-between gap-3">
+                      <span className="text-muted-foreground">
+                        {invoice.taxLabel ?? translate("tax")}
+                      </span>
+                      <span className="tabular-nums">
+                        {formatMoney(invoice.taxCents, currency)}
+                      </span>
+                    </div>
+                  </>
+                ) : null}
+                <div className="flex justify-between gap-3">
+                  <span className="text-muted-foreground">
+                    {translate("total")}
+                  </span>
+                  <span className="tabular-nums">
+                    {formatMoney(totalCents, currency)}
+                  </span>
+                </div>
+                <div className="flex justify-between gap-3">
+                  <span className="text-muted-foreground">
+                    {translate("paid")}
+                  </span>
+                  <span className="tabular-nums">
+                    {formatMoney(paidCents, currency)}
+                  </span>
+                </div>
+                <div className="flex justify-between gap-3 border-t pt-2 text-base font-semibold">
+                  <span>{translate("balance")}</span>
+                  <span className="tabular-nums">
+                    {formatMoney(balanceCents, currency)}
+                  </span>
+                </div>
+              </div>
+
+              <div className="flex flex-col gap-2">
+                {canRecordPayment ? (
+                  <RecordPaymentSheet
+                    currency={currency}
+                    invoiceId={invoice.id}
+                    invoiceNumber={invoice.number}
+                    balanceCents={balanceCents}
+                    triggerClassName="w-full"
+                  />
+                ) : null}
+                {canRecordPayment ? (
+                  <SendReminderButton
+                    invoiceId={invoice.id}
+                    variant="outline"
+                    className="w-full"
+                    fullWidth
+                  />
+                ) : null}
+                <Button asChild variant="outline" className="w-full">
+                  <a href={`/api/invoices/${invoice.id}/pdf`} download>
+                    <FileDown aria-hidden="true" className="size-4" />
+                    {translate("downloadPdf")}
+                  </a>
+                </Button>
+                {canEdit && invoice.status === "OPEN" ? (
+                  <form
+                    id={`void-invoice-${invoice.id}`}
+                    action={voidInvoiceAction}
+                  >
+                    <input type="hidden" name="invoiceId" value={invoice.id} />
+                    <ConfirmDialog
+                      title={translate("voidTitle", {
+                        number: invoice.number,
+                      })}
+                      description={translate("voidDescription")}
+                      confirmLabel={translate("voidConfirm")}
+                      formId={`void-invoice-${invoice.id}`}
+                    >
+                      <Button
+                        type="button"
+                        variant="outline"
+                        className="w-full"
+                      >
+                        <Ban aria-hidden="true" className="size-4" />
+                        {translate("void")}
+                      </Button>
+                    </ConfirmDialog>
+                  </form>
+                ) : null}
               </div>
             </div>
           </SectionCard>
 
-          <SectionCard title={translate("billedTo")}>
-            <div className="flex flex-col gap-2 text-sm">
-              <UiLink
-                href={`/students/${invoice.student.id}`}
-                className="font-medium"
-                dir="auto"
-              >
-                {invoice.student.firstName} {invoice.student.lastName}
-              </UiLink>
-              {invoice.student.email ? (
-                <span className="text-muted-foreground" dir="auto">
-                  {invoice.student.email}
-                </span>
-              ) : null}
-              {invoice.location ? (
-                <span className="text-muted-foreground text-xs">
-                  {translate("location", { name: invoice.location.name })}
-                </span>
-              ) : null}
+          <InfoCallout
+            tone={
+              invoice.isOverdue
+                ? "warning"
+                : invoice.status === "OPEN"
+                  ? "info"
+                  : "neutral"
+            }
+            title={translate("nextAction.title")}
+          >
+            {nextActionText}
+          </InfoCallout>
+
+          <SectionCard title={translate("details")}>
+            <dl className="flex flex-col gap-2 text-sm">
+              <div className="flex justify-between gap-3">
+                <dt className="text-muted-foreground">{translate("status")}</dt>
+                <dd>
+                  {invoice.isOverdue
+                    ? translateInvoices("status.OVERDUE")
+                    : translateInvoices(`status.${invoice.status}`)}
+                </dd>
+              </div>
+              <div className="flex justify-between gap-3">
+                <dt className="text-muted-foreground">
+                  {translate("dueDate")}
+                </dt>
+                <dd className="tabular-nums">{formatDate(invoice.dueDate)}</dd>
+              </div>
               {invoice.enrollment ? (
-                <span className="text-muted-foreground text-xs">
-                  {translate("enrollment", {
-                    plan: invoice.enrollment.plan.name,
-                  })}
-                </span>
+                <div className="flex justify-between gap-3">
+                  <dt className="text-muted-foreground">
+                    {translate("enrollmentLabel")}
+                  </dt>
+                  <dd className="text-end" dir="auto">
+                    {invoice.enrollment.plan.name}
+                  </dd>
+                </div>
               ) : null}
-              {invoice.notes ? (
-                <p
-                  className="text-muted-foreground mt-2 text-sm whitespace-pre-wrap"
-                  dir="auto"
-                >
-                  {invoice.notes}
-                </p>
-              ) : null}
+              <div className="flex justify-between gap-3">
+                <dt className="text-muted-foreground">
+                  {translate("createdBy")}
+                </dt>
+                <dd className="text-end" dir="auto">
+                  {invoice.createdBy?.name ?? translate("createdBySystem")}
+                </dd>
+              </div>
+            </dl>
+            <div className="mt-4">
+              <Button asChild variant="outline" size="sm">
+                <NextLink href={`/students/${invoice.student.id}`}>
+                  <ArrowUpRight aria-hidden="true" className="size-4" />
+                  {translate("openStudent")}
+                </NextLink>
+              </Button>
             </div>
           </SectionCard>
         </aside>

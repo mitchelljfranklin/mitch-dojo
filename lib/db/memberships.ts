@@ -782,6 +782,7 @@ export async function getInvoiceDetail(invoiceId: string) {
       },
       location: { select: { id: true, name: true } },
       enrollment: { include: { plan: true } },
+      createdBy: { select: { id: true, name: true } },
       items: true,
       payments: {
         include: { recordedBy: { select: { name: true } } },
