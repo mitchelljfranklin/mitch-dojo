@@ -59,6 +59,28 @@ export const userCreateSchema = z.object({
   roleId: z.string().min(1, "Role is required"),
 });
 
+export const userIdSchema = z.object({
+  userId: z.string().trim().min(1).max(64),
+});
+
+export const changeUserRoleSchema = z.object({
+  userId: z.string().trim().min(1).max(64),
+  roleId: z.string().trim().min(1).max(64),
+});
+
+export const toggleUserSchema = z.object({
+  userId: z.string().trim().min(1).max(64),
+  disabled: z.enum(["true", "false"]),
+});
+
+export const resetUserPasswordSchema = z.object({
+  userId: z.string().trim().min(1).max(64),
+  password: z
+    .string()
+    .min(12, "Use at least 12 characters")
+    .max(200, "Password is too long"),
+});
+
 export const setupAdminSchema = z.object({
   name: z.string().min(1, "Name is required"),
   email: z.email("Enter a valid email address"),

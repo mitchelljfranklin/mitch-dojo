@@ -16,6 +16,7 @@ import {
   X,
 } from "lucide-react";
 
+import { ActionForm } from "@/components/action-form";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { SubmitButton } from "@/components/ui/submit-button";
@@ -135,7 +136,7 @@ function NewUserForm({
   const defaultRole = roles.find((role) => role.name === "Trainer") ?? roles[0];
 
   return (
-    <form action={formAction} className="flex flex-1 flex-col gap-4 px-4">
+    <ActionForm action={formAction} className="flex flex-1 flex-col gap-4 px-4">
       <FormField label={translate("name")} htmlFor="new-name">
         <Input id="new-name" name="name" required />
       </FormField>
@@ -168,6 +169,11 @@ function NewUserForm({
           </Select>
         )}
       </FormField>
+      {state && !state.ok ? (
+        <p className="text-destructive-text text-sm" role="alert">
+          {state.message}
+        </p>
+      ) : null}
       <SheetFooter className="px-0">
         <SubmitButton
           type="submit"
@@ -182,7 +188,7 @@ function NewUserForm({
           {translate("cancel")}
         </Button>
       </SheetFooter>
-    </form>
+    </ActionForm>
   );
 }
 
@@ -204,6 +210,26 @@ function EditUserForm({
   const roleLabel = (name: string) =>
     systemRoleNames.has(name) ? translateRoles(`systemRoles.${name}`) : name;
   const [selectedRoleId, setSelectedRoleId] = useState(user.roleId);
+  const [roleState, roleFormAction, rolePending] = useActionState(
+    changeRoleAction,
+    initialState,
+  );
+  useActionFeedback(roleState);
+  const [toggleState, toggleFormAction, togglePending] = useActionState(
+    toggleUserAction,
+    initialState,
+  );
+  useActionFeedback(toggleState);
+  const [resetState, resetFormAction, resetPending] = useActionState(
+    resetPasswordAction,
+    initialState,
+  );
+  useActionFeedback(resetState);
+  const [deleteState, deleteFormAction, deletePending] = useActionState(
+    deleteUserAction,
+    initialState,
+  );
+  useActionFeedback(deleteState);
   const selectedRole =
     roles.find((role) => role.id === selectedRoleId) ??
     roles.find((role) => role.id === user.roleId);
@@ -217,8 +243,8 @@ function EditUserForm({
     <div className="flex flex-1 flex-col gap-4 px-4">
       <section className="border-border/60 grid gap-2 rounded-lg border p-3">
         <Label htmlFor={`role-${user.id}`}>{translate("role")}</Label>
-        <form
-          action={changeRoleAction}
+        <ActionForm
+          action={roleFormAction}
           className="flex flex-wrap items-center gap-2"
         >
           <input type="hidden" name="userId" value={user.id} />
@@ -239,12 +265,19 @@ function EditUserForm({
             type="submit"
             size="sm"
             variant="secondary"
+            pending={rolePending}
+            disabled={rolePending}
             icon={<Save aria-hidden="true" className="size-4" />}
           >
             {translate("save")}
           </SubmitButton>
-        </form>
+        </ActionForm>
         <p className="text-muted-foreground text-xs">{translate("roleHint")}</p>
+        {roleState && !roleState.ok ? (
+          <p className="text-destructive-text text-sm" role="alert">
+            {roleState.message}
+          </p>
+        ) : null}
       </section>
 
       <section className="border-border/60 grid gap-2 rounded-lg border p-3">
@@ -254,7 +287,7 @@ function EditUserForm({
             {translate("selfDisableHint")}
           </p>
         ) : (
-          <form id={`toggle-user-${user.id}`} action={toggleUserAction}>
+          <ActionForm id={`toggle-user-${user.id}`} action={toggleFormAction}>
             <input type="hidden" name="userId" value={user.id} />
             <input
               type="hidden"
@@ -266,6 +299,8 @@ function EditUserForm({
                 type="submit"
                 size="sm"
                 variant="secondary"
+                pending={togglePending}
+                disabled={togglePending}
                 icon={<CheckCircle2 aria-hidden="true" className="size-4" />}
               >
                 {translate("enable")}
@@ -277,19 +312,30 @@ function EditUserForm({
                   name: user.name,
                 })}
                 confirmLabel={translate("disableSignIn")}
+                confirmDisabled={togglePending}
                 formId={`toggle-user-${user.id}`}
               >
-                <Button type="button" size="sm" variant="secondary">
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="secondary"
+                  disabled={togglePending}
+                >
                   <Ban aria-hidden="true" className="size-4" />
                   {translate("disableSignIn")}
                 </Button>
               </ConfirmDialog>
             )}
-          </form>
+          </ActionForm>
         )}
         {!isSelf ? (
           <p className="text-muted-foreground text-xs">
             {translate("accessHint")}
+          </p>
+        ) : null}
+        {toggleState && !toggleState.ok ? (
+          <p className="text-destructive-text text-sm" role="alert">
+            {toggleState.message}
           </p>
         ) : null}
       </section>
@@ -304,9 +350,9 @@ function EditUserForm({
             {user.hasLocalPassword ? translate("local") : translate("sso")}
           </Badge>
           {user.hasLocalPassword ? (
-            <form
+            <ActionForm
               id={`reset-password-${user.id}`}
-              action={resetPasswordAction}
+              action={resetFormAction}
               className="flex w-full flex-wrap items-end gap-2"
             >
               <input type="hidden" name="userId" value={user.id} />
@@ -323,6 +369,7 @@ function EditUserForm({
                   type="password"
                   autoComplete="new-password"
                   minLength={12}
+                  required
                 />
               </div>
               <ConfirmDialog
@@ -332,20 +379,31 @@ function EditUserForm({
                 })}
                 confirmLabel={translate("reset")}
                 variant="default"
+                confirmDisabled={resetPending}
                 formId={`reset-password-${user.id}`}
               >
-                <Button type="button" size="sm" variant="secondary">
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="secondary"
+                  disabled={resetPending}
+                >
                   <RotateCcw aria-hidden="true" className="size-4" />
                   {translate("reset")}
                 </Button>
               </ConfirmDialog>
-            </form>
+            </ActionForm>
           ) : (
             <p className="text-muted-foreground text-xs">
               {translate("ssoHint")}
             </p>
           )}
         </div>
+        {resetState && !resetState.ok ? (
+          <p className="text-destructive-text text-sm" role="alert">
+            {resetState.message}
+          </p>
+        ) : null}
       </section>
 
       <section className="border-border/60 grid gap-2 rounded-lg border p-3">
@@ -404,7 +462,7 @@ function EditUserForm({
           <h3 className="text-destructive-text text-sm font-medium">
             {translate("danger")}
           </h3>
-          <form id={`delete-user-${user.id}`} action={deleteUserAction}>
+          <ActionForm id={`delete-user-${user.id}`} action={deleteFormAction}>
             <input type="hidden" name="userId" value={user.id} />
             <ConfirmDialog
               title={translate("deleteTitle")}
@@ -412,14 +470,25 @@ function EditUserForm({
                 name: user.name,
               })}
               confirmLabel={translate("confirmDelete")}
+              confirmDisabled={deletePending}
               formId={`delete-user-${user.id}`}
             >
-              <Button type="button" size="sm" variant="destructive">
+              <Button
+                type="button"
+                size="sm"
+                variant="destructive"
+                disabled={deletePending}
+              >
                 <Trash2 aria-hidden="true" className="size-4" />
                 {translate("deleteUser")}
               </Button>
             </ConfirmDialog>
-          </form>
+          </ActionForm>
+          {deleteState && !deleteState.ok ? (
+            <p className="text-destructive-text text-sm" role="alert">
+              {deleteState.message}
+            </p>
+          ) : null}
         </section>
       ) : null}
 

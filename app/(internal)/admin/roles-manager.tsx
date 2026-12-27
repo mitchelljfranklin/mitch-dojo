@@ -20,6 +20,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { EmptyState } from "@/components/empty-state";
 import { FilterBar, FilterField } from "@/components/filter-bar";
+import { InfoCallout } from "@/components/info-callout";
 import { Input } from "@/components/ui/input";
 import { FormField } from "@/components/ui/form-field";
 import {
@@ -407,6 +408,10 @@ export function RolesManager({ roles }: { roles: RoleView[] }) {
           />
         </FilterField>
       </FilterBar>
+
+      <InfoCallout tone="neutral" title={translate("seededTitle")}>
+        {translate("seededBody")}
+      </InfoCallout>
 
       {filtered.length === 0 ? (
         <EmptyState icon="generic" title={translate("noMatch")} compact />

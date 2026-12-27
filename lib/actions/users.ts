@@ -1,25 +1,27 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
 import { getTranslations } from "next-intl/server";
 
 import { requirePermission, getCurrentUser } from "@/lib/auth";
 import { PERMISSIONS } from "@/lib/permissions";
 import {
-  changeUserRole,
-  countAdminsExcluding,
-  countUsersWithPermission,
+  changeUserRoleGuarded,
   createUser,
-  deleteUser,
+  deleteUserGuarded,
+  getUserAuthInfo,
   resetUserPassword,
-  toggleUserDisabled,
+  setUserDisabledGuarded,
 } from "@/lib/db/users";
 import { getRole } from "@/lib/db/roles";
-import { getUserAuthInfo } from "@/lib/db/users";
 import { logAudit, AUDIT_ACTIONS } from "@/lib/db/audit";
 import { getField } from "@/lib/utils";
-import { userCreateSchema } from "@/lib/schemas/auth";
-import { prisma } from "@/lib/prisma";
+import {
+  changeUserRoleSchema,
+  resetUserPasswordSchema,
+  toggleUserSchema,
+  userCreateSchema,
+  userIdSchema,
+} from "@/lib/schemas/auth";
 import { Prisma } from "../../prisma/generated/prisma/client";
 
 function isUniqueConstraintError(error: unknown): boolean {
@@ -76,136 +78,194 @@ export async function addUserAction(
     );
   }
 
-  // Result is consumed by useActionState in a modal; the client refreshes after
-  // closing (see useActionFeedback) rather than revalidating the current route.
+  // Result is consumed by useActionState in a modal; the client refreshes via
+  // useActionFeedback rather than revalidating the current route.
   return { ok: true, message: translate("created") };
 }
 
-async function wouldRemoveLastAdmin(userId: string): Promise<boolean> {
-  const target = await prisma.user.findUnique({
-    where: { id: userId },
-    select: {
-      disabled: true,
-      role: { select: { permissions: true } },
-    },
+export async function toggleUserAction(
+  _previousState: UserActionState,
+  formData: FormData,
+): Promise<UserActionState> {
+  const actor = await requirePermission(PERMISSIONS.USERS_MANAGE);
+  const translate = await getTranslations("Admin.users.errors");
+
+  const parsed = toggleUserSchema.safeParse({
+    userId: getField(formData, "userId"),
+    disabled: getField(formData, "disabled"),
   });
-  if (!target || target.disabled) {
-    return false;
+  if (!parsed.success) {
+    return { ok: false, message: translate("invalid") };
   }
-  if (!target.role.permissions.includes(PERMISSIONS.SETTINGS_MANAGE)) {
-    return false;
+  const disabled = parsed.data.disabled === "true";
+
+  const result = await setUserDisabledGuarded({
+    userId: parsed.data.userId,
+    disabled,
+    actorId: actor.id,
+    adminPermission: PERMISSIONS.SETTINGS_MANAGE,
+  });
+  if (!result.ok) {
+    const key =
+      result.reason === "not_found"
+        ? "userMissing"
+        : result.reason === "self"
+          ? "selfAction"
+          : "lastAdmin";
+    return { ok: false, message: translate(key) };
   }
-  const admins = await countUsersWithPermission(PERMISSIONS.SETTINGS_MANAGE);
-  return admins <= 1;
+
+  await logAudit(
+    actor.id,
+    disabled ? AUDIT_ACTIONS.DISABLE_USER : AUDIT_ACTIONS.ENABLE_USER,
+    "User",
+    parsed.data.userId,
+  );
+  return {
+    ok: true,
+    message: translate(disabled ? "disabled" : "enabled"),
+  };
 }
 
-export async function toggleUserAction(formData: FormData) {
-  await requirePermission(PERMISSIONS.USERS_MANAGE);
-  const actor = await getCurrentUser();
-  const userId = getField(formData, "userId");
-  const disabled = getField(formData, "disabled") === "true";
-  if (disabled && actor?.id === userId) {
-    return;
-  }
-  if (disabled && (await wouldRemoveLastAdmin(userId))) {
-    return;
-  }
-  await toggleUserDisabled(userId, disabled);
-  if (actor) {
-    await logAudit(
-      actor.id,
-      disabled ? AUDIT_ACTIONS.DISABLE_USER : AUDIT_ACTIONS.ENABLE_USER,
-      "User",
-      userId,
-    );
-  }
-  revalidatePath("/admin/users");
-}
+export async function changeRoleAction(
+  _previousState: UserActionState,
+  formData: FormData,
+): Promise<UserActionState> {
+  const actor = await requirePermission(PERMISSIONS.USERS_MANAGE);
+  const translate = await getTranslations("Admin.users.errors");
 
-export async function changeRoleAction(formData: FormData) {
-  await requirePermission(PERMISSIONS.USERS_MANAGE);
-  const userId = getField(formData, "userId");
-  const roleId = getField(formData, "roleId");
+  const parsed = changeUserRoleSchema.safeParse({
+    userId: getField(formData, "userId"),
+    roleId: getField(formData, "roleId"),
+  });
+  if (!parsed.success) {
+    return { ok: false, message: translate("invalid") };
+  }
 
-  const role = await getRole(roleId);
+  const role = await getRole(parsed.data.roleId);
   if (!role) {
-    return;
+    return { ok: false, message: translate("roleMissing") };
   }
 
-  if (
-    !role.permissions.includes(PERMISSIONS.SETTINGS_MANAGE) &&
-    (await wouldRemoveLastAdmin(userId))
-  ) {
-    return;
-  }
-
-  await changeUserRole(userId, roleId);
-  const actor = await getCurrentUser();
-  if (actor) {
-    await logAudit(actor.id, AUDIT_ACTIONS.CHANGE_ROLE, "User", userId, {
-      newRoleId: roleId,
-      newRole: role.name,
-    });
-  }
-  revalidatePath("/admin/users");
-}
-
-export async function deleteUserAction(formData: FormData) {
-  await requirePermission(PERMISSIONS.USERS_MANAGE);
-  const userId = getField(formData, "userId");
-  if (!userId) {
-    return;
-  }
-
-  const actor = await getCurrentUser();
-  if (actor?.id === userId) {
-    return;
-  }
-
-  const target = await prisma.user.findUnique({
-    where: { id: userId },
-    select: { email: true, role: { select: { permissions: true } } },
+  const result = await changeUserRoleGuarded({
+    userId: parsed.data.userId,
+    roleId: parsed.data.roleId,
+    adminPermission: PERMISSIONS.SETTINGS_MANAGE,
   });
-  if (!target) {
-    return;
+  if (!result.ok) {
+    const key =
+      result.reason === "not_found"
+        ? "userMissing"
+        : result.reason === "role_not_found"
+          ? "roleMissing"
+          : result.reason === "last_admin"
+            ? "lastAdmin"
+            : "invalid";
+    return { ok: false, message: translate(key) };
   }
 
-  if (target.role.permissions.includes(PERMISSIONS.SETTINGS_MANAGE)) {
-    const otherAdmins = await countAdminsExcluding(
-      userId,
-      PERMISSIONS.SETTINGS_MANAGE,
-    );
-    if (otherAdmins === 0) {
-      return;
-    }
-  }
-
-  if (actor) {
-    await logAudit(actor.id, AUDIT_ACTIONS.DELETE_USER, "User", userId, {
-      email: target.email,
-    });
-  }
-  await deleteUser(userId);
-  revalidatePath("/admin/users");
+  await logAudit(
+    actor.id,
+    AUDIT_ACTIONS.CHANGE_ROLE,
+    "User",
+    parsed.data.userId,
+    {
+      newRoleId: parsed.data.roleId,
+      newRole: role.name,
+    },
+  );
+  return { ok: true, message: translate("roleChanged") };
 }
 
-export async function resetPasswordAction(formData: FormData) {
-  await requirePermission(PERMISSIONS.USERS_MANAGE);
-  const userId = getField(formData, "userId");
-  const password = getField(formData, "password");
-  if (!password || password.length < 12) {
-    return;
+export async function deleteUserAction(
+  _previousState: UserActionState,
+  formData: FormData,
+): Promise<UserActionState> {
+  const actor = await requirePermission(PERMISSIONS.USERS_MANAGE);
+  const translate = await getTranslations("Admin.users.errors");
+
+  const parsed = userIdSchema.safeParse({
+    userId: getField(formData, "userId"),
+  });
+  if (!parsed.success) {
+    return { ok: false, message: translate("invalid") };
   }
+
+  const result = await deleteUserGuarded({
+    userId: parsed.data.userId,
+    actorId: actor.id,
+    adminPermission: PERMISSIONS.SETTINGS_MANAGE,
+  });
+  if (!result.ok) {
+    const key =
+      result.reason === "not_found"
+        ? "userMissing"
+        : result.reason === "self"
+          ? "selfAction"
+          : "lastAdmin";
+    return { ok: false, message: translate(key) };
+  }
+
+  await logAudit(
+    actor.id,
+    AUDIT_ACTIONS.DELETE_USER,
+    "User",
+    parsed.data.userId,
+    {
+      email: result.email,
+    },
+  );
+  return { ok: true, message: translate("deleted") };
+}
+
+export async function resetPasswordAction(
+  _previousState: UserActionState,
+  formData: FormData,
+): Promise<UserActionState> {
+  const actor = await requirePermission(PERMISSIONS.USERS_MANAGE);
+  const translate = await getTranslations("Admin.users.errors");
+
+  const parsed = resetUserPasswordSchema.safeParse({
+    userId: getField(formData, "userId"),
+    password: getField(formData, "password"),
+  });
+  if (!parsed.success) {
+    const passwordIssue = parsed.error.issues.some(
+      (issue) => issue.path[0] === "password",
+    );
+    return {
+      ok: false,
+      message: translate(passwordIssue ? "passwordTooShort" : "invalid"),
+    };
+  }
+
   // SSO-only accounts have no local password to reset — their sign-in is
   // the IdP's responsibility. Refuse rather than silently creating one.
-  const target = await getUserAuthInfo(userId);
-  if (target && !target.hasLocalPassword) {
-    return;
+  const target = await getUserAuthInfo(parsed.data.userId);
+  if (!target) {
+    return { ok: false, message: translate("userMissing") };
   }
-  await resetUserPassword(userId, password);
-  const actor = await getCurrentUser();
-  if (actor) {
-    await logAudit(actor.id, AUDIT_ACTIONS.RESET_PASSWORD, "User", userId);
+  if (!target.hasLocalPassword) {
+    return { ok: false, message: translate("ssoNoPassword") };
   }
-  revalidatePath("/admin/users");
+
+  try {
+    await resetUserPassword(parsed.data.userId, parsed.data.password);
+  } catch (error: unknown) {
+    if (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === "P2025"
+    ) {
+      return { ok: false, message: translate("userMissing") };
+    }
+    return { ok: false, message: translate("updateFailed") };
+  }
+
+  await logAudit(
+    actor.id,
+    AUDIT_ACTIONS.RESET_PASSWORD,
+    "User",
+    parsed.data.userId,
+  );
+  return { ok: true, message: translate("passwordReset") };
 }
