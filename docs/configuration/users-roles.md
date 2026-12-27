@@ -8,8 +8,11 @@ Under **Admin → Users** (`users:manage`):
 
 The Users, Roles and Audit log pages share an access-management tab bar (counts shown where available), with each page styled as a filterable list/table rather than a separate admin silo.
 
+- The page opens with summary cards: total staff accounts, active, disabled, and roles in use (with the role names assigned).
+- The staff table lists each account's name/email, role, active/disabled status, added date and a contextual **Edit** action opening the account sheet. Your own account carries a **You** badge.
+- Search (name/email) and the **Status** filter (All / Active / Disabled) are URL-backed (`q` and `status`); an invalid `status` value degrades safely to all statuses.
+- A **Permissions come from roles** callout explains role inheritance and links to Roles when you have `roles:manage`; a **Safety rules** callout explains that deleting a user preserves the audit trail as "Deleted user", that you cannot disable or delete your own account, and that the last user with settings access cannot be disabled, deleted, or moved to a role without it.
 - Create users with email + password (bcrypt, 12 rounds) via the **New user** sheet.
-- The staff table lists each account's name/email, role, active/disabled status, added date and a contextual **Edit** action opening the account sheet.
 - Assign any role — a system role or a custom one.
 - **SSO vs local** — every account shows an **SSO** or **Local** badge. SSO-only accounts (created by [single sign-on](./sso)) have no local password; password reset is only offered for local accounts.
 - Break-glass emergency sign-in URLs are managed on the **Sign-in & SSO** page in a warning-highlighted security panel, not duplicated on the Users page.

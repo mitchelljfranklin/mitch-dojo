@@ -2830,7 +2830,10 @@
         "disabled": "장애가 있는",
         "active": "활성",
         "editAria": "{name} 편집",
-        "clearSearch": "검색 지우기"
+        "clearSearch": "검색 지우기",
+        "statusFilterLabel": "Status",
+        "statusFilterAria": "Filter staff by status",
+        "allStatuses": "All statuses"
       },
       "form": {
         "addTitle": "사용자 추가",
@@ -2863,7 +2866,8 @@
         "deleteTitle": "사용자를 삭제하시겠습니까?",
         "deleteDescription": "{name} 영구적으로 제거됩니다. 이 작업은 취소할 수 없습니다. 감사 기록은 보존됩니다(\"삭제된 사용자\"로 표시됨).",
         "deleteUser": "사용자 삭제",
-        "confirmDelete": "삭제"
+        "confirmDelete": "삭제",
+        "selfDisableHint": "You cannot disable your own account."
       },
       "errors": {
         "invalid": "사용자 세부정보를 확인하고 다시 시도하세요.",
@@ -2878,6 +2882,24 @@
         "status": "상태",
         "added": "추가됨",
         "actions": "작업"
+      },
+      "you": "You",
+      "kpis": {
+        "total": "Staff accounts",
+        "totalNote": "All staff users",
+        "active": "Active",
+        "activeNote": "Can sign in",
+        "disabled": "Disabled",
+        "disabledNote": "Sign-in blocked",
+        "rolesInUse": "Roles in use",
+        "noRoles": "No roles assigned"
+      },
+      "callouts": {
+        "rolesTitle": "Permissions come from roles",
+        "rolesBody": "Each staff user inherits permissions from their assigned role. Change a user's role here, or review and edit role permissions in Roles.",
+        "manageRoles": "Manage roles",
+        "safetyTitle": "Safety rules",
+        "safetyBody": "Deleting a user preserves audit history as \"Deleted user\". You cannot disable or delete your own account, and the last user with settings access cannot be disabled, deleted, or moved to a role without it."
       }
     },
     "roles": {

@@ -2830,7 +2830,10 @@
         "disabled": "無効",
         "active": "有効",
         "editAria": "{name} を編集",
-        "clearSearch": "検索をクリア"
+        "clearSearch": "検索をクリア",
+        "statusFilterLabel": "Status",
+        "statusFilterAria": "Filter staff by status",
+        "allStatuses": "All statuses"
       },
       "form": {
         "addTitle": "ユーザーの追加",
@@ -2863,7 +2866,8 @@
         "deleteTitle": "ユーザーを削除しますか?",
         "deleteDescription": "{name} 永久に削除されます。これを元に戻すことはできません。監査履歴は保存されます (「削除されたユーザー」として表示されます)。",
         "deleteUser": "ユーザーの削除",
-        "confirmDelete": "消去"
+        "confirmDelete": "消去",
+        "selfDisableHint": "You cannot disable your own account."
       },
       "errors": {
         "invalid": "ユーザーの詳細を確認して、再試行してください。",
@@ -2878,6 +2882,24 @@
         "status": "ステータス",
         "added": "追加日",
         "actions": "操作"
+      },
+      "you": "You",
+      "kpis": {
+        "total": "Staff accounts",
+        "totalNote": "All staff users",
+        "active": "Active",
+        "activeNote": "Can sign in",
+        "disabled": "Disabled",
+        "disabledNote": "Sign-in blocked",
+        "rolesInUse": "Roles in use",
+        "noRoles": "No roles assigned"
+      },
+      "callouts": {
+        "rolesTitle": "Permissions come from roles",
+        "rolesBody": "Each staff user inherits permissions from their assigned role. Change a user's role here, or review and edit role permissions in Roles.",
+        "manageRoles": "Manage roles",
+        "safetyTitle": "Safety rules",
+        "safetyBody": "Deleting a user preserves audit history as \"Deleted user\". You cannot disable or delete your own account, and the last user with settings access cannot be disabled, deleted, or moved to a role without it."
       }
     },
     "roles": {

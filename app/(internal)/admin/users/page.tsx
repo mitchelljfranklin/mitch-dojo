@@ -1,13 +1,19 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 
-import { Users } from "lucide-react";
+import { Ban, CheckCircle2, ShieldCheck, Users } from "lucide-react";
 
 import { AdminAccessTabs } from "@/components/admin-access-tabs";
 import { PageHeader } from "@/components/page-header";
+import { StatCard } from "@/components/stat-card";
 import { buildAdminAccessTabs } from "@/lib/admin-access";
+import { summarizeStaffAccounts } from "@/lib/admin-users";
 import { requirePermission } from "@/lib/auth";
-import { PERMISSIONS, hasPermission } from "@/lib/permissions";
+import {
+  PERMISSIONS,
+  hasPermission,
+  SYSTEM_ROLE_NAMES,
+} from "@/lib/permissions";
 import { listStaffAccounts } from "@/lib/db/users";
 import { listRoles } from "@/lib/db/roles";
 
@@ -30,7 +36,11 @@ export default async function AdminUsersPage() {
     listStaffAccounts(),
     listRoles(),
   ]);
-  const roleOptions = roles.map((role) => ({ id: role.id, name: role.name }));
+  const roleOptions = roles.map((role) => ({
+    id: role.id,
+    name: role.name,
+    permissions: role.permissions,
+  }));
   const canViewRoles = hasPermission(
     currentUser.permissions,
     PERMISSIONS.ROLES_MANAGE,
@@ -51,6 +61,13 @@ export default async function AdminUsersPage() {
     },
     counts: { users: staffAccounts.length, roles: roles.length },
   });
+  const summary = summarizeStaffAccounts(staffAccounts);
+  const systemRoleNames = new Set<string>(Object.values(SYSTEM_ROLE_NAMES));
+  const roleLabelsInUse = summary.roleNames.map((roleName) =>
+    systemRoleNames.has(roleName)
+      ? translateRoles(`systemRoles.${roleName}`)
+      : roleName,
+  );
 
   return (
     <div className="flex flex-col gap-6">
@@ -60,12 +77,48 @@ export default async function AdminUsersPage() {
         description={translate("subtitle")}
       />
 
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <StatCard
+          label={translate("kpis.total")}
+          value={summary.total}
+          note={translate("kpis.totalNote")}
+          tone="neutral"
+          icon={<Users aria-hidden="true" className="size-4" />}
+        />
+        <StatCard
+          label={translate("kpis.active")}
+          value={summary.active}
+          note={translate("kpis.activeNote")}
+          tone="success"
+          icon={<CheckCircle2 aria-hidden="true" className="size-4" />}
+        />
+        <StatCard
+          label={translate("kpis.disabled")}
+          value={summary.disabled}
+          note={translate("kpis.disabledNote")}
+          tone="warning"
+          icon={<Ban aria-hidden="true" className="size-4" />}
+        />
+        <StatCard
+          label={translate("kpis.rolesInUse")}
+          value={summary.rolesInUse}
+          note={
+            roleLabelsInUse.length > 0
+              ? roleLabelsInUse.join(", ")
+              : translate("kpis.noRoles")
+          }
+          tone="info"
+          icon={<ShieldCheck aria-hidden="true" className="size-4" />}
+        />
+      </div>
+
       <AdminAccessTabs label={translateTabs("aria")} items={tabs} />
 
       <UsersManager
         users={staffAccounts}
         roles={roleOptions}
         currentUserId={currentUser.id}
+        canViewRoles={canViewRoles}
       />
     </div>
   );

@@ -101,13 +101,16 @@ async function wouldRemoveLastAdmin(userId: string): Promise<boolean> {
 
 export async function toggleUserAction(formData: FormData) {
   await requirePermission(PERMISSIONS.USERS_MANAGE);
+  const actor = await getCurrentUser();
   const userId = getField(formData, "userId");
   const disabled = getField(formData, "disabled") === "true";
+  if (disabled && actor?.id === userId) {
+    return;
+  }
   if (disabled && (await wouldRemoveLastAdmin(userId))) {
     return;
   }
   await toggleUserDisabled(userId, disabled);
-  const actor = await getCurrentUser();
   if (actor) {
     await logAudit(
       actor.id,

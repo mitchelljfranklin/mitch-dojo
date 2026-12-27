@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useActionState } from "react";
+import NextLink from "next/link";
 import { useFormatter, useTranslations } from "next-intl";
 import {
   Ban,
@@ -21,6 +22,7 @@ import { SubmitButton } from "@/components/ui/submit-button";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { DataTableShell, TableFrame } from "@/components/data-table-shell";
 import { EmptyState } from "@/components/empty-state";
+import { InfoCallout } from "@/components/info-callout";
 import { FilterBar, FilterField } from "@/components/filter-bar";
 import { Input } from "@/components/ui/input";
 import {
@@ -58,6 +60,12 @@ import {
 } from "@/lib/actions/users";
 import { useActionFeedback } from "@/hooks/use-action-feedback";
 import { useSheetTriggerFocus } from "@/hooks/use-action-sheet";
+import { useUrlFilters } from "@/hooks/use-url-filters";
+import {
+  filterStaffAccounts,
+  parseStaffStatusFilter,
+  type StaffStatusFilter,
+} from "@/lib/admin-users";
 import { SYSTEM_ROLE_NAMES } from "@/lib/permissions";
 
 export type UserView = {
@@ -71,9 +79,28 @@ export type UserView = {
   hasLocalPassword: boolean;
 };
 
-type RoleOption = { id: string; name: string };
+export type RoleOption = {
+  id: string;
+  name: string;
+  permissions: string[];
+};
 
 const initialState: UserActionState = undefined;
+
+const STAFF_FILTER_DEFAULTS: { q: string; status: StaffStatusFilter } = {
+  q: "",
+  status: "",
+};
+
+function normalizeStaffFilters(values: { q: string; status: string }): {
+  q: string;
+  status: StaffStatusFilter;
+} {
+  return {
+    q: values.q,
+    status: parseStaffStatusFilter(values.status),
+  };
+}
 
 type EditorTarget = UserView | "new";
 
@@ -206,38 +233,44 @@ function EditUserForm({
 
       <div className="grid gap-2">
         <h3 className="text-sm font-medium">{translate("access")}</h3>
-        <form id={`toggle-user-${user.id}`} action={toggleUserAction}>
-          <input type="hidden" name="userId" value={user.id} />
-          <input
-            type="hidden"
-            name="disabled"
-            value={user.disabled ? "false" : "true"}
-          />
-          {user.disabled ? (
-            <SubmitButton
-              type="submit"
-              size="sm"
-              variant="secondary"
-              icon={<CheckCircle2 aria-hidden="true" className="size-4" />}
-            >
-              {translate("enable")}
-            </SubmitButton>
-          ) : (
-            <ConfirmDialog
-              title={translate("disableTitle")}
-              description={translate("disableDescription", {
-                name: user.name,
-              })}
-              confirmLabel={translate("disableSignIn")}
-              formId={`toggle-user-${user.id}`}
-            >
-              <Button type="button" size="sm" variant="secondary">
-                <Ban aria-hidden="true" className="size-4" />
-                {translate("disableSignIn")}
-              </Button>
-            </ConfirmDialog>
-          )}
-        </form>
+        {isSelf ? (
+          <p className="text-muted-foreground text-xs">
+            {translate("selfDisableHint")}
+          </p>
+        ) : (
+          <form id={`toggle-user-${user.id}`} action={toggleUserAction}>
+            <input type="hidden" name="userId" value={user.id} />
+            <input
+              type="hidden"
+              name="disabled"
+              value={user.disabled ? "false" : "true"}
+            />
+            {user.disabled ? (
+              <SubmitButton
+                type="submit"
+                size="sm"
+                variant="secondary"
+                icon={<CheckCircle2 aria-hidden="true" className="size-4" />}
+              >
+                {translate("enable")}
+              </SubmitButton>
+            ) : (
+              <ConfirmDialog
+                title={translate("disableTitle")}
+                description={translate("disableDescription", {
+                  name: user.name,
+                })}
+                confirmLabel={translate("disableSignIn")}
+                formId={`toggle-user-${user.id}`}
+              >
+                <Button type="button" size="sm" variant="secondary">
+                  <Ban aria-hidden="true" className="size-4" />
+                  {translate("disableSignIn")}
+                </Button>
+              </ConfirmDialog>
+            )}
+          </form>
+        )}
       </div>
 
       <div className="grid gap-2">
@@ -327,20 +360,28 @@ export function UsersManager({
   users,
   roles,
   currentUserId,
+  canViewRoles,
 }: {
   users: UserView[];
   roles: RoleOption[];
   currentUserId: string;
+  canViewRoles: boolean;
 }) {
   const translate = useTranslations("Admin.users.manager");
   const translatePage = useTranslations("Admin.users");
   const translateForm = useTranslations("Admin.users.form");
   const translateRoles = useTranslations("Admin.roles");
+  const translateCallouts = useTranslations("Admin.users.callouts");
   const systemRoleNames = new Set<string>(Object.values(SYSTEM_ROLE_NAMES));
   const roleLabel = (name: string) =>
     systemRoleNames.has(name) ? translateRoles(`systemRoles.${name}`) : name;
   const formatter = useFormatter();
-  const [query, setQuery] = useState("");
+  const { values, setFilter, clearFilters } = useUrlFilters(
+    STAFF_FILTER_DEFAULTS,
+    { debounceMs: 250, normalize: normalizeStaffFilters },
+  );
+  const query = values.q;
+  const statusFilter = parseStaffStatusFilter(values.status);
   const [editing, setEditing] = useState<EditorTarget | null>(null);
   const { rememberTrigger, restoreFocus } = useSheetTriggerFocus();
   const closeEditor = useCallback(() => {
@@ -348,15 +389,14 @@ export function UsersManager({
     restoreFocus();
   }, [restoreFocus]);
 
-  const filtered = useMemo(() => {
-    const term = query.trim().toLowerCase();
-    if (!term) return users;
-    return users.filter(
-      (user) =>
-        user.name.toLowerCase().includes(term) ||
-        user.email.toLowerCase().includes(term),
-    );
-  }, [users, query]);
+  const filtered = useMemo(
+    () =>
+      filterStaffAccounts(users, {
+        query,
+        status: statusFilter,
+      }),
+    [users, query, statusFilter],
+  );
 
   const editingUser =
     editing && editing !== "new"
@@ -398,10 +438,51 @@ export function UsersManager({
             id="users-search"
             placeholder={translate("searchPlaceholder")}
             value={query}
-            onChange={(event) => setQuery(event.target.value)}
+            onChange={(event) => setFilter("q", event.target.value)}
           />
         </FilterField>
+        <FilterField
+          label={translate("statusFilterLabel")}
+          htmlFor="users-status"
+          className="w-full sm:w-44"
+        >
+          <Select
+            value={statusFilter || "ALL"}
+            onValueChange={(value) =>
+              setFilter(
+                "status",
+                value === "ALL" ? "" : parseStaffStatusFilter(value),
+              )
+            }
+          >
+            <SelectTrigger
+              id="users-status"
+              aria-label={translate("statusFilterAria")}
+              className="w-full"
+            >
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="ALL">{translate("allStatuses")}</SelectItem>
+              <SelectItem value="ACTIVE">{translate("active")}</SelectItem>
+              <SelectItem value="DISABLED">{translate("disabled")}</SelectItem>
+            </SelectContent>
+          </Select>
+        </FilterField>
       </FilterBar>
+
+      <InfoCallout tone="info" title={translateCallouts("rolesTitle")}>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span>{translateCallouts("rolesBody")}</span>
+          {canViewRoles ? (
+            <Button asChild size="sm" variant="outline">
+              <NextLink href="/admin/roles">
+                {translateCallouts("manageRoles")}
+              </NextLink>
+            </Button>
+          ) : null}
+        </div>
+      </InfoCallout>
 
       <DataTableShell
         title={translatePage("cardTitle")}
@@ -434,11 +515,7 @@ export function UsersManager({
                 icon="generic"
                 title={translate("noMatch")}
                 action={
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={() => setQuery("")}
-                  >
+                  <Button size="sm" variant="outline" onClick={clearFilters}>
                     {translate("clearSearch")}
                   </Button>
                 }
@@ -480,11 +557,21 @@ export function UsersManager({
                             .toUpperCase()}
                         </span>
                         <div className="flex min-w-0 flex-col">
-                          <span
-                            className="truncate text-sm font-medium"
-                            dir="auto"
-                          >
-                            {user.name}
+                          <span className="flex min-w-0 items-center gap-1.5">
+                            <span
+                              className="truncate text-sm font-medium"
+                              dir="auto"
+                            >
+                              {user.name}
+                            </span>
+                            {user.id === currentUserId ? (
+                              <Badge
+                                variant="secondary"
+                                className="bg-primary/10 text-primary-text shrink-0 border-transparent text-xs"
+                              >
+                                {translatePage("you")}
+                              </Badge>
+                            ) : null}
                           </span>
                           <span
                             className="text-muted-foreground truncate text-xs"
@@ -552,6 +639,10 @@ export function UsersManager({
         )}
       </DataTableShell>
 
+      <InfoCallout tone="neutral" title={translateCallouts("safetyTitle")}>
+        {translateCallouts("safetyBody")}
+      </InfoCallout>
+
       <Sheet
         open={isOpen}
         onOpenChange={(open) => {
@@ -574,7 +665,17 @@ export function UsersManager({
             className="w-full overflow-y-auto sm:max-w-lg"
           >
             <SheetHeader>
-              <SheetTitle>{editingUser.name}</SheetTitle>
+              <SheetTitle className="flex flex-wrap items-center gap-2">
+                {editingUser.name}
+                {editingUser.id === currentUserId ? (
+                  <Badge
+                    variant="secondary"
+                    className="bg-primary/10 text-primary-text border-transparent text-xs"
+                  >
+                    {translatePage("you")}
+                  </Badge>
+                ) : null}
+              </SheetTitle>
               <SheetDescription>{editingUser.email}</SheetDescription>
             </SheetHeader>
             <EditUserForm

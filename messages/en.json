@@ -2830,7 +2830,10 @@
         "disabled": "Disabled",
         "active": "Active",
         "editAria": "Edit {name}",
-        "clearSearch": "Clear search"
+        "clearSearch": "Clear search",
+        "statusFilterLabel": "Status",
+        "statusFilterAria": "Filter staff by status",
+        "allStatuses": "All statuses"
       },
       "form": {
         "addTitle": "Add user",
@@ -2863,7 +2866,8 @@
         "deleteTitle": "Delete user?",
         "deleteDescription": "{name} will be permanently removed. This cannot be undone. Audit history is preserved (shown as \"Deleted user\").",
         "deleteUser": "Delete user",
-        "confirmDelete": "Delete"
+        "confirmDelete": "Delete",
+        "selfDisableHint": "You cannot disable your own account."
       },
       "errors": {
         "invalid": "Check the user details and try again.",
@@ -2878,6 +2882,24 @@
         "status": "Status",
         "added": "Added",
         "actions": "Actions"
+      },
+      "you": "You",
+      "kpis": {
+        "total": "Staff accounts",
+        "totalNote": "All staff users",
+        "active": "Active",
+        "activeNote": "Can sign in",
+        "disabled": "Disabled",
+        "disabledNote": "Sign-in blocked",
+        "rolesInUse": "Roles in use",
+        "noRoles": "No roles assigned"
+      },
+      "callouts": {
+        "rolesTitle": "Permissions come from roles",
+        "rolesBody": "Each staff user inherits permissions from their assigned role. Change a user's role here, or review and edit role permissions in Roles.",
+        "manageRoles": "Manage roles",
+        "safetyTitle": "Safety rules",
+        "safetyBody": "Deleting a user preserves audit history as \"Deleted user\". You cannot disable or delete your own account, and the last user with settings access cannot be disabled, deleted, or moved to a role without it."
       }
     },
     "roles": {
