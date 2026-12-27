@@ -2,13 +2,14 @@
 
 import { useActionState, useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
+import { Save, Trash2 } from "lucide-react";
 
 import { ActionForm } from "@/components/action-form";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { FormField } from "@/components/ui/form-field";
-import { Label } from "@/components/ui/label";
+import { SubmitButton } from "@/components/ui/submit-button";
 import { Textarea } from "@/components/ui/textarea";
 import { useActionFeedback } from "@/hooks/use-action-feedback";
 import { COUNTRIES, countryName } from "@/lib/countries";
@@ -232,8 +233,7 @@ function StudentFormInner({
             max={new Date().toISOString().slice(0, 10)}
           />
         </FormField>
-        <div className="grid gap-2">
-          <Label htmlFor="status">{translate("status")}</Label>
+        <FormField label={translate("status")} htmlFor="status">
           <select
             id="status"
             name="status"
@@ -246,21 +246,24 @@ function StudentFormInner({
               </option>
             ))}
           </select>
-        </div>
+        </FormField>
       </div>
 
       <div className="border-t pt-4">
         <h3 className="mb-2 text-sm font-medium">{translate("address")}</h3>
         <div className="grid gap-4 sm:grid-cols-3">
-          <div className="grid gap-2 sm:col-span-3 sm:grid-cols-1">
-            <Label htmlFor="addressLine">{translate("street")}</Label>
+          <FormField
+            label={translate("street")}
+            htmlFor="addressLine"
+            className="sm:col-span-3"
+          >
             <Input
               id="addressLine"
               name="addressLine"
               defaultValue={values?.addressLine ?? ""}
               maxLength={200}
             />
-          </div>
+          </FormField>
           <FormField label={translate("city")} htmlFor="city">
             <Input
               id="city"
@@ -285,8 +288,11 @@ function StudentFormInner({
               maxLength={20}
             />
           </FormField>
-          <div className="grid gap-2 sm:col-span-3">
-            <Label htmlFor="country">{translate("country")}</Label>
+          <FormField
+            label={translate("country")}
+            htmlFor="country"
+            className="sm:col-span-3"
+          >
             <select
               id="country"
               name="country"
@@ -300,7 +306,7 @@ function StudentFormInner({
                 </option>
               ))}
             </select>
-          </div>
+          </FormField>
         </div>
       </div>
 
@@ -335,10 +341,10 @@ function StudentFormInner({
           </FormField>
         </div>
         <div className="mt-4 grid gap-4 sm:grid-cols-3">
-          <div className="grid gap-2">
-            <Label htmlFor="guardianRelationship">
-              {translate("relationship")}
-            </Label>
+          <FormField
+            label={translate("relationship")}
+            htmlFor="guardianRelationship"
+          >
             <select
               id="guardianRelationship"
               name="guardianRelationship"
@@ -354,7 +360,7 @@ function StudentFormInner({
                 </option>
               ))}
             </select>
-          </div>
+          </FormField>
         </div>
       </div>
 
@@ -541,23 +547,26 @@ function StudentFormInner({
 
       {households.length > 0 ? (
         <div className="border-t pt-4">
-          <h3 className="mb-2 text-sm font-medium">{translate("household")}</h3>
-          <p className="text-muted-foreground mb-2 text-xs">
-            {translate("householdHint")}
-          </p>
-          <select
-            id="householdId"
-            name="householdId"
-            defaultValue={values?.householdId ?? ""}
-            className="border-input bg-background h-9 w-full max-w-xs rounded-md border px-3 text-sm"
+          <FormField
+            label={translate("household")}
+            htmlFor="householdId"
+            helpText={translate("householdHint")}
+            className="max-w-md"
           >
-            <option value="">{translate("noHousehold")}</option>
-            {households.map((household) => (
-              <option key={household.id} value={household.id}>
-                {household.name}
-              </option>
-            ))}
-          </select>
+            <select
+              id="householdId"
+              name="householdId"
+              defaultValue={values?.householdId ?? ""}
+              className="border-input bg-background h-9 w-full rounded-md border px-3 text-sm"
+            >
+              <option value="">{translate("noHousehold")}</option>
+              {households.map((household) => (
+                <option key={household.id} value={household.id}>
+                  {household.name}
+                </option>
+              ))}
+            </select>
+          </FormField>
         </div>
       ) : null}
 
@@ -582,12 +591,17 @@ function StudentFormInner({
                 if (input) input.value = "true";
               }}
             >
+              <Trash2 aria-hidden="true" className="size-4" />
               {translate("removePhoto")}
             </Button>
           </div>
         ) : null}
-        <div className="grid max-w-sm gap-2">
-          <Label htmlFor="photoFile">{translate("uploadPhoto")}</Label>
+        <FormField
+          label={translate("uploadPhoto")}
+          htmlFor="photoFile"
+          helpText={translate("photoHint")}
+          className="max-w-sm"
+        >
           <Input
             id="photoFile"
             name="photoFile"
@@ -595,10 +609,7 @@ function StudentFormInner({
             accept="image/*"
             className="cursor-pointer"
           />
-          <p className="text-muted-foreground text-xs">
-            {translate("photoHint")}
-          </p>
-        </div>
+        </FormField>
       </div>
 
       <FormField label={translate("notes")} htmlFor="notes">
@@ -617,9 +628,14 @@ function StudentFormInner({
       ) : null}
 
       <div className="flex items-center gap-3">
-        <Button type="submit" disabled={isPending}>
+        <SubmitButton
+          type="submit"
+          disabled={isPending}
+          pending={isPending}
+          icon={<Save aria-hidden="true" className="size-4" />}
+        >
           {isPending ? translate("saving") : submitLabel}
-        </Button>
+        </SubmitButton>
       </div>
     </ActionForm>
   );

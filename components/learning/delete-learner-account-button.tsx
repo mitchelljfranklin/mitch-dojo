@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { useTranslations } from "next-intl";
+import { Trash2 } from "lucide-react";
 
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { Button } from "@/components/ui/button";
@@ -42,6 +43,7 @@ export function DeleteLearnerAccountButton({
           className="text-destructive-text h-7 px-2 text-xs"
           disabled={isPending}
         >
+          <Trash2 aria-hidden="true" className="size-4" />
           {translate("deleteAccount")}
         </Button>
       </ConfirmDialog>

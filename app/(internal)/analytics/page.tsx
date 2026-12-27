@@ -18,7 +18,8 @@ import { PageHeader } from "@/components/page-header";
 import { SectionCard } from "@/components/section-card";
 import { TableFrame } from "@/components/data-table-shell";
 import { EmptyState } from "@/components/empty-state";
-import { BarChart3 } from "lucide-react";
+import { FilterBar, FilterField } from "@/components/filter-bar";
+import { BarChart3, CreditCard, Receipt, Target, Users } from "lucide-react";
 import { AttendanceChart } from "@/components/analytics-attendance-chart";
 import { RevenueChart } from "@/components/analytics-revenue-chart";
 import { requirePermission } from "@/lib/auth";
@@ -103,11 +104,19 @@ export default async function AnalyticsPage({
         icon={BarChart3}
         title={translate("title")}
         description={translate("subtitle")}
-        actions={
-          <form className="w-48">
+      />
+
+      <form>
+        <FilterBar>
+          <FilterField
+            label={translate("locations.location")}
+            htmlFor="analytics-location"
+          >
             <AutoSubmitSelect
               name="location"
+              id="analytics-location"
               defaultValue={query.location ?? "ALL"}
+              className="w-56"
               ariaLabel={translate("filters.locationAria")}
               options={[
                 { value: "ALL", label: translate("filters.allLocations") },
@@ -117,30 +126,34 @@ export default async function AnalyticsPage({
                 })),
               ]}
             />
-          </form>
-        }
-      />
+          </FilterField>
+        </FilterBar>
+      </form>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard
           label={translate("stats.activeMembers")}
           value={overview.activeStudents}
           tone="accent"
+          icon={<Users aria-hidden="true" className="size-4" />}
         />
         <StatCard
           label={translate("stats.trials")}
           value={overview.trialStudents}
           tone="info"
+          icon={<Target aria-hidden="true" className="size-4" />}
         />
         <StatCard
           label={translate("stats.activeMemberships")}
           value={overview.activeEnrollments}
+          icon={<CreditCard aria-hidden="true" className="size-4" />}
         />
         <StatCard
           label={translate("stats.revenue")}
           value={overview.revenueThisMonthCents / 100}
           formattedValue={formatMoney(overview.revenueThisMonthCents)}
           tone="success"
+          icon={<Receipt aria-hidden="true" className="size-4" />}
         />
       </div>
 
@@ -174,9 +187,11 @@ export default async function AnalyticsPage({
                 <Link
                   key={row.studentId}
                   href={`/students/${row.studentId}`}
-                  className="hover:bg-accent/40 flex items-center justify-between gap-2 rounded-md border p-2 text-sm"
+                  className="hover:bg-accent/40 focus-visible:ring-ring flex flex-wrap items-center justify-between gap-2 rounded-md border p-2 text-sm outline-none focus-visible:ring-2"
                 >
-                  <span className="font-medium">{row.name}</span>
+                  <span className="min-w-0 font-medium break-words" dir="auto">
+                    {row.name}
+                  </span>
                   <span className="flex items-center gap-2">
                     <span className="text-muted-foreground text-xs">
                       {row.lastAttendedAt
@@ -187,7 +202,10 @@ export default async function AnalyticsPage({
                             days: row.daysSince,
                           })}
                     </span>
-                    <Badge variant="destructive">
+                    <Badge
+                      variant="secondary"
+                      className="bg-warning/10 text-warning-text"
+                    >
                       {translate("retention.days", {
                         count: row.daysSince,
                       })}

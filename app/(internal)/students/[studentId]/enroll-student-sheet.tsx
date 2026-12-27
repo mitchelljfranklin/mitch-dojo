@@ -3,10 +3,12 @@
 import { ActionForm } from "@/components/action-form";
 import { useActionState } from "react";
 import { useTranslations } from "next-intl";
+import { Check, Plus, Save, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FormField } from "@/components/ui/form-field";
+import { SubmitButton } from "@/components/ui/submit-button";
 import {
   Select,
   SelectContent,
@@ -65,6 +67,7 @@ export function EnrollStudentSheet({
         variant="outline"
         onClick={() => setOpen(true)}
       >
+        <Plus aria-hidden="true" className="size-4" />
         {translate("button")}
       </Button>
       <Sheet open={open} onOpenChange={onOpenChange}>
@@ -122,14 +125,21 @@ export function EnrollStudentSheet({
             <SheetFooter>
               {saved ? (
                 <Button type="button" onClick={close}>
+                  <Check aria-hidden="true" className="size-4" />
                   {translate("done")}
                 </Button>
               ) : (
-                <Button type="submit" disabled={isPending}>
+                <SubmitButton
+                  pending={isPending}
+                  type="submit"
+                  disabled={isPending}
+                  icon={<Save aria-hidden="true" className="size-4" />}
+                >
                   {isPending ? translate("enrolling") : translate("submit")}
-                </Button>
+                </SubmitButton>
               )}
               <Button type="button" variant="outline" onClick={close}>
+                <X aria-hidden="true" className="size-4" />
                 {translate("cancel")}
               </Button>
             </SheetFooter>

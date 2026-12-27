@@ -3,10 +3,12 @@
 import { ActionForm } from "@/components/action-form";
 import { useActionState } from "react";
 import { useTranslations } from "next-intl";
+import { Check, Pencil, Save, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FormField } from "@/components/ui/form-field";
+import { SubmitButton } from "@/components/ui/submit-button";
 import {
   Sheet,
   SheetContent,
@@ -51,6 +53,7 @@ export function EditHouseholdSheet({
         ref={triggerRef}
         onClick={() => setOpen(true)}
       >
+        <Pencil aria-hidden="true" className="size-4" />
         {translate("editButton")}
       </Button>
       <Sheet open={open} onOpenChange={onOpenChange}>
@@ -122,14 +125,21 @@ export function EditHouseholdSheet({
             <SheetFooter>
               {saved ? (
                 <Button type="button" onClick={close}>
+                  <Check aria-hidden="true" className="size-4" />
                   {translate("done")}
                 </Button>
               ) : (
-                <Button type="submit" disabled={isPending}>
+                <SubmitButton
+                  pending={isPending}
+                  type="submit"
+                  disabled={isPending}
+                  icon={<Save aria-hidden="true" className="size-4" />}
+                >
                   {isPending ? translate("saving") : translate("save")}
-                </Button>
+                </SubmitButton>
               )}
               <Button type="button" variant="outline" onClick={close}>
+                <X aria-hidden="true" className="size-4" />
                 {translate("cancel")}
               </Button>
             </SheetFooter>

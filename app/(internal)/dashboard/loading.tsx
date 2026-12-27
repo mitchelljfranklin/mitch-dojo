@@ -4,7 +4,8 @@ export default function Loading() {
   return (
     <PageSkeleton>
       <PageSkeleton.Header />
-      <PageSkeleton.Cards count={2} height="h-40" />
+      <PageSkeleton.StatCards count={5} />
+      <PageSkeleton.Cards count={2} height="h-48" />
     </PageSkeleton>
   );
 }

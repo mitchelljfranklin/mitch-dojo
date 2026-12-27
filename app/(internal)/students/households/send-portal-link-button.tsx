@@ -2,8 +2,9 @@
 
 import { useActionState } from "react";
 import { useTranslations } from "next-intl";
+import { Send } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
+import { SubmitButton } from "@/components/ui/submit-button";
 import { useActionFeedback } from "@/hooks/use-action-feedback";
 import {
   sendHouseholdPortalLinkAction,
@@ -22,9 +23,16 @@ export function SendPortalLinkButton({ householdId }: { householdId: string }) {
   return (
     <form action={formAction}>
       <input type="hidden" name="householdId" value={householdId} />
-      <Button type="submit" size="sm" variant="outline" disabled={isPending}>
+      <SubmitButton
+        pending={isPending}
+        type="submit"
+        size="sm"
+        variant="outline"
+        disabled={isPending}
+        icon={<Send aria-hidden="true" className="size-4" />}
+      >
         {isPending ? translate("sending") : translate("send")}
-      </Button>
+      </SubmitButton>
     </form>
   );
 }

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import { Users } from "lucide-react";
+import { Download, Plus, RotateCcw, Upload, Users } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -87,22 +87,30 @@ export default async function StudentsPage({
           <>
             <Button asChild variant="outline">
               <Link href="/students/households">
+                <Users aria-hidden="true" className="size-4" />
                 {translate("actions.households")}
               </Link>
             </Button>
             <Button asChild variant="outline">
-              <a href="/api/students/export">{translate("actions.export")}</a>
+              <a href="/api/students/export">
+                <Download aria-hidden="true" className="size-4" />
+                {translate("actions.export")}
+              </a>
             </Button>
             {canCreateStudent ? (
               <Button asChild variant="outline">
                 <Link href="/students/import">
+                  <Upload aria-hidden="true" className="size-4" />
                   {translate("actions.import")}
                 </Link>
               </Button>
             ) : null}
             {canCreateStudent ? (
               <Button asChild>
-                <Link href="/students/new">{translate("actions.new")}</Link>
+                <Link href="/students/new">
+                  <Plus aria-hidden="true" className="size-4" />
+                  {translate("actions.new")}
+                </Link>
               </Button>
             ) : null}
           </>
@@ -175,7 +183,10 @@ export default async function StudentsPage({
               </FilterField>
               {hasFilters ? (
                 <Button asChild variant="ghost" size="sm">
-                  <Link href="/students">{translate("filters.clear")}</Link>
+                  <Link href="/students">
+                    <RotateCcw aria-hidden="true" className="size-4" />
+                    {translate("filters.clear")}
+                  </Link>
                 </Button>
               ) : null}
               <UrlListPager

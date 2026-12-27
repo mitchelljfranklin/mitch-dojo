@@ -2,10 +2,11 @@
 
 import { useActionState } from "react";
 import { useTranslations } from "next-intl";
+import { Upload } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FormField } from "@/components/ui/form-field";
+import { SubmitButton } from "@/components/ui/submit-button";
 import {
   importStudentsAction,
   type StudentsImportState,
@@ -43,9 +44,14 @@ export function StudentImportForm() {
         </p>
       ) : null}
       <div>
-        <Button type="submit" disabled={isPending}>
+        <SubmitButton
+          pending={isPending}
+          type="submit"
+          disabled={isPending}
+          icon={<Upload aria-hidden="true" className="size-4" />}
+        >
           {isPending ? translate("importing") : translate("submit")}
-        </Button>
+        </SubmitButton>
       </div>
     </form>
   );

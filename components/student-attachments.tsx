@@ -2,11 +2,14 @@
 
 import { useActionState } from "react";
 import { useFormatter, useTranslations } from "next-intl";
+import { Paperclip, Trash2, Upload } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { ConfirmDialog } from "@/components/confirm-dialog";
+import { FormField } from "@/components/ui/form-field";
+import { SectionCard } from "@/components/section-card";
+import { SubmitButton } from "@/components/ui/submit-button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import {
   addAttachmentAction,
   deleteAttachmentAction,
@@ -35,6 +38,7 @@ export function StudentAttachments({
   attachments: StudentAttachmentView[];
 }) {
   const translate = useTranslations("Students.attachments");
+  const translateCommon = useTranslations("Common");
   const formatter = useFormatter();
   const [state, formAction, isPending] = useActionState(
     addAttachmentAction,
@@ -43,13 +47,10 @@ export function StudentAttachments({
   useActionFeedback(state);
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{translate("title")}</CardTitle>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-4">
+    <SectionCard title={translate("title")}>
+      <div className="flex flex-col gap-4">
         {attachments.length > 0 ? (
-          <div className="flex flex-col divide-y rounded-lg border">
+          <div className="border-border/60 flex flex-col divide-y rounded-lg border">
             {attachments.map((attachment) => (
               <div
                 key={attachment.id}
@@ -58,9 +59,13 @@ export function StudentAttachments({
                 <div className="flex min-w-0 flex-col">
                   <a
                     href={`/api/attachments/${attachment.id}`}
-                    className="truncate text-sm hover:underline"
+                    className="focus-visible:ring-ring inline-flex items-center gap-1.5 truncate text-sm hover:underline focus-visible:ring-2 focus-visible:outline-none"
                   >
-                    {attachment.displayName}
+                    <Paperclip
+                      aria-hidden="true"
+                      className="text-muted-foreground size-3.5 shrink-0"
+                    />
+                    <span dir="auto">{attachment.displayName}</span>
                   </a>
                   <span className="text-muted-foreground text-xs">
                     {formatSize(attachment.sizeBytes)} ·{" "}
@@ -71,21 +76,32 @@ export function StudentAttachments({
                     })}
                   </span>
                 </div>
-                <form action={deleteAttachmentAction}>
+                <form
+                  id={`delete-attachment-${attachment.id}`}
+                  action={deleteAttachmentAction}
+                >
                   <input
                     type="hidden"
                     name="attachmentId"
                     value={attachment.id}
                   />
                   <input type="hidden" name="studentId" value={studentId} />
-                  <Button
-                    type="submit"
-                    variant="ghost"
-                    size="sm"
-                    className="text-destructive-text"
+                  <ConfirmDialog
+                    title={translateCommon("removeConfirmTitle")}
+                    description={translateCommon("removeConfirmDescription")}
+                    confirmLabel={translate("remove")}
+                    formId={`delete-attachment-${attachment.id}`}
                   >
-                    {translate("remove")}
-                  </Button>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      className="text-destructive-text"
+                    >
+                      <Trash2 aria-hidden="true" className="size-4" />
+                      {translate("remove")}
+                    </Button>
+                  </ConfirmDialog>
                 </form>
               </div>
             ))}
@@ -96,8 +112,7 @@ export function StudentAttachments({
 
         <form action={formAction} className="flex flex-wrap items-end gap-2">
           <input type="hidden" name="studentId" value={studentId} />
-          <div className="grid gap-1">
-            <Label htmlFor="attachment-file">{translate("addFile")}</Label>
+          <FormField label={translate("addFile")} htmlFor="attachment-file">
             <Input
               id="attachment-file"
               name="file"
@@ -105,28 +120,34 @@ export function StudentAttachments({
               required
               className="cursor-pointer"
             />
-          </div>
-          <div className="grid gap-1">
-            <Label htmlFor="attachment-display-name">
-              {translate("displayName")}
-            </Label>
+          </FormField>
+          <FormField
+            label={translate("displayName")}
+            htmlFor="attachment-display-name"
+          >
             <Input
               id="attachment-display-name"
               name="displayName"
               placeholder={translate("optional")}
               className="w-48"
             />
-          </div>
-          <Button type="submit" size="sm" disabled={isPending}>
+          </FormField>
+          <SubmitButton
+            pending={isPending}
+            type="submit"
+            size="sm"
+            disabled={isPending}
+            icon={<Upload aria-hidden="true" className="size-4" />}
+          >
             {isPending ? translate("uploading") : translate("upload")}
-          </Button>
+          </SubmitButton>
         </form>
         {state && !state.ok ? (
           <p className="text-destructive-text text-sm" role="alert">
             {state.message}
           </p>
         ) : null}
-      </CardContent>
-    </Card>
+      </div>
+    </SectionCard>
   );
 }

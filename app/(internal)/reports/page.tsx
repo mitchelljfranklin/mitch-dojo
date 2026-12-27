@@ -1,9 +1,9 @@
-import Link from "next/link";
 import type { Metadata } from "next";
 import { getFormatter, getTranslations } from "next-intl/server";
-import { FileBarChart } from "lucide-react";
+import { Download, FileBarChart, Gauge, Receipt, Repeat } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { Link as UiLink } from "@/components/ui/link";
 import {
   Table,
   TableBody,
@@ -83,6 +83,7 @@ export default async function ReportsPage() {
               ? attendance.averageRatePercent / 100
               : null
           }
+          icon={<Gauge aria-hidden="true" className="size-4" />}
           note={translate("stats.averageAttendanceNote", {
             days: ATTENDANCE_WINDOW_DAYS,
           })}
@@ -92,6 +93,7 @@ export default async function ReportsPage() {
           value={revenue.totalCollectedCents / 100}
           formattedValue={formatMoney(revenue.totalCollectedCents)}
           tone="success"
+          icon={<Receipt aria-hidden="true" className="size-4" />}
           note={translate("stats.collectedNote", {
             months: REVENUE_WINDOW_MONTHS,
           })}
@@ -101,205 +103,213 @@ export default async function ReportsPage() {
           value={revenue.recurring.monthlyCents / 100}
           formattedValue={formatMoney(revenue.recurring.monthlyCents)}
           tone="accent"
+          icon={<Repeat aria-hidden="true" className="size-4" />}
           note={translate("stats.recurringNote", {
             count: revenue.recurring.activeEnrollments,
           })}
         />
       </div>
 
-      <SectionCard
-        title={translate("attendance.title")}
-        description={
-          <>
-            {translate("attendance.description", {
-              days: ATTENDANCE_WINDOW_DAYS,
-            })}{" "}
-            {attendance.averageRatePercent !== null
-              ? translate("attendance.average", {
-                  percent: formatPercent(attendance.averageRatePercent / 100),
-                })
-              : ""}
-          </>
-        }
-        actions={
-          <Button asChild variant="outline" size="sm">
-            <a href="/api/reports/attendance-rates" download>
-              {translate("exportCsv")}
-            </a>
-          </Button>
-        }
-      >
-        {attendance.rows.length === 0 ? (
-          <EmptyState
-            icon="reports"
-            title={translate("attendance.empty")}
-            description=""
-            compact
-          />
-        ) : (
-          <div className="flex flex-col gap-4">
-            {ratedCount > 0 ? (
-              <div className="flex flex-col gap-2">
-                <StackedProgressBar
-                  label={translate("attendance.distribution")}
-                  segments={[
-                    {
-                      value: attendanceBands.high,
-                      tone: "rag-green",
-                      label: translate("attendance.bandHigh"),
-                    },
-                    {
-                      value: attendanceBands.medium,
-                      tone: "rag-amber",
-                      label: translate("attendance.bandMedium"),
-                    },
-                    {
-                      value: attendanceBands.low,
-                      tone: "rag-red",
-                      label: translate("attendance.bandLow"),
-                    },
-                  ]}
-                />
-                <div className="text-muted-foreground flex flex-wrap gap-x-4 gap-y-1 text-xs">
-                  <span>
-                    {translate("attendance.bandHigh")}: {attendanceBands.high}
-                  </span>
-                  <span>
-                    {translate("attendance.bandMedium")}:{" "}
-                    {attendanceBands.medium}
-                  </span>
-                  <span>
-                    {translate("attendance.bandLow")}: {attendanceBands.low}
-                  </span>
+      <div className="grid gap-4 lg:grid-cols-3">
+        <SectionCard
+          className="lg:col-span-2"
+          title={translate("attendance.title")}
+          description={
+            <>
+              {translate("attendance.description", {
+                days: ATTENDANCE_WINDOW_DAYS,
+              })}{" "}
+              {attendance.averageRatePercent !== null
+                ? translate("attendance.average", {
+                    percent: formatPercent(attendance.averageRatePercent / 100),
+                  })
+                : ""}
+            </>
+          }
+          actions={
+            <Button asChild variant="outline" size="sm">
+              <a href="/api/reports/attendance-rates" download>
+                <Download aria-hidden="true" className="size-4" />
+                {translate("exportCsv")}
+              </a>
+            </Button>
+          }
+        >
+          {attendance.rows.length === 0 ? (
+            <EmptyState
+              icon="reports"
+              title={translate("attendance.empty")}
+              description=""
+              compact
+            />
+          ) : (
+            <div className="flex flex-col gap-4">
+              {ratedCount > 0 ? (
+                <div className="flex flex-col gap-2">
+                  <StackedProgressBar
+                    label={translate("attendance.distribution")}
+                    segments={[
+                      {
+                        value: attendanceBands.high,
+                        tone: "rag-green",
+                        label: translate("attendance.bandHigh"),
+                      },
+                      {
+                        value: attendanceBands.medium,
+                        tone: "rag-amber",
+                        label: translate("attendance.bandMedium"),
+                      },
+                      {
+                        value: attendanceBands.low,
+                        tone: "rag-red",
+                        label: translate("attendance.bandLow"),
+                      },
+                    ]}
+                  />
+                  <div className="text-muted-foreground flex flex-wrap gap-x-4 gap-y-1 text-xs">
+                    <span>
+                      {translate("attendance.bandHigh")}: {attendanceBands.high}
+                    </span>
+                    <span>
+                      {translate("attendance.bandMedium")}:{" "}
+                      {attendanceBands.medium}
+                    </span>
+                    <span>
+                      {translate("attendance.bandLow")}: {attendanceBands.low}
+                    </span>
+                  </div>
                 </div>
-              </div>
-            ) : null}
-            <TableFrame>
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>{translate("attendance.student")}</TableHead>
-                    <TableHead className="text-end">
-                      {translate("attendance.attended")}
-                    </TableHead>
-                    <TableHead className="text-end">
-                      {translate("attendance.eligible")}
-                    </TableHead>
-                    <TableHead className="text-end">
-                      {translate("attendance.rate")}
-                    </TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {attendance.rows.map((row) => (
-                    <TableRow key={row.studentId}>
-                      <TableCell>
-                        <Link
-                          href={`/students/${row.studentId}`}
-                          className="hover:underline"
-                        >
-                          {row.name}
-                        </Link>
-                      </TableCell>
-                      <TableCell className="text-end">{row.attended}</TableCell>
-                      <TableCell className="text-end">{row.eligible}</TableCell>
-                      <TableCell className="text-end">
-                        {row.ratePercent === null
-                          ? "—"
-                          : formatPercent(row.ratePercent / 100)}
-                      </TableCell>
+              ) : null}
+              <TableFrame>
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>{translate("attendance.student")}</TableHead>
+                      <TableHead className="text-end">
+                        {translate("attendance.attended")}
+                      </TableHead>
+                      <TableHead className="text-end">
+                        {translate("attendance.eligible")}
+                      </TableHead>
+                      <TableHead className="text-end">
+                        {translate("attendance.rate")}
+                      </TableHead>
                     </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </TableFrame>
-          </div>
-        )}
-      </SectionCard>
-
-      <div className="grid gap-4 lg:grid-cols-2">
-        <SectionCard
-          title={translate("birthdays.title")}
-          description={translate("birthdays.description")}
-          actions={
-            <Button asChild variant="outline" size="sm">
-              <a href="/api/reports/celebrations?variant=birthdays" download>
-                {translate("exportCsv")}
-              </a>
-            </Button>
-          }
-        >
-          {celebrations.birthdays.length === 0 ? (
-            <EmptyState
-              icon="reports"
-              title={translate("birthdays.empty")}
-              description=""
-              compact
-            />
-          ) : (
-            <ul className="flex flex-col gap-2 text-sm">
-              {celebrations.birthdays.map((row) => (
-                <li key={row.studentId} className="flex justify-between">
-                  <Link
-                    href={`/students/${row.studentId}`}
-                    className="hover:underline"
-                  >
-                    {row.name}
-                  </Link>
-                  <span className="text-muted-foreground">
-                    {translate("birthdays.day", {
-                      day: row.day,
-                      years: row.years,
-                    })}
-                  </span>
-                </li>
-              ))}
-            </ul>
+                  </TableHeader>
+                  <TableBody>
+                    {attendance.rows.map((row) => (
+                      <TableRow key={row.studentId}>
+                        <TableCell>
+                          <UiLink href={`/students/${row.studentId}`}>
+                            {row.name}
+                          </UiLink>
+                        </TableCell>
+                        <TableCell className="text-end tabular-nums">
+                          {row.attended}
+                        </TableCell>
+                        <TableCell className="text-end tabular-nums">
+                          {row.eligible}
+                        </TableCell>
+                        <TableCell className="text-end tabular-nums">
+                          {row.ratePercent === null
+                            ? "—"
+                            : formatPercent(row.ratePercent / 100)}
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </TableFrame>
+            </div>
           )}
         </SectionCard>
 
-        <SectionCard
-          title={translate("anniversaries.title")}
-          description={translate("anniversaries.description")}
-          actions={
-            <Button asChild variant="outline" size="sm">
-              <a
-                href="/api/reports/celebrations?variant=anniversaries"
-                download
-              >
-                {translate("exportCsv")}
-              </a>
-            </Button>
-          }
-        >
-          {celebrations.anniversaries.length === 0 ? (
-            <EmptyState
-              icon="reports"
-              title={translate("anniversaries.empty")}
-              description=""
-              compact
-            />
-          ) : (
-            <ul className="flex flex-col gap-2 text-sm">
-              {celebrations.anniversaries.map((row) => (
-                <li key={row.studentId} className="flex justify-between">
-                  <Link
-                    href={`/students/${row.studentId}`}
-                    className="hover:underline"
+        <div className="flex flex-col gap-4">
+          <SectionCard
+            title={translate("birthdays.title")}
+            description={translate("birthdays.description")}
+            actions={
+              <Button asChild variant="outline" size="sm">
+                <a href="/api/reports/celebrations?variant=birthdays" download>
+                  <Download aria-hidden="true" className="size-4" />
+                  {translate("exportCsv")}
+                </a>
+              </Button>
+            }
+          >
+            {celebrations.birthdays.length === 0 ? (
+              <EmptyState
+                icon="reports"
+                title={translate("birthdays.empty")}
+                description=""
+                compact
+              />
+            ) : (
+              <ul className="flex flex-col gap-2 text-sm">
+                {celebrations.birthdays.map((row) => (
+                  <li
+                    key={row.studentId}
+                    className="flex flex-wrap items-center justify-between gap-2"
                   >
-                    {row.name}
-                  </Link>
-                  <span className="text-muted-foreground">
-                    {translate("anniversaries.day", {
-                      day: row.day,
-                      years: row.years,
-                    })}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </SectionCard>
+                    <UiLink href={`/students/${row.studentId}`} dir="auto">
+                      {row.name}
+                    </UiLink>
+                    <span className="text-muted-foreground text-xs">
+                      {translate("birthdays.day", {
+                        day: row.day,
+                        years: row.years,
+                      })}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </SectionCard>
+
+          <SectionCard
+            title={translate("anniversaries.title")}
+            description={translate("anniversaries.description")}
+            actions={
+              <Button asChild variant="outline" size="sm">
+                <a
+                  href="/api/reports/celebrations?variant=anniversaries"
+                  download
+                >
+                  <Download aria-hidden="true" className="size-4" />
+                  {translate("exportCsv")}
+                </a>
+              </Button>
+            }
+          >
+            {celebrations.anniversaries.length === 0 ? (
+              <EmptyState
+                icon="reports"
+                title={translate("anniversaries.empty")}
+                description=""
+                compact
+              />
+            ) : (
+              <ul className="flex flex-col gap-2 text-sm">
+                {celebrations.anniversaries.map((row) => (
+                  <li
+                    key={row.studentId}
+                    className="flex flex-wrap items-center justify-between gap-2"
+                  >
+                    <UiLink href={`/students/${row.studentId}`} dir="auto">
+                      {row.name}
+                    </UiLink>
+                    <span className="text-muted-foreground text-xs">
+                      {translate("anniversaries.day", {
+                        day: row.day,
+                        years: row.years,
+                      })}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </SectionCard>
+        </div>
       </div>
 
       <SectionCard
@@ -311,6 +321,7 @@ export default async function ReportsPage() {
         actions={
           <Button asChild variant="outline" size="sm">
             <a href="/api/reports/revenue" download>
+              <Download aria-hidden="true" className="size-4" />
               {translate("exportCsv")}
             </a>
           </Button>
@@ -318,11 +329,11 @@ export default async function ReportsPage() {
       >
         <div className="flex flex-col gap-6">
           <div className="grid gap-4 sm:grid-cols-2">
-            <div className="rounded-md border p-4">
-              <p className="text-muted-foreground text-xs">
+            <div className="border-border/60 bg-muted/30 rounded-lg border p-4">
+              <p className="text-muted-foreground font-subtext tracking-label text-xs font-bold uppercase">
                 {translate("revenue.recurringLabel")}
               </p>
-              <p className="text-2xl font-semibold">
+              <p className="mt-1 text-2xl font-semibold tabular-nums">
                 {formatMoney(revenue.recurring.monthlyCents)}
               </p>
               <p className="text-muted-foreground text-xs">
@@ -331,13 +342,13 @@ export default async function ReportsPage() {
                 })}
               </p>
             </div>
-            <div className="rounded-md border p-4">
-              <p className="text-muted-foreground text-xs">
+            <div className="border-border/60 bg-muted/30 rounded-lg border p-4">
+              <p className="text-muted-foreground font-subtext tracking-label text-xs font-bold uppercase">
                 {translate("revenue.collectedLabel", {
                   months: REVENUE_WINDOW_MONTHS,
                 })}
               </p>
-              <p className="text-2xl font-semibold">
+              <p className="mt-1 text-2xl font-semibold tabular-nums">
                 {formatMoney(revenue.totalCollectedCents)}
               </p>
             </div>
@@ -369,10 +380,10 @@ export default async function ReportsPage() {
                     {revenue.byPlan.map((row) => (
                       <TableRow key={row.planId ?? "other"}>
                         <TableCell>{row.planName}</TableCell>
-                        <TableCell className="text-end">
+                        <TableCell className="text-end tabular-nums">
                           {row.payments}
                         </TableCell>
-                        <TableCell className="text-end">
+                        <TableCell className="text-end tabular-nums">
                           {formatMoney(row.collectedCents)}
                         </TableCell>
                       </TableRow>
@@ -413,10 +424,10 @@ export default async function ReportsPage() {
                               )
                             : "—"}
                         </TableCell>
-                        <TableCell className="text-end">
+                        <TableCell className="text-end tabular-nums">
                           {row.activeEnrollments}
                         </TableCell>
-                        <TableCell className="text-end">
+                        <TableCell className="text-end tabular-nums">
                           {formatMoney(row.monthlyCents)}
                         </TableCell>
                       </TableRow>

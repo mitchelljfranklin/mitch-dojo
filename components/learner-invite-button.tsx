@@ -2,8 +2,9 @@
 
 import { useActionState } from "react";
 import { useTranslations } from "next-intl";
+import { UserPlus } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
+import { SubmitButton } from "@/components/ui/submit-button";
 import { useActionFeedback } from "@/hooks/use-action-feedback";
 import {
   sendLearnerInviteAction,
@@ -33,9 +34,15 @@ export function LearnerInviteButton({
       ) : (
         <input type="hidden" name="householdId" value={householdId} />
       )}
-      <Button type="submit" variant="outline" disabled={isPending}>
+      <SubmitButton
+        pending={isPending}
+        type="submit"
+        variant="outline"
+        disabled={isPending}
+        icon={<UserPlus aria-hidden="true" className="size-4" />}
+      >
         {isPending ? translate("sending") : translate("send")}
-      </Button>
+      </SubmitButton>
       {state && "error" in state ? (
         <p
           className="text-destructive-text max-w-xs text-end text-xs"

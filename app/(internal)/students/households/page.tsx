@@ -1,12 +1,13 @@
-import Link from "next/link";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import { Users } from "lucide-react";
+import { Trash2, Users } from "lucide-react";
 
 import { PageHeader } from "@/components/page-header";
 import { SectionCard } from "@/components/section-card";
 import { ConfirmDialog } from "@/components/confirm-dialog";
+import { InfoCallout } from "@/components/info-callout";
 import { Button } from "@/components/ui/button";
+import { Link as UiLink } from "@/components/ui/link";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { requirePermission } from "@/lib/auth";
 import { PERMISSIONS, hasPermission } from "@/lib/permissions";
@@ -154,6 +155,7 @@ export default async function HouseholdsPage() {
                                 variant="ghost"
                                 className="text-destructive-text"
                               >
+                                <Trash2 aria-hidden="true" className="size-4" />
                                 {translate("delete")}
                               </Button>
                             </ConfirmDialog>
@@ -167,6 +169,8 @@ export default async function HouseholdsPage() {
                     <LearnerAccessCard
                       access={access}
                       canManage={canManageLearning}
+                      canInvite={canInviteToLearning}
+                      embedded
                     />
                   ) : null}
                 </div>
@@ -176,13 +180,13 @@ export default async function HouseholdsPage() {
         </div>
       </SectionCard>
 
-      <p className="text-muted-foreground text-xs">
-        {translate("tipBefore")}{" "}
-        <Link href="/students" className="hover:underline">
-          {translate("tipLink")}
-        </Link>
-        {translate("tipAfter")}
-      </p>
+      <InfoCallout tone="neutral">
+        <p className="text-xs">
+          {translate("tipBefore")}{" "}
+          <UiLink href="/students">{translate("tipLink")}</UiLink>
+          {translate("tipAfter")}
+        </p>
+      </InfoCallout>
     </div>
   );
 }

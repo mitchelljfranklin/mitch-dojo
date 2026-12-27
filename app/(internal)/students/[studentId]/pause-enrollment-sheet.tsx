@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { Pause, Save, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -42,6 +43,7 @@ export function PauseEnrollmentSheet({
         ref={triggerRef}
         onClick={() => setOpen(true)}
       >
+        <Pause aria-hidden="true" className="size-4" />
         {translate("button")}
       </Button>
       <Sheet open={open} onOpenChange={onOpenChange}>
@@ -73,8 +75,13 @@ export function PauseEnrollmentSheet({
               <Input id="pause-resume" name="resumeAt" type="date" />
             </FormField>
             <SheetFooter className="px-0">
-              <SubmitButton>{translate("submit")}</SubmitButton>
+              <SubmitButton
+                icon={<Save aria-hidden="true" className="size-4" />}
+              >
+                {translate("submit")}
+              </SubmitButton>
               <Button type="button" variant="outline" onClick={close}>
+                <X aria-hidden="true" className="size-4" />
                 {translate("cancel")}
               </Button>
             </SheetFooter>

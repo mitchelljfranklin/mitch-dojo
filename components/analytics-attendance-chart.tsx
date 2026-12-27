@@ -12,6 +12,7 @@ import {
 } from "recharts";
 import { useTranslations } from "next-intl";
 
+import { EmptyState } from "@/components/empty-state";
 import { SectionCard } from "@/components/section-card";
 
 export type AttendanceChartPoint = {
@@ -32,27 +33,47 @@ export function AttendanceChart({ data }: AttendanceChartProps) {
       description={translate("attendanceDescription")}
     >
       {data.every((point) => point.attendances === 0) ? (
-        <p className="text-muted-foreground py-12 text-center text-sm">
-          {translate("attendanceEmpty")}
-        </p>
+        <EmptyState
+          icon="attendance"
+          title={translate("attendanceEmpty")}
+          description=""
+          compact
+        />
       ) : (
-        <div className="h-72 w-full">
+        <div
+          className="h-72 w-full"
+          role="img"
+          aria-label={`${translate("attendanceTitle")}. ${translate("attendanceDescription")}`}
+        >
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={data} margin={{ top: 8, right: 8, left: -16 }}>
-              <CartesianGrid strokeDasharray="3 3" vertical={false} />
+              <CartesianGrid
+                strokeDasharray="3 3"
+                vertical={false}
+                stroke="var(--color-border)"
+              />
               <XAxis
                 dataKey="label"
                 tickLine={false}
                 axisLine={false}
                 fontSize={11}
+                tick={{ fill: "var(--color-muted-foreground)" }}
               />
               <YAxis
                 allowDecimals={false}
                 tickLine={false}
                 axisLine={false}
                 fontSize={11}
+                tick={{ fill: "var(--color-muted-foreground)" }}
               />
-              <Tooltip />
+              <Tooltip
+                contentStyle={{
+                  backgroundColor: "var(--color-popover)",
+                  borderColor: "var(--color-border)",
+                  color: "var(--color-popover-foreground)",
+                }}
+                labelStyle={{ color: "var(--color-foreground)" }}
+              />
               <Bar
                 dataKey="attendances"
                 name={translate("attendances")}

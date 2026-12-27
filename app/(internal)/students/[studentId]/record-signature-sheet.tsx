@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { useTranslations } from "next-intl";
+import { Pencil, Save } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -59,6 +60,7 @@ export function RecordSignatureSheet({
         ref={triggerRef}
         onClick={() => setOpen(true)}
       >
+        <Pencil aria-hidden="true" className="size-4" />
         {translate("record")}
       </Button>
       <Sheet open={open} onOpenChange={onOpenChange}>
@@ -105,7 +107,11 @@ export function RecordSignatureSheet({
               </p>
             ) : null}
             <SheetFooter>
-              <SubmitButton disabled={isPending}>
+              <SubmitButton
+                pending={isPending}
+                disabled={isPending}
+                icon={<Save aria-hidden="true" className="size-4" />}
+              >
                 {isPending ? translate("recording") : translate("submit")}
               </SubmitButton>
             </SheetFooter>

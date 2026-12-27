@@ -2,8 +2,9 @@
 
 import { useActionState } from "react";
 import { useTranslations } from "next-intl";
+import { Link } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
+import { SubmitButton } from "@/components/ui/submit-button";
 import {
   sendPortalLinkAction,
   type PortalLinkState,
@@ -29,9 +30,15 @@ export function PortalLinkButton({
   return (
     <form action={formAction} className="flex flex-col items-end gap-1">
       <input type="hidden" name="studentId" value={studentId} />
-      <Button type="submit" variant="outline" disabled={isPending}>
+      <SubmitButton
+        pending={isPending}
+        type="submit"
+        variant="outline"
+        disabled={isPending}
+        icon={<Link aria-hidden="true" className="size-4" />}
+      >
         {isPending ? translate("sending") : translate("send")}
-      </Button>
+      </SubmitButton>
       {state && "error" in state ? (
         <p
           className="text-destructive-text max-w-xs text-end text-xs"

@@ -6,10 +6,14 @@ import { useState } from "react";
 import { useActionState } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 
+import { Award, CreditCard, RotateCcw, Save } from "lucide-react";
+
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import { SubmitButton } from "@/components/ui/submit-button";
 import { DataTableColumnHeader } from "@/components/data-table-column-header";
+import { DataTableShell, TableFrame } from "@/components/data-table-shell";
 import {
   Table,
   TableBody,
@@ -21,6 +25,7 @@ import {
 import { STUDENT_STATUSES, type StudentStatus } from "@/lib/schemas/student";
 import type { StudentSort } from "@/lib/db/students";
 import { updateQueryString } from "@/lib/query-string";
+import { cn } from "@/lib/utils";
 import {
   bulkAssignDisciplinesAction,
   bulkEnrollAction,
@@ -43,14 +48,11 @@ type StudentRow = {
 
 type BulkOption = { id: string; name: string };
 
-const STATUS_VARIANTS: Record<
-  StudentStatus,
-  "default" | "secondary" | "outline" | "destructive"
-> = {
-  ACTIVE: "default",
-  TRIAL: "secondary",
-  INACTIVE: "outline",
-  ALUMNI: "outline",
+const STATUS_CLASSES: Record<StudentStatus, string> = {
+  TRIAL: "bg-info/10 text-info-text",
+  ACTIVE: "bg-success/10 text-success-text",
+  INACTIVE: "bg-muted text-muted-foreground",
+  ALUMNI: "bg-secondary text-secondary-foreground",
 };
 
 type StudentsTableProps = {
@@ -155,119 +157,143 @@ export function StudentsTable({
 
   return (
     <div className="relative">
-      <div className="rounded-lg border">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              {canEdit ? (
-                <TableHead className="w-10">
-                  <Checkbox
-                    aria-label={translate("table.selectAll")}
-                    checked={allPageSelected}
-                    onCheckedChange={toggleAll}
-                  />
-                </TableHead>
-              ) : null}
-              <DataTableColumnHeader
-                column="name"
-                label={translate("table.student")}
-                sortKey={
-                  sort === "name" || sort === "name-desc" ? "name" : null
-                }
-                sortDirection={
-                  sort === "name-desc" ? "desc" : sort === "name" ? "asc" : null
-                }
-                onSort={handleSort}
-              />
-              <TableHead>{translate("table.status")}</TableHead>
-              <TableHead>{translate("table.homeDojo")}</TableHead>
-              <DataTableColumnHeader
-                column="joined"
-                label={translate("table.joined")}
-                sortKey={
-                  sort === "newest" || sort === "oldest" ? "joined" : null
-                }
-                sortDirection={
-                  sort === "oldest" ? "asc" : sort === "newest" ? "desc" : null
-                }
-                onSort={handleSort}
-              />
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {students.map((student) => (
-              <TableRow key={student.id}>
+      <DataTableShell
+        footer={
+          <p className="text-muted-foreground text-xs">
+            {translate("table.showing", { start, end, total: totalCount })}
+          </p>
+        }
+      >
+        <TableFrame embedded>
+          <Table>
+            <TableHeader>
+              <TableRow>
                 {canEdit ? (
-                  <TableCell>
+                  <TableHead className="w-10">
                     <Checkbox
-                      aria-label={translate("table.select", {
-                        name: `${student.firstName} ${student.lastName}`,
-                      })}
-                      checked={selectedIds.has(student.id)}
-                      onCheckedChange={() => toggleOne(student.id)}
+                      aria-label={translate("table.selectAll")}
+                      checked={allPageSelected}
+                      onCheckedChange={toggleAll}
                     />
-                  </TableCell>
+                  </TableHead>
                 ) : null}
-                <TableCell>
-                  <Link
-                    href={`/students/${student.id}`}
-                    className="flex items-center gap-3 hover:underline"
-                  >
-                    {student.photoKey ? (
-                      <img
-                        src={`/api/students/${student.id}/photo?v=${student.photoKey}`}
-                        alt=""
-                        className="size-8 shrink-0 rounded-full object-cover"
-                      />
-                    ) : (
-                      <span className="bg-muted text-muted-foreground size-8 shrink-0 rounded-full text-center text-xs leading-8">
-                        {student.firstName.charAt(0)}
-                        {student.lastName.charAt(0)}
-                      </span>
-                    )}
-                    <span className="flex min-w-0 flex-col">
-                      <span className="truncate text-sm font-medium">
-                        {student.firstName} {student.lastName}
-                      </span>
-                      {student.email ? (
-                        <span className="text-muted-foreground truncate text-xs">
-                          {student.email}
-                        </span>
-                      ) : null}
-                    </span>
-                  </Link>
-                </TableCell>
-                <TableCell>
-                  <Badge variant={STATUS_VARIANTS[student.status]}>
-                    {translate(`status.${student.status}`)}
-                  </Badge>
-                </TableCell>
-                <TableCell className="text-sm">
-                  {student.primaryLocationName ?? "—"}
-                  {student.locationCount > 1 ? (
-                    <span className="text-muted-foreground">
-                      {" "}
-                      {translate("table.more", {
-                        count: student.locationCount - 1,
-                      })}
-                    </span>
-                  ) : null}
-                </TableCell>
-                <TableCell className="text-muted-foreground text-sm">
-                  {formatter.dateTime(new Date(student.joinedAt), {
-                    day: "2-digit",
-                    month: "short",
-                    year: "numeric",
-                  })}
-                </TableCell>
+                <DataTableColumnHeader
+                  column="name"
+                  label={translate("table.student")}
+                  sortKey={
+                    sort === "name" || sort === "name-desc" ? "name" : null
+                  }
+                  sortDirection={
+                    sort === "name-desc"
+                      ? "desc"
+                      : sort === "name"
+                        ? "asc"
+                        : null
+                  }
+                  onSort={handleSort}
+                />
+                <TableHead>{translate("table.status")}</TableHead>
+                <TableHead className="hidden md:table-cell">
+                  {translate("table.homeDojo")}
+                </TableHead>
+                <DataTableColumnHeader
+                  column="joined"
+                  label={translate("table.joined")}
+                  sortKey={
+                    sort === "newest" || sort === "oldest" ? "joined" : null
+                  }
+                  sortDirection={
+                    sort === "oldest"
+                      ? "asc"
+                      : sort === "newest"
+                        ? "desc"
+                        : null
+                  }
+                  onSort={handleSort}
+                />
               </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-        <p className="text-muted-foreground border-t px-4 py-2 text-xs">
-          {translate("table.showing", { start, end, total: totalCount })}
-        </p>
-      </div>
+            </TableHeader>
+            <TableBody>
+              {students.map((student) => (
+                <TableRow key={student.id}>
+                  {canEdit ? (
+                    <TableCell>
+                      <Checkbox
+                        aria-label={translate("table.select", {
+                          name: `${student.firstName} ${student.lastName}`,
+                        })}
+                        checked={selectedIds.has(student.id)}
+                        onCheckedChange={() => toggleOne(student.id)}
+                      />
+                    </TableCell>
+                  ) : null}
+                  <TableCell>
+                    <Link
+                      href={`/students/${student.id}`}
+                      className="focus-visible:ring-ring flex items-center gap-3 rounded-md hover:underline focus-visible:ring-2 focus-visible:outline-none"
+                    >
+                      {student.photoKey ? (
+                        <img
+                          src={`/api/students/${student.id}/photo?v=${student.photoKey}`}
+                          alt=""
+                          className="size-8 shrink-0 rounded-full object-cover"
+                        />
+                      ) : (
+                        <span className="bg-muted text-muted-foreground size-8 shrink-0 rounded-full text-center text-xs leading-8">
+                          {student.firstName.charAt(0)}
+                          {student.lastName.charAt(0)}
+                        </span>
+                      )}
+                      <span className="flex min-w-0 flex-col">
+                        <span
+                          className="truncate text-sm font-medium"
+                          dir="auto"
+                        >
+                          {student.firstName} {student.lastName}
+                        </span>
+                        {student.email ? (
+                          <span
+                            className="text-muted-foreground truncate text-xs"
+                            dir="auto"
+                          >
+                            {student.email}
+                          </span>
+                        ) : null}
+                      </span>
+                    </Link>
+                  </TableCell>
+                  <TableCell>
+                    <Badge
+                      variant="secondary"
+                      className={cn("text-xs", STATUS_CLASSES[student.status])}
+                    >
+                      {translate(`status.${student.status}`)}
+                    </Badge>
+                  </TableCell>
+                  <TableCell className="hidden text-sm md:table-cell">
+                    {student.primaryLocationName ?? "—"}
+                    {student.locationCount > 1 ? (
+                      <span className="text-muted-foreground">
+                        {" "}
+                        {translate("table.more", {
+                          count: student.locationCount - 1,
+                        })}
+                      </span>
+                    ) : null}
+                  </TableCell>
+                  <TableCell className="text-muted-foreground text-sm tabular-nums">
+                    {formatter.dateTime(new Date(student.joinedAt), {
+                      day: "2-digit",
+                      month: "short",
+                      year: "numeric",
+                    })}
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </TableFrame>
+      </DataTableShell>
 
       {canEdit && selectedCount > 0 ? (
         <div className="bg-background fixed inset-x-0 bottom-0 z-40 border-t shadow-lg">
@@ -295,16 +321,17 @@ export function StudentsTable({
                   </option>
                 ))}
               </select>
-              <Button
+              <SubmitButton
                 type="submit"
                 size="sm"
                 variant="outline"
                 disabled={statusPending}
+                icon={<Save aria-hidden="true" className="size-4" />}
               >
                 {statusPending
                   ? translate("table.applying")
                   : translate("table.apply")}
-              </Button>
+              </SubmitButton>
             </form>
             {disciplines.length > 0 ? (
               <form
@@ -330,16 +357,17 @@ export function StudentsTable({
                     </option>
                   ))}
                 </select>
-                <Button
+                <SubmitButton
                   type="submit"
                   size="sm"
                   variant="outline"
                   disabled={disciplinesPending}
+                  icon={<Award aria-hidden="true" className="size-4" />}
                 >
                   {disciplinesPending
                     ? translate("table.assigning")
                     : translate("table.assign")}
-                </Button>
+                </SubmitButton>
               </form>
             ) : null}
             {canBill && plans.length > 0 ? (
@@ -363,16 +391,17 @@ export function StudentsTable({
                     </option>
                   ))}
                 </select>
-                <Button
+                <SubmitButton
                   type="submit"
                   size="sm"
                   variant="outline"
                   disabled={enrollPending}
+                  icon={<CreditCard aria-hidden="true" className="size-4" />}
                 >
                   {enrollPending
                     ? translate("table.enrolling")
                     : translate("table.enroll")}
-                </Button>
+                </SubmitButton>
               </form>
             ) : null}
             <Button
@@ -381,6 +410,7 @@ export function StudentsTable({
               variant="ghost"
               onClick={() => setSelectedIds(new Set())}
             >
+              <RotateCcw aria-hidden="true" className="size-4" />
               {translate("table.clear")}
             </Button>
           </div>

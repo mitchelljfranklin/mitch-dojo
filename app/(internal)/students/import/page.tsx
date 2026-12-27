@@ -32,16 +32,20 @@ export default async function ImportStudentsPage() {
         ]}
       />
       <PageHeader icon={Users} title={translate("title")} />
-      <SectionCard
-        title={translate("cardTitle")}
-        description={translate("cardDescription")}
-      >
-        <div className="flex max-w-3xl flex-col gap-4">
-          <div className="text-muted-foreground text-sm">
-            <p className="text-foreground mb-2 font-medium">
-              {translate("columns")}
-            </p>
-            <ul className="text-muted-foreground list-disc ps-5 text-xs">
+      <div className="grid gap-4 lg:grid-cols-3">
+        <SectionCard
+          className="lg:col-span-2"
+          title={translate("cardTitle")}
+          description={translate("cardDescription")}
+        >
+          <div className="max-w-2xl">
+            <StudentImportForm />
+          </div>
+        </SectionCard>
+
+        <SectionCard title={translate("columns")}>
+          <div className="flex flex-col gap-4 text-sm">
+            <ul className="text-muted-foreground list-disc space-y-1 ps-5 text-xs">
               <li>
                 <code>FirstName</code>, <code>LastName</code> —{" "}
                 {translate("required")}
@@ -72,16 +76,15 @@ export default async function ImportStudentsPage() {
                 <code>Notes</code>
               </li>
             </ul>
+            <p className="text-muted-foreground text-xs">
+              {translate("available")}{" "}
+              {locationNames.length > 0
+                ? locationNames.join(", ")
+                : translate("noneYet")}
+            </p>
           </div>
-          <p className="text-muted-foreground text-xs">
-            {translate("available")}{" "}
-            {locationNames.length > 0
-              ? locationNames.join(", ")
-              : translate("noneYet")}
-          </p>
-          <StudentImportForm />
-        </div>
-      </SectionCard>
+        </SectionCard>
+      </div>
     </div>
   );
 }
