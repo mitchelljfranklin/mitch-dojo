@@ -52,6 +52,7 @@ export const membershipPlanSchema = z
     // Recurring invoices generate only when the member trained since the
     // last invoice (unchecked = charge every cycle regardless).
     chargeOnlyWithAttendance: z.boolean().default(false),
+    isActive: z.boolean().default(true),
   })
   .refine(
     (plan) => plan.planType === "ITEM" || plan.billingPeriod !== undefined,

@@ -1699,19 +1699,39 @@
       "done": "完毕",
       "cancel": "取消",
       "created": "计划已创建。",
-      "updated": "计划已更新。"
+      "updated": "计划已更新。",
+      "newTitle": "New membership plan",
+      "active": "Active",
+      "activeHint": "Inactive plans stay in history but are hidden from new enrollments.",
+      "typeRecurringHelp": "Recurring plans generate invoices each billing period. Turn on attendance-gated billing to charge only when the member trained in the previous period — the first invoice after enrolling always bills.",
+      "typeItemHelp": "One-off plans are manual invoice items (grading fees, uniforms, extras). They hide the billing period and attendance gate and never generate recurring invoices.",
+      "previewTitle": "Plan preview",
+      "previewEmptyName": "Untitled plan",
+      "previewActive": "Active",
+      "previewInactive": "Inactive",
+      "gatedPreviewHint": "Recurring invoices only generate if the student trained since the previous invoice; the first invoice always bills.",
+      "deleteNoteTitle": "Deleting plans",
+      "deleteNoteBody": "Disable a plan to stop new enrollments; existing enrollments keep their history. Delete is only available when no enrollment exists.",
+      "deleteBlockedTitle": "Delete unavailable",
+      "deleteBlockedBody": "{count, plural, one {This plan has # enrollment (active or historical) and cannot be deleted. Disable it instead.} other {This plan has # enrollments (active or historical) and cannot be deleted. Disable it instead.}}"
     },
     "row": {
       "deactivate": "停用",
       "activate": "激活",
       "deleteTitle": "删除 {name}?",
       "deleteDescription": "该计划将被永久删除。无法删除已注册的计划。",
-      "delete": "删除"
+      "delete": "删除",
+      "deleteBlocked": "Cannot delete — {count, plural, one {# enrollment exists} other {# enrollments exist}} (active or historical). Disable it instead."
     },
     "errors": {
       "invalid": "检查计划详细信息并重试。",
       "duplicate": "同名的计划已经存在。",
-      "hasEnrollments": "该计划仍然有注册 - 在删除该计划之前结束它们。"
+      "hasEnrollments": "该计划仍然有注册 - 在删除该计划之前结束它们。",
+      "nameRequired": "Plan name is required.",
+      "nameTooLong": "Keep the plan name to 80 characters or fewer.",
+      "descriptionTooLong": "Keep the description to 500 characters or fewer.",
+      "billingPeriodRequired": "Choose a billing period for a recurring plan.",
+      "priceInvalid": "Enter a price like 89.50."
     },
     "generate": {
       "disabled": "在“设置”→“会员资格”中禁用自动发票生成。",

@@ -1699,19 +1699,39 @@
       "done": "완료",
       "cancel": "취소",
       "created": "계획이 생성되었습니다.",
-      "updated": "계획이 업데이트되었습니다."
+      "updated": "계획이 업데이트되었습니다.",
+      "newTitle": "New membership plan",
+      "active": "Active",
+      "activeHint": "Inactive plans stay in history but are hidden from new enrollments.",
+      "typeRecurringHelp": "Recurring plans generate invoices each billing period. Turn on attendance-gated billing to charge only when the member trained in the previous period — the first invoice after enrolling always bills.",
+      "typeItemHelp": "One-off plans are manual invoice items (grading fees, uniforms, extras). They hide the billing period and attendance gate and never generate recurring invoices.",
+      "previewTitle": "Plan preview",
+      "previewEmptyName": "Untitled plan",
+      "previewActive": "Active",
+      "previewInactive": "Inactive",
+      "gatedPreviewHint": "Recurring invoices only generate if the student trained since the previous invoice; the first invoice always bills.",
+      "deleteNoteTitle": "Deleting plans",
+      "deleteNoteBody": "Disable a plan to stop new enrollments; existing enrollments keep their history. Delete is only available when no enrollment exists.",
+      "deleteBlockedTitle": "Delete unavailable",
+      "deleteBlockedBody": "{count, plural, one {This plan has # enrollment (active or historical) and cannot be deleted. Disable it instead.} other {This plan has # enrollments (active or historical) and cannot be deleted. Disable it instead.}}"
     },
     "row": {
       "deactivate": "비활성화",
       "activate": "활성화",
       "deleteTitle": "삭제 {name}?",
       "deleteDescription": "계획이 영구적으로 제거됩니다. 등록이 포함된 계획은 삭제할 수 없습니다.",
-      "delete": "삭제"
+      "delete": "삭제",
+      "deleteBlocked": "Cannot delete — {count, plural, one {# enrollment exists} other {# enrollments exist}} (active or historical). Disable it instead."
     },
     "errors": {
       "invalid": "요금제 세부정보를 확인하고 다시 시도하세요.",
       "duplicate": "해당 이름의 계획이 이미 존재합니다.",
-      "hasEnrollments": "이 계획에는 아직 등록이 있습니다. 계획을 삭제하기 전에 등록을 종료하세요."
+      "hasEnrollments": "이 계획에는 아직 등록이 있습니다. 계획을 삭제하기 전에 등록을 종료하세요.",
+      "nameRequired": "Plan name is required.",
+      "nameTooLong": "Keep the plan name to 80 characters or fewer.",
+      "descriptionTooLong": "Keep the description to 500 characters or fewer.",
+      "billingPeriodRequired": "Choose a billing period for a recurring plan.",
+      "priceInvalid": "Enter a price like 89.50."
     },
     "generate": {
       "disabled": "설정 → 멤버십에서 자동 청구서 생성이 비활성화되어 있습니다.",

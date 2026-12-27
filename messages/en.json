@@ -1699,19 +1699,39 @@
       "done": "Done",
       "cancel": "Cancel",
       "created": "Plan created.",
-      "updated": "Plan updated."
+      "updated": "Plan updated.",
+      "newTitle": "New membership plan",
+      "active": "Active",
+      "activeHint": "Inactive plans stay in history but are hidden from new enrollments.",
+      "typeRecurringHelp": "Recurring plans generate invoices each billing period. Turn on attendance-gated billing to charge only when the member trained in the previous period — the first invoice after enrolling always bills.",
+      "typeItemHelp": "One-off plans are manual invoice items (grading fees, uniforms, extras). They hide the billing period and attendance gate and never generate recurring invoices.",
+      "previewTitle": "Plan preview",
+      "previewEmptyName": "Untitled plan",
+      "previewActive": "Active",
+      "previewInactive": "Inactive",
+      "gatedPreviewHint": "Recurring invoices only generate if the student trained since the previous invoice; the first invoice always bills.",
+      "deleteNoteTitle": "Deleting plans",
+      "deleteNoteBody": "Disable a plan to stop new enrollments; existing enrollments keep their history. Delete is only available when no enrollment exists.",
+      "deleteBlockedTitle": "Delete unavailable",
+      "deleteBlockedBody": "{count, plural, one {This plan has # enrollment (active or historical) and cannot be deleted. Disable it instead.} other {This plan has # enrollments (active or historical) and cannot be deleted. Disable it instead.}}"
     },
     "row": {
       "deactivate": "Disable",
       "activate": "Enable",
       "deleteTitle": "Delete {name}?",
       "deleteDescription": "The plan will be permanently removed. Plans with enrollments cannot be deleted.",
-      "delete": "Delete"
+      "delete": "Delete",
+      "deleteBlocked": "Cannot delete — {count, plural, one {# enrollment exists} other {# enrollments exist}} (active or historical). Disable it instead."
     },
     "errors": {
       "invalid": "Check the plan details and try again.",
       "duplicate": "A plan with that name already exists.",
-      "hasEnrollments": "This plan still has enrollments — end them before deleting the plan."
+      "hasEnrollments": "This plan still has enrollments — end them before deleting the plan.",
+      "nameRequired": "Plan name is required.",
+      "nameTooLong": "Keep the plan name to 80 characters or fewer.",
+      "descriptionTooLong": "Keep the description to 500 characters or fewer.",
+      "billingPeriodRequired": "Choose a billing period for a recurring plan.",
+      "priceInvalid": "Enter a price like 89.50."
     },
     "generate": {
       "disabled": "Automatic invoice generation is disabled in Settings → Memberships.",

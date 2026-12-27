@@ -228,6 +228,7 @@ export async function createMembershipPlan(input: {
   billingPeriod: BillingPeriodValue | null;
   priceCents: number;
   chargeOnlyWithAttendance?: boolean;
+  isActive?: boolean;
 }) {
   return prisma.membershipPlan.create({
     data: {
@@ -236,6 +237,7 @@ export async function createMembershipPlan(input: {
       planType: input.planType,
       billingPeriod: input.billingPeriod,
       priceCents: input.priceCents,
+      isActive: input.isActive ?? true,
       // Only meaningful for recurring plans; keep the flag off for items so
       // editing a one-off plan can never leave a stray value behind.
       chargeOnlyWithAttendance:
@@ -255,6 +257,7 @@ export async function updateMembershipPlan(
     billingPeriod: BillingPeriodValue | null;
     priceCents: number;
     chargeOnlyWithAttendance?: boolean;
+    isActive?: boolean;
   },
 ) {
   const existing = await prisma.membershipPlan.findUnique({
@@ -270,6 +273,7 @@ export async function updateMembershipPlan(
       planType: input.planType,
       billingPeriod: input.billingPeriod,
       priceCents: input.priceCents,
+      ...(input.isActive !== undefined ? { isActive: input.isActive } : {}),
       chargeOnlyWithAttendance:
         input.planType === "RECURRING"
           ? (input.chargeOnlyWithAttendance ?? false)

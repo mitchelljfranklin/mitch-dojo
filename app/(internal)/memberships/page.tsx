@@ -283,6 +283,7 @@ export default async function MembershipsPage({
                               isActive: plan.isActive,
                               chargeOnlyWithAttendance:
                                 plan.chargeOnlyWithAttendance,
+                              enrollmentCount: plan._count.enrollments,
                             }}
                           />
                           {plan.planType === "RECURRING" || !plan.isActive ? (
@@ -357,7 +358,22 @@ export default async function MembershipsPage({
                                 </Button>
                               </ConfirmDialog>
                             </form>
-                          ) : null}
+                          ) : (
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant="ghost"
+                              disabled
+                              className="text-muted-foreground h-8 px-2 text-xs"
+                              title={translate("row.deleteBlocked", {
+                                count: plan._count.enrollments,
+                              })}
+                              aria-label={`${translate("row.delete")} — ${translate("row.deleteBlocked", { count: plan._count.enrollments })}`}
+                            >
+                              <Trash2 aria-hidden="true" className="size-4" />
+                              {translate("row.delete")}
+                            </Button>
+                          )}
                         </div>
                       </TableCell>
                     ) : null}

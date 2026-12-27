@@ -65,7 +65,34 @@ function parsePlanInput(formData: FormData) {
     price: getField(formData, "price"),
     chargeOnlyWithAttendance:
       getField(formData, "chargeOnlyWithAttendance") === "on",
+    isActive: getField(formData, "isActive") === "on",
   });
+}
+
+function planValidationError(
+  issues: { path: readonly PropertyKey[]; message: string }[],
+  translate: (key: string) => string,
+): { error: string; fieldErrors: Record<string, string> } {
+  const fieldErrors: Record<string, string> = {};
+  for (const issue of issues) {
+    const field = String(issue.path[0] ?? "form");
+    if (field in fieldErrors) continue;
+    const key =
+      field === "name"
+        ? issue.message.includes("80")
+          ? "errors.nameTooLong"
+          : "errors.nameRequired"
+        : field === "description"
+          ? "errors.descriptionTooLong"
+          : field === "billingPeriod"
+            ? "errors.billingPeriodRequired"
+            : field === "price"
+              ? "errors.priceInvalid"
+              : "errors.invalid";
+    fieldErrors[field] = translate(key);
+  }
+  const first = Object.values(fieldErrors)[0] ?? translate("errors.invalid");
+  return { error: first, fieldErrors };
 }
 
 // Feeds useActionState — must not revalidatePath (see AGENTS.md).
@@ -78,7 +105,7 @@ export async function createMembershipPlanAction(
 
   const parsed = parsePlanInput(formData);
   if (!parsed.success) {
-    return { error: translate("errors.invalid") };
+    return planValidationError(parsed.error.issues, translate);
   }
 
   try {
@@ -93,10 +120,12 @@ export async function createMembershipPlanAction(
           : null,
       priceCents: parsed.data.price,
       chargeOnlyWithAttendance: parsed.data.chargeOnlyWithAttendance,
+      isActive: parsed.data.isActive,
     });
   } catch (error: unknown) {
     if (isUniqueNameError(error)) {
-      return { error: translate("errors.duplicate") };
+      const duplicate = translate("errors.duplicate");
+      return { error: duplicate, fieldErrors: { name: duplicate } };
     }
     throw error;
   }
@@ -124,7 +153,7 @@ export async function updateMembershipPlanAction(
 
   const parsed = parsePlanInput(formData);
   if (!parsed.success) {
-    return { error: translate("errors.invalid") };
+    return planValidationError(parsed.error.issues, translate);
   }
 
   try {
@@ -139,10 +168,12 @@ export async function updateMembershipPlanAction(
           : null,
       priceCents: parsed.data.price,
       chargeOnlyWithAttendance: parsed.data.chargeOnlyWithAttendance,
+      isActive: parsed.data.isActive,
     });
   } catch (error: unknown) {
     if (isUniqueNameError(error)) {
-      return { error: translate("errors.duplicate") };
+      const duplicate = translate("errors.duplicate");
+      return { error: duplicate, fieldErrors: { name: duplicate } };
     }
     throw error;
   }
@@ -154,6 +185,7 @@ export async function updateMembershipPlanAction(
       AUDIT_ACTIONS.UPDATE_MEMBERSHIP_PLAN,
       "MembershipPlan",
       planId,
+      { isActive: parsed.data.isActive },
     );
   }
   return { ok: true, message: translate("plan.updated") };

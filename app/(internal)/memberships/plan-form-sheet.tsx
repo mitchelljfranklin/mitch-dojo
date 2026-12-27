@@ -1,10 +1,20 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { useTranslations } from "next-intl";
-import { CheckCircle2, Pencil, Plus, Save, X } from "lucide-react";
+import { useFormatter, useTranslations } from "next-intl";
+import {
+  CheckCircle2,
+  Info,
+  Pencil,
+  Plus,
+  Save,
+  Trash2,
+  X,
+} from "lucide-react";
 
 import { ActionForm } from "@/components/action-form";
+import { InfoCallout } from "@/components/info-callout";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
@@ -20,7 +30,6 @@ import {
   Sheet,
   SheetContent,
   SheetDescription,
-  SheetFooter,
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
@@ -33,7 +42,7 @@ import {
 } from "@/lib/actions/memberships";
 import { useActionFeedback } from "@/hooks/use-action-feedback";
 import { useActionSheet } from "@/hooks/use-action-sheet";
-import { BILLING_PERIODS } from "@/lib/schemas/membership";
+import { BILLING_PERIODS, priceInputSchema } from "@/lib/schemas/membership";
 
 type PlanFormValues = {
   id: string;
@@ -44,6 +53,7 @@ type PlanFormValues = {
   price: string;
   isActive: boolean;
   chargeOnlyWithAttendance: boolean;
+  enrollmentCount: number;
 };
 
 type PlanFormSheetProps =
@@ -57,8 +67,19 @@ function PlanForm({
   onClose,
 }: PlanFormSheetProps & { onClose: () => void }) {
   const translate = useTranslations("Memberships");
+  const formatter = useFormatter();
   const [planType, setPlanType] = useState<"RECURRING" | "ITEM">(
     plan?.planType ?? "RECURRING",
+  );
+  const [name, setName] = useState(plan?.name ?? "");
+  const [description, setDescription] = useState(plan?.description ?? "");
+  const [billingPeriod, setBillingPeriod] = useState(
+    plan?.billingPeriod ?? "MONTHLY",
+  );
+  const [price, setPrice] = useState(plan?.price ?? "");
+  const [isActive, setIsActive] = useState(plan ? plan.isActive : true);
+  const [chargeOnly, setChargeOnly] = useState(
+    plan?.chargeOnlyWithAttendance ?? false,
   );
   const action =
     mode === "create" ? createMembershipPlanAction : updateMembershipPlanAction;
@@ -68,24 +89,49 @@ function PlanForm({
   >(action, undefined);
   useActionFeedback(state);
   const saved = state !== undefined && "ok" in state && state.ok;
+  const fieldErrors = state && "error" in state ? state.fieldErrors : undefined;
+  const fieldError = (field: string) => fieldErrors?.[field];
+
+  const parsedPrice = priceInputSchema.safeParse(price);
+  const priceCents = parsedPrice.success ? parsedPrice.data : null;
+  const money = (cents: number) => {
+    try {
+      return formatter.number(cents / 100, { style: "currency", currency });
+    } catch {
+      return `${(cents / 100).toFixed(2)} ${currency}`;
+    }
+  };
+  const periodLabel =
+    planType === "RECURRING"
+      ? translate(`billingPeriod.${billingPeriod}`)
+      : null;
 
   return (
-    <ActionForm action={formAction} className="flex flex-1 flex-col gap-4 px-4">
+    <ActionForm
+      action={formAction}
+      className="flex flex-1 flex-col gap-4 overflow-y-auto px-4 pb-4"
+    >
       {plan ? <input type="hidden" name="planId" value={plan.id} /> : null}
-      <FormField label={translate("plan.name")} htmlFor="plan-name">
+      <FormField
+        label={translate("plan.name")}
+        htmlFor="plan-name"
+        error={fieldError("name")}
+      >
         <Input
           id="plan-name"
           name="name"
           dir="auto"
           required
           maxLength={80}
-          defaultValue={plan?.name}
+          value={name}
+          onChange={(event) => setName(event.target.value)}
           placeholder={translate("plan.namePlaceholder")}
         />
       </FormField>
       <FormField
         label={translate("plan.descriptionLabel")}
         htmlFor="plan-description"
+        error={fieldError("description")}
       >
         <Textarea
           id="plan-description"
@@ -93,7 +139,8 @@ function PlanForm({
           dir="auto"
           maxLength={500}
           rows={2}
-          defaultValue={plan?.description}
+          value={description}
+          onChange={(event) => setDescription(event.target.value)}
           placeholder={translate("plan.descriptionPlaceholder")}
         />
       </FormField>
@@ -122,16 +169,27 @@ function PlanForm({
           </>
         )}
       </FormField>
+      <InfoCallout tone="info" icon={<Info className="size-4" />}>
+        {planType === "RECURRING"
+          ? translate("plan.typeRecurringHelp")
+          : translate("plan.typeItemHelp")}
+      </InfoCallout>
       {planType === "RECURRING" ? (
         <>
           <FormField
             label={translate("plan.billingPeriod")}
             htmlFor="plan-billing-period"
+            error={fieldError("billingPeriod")}
           >
             {(controlProps) => (
               <Select
                 name="billingPeriod"
-                defaultValue={plan?.billingPeriod ?? "MONTHLY"}
+                value={billingPeriod}
+                onValueChange={(value) =>
+                  setBillingPeriod(
+                    value as "WEEKLY" | "MONTHLY" | "QUARTERLY" | "YEARLY",
+                  )
+                }
               >
                 <SelectTrigger {...controlProps}>
                   <SelectValue />
@@ -150,7 +208,8 @@ function PlanForm({
             <span className="flex items-center gap-2">
               <Checkbox
                 name="chargeOnlyWithAttendance"
-                defaultChecked={plan?.chargeOnlyWithAttendance ?? false}
+                checked={chargeOnly}
+                onCheckedChange={(checked) => setChargeOnly(checked === true)}
               />
               <span className="font-medium">
                 {translate("plan.chargeOnly")}
@@ -165,16 +224,115 @@ function PlanForm({
       <FormField
         label={translate("plan.price", { currency })}
         htmlFor="plan-price"
+        error={fieldError("price")}
       >
         <Input
           id="plan-price"
           name="price"
           required
           inputMode="decimal"
-          defaultValue={plan?.price}
+          value={price}
+          onChange={(event) => setPrice(event.target.value)}
           placeholder={translate("plan.pricePlaceholder")}
         />
       </FormField>
+      <label className="flex items-center gap-2 rounded-md border p-3 text-sm">
+        <Checkbox
+          name="isActive"
+          checked={isActive}
+          onCheckedChange={(checked) => setIsActive(checked === true)}
+        />
+        <span>
+          <span className="block font-medium">{translate("plan.active")}</span>
+          <span className="text-muted-foreground block text-xs">
+            {translate("plan.activeHint")}
+          </span>
+        </span>
+      </label>
+
+      <div className="rounded-xl border p-3">
+        <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+          <h3 className="text-sm font-medium">
+            {translate("plan.previewTitle")}
+          </h3>
+          <Badge
+            variant="secondary"
+            className={
+              isActive
+                ? "bg-success/10 text-success-text"
+                : "bg-muted text-muted-foreground"
+            }
+          >
+            {isActive
+              ? translate("plan.previewActive")
+              : translate("plan.previewInactive")}
+          </Badge>
+        </div>
+        <p className="truncate font-semibold" dir="auto">
+          {name.trim() || translate("plan.previewEmptyName")}
+        </p>
+        {description.trim() ? (
+          <p className="text-muted-foreground mt-0.5 text-xs" dir="auto">
+            {description}
+          </p>
+        ) : null}
+        <p className="mt-2 flex flex-wrap items-center gap-1.5 text-sm">
+          {planType === "RECURRING" ? (
+            <>
+              <span>{translate("planType.recurring")}</span>
+              {periodLabel ? <span>· {periodLabel}</span> : null}
+              {priceCents !== null ? (
+                <span className="font-medium tabular-nums">
+                  · {money(priceCents)}
+                </span>
+              ) : null}
+              {chargeOnly ? (
+                <Badge
+                  variant="secondary"
+                  className="bg-warning/10 text-warning-text"
+                >
+                  {translate("planType.attendanceGated")}
+                </Badge>
+              ) : null}
+            </>
+          ) : (
+            <>
+              <span>{translate("planType.oneOff")}</span>
+              {priceCents !== null ? (
+                <span className="font-medium tabular-nums">
+                  · {money(priceCents)}
+                </span>
+              ) : null}
+            </>
+          )}
+        </p>
+        {planType === "RECURRING" && chargeOnly ? (
+          <p className="text-muted-foreground mt-1 text-xs">
+            {translate("plan.gatedPreviewHint")}
+          </p>
+        ) : null}
+      </div>
+
+      {plan && plan.enrollmentCount > 0 ? (
+        <InfoCallout
+          tone="warning"
+          title={translate("plan.deleteBlockedTitle")}
+          icon={<Trash2 className="size-4" />}
+        >
+          {translate("plan.deleteBlockedBody", {
+            count: plan.enrollmentCount,
+          })}
+        </InfoCallout>
+      ) : (
+        <InfoCallout
+          tone="neutral"
+          title={translate("plan.deleteNoteTitle")}
+          icon={<Info className="size-4" />}
+        >
+          {translate("plan.deleteNoteBody")}
+        </InfoCallout>
+      )}
+
       {state && "error" in state ? (
         <p className="text-destructive-text text-sm" role="alert">
           {state.error}
@@ -185,7 +343,11 @@ function PlanForm({
           {state.message}
         </p>
       ) : null}
-      <SheetFooter className="px-0">
+      <div className="bg-background sticky bottom-0 mt-auto flex flex-wrap items-center justify-end gap-2 border-t pt-4">
+        <Button type="button" variant="outline" onClick={onClose}>
+          <X aria-hidden="true" className="size-4" />
+          {translate("plan.cancel")}
+        </Button>
         {saved ? (
           <Button type="button" onClick={onClose}>
             <CheckCircle2 aria-hidden="true" className="size-4" />
@@ -211,11 +373,7 @@ function PlanForm({
                 : translate("plan.save")}
           </SubmitButton>
         )}
-        <Button type="button" variant="outline" onClick={onClose}>
-          <X aria-hidden="true" className="size-4" />
-          {translate("plan.cancel")}
-        </Button>
-      </SheetFooter>
+      </div>
     </ActionForm>
   );
 }
@@ -241,11 +399,11 @@ export function PlanFormSheet({ mode, currency, plan }: PlanFormSheetProps) {
         {mode === "create" ? translate("plan.new") : translate("plan.edit")}
       </Button>
       <Sheet open={open} onOpenChange={onOpenChange}>
-        <SheetContent className="w-full overflow-y-auto sm:max-w-md">
+        <SheetContent className="w-full overflow-y-auto sm:max-w-lg">
           <SheetHeader>
             <SheetTitle>
               {mode === "create"
-                ? translate("plan.new")
+                ? translate("plan.newTitle")
                 : translate("plan.editTitle", { name: plan?.name ?? "" })}
             </SheetTitle>
             <SheetDescription>{translate("plan.description")}</SheetDescription>

@@ -1699,19 +1699,39 @@
       "done": "منتهي",
       "cancel": "يلغي",
       "created": "تم إنشاء الخطة.",
-      "updated": "تم تحديث الخطة."
+      "updated": "تم تحديث الخطة.",
+      "newTitle": "New membership plan",
+      "active": "Active",
+      "activeHint": "Inactive plans stay in history but are hidden from new enrollments.",
+      "typeRecurringHelp": "Recurring plans generate invoices each billing period. Turn on attendance-gated billing to charge only when the member trained in the previous period — the first invoice after enrolling always bills.",
+      "typeItemHelp": "One-off plans are manual invoice items (grading fees, uniforms, extras). They hide the billing period and attendance gate and never generate recurring invoices.",
+      "previewTitle": "Plan preview",
+      "previewEmptyName": "Untitled plan",
+      "previewActive": "Active",
+      "previewInactive": "Inactive",
+      "gatedPreviewHint": "Recurring invoices only generate if the student trained since the previous invoice; the first invoice always bills.",
+      "deleteNoteTitle": "Deleting plans",
+      "deleteNoteBody": "Disable a plan to stop new enrollments; existing enrollments keep their history. Delete is only available when no enrollment exists.",
+      "deleteBlockedTitle": "Delete unavailable",
+      "deleteBlockedBody": "{count, plural, one {This plan has # enrollment (active or historical) and cannot be deleted. Disable it instead.} other {This plan has # enrollments (active or historical) and cannot be deleted. Disable it instead.}}"
     },
     "row": {
       "deactivate": "إلغاء التنشيط",
       "activate": "فعل",
       "deleteTitle": "يمسح {name}?",
       "deleteDescription": "ستتم إزالة الخطة نهائيًا. لا يمكن حذف الخطط ذات التسجيلات.",
-      "delete": "يمسح"
+      "delete": "يمسح",
+      "deleteBlocked": "Cannot delete — {count, plural, one {# enrollment exists} other {# enrollments exist}} (active or historical). Disable it instead."
     },
     "errors": {
       "invalid": "تحقق من تفاصيل الخطة وحاول مرة أخرى.",
       "duplicate": "هناك خطة بهذا الاسم موجودة بالفعل.",
-      "hasEnrollments": "لا تزال هذه الخطة تحتوي على عمليات تسجيل، قم بإنهائها قبل حذف الخطة."
+      "hasEnrollments": "لا تزال هذه الخطة تحتوي على عمليات تسجيل، قم بإنهائها قبل حذف الخطة.",
+      "nameRequired": "Plan name is required.",
+      "nameTooLong": "Keep the plan name to 80 characters or fewer.",
+      "descriptionTooLong": "Keep the description to 500 characters or fewer.",
+      "billingPeriodRequired": "Choose a billing period for a recurring plan.",
+      "priceInvalid": "Enter a price like 89.50."
     },
     "generate": {
       "disabled": "تم تعطيل إنشاء الفاتورة التلقائية في الإعدادات → العضويات.",
