@@ -37,6 +37,9 @@ type RecordPaymentSheetProps = {
   invoiceId: string;
   invoiceNumber: number;
   balanceCents: number;
+  triggerVariant?: React.ComponentProps<typeof Button>["variant"];
+  triggerSize?: React.ComponentProps<typeof Button>["size"];
+  triggerClassName?: string;
 };
 
 function todayIsoDate(): string {
@@ -152,6 +155,9 @@ export function RecordPaymentSheet({
   invoiceId,
   invoiceNumber,
   balanceCents,
+  triggerVariant,
+  triggerSize,
+  triggerClassName,
 }: RecordPaymentSheetProps) {
   const translate = useTranslations("Memberships.invoices.record");
   const formatter = useFormatter();
@@ -159,7 +165,13 @@ export function RecordPaymentSheet({
 
   return (
     <>
-      <Button ref={triggerRef} onClick={() => setOpen(true)}>
+      <Button
+        ref={triggerRef}
+        variant={triggerVariant}
+        size={triggerSize}
+        className={triggerClassName}
+        onClick={() => setOpen(true)}
+      >
         <CreditCard aria-hidden="true" className="size-4" />
         {translate("record")}
       </Button>

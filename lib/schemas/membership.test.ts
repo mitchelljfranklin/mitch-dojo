@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  bulkInvoiceReminderSchema,
+  bulkPaymentSchema,
   enrollmentCsvRowSchema,
   membershipPlanSchema,
   paymentSchema,
@@ -94,6 +96,56 @@ describe("paymentSchema", () => {
       expect(result.data.amount).toBe(5000);
       expect(result.data.reference).toBe("TRX-1");
     }
+  });
+});
+
+describe("bulk payment and reminder schemas", () => {
+  const ids = ["inv_1", "inv_2"];
+
+  it("bounds the invoice id list and each id length", () => {
+    expect(
+      bulkInvoiceReminderSchema.safeParse({ invoiceIds: [] }).success,
+    ).toBe(false);
+    expect(
+      bulkInvoiceReminderSchema.safeParse({
+        invoiceIds: Array.from({ length: 201 }, (_, index) => `inv_${index}`),
+      }).success,
+    ).toBe(false);
+    expect(
+      bulkInvoiceReminderSchema.safeParse({ invoiceIds: ["x".repeat(65)] })
+        .success,
+    ).toBe(false);
+    expect(
+      bulkPaymentSchema.safeParse({
+        invoiceIds: ids,
+        method: "CASH",
+        paidAt: "2026-12-27",
+        reference: "",
+      }).success,
+    ).toBe(true);
+  });
+
+  it("validates payment method, date and reference length", () => {
+    const base = {
+      invoiceIds: ids,
+      method: "CASH",
+      paidAt: "2026-12-27",
+      reference: "",
+    };
+    expect(
+      bulkPaymentSchema.safeParse({ ...base, method: "CRYPTO" }).success,
+    ).toBe(false);
+    expect(
+      bulkPaymentSchema.safeParse({ ...base, paidAt: "27/12/2026" }).success,
+    ).toBe(false);
+    expect(
+      bulkPaymentSchema.safeParse({ ...base, reference: "r".repeat(121) })
+        .success,
+    ).toBe(false);
+    expect(
+      bulkPaymentSchema.safeParse({ ...base, reference: "r".repeat(120) })
+        .success,
+    ).toBe(true);
   });
 });
 

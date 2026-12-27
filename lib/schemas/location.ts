@@ -25,3 +25,7 @@ export const locationSchema = z.object({
 });
 
 export type LocationInput = z.infer<typeof locationSchema>;
+
+export const locationIdSchema = z.object({
+  locationId: z.string().trim().min(1).max(64),
+});

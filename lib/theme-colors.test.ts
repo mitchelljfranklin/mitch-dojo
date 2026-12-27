@@ -3,6 +3,7 @@
 import {
   accentForDarkBackground,
   contrastRatio,
+  fillContrastInfo,
   foregroundFor,
   relativeLuminance,
   textColorForTint,
@@ -26,6 +27,25 @@ describe("foregroundFor", () => {
   it("picks dark text on a light fill and light text on a dark fill", () => {
     expect(foregroundFor("#ffffff")).toBe("oklch(0.205 0 0)");
     expect(foregroundFor("#000000")).toBe("oklch(0.985 0 0)");
+  });
+});
+
+describe("fillContrastInfo", () => {
+  it("reports passing ratios for black and white fills", () => {
+    const black = fillContrastInfo("#000000");
+    expect(black.passesAA).toBe(true);
+    expect(black.ratio).toBeGreaterThanOrEqual(4.5);
+
+    const white = fillContrastInfo("#ffffff");
+    expect(white.passesAA).toBe(true);
+    expect(white.ratio).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it("reports a real failing ratio for a mid-tone fill instead of claiming AA", () => {
+    const mid = fillContrastInfo("#767676");
+    expect(mid.foregroundHex).toBe("#fafafa");
+    expect(mid.ratio).toBeLessThan(4.5);
+    expect(mid.passesAA).toBe(false);
   });
 });
 

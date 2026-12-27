@@ -103,4 +103,40 @@ describe.skipIf(!hasTestDatabase)("locations data layer", () => {
     const index = createdIds.indexOf(location.id);
     if (index >= 0) createdIds.splice(index, 1);
   });
+
+  it("distinguishes courses, students and missing locations on delete", async () => {
+    const location = await createLocation({
+      name: `Courseful ${suffix}`,
+      address: null,
+      phone: null,
+      email: null,
+      isActive: true,
+      sortOrder: 0,
+    });
+    createdIds.push(location.id);
+    const discipline = await prisma.discipline.create({
+      data: { name: `Location Discipline ${suffix}` },
+    });
+    try {
+      await prisma.course.create({
+        data: {
+          name: `Location Course ${suffix}`,
+          locationId: location.id,
+          disciplineId: discipline.id,
+        },
+      });
+      await expect(deleteLocation(location.id)).rejects.toThrow(
+        /courses assigned/i,
+      );
+      await prisma.course.deleteMany({ where: { locationId: location.id } });
+    } finally {
+      await prisma.course.deleteMany({ where: { locationId: location.id } });
+      await prisma.discipline
+        .delete({ where: { id: discipline.id } })
+        .catch(() => undefined);
+    }
+    await expect(deleteLocation("missing-location-id")).rejects.toThrow(
+      /not found/i,
+    );
+  });
 });

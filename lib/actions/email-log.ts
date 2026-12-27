@@ -165,8 +165,10 @@ async function regenerateTokens(
 
   // payment-due:{invoiceId} | payment-overdue:{invoiceId}
   if (
-    (type === "PAYMENTREMINDER" && parts[0] === "payment-due") ||
-    (type === "PAYMENTREMINDER" && parts[0] === "payment-overdue")
+    type === "PAYMENTREMINDER" &&
+    (parts[0] === "payment-due" ||
+      parts[0] === "payment-overdue" ||
+      parts[0] === "payment-manual")
   ) {
     const invoice = await prisma.invoice.findUnique({
       where: { id: parts[1] ?? "" },

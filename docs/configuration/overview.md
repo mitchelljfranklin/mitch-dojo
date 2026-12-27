@@ -2,13 +2,25 @@
 
 Everything runtime-configurable lives in the **Admin area**, reached via the gear button in the header (visible only to roles with any admin-area permission). The URL prefix is `/admin/*`; old `/settings` links redirect.
 
-## The 19 sections, in 7 groups
+## Admin home (`/admin`)
+
+`/admin` is a real landing page rather than a redirect. It shows:
+
+- **Settings directory** — the same permission-filtered sections as the sidebar, grouped and searchable by name, status hint or keywords (for example "currency" finds Memberships, "SMTP" finds Email), each linking straight to the section.
+- **Status hints** from live data on key cards (SMTP configured or not, active verification types, agreement documents, learning home page state, database health, scheduler state, school name).
+- **Setup checklist** — school details (name + support email), booking page copy, agreement documents, SMTP email, verification types and a published learning home page, each linking to the page that fixes it. Only items your role can access appear.
+- **Health summary** (`settings:manage`) — database probe, storage provider configuration, scheduler enabled state with its last run time, and email delivery configuration.
+- **Recent admin activity** (`audit:view`) — the latest audit-log entries with a link to the full audit log.
+
+Everything on the page is permission-filtered; a restricted role (for example a trainer with only learning access) sees only the directory card for the sections it can open, never empty boxes or greyed controls. `firstAccessibleAdminHref` remains available for direct jumps elsewhere in the app.
+
+## The 20 sections, in 7 groups
 
 | Group | Sections |
 |---|---|
 | **Workspace** | [General](./general) · [Appearance & branding](./appearance) |
 | **Storage** | [Storage](./storage) |
-| **Programs** | [Memberships](./memberships) · [Communication](./communication) · [Documents](./documents) · Verifications (see [User guide](../user-guides/verifications)) |
+| **Programs** | [Memberships](./memberships) · [Communication](./communication) · [Documents](./documents) · [Learning](./learning) · Verifications (see [User guide](../user-guides/verifications)) |
 | **Email** | [Email](./email) · [Templates](./templates) · [Campaigns](./communication#campaigns-bulk-email) · [Email log](./email-log) |
 | **Locations** | Locations (see [User guide](../user-guides/locations)) · [Calendar breaks](../user-guides/classes#calendar-breaks) |
 | **Access & security** | [Users & Roles](./users-roles) · [Sign-in & SSO](./sso) |

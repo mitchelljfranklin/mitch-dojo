@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 
-import { calendarBreakSchema } from "@/lib/schemas/location-break";
+import {
+  calendarBreakIdSchema,
+  calendarBreakSchema,
+} from "@/lib/schemas/location-break";
 
 const base = {
   name: "Christmas closure",
@@ -60,5 +63,26 @@ describe("calendarBreakSchema", () => {
   it("requires a name", () => {
     const result = calendarBreakSchema.safeParse({ ...base, name: "   " });
     expect(result.success).toBe(false);
+  });
+
+  it("bounds location ids, notes and break ids", () => {
+    expect(
+      calendarBreakSchema.safeParse({ ...base, locationId: "x".repeat(65) })
+        .success,
+    ).toBe(false);
+    expect(
+      calendarBreakSchema.safeParse({ ...base, notes: "x".repeat(501) })
+        .success,
+    ).toBe(false);
+    expect(
+      calendarBreakSchema.safeParse({ ...base, notes: "x".repeat(500) })
+        .success,
+    ).toBe(true);
+    expect(
+      calendarBreakIdSchema.safeParse({ breakId: "x".repeat(65) }).success,
+    ).toBe(false);
+    expect(calendarBreakIdSchema.safeParse({ breakId: "" }).success).toBe(
+      false,
+    );
   });
 });

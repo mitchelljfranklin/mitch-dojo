@@ -3,7 +3,16 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useActionState } from "react";
 import { useTranslations } from "next-intl";
-import { Copy, Pencil, Plus, Save, Trash2, X } from "lucide-react";
+import {
+  Copy,
+  Pencil,
+  Plus,
+  RotateCcw,
+  Save,
+  Search,
+  Trash2,
+  X,
+} from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -11,6 +20,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { EmptyState } from "@/components/empty-state";
 import { FilterBar, FilterField } from "@/components/filter-bar";
+import { InfoCallout } from "@/components/info-callout";
 import { Input } from "@/components/ui/input";
 import { FormField } from "@/components/ui/form-field";
 import {
@@ -36,6 +46,8 @@ import {
 } from "@/lib/actions/roles";
 import { useActionFeedback } from "@/hooks/use-action-feedback";
 import { useSheetTriggerFocus } from "@/hooks/use-action-sheet";
+import { filterPermissionGroups } from "@/lib/admin-roles";
+import { cn } from "@/lib/utils";
 
 export type RoleView = {
   id: string;
@@ -106,8 +118,13 @@ function PermissionMatrix({
   onToggleAll: (next: boolean) => void;
 }) {
   const translate = useTranslations("Admin.roles");
+  const [query, setQuery] = useState("");
   const allChecked = ALL_PERMISSIONS.every((key) => selected.has(key));
   const someChecked = ALL_PERMISSIONS.some((key) => selected.has(key));
+  const visibleGroups = filterPermissionGroups(PERMISSION_GROUPS, query, {
+    groupLabel: (resource) => translate(`groups.${resource}`),
+    permissionLabel: (key) => translate(`permissions.${key}`),
+  });
 
   return (
     <div className="grid gap-4">
@@ -119,43 +136,75 @@ function PermissionMatrix({
         {translate("editor.selectAll")}
       </label>
 
-      <div className="grid gap-3">
-        {PERMISSION_GROUPS.map((group) => {
-          const keys = group.permissions.map((permission) => permission.key);
-          const groupChecked = keys.every((key) => selected.has(key));
-          const groupSome = keys.some((key) => selected.has(key));
-          return (
-            <div
-              key={group.resource}
-              className="border-border/60 grid gap-2 rounded-md border p-3"
-            >
-              <label className="flex items-center gap-2 text-sm font-medium">
-                <Checkbox
-                  checked={checkboxState(groupChecked, groupSome)}
-                  onCheckedChange={(value) =>
-                    onToggleGroup(keys, value === true)
-                  }
-                />
-                {translate(`groups.${group.resource}`)}
-              </label>
-              <div className="grid gap-2 ps-6 sm:grid-cols-2">
-                {group.permissions.map((permission) => (
-                  <label
-                    key={permission.key}
-                    className="flex items-center gap-2 text-sm"
-                  >
-                    <Checkbox
-                      checked={selected.has(permission.key)}
-                      onCheckedChange={() => onToggle(permission.key)}
-                    />
-                    {translate(`permissions.${permission.key}`)}
-                  </label>
-                ))}
-              </div>
-            </div>
-          );
-        })}
+      <div className="relative">
+        <Search
+          aria-hidden="true"
+          className="text-muted-foreground pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2"
+        />
+        <Input
+          type="search"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          placeholder={translate("editor.searchPlaceholder")}
+          aria-label={translate("editor.searchAria")}
+          className="ps-9"
+        />
       </div>
+
+      {visibleGroups.length === 0 ? (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border p-3 text-sm">
+          <span className="text-muted-foreground">
+            {translate("editor.noMatch")}
+          </span>
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            onClick={() => setQuery("")}
+          >
+            <RotateCcw aria-hidden="true" className="size-4" />
+            {translate("editor.clearSearch")}
+          </Button>
+        </div>
+      ) : (
+        <div className="grid gap-3">
+          {visibleGroups.map((group) => {
+            const keys = group.permissions.map((permission) => permission.key);
+            const groupChecked = keys.every((key) => selected.has(key));
+            const groupSome = keys.some((key) => selected.has(key));
+            return (
+              <div
+                key={group.resource}
+                className="border-border/60 grid gap-2 rounded-md border p-3"
+              >
+                <label className="flex items-center gap-2 text-sm font-medium">
+                  <Checkbox
+                    checked={checkboxState(groupChecked, groupSome)}
+                    onCheckedChange={(value) =>
+                      onToggleGroup(keys, value === true)
+                    }
+                  />
+                  {translate(`groups.${group.resource}`)}
+                </label>
+                <div className="grid gap-2 ps-6 sm:grid-cols-2">
+                  {group.permissions.map((permission) => (
+                    <label
+                      key={permission.key}
+                      className="flex items-center gap-2 text-sm"
+                    >
+                      <Checkbox
+                        checked={selected.has(permission.key)}
+                        onCheckedChange={() => onToggle(permission.key)}
+                      />
+                      {translate(`permissions.${permission.key}`)}
+                    </label>
+                  ))}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }
@@ -322,7 +371,11 @@ export function RolesManager({ roles }: { roles: RoleView[] }) {
   const filtered = useMemo(() => {
     const term = query.trim().toLowerCase();
     if (!term) return roles;
-    return roles.filter((role) => role.name.toLowerCase().includes(term));
+    return roles.filter((role) =>
+      [role.name, role.description ?? ""].some((value) =>
+        value.toLowerCase().includes(term),
+      ),
+    );
   }, [roles, query]);
 
   return (
@@ -356,38 +409,60 @@ export function RolesManager({ roles }: { roles: RoleView[] }) {
         </FilterField>
       </FilterBar>
 
+      <InfoCallout tone="neutral" title={translate("seededTitle")}>
+        {translate("seededBody")}
+      </InfoCallout>
+
       {filtered.length === 0 ? (
         <EmptyState icon="generic" title={translate("noMatch")} compact />
       ) : (
-        <div className="border-border/60 flex flex-col divide-y rounded-lg border">
+        <div className="grid gap-4 md:grid-cols-2">
           {filtered.map((role) => (
-            <div
+            <article
               key={role.id}
-              className="flex flex-wrap items-center justify-between gap-3 p-3"
+              className="bg-card flex min-w-0 flex-col gap-3 rounded-xl border p-4 shadow-sm"
             >
-              <button
-                type="button"
-                onClick={(event) => {
-                  rememberTrigger(event.currentTarget);
-                  setEditing(role);
-                }}
-                className="hover:text-primary-text focus-visible:ring-ring/50 flex min-w-0 flex-1 flex-col items-start gap-1 rounded-md text-start outline-none focus-visible:ring-2"
-              >
-                <span className="flex flex-wrap items-center gap-2 text-sm font-medium">
-                  {roleLabel(role.name)}
-                  {role.isSystem ? (
-                    <Badge variant="outline" className="text-xs">
-                      {translate("system")}
-                    </Badge>
-                  ) : null}
-                  <span className="text-muted-foreground text-xs font-normal">
-                    {translate("userCount", { count: role.userCount })}
-                  </span>
+              <div className="flex flex-wrap items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h3 className="text-sm font-semibold">
+                      <button
+                        type="button"
+                        onClick={(event) => {
+                          rememberTrigger(event.currentTarget);
+                          setEditing(role);
+                        }}
+                        className="hover:text-primary-text focus-visible:ring-ring/50 rounded-md text-start outline-none focus-visible:ring-2"
+                      >
+                        {roleLabel(role.name)}
+                      </button>
+                    </h3>
+                    {role.isSystem ? (
+                      <Badge variant="outline" className="text-xs">
+                        {translate("system")}
+                      </Badge>
+                    ) : null}
+                  </div>
+                  <p
+                    className={cn(
+                      "mt-0.5 text-xs",
+                      role.description
+                        ? "text-muted-foreground"
+                        : "text-muted-foreground italic",
+                    )}
+                    dir="auto"
+                  >
+                    {role.description ?? translate("noDescription")}
+                  </p>
+                </div>
+                <span className="text-muted-foreground shrink-0 text-xs">
+                  {translate("userCount", { count: role.userCount })}
                 </span>
-                <PermissionSummary permissions={role.permissions} />
-              </button>
+              </div>
 
-              <div className="flex shrink-0 flex-wrap items-center gap-1">
+              <PermissionSummary permissions={role.permissions} />
+
+              <div className="mt-auto flex flex-wrap items-center gap-1 border-t pt-2">
                 <Button
                   type="button"
                   size="sm"
@@ -407,7 +482,7 @@ export function RolesManager({ roles }: { roles: RoleView[] }) {
                     {translate("duplicate")}
                   </Button>
                 </form>
-                {!role.isSystem ? (
+                {!role.isSystem && role.userCount === 0 ? (
                   <form id={`delete-role-${role.id}`} action={deleteRoleAction}>
                     <input type="hidden" name="roleId" value={role.id} />
                     <ConfirmDialog
@@ -425,8 +500,13 @@ export function RolesManager({ roles }: { roles: RoleView[] }) {
                     </ConfirmDialog>
                   </form>
                 ) : null}
+                {!role.isSystem && role.userCount > 0 ? (
+                  <span className="text-muted-foreground ms-1 text-xs">
+                    {translate("deleteBlocked")}
+                  </span>
+                ) : null}
               </div>
-            </div>
+            </article>
           ))}
         </div>
       )}

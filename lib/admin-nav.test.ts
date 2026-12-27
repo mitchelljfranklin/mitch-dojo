@@ -9,6 +9,7 @@ import {
   canAccessAdminArea,
   firstAccessibleAdminHref,
   findAdminSectionByHref,
+  listAccessibleAdminGroups,
   listAccessibleAdminSections,
 } from "@/lib/admin-nav";
 import { ALL_PERMISSIONS, PERMISSIONS } from "@/lib/permissions";
@@ -82,6 +83,29 @@ describe("admin nav definition", () => {
     expect(accessible.map((section) => section.href)).toEqual(["/admin/users"]);
   });
 
+  it("groups accessible sections and drops empty groups", () => {
+    const auditGroups = listAccessibleAdminGroups([PERMISSIONS.AUDIT_VIEW]);
+    expect(auditGroups.map((group) => group.labelKey)).toEqual([
+      "email",
+      "platform",
+    ]);
+    expect(
+      auditGroups.flatMap((group) =>
+        group.sections.map((section) => section.href),
+      ),
+    ).toEqual(["/admin/email-log", "/admin/audit"]);
+
+    const trainerGroups = listAccessibleAdminGroups([
+      PERMISSIONS.LEARNING_VIEW,
+    ]);
+    expect(trainerGroups).toHaveLength(1);
+    expect(trainerGroups[0]!.sections.map((section) => section.href)).toEqual([
+      "/admin/learning",
+    ]);
+
+    expect(listAccessibleAdminGroups([])).toEqual([]);
+  });
+
   it("denies the whole area with no admin permissions", () => {
     expect(
       listAccessibleAdminSections([PERMISSIONS.PROFILE_VIEW]),
@@ -101,6 +125,19 @@ describe("admin nav definition", () => {
   it("keeps group labels unique", () => {
     const labels = ADMIN_SECTION_GROUPS.map((group) => group.labelKey);
     expect(new Set(labels).size).toBe(labels.length);
+  });
+
+  it("provides directory keywords for common search terms", () => {
+    expect(findAdminSectionByHref("/admin/memberships")?.keywords).toContain(
+      "currency",
+    );
+    expect(findAdminSectionByHref("/admin/memberships")?.keywords).toContain(
+      "billing",
+    );
+    expect(findAdminSectionByHref("/admin/email")?.keywords).toContain("smtp");
+    expect(findAdminSectionByHref("/admin/documents")?.keywords).toContain(
+      "agreement",
+    );
   });
 
   it("has a translated group and section label in every catalog", () => {

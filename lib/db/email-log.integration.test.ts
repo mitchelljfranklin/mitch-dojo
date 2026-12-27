@@ -3,6 +3,8 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { prisma } from "@/lib/prisma";
 import {
   getEmailLogById,
+  getEmailLogStatusCounts,
+  getEmailLogSummary,
   getFailedEmailCount,
   listEmailLogs,
 } from "@/lib/db/email-log";
@@ -178,5 +180,16 @@ describe.skipIf(!hasTestDatabase)("failed email count", () => {
     const count = await getFailedEmailCount();
     // bob (1.5h ago, FAILED) counts; carol (48h ago, FAILED) does not.
     expect(count).toBeGreaterThanOrEqual(1);
+  });
+
+  it("builds the summary strip and status tab counts", async () => {
+    const summary = await getEmailLogSummary();
+    expect(summary).toEqual({ failedLast24h: 1, failedTotal: 2, sentTotal: 1 });
+
+    const allCounts = await getEmailLogStatusCounts({});
+    expect(allCounts).toEqual({ all: 3, failed: 2, sent: 1 });
+
+    const byType = await getEmailLogStatusCounts({ type: "PAYMENTREMINDER" });
+    expect(byType).toEqual({ all: 1, failed: 1, sent: 0 });
   });
 });

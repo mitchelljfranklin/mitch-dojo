@@ -16,6 +16,7 @@ export const calendarBreakSchema = z
     locationId: z
       .string()
       .trim()
+      .max(64)
       .optional()
       .default("")
       .transform((value) => (value.length > 0 ? value : null)),
@@ -24,6 +25,7 @@ export const calendarBreakSchema = z
     notes: z
       .string()
       .trim()
+      .max(500)
       .optional()
       .default("")
       .transform((value) => (value.length > 0 ? value : null)),
@@ -34,3 +36,31 @@ export const calendarBreakSchema = z
   });
 
 export type CalendarBreakInput = z.infer<typeof calendarBreakSchema>;
+
+export const calendarBreakIdSchema = z.object({
+  breakId: z.string().trim().min(1).max(64),
+});
+
+export const calendarBreakImpactSchema = z
+  .object({
+    breakId: z
+      .string()
+      .trim()
+      .max(64)
+      .optional()
+      .default("")
+      .transform((value) => (value.length > 0 ? value : null)),
+    locationId: z
+      .string()
+      .trim()
+      .max(64)
+      .optional()
+      .default("")
+      .transform((value) => (value.length > 0 ? value : null)),
+    startDate: isoDate,
+    endDate: isoDate,
+  })
+  .refine((input) => input.startDate <= input.endDate, {
+    message: "endBeforeStart",
+    path: ["endDate"],
+  });

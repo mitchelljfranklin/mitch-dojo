@@ -1,15 +1,15 @@
+import NextLink from "next/link";
 import type { Metadata } from "next";
-import { getTranslations } from "next-intl/server";
-import { Receipt, RotateCcw } from "lucide-react";
+import { getFormatter, getTranslations } from "next-intl/server";
+import { Download, Receipt, RotateCcw } from "lucide-react";
 
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { FlashToast } from "@/components/flash-toast";
 import { PageHeader } from "@/components/page-header";
-import { SectionCard } from "@/components/section-card";
 import { FilterBar, FilterField } from "@/components/filter-bar";
+import { InfoCallout } from "@/components/info-callout";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/components/ui/link";
-import { TableFrame } from "@/components/data-table-shell";
 import { EmptyState } from "@/components/empty-state";
 import { Pagination } from "@/components/pagination";
 import { AutoSubmitSelect } from "@/components/auto-submit-select";
@@ -20,12 +20,15 @@ import { requirePermission } from "@/lib/auth";
 import { PERMISSIONS, hasPermission } from "@/lib/permissions";
 import { parseIdParam, parsePageParam } from "@/lib/query-params";
 import {
+  getInvoiceStatusCounts,
+  getOverdueInvoiceBreakdown,
   listInvoices,
   listActivePlansForSelection,
 } from "@/lib/db/memberships";
 import { listAssignableLocations } from "@/lib/db/locations";
 import { listInvoiceableStudents } from "@/lib/db/students";
 import { getMembershipsSettings } from "@/lib/settings";
+import { cn } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
@@ -33,6 +36,8 @@ export async function generateMetadata(): Promise<Metadata> {
   const translate = await getTranslations("Memberships.invoices");
   return { title: translate("metaTitle") };
 }
+
+type InvoiceStatusKey = "ALL" | "OPEN" | "OVERDUE" | "PAID" | "VOID";
 
 type InvoicesPageProps = {
   searchParams: Promise<Record<string, string | undefined>>;
@@ -46,6 +51,7 @@ export default async function InvoicesPage({
   const { currency } = await getMembershipsSettings();
   const translate = await getTranslations("Memberships.invoices");
   const translateMemberships = await getTranslations("Memberships");
+  const formatter = await getFormatter();
 
   const query = await searchParams;
   const statusFilter =
@@ -56,7 +62,7 @@ export default async function InvoicesPage({
       : undefined;
   const overdueOnly = query.status === "OVERDUE";
   const studentId = parseIdParam(query.studentId);
-  const search = query.q?.trim() ?? "";
+  const search = (query.q ?? "").trim().slice(0, 120);
   const page = parsePageParam(query.page);
 
   const [invoiceStudents, invoicePlans, allLocations] = await Promise.all([
@@ -72,16 +78,23 @@ export default async function InvoicesPage({
       ? requestedLocationId
       : undefined;
 
-  const { rows, total } = await listInvoices(
-    {
-      status: overdueOnly ? undefined : statusFilter,
-      overdueOnly,
-      studentId,
-      studentName: search,
-      locationId: locationFilter,
-    },
-    page,
-  );
+  const baseFilters = {
+    studentId,
+    studentName: search,
+    locationId: locationFilter,
+  };
+  const [{ rows, total }, counts, overdue] = await Promise.all([
+    listInvoices(
+      {
+        ...baseFilters,
+        status: overdueOnly ? undefined : statusFilter,
+        overdueOnly,
+      },
+      page,
+    ),
+    getInvoiceStatusCounts(baseFilters),
+    getOverdueInvoiceBreakdown(baseFilters),
+  ]);
 
   const rowsView: InvoiceRowView[] = rows.map((invoice) => ({
     id: invoice.id,
@@ -101,6 +114,48 @@ export default async function InvoicesPage({
     search || statusFilter || overdueOnly || studentId || locationFilter,
   );
 
+  const activeTab: InvoiceStatusKey = overdueOnly
+    ? "OVERDUE"
+    : (statusFilter ?? "ALL");
+
+  function tabHref(status: InvoiceStatusKey): string {
+    const params = new URLSearchParams();
+    if (search) params.set("q", search);
+    if (studentId) params.set("studentId", studentId);
+    if (locationFilter) params.set("location", locationFilter);
+    if (status !== "ALL") params.set("status", status);
+    const queryString = params.toString();
+    return queryString
+      ? `/memberships/invoices?${queryString}`
+      : "/memberships/invoices";
+  }
+
+  const tabs: { key: InvoiceStatusKey; label: string; count: number }[] = [
+    { key: "ALL", label: translate("tabs.all"), count: counts.all },
+    { key: "OPEN", label: translate("filters.open"), count: counts.open },
+    {
+      key: "OVERDUE",
+      label: translate("filters.overdue"),
+      count: counts.overdue,
+    },
+    { key: "PAID", label: translate("filters.paid"), count: counts.paid },
+    { key: "VOID", label: translate("filters.void"), count: counts.void },
+  ];
+
+  const exportParams = new URLSearchParams();
+  if (overdueOnly) exportParams.set("status", "OVERDUE");
+  else if (statusFilter) exportParams.set("status", statusFilter);
+  if (search) exportParams.set("q", search);
+  if (studentId) exportParams.set("studentId", studentId);
+  if (locationFilter) exportParams.set("location", locationFilter);
+  const exportQuery = exportParams.toString();
+  const exportHref = `/api/memberships/invoices/export${exportQuery ? `?${exportQuery}` : ""}`;
+
+  const overdueAmount = formatter.number(overdue.totalBalanceCents / 100, {
+    style: "currency",
+    currency,
+  });
+
   return (
     <div className="flex flex-col gap-6">
       <Breadcrumbs
@@ -117,16 +172,88 @@ export default async function InvoicesPage({
         title={translate("title")}
         description={translate("subtitle", { count: total })}
         actions={
-          canEdit ? (
-            <NewInvoiceSheet
-              currency={currency}
-              students={invoiceStudents}
-              plans={invoicePlans}
-              locations={invoiceLocations}
-            />
-          ) : undefined
+          <>
+            <Button asChild variant="outline">
+              <a href={exportHref} download>
+                <Download aria-hidden="true" className="size-4" />
+                {translate("exportCsv")}
+              </a>
+            </Button>
+            {canEdit ? (
+              <NewInvoiceSheet
+                currency={currency}
+                students={invoiceStudents}
+                plans={invoicePlans}
+                locations={invoiceLocations}
+              />
+            ) : null}
+          </>
         }
       />
+
+      {overdue.invoiceCount > 0 ? (
+        <InfoCallout tone="warning" title={translate("overdue.title")}>
+          <p>
+            {translate("overdue.summary", {
+              amount: overdueAmount,
+              count: overdue.memberCount,
+              days: overdue.oldestDaysOverdue,
+            })}
+          </p>
+          {overdue.topOverdue.length > 0 ? (
+            <p className="mt-1 text-xs">
+              {translate("overdue.topLabel")}{" "}
+              {overdue.topOverdue
+                .map((item) =>
+                  translate("overdue.item", {
+                    student: item.studentName,
+                    number: item.number,
+                    days: item.daysOverdue,
+                    amount: formatter.number(item.balanceCents / 100, {
+                      style: "currency",
+                      currency,
+                    }),
+                  }),
+                )
+                .join(", ")}
+            </p>
+          ) : null}
+        </InfoCallout>
+      ) : null}
+
+      <nav
+        aria-label={translate("tabs.aria")}
+        className="border-border/60 flex flex-wrap items-center gap-1 border-b pb-2"
+      >
+        {tabs.map((tab) => {
+          const isActive = tab.key === activeTab;
+          return (
+            <NextLink
+              key={tab.key}
+              href={tabHref(tab.key)}
+              aria-current={isActive ? "page" : undefined}
+              className={cn(
+                "focus-visible:ring-ring/50 inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium outline-none focus-visible:ring-2",
+                isActive
+                  ? "bg-primary text-primary-foreground"
+                  : "text-muted-foreground hover:bg-muted hover:text-foreground",
+              )}
+            >
+              {tab.label}
+              <span
+                className={cn(
+                  "rounded-full px-1.5 text-xs tabular-nums",
+                  isActive
+                    ? "bg-primary-foreground/20"
+                    : "bg-muted text-muted-foreground",
+                )}
+              >
+                {tab.count}
+              </span>
+            </NextLink>
+          );
+        })}
+      </nav>
 
       <FilterBar>
         <SearchInput
@@ -138,26 +265,9 @@ export default async function InvoicesPage({
           {studentId ? (
             <input type="hidden" name="studentId" value={studentId} />
           ) : null}
-          <FilterField
-            label={translate("filters.statusAria")}
-            htmlFor="invoices-status"
-            className="w-40"
-          >
-            <AutoSubmitSelect
-              key={`status-${overdueOnly ? "OVERDUE" : (statusFilter ?? "ALL")}`}
-              id="invoices-status"
-              name="status"
-              defaultValue={overdueOnly ? "OVERDUE" : (statusFilter ?? "ALL")}
-              ariaLabel={translate("filters.statusAria")}
-              options={[
-                { value: "ALL", label: translate("filters.allStatuses") },
-                { value: "OPEN", label: translate("filters.open") },
-                { value: "OVERDUE", label: translate("filters.overdue") },
-                { value: "PAID", label: translate("filters.paid") },
-                { value: "VOID", label: translate("filters.void") },
-              ]}
-            />
-          </FilterField>
+          {activeTab !== "ALL" ? (
+            <input type="hidden" name="status" value={activeTab} />
+          ) : null}
           <FilterField
             label={translate("filters.locationAria")}
             htmlFor="invoices-location"
@@ -199,15 +309,7 @@ export default async function InvoicesPage({
           }
         />
       ) : (
-        <SectionCard flush>
-          <TableFrame embedded>
-            <InvoicesTable
-              rows={rowsView}
-              currency={currency}
-              canEdit={canEdit}
-            />
-          </TableFrame>
-        </SectionCard>
+        <InvoicesTable rows={rowsView} currency={currency} canEdit={canEdit} />
       )}
 
       <Pagination page={page} pageSize={25} totalCount={total} />

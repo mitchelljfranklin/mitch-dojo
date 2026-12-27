@@ -114,8 +114,13 @@ export function formatResponseValue(value: unknown): string {
   return String(value);
 }
 
+// Neutralise spreadsheet formula injection before CSV quoting: a cell that
+// starts with =, +, -, @, tab or CR would otherwise be evaluated by Excel /
+// Sheets when the export is opened. Prefixing an apostrophe makes it text.
 export function csvEscape(value: unknown): string {
-  return `"${String(value ?? "").replaceAll('"', '""')}"`;
+  let text = String(value ?? "");
+  if (/^[=+\-@\t\r]/.test(text)) text = `'${text}`;
+  return `"${text.replaceAll('"', '""')}"`;
 }
 
 /**

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useActionState } from "react";
+import NextLink from "next/link";
 import { useFormatter, useTranslations } from "next-intl";
 import {
   Ban,
@@ -15,12 +16,14 @@ import {
   X,
 } from "lucide-react";
 
+import { ActionForm } from "@/components/action-form";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { DataTableShell, TableFrame } from "@/components/data-table-shell";
 import { EmptyState } from "@/components/empty-state";
+import { InfoCallout } from "@/components/info-callout";
 import { FilterBar, FilterField } from "@/components/filter-bar";
 import { Input } from "@/components/ui/input";
 import {
@@ -58,7 +61,17 @@ import {
 } from "@/lib/actions/users";
 import { useActionFeedback } from "@/hooks/use-action-feedback";
 import { useSheetTriggerFocus } from "@/hooks/use-action-sheet";
-import { SYSTEM_ROLE_NAMES } from "@/lib/permissions";
+import { useUrlFilters } from "@/hooks/use-url-filters";
+import {
+  filterStaffAccounts,
+  parseStaffStatusFilter,
+  type StaffStatusFilter,
+} from "@/lib/admin-users";
+import {
+  PERMISSION_GROUPS,
+  SYSTEM_ROLE_NAMES,
+  summarizeRolePermissions,
+} from "@/lib/permissions";
 
 export type UserView = {
   id: string;
@@ -71,9 +84,28 @@ export type UserView = {
   hasLocalPassword: boolean;
 };
 
-type RoleOption = { id: string; name: string };
+export type RoleOption = {
+  id: string;
+  name: string;
+  permissions: string[];
+};
 
 const initialState: UserActionState = undefined;
+
+const STAFF_FILTER_DEFAULTS: { q: string; status: StaffStatusFilter } = {
+  q: "",
+  status: "",
+};
+
+function normalizeStaffFilters(values: { q: string; status: string }): {
+  q: string;
+  status: StaffStatusFilter;
+} {
+  return {
+    q: values.q,
+    status: parseStaffStatusFilter(values.status),
+  };
+}
 
 type EditorTarget = UserView | "new";
 
@@ -104,7 +136,7 @@ function NewUserForm({
   const defaultRole = roles.find((role) => role.name === "Trainer") ?? roles[0];
 
   return (
-    <form action={formAction} className="flex flex-1 flex-col gap-4 px-4">
+    <ActionForm action={formAction} className="flex flex-1 flex-col gap-4 px-4">
       <FormField label={translate("name")} htmlFor="new-name">
         <Input id="new-name" name="name" required />
       </FormField>
@@ -137,6 +169,11 @@ function NewUserForm({
           </Select>
         )}
       </FormField>
+      {state && !state.ok ? (
+        <p className="text-destructive-text text-sm" role="alert">
+          {state.message}
+        </p>
+      ) : null}
       <SheetFooter className="px-0">
         <SubmitButton
           type="submit"
@@ -151,7 +188,7 @@ function NewUserForm({
           {translate("cancel")}
         </Button>
       </SheetFooter>
-    </form>
+    </ActionForm>
   );
 }
 
@@ -172,16 +209,47 @@ function EditUserForm({
   const systemRoleNames = new Set<string>(Object.values(SYSTEM_ROLE_NAMES));
   const roleLabel = (name: string) =>
     systemRoleNames.has(name) ? translateRoles(`systemRoles.${name}`) : name;
+  const [selectedRoleId, setSelectedRoleId] = useState(user.roleId);
+  const [roleState, roleFormAction, rolePending] = useActionState(
+    changeRoleAction,
+    initialState,
+  );
+  useActionFeedback(roleState);
+  const [toggleState, toggleFormAction, togglePending] = useActionState(
+    toggleUserAction,
+    initialState,
+  );
+  useActionFeedback(toggleState);
+  const [resetState, resetFormAction, resetPending] = useActionState(
+    resetPasswordAction,
+    initialState,
+  );
+  useActionFeedback(resetState);
+  const [deleteState, deleteFormAction, deletePending] = useActionState(
+    deleteUserAction,
+    initialState,
+  );
+  useActionFeedback(deleteState);
+  const selectedRole =
+    roles.find((role) => role.id === selectedRoleId) ??
+    roles.find((role) => role.id === user.roleId);
+  const selectedPermissions = selectedRole?.permissions ?? [];
+  const effectiveSummary = summarizeRolePermissions(selectedPermissions).filter(
+    (group) => group.coverage !== "none",
+  );
+  const selectedRoleName = selectedRole ? roleLabel(selectedRole.name) : null;
+
   return (
-    <div className="flex flex-1 flex-col gap-6 px-4">
-      <div className="grid gap-2">
+    <div className="flex flex-1 flex-col gap-4 px-4">
+      <section className="border-border/60 grid gap-2 rounded-lg border p-3">
         <Label htmlFor={`role-${user.id}`}>{translate("role")}</Label>
-        <form
-          action={changeRoleAction}
+        <ActionForm
+          action={roleFormAction}
           className="flex flex-wrap items-center gap-2"
         >
           <input type="hidden" name="userId" value={user.id} />
-          <Select key={user.roleId} name="roleId" defaultValue={user.roleId}>
+          <input type="hidden" name="roleId" value={selectedRoleId} />
+          <Select value={selectedRoleId} onValueChange={setSelectedRoleId}>
             <SelectTrigger id={`role-${user.id}`} className="min-w-0 flex-1">
               <SelectValue />
             </SelectTrigger>
@@ -197,59 +265,94 @@ function EditUserForm({
             type="submit"
             size="sm"
             variant="secondary"
+            pending={rolePending}
+            disabled={rolePending}
             icon={<Save aria-hidden="true" className="size-4" />}
           >
             {translate("save")}
           </SubmitButton>
-        </form>
-      </div>
+        </ActionForm>
+        <p className="text-muted-foreground text-xs">{translate("roleHint")}</p>
+        {roleState && !roleState.ok ? (
+          <p className="text-destructive-text text-sm" role="alert">
+            {roleState.message}
+          </p>
+        ) : null}
+      </section>
 
-      <div className="grid gap-2">
+      <section className="border-border/60 grid gap-2 rounded-lg border p-3">
         <h3 className="text-sm font-medium">{translate("access")}</h3>
-        <form id={`toggle-user-${user.id}`} action={toggleUserAction}>
-          <input type="hidden" name="userId" value={user.id} />
-          <input
-            type="hidden"
-            name="disabled"
-            value={user.disabled ? "false" : "true"}
-          />
-          {user.disabled ? (
-            <SubmitButton
-              type="submit"
-              size="sm"
-              variant="secondary"
-              icon={<CheckCircle2 aria-hidden="true" className="size-4" />}
-            >
-              {translate("enable")}
-            </SubmitButton>
-          ) : (
-            <ConfirmDialog
-              title={translate("disableTitle")}
-              description={translate("disableDescription", {
-                name: user.name,
-              })}
-              confirmLabel={translate("disableSignIn")}
-              formId={`toggle-user-${user.id}`}
-            >
-              <Button type="button" size="sm" variant="secondary">
-                <Ban aria-hidden="true" className="size-4" />
-                {translate("disableSignIn")}
-              </Button>
-            </ConfirmDialog>
-          )}
-        </form>
-      </div>
+        {isSelf ? (
+          <p className="text-muted-foreground text-xs">
+            {translate("selfDisableHint")}
+          </p>
+        ) : (
+          <ActionForm id={`toggle-user-${user.id}`} action={toggleFormAction}>
+            <input type="hidden" name="userId" value={user.id} />
+            <input
+              type="hidden"
+              name="disabled"
+              value={user.disabled ? "false" : "true"}
+            />
+            {user.disabled ? (
+              <SubmitButton
+                type="submit"
+                size="sm"
+                variant="secondary"
+                pending={togglePending}
+                disabled={togglePending}
+                icon={<CheckCircle2 aria-hidden="true" className="size-4" />}
+              >
+                {translate("enable")}
+              </SubmitButton>
+            ) : (
+              <ConfirmDialog
+                title={translate("disableTitle")}
+                description={translate("disableDescription", {
+                  name: user.name,
+                })}
+                confirmLabel={translate("disableSignIn")}
+                confirmDisabled={togglePending}
+                formId={`toggle-user-${user.id}`}
+              >
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="secondary"
+                  disabled={togglePending}
+                >
+                  <Ban aria-hidden="true" className="size-4" />
+                  {translate("disableSignIn")}
+                </Button>
+              </ConfirmDialog>
+            )}
+          </ActionForm>
+        )}
+        {!isSelf ? (
+          <p className="text-muted-foreground text-xs">
+            {translate("accessHint")}
+          </p>
+        ) : null}
+        {toggleState && !toggleState.ok ? (
+          <p className="text-destructive-text text-sm" role="alert">
+            {toggleState.message}
+          </p>
+        ) : null}
+      </section>
 
-      <div className="grid gap-2">
+      <section className="border-border/60 grid gap-2 rounded-lg border p-3">
         <h3 className="text-sm font-medium">{translate("signInMethod")}</h3>
+        <p className="text-muted-foreground text-xs">
+          {translate("signInHint")}
+        </p>
         <div className="flex flex-wrap items-center gap-2">
           <Badge variant={user.hasLocalPassword ? "secondary" : "outline"}>
             {user.hasLocalPassword ? translate("local") : translate("sso")}
           </Badge>
           {user.hasLocalPassword ? (
-            <form
+            <ActionForm
               id={`reset-password-${user.id}`}
-              action={resetPasswordAction}
+              action={resetFormAction}
               className="flex w-full flex-wrap items-end gap-2"
             >
               <input type="hidden" name="userId" value={user.id} />
@@ -266,6 +369,7 @@ function EditUserForm({
                   type="password"
                   autoComplete="new-password"
                   minLength={12}
+                  required
                 />
               </div>
               <ConfirmDialog
@@ -275,26 +379,90 @@ function EditUserForm({
                 })}
                 confirmLabel={translate("reset")}
                 variant="default"
+                confirmDisabled={resetPending}
                 formId={`reset-password-${user.id}`}
               >
-                <Button type="button" size="sm" variant="secondary">
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="secondary"
+                  disabled={resetPending}
+                >
                   <RotateCcw aria-hidden="true" className="size-4" />
                   {translate("reset")}
                 </Button>
               </ConfirmDialog>
-            </form>
+            </ActionForm>
           ) : (
             <p className="text-muted-foreground text-xs">
               {translate("ssoHint")}
             </p>
           )}
         </div>
-      </div>
+        {resetState && !resetState.ok ? (
+          <p className="text-destructive-text text-sm" role="alert">
+            {resetState.message}
+          </p>
+        ) : null}
+      </section>
+
+      <section className="border-border/60 grid gap-2 rounded-lg border p-3">
+        <div>
+          <h3 className="text-sm font-medium">{translate("effectiveTitle")}</h3>
+          <p className="text-muted-foreground text-xs">
+            {translate("effectiveHint")}
+            {selectedRoleName ? ` · ${selectedRoleName}` : ""}
+          </p>
+        </div>
+        {effectiveSummary.length === 0 ? (
+          <p className="text-muted-foreground text-xs">
+            {translate("effectiveNone")}
+          </p>
+        ) : (
+          <ul className="grid gap-1.5">
+            {effectiveSummary.map((group) => (
+              <li
+                key={group.resource}
+                className="flex items-start justify-between gap-3 text-sm"
+              >
+                <span className="min-w-0">
+                  <span className="block">
+                    {translateRoles(`groups.${group.resource}`)}
+                  </span>
+                  <span className="text-muted-foreground block text-xs">
+                    {PERMISSION_GROUPS.find(
+                      (definition) => definition.resource === group.resource,
+                    )
+                      ?.permissions.filter((permission) =>
+                        selectedPermissions.includes(permission.key),
+                      )
+                      .map((permission) =>
+                        translateRoles(`permissions.${permission.key}`),
+                      )
+                      .join(", ")}
+                  </span>
+                </span>
+                <Badge
+                  variant="secondary"
+                  className="shrink-0 text-xs tabular-nums"
+                >
+                  {translate("effectiveCount", {
+                    granted: group.granted,
+                    total: group.total,
+                  })}
+                </Badge>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
 
       {!isSelf ? (
-        <div className="border-border/60 grid gap-2 border-t pt-4">
-          <h3 className="text-sm font-medium">{translate("danger")}</h3>
-          <form id={`delete-user-${user.id}`} action={deleteUserAction}>
+        <section className="border-destructive/30 bg-destructive/5 grid gap-2 rounded-lg border p-3">
+          <h3 className="text-destructive-text text-sm font-medium">
+            {translate("danger")}
+          </h3>
+          <ActionForm id={`delete-user-${user.id}`} action={deleteFormAction}>
             <input type="hidden" name="userId" value={user.id} />
             <ConfirmDialog
               title={translate("deleteTitle")}
@@ -302,18 +470,33 @@ function EditUserForm({
                 name: user.name,
               })}
               confirmLabel={translate("confirmDelete")}
+              confirmDisabled={deletePending}
               formId={`delete-user-${user.id}`}
             >
-              <Button type="button" size="sm" variant="destructive">
+              <Button
+                type="button"
+                size="sm"
+                variant="destructive"
+                disabled={deletePending}
+              >
                 <Trash2 aria-hidden="true" className="size-4" />
                 {translate("deleteUser")}
               </Button>
             </ConfirmDialog>
-          </form>
-        </div>
+          </ActionForm>
+          {deleteState && !deleteState.ok ? (
+            <p className="text-destructive-text text-sm" role="alert">
+              {deleteState.message}
+            </p>
+          ) : null}
+        </section>
       ) : null}
 
-      <SheetFooter className="px-0">
+      <SheetFooter className="bg-card/95 sticky bottom-0 z-10 -mx-4 mt-auto border-t px-4 py-3 backdrop-blur">
+        <Button type="button" variant="outline" onClick={onClose}>
+          <X aria-hidden="true" className="size-4" />
+          {translate("cancel")}
+        </Button>
         <Button type="button" onClick={onClose}>
           <Check aria-hidden="true" className="size-4" />
           {translateCommon("done")}
@@ -327,20 +510,28 @@ export function UsersManager({
   users,
   roles,
   currentUserId,
+  canViewRoles,
 }: {
   users: UserView[];
   roles: RoleOption[];
   currentUserId: string;
+  canViewRoles: boolean;
 }) {
   const translate = useTranslations("Admin.users.manager");
   const translatePage = useTranslations("Admin.users");
   const translateForm = useTranslations("Admin.users.form");
   const translateRoles = useTranslations("Admin.roles");
+  const translateCallouts = useTranslations("Admin.users.callouts");
   const systemRoleNames = new Set<string>(Object.values(SYSTEM_ROLE_NAMES));
   const roleLabel = (name: string) =>
     systemRoleNames.has(name) ? translateRoles(`systemRoles.${name}`) : name;
   const formatter = useFormatter();
-  const [query, setQuery] = useState("");
+  const { values, setFilter, clearFilters } = useUrlFilters(
+    STAFF_FILTER_DEFAULTS,
+    { debounceMs: 250, normalize: normalizeStaffFilters },
+  );
+  const query = values.q;
+  const statusFilter = parseStaffStatusFilter(values.status);
   const [editing, setEditing] = useState<EditorTarget | null>(null);
   const { rememberTrigger, restoreFocus } = useSheetTriggerFocus();
   const closeEditor = useCallback(() => {
@@ -348,15 +539,14 @@ export function UsersManager({
     restoreFocus();
   }, [restoreFocus]);
 
-  const filtered = useMemo(() => {
-    const term = query.trim().toLowerCase();
-    if (!term) return users;
-    return users.filter(
-      (user) =>
-        user.name.toLowerCase().includes(term) ||
-        user.email.toLowerCase().includes(term),
-    );
-  }, [users, query]);
+  const filtered = useMemo(
+    () =>
+      filterStaffAccounts(users, {
+        query,
+        status: statusFilter,
+      }),
+    [users, query, statusFilter],
+  );
 
   const editingUser =
     editing && editing !== "new"
@@ -398,10 +588,51 @@ export function UsersManager({
             id="users-search"
             placeholder={translate("searchPlaceholder")}
             value={query}
-            onChange={(event) => setQuery(event.target.value)}
+            onChange={(event) => setFilter("q", event.target.value)}
           />
         </FilterField>
+        <FilterField
+          label={translate("statusFilterLabel")}
+          htmlFor="users-status"
+          className="w-full sm:w-44"
+        >
+          <Select
+            value={statusFilter || "ALL"}
+            onValueChange={(value) =>
+              setFilter(
+                "status",
+                value === "ALL" ? "" : parseStaffStatusFilter(value),
+              )
+            }
+          >
+            <SelectTrigger
+              id="users-status"
+              aria-label={translate("statusFilterAria")}
+              className="w-full"
+            >
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="ALL">{translate("allStatuses")}</SelectItem>
+              <SelectItem value="ACTIVE">{translate("active")}</SelectItem>
+              <SelectItem value="DISABLED">{translate("disabled")}</SelectItem>
+            </SelectContent>
+          </Select>
+        </FilterField>
       </FilterBar>
+
+      <InfoCallout tone="info" title={translateCallouts("rolesTitle")}>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span>{translateCallouts("rolesBody")}</span>
+          {canViewRoles ? (
+            <Button asChild size="sm" variant="outline">
+              <NextLink href="/admin/roles">
+                {translateCallouts("manageRoles")}
+              </NextLink>
+            </Button>
+          ) : null}
+        </div>
+      </InfoCallout>
 
       <DataTableShell
         title={translatePage("cardTitle")}
@@ -434,11 +665,7 @@ export function UsersManager({
                 icon="generic"
                 title={translate("noMatch")}
                 action={
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={() => setQuery("")}
-                  >
+                  <Button size="sm" variant="outline" onClick={clearFilters}>
                     {translate("clearSearch")}
                   </Button>
                 }
@@ -480,11 +707,21 @@ export function UsersManager({
                             .toUpperCase()}
                         </span>
                         <div className="flex min-w-0 flex-col">
-                          <span
-                            className="truncate text-sm font-medium"
-                            dir="auto"
-                          >
-                            {user.name}
+                          <span className="flex min-w-0 items-center gap-1.5">
+                            <span
+                              className="truncate text-sm font-medium"
+                              dir="auto"
+                            >
+                              {user.name}
+                            </span>
+                            {user.id === currentUserId ? (
+                              <Badge
+                                variant="secondary"
+                                className="bg-primary/10 text-primary-text shrink-0 border-transparent text-xs"
+                              >
+                                {translatePage("you")}
+                              </Badge>
+                            ) : null}
                           </span>
                           <span
                             className="text-muted-foreground truncate text-xs"
@@ -552,6 +789,10 @@ export function UsersManager({
         )}
       </DataTableShell>
 
+      <InfoCallout tone="neutral" title={translateCallouts("safetyTitle")}>
+        {translateCallouts("safetyBody")}
+      </InfoCallout>
+
       <Sheet
         open={isOpen}
         onOpenChange={(open) => {
@@ -574,7 +815,17 @@ export function UsersManager({
             className="w-full overflow-y-auto sm:max-w-lg"
           >
             <SheetHeader>
-              <SheetTitle>{editingUser.name}</SheetTitle>
+              <SheetTitle className="flex flex-wrap items-center gap-2">
+                {editingUser.name}
+                {editingUser.id === currentUserId ? (
+                  <Badge
+                    variant="secondary"
+                    className="bg-primary/10 text-primary-text border-transparent text-xs"
+                  >
+                    {translatePage("you")}
+                  </Badge>
+                ) : null}
+              </SheetTitle>
               <SheetDescription>{editingUser.email}</SheetDescription>
             </SheetHeader>
             <EditUserForm

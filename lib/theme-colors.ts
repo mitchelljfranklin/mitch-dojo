@@ -90,6 +90,26 @@ export function foregroundFor(hex: string): string {
   return relativeLuminance(hex) > 0.4 ? "oklch(0.205 0 0)" : "oklch(0.985 0 0)";
 }
 
+// Hex approximations of the two foreground colours foregroundFor chooses, so
+// UI contrast hints can report a real WCAG ratio without guessing.
+const DARK_FILL_FOREGROUND_HEX = "#171717";
+const LIGHT_FILL_FOREGROUND_HEX = "#fafafa";
+
+export type FillContrastInfo = {
+  foregroundHex: string;
+  ratio: number;
+  passesAA: boolean;
+};
+
+export function fillContrastInfo(backgroundHex: string): FillContrastInfo {
+  const usesDarkText = relativeLuminance(backgroundHex) > 0.4;
+  const foregroundHex = usesDarkText
+    ? DARK_FILL_FOREGROUND_HEX
+    : LIGHT_FILL_FOREGROUND_HEX;
+  const ratio = contrastRatio(foregroundHex, backgroundHex);
+  return { foregroundHex, ratio, passesAA: ratio >= 4.5 };
+}
+
 // A readable text colour for a tinted label. Tints sit on a known surface
 // (light card or dark background), so this walks the tint's lightness toward
 // black (light surface) or white (dark surface) until it clears 4.5:1.

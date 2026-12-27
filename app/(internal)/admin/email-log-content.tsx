@@ -1,4 +1,4 @@
-import { listEmailLogs } from "@/lib/db/email-log";
+import { getEmailLogStatusCounts, listEmailLogs } from "@/lib/db/email-log";
 import { parsePageParam, parsePageSizeParam } from "@/lib/query-params";
 
 import { EmailLogForm } from "./email-log-form";
@@ -14,24 +14,27 @@ export async function EmailLogContent({
 }) {
   const page = parsePageParam(query.emailLogPage);
   const pageSize = parsePageSizeParam(query.emailLogPageSize, 10);
-
-  const result = await listEmailLogs(
-    {
-      status: query.emailStatus,
-      type: query.emailType,
-      recipient: query.emailRecipient,
-      fromDate: query.emailFrom,
-      toDate: query.emailTo,
-    },
-    page,
-    pageSize,
-  );
+  const status =
+    query.emailStatus === "SENT" || query.emailStatus === "FAILED"
+      ? query.emailStatus
+      : undefined;
+  const baseFilters = {
+    type: query.emailType,
+    recipient: query.emailRecipient,
+    fromDate: query.emailFrom,
+    toDate: query.emailTo,
+  };
+  const [result, counts] = await Promise.all([
+    listEmailLogs({ ...baseFilters, status }, page, pageSize),
+    getEmailLogStatusCounts(baseFilters),
+  ]);
 
   return (
     <EmailLogForm
       result={result}
+      counts={counts}
       filters={{
-        emailStatus: query.emailStatus ?? "",
+        emailStatus: status ?? "",
         emailType: query.emailType ?? "",
         emailRecipient: query.emailRecipient ?? "",
         emailFrom: query.emailFrom ?? "",

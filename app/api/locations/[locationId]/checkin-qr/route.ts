@@ -3,12 +3,11 @@ import QRCode from "qrcode";
 import { env } from "@/lib/env";
 import { requirePermission } from "@/lib/auth";
 import { PERMISSIONS } from "@/lib/permissions";
-import { getCheckinToken, regenerateCheckinToken } from "@/lib/db/checkin";
 import { prisma } from "@/lib/prisma";
 
-// Renders the public check-in QR for a location as an SVG. The token is
-// issued on first use; Regenerate (in Settings) re-issues and therefore
-// invalidates any previously printed QR/link.
+// Renders the public check-in QR for a location as an SVG. GET is read-only:
+// a token is never created here. Activating a location and generating or
+// rotating its token is an explicit, audited action in Admin → Locations.
 export async function GET(
   _request: Request,
   { params }: { params: Promise<{ locationId: string }> },
@@ -18,18 +17,18 @@ export async function GET(
 
   const location = await prisma.location.findUnique({
     where: { id: locationId },
-    select: { id: true },
+    select: { id: true, isActive: true, checkinToken: true },
   });
   if (!location) {
     return new Response("Location not found", { status: 404 });
   }
-
-  let token = await getCheckinToken(locationId);
-  if (!token) {
-    token = await regenerateCheckinToken(locationId);
+  if (!location.isActive || !location.checkinToken) {
+    return new Response("Check-in is not available for this location", {
+      status: 404,
+    });
   }
 
-  const url = `${env.APP_URL}/checkin/${token}`;
+  const url = `${env.APP_URL}/checkin/${location.checkinToken}`;
   const svg = await QRCode.toString(url, {
     type: "svg",
     margin: 1,

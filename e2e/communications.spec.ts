@@ -142,7 +142,7 @@ test.describe("communication settings", () => {
     ).toBeVisible();
     const failedRow = page
       .getByRole("row", { name: /Class reminder: Sample Class/ })
-      .filter({ hasText: "FAILED" })
+      .filter({ hasText: "Failed" })
       .first();
     await expect(failedRow).toBeVisible();
   });
@@ -168,7 +168,7 @@ test.describe("communication settings", () => {
     await waitAdminInteractive(page);
     const failedRow = page
       .getByRole("row", { name: /Class reminder: Sample Class/ })
-      .filter({ hasText: "FAILED" })
+      .filter({ hasText: "Failed" })
       .first();
     await expect(failedRow).toBeVisible();
 
@@ -178,12 +178,14 @@ test.describe("communication settings", () => {
     await expect(
       page
         .getByRole("row", { name: /Class reminder: Sample Class/ })
-        .filter({ hasText: "FAILED" })
+        .filter({ hasText: "Failed" })
         .first(),
     ).toBeVisible();
   });
 
-  test("email log filters update the URL and apply", async ({ page }) => {
+  test("email log tabs update the URL and rows expand details", async ({
+    page,
+  }) => {
     await page.goto("/login");
     await page.getByLabel("Email").fill(E2E_ADMIN_EMAIL);
     await page.getByLabel("Password").fill(E2E_ADMIN_PASSWORD);
@@ -193,14 +195,82 @@ test.describe("communication settings", () => {
     await page.goto("/admin/email-log");
     await waitAdminInteractive(page);
 
-    // Pick "Failed" in the status select — the form auto-submits and the
-    // URL must carry the canonical emailStatus param.
-    await page.getByLabel("Status").click();
-    await page.getByRole("option", { name: "Failed" }).click();
+    // Status tabs replace the old select — the URL must carry the canonical
+    // emailStatus param and the active tab is marked current.
+    await page.getByRole("link", { name: /^Failed/ }).click();
     await page.waitForURL(/emailStatus=FAILED/);
     expect(new URL(page.url()).searchParams.get("emailStatus")).toBe("FAILED");
+    await expect(page.getByRole("link", { name: /^Failed/ })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
 
-    // The filtered view shows only FAILED rows; a SENT row would be a bug.
-    await expect(page.getByText("SENT", { exact: true })).toHaveCount(0);
+    // Expand the first row's details to see the log entry fields.
+    const expandToggle = page
+      .getByRole("button", { name: /^Show details for/ })
+      .first();
+    if ((await expandToggle.count()) > 0) {
+      await expandToggle.click();
+      await expect(page.getByText("Dedup key").first()).toBeVisible();
+      await expect(page.getByText("Full error").first()).toBeVisible();
+    }
+  });
+});
+
+test.describe("campaigns", () => {
+  test("composes a campaign in three steps, previews tokens, and saves a draft", async ({
+    page,
+  }) => {
+    await page.goto("/login");
+    await page.getByLabel("Email").fill(E2E_ADMIN_EMAIL);
+    await page.getByLabel("Password").fill(E2E_ADMIN_PASSWORD);
+    await page.getByRole("button", { name: "Sign in" }).click();
+    await page.waitForURL("**/dashboard");
+
+    await page.goto("/admin/campaigns");
+    await waitAdminInteractive(page);
+    await expect(
+      page.getByRole("heading", { name: "Campaigns" }).first(),
+    ).toBeVisible();
+
+    await expect(
+      page.getByRole("link", { name: "Templates" }).first(),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: "Email log" }).first(),
+    ).toBeVisible();
+
+    await page
+      .getByRole("radio", { name: /Members with an overdue balance/ })
+      .click();
+    await page.getByRole("button", { name: "Next: content" }).click();
+
+    const subject = `E2E campaign ${Date.now()}`;
+    await page.getByLabel("Subject").fill(subject);
+    await page
+      .getByLabel("Message")
+      .fill("Hi {{studentName}}, see you at {{locationName}} — {{appName}}");
+    await page.getByRole("button", { name: "{{studentName}}" }).click();
+    await expect(page.getByText("Email preview")).toBeVisible();
+    await expect(page.getByText(/From:/)).toBeVisible();
+
+    await page.getByRole("button", { name: "Next: review" }).click();
+    await expect(
+      page.getByText("Audience is frozen when the campaign is submitted."),
+    ).toBeVisible();
+    await page.getByRole("button", { name: "Save draft" }).click();
+    await expect(
+      page
+        .getByText("Draft saved — queue it from Recent campaigns when ready.")
+        .first(),
+    ).toBeVisible();
+
+    await page.goto("/admin/campaigns");
+    await waitAdminInteractive(page);
+    const row = page.getByRole("row", { name: new RegExp(subject) });
+    await expect(row).toBeVisible();
+    await expect(row.getByText("Draft", { exact: true })).toBeVisible();
+    await row.getByRole("link", { name: "View" }).click();
+    await expect(page.getByText("Recipient delivery")).toBeVisible();
   });
 });

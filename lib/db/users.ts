@@ -1,5 +1,5 @@
 import bcrypt from "bcryptjs";
-import { type User } from "../../prisma/generated/prisma/client";
+import { type Prisma, type User } from "../../prisma/generated/prisma/client";
 
 import { prisma } from "@/lib/prisma";
 import { AUDIT_ACTIONS } from "@/lib/db/audit";
@@ -82,8 +82,132 @@ export function countAdminsExcluding(
   return prisma.user.count({
     where: {
       id: { not: userId },
+      disabled: false,
       role: { permissions: { has: permission } },
     },
+  });
+}
+
+export type UserGuardFailure = "not_found" | "self" | "last_admin";
+
+export type UserGuardResult =
+  { ok: true } | { ok: false; reason: UserGuardFailure };
+
+async function hasOtherActiveAdmin(
+  tx: Prisma.TransactionClient,
+  userId: string,
+  permission: string,
+): Promise<boolean> {
+  const others = await tx.user.count({
+    where: {
+      id: { not: userId },
+      disabled: false,
+      role: { permissions: { has: permission } },
+    },
+  });
+  return others > 0;
+}
+
+export async function setUserDisabledGuarded(input: {
+  userId: string;
+  disabled: boolean;
+  actorId: string | null;
+  adminPermission: string;
+}): Promise<UserGuardResult> {
+  return prisma.$transaction(async (tx) => {
+    const target = await tx.user.findUnique({
+      where: { id: input.userId },
+      select: { disabled: true, role: { select: { permissions: true } } },
+    });
+    if (!target) return { ok: false, reason: "not_found" };
+    if (input.disabled && input.actorId === input.userId) {
+      return { ok: false, reason: "self" };
+    }
+    if (
+      input.disabled &&
+      !target.disabled &&
+      target.role.permissions.includes(input.adminPermission) &&
+      !(await hasOtherActiveAdmin(tx, input.userId, input.adminPermission))
+    ) {
+      return { ok: false, reason: "last_admin" };
+    }
+    await tx.user.update({
+      where: { id: input.userId },
+      data: { disabled: input.disabled },
+    });
+    return { ok: true };
+  });
+}
+
+export type ChangeRoleGuardResult =
+  { ok: true } | { ok: false; reason: UserGuardFailure | "role_not_found" };
+
+export async function changeUserRoleGuarded(input: {
+  userId: string;
+  roleId: string;
+  adminPermission: string;
+}): Promise<ChangeRoleGuardResult> {
+  return prisma.$transaction(async (tx) => {
+    const target = await tx.user.findUnique({
+      where: { id: input.userId },
+      select: { disabled: true, role: { select: { permissions: true } } },
+    });
+    if (!target) return { ok: false, reason: "not_found" };
+    const role = await tx.role.findUnique({
+      where: { id: input.roleId },
+      select: { id: true, permissions: true },
+    });
+    if (!role) return { ok: false, reason: "role_not_found" };
+
+    const wasActiveAdmin =
+      !target.disabled &&
+      target.role.permissions.includes(input.adminPermission);
+    const staysActiveAdmin = role.permissions.includes(input.adminPermission);
+    if (
+      wasActiveAdmin &&
+      !staysActiveAdmin &&
+      !(await hasOtherActiveAdmin(tx, input.userId, input.adminPermission))
+    ) {
+      return { ok: false, reason: "last_admin" };
+    }
+    await tx.user.update({
+      where: { id: input.userId },
+      data: { roleId: input.roleId },
+    });
+    return { ok: true };
+  });
+}
+
+export type DeleteUserGuardResult =
+  { ok: true; email: string } | { ok: false; reason: UserGuardFailure };
+
+export async function deleteUserGuarded(input: {
+  userId: string;
+  actorId: string | null;
+  adminPermission: string;
+}): Promise<DeleteUserGuardResult> {
+  return prisma.$transaction(async (tx) => {
+    const target = await tx.user.findUnique({
+      where: { id: input.userId },
+      select: {
+        email: true,
+        disabled: true,
+        role: { select: { permissions: true } },
+      },
+    });
+    if (!target) return { ok: false, reason: "not_found" };
+    if (input.actorId === input.userId) return { ok: false, reason: "self" };
+    const wasActiveAdmin =
+      !target.disabled &&
+      target.role.permissions.includes(input.adminPermission);
+    if (
+      wasActiveAdmin &&
+      !(await hasOtherActiveAdmin(tx, input.userId, input.adminPermission))
+    ) {
+      return { ok: false, reason: "last_admin" };
+    }
+    await tx.user.delete({ where: { id: input.userId } });
+    return { ok: true, email: target.email };
   });
 }
 

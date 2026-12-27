@@ -1616,7 +1616,9 @@
         "open": "打开",
         "selectAll": "选择所有未结发票",
         "selectInvoice": "选择发票 {number}",
-        "actions": "操作"
+        "actions": "操作",
+        "pdf": "PDF",
+        "remind": "Send reminder"
       },
       "selected": "{count, plural, one {# 已选择发票} other {# 已选择发票}}",
       "clear": "清除",
@@ -1636,7 +1638,11 @@
         "invalidDate": "输入有效的付款日期。",
         "nothing": "没有什么可记录的——这些发票已经结清了。",
         "recorded": "已录制 {recorded, plural, one {# 支付} other {# 付款}}{skipped, plural, =0 {} other {; # 跳过}}.",
-        "recordedPayment": "已记录付款。"
+        "recordedPayment": "已记录付款。",
+        "sendReminder": "Send reminder",
+        "sending": "Sending…",
+        "referenceTooLong": "参考信息不得超过 120 个字符。",
+        "invalidSelection": "请选择 1 到 200 张有效发票。"
       },
       "new": {
         "button": "新发票",
@@ -1689,7 +1695,34 @@
         "delete": "删除",
         "invoiceMissing": "该发票已不存在。",
         "voidPaid": "已付款发票无法作废 - 首先删除其付款。",
-        "voidHasPayments": "该发票已记录付款 - 在作废之前将其删除。"
+        "voidHasPayments": "该发票已记录付款 - 在作废之前将其删除。",
+        "description": "Description",
+        "qty": "Qty",
+        "unitPrice": "Unit price",
+        "amount": "Amount",
+        "paymentProgress": "{paid} of {total} paid",
+        "balanceDue": "Balance due",
+        "dueDate": "Due date",
+        "status": "Status",
+        "createdBy": "Created by",
+        "createdBySystem": "System",
+        "openStudent": "Open student",
+        "recordedAt": "Recorded {date}",
+        "nextAction": {
+          "title": "Next action",
+          "overdue": "This invoice is {days, plural, one {# day} other {# days}} overdue. Record the remaining {amount} or send a payment reminder.",
+          "dueSoon": "Payment is due by {date}. Record a payment or send a reminder.",
+          "paid": "This invoice is paid in full. No further action is needed.",
+          "void": "This invoice is void. No payment is required."
+        },
+        "banner": {
+          "paidTitle": "Paid in full",
+          "paidBody": "This invoice has been paid in full. Payment history stays available below.",
+          "voidTitle": "Voided invoice",
+          "voidBody": "This invoice is void and can no longer receive payments. It is kept for your records."
+        },
+        "details": "Details",
+        "enrollmentLabel": "Enrollment"
       },
       "record": {
         "title": "记录付款 — #{number}",
@@ -1715,7 +1748,32 @@
         "CARD_TERMINAL": "卡终端",
         "OTHER": "其他"
       },
-      "emptyFirst": "还没有发票。"
+      "emptyFirst": "还没有发票。",
+      "exportCsv": "Export CSV",
+      "overdue": {
+        "title": "Overdue",
+        "summary": "{amount} overdue across {count, plural, one {# member} other {# members}} · oldest {days, plural, one {# day} other {# days}} overdue.",
+        "topLabel": "逾期最久：",
+        "item": "{student}（#{number}，逾期 {days, plural, one {# 天} other {# 天}}，{amount}）"
+      },
+      "tabs": {
+        "aria": "Filter invoices by status",
+        "all": "All"
+      },
+      "reminder": {
+        "sent": "Payment reminder sent.",
+        "invalid": "Choose an invoice to remind.",
+        "notFound": "That invoice no longer exists.",
+        "notOpen": "Only open invoices can receive a reminder.",
+        "noBalance": "This invoice has no outstanding balance.",
+        "noRecipient": "The student has no email or guardian email on file.",
+        "smtpNotConfigured": "SMTP is not configured. Set it up in Admin → Email first.",
+        "failed": "The reminder could not be sent. Check the email log for details.",
+        "selectOne": "Select at least one open invoice.",
+        "bulkNone": "No reminders sent — {count, plural, one {# invoice is} other {# invoices are}} not eligible.",
+        "bulkSent": "Sent {sent, plural, one {# reminder} other {# reminders}}{skipped, plural, =0 {} other {; # skipped}}{failed, plural, =0 {} other {; # failed}}.",
+        "invalidBulk": "请选择 1 到 200 张有效发票。"
+      }
     },
     "import": {
       "metaTitle": "导入入学人数",
@@ -1743,6 +1801,34 @@
       "summary": "导入招生： {created} ({skipped} 已经报名了）。",
       "problems": "{summary} {count, plural, one {# 排} other {# 行}} 有问题—— {preview}",
       "more": " …"
+    },
+    "summary": {
+      "mrr": "Est. MRR",
+      "mrrNote": "Active recurring plans, normalized monthly",
+      "activeMembers": "Active members",
+      "activeMembersNote": "{count, plural, =0 {No recurring plans} one {Across # recurring plan} other {Across # recurring plans}}",
+      "pausedHolds": "Paused holds",
+      "pausedResume": "{name} · {days, plural, =0 {resumes today} one {resumes in # day} other {resumes in # days}}",
+      "pausedNoResume": "{count, plural, one {# hold} other {# holds}} without a resume date",
+      "noPaused": "No active holds",
+      "outstanding": "Outstanding",
+      "outstandingNote": "{count, plural, =0 {No overdue invoices} one {# overdue invoice} other {# overdue invoices}}"
+    },
+    "plans": {
+      "title": "Plans",
+      "description": "Active plans sort first; active count reflects current enrollments",
+      "inactive": "Inactive"
+    },
+    "billingRun": {
+      "title": "Next billing run",
+      "autoTitle": "Auto-generate invoices",
+      "autoOn": "Enabled · due {days, plural, one {# day} other {# days}} after issue",
+      "autoOff": "Disabled in settings · no invoices generated automatically",
+      "on": "On",
+      "off": "Off",
+      "dueSoon": "Enrollments due soon",
+      "noUpcoming": "No active enrollments are due in the next cycle.",
+      "viewInvoices": "View invoices"
     }
   },
   "Trials": {
@@ -2663,19 +2749,113 @@
         "audience": "观众",
         "delivered": "发表",
         "status": "地位",
-        "queued": "排队"
+        "queued": "排队",
+        "actions": "Actions"
       },
       "failedCount": "{count} 失败的",
       "statuses": {
         "sent": "发送",
         "sending": "发送",
-        "queued": "排队"
+        "queued": "排队",
+        "draft": "Draft"
       },
       "errors": {
         "invalid": "检查活动详细信息并重试。",
         "target": "为此受众选择一个目标。",
         "queued": "排队到 {count, plural, one {# 接受者} other {# 收件人}} — 几分钟内发送。",
-        "queuedNone": "已排队 — 但没有可到达的收件人与该受众相匹配。"
+        "queuedNone": "已排队 — 但没有可到达的收件人与该受众相匹配。",
+        "draftSaved": "Draft saved — queue it from Recent campaigns when ready.",
+        "queueDraftFailed": "This draft could not be queued.",
+        "invalidIntent": "请选择是排队发送活动还是保存为草稿。"
+      },
+      "links": {
+        "templates": "Templates",
+        "emailLog": "Email log"
+      },
+      "view": "View",
+      "steps": {
+        "audience": "Audience",
+        "content": "Content",
+        "review": "Review & confirm"
+      },
+      "composer": {
+        "frozenHint": "Audience is frozen when the campaign is submitted.",
+        "chooseAudience": "Choose an audience",
+        "pickTarget": "Choose a target",
+        "previewLoading": "Counting recipients…",
+        "previewFailed": "Could not count recipients for this audience.",
+        "recipientCount": "{count, plural, one {# recipient} other {# recipients}}",
+        "optedOutSkipped": "{count, plural, one {# email opt-out skipped} other {# email opt-outs skipped}}",
+        "duplicatesRemoved": "{count, plural, one {# duplicate removed} other {# duplicates removed}}",
+        "missingEmail": "{count, plural, one {# without email} other {# without email}}",
+        "noRecipients": "No reachable recipients match this audience.",
+        "insertToken": "Insert token",
+        "back": "Back",
+        "nextContent": "Next: content",
+        "nextReview": "Next: review",
+        "saveDraft": "Save draft",
+        "savingDraft": "Saving draft…",
+        "subjectRequired": "Enter a subject.",
+        "bodyRequired": "Write a message.",
+        "reviewHint": "Review the audience and message before queueing. Delivery starts on the next scheduler pass.",
+        "queueDraft": "Queue draft",
+        "queueingDraft": "Queueing draft…"
+      },
+      "audienceHints": {
+        "ALL": "Every active member with an email address.",
+        "LOCATION": "Active members training at one dojo site.",
+        "DISCIPLINE": "Active members training a discipline.",
+        "COURSE": "Active members at the course's location and discipline.",
+        "OVERDUE": "Members with an overdue invoice balance."
+      },
+      "tokenHints": {
+        "studentName": "The member's full name",
+        "appName": "The school name",
+        "locationName": "The member's primary location, or the school name"
+      },
+      "livePreview": {
+        "title": "Email preview",
+        "from": "From: {name}",
+        "subjectFallback": "(No subject)",
+        "bodyFallback": "Your message preview will appear here.",
+        "sampleName": "Sample Member",
+        "note": "Preview uses a sample member name and the school's default language."
+      },
+      "notes": {
+        "title": "Audience notes",
+        "body": "Members with an email opt-out are skipped for campaigns. Duplicate guardian emails are de-duplicated into one recipient. Tokens are filled in per recipient when the campaign is sent."
+      },
+      "detail": {
+        "metaTitle": "Campaign",
+        "title": "Campaign",
+        "back": "Back to campaigns",
+        "details": "Details",
+        "audience": "Audience",
+        "recipients": "Recipients",
+        "createdBy": "Created by",
+        "createdAt": "Created",
+        "sentAt": "Sent",
+        "status": "Status",
+        "message": "Message",
+        "delivery": "Recipient delivery",
+        "noDelivery": "Delivery is logged per recipient when the scheduler processes this campaign.",
+        "draftNotice": "This campaign is saved as a draft and will not be sent until it is queued.",
+        "columns": {
+          "recipient": "Recipient",
+          "status": "Status",
+          "sentAt": "Sent",
+          "error": "Error"
+        },
+        "recipientStatus": {
+          "SENT": "Sent",
+          "FAILED": "Failed",
+          "PENDING": "Pending"
+        },
+        "unknownSender": "System",
+        "rawTokensNote": "显示已保存的消息及原样标记。发送活动时，学员、应用和地点标记会按收件人填充。",
+        "recipientsList": "收件人",
+        "draftRecipients": "草稿排队后，这些收件人将收到邮件。发送开始后会显示投递状态。",
+        "noRecipients": "没有可达的收件人符合此受众。"
       }
     },
     "emailLog": {
@@ -2748,7 +2928,45 @@
         "retried": "电子邮件重试成功。",
         "retentionSaved": "已保存电子邮件日志保留。"
       },
-      "emptyFirst": "尚未发送邮件。"
+      "emptyFirst": "尚未发送邮件。",
+      "summary": {
+        "failed24h": "Failed in 24h",
+        "failed24hNote": "Recent delivery failures",
+        "failedTotal": "Failed total",
+        "failedTotalNote": "All failed sends",
+        "sentTotal": "Sent",
+        "sentTotalNote": "All delivered sends"
+      },
+      "tabs": {
+        "aria": "Filter emails by status",
+        "all": "All"
+      },
+      "toggle": {
+        "expand": "Show details for {recipient}",
+        "collapse": "Hide details for {recipient}"
+      },
+      "entry": {
+        "title": "Selected entry",
+        "dedupKey": "Dedup key",
+        "none": "—",
+        "sentBy": "Sent by",
+        "recipient": "Recipient",
+        "subject": "Subject",
+        "type": "Type",
+        "sentAt": "Sent at",
+        "error": "Full error",
+        "noError": "No error recorded."
+      },
+      "notRetryable": {
+        "prefix": "Not retryable here",
+        "reset": "Reset links are single-use — ask the user to request a new reset.",
+        "booking": "Booking details only exist in the booking — contact the prospect directly.",
+        "unsupported": "This email type cannot be rebuilt automatically."
+      },
+      "retryPolicy": {
+        "title": "重试策略",
+        "body": "支持的类型：门户链接、课程提醒、付款提醒、生日、体验跟进和测试邮件。密码重置和预约确认邮件为一次性，无法重试；活动和邀请邮件不在此处重试。"
+      }
     },
     "memberships": {
       "metaTitle": "[object Object] — 会员",
@@ -3248,7 +3466,9 @@
         "RECORD_VERIFICATION": "记录的培训师验证",
         "DELETE_VERIFICATION": "删除了教练验证",
         "SEND_BIRTHDAY_WISH": "Sent birthday wishes",
-        "ADD_GRADING_CANDIDATE": "Added student to grading"
+        "ADD_GRADING_CANDIDATE": "Added student to grading",
+        "SEND_PAYMENT_REMINDER": "已发送付款提醒",
+        "QUEUE_CAMPAIGN": "已将活动草稿排队"
       },
       "errors": {
         "retentionSaved": "审计保留已保存。"
@@ -3394,7 +3614,36 @@
       "saving": "保存...",
       "save": "节省",
       "saved": "已保存组织设置。",
-      "invalid": "检查组织详细信息并重试。"
+      "invalid": "检查组织详细信息并重试。",
+      "unsaved": "Unsaved changes",
+      "dirtyHint": "You have unsaved changes.",
+      "cleanHint": "All changes saved.",
+      "reset": "Reset",
+      "nameHint": "e.g. Sakura Martial Arts Academy — shown across the app, portal, PDFs and as the appName token in emails.",
+      "namePlaceholder": "e.g. Sakura Martial Arts Academy",
+      "supportEmailHint": "e.g. hello@yourdojo.com — the school contact address. Not added to emails automatically.",
+      "supportEmailPlaceholder": "e.g. hello@yourdojo.com",
+      "preview": {
+        "title": "Booking preview",
+        "note": "编辑学校名称和预约文案时预览会更新；保存也会更新外观设置。",
+        "cta": "Choose a class"
+      },
+      "quickLinks": {
+        "title": "Quick links",
+        "appearance": "Appearance",
+        "appearanceHint": "Brand colours, logos, width and booking copy",
+        "locations": "Locations",
+        "locationsHint": "Manage dojo sites and check-in links"
+      },
+      "booking": {
+        "title": "公开预约页面",
+        "description": "显示在公开预约页面 (/book) 上的文案。",
+        "headline": "预约标题",
+        "headlineHint": "最多 120 个字符；显示为预约页面标题。",
+        "supportingCopy": "补充文案",
+        "supportingCopyHint": "最多 300 个字符；显示在标题下方。",
+        "defaultHeadline": "预约免费体验课"
+      }
     },
     "appearance": {
       "metaTitle": "[object Object] — 外观",
@@ -3427,9 +3676,9 @@
       },
       "colors": {
         "primaryLabel": "原色",
-        "primaryHint": "用于主按钮、链接和活动状态。",
+        "primaryHint": "用于主要按钮、链接和活动状态。留空以使用内置主题颜色。",
         "secondaryLabel": "次要颜色",
-        "secondaryHint": "用于标签、药丸、徽章和次要元素。",
+        "secondaryHint": "用于标签、胶囊、徽章和次要元素。留空以使用内置主题颜色。",
         "reset": "重置"
       },
       "layout": {
@@ -3442,10 +3691,11 @@
         "constrained": "受约束",
         "full": "全宽",
         "wide": "宽",
-        "constrainedHint": "阅读和表单页面",
+        "constrainedHint": "阅读和表单页面；/learn 固定为 72rem",
         "wideHint": "列表和详情工作区使用 96rem",
         "fullHint": "仪表板和分析始终使用全宽",
-        "selected": "已选择"
+        "selected": "已选择",
+        "radiusSlider": "Border radius slider"
       },
       "booking": {
         "headline": "预订页面标题",
@@ -3491,10 +3741,36 @@
         "fullValue": "始终全宽",
         "wide": "学员、课程、出勤、腰带...",
         "wideValue": "最小宽屏",
-        "setting": "表单、个人资料、学习门户",
-        "settingValue": "使用设置"
+        "setting": "表单、个人资料",
+        "settingValue": "使用设置",
+        "learning": "学习门户 (/learn)",
+        "learningValue": "锁定为受限宽度"
       },
-      "openStyleGuide": "打开实时样式指南"
+      "openStyleGuide": "打开实时样式指南",
+      "unsaved": "Unsaved changes",
+      "dirtyHint": "You have unsaved changes.",
+      "cleanHint": "All changes saved.",
+      "resetChanges": "Reset changes",
+      "lastUpdated": "Last updated {date} by {name}",
+      "system": "System",
+      "contrast": {
+        "title": "Contrast check",
+        "hint": "Button text contrast for your brand colours; 4.5:1 or higher meets WCAG AA for normal text.",
+        "primaryLight": "Primary button (light)",
+        "primaryDark": "Primary button (dark)",
+        "secondaryLight": "Secondary button (light)",
+        "secondaryDarkNote": "In dark mode secondary uses the fixed dark-theme palette.",
+        "accentLight": "Accent text on light",
+        "accentDark": "Accent text on dark",
+        "ratio": "{ratio}:1",
+        "pass": "Pass",
+        "fail": "Below AA"
+      },
+      "bookingPreview": {
+        "title": "Booking page preview",
+        "note": "Uses the current headline and description; the dojo name sits above automatically.",
+        "cta": "Choose a class"
+      }
     },
     "users": {
       "metaTitle": "[object Object] — 用户",
@@ -3511,7 +3787,10 @@
         "disabled": "残疾人",
         "active": "活跃",
         "editAria": "编辑 {name}",
-        "clearSearch": "清除搜索"
+        "clearSearch": "清除搜索",
+        "statusFilterLabel": "Status",
+        "statusFilterAria": "Filter staff by status",
+        "allStatuses": "All statuses"
       },
       "form": {
         "addTitle": "添加用户",
@@ -3544,14 +3823,34 @@
         "deleteTitle": "删除用户？",
         "deleteDescription": "{name} 将被永久删除。此操作无法撤消。审核历史记录被保留（显示为“已删除的用户”）。",
         "deleteUser": "删除用户",
-        "confirmDelete": "删除"
+        "confirmDelete": "删除",
+        "selfDisableHint": "You cannot disable your own account.",
+        "roleHint": "Changing role updates permissions on the next sign-in or page refresh.",
+        "signInHint": "Reset password requires confirmation. SSO accounts manage their password with the identity provider.",
+        "accessHint": "Disabling prevents sign-in without deleting audit history.",
+        "effectiveTitle": "Access preview",
+        "effectiveHint": "Effective permissions from the selected role",
+        "effectiveNone": "This role has no permissions.",
+        "effectiveCount": "{granted} / {total}",
+        "cancel": "Cancel"
       },
       "errors": {
         "invalid": "检查用户详细信息并重试。",
         "roleMissing": "所选角色不存在。",
         "emailExists": "使用此电子邮件的用户已存在。",
         "createFailed": "无法创建用户。请再试一次。",
-        "created": "用户已创建。"
+        "created": "用户已创建。",
+        "userMissing": "该用户已不存在。",
+        "selfAction": "不能停用或删除自己的账户。",
+        "lastAdmin": "至少需要一名拥有设置访问权限的活跃用户。",
+        "disabled": "用户已停用。",
+        "enabled": "用户已启用。",
+        "roleChanged": "角色已更新。",
+        "deleted": "用户已删除。",
+        "passwordTooShort": "密码至少需要 12 个字符。",
+        "ssoNoPassword": "SSO 账户没有可重置的本地密码。",
+        "updateFailed": "无法更新用户。请重试。",
+        "passwordReset": "密码已重置。"
       },
       "table": {
         "staff": "员工",
@@ -3559,6 +3858,24 @@
         "status": "状态",
         "added": "添加时间",
         "actions": "操作"
+      },
+      "you": "You",
+      "kpis": {
+        "total": "Staff accounts",
+        "totalNote": "All staff users",
+        "active": "Active",
+        "activeNote": "Can sign in",
+        "disabled": "Disabled",
+        "disabledNote": "Sign-in blocked",
+        "rolesInUse": "Roles in use",
+        "noRoles": "No roles assigned"
+      },
+      "callouts": {
+        "rolesTitle": "Permissions come from roles",
+        "rolesBody": "Each staff user inherits permissions from their assigned role. Change a user's role here, or review and edit role permissions in Roles.",
+        "manageRoles": "Manage roles",
+        "safetyTitle": "Safety rules",
+        "safetyBody": "Deleting a user preserves audit history as \"Deleted user\". You cannot disable or delete your own account, and the last user with settings access cannot be disabled, deleted, or moved to a role without it."
       }
     },
     "roles": {
@@ -3579,7 +3896,11 @@
         "duplicate": "复制",
         "deleteTitle": "删除角色？",
         "deleteDescription": "这 ”{name}\" 角色将被永久删除。只有在没有向该角色分配用户时才可以执行此操作。",
-        "delete": "删除"
+        "delete": "删除",
+        "noDescription": "No description",
+        "deleteBlocked": "In use — reassign users before deleting",
+        "seededTitle": "预置系统角色",
+        "seededBody": "Admin、Trainer 和 Viewer 在首次运行时创建。Admin 始终拥有全部权限且不可编辑；Trainer 和 Viewer 以默认值开始并可自定义（启动时会自动补回新的权限键）。复制任意角色即可创建自定义副本。"
       },
       "editor": {
         "createTitle": "创建角色",
@@ -3592,7 +3913,11 @@
         "saving": "保存...",
         "create": "创建角色",
         "save": "保存更改",
-        "cancel": "取消"
+        "cancel": "取消",
+        "searchPlaceholder": "Search permissions…",
+        "searchAria": "Search permissions",
+        "noMatch": "No permissions match your search.",
+        "clearSearch": "Clear search"
       },
       "errors": {
         "invalid": "检查角色详细信息并重试。",
@@ -3674,7 +3999,14 @@
         "addTitle": "添加位置",
         "addDescription": "创建可以将学生分配到的道场位置。",
         "assigned": "{count, plural, one {# 学生分配} other {# 学生分配}}",
-        "clearSearch": "清除搜索"
+        "clearSearch": "清除搜索",
+        "active": "Active",
+        "edit": "Edit location",
+        "checkInReady": "Check-in ready",
+        "noCheckin": "No check-in token yet",
+        "printQr": "Print QR",
+        "reactivate": "Reactivate",
+        "reactivating": "Reactivating…"
       },
       "form": {
         "name": "姓名",
@@ -3696,7 +4028,11 @@
         "alt": "签到二维码 {name}",
         "notGenerated": "尚未生成 QR——该图像第一次加载时会出现。",
         "regenerate": "重新生成二维码",
-        "regenerateHint": "重新生成会使之前打印的任何 QR 失效。"
+        "regenerateHint": "重新生成会使之前打印的任何 QR 失效。",
+        "inactive": "此地点停用期间签到已禁用。重新启用该地点后即可使用签到链接和二维码。",
+        "noToken": "尚无签到令牌。生成一个令牌以创建公开签到链接和二维码。",
+        "noTokenShort": "尚无签到链接 — 请在编辑中生成。",
+        "generate": "生成二维码令牌"
       },
       "danger": {
         "title": "危险区域",
@@ -3709,7 +4045,29 @@
         "duplicate": "同名的位置已存在。",
         "created": "位置已创建。",
         "updated": "位置已更新。",
-        "hasStudents": "该位置仍然有学生 - 请停用它。"
+        "hasStudents": "该位置仍然有学生 - 请停用它。",
+        "hasCourses": "此地点仍分配有课程 — 请改为停用。",
+        "notFound": "该地点已不存在。",
+        "inactive": "请先重新启用该地点，再生成签到令牌。"
+      },
+      "closures": {
+        "title": "Upcoming closures",
+        "link": "Breaks & closures",
+        "manage": "Manage breaks",
+        "empty": "No upcoming closures.",
+        "allLocations": "All locations",
+        "viewBreak": "View break"
+      },
+      "print": {
+        "title": "Print check-in QR",
+        "heading": "Check-in QR",
+        "scanHint": "Scan to check in",
+        "urlLabel": "Check-in link",
+        "back": "Back to locations",
+        "inactiveTitle": "地点已停用",
+        "inactiveDescription": "停用的地点无法使用签到二维码。请在 Admin → 地点 中重新启用此地点以打印二维码。",
+        "noTokenTitle": "尚无签到令牌",
+        "noTokenDescription": "打印此二维码前，请在 Admin → 地点 中生成签到令牌。"
       }
     },
     "breaks": {
@@ -3727,7 +4085,9 @@
         "cancelledSessions": "{count, plural, one {已取消 # 节课} other {已取消 # 节课}}",
         "addTitle": "添加停课",
         "addDescription": "该日期范围内不会生成课程，已安排的课时会被取消。",
-        "timezoneHint": "范围内的课时会自动取消。"
+        "timezoneHint": "范围内的课时会自动取消。",
+        "upcomingBadge": "Upcoming",
+        "pastCount": "Past breaks ({count})"
       },
       "form": {
         "name": "名称",
@@ -3756,13 +4116,106 @@
         "endBeforeStart": "结束日期必须不早于开始日期。",
         "unknownLocation": "该校区已不存在。",
         "created": "停课已创建。",
-        "updated": "停课已更新。"
+        "updated": "停课已更新。",
+        "notFound": "该休整期已不存在。"
+      },
+      "impact": {
+        "title": "Impact preview",
+        "hint": "Choose a location, start date and end date to preview affected sessions.",
+        "calculating": "Checking affected sessions…",
+        "error": "Could not preview affected sessions.",
+        "noSessions": "No scheduled sessions fall in this range.",
+        "cancel": "{count, plural, one {# scheduled session will be cancelled} other {# scheduled sessions will be cancelled}}",
+        "restore": "{count, plural, one {# session will be restored} other {# sessions will be restored}}",
+        "currentlyCancelled": "Currently cancelled by this break: {count}",
+        "editNote": "Sessions still inside the updated range stay cancelled; sessions outside it are restored."
+      },
+      "howItWorks": {
+        "title": "How breaks work",
+        "body": "Breaks cancel matching scheduled sessions and remember which sessions they cancelled. Removing or shrinking a break restores only those sessions — manual cancellations are never touched."
       }
     },
     "accessTabs": {
       "aria": "访问管理部分",
       "title": "用户与角色",
       "staff": "员工用户"
+    },
+    "home": {
+      "metaTitle": "Admin",
+      "title": "Admin",
+      "subtitle": "Configure how your dojo runs, communicates and stays secure.",
+      "actions": {
+        "audit": "View audit log",
+        "health": "Health check"
+      },
+      "directory": {
+        "title": "Settings directory",
+        "searchLabel": "Find a setting",
+        "searchPlaceholder": "Find a setting, e.g. \"SMTP\", \"currency\", \"agreement\"…",
+        "empty": "No admin sections match your search.",
+        "clear": "Clear search",
+        "restricted": "Role-aware: permissions control which Admin cards and sidebar sections appear. You only see sections your role can open."
+      },
+      "hints": {
+        "smtpConfigured": "SMTP configured",
+        "smtpMissing": "SMTP not configured",
+        "verificationTypes": "{count, plural, one {# verification type active} other {# verification types active}}",
+        "agreementDocs": "{count, plural, one {# agreement document} other {# agreement documents}}",
+        "learningHomeSet": "Learning home page published",
+        "learningHomeMissing": "Learning home page not set",
+        "schedulerOn": "Scheduler enabled",
+        "schedulerOff": "Scheduler disabled",
+        "dbOk": "Database OK",
+        "dbError": "Database error"
+      },
+      "checklist": {
+        "title": "Setup checklist",
+        "description": "Essential setup for a ready-to-run dojo.",
+        "progress": "{done} of {total} complete",
+        "done": "Done",
+        "todo": "To do",
+        "open": "Open",
+        "items": {
+          "school": "School details",
+          "booking": "Booking page copy",
+          "agreements": "Agreement documents",
+          "smtp": "SMTP email",
+          "verifications": "Verification types",
+          "learningHome": "Learning home page"
+        },
+        "itemHints": {
+          "school": "Set the school name and a support email.",
+          "booking": "Review the public booking headline and description.",
+          "agreements": "Publish at least one agreement document.",
+          "smtp": "Configure SMTP so reminders and campaigns can send.",
+          "verifications": "Enable at least one trainer verification type.",
+          "learningHome": "Publish a learning home page for members."
+        }
+      },
+      "activity": {
+        "title": "Recent admin activity",
+        "view": "Audit log",
+        "empty": "No admin activity yet."
+      },
+      "health": {
+        "title": "Health summary",
+        "database": "Database",
+        "storage": "Storage",
+        "scheduler": "Scheduler",
+        "email": "Email delivery",
+        "ok": "OK",
+        "error": "Error",
+        "configured": "Configured",
+        "notConfigured": "Not configured",
+        "schedulerOn": "Enabled",
+        "schedulerOff": "Disabled",
+        "lastRun": "Last run: {time}",
+        "neverRun": "Never run",
+        "providerLocal": "Local disk",
+        "providerS3": "S3",
+        "providerAzure": "Azure Blob",
+        "storageIncomplete": "Configured with missing details"
+      }
     }
   },
   "CommandPalette": {

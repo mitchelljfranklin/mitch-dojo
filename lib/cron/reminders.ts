@@ -2,6 +2,10 @@ import { prisma } from "@/lib/prisma";
 import { sendEmail } from "@/lib/email/mailer";
 import { agreementReminderDedupKey, listDocuments } from "@/lib/db/agreements";
 import {
+  buildPaymentReminderTokens,
+  resolveEmailRecipient,
+} from "@/lib/email/payment-reminder";
+import {
   loadReminderDedupeStates,
   shouldAttemptReminder,
 } from "@/lib/reminder-dedupe";
@@ -82,7 +86,7 @@ export function resolveRecipient(student: {
   email: string | null;
   guardianEmail: string | null;
 }): string | null {
-  return student.email?.trim() || student.guardianEmail?.trim() || null;
+  return resolveEmailRecipient(student);
 }
 
 // --------------- class reminders ---------------
@@ -227,12 +231,13 @@ export async function sendPaymentReminders(
     const result = await sendEmail(
       recipient,
       "paymentReminder",
-      {
+      buildPaymentReminderTokens({
         studentName: `${invoice.student.firstName} ${invoice.student.lastName}`,
-        invoiceNumber: String(invoice.number),
-        dueDate: formatDateUtc(invoice.dueDate, defaultLocale),
+        invoiceNumber: invoice.number,
+        dueDate: invoice.dueDate,
         appName,
-      },
+        locale: defaultLocale,
+      }),
       { assessmentId: dedupKey },
     );
     if (result.ok) sent++;

@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 
-import { invoiceStatusTintClass } from "./invoice-status";
+import {
+  invoicePaymentProgressPercent,
+  invoiceStatusTintClass,
+} from "./invoice-status";
 
 describe("invoiceStatusTintClass", () => {
   it("uses the warning tint for open overdue invoices", () => {
@@ -28,5 +31,15 @@ describe("invoiceStatusTintClass", () => {
     expect(invoiceStatusTintClass("VOID", false)).toBe(
       "bg-muted text-muted-foreground",
     );
+  });
+});
+
+describe("invoicePaymentProgressPercent", () => {
+  it("computes a clamped rounded payment percentage", () => {
+    expect(invoicePaymentProgressPercent(18000, 5000)).toBe(28);
+    expect(invoicePaymentProgressPercent(18000, 18000)).toBe(100);
+    expect(invoicePaymentProgressPercent(18000, 0)).toBe(0);
+    expect(invoicePaymentProgressPercent(0, 0)).toBe(0);
+    expect(invoicePaymentProgressPercent(100, 250)).toBe(100);
   });
 });

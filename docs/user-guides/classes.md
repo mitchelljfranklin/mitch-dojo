@@ -71,6 +71,8 @@ Close a location — or every location — for a date range (holidays, renovatio
 
 Inside a break no new sessions are generated, so the timetable, check-in, member portal and trial booking simply skip those dates. Any session already scheduled in the range is **cancelled** (never deleted) and linked to the break — editing the range moves the cancellations, and deleting the break schedules those sessions again. Manual cancellations are left alone, and past attendance is never rewritten.
 
+The breaks page separates **Upcoming** breaks (with an Upcoming badge) from a collapsible **Past breaks** list. Creating or editing a break shows a read-only **Impact preview** of how many scheduled sessions fall inside the chosen range (and, when editing, how many sessions currently cancelled by this break would be restored because they fall outside the new range or location), plus the break's current cancelled-session count. The preview never mutates anything until you save. A **How breaks work** callout restates that removing or shrinking a break restores only the sessions it auto-cancelled — never manual cancellations. Creating a break does not send any notification email; tell affected families separately (for example with a campaign).
+
 ## Timetable
 
 The schedule page shows the selected week's timetable (URL-backed Prev / Today / Next navigator, Monday–Sunday) as responsive weekday cards that become a vertical agenda on narrow screens. Location, trainer and discipline filters sit beside the navigator and are preserved while moving between weeks.

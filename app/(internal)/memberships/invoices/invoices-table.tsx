@@ -4,7 +4,14 @@ import { useCallback, useEffect, useState } from "react";
 import { useActionState } from "react";
 import Link from "next/link";
 import { useFormatter, useTranslations } from "next-intl";
-import { CheckCircle2, CreditCard, ExternalLink, X } from "lucide-react";
+import {
+  CheckCircle2,
+  CreditCard,
+  ExternalLink,
+  FileDown,
+  Send,
+  X,
+} from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -36,17 +43,23 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { ActionForm } from "@/components/action-form";
+import { SectionCard } from "@/components/section-card";
+import { TableFrame } from "@/components/data-table-shell";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { useActionFeedback } from "@/hooks/use-action-feedback";
 import { useActionSheet } from "@/hooks/use-action-sheet";
 import {
   type MembershipActionState,
   recordBulkPaymentsAction,
+  sendInvoiceReminderBulkAction,
 } from "@/lib/actions/memberships";
 import { PAYMENT_METHODS } from "@/lib/schemas/membership";
 import { cn } from "@/lib/utils";
 
+import { RecordPaymentSheet } from "./[invoiceId]/record-payment-sheet";
+import { pruneInvoiceSelection } from "./invoice-selection";
 import { invoiceStatusTintClass } from "./invoice-status";
+import { SendReminderButton } from "./send-reminder-button";
 
 export type InvoiceRowView = {
   id: string;
@@ -84,7 +97,7 @@ export function InvoicesTable({
 }) {
   const translate = useTranslations("Memberships.invoices");
   const formatter = useFormatter();
-  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [selectedState, setSelected] = useState<Set<string>>(new Set());
   const [bulkSucceeded, setBulkSucceeded] = useState(false);
   const markBulkSucceeded = useCallback(() => setBulkSucceeded(true), []);
   const {
@@ -109,8 +122,12 @@ export function InvoicesTable({
     });
 
   const selectableIds = rows.filter(isSelectable).map((row) => row.id);
+  // Derive the visible selection from the current rows so pagination, filter
+  // changes, and paid/void refreshes never leave invisible invoices selected.
+  const selected = pruneInvoiceSelection(selectedState, selectableIds);
   const allSelected =
     selectableIds.length > 0 && selectableIds.every((id) => selected.has(id));
+  const selectedIds = [...selected].sort();
 
   function toggleAll(checked: boolean) {
     setSelected(checked ? new Set(selectableIds) : new Set());
@@ -128,19 +145,11 @@ export function InvoicesTable({
   return (
     <div className="flex flex-col gap-3">
       {canEdit && selected.size > 0 ? (
-        <div className="bg-muted/50 mx-4 mt-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border p-3">
-          <span className="text-sm font-medium">
+        <div className="bg-card/95 border-primary/40 sticky top-2 z-20 flex flex-wrap items-center justify-between gap-3 rounded-xl border p-3 shadow-sm backdrop-blur">
+          <span className="text-sm font-medium" aria-live="polite">
             {translate("selected", { count: selected.size })}
           </span>
-          <div className="flex items-center gap-2">
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setSelected(new Set())}
-            >
-              <X aria-hidden="true" className="size-4" />
-              {translate("clear")}
-            </Button>
+          <div className="flex flex-wrap items-center gap-2">
             <Button
               ref={sheetTriggerRef}
               size="sm"
@@ -149,113 +158,175 @@ export function InvoicesTable({
               <CreditCard aria-hidden="true" className="size-4" />
               {translate("recordPayment")}
             </Button>
+            <BulkReminderForm
+              key={`bulk-reminder-${selectedIds.join(",")}`}
+              selectedIds={selectedIds}
+              onSent={() => setSelected(new Set())}
+            />
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setSelected(new Set())}
+            >
+              <X aria-hidden="true" className="size-4" />
+              {translate("clear")}
+            </Button>
           </div>
         </div>
       ) : null}
 
-      <Table>
-        <TableHeader>
-          <TableRow>
-            {canEdit ? (
-              <TableHead className="w-10">
-                <Checkbox
-                  aria-label={translate("table.selectAll")}
-                  checked={allSelected}
-                  onCheckedChange={(checked) => toggleAll(checked === true)}
-                  disabled={selectableIds.length === 0}
-                />
-              </TableHead>
-            ) : null}
-            <TableHead className="w-20">{translate("table.number")}</TableHead>
-            <TableHead>{translate("table.student")}</TableHead>
-            <TableHead className="hidden lg:table-cell">
-              {translate("table.issued")}
-            </TableHead>
-            <TableHead className="hidden md:table-cell">
-              {translate("table.due")}
-            </TableHead>
-            <TableHead>{translate("table.status")}</TableHead>
-            <TableHead className="hidden text-end lg:table-cell">
-              {translate("table.total")}
-            </TableHead>
-            <TableHead className="text-end">
-              {translate("table.balance")}
-            </TableHead>
-            <TableHead>
-              <span className="sr-only">{translate("table.actions")}</span>
-            </TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {rows.map((row) => (
-            <TableRow key={row.id}>
-              {canEdit ? (
-                <TableCell>
-                  {isSelectable(row) ? (
+      <SectionCard flush>
+        <TableFrame embedded>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                {canEdit ? (
+                  <TableHead className="w-10">
                     <Checkbox
-                      aria-label={translate("table.selectInvoice", {
-                        number: row.number,
-                      })}
-                      checked={selected.has(row.id)}
-                      onCheckedChange={(checked) =>
-                        toggleOne(row.id, checked === true)
-                      }
+                      aria-label={translate("table.selectAll")}
+                      checked={allSelected}
+                      onCheckedChange={(checked) => toggleAll(checked === true)}
+                      disabled={selectableIds.length === 0}
                     />
-                  ) : null}
-                </TableCell>
-              ) : null}
-              <TableCell className="font-mono text-xs">
-                <UiLink href={`/memberships/invoices/${row.id}`}>
-                  #{row.number}
-                </UiLink>
-              </TableCell>
-              <TableCell>
-                <UiLink href={`/students/${row.studentId}`} dir="auto">
-                  {row.studentName}
-                </UiLink>
-                {row.locationName ? (
-                  <span className="text-muted-foreground ms-2 text-xs">
-                    {row.locationName}
-                  </span>
+                  </TableHead>
                 ) : null}
-              </TableCell>
-              <TableCell className="hidden tabular-nums lg:table-cell">
-                {formatDate(row.issueDate)}
-              </TableCell>
-              <TableCell className="hidden tabular-nums md:table-cell">
-                {formatDate(row.dueDate)}
-              </TableCell>
-              <TableCell>
-                <Badge
-                  variant="secondary"
-                  className={cn(
-                    "text-xs",
-                    invoiceStatusTintClass(row.status, row.isOverdue),
-                  )}
-                >
-                  {row.isOverdue
-                    ? translate("status.OVERDUE")
-                    : translate(`status.${row.status}`)}
-                </Badge>
-              </TableCell>
-              <TableCell className="hidden text-end tabular-nums lg:table-cell">
-                {formatMoney(row.totalCents, currency)}
-              </TableCell>
-              <TableCell className="text-end tabular-nums">
-                {formatMoney(row.balanceCents, currency)}
-              </TableCell>
-              <TableCell className="text-end">
-                <Button asChild variant="ghost" size="sm">
-                  <Link href={`/memberships/invoices/${row.id}`}>
-                    <ExternalLink aria-hidden="true" className="size-4" />
-                    {translate("table.open")}
-                  </Link>
-                </Button>
-              </TableCell>
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
+                <TableHead className="w-20">
+                  {translate("table.number")}
+                </TableHead>
+                <TableHead>{translate("table.student")}</TableHead>
+                <TableHead className="hidden lg:table-cell">
+                  {translate("table.issued")}
+                </TableHead>
+                <TableHead className="hidden md:table-cell">
+                  {translate("table.due")}
+                </TableHead>
+                <TableHead>{translate("table.status")}</TableHead>
+                <TableHead className="hidden text-end lg:table-cell">
+                  {translate("table.total")}
+                </TableHead>
+                <TableHead className="text-end">
+                  {translate("table.balance")}
+                </TableHead>
+                <TableHead className="text-end">
+                  <span className="sr-only">{translate("table.actions")}</span>
+                </TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {rows.map((row) => (
+                <TableRow key={row.id}>
+                  {canEdit ? (
+                    <TableCell>
+                      {isSelectable(row) ? (
+                        <Checkbox
+                          aria-label={translate("table.selectInvoice", {
+                            number: row.number,
+                          })}
+                          checked={selected.has(row.id)}
+                          onCheckedChange={(checked) =>
+                            toggleOne(row.id, checked === true)
+                          }
+                        />
+                      ) : null}
+                    </TableCell>
+                  ) : null}
+                  <TableCell className="font-mono text-xs">
+                    <UiLink href={`/memberships/invoices/${row.id}`}>
+                      #{row.number}
+                    </UiLink>
+                  </TableCell>
+                  <TableCell>
+                    <UiLink href={`/students/${row.studentId}`} dir="auto">
+                      {row.studentName}
+                    </UiLink>
+                    {row.locationName ? (
+                      <span className="text-muted-foreground ms-2 text-xs">
+                        {row.locationName}
+                      </span>
+                    ) : null}
+                  </TableCell>
+                  <TableCell className="hidden tabular-nums lg:table-cell">
+                    {formatDate(row.issueDate)}
+                  </TableCell>
+                  <TableCell className="hidden tabular-nums md:table-cell">
+                    {formatDate(row.dueDate)}
+                  </TableCell>
+                  <TableCell>
+                    <Badge
+                      variant="secondary"
+                      className={cn(
+                        "text-xs",
+                        invoiceStatusTintClass(row.status, row.isOverdue),
+                      )}
+                    >
+                      {row.isOverdue
+                        ? translate("status.OVERDUE")
+                        : translate(`status.${row.status}`)}
+                    </Badge>
+                  </TableCell>
+                  <TableCell className="hidden text-end tabular-nums lg:table-cell">
+                    {formatMoney(row.totalCents, currency)}
+                  </TableCell>
+                  <TableCell className="text-end tabular-nums">
+                    <span
+                      className={cn(
+                        row.isOverdue && "text-destructive-text font-semibold",
+                      )}
+                    >
+                      {formatMoney(row.balanceCents, currency)}
+                    </span>
+                  </TableCell>
+                  <TableCell className="text-end">
+                    <div className="flex flex-wrap items-center justify-end gap-1">
+                      {canEdit && isSelectable(row) ? (
+                        <RecordPaymentSheet
+                          currency={currency}
+                          invoiceId={row.id}
+                          invoiceNumber={row.number}
+                          balanceCents={row.balanceCents}
+                          triggerVariant="ghost"
+                          triggerSize="sm"
+                          triggerClassName="h-8 px-2 text-xs"
+                        />
+                      ) : null}
+                      {canEdit && isSelectable(row) ? (
+                        <SendReminderButton
+                          invoiceId={row.id}
+                          variant="ghost"
+                          size="sm"
+                          className="h-8 px-2 text-xs"
+                        />
+                      ) : null}
+                      <Button
+                        asChild
+                        variant="ghost"
+                        size="sm"
+                        className="h-8 px-2 text-xs"
+                      >
+                        <a href={`/api/invoices/${row.id}/pdf`} download>
+                          <FileDown aria-hidden="true" className="size-4" />
+                          {translate("table.pdf")}
+                        </a>
+                      </Button>
+                      <Button
+                        asChild
+                        variant="ghost"
+                        size="sm"
+                        className="h-8 px-2 text-xs"
+                      >
+                        <Link href={`/memberships/invoices/${row.id}`}>
+                          <ExternalLink aria-hidden="true" className="size-4" />
+                          {translate("table.open")}
+                        </Link>
+                      </Button>
+                    </div>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </TableFrame>
+      </SectionCard>
 
       <Sheet
         open={sheetOpen}
@@ -273,8 +344,8 @@ export function InvoicesTable({
             <SheetDescription>{translate("bulk.description")}</SheetDescription>
           </SheetHeader>
           <BulkPaymentForm
-            key={`${sheetOpen ? "open" : "closed"}:${[...selected].sort().join(",")}`}
-            selectedIds={[...selected]}
+            key={`${sheetOpen ? "open" : "closed"}:${selectedIds.join(",")}`}
+            selectedIds={selectedIds}
             onSuccess={markBulkSucceeded}
             onDone={() => {
               setSelected(new Set());
@@ -286,6 +357,44 @@ export function InvoicesTable({
         </SheetContent>
       </Sheet>
     </div>
+  );
+}
+
+function BulkReminderForm({
+  selectedIds,
+  onSent,
+}: {
+  selectedIds: string[];
+  onSent: () => void;
+}) {
+  const translate = useTranslations("Memberships.invoices");
+  const [state, formAction, isPending] = useActionState<
+    MembershipActionState,
+    FormData
+  >(sendInvoiceReminderBulkAction, undefined);
+  useActionFeedback(state);
+  const saved = state !== undefined && "ok" in state && state.ok;
+
+  useEffect(() => {
+    if (saved) onSent();
+  }, [saved, onSent]);
+
+  return (
+    <ActionForm action={formAction}>
+      {selectedIds.map((id) => (
+        <input key={id} type="hidden" name="invoiceIds" value={id} />
+      ))}
+      <SubmitButton
+        type="submit"
+        size="sm"
+        variant="outline"
+        pending={isPending}
+        disabled={isPending || selectedIds.length === 0}
+        icon={<Send aria-hidden="true" className="size-4" />}
+      >
+        {isPending ? translate("bulk.sending") : translate("bulk.sendReminder")}
+      </SubmitButton>
+    </ActionForm>
   );
 }
 

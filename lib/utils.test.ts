@@ -1,6 +1,28 @@
 import { describe, expect, it } from "vitest";
 
-import { formatClassTime, formatDateUtc } from "./utils";
+import { csvEscape, formatClassTime, formatDateUtc } from "./utils";
+
+describe("csvEscape", () => {
+  it("quotes and doubles embedded quotes", () => {
+    expect(csvEscape('Ava "Ace" Nguyen')).toBe('"Ava ""Ace"" Nguyen"');
+    expect(csvEscape(null)).toBe('""');
+  });
+
+  it("neutralises formula injection with a leading apostrophe", () => {
+    expect(csvEscape('=HYPERLINK("https://evil.test")')).toBe(
+      '"\'=HYPERLINK(""https://evil.test"")"',
+    );
+    expect(csvEscape("+1+1")).toBe('"\'+1+1"');
+    expect(csvEscape("-2+3")).toBe('"\'-2+3"');
+    expect(csvEscape("@SUM(A1)")).toBe('"\'@SUM(A1)"');
+    expect(csvEscape("\t=1")).toBe('"\'\t=1"');
+  });
+
+  it("leaves ordinary values untouched apart from quoting", () => {
+    expect(csvEscape("Noah Nguyen")).toBe('"Noah Nguyen"');
+    expect(csvEscape(42)).toBe('"42"');
+  });
+});
 
 describe("formatClassTime", () => {
   it("renders the calendar day and start time without a course name", () => {

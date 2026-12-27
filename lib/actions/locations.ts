@@ -9,12 +9,13 @@ import { PERMISSIONS } from "@/lib/permissions";
 import {
   createLocation,
   deleteLocation,
+  getLocation,
   updateLocation,
 } from "@/lib/db/locations";
 import { regenerateCheckinToken } from "@/lib/db/checkin";
 import { logAudit, AUDIT_ACTIONS } from "@/lib/db/audit";
 import { getField } from "@/lib/utils";
-import { locationSchema } from "@/lib/schemas/location";
+import { locationIdSchema, locationSchema } from "@/lib/schemas/location";
 import { Prisma } from "../../prisma/generated/prisma/client";
 
 export type LocationActionState =
@@ -27,6 +28,24 @@ function isUniqueNameError(error: unknown): boolean {
   );
 }
 
+function isNotFoundError(error: unknown): boolean {
+  return (
+    (error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === "P2025") ||
+    (error instanceof Error && error.message.includes("not found"))
+  );
+}
+
+function deleteLocationErrorKey(
+  error: unknown,
+): "hasStudents" | "hasCourses" | "notFound" | null {
+  if (!(error instanceof Error)) return null;
+  if (error.message.includes("has students")) return "hasStudents";
+  if (error.message.includes("has courses")) return "hasCourses";
+  if (error.message.includes("not found")) return "notFound";
+  return null;
+}
+
 function parseLocationInput(formData: FormData) {
   return locationSchema.safeParse({
     name: getField(formData, "name"),
@@ -36,6 +55,10 @@ function parseLocationInput(formData: FormData) {
     isActive: getField(formData, "isActive") === "on",
     sortOrder: getField(formData, "sortOrder") || "0",
   });
+}
+
+function locationErrorRedirect(message: string): never {
+  redirect(`/admin/locations?locationError=${encodeURIComponent(message)}`);
 }
 
 // Feeds useActionState — must not revalidatePath (see AGENTS.md); the client
@@ -81,7 +104,13 @@ export async function updateLocationAction(
 ): Promise<LocationActionState> {
   await requirePermission(PERMISSIONS.LOCATIONS_EDIT);
   const translate = await getTranslations("Admin.locations.errors");
-  const locationId = getField(formData, "locationId");
+  const idParsed = locationIdSchema.safeParse({
+    locationId: getField(formData, "locationId"),
+  });
+  if (!idParsed.success) {
+    return { error: translate("invalid") };
+  }
+  const locationId = idParsed.data.locationId;
 
   const parsed = parseLocationInput(formData);
   if (!parsed.success) {
@@ -93,6 +122,9 @@ export async function updateLocationAction(
   } catch (error: unknown) {
     if (isUniqueNameError(error)) {
       return { error: translate("duplicate") };
+    }
+    if (isNotFoundError(error)) {
+      return { error: translate("notFound") };
     }
     throw error;
   }
@@ -112,17 +144,20 @@ export async function updateLocationAction(
 export async function deleteLocationAction(formData: FormData) {
   await requirePermission(PERMISSIONS.LOCATIONS_EDIT);
   const translate = await getTranslations("Admin.locations.errors");
-  const locationId = getField(formData, "locationId");
+  const parsed = locationIdSchema.safeParse({
+    locationId: getField(formData, "locationId"),
+  });
+  if (!parsed.success) {
+    locationErrorRedirect(translate("invalid"));
+  }
+  const locationId = parsed.data.locationId;
 
   try {
     await deleteLocation(locationId);
   } catch (error: unknown) {
-    if (error instanceof Error && error.message.startsWith("This location")) {
-      redirect(
-        `/admin/locations?locationError=${encodeURIComponent(
-          translate("hasStudents"),
-        )}`,
-      );
+    const errorKey = deleteLocationErrorKey(error);
+    if (errorKey) {
+      locationErrorRedirect(translate(errorKey));
     }
     throw error;
   }
@@ -139,21 +174,66 @@ export async function deleteLocationAction(formData: FormData) {
   revalidatePath("/admin/locations");
 }
 
-export async function regenerateCheckinTokenAction(formData: FormData) {
-  await requirePermission(PERMISSIONS.LOCATIONS_EDIT);
-  const locationId = getField(formData, "locationId");
-
-  await regenerateCheckinToken(locationId);
-
-  const user = await getCurrentUser();
-  if (user) {
-    await logAudit(
-      user.id,
-      AUDIT_ACTIONS.UPDATE_SETTINGS,
-      "Location",
-      locationId,
-      { action: "checkin-token-regenerated" },
-    );
+export async function reactivateLocationAction(formData: FormData) {
+  const actor = await requirePermission(PERMISSIONS.LOCATIONS_EDIT);
+  const translate = await getTranslations("Admin.locations.errors");
+  const parsed = locationIdSchema.safeParse({
+    locationId: getField(formData, "locationId"),
+  });
+  if (!parsed.success) {
+    locationErrorRedirect(translate("invalid"));
   }
+
+  const existing = await getLocation(parsed.data.locationId);
+  if (!existing) {
+    locationErrorRedirect(translate("notFound"));
+  }
+
+  await updateLocation(existing.id, {
+    name: existing.name,
+    address: existing.address,
+    phone: existing.phone,
+    email: existing.email,
+    isActive: true,
+    sortOrder: existing.sortOrder,
+  });
+
+  await logAudit(
+    actor.id,
+    AUDIT_ACTIONS.UPDATE_LOCATION,
+    "Location",
+    existing.id,
+    { reactivated: true },
+  );
+  revalidatePath("/admin/locations");
+}
+
+export async function regenerateCheckinTokenAction(formData: FormData) {
+  const actor = await requirePermission(PERMISSIONS.LOCATIONS_EDIT);
+  const translate = await getTranslations("Admin.locations.errors");
+  const parsed = locationIdSchema.safeParse({
+    locationId: getField(formData, "locationId"),
+  });
+  if (!parsed.success) {
+    locationErrorRedirect(translate("invalid"));
+  }
+
+  const existing = await getLocation(parsed.data.locationId);
+  if (!existing) {
+    locationErrorRedirect(translate("notFound"));
+  }
+  if (!existing.isActive) {
+    locationErrorRedirect(translate("inactive"));
+  }
+
+  await regenerateCheckinToken(existing.id);
+
+  await logAudit(
+    actor.id,
+    AUDIT_ACTIONS.UPDATE_LOCATION,
+    "Location",
+    existing.id,
+    { action: "checkin-token-regenerated" },
+  );
   revalidatePath("/admin/locations");
 }

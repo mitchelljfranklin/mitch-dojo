@@ -13,6 +13,10 @@ Scheduler-driven emails that go out on their own, plus the log that keeps you ho
 
 Each type is individually toggleable with its own timing window under **Admin → Communication**. Subjects and bodies are editable under **Admin → Templates**, with a sample-send to test delivery — see [Templates](../configuration/templates).
 
+## Email campaigns
+
+**Admin → Campaigns** (requires `communications:edit`) sends a one-off email to a group in three steps: choose an **audience** (all active members, a location, a discipline, a course, or overdue balances) and see the live recipient count with skipped opt-outs/dedupes; write the **subject and message** with `{{studentName}}`, `{{appName}}` and `{{locationName}}` token chips while the preview shows the school-branded email; then **review and confirm** to queue it. **Save draft** stores the campaign without sending it — queue it later from Recent campaigns or its detail page. Each campaign has a **View** page with the message and per-recipient delivery status. Tokens are filled in per recipient at send time.
+
 ## Recipients
 
 Emails go to the student's address, falling back to the **guardian** when the student has none. Students with neither are skipped — they also can't use the member portal.
@@ -23,9 +27,9 @@ Every send writes a log row whose key enforces **once-per-period** semantics: a 
 
 ## The email log
 
-**Admin → Email log** shows every send — type, recipient, subject, status (`SENT` / `FAILED`), and timestamps. Failed sends include the error message, and the dashboard shows a chip when recent sends failed.
+**Admin → Email log** opens with a summary strip (failed in the last 24 hours, failed total, sent total) and **All / Sent / Failed** tabs with counts, alongside type, recipient and date filters. Each row can be expanded to show the recipient, type, sent by, sent at, subject, dedup key and full error; the dashboard shows a chip when recent sends failed.
 
-- **Retry** — re-send a failed email with one click. Tokens are regenerated from current data, so a retried class reminder reflects the session's latest time.
+- **Retry** — re-send a failed email with one click. Tokens are regenerated from current data, so a retried class reminder reflects the session's latest time. Types that cannot be rebuilt (reset links, booking confirmations, campaigns, invites) show an explicit **Not retryable here** reason instead.
 - **Retention** — log rows are pruned by the scheduler (default 14 days; see [Email Log](../configuration/email-log)).
 
 ## Permissions

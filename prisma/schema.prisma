@@ -1053,6 +1053,7 @@ enum CampaignStatus {
   QUEUED
   SENDING
   SENT
+  DRAFT
 }
 
 model EmailCampaign {

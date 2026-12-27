@@ -8,10 +8,14 @@ Under **Admin → Users** (`users:manage`):
 
 The Users, Roles and Audit log pages share an access-management tab bar (counts shown where available), with each page styled as a filterable list/table rather than a separate admin silo.
 
+- The page opens with summary cards: total staff accounts, active, disabled, and roles in use (with the role names assigned).
+- The staff table lists each account's name/email, role, active/disabled status, added date and a contextual **Edit** action opening the account sheet. Your own account carries a **You** badge.
+- Search (name/email) and the **Status** filter (All / Active / Disabled) are URL-backed (`q` and `status`); an invalid `status` value degrades safely to all statuses.
+- A **Permissions come from roles** callout explains role inheritance and links to Roles when you have `roles:manage`; a **Safety rules** callout explains that deleting a user preserves the audit trail as "Deleted user", that you cannot disable or delete your own account, and that the last user with settings access cannot be disabled, deleted, or moved to a role without it.
 - Create users with email + password (bcrypt, 12 rounds) via the **New user** sheet.
-- The staff table lists each account's name/email, role, active/disabled status, added date and a contextual **Edit** action opening the account sheet.
 - Assign any role — a system role or a custom one.
-- **SSO vs local** — every account shows an **SSO** or **Local** badge. SSO-only accounts (created by [single sign-on](./sso)) have no local password; password reset is only offered for local accounts.
+- **SSO vs local** - every account shows an **SSO** or **Local** badge. SSO-only accounts (created by [single sign-on](./sso)) have no local password; password reset is only offered for local accounts.
+- The account editor sheet (stay-open actions, explicit **Cancel** / **Done** sticky footer, focus returns to the Edit button) groups actions into bordered sections with helper copy: **Role** (change role saves separately and updates effective permissions), **Access** (enable/disable sign-in; hidden for your own account with a self-protection note), **Sign-in method** (local password reset with confirmation, or SSO note), **Access preview** (effective permission groups and counts computed live from the selected role), and **Danger zone** (delete, hidden for your own account). Your own account is marked **You** in both the table and sheet header.
 - Break-glass emergency sign-in URLs are managed on the **Sign-in & SSO** page in a warning-highlighted security panel, not duplicated on the Users page.
 - **Disable** a user instead of deleting: disabled users can't log in (SSO included) but keep audit history readable.
 - **Deleting** a user preserves the audit trail — their past actions are attributed to "Deleted user" rather than cascade-deleted. History is never lost.
@@ -24,9 +28,11 @@ Three **system roles** are seeded on first run and cannot be deleted: **Admin** 
 
 Custom roles (`roles:manage`) pick any subset of the 28 permissions:
 
-1. Click **Create role**.
+1. Click **New role**.
 2. Name it, describe it, tick the permissions.
 3. Assign it to users.
+
+Role cards show the role description, user count, a **System** badge for seeded roles, and permission-group coverage chips (full or partial with counts). The role editor sheet keeps the per-group select-all and global **Select all permissions**, and adds a live **Search permissions** filter over permission labels, keys and group names (a group-name match shows the whole group). **Delete** only appears for custom roles with no assigned users — custom roles still in use show an inline "In use — reassign users before deleting" note instead, matching the server guard. **Duplicate** copies a role (including system roles) into a new editable custom role. A seeded-roles callout on the page explains the same rules: **Admin** always keeps every permission and is read-only; **Trainer** and **Viewer** start from the shipped defaults and can be customised (missing code-defined permission keys are added back automatically at server boot); duplicate any role to create a custom copy.
 
 Role edits are audited; permission changes take effect on the user's next page load.
 

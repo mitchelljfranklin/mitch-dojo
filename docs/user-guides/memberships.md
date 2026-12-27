@@ -6,6 +6,10 @@ Plans, enrollments, invoices, and manual payment recording. Online gateways (Str
 
 A **plan** defines a recurring membership — name, price, and billing period (e.g. "Kids monthly — $95/month"). Students **enroll** in a plan from their record; the enrollment drives invoice generation.
 
+The page opens with a summary strip: **Est. MRR** (normalised monthly value of active recurring enrollments), **Active members** (distinct students on active recurring plans), **Paused holds** (with the nearest resume date) and **Outstanding** (open-invoice balance plus overdue count). Below the plans table, **Next billing run** shows whether auto-generation is on, the invoice due window, and the next enrollments due with their amounts.
+
+Recurring plans show **Disable**/**Enable**; inactive plans stay visible with an **Inactive** badge so you can re-enable them. **Delete** is only offered when a plan has never had any enrollments — plans with active or historical enrollments must be disabled instead (the server enforces the same rule). One-off items are edited or deleted directly.
+
 ### Charge only with attendance
 
 Some plans bill whether the member trains or not; others should only charge when the member actually turned up. The plan's **Charge only with attendance** checkbox (edit the plan) makes recurring invoices **attendance-gated**:
@@ -45,19 +49,27 @@ Invoices live at **Memberships → Invoices**, with a direct **Invoices** entry 
 - **Location tagging (optional)** — tag an invoice to a location for per-location revenue on the Analytics page. Recurring invoices stay school-wide and count only towards "All locations".
 - **Void** — voided invoices stay visible with a `VOID` status; they are never deleted.
 
+## Invoices list
+
+The invoices list opens with an **Overdue** callout (total balance, members affected, oldest overdue days) when anything is past due. **Status tabs** — All, Open, Overdue, Paid and Void — show live counts and work as URL filters alongside search and location, preserving the other filters. **Export CSV** downloads the invoices matching the current filters (requires `memberships:view`).
+
+Each open invoice row offers **Record payment**, **Send reminder**, **PDF**, and **View** actions. **Send reminder** emails the student (or guardian fallback) using the school's Payment reminder template and requires SMTP to be configured; it is audit-logged. Manual reminders use their own log namespace (`payment-manual:…`), so sending one never consumes the scheduler's due-soon or overdue reminder keys and those automated reminders still fire on schedule.
+
 ## Recording payments
 
-Open an invoice (click its **#** or the **Open** button on the list) and record a payment: amount, date, and method (cash, transfer, terminal). The invoice's balance updates and its status reflects paid/partial/overdue. Full payment history is kept on the invoice, and **Download PDF** produces a branded, printable invoice (line items, payment history, balance due).
+Open an invoice (click its **#** or the **View** button on the list) and record a payment: amount, date, and method (cash, transfer, terminal). The invoice's balance updates and its status reflects paid/partial/overdue. Full payment history is kept on the invoice, and **Download PDF** produces a branded, printable invoice (line items, payment history, balance due).
 
 ### Recording several at once
 
 When a batch of members pays the same way (e.g. ten people paid cash at the desk), use **bulk payment**:
 
-1. On **Invoices**, tick the checkboxes of the open invoices (use the header checkbox to select all on the page).
+1. On **Invoices**, tick the checkboxes of the open invoices (use the header checkbox to select all on the page). Only OPEN invoices with a remaining balance can be selected; the sticky selection bar shows the count.
 2. Click **Record payment**.
 3. Choose the method and date, then confirm.
 
 Each selected invoice is settled for its **full outstanding balance** — a part-paid invoice is topped up to zero. Already-settled invoices are skipped. Every payment is audit-logged individually.
+
+The same selection bar offers **Send reminder** to email every eligible selected invoice at once (ineligible or already-settled ones are skipped and reported).
 
 ::: tip Partial payments
 Record multiple payments against one invoice — a deposit now, the rest next week. The balance and status track each one.
@@ -73,6 +85,10 @@ Record multiple payments against one invoice — a deposit now, the rest next we
 | Agreement gate | off | When on, QR check-in is also refused while an agreement is outstanding (staff marking is never blocked) |
 
 Every generated invoice is also visible to the student in their [member portal](./member-portal) with the current balance.
+
+## Invoice detail
+
+Opening an invoice shows the document (Billed to, line items with quantity and unit price, and payment history) beside a sticky summary rail on desktop. The rail keeps the balance due, status, due date, payment progress bar, totals, and actions together: **Record payment**, **Send reminder**, **Download PDF** and **Void**. Payment history records the method, reference, recorder, paid date and the time the payment was recorded. Details show who created the invoice; paid and void invoices show an explanatory banner and hide payment actions while keeping the PDF available. A **Next action** callout highlights overdue days and the remaining balance.
 
 ## Permissions
 

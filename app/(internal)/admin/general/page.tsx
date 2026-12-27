@@ -3,10 +3,9 @@ import { getTranslations } from "next-intl/server";
 import { Building2 } from "lucide-react";
 
 import { PageHeader } from "@/components/page-header";
-import { SettingsSection } from "@/components/settings-section";
 import { requirePermission } from "@/lib/auth";
-import { PERMISSIONS } from "@/lib/permissions";
-import { getOrganizationSettings } from "@/lib/settings";
+import { PERMISSIONS, hasPermission } from "@/lib/permissions";
+import { getAppearanceSettings, getOrganizationSettings } from "@/lib/settings";
 
 import { OrganizationForm } from "../organization-form";
 
@@ -18,9 +17,20 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function AdminGeneralPage() {
-  await requirePermission(PERMISSIONS.SETTINGS_MANAGE);
+  const user = await requirePermission(PERMISSIONS.SETTINGS_MANAGE);
   const translate = await getTranslations("Admin.general");
-  const organization = await getOrganizationSettings();
+  const [organization, appearance] = await Promise.all([
+    getOrganizationSettings(),
+    getAppearanceSettings(),
+  ]);
+  const canManageAppearance = hasPermission(
+    user.permissions,
+    PERMISSIONS.SETTINGS_MANAGE,
+  );
+  const canManageLocations = hasPermission(
+    user.permissions,
+    PERMISSIONS.LOCATIONS_EDIT,
+  );
 
   return (
     <div className="flex flex-col gap-6">
@@ -30,18 +40,16 @@ export default async function AdminGeneralPage() {
         description={translate("subtitle")}
       />
 
-      <SettingsSection
-        icon={Building2}
-        title={translate("cardTitle")}
-        description={translate("cardDescription")}
-      >
-        <OrganizationForm
-          name={organization.name}
-          supportEmail={organization.supportEmail}
-          defaultCountry={organization.defaultCountry}
-          defaultLocale={organization.defaultLocale}
-        />
-      </SettingsSection>
+      <OrganizationForm
+        name={organization.name}
+        supportEmail={organization.supportEmail}
+        defaultCountry={organization.defaultCountry}
+        defaultLocale={organization.defaultLocale}
+        bookingHeadline={appearance.bookingHeadline}
+        bookingDescription={appearance.bookingDescription}
+        canManageAppearance={canManageAppearance}
+        canManageLocations={canManageLocations}
+      />
     </div>
   );
 }

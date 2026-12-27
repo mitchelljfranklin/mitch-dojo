@@ -118,15 +118,48 @@ export async function saveOrganizationSettings(
     };
   }
 
+  const hasBookingFields =
+    formData.has("bookingHeadline") || formData.has("bookingDescription");
+  const bookingHeadline = String(formData.get("bookingHeadline") ?? "").trim();
+  const bookingDescription = String(
+    formData.get("bookingDescription") ?? "",
+  ).trim();
+
   await updateOrganizationSettings(parsed.data);
+  if (hasBookingFields) {
+    const appearance = await getAppearanceSettings();
+    const defaults = appearanceSettingsSchema.parse({});
+    await updateAppearanceSettings({
+      ...appearance,
+      bookingHeadline:
+        bookingHeadline.length > 0
+          ? bookingHeadline.slice(0, 120)
+          : defaults.bookingHeadline,
+      bookingDescription: bookingDescription.slice(0, 300),
+    });
+  }
+
   const user = await getCurrentUser();
-  if (user)
+  if (user) {
     await logAudit(
       user.id,
       AUDIT_ACTIONS.UPDATE_SETTINGS,
       "Setting",
       "organization",
     );
+    if (hasBookingFields) {
+      await logAudit(
+        user.id,
+        AUDIT_ACTIONS.UPDATE_SETTINGS,
+        "Setting",
+        "appearance",
+        {
+          source: "general",
+          fields: ["bookingHeadline", "bookingDescription"],
+        },
+      );
+    }
+  }
   return { ok: true, message: translate("saved") };
 }
 

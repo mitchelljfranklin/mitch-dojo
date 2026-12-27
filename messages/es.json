@@ -1616,7 +1616,9 @@
         "open": "Abrir",
         "selectAll": "Seleccionar todas las facturas abiertas",
         "selectInvoice": "Seleccionar factura {number}",
-        "actions": "Acciones"
+        "actions": "Acciones",
+        "pdf": "PDF",
+        "remind": "Send reminder"
       },
       "selected": "{count, plural, one {# factura seleccionada} other {# facturas seleccionadas}}",
       "clear": "Limpiar",
@@ -1636,7 +1638,11 @@
         "invalidDate": "Introduce una fecha de pago válida.",
         "nothing": "No hay nada que registrar — esas facturas ya están saldadas.",
         "recorded": "Pagos registrados: {recorded, plural, one {# pago} other {# pagos}}{skipped, plural, =0 {} other {; # omitidos}}.",
-        "recordedPayment": "Pago registrado."
+        "recordedPayment": "Pago registrado.",
+        "sendReminder": "Send reminder",
+        "sending": "Sending…",
+        "referenceTooLong": "La referencia debe tener 120 caracteres o menos.",
+        "invalidSelection": "Elige entre 1 y 200 facturas válidas."
       },
       "new": {
         "button": "Nueva factura",
@@ -1689,7 +1695,34 @@
         "delete": "Eliminar",
         "invoiceMissing": "Esa factura ya no existe.",
         "voidPaid": "Una factura pagada no se puede anular — elimina primero sus pagos.",
-        "voidHasPayments": "Esta factura tiene pagos registrados — elimínalos antes de anularla."
+        "voidHasPayments": "Esta factura tiene pagos registrados — elimínalos antes de anularla.",
+        "description": "Description",
+        "qty": "Qty",
+        "unitPrice": "Unit price",
+        "amount": "Amount",
+        "paymentProgress": "{paid} of {total} paid",
+        "balanceDue": "Balance due",
+        "dueDate": "Due date",
+        "status": "Status",
+        "createdBy": "Created by",
+        "createdBySystem": "System",
+        "openStudent": "Open student",
+        "recordedAt": "Recorded {date}",
+        "nextAction": {
+          "title": "Next action",
+          "overdue": "This invoice is {days, plural, one {# day} other {# days}} overdue. Record the remaining {amount} or send a payment reminder.",
+          "dueSoon": "Payment is due by {date}. Record a payment or send a reminder.",
+          "paid": "This invoice is paid in full. No further action is needed.",
+          "void": "This invoice is void. No payment is required."
+        },
+        "banner": {
+          "paidTitle": "Paid in full",
+          "paidBody": "This invoice has been paid in full. Payment history stays available below.",
+          "voidTitle": "Voided invoice",
+          "voidBody": "This invoice is void and can no longer receive payments. It is kept for your records."
+        },
+        "details": "Details",
+        "enrollmentLabel": "Enrollment"
       },
       "record": {
         "title": "Registrar pago — n.º {number}",
@@ -1715,7 +1748,32 @@
         "CARD_TERMINAL": "Terminal de tarjeta",
         "OTHER": "Otro"
       },
-      "emptyFirst": "Aún no hay facturas."
+      "emptyFirst": "Aún no hay facturas.",
+      "exportCsv": "Export CSV",
+      "overdue": {
+        "title": "Overdue",
+        "summary": "{amount} overdue across {count, plural, one {# member} other {# members}} · oldest {days, plural, one {# day} other {# days}} overdue.",
+        "topLabel": "Más vencidas:",
+        "item": "{student} (#{number}, {days, plural, one {# día} other {# días}} vencida, {amount})"
+      },
+      "tabs": {
+        "aria": "Filter invoices by status",
+        "all": "All"
+      },
+      "reminder": {
+        "sent": "Payment reminder sent.",
+        "invalid": "Choose an invoice to remind.",
+        "notFound": "That invoice no longer exists.",
+        "notOpen": "Only open invoices can receive a reminder.",
+        "noBalance": "This invoice has no outstanding balance.",
+        "noRecipient": "The student has no email or guardian email on file.",
+        "smtpNotConfigured": "SMTP is not configured. Set it up in Admin → Email first.",
+        "failed": "The reminder could not be sent. Check the email log for details.",
+        "selectOne": "Select at least one open invoice.",
+        "bulkNone": "No reminders sent — {count, plural, one {# invoice is} other {# invoices are}} not eligible.",
+        "bulkSent": "Sent {sent, plural, one {# reminder} other {# reminders}}{skipped, plural, =0 {} other {; # skipped}}{failed, plural, =0 {} other {; # failed}}.",
+        "invalidBulk": "Elige entre 1 y 200 facturas válidas."
+      }
     },
     "import": {
       "metaTitle": "Importar inscripciones",
@@ -1743,6 +1801,34 @@
       "summary": "Inscripciones importadas: {created} ({skipped} ya inscritos).",
       "problems": "{summary} {count, plural, one {# fila} other {# filas}} con problemas — {preview}",
       "more": " …"
+    },
+    "summary": {
+      "mrr": "Est. MRR",
+      "mrrNote": "Active recurring plans, normalized monthly",
+      "activeMembers": "Active members",
+      "activeMembersNote": "{count, plural, =0 {No recurring plans} one {Across # recurring plan} other {Across # recurring plans}}",
+      "pausedHolds": "Paused holds",
+      "pausedResume": "{name} · {days, plural, =0 {resumes today} one {resumes in # day} other {resumes in # days}}",
+      "pausedNoResume": "{count, plural, one {# hold} other {# holds}} without a resume date",
+      "noPaused": "No active holds",
+      "outstanding": "Outstanding",
+      "outstandingNote": "{count, plural, =0 {No overdue invoices} one {# overdue invoice} other {# overdue invoices}}"
+    },
+    "plans": {
+      "title": "Plans",
+      "description": "Active plans sort first; active count reflects current enrollments",
+      "inactive": "Inactive"
+    },
+    "billingRun": {
+      "title": "Next billing run",
+      "autoTitle": "Auto-generate invoices",
+      "autoOn": "Enabled · due {days, plural, one {# day} other {# days}} after issue",
+      "autoOff": "Disabled in settings · no invoices generated automatically",
+      "on": "On",
+      "off": "Off",
+      "dueSoon": "Enrollments due soon",
+      "noUpcoming": "No active enrollments are due in the next cycle.",
+      "viewInvoices": "View invoices"
     }
   },
   "Trials": {
@@ -2663,19 +2749,113 @@
         "audience": "Audiencia",
         "delivered": "Entregados",
         "status": "Estado",
-        "queued": "En cola"
+        "queued": "En cola",
+        "actions": "Actions"
       },
       "failedCount": "{count} con error",
       "statuses": {
         "sent": "Enviada",
         "sending": "Enviando",
-        "queued": "En cola"
+        "queued": "En cola",
+        "draft": "Draft"
       },
       "errors": {
         "invalid": "Revisa los datos de la campaña e inténtalo de nuevo.",
         "target": "Elige un objetivo para esta audiencia.",
         "queued": "En cola para {count, plural, one {# destinatario} other {# destinatarios}} — se enviará en unos minutos.",
-        "queuedNone": "En cola — pero ningún destinatario accesible coincide con esa audiencia."
+        "queuedNone": "En cola — pero ningún destinatario accesible coincide con esa audiencia.",
+        "draftSaved": "Draft saved — queue it from Recent campaigns when ready.",
+        "queueDraftFailed": "This draft could not be queued.",
+        "invalidIntent": "Elige si quieres enviar la campaña a la cola o guardarla como borrador."
+      },
+      "links": {
+        "templates": "Templates",
+        "emailLog": "Email log"
+      },
+      "view": "View",
+      "steps": {
+        "audience": "Audience",
+        "content": "Content",
+        "review": "Review & confirm"
+      },
+      "composer": {
+        "frozenHint": "Audience is frozen when the campaign is submitted.",
+        "chooseAudience": "Choose an audience",
+        "pickTarget": "Choose a target",
+        "previewLoading": "Counting recipients…",
+        "previewFailed": "Could not count recipients for this audience.",
+        "recipientCount": "{count, plural, one {# recipient} other {# recipients}}",
+        "optedOutSkipped": "{count, plural, one {# email opt-out skipped} other {# email opt-outs skipped}}",
+        "duplicatesRemoved": "{count, plural, one {# duplicate removed} other {# duplicates removed}}",
+        "missingEmail": "{count, plural, one {# without email} other {# without email}}",
+        "noRecipients": "No reachable recipients match this audience.",
+        "insertToken": "Insert token",
+        "back": "Back",
+        "nextContent": "Next: content",
+        "nextReview": "Next: review",
+        "saveDraft": "Save draft",
+        "savingDraft": "Saving draft…",
+        "subjectRequired": "Enter a subject.",
+        "bodyRequired": "Write a message.",
+        "reviewHint": "Review the audience and message before queueing. Delivery starts on the next scheduler pass.",
+        "queueDraft": "Queue draft",
+        "queueingDraft": "Queueing draft…"
+      },
+      "audienceHints": {
+        "ALL": "Every active member with an email address.",
+        "LOCATION": "Active members training at one dojo site.",
+        "DISCIPLINE": "Active members training a discipline.",
+        "COURSE": "Active members at the course's location and discipline.",
+        "OVERDUE": "Members with an overdue invoice balance."
+      },
+      "tokenHints": {
+        "studentName": "The member's full name",
+        "appName": "The school name",
+        "locationName": "The member's primary location, or the school name"
+      },
+      "livePreview": {
+        "title": "Email preview",
+        "from": "From: {name}",
+        "subjectFallback": "(No subject)",
+        "bodyFallback": "Your message preview will appear here.",
+        "sampleName": "Sample Member",
+        "note": "Preview uses a sample member name and the school's default language."
+      },
+      "notes": {
+        "title": "Audience notes",
+        "body": "Members with an email opt-out are skipped for campaigns. Duplicate guardian emails are de-duplicated into one recipient. Tokens are filled in per recipient when the campaign is sent."
+      },
+      "detail": {
+        "metaTitle": "Campaign",
+        "title": "Campaign",
+        "back": "Back to campaigns",
+        "details": "Details",
+        "audience": "Audience",
+        "recipients": "Recipients",
+        "createdBy": "Created by",
+        "createdAt": "Created",
+        "sentAt": "Sent",
+        "status": "Status",
+        "message": "Message",
+        "delivery": "Recipient delivery",
+        "noDelivery": "Delivery is logged per recipient when the scheduler processes this campaign.",
+        "draftNotice": "This campaign is saved as a draft and will not be sent until it is queued.",
+        "columns": {
+          "recipient": "Recipient",
+          "status": "Status",
+          "sentAt": "Sent",
+          "error": "Error"
+        },
+        "recipientStatus": {
+          "SENT": "Sent",
+          "FAILED": "Failed",
+          "PENDING": "Pending"
+        },
+        "unknownSender": "System",
+        "rawTokensNote": "Muestra el mensaje guardado con las etiquetas tal como se escribieron. Las etiquetas de alumno, aplicación y ubicación se completan por destinatario al enviar la campaña.",
+        "recipientsList": "Destinatarios",
+        "draftRecipients": "Estos destinatarios recibirán el correo cuando se envíe el borrador. El estado de entrega aparece al iniciar el envío.",
+        "noRecipients": "Ningún destinatario alcanzable coincide con esta audiencia."
       }
     },
     "emailLog": {
@@ -2748,7 +2928,45 @@
         "retried": "Correo reintentado correctamente.",
         "retentionSaved": "Retención del registro de correo guardada."
       },
-      "emptyFirst": "Aún no se han enviado correos."
+      "emptyFirst": "Aún no se han enviado correos.",
+      "summary": {
+        "failed24h": "Failed in 24h",
+        "failed24hNote": "Recent delivery failures",
+        "failedTotal": "Failed total",
+        "failedTotalNote": "All failed sends",
+        "sentTotal": "Sent",
+        "sentTotalNote": "All delivered sends"
+      },
+      "tabs": {
+        "aria": "Filter emails by status",
+        "all": "All"
+      },
+      "toggle": {
+        "expand": "Show details for {recipient}",
+        "collapse": "Hide details for {recipient}"
+      },
+      "entry": {
+        "title": "Selected entry",
+        "dedupKey": "Dedup key",
+        "none": "—",
+        "sentBy": "Sent by",
+        "recipient": "Recipient",
+        "subject": "Subject",
+        "type": "Type",
+        "sentAt": "Sent at",
+        "error": "Full error",
+        "noError": "No error recorded."
+      },
+      "notRetryable": {
+        "prefix": "Not retryable here",
+        "reset": "Reset links are single-use — ask the user to request a new reset.",
+        "booking": "Booking details only exist in the booking — contact the prospect directly.",
+        "unsupported": "This email type cannot be rebuilt automatically."
+      },
+      "retryPolicy": {
+        "title": "Política de reintentos",
+        "body": "Tipos compatibles: enlaces al portal, recordatorios de clase, recordatorios de pago, cumpleaños, seguimiento de pruebas y correos de prueba. Los correos de restablecimiento de contraseña y confirmación de reserva son de un solo uso y no se pueden reintentar; las campañas e invitaciones no se pueden reintentar aquí."
+      }
     },
     "memberships": {
       "metaTitle": "Administración — Membresías",
@@ -3248,7 +3466,9 @@
         "RECORD_VERIFICATION": "Verificación de instructor registrada",
         "DELETE_VERIFICATION": "Verificación de instructor eliminada",
         "SEND_BIRTHDAY_WISH": "Sent birthday wishes",
-        "ADD_GRADING_CANDIDATE": "Added student to grading"
+        "ADD_GRADING_CANDIDATE": "Added student to grading",
+        "SEND_PAYMENT_REMINDER": "Recordatorio de pago enviado",
+        "QUEUE_CAMPAIGN": "Borrador de campaña en cola"
       },
       "errors": {
         "retentionSaved": "Retención de auditoría guardada."
@@ -3394,7 +3614,36 @@
       "saving": "Guardando...",
       "save": "Guardar",
       "saved": "Ajustes de la organización guardados.",
-      "invalid": "Revisa los datos de la organización e inténtalo de nuevo."
+      "invalid": "Revisa los datos de la organización e inténtalo de nuevo.",
+      "unsaved": "Unsaved changes",
+      "dirtyHint": "You have unsaved changes.",
+      "cleanHint": "All changes saved.",
+      "reset": "Reset",
+      "nameHint": "e.g. Sakura Martial Arts Academy — shown across the app, portal, PDFs and as the appName token in emails.",
+      "namePlaceholder": "e.g. Sakura Martial Arts Academy",
+      "supportEmailHint": "e.g. hello@yourdojo.com — the school contact address. Not added to emails automatically.",
+      "supportEmailPlaceholder": "e.g. hello@yourdojo.com",
+      "preview": {
+        "title": "Booking preview",
+        "note": "La vista previa se actualiza al editar el nombre de la escuela y el texto de reserva; guardar también actualiza Apariencia.",
+        "cta": "Choose a class"
+      },
+      "quickLinks": {
+        "title": "Quick links",
+        "appearance": "Appearance",
+        "appearanceHint": "Brand colours, logos, width and booking copy",
+        "locations": "Locations",
+        "locationsHint": "Manage dojo sites and check-in links"
+      },
+      "booking": {
+        "title": "Página pública de reservas",
+        "description": "Texto que se muestra en la página pública de reservas (/book).",
+        "headline": "Titular de reservas",
+        "headlineHint": "Hasta 120 caracteres; se muestra como título de la página de reservas.",
+        "supportingCopy": "Texto de apoyo",
+        "supportingCopyHint": "Hasta 300 caracteres; aparece debajo del titular.",
+        "defaultHeadline": "Reserva una clase de prueba gratuita"
+      }
     },
     "appearance": {
       "metaTitle": "Administración — Apariencia",
@@ -3427,9 +3676,9 @@
       },
       "colors": {
         "primaryLabel": "Color primario",
-        "primaryHint": "Se usa en botones principales, enlaces y estados activos.",
+        "primaryHint": "Se usa en botones principales, enlaces y estados activos. Déjalo vacío para usar el color del tema integrado.",
         "secondaryLabel": "Color secundario",
-        "secondaryHint": "Se usa en etiquetas, píldoras, insignias y elementos secundarios.",
+        "secondaryHint": "Se usa en etiquetas, píldoras, insignias y elementos secundarios. Déjalo vacío para usar el color del tema integrado.",
         "reset": "Restablecer"
       },
       "layout": {
@@ -3442,10 +3691,11 @@
         "constrained": "Limitado",
         "full": "Ancho completo",
         "wide": "Ancho",
-        "constrainedHint": "Páginas de lectura y formularios",
+        "constrainedHint": "Páginas de lectura y formularios; /learn está fijado en 72rem",
         "wideHint": "96rem para listas y espacios de detalle",
         "fullHint": "Panel y analítica siempre usan ancho completo",
-        "selected": "Seleccionado"
+        "selected": "Seleccionado",
+        "radiusSlider": "Border radius slider"
       },
       "booking": {
         "headline": "Titular de la página de reservas",
@@ -3491,10 +3741,36 @@
         "fullValue": "Siempre completo",
         "wide": "Alumnos, clases, asistencia, cinturones...",
         "wideValue": "Ancho mínimo",
-        "setting": "Formularios, perfil, portal de aprendizaje",
-        "settingValue": "Usa el ajuste"
+        "setting": "Formularios, Perfil",
+        "settingValue": "Usa el ajuste",
+        "learning": "Portal de aprendizaje (/learn)",
+        "learningValue": "Fijado en restringido"
       },
-      "openStyleGuide": "Abrir guía de estilo en vivo"
+      "openStyleGuide": "Abrir guía de estilo en vivo",
+      "unsaved": "Unsaved changes",
+      "dirtyHint": "You have unsaved changes.",
+      "cleanHint": "All changes saved.",
+      "resetChanges": "Reset changes",
+      "lastUpdated": "Last updated {date} by {name}",
+      "system": "System",
+      "contrast": {
+        "title": "Contrast check",
+        "hint": "Button text contrast for your brand colours; 4.5:1 or higher meets WCAG AA for normal text.",
+        "primaryLight": "Primary button (light)",
+        "primaryDark": "Primary button (dark)",
+        "secondaryLight": "Secondary button (light)",
+        "secondaryDarkNote": "In dark mode secondary uses the fixed dark-theme palette.",
+        "accentLight": "Accent text on light",
+        "accentDark": "Accent text on dark",
+        "ratio": "{ratio}:1",
+        "pass": "Pass",
+        "fail": "Below AA"
+      },
+      "bookingPreview": {
+        "title": "Booking page preview",
+        "note": "Uses the current headline and description; the dojo name sits above automatically.",
+        "cta": "Choose a class"
+      }
     },
     "users": {
       "metaTitle": "Administración — Usuarios",
@@ -3511,7 +3787,10 @@
         "disabled": "Deshabilitado",
         "active": "Activo",
         "editAria": "Editar {name}",
-        "clearSearch": "Limpiar búsqueda"
+        "clearSearch": "Limpiar búsqueda",
+        "statusFilterLabel": "Status",
+        "statusFilterAria": "Filter staff by status",
+        "allStatuses": "All statuses"
       },
       "form": {
         "addTitle": "Añadir usuario",
@@ -3544,14 +3823,34 @@
         "deleteTitle": "¿Eliminar usuario?",
         "deleteDescription": "{name} se eliminará de forma permanente. No se puede deshacer. El historial de auditoría se conserva (se muestra como «Usuario eliminado»).",
         "deleteUser": "Eliminar usuario",
-        "confirmDelete": "Eliminar"
+        "confirmDelete": "Eliminar",
+        "selfDisableHint": "You cannot disable your own account.",
+        "roleHint": "Changing role updates permissions on the next sign-in or page refresh.",
+        "signInHint": "Reset password requires confirmation. SSO accounts manage their password with the identity provider.",
+        "accessHint": "Disabling prevents sign-in without deleting audit history.",
+        "effectiveTitle": "Access preview",
+        "effectiveHint": "Effective permissions from the selected role",
+        "effectiveNone": "This role has no permissions.",
+        "effectiveCount": "{granted} / {total}",
+        "cancel": "Cancel"
       },
       "errors": {
         "invalid": "Revisa los datos del usuario e inténtalo de nuevo.",
         "roleMissing": "El rol seleccionado no existe.",
         "emailExists": "Ya existe un usuario con este correo.",
         "createFailed": "No se pudo crear el usuario. Inténtalo de nuevo.",
-        "created": "Usuario creado."
+        "created": "Usuario creado.",
+        "userMissing": "Ese usuario ya no existe.",
+        "selfAction": "No puedes desactivar ni eliminar tu propia cuenta.",
+        "lastAdmin": "Se requiere al menos un usuario activo con acceso a la configuración.",
+        "disabled": "Usuario desactivado.",
+        "enabled": "Usuario activado.",
+        "roleChanged": "Rol actualizado.",
+        "deleted": "Usuario eliminado.",
+        "passwordTooShort": "La contraseña debe tener al menos 12 caracteres.",
+        "ssoNoPassword": "Las cuentas SSO no tienen contraseña local que restablecer.",
+        "updateFailed": "No se pudo actualizar el usuario. Inténtalo de nuevo.",
+        "passwordReset": "Contraseña restablecida."
       },
       "table": {
         "staff": "Miembro del personal",
@@ -3559,6 +3858,24 @@
         "status": "Estado",
         "added": "Agregado",
         "actions": "Acciones"
+      },
+      "you": "You",
+      "kpis": {
+        "total": "Staff accounts",
+        "totalNote": "All staff users",
+        "active": "Active",
+        "activeNote": "Can sign in",
+        "disabled": "Disabled",
+        "disabledNote": "Sign-in blocked",
+        "rolesInUse": "Roles in use",
+        "noRoles": "No roles assigned"
+      },
+      "callouts": {
+        "rolesTitle": "Permissions come from roles",
+        "rolesBody": "Each staff user inherits permissions from their assigned role. Change a user's role here, or review and edit role permissions in Roles.",
+        "manageRoles": "Manage roles",
+        "safetyTitle": "Safety rules",
+        "safetyBody": "Deleting a user preserves audit history as \"Deleted user\". You cannot disable or delete your own account, and the last user with settings access cannot be disabled, deleted, or moved to a role without it."
       }
     },
     "roles": {
@@ -3579,7 +3896,11 @@
         "duplicate": "Duplicar",
         "deleteTitle": "¿Eliminar rol?",
         "deleteDescription": "El rol «{name}» se eliminará de forma permanente. Solo es posible cuando no hay usuarios asignados.",
-        "delete": "Eliminar"
+        "delete": "Eliminar",
+        "noDescription": "No description",
+        "deleteBlocked": "In use — reassign users before deleting",
+        "seededTitle": "Roles del sistema precargados",
+        "seededBody": "Admin, Trainer y Viewer se crean al primer inicio. Admin siempre conserva todos los permisos y no se puede editar; Trainer y Viewer parten de los valores predeterminados y se pueden personalizar (los nuevos permisos se vuelven a añadir automáticamente al iniciar). Duplica cualquier rol para crear una copia personalizada."
       },
       "editor": {
         "createTitle": "Crear rol",
@@ -3592,7 +3913,11 @@
         "saving": "Guardando...",
         "create": "Crear rol",
         "save": "Guardar cambios",
-        "cancel": "Cancelar"
+        "cancel": "Cancelar",
+        "searchPlaceholder": "Search permissions…",
+        "searchAria": "Search permissions",
+        "noMatch": "No permissions match your search.",
+        "clearSearch": "Clear search"
       },
       "errors": {
         "invalid": "Revisa los datos del rol e inténtalo de nuevo.",
@@ -3674,7 +3999,14 @@
         "addTitle": "Añadir sede",
         "addDescription": "Crea una sede del dojo a la que se puedan asignar alumnos.",
         "assigned": "{count, plural, one {# alumno asignado} other {# alumnos asignados}}",
-        "clearSearch": "Limpiar búsqueda"
+        "clearSearch": "Limpiar búsqueda",
+        "active": "Active",
+        "edit": "Edit location",
+        "checkInReady": "Check-in ready",
+        "noCheckin": "No check-in token yet",
+        "printQr": "Print QR",
+        "reactivate": "Reactivate",
+        "reactivating": "Reactivating…"
       },
       "form": {
         "name": "Nombre",
@@ -3696,7 +4028,11 @@
         "alt": "QR de registro de {name}",
         "notGenerated": "QR aún no generado — aparece la primera vez que se carga esta imagen.",
         "regenerate": "Regenerar QR",
-        "regenerateHint": "Regenerar invalida cualquier QR impreso anteriormente."
+        "regenerateHint": "Regenerar invalida cualquier QR impreso anteriormente.",
+        "inactive": "El registro está desactivado mientras esta ubicación esté inactiva. Reactívala para usar su enlace y QR de registro.",
+        "noToken": "Aún no hay token de registro. Genera uno para crear el enlace público y el código QR.",
+        "noTokenShort": "Aún no hay enlace de registro: genera uno desde Editar.",
+        "generate": "Generar token QR"
       },
       "danger": {
         "title": "Zona de peligro",
@@ -3709,7 +4045,29 @@
         "duplicate": "Ya existe una sede con este nombre.",
         "created": "Sede creada.",
         "updated": "Sede actualizada.",
-        "hasStudents": "Esta sede todavía tiene alumnos — desactívala en su lugar."
+        "hasStudents": "Esta sede todavía tiene alumnos — desactívala en su lugar.",
+        "hasCourses": "Esta ubicación aún tiene cursos asignados: desactívala en su lugar.",
+        "notFound": "Esa ubicación ya no existe.",
+        "inactive": "Reactiva la ubicación antes de generar un token de registro."
+      },
+      "closures": {
+        "title": "Upcoming closures",
+        "link": "Breaks & closures",
+        "manage": "Manage breaks",
+        "empty": "No upcoming closures.",
+        "allLocations": "All locations",
+        "viewBreak": "View break"
+      },
+      "print": {
+        "title": "Print check-in QR",
+        "heading": "Check-in QR",
+        "scanHint": "Scan to check in",
+        "urlLabel": "Check-in link",
+        "back": "Back to locations",
+        "inactiveTitle": "La ubicación está inactiva",
+        "inactiveDescription": "Los códigos QR de registro están desactivados para ubicaciones inactivas. Reactiva esta ubicación en Admin → Ubicaciones para imprimir su QR.",
+        "noTokenTitle": "Aún no hay token de registro",
+        "noTokenDescription": "Genera un token de registro en Admin → Ubicaciones antes de imprimir este QR."
       }
     },
     "breaks": {
@@ -3727,7 +4085,9 @@
         "cancelledSessions": "{count, plural, one {# sesión cancelada} other {# sesiones canceladas}}",
         "addTitle": "Añadir descanso",
         "addDescription": "No se generan clases dentro del rango y las sesiones ya programadas se cancelan.",
-        "timezoneHint": "Las sesiones dentro del rango se cancelan automáticamente."
+        "timezoneHint": "Las sesiones dentro del rango se cancelan automáticamente.",
+        "upcomingBadge": "Upcoming",
+        "pastCount": "Past breaks ({count})"
       },
       "form": {
         "name": "Nombre",
@@ -3756,13 +4116,106 @@
         "endBeforeStart": "La fecha de fin debe ser igual o posterior a la de inicio.",
         "unknownLocation": "Esa sede ya no existe.",
         "created": "Descanso creado.",
-        "updated": "Descanso actualizado."
+        "updated": "Descanso actualizado.",
+        "notFound": "Ese cierre ya no existe."
+      },
+      "impact": {
+        "title": "Impact preview",
+        "hint": "Choose a location, start date and end date to preview affected sessions.",
+        "calculating": "Checking affected sessions…",
+        "error": "Could not preview affected sessions.",
+        "noSessions": "No scheduled sessions fall in this range.",
+        "cancel": "{count, plural, one {# scheduled session will be cancelled} other {# scheduled sessions will be cancelled}}",
+        "restore": "{count, plural, one {# session will be restored} other {# sessions will be restored}}",
+        "currentlyCancelled": "Currently cancelled by this break: {count}",
+        "editNote": "Sessions still inside the updated range stay cancelled; sessions outside it are restored."
+      },
+      "howItWorks": {
+        "title": "How breaks work",
+        "body": "Breaks cancel matching scheduled sessions and remember which sessions they cancelled. Removing or shrinking a break restores only those sessions — manual cancellations are never touched."
       }
     },
     "accessTabs": {
       "aria": "Secciones de gestión de acceso",
       "title": "Usuarios y roles",
       "staff": "Usuarios del personal"
+    },
+    "home": {
+      "metaTitle": "Admin",
+      "title": "Admin",
+      "subtitle": "Configure how your dojo runs, communicates and stays secure.",
+      "actions": {
+        "audit": "View audit log",
+        "health": "Health check"
+      },
+      "directory": {
+        "title": "Settings directory",
+        "searchLabel": "Find a setting",
+        "searchPlaceholder": "Find a setting, e.g. \"SMTP\", \"currency\", \"agreement\"…",
+        "empty": "No admin sections match your search.",
+        "clear": "Clear search",
+        "restricted": "Role-aware: permissions control which Admin cards and sidebar sections appear. You only see sections your role can open."
+      },
+      "hints": {
+        "smtpConfigured": "SMTP configured",
+        "smtpMissing": "SMTP not configured",
+        "verificationTypes": "{count, plural, one {# verification type active} other {# verification types active}}",
+        "agreementDocs": "{count, plural, one {# agreement document} other {# agreement documents}}",
+        "learningHomeSet": "Learning home page published",
+        "learningHomeMissing": "Learning home page not set",
+        "schedulerOn": "Scheduler enabled",
+        "schedulerOff": "Scheduler disabled",
+        "dbOk": "Database OK",
+        "dbError": "Database error"
+      },
+      "checklist": {
+        "title": "Setup checklist",
+        "description": "Essential setup for a ready-to-run dojo.",
+        "progress": "{done} of {total} complete",
+        "done": "Done",
+        "todo": "To do",
+        "open": "Open",
+        "items": {
+          "school": "School details",
+          "booking": "Booking page copy",
+          "agreements": "Agreement documents",
+          "smtp": "SMTP email",
+          "verifications": "Verification types",
+          "learningHome": "Learning home page"
+        },
+        "itemHints": {
+          "school": "Set the school name and a support email.",
+          "booking": "Review the public booking headline and description.",
+          "agreements": "Publish at least one agreement document.",
+          "smtp": "Configure SMTP so reminders and campaigns can send.",
+          "verifications": "Enable at least one trainer verification type.",
+          "learningHome": "Publish a learning home page for members."
+        }
+      },
+      "activity": {
+        "title": "Recent admin activity",
+        "view": "Audit log",
+        "empty": "No admin activity yet."
+      },
+      "health": {
+        "title": "Health summary",
+        "database": "Database",
+        "storage": "Storage",
+        "scheduler": "Scheduler",
+        "email": "Email delivery",
+        "ok": "OK",
+        "error": "Error",
+        "configured": "Configured",
+        "notConfigured": "Not configured",
+        "schedulerOn": "Enabled",
+        "schedulerOff": "Disabled",
+        "lastRun": "Last run: {time}",
+        "neverRun": "Never run",
+        "providerLocal": "Local disk",
+        "providerS3": "S3",
+        "providerAzure": "Azure Blob",
+        "storageIncomplete": "Configured with missing details"
+      }
     }
   },
   "CommandPalette": {

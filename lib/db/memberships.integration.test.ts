@@ -17,8 +17,11 @@ import {
   resumeEnrollment,
   getStudentSuspension,
   getInvoiceDetail,
+  getInvoiceStatusCounts,
+  getOverdueInvoiceBreakdown,
   getOverdueInvoiceSummary,
   listInvoices,
+  listInvoicesForExport,
   listOverdueStudents,
   recordBulkPayments,
   recordPayment,
@@ -1288,5 +1291,110 @@ describe.skipIf(!hasTestDatabase)("bulk payments", () => {
       where: { id: { in: [first.id, second.id] } },
     });
     await deleteMembershipPlan(plan.id);
+  });
+});
+
+describe.skipIf(!hasTestDatabase)("invoice summaries", () => {
+  it("derives status counts and overdue breakdown from real invoices", async () => {
+    const summaryStudentId = await createStudent({
+      firstName: "Invoice",
+      lastName: `Summary${suffix}`,
+      email: null,
+      phone: null,
+      dateOfBirth: null,
+      emergencyContactName: null,
+      emergencyContactPhone: null,
+      guardianName: null,
+      guardianEmail: null,
+      guardianPhone: null,
+      guardianRelationship: null,
+      medicalMedications: null,
+      medicalConditions: null,
+      medicalInjuries: null,
+      addressLine: null,
+      city: null,
+      state: null,
+      postcode: null,
+      country: null,
+      status: "ACTIVE",
+      notes: null,
+      locationIds: [],
+      primaryLocationId: "",
+      disciplineIds: [],
+    });
+    const plan = await createMembershipPlan({
+      name: `Summary Plan ${suffix}`,
+      description: null,
+      planType: "ITEM",
+      billingPeriod: null,
+      priceCents: 5000,
+    });
+    try {
+      const overdue = await createInvoice({
+        studentId: summaryStudentId,
+        planId: plan.id,
+        issueDate: daysFromNow(-30),
+        dueDate: daysFromNow(-12),
+        notes: null,
+      });
+      const paid = await createInvoice({
+        studentId: summaryStudentId,
+        planId: plan.id,
+        issueDate: daysFromNow(-5),
+        dueDate: daysFromNow(9),
+        notes: null,
+      });
+      const voided = await createInvoice({
+        studentId: summaryStudentId,
+        planId: plan.id,
+        issueDate: daysFromNow(-4),
+        dueDate: daysFromNow(10),
+        notes: null,
+      });
+      await recordPayment({
+        invoiceId: paid.id,
+        amountCents: 5000,
+        method: "CASH",
+        paidAt: daysFromNow(0),
+        reference: null,
+        recordedById: null,
+      });
+      await voidInvoice(voided.id);
+
+      const counts = await getInvoiceStatusCounts({
+        studentId: summaryStudentId,
+      });
+      expect(counts).toEqual({ all: 3, open: 1, overdue: 1, paid: 1, void: 1 });
+
+      const breakdown = await getOverdueInvoiceBreakdown({
+        studentId: summaryStudentId,
+      });
+      expect(breakdown).toMatchObject({
+        invoiceCount: 1,
+        memberCount: 1,
+        totalBalanceCents: 5000,
+        oldestDaysOverdue: 12,
+      });
+      expect(breakdown.topOverdue).toHaveLength(1);
+      expect(breakdown.topOverdue[0]).toMatchObject({
+        invoiceId: overdue.id,
+        number: overdue.number,
+        balanceCents: 5000,
+        daysOverdue: 12,
+      });
+      expect(breakdown.topOverdue[0].studentName.length).toBeGreaterThan(0);
+
+      const exported = await listInvoicesForExport({
+        studentId: summaryStudentId,
+        overdueOnly: true,
+      });
+      expect(exported.map((row) => row.id)).toEqual([overdue.id]);
+    } finally {
+      await prisma.invoice.deleteMany({
+        where: { studentId: summaryStudentId },
+      });
+      await deleteStudent(summaryStudentId).catch(() => undefined);
+      await deleteMembershipPlan(plan.id).catch(() => undefined);
+    }
   });
 });

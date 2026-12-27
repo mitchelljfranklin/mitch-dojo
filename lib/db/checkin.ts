@@ -24,9 +24,10 @@ export async function getLocationIdByCheckinToken(
 ): Promise<string | null> {
   const location = await prisma.location.findUnique({
     where: { checkinToken: token },
-    select: { id: true },
+    select: { id: true, isActive: true },
   });
-  return location?.id ?? null;
+  if (!location || !location.isActive) return null;
+  return location.id;
 }
 
 export async function getCheckinToken(
@@ -75,9 +76,11 @@ export async function getCheckinPageData(
 }> {
   const location = await prisma.location.findUnique({
     where: { id: locationId },
-    select: { name: true },
+    select: { name: true, isActive: true },
   });
-  if (!location) return { locationName: null, sessions: [] };
+  if (!location || !location.isActive) {
+    return { locationName: null, sessions: [] };
+  }
 
   const today = utcMidnightOf(now);
 
@@ -198,6 +201,13 @@ export async function checkInStudent(
   sessionId: string,
   studentId: string,
 ): Promise<CheckinResult> {
+  const activeLocation = await prisma.location.findFirst({
+    where: { id: locationId, isActive: true },
+    select: { id: true },
+  });
+  if (!activeLocation) return { outcome: "not_found" };
+
+
   const session = await prisma.classSession.findUnique({
     where: { id: sessionId },
     select: {

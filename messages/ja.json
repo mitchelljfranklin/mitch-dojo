@@ -1616,7 +1616,9 @@
         "open": "開ける",
         "selectAll": "未処理の請求書をすべて選択します",
         "selectInvoice": "請求書の選択 {number}",
-        "actions": "操作"
+        "actions": "操作",
+        "pdf": "PDF",
+        "remind": "Send reminder"
       },
       "selected": "{count, plural, one {# 請求書が選択されました} other {# 選択された請求書}}",
       "clear": "クリア",
@@ -1636,7 +1638,11 @@
         "invalidDate": "有効な支払い日を入力してください。",
         "nothing": "記録するものは何もありません。請求書はすでに決済されています。",
         "recorded": "録音済み {recorded, plural, one {# 支払い} other {# 支払い}}{skipped, plural, =0 {} other {; # スキップしました}}.",
-        "recordedPayment": "支払いが記録されました。"
+        "recordedPayment": "支払いが記録されました。",
+        "sendReminder": "Send reminder",
+        "sending": "Sending…",
+        "referenceTooLong": "参照は120文字以内にしてください。",
+        "invalidSelection": "1〜200件の有効な請求書を選択してください。"
       },
       "new": {
         "button": "新しい請求書",
@@ -1689,7 +1695,34 @@
         "delete": "消去",
         "invoiceMissing": "その請求書はもう存在しません。",
         "voidPaid": "支払い済みの請求書を無効にすることはできません。最初に支払いを削除してください。",
-        "voidHasPayments": "この請求書には支払いが記録されています。無効にする前に削除してください。"
+        "voidHasPayments": "この請求書には支払いが記録されています。無効にする前に削除してください。",
+        "description": "Description",
+        "qty": "Qty",
+        "unitPrice": "Unit price",
+        "amount": "Amount",
+        "paymentProgress": "{paid} of {total} paid",
+        "balanceDue": "Balance due",
+        "dueDate": "Due date",
+        "status": "Status",
+        "createdBy": "Created by",
+        "createdBySystem": "System",
+        "openStudent": "Open student",
+        "recordedAt": "Recorded {date}",
+        "nextAction": {
+          "title": "Next action",
+          "overdue": "This invoice is {days, plural, one {# day} other {# days}} overdue. Record the remaining {amount} or send a payment reminder.",
+          "dueSoon": "Payment is due by {date}. Record a payment or send a reminder.",
+          "paid": "This invoice is paid in full. No further action is needed.",
+          "void": "This invoice is void. No payment is required."
+        },
+        "banner": {
+          "paidTitle": "Paid in full",
+          "paidBody": "This invoice has been paid in full. Payment history stays available below.",
+          "voidTitle": "Voided invoice",
+          "voidBody": "This invoice is void and can no longer receive payments. It is kept for your records."
+        },
+        "details": "Details",
+        "enrollmentLabel": "Enrollment"
       },
       "record": {
         "title": "支払いを記録します — #{number}",
@@ -1715,7 +1748,32 @@
         "CARD_TERMINAL": "カード端末",
         "OTHER": "他の"
       },
-      "emptyFirst": "請求書はまだありません。"
+      "emptyFirst": "請求書はまだありません。",
+      "exportCsv": "Export CSV",
+      "overdue": {
+        "title": "Overdue",
+        "summary": "{amount} overdue across {count, plural, one {# member} other {# members}} · oldest {days, plural, one {# day} other {# days}} overdue.",
+        "topLabel": "延滞が長い順：",
+        "item": "{student} (#{number}、{days, plural, one {#日} other {#日}}延滞、{amount})"
+      },
+      "tabs": {
+        "aria": "Filter invoices by status",
+        "all": "All"
+      },
+      "reminder": {
+        "sent": "Payment reminder sent.",
+        "invalid": "Choose an invoice to remind.",
+        "notFound": "That invoice no longer exists.",
+        "notOpen": "Only open invoices can receive a reminder.",
+        "noBalance": "This invoice has no outstanding balance.",
+        "noRecipient": "The student has no email or guardian email on file.",
+        "smtpNotConfigured": "SMTP is not configured. Set it up in Admin → Email first.",
+        "failed": "The reminder could not be sent. Check the email log for details.",
+        "selectOne": "Select at least one open invoice.",
+        "bulkNone": "No reminders sent — {count, plural, one {# invoice is} other {# invoices are}} not eligible.",
+        "bulkSent": "Sent {sent, plural, one {# reminder} other {# reminders}}{skipped, plural, =0 {} other {; # skipped}}{failed, plural, =0 {} other {; # failed}}.",
+        "invalidBulk": "1〜200件の有効な請求書を選択してください。"
+      }
     },
     "import": {
       "metaTitle": "登録のインポート",
@@ -1743,6 +1801,34 @@
       "summary": "インポートされた登録: {created} ({skipped} すでに登録されています）。",
       "problems": "{summary} {count, plural, one {# 行} other {# 行}} 問題がありました — {preview}",
       "more": " …"
+    },
+    "summary": {
+      "mrr": "Est. MRR",
+      "mrrNote": "Active recurring plans, normalized monthly",
+      "activeMembers": "Active members",
+      "activeMembersNote": "{count, plural, =0 {No recurring plans} one {Across # recurring plan} other {Across # recurring plans}}",
+      "pausedHolds": "Paused holds",
+      "pausedResume": "{name} · {days, plural, =0 {resumes today} one {resumes in # day} other {resumes in # days}}",
+      "pausedNoResume": "{count, plural, one {# hold} other {# holds}} without a resume date",
+      "noPaused": "No active holds",
+      "outstanding": "Outstanding",
+      "outstandingNote": "{count, plural, =0 {No overdue invoices} one {# overdue invoice} other {# overdue invoices}}"
+    },
+    "plans": {
+      "title": "Plans",
+      "description": "Active plans sort first; active count reflects current enrollments",
+      "inactive": "Inactive"
+    },
+    "billingRun": {
+      "title": "Next billing run",
+      "autoTitle": "Auto-generate invoices",
+      "autoOn": "Enabled · due {days, plural, one {# day} other {# days}} after issue",
+      "autoOff": "Disabled in settings · no invoices generated automatically",
+      "on": "On",
+      "off": "Off",
+      "dueSoon": "Enrollments due soon",
+      "noUpcoming": "No active enrollments are due in the next cycle.",
+      "viewInvoices": "View invoices"
     }
   },
   "Trials": {
@@ -2663,19 +2749,113 @@
         "audience": "観客",
         "delivered": "納品済み",
         "status": "状態",
-        "queued": "キューに入れられました"
+        "queued": "キューに入れられました",
+        "actions": "Actions"
       },
       "failedCount": "{count} 失敗した",
       "statuses": {
         "sent": "送信済み",
         "sending": "送信中",
-        "queued": "キューに入れられました"
+        "queued": "キューに入れられました",
+        "draft": "Draft"
       },
       "errors": {
         "invalid": "キャンペーン内容をご確認の上、再度お試しください。",
         "target": "この対象ユーザーのターゲットを選択してください。",
         "queued": "キューに入れられました {count, plural, one {# 受信者} other {# 受信者}} — 数分以内に送信します。",
-        "queuedNone": "キューに登録されていますが、その対象者に一致する到達可能な受信者がありませんでした。"
+        "queuedNone": "キューに登録されていますが、その対象者に一致する到達可能な受信者がありませんでした。",
+        "draftSaved": "Draft saved — queue it from Recent campaigns when ready.",
+        "queueDraftFailed": "This draft could not be queued.",
+        "invalidIntent": "キャンペーンをキューに入れるか下書きとして保存するかを選択してください。"
+      },
+      "links": {
+        "templates": "Templates",
+        "emailLog": "Email log"
+      },
+      "view": "View",
+      "steps": {
+        "audience": "Audience",
+        "content": "Content",
+        "review": "Review & confirm"
+      },
+      "composer": {
+        "frozenHint": "Audience is frozen when the campaign is submitted.",
+        "chooseAudience": "Choose an audience",
+        "pickTarget": "Choose a target",
+        "previewLoading": "Counting recipients…",
+        "previewFailed": "Could not count recipients for this audience.",
+        "recipientCount": "{count, plural, one {# recipient} other {# recipients}}",
+        "optedOutSkipped": "{count, plural, one {# email opt-out skipped} other {# email opt-outs skipped}}",
+        "duplicatesRemoved": "{count, plural, one {# duplicate removed} other {# duplicates removed}}",
+        "missingEmail": "{count, plural, one {# without email} other {# without email}}",
+        "noRecipients": "No reachable recipients match this audience.",
+        "insertToken": "Insert token",
+        "back": "Back",
+        "nextContent": "Next: content",
+        "nextReview": "Next: review",
+        "saveDraft": "Save draft",
+        "savingDraft": "Saving draft…",
+        "subjectRequired": "Enter a subject.",
+        "bodyRequired": "Write a message.",
+        "reviewHint": "Review the audience and message before queueing. Delivery starts on the next scheduler pass.",
+        "queueDraft": "Queue draft",
+        "queueingDraft": "Queueing draft…"
+      },
+      "audienceHints": {
+        "ALL": "Every active member with an email address.",
+        "LOCATION": "Active members training at one dojo site.",
+        "DISCIPLINE": "Active members training a discipline.",
+        "COURSE": "Active members at the course's location and discipline.",
+        "OVERDUE": "Members with an overdue invoice balance."
+      },
+      "tokenHints": {
+        "studentName": "The member's full name",
+        "appName": "The school name",
+        "locationName": "The member's primary location, or the school name"
+      },
+      "livePreview": {
+        "title": "Email preview",
+        "from": "From: {name}",
+        "subjectFallback": "(No subject)",
+        "bodyFallback": "Your message preview will appear here.",
+        "sampleName": "Sample Member",
+        "note": "Preview uses a sample member name and the school's default language."
+      },
+      "notes": {
+        "title": "Audience notes",
+        "body": "Members with an email opt-out are skipped for campaigns. Duplicate guardian emails are de-duplicated into one recipient. Tokens are filled in per recipient when the campaign is sent."
+      },
+      "detail": {
+        "metaTitle": "Campaign",
+        "title": "Campaign",
+        "back": "Back to campaigns",
+        "details": "Details",
+        "audience": "Audience",
+        "recipients": "Recipients",
+        "createdBy": "Created by",
+        "createdAt": "Created",
+        "sentAt": "Sent",
+        "status": "Status",
+        "message": "Message",
+        "delivery": "Recipient delivery",
+        "noDelivery": "Delivery is logged per recipient when the scheduler processes this campaign.",
+        "draftNotice": "This campaign is saved as a draft and will not be sent until it is queued.",
+        "columns": {
+          "recipient": "Recipient",
+          "status": "Status",
+          "sentAt": "Sent",
+          "error": "Error"
+        },
+        "recipientStatus": {
+          "SENT": "Sent",
+          "FAILED": "Failed",
+          "PENDING": "Pending"
+        },
+        "unknownSender": "System",
+        "rawTokensNote": "保存されたメッセージをトークンそのままの形で表示します。生徒・アプリ・場所のトークンは送信時に受信者ごとに置き換えられます。",
+        "recipientsList": "受信者",
+        "draftRecipients": "下書きをキューに入れると、これらの受信者にメールが送信されます。送信開始後に配信状態が表示されます。",
+        "noRecipients": "この対象者に一致する送信可能な受信者はいません。"
       }
     },
     "emailLog": {
@@ -2748,7 +2928,45 @@
         "retried": "電子メールが正常に再試行されました。",
         "retentionSaved": "メールログの保存が保存されました。"
       },
-      "emptyFirst": "まだメールは送信されていません。"
+      "emptyFirst": "まだメールは送信されていません。",
+      "summary": {
+        "failed24h": "Failed in 24h",
+        "failed24hNote": "Recent delivery failures",
+        "failedTotal": "Failed total",
+        "failedTotalNote": "All failed sends",
+        "sentTotal": "Sent",
+        "sentTotalNote": "All delivered sends"
+      },
+      "tabs": {
+        "aria": "Filter emails by status",
+        "all": "All"
+      },
+      "toggle": {
+        "expand": "Show details for {recipient}",
+        "collapse": "Hide details for {recipient}"
+      },
+      "entry": {
+        "title": "Selected entry",
+        "dedupKey": "Dedup key",
+        "none": "—",
+        "sentBy": "Sent by",
+        "recipient": "Recipient",
+        "subject": "Subject",
+        "type": "Type",
+        "sentAt": "Sent at",
+        "error": "Full error",
+        "noError": "No error recorded."
+      },
+      "notRetryable": {
+        "prefix": "Not retryable here",
+        "reset": "Reset links are single-use — ask the user to request a new reset.",
+        "booking": "Booking details only exist in the booking — contact the prospect directly.",
+        "unsupported": "This email type cannot be rebuilt automatically."
+      },
+      "retryPolicy": {
+        "title": "再試行ポリシー",
+        "body": "対応タイプ：ポータルリンク、クラスリマインダー、支払いリマインダー、誕生日、体験フォローアップ、テストメール。パスワードリセットと予約確認メールは使い切りで再試行できません。キャンペーンと招待メールはここでは再試行できません。"
+      }
     },
     "memberships": {
       "metaTitle": "[object Object] — 会員",
@@ -3248,7 +3466,9 @@
         "RECORD_VERIFICATION": "記録されたトレーナーの検証",
         "DELETE_VERIFICATION": "トレーナー認証を削除しました",
         "SEND_BIRTHDAY_WISH": "Sent birthday wishes",
-        "ADD_GRADING_CANDIDATE": "Added student to grading"
+        "ADD_GRADING_CANDIDATE": "Added student to grading",
+        "SEND_PAYMENT_REMINDER": "支払いリマインダーを送信",
+        "QUEUE_CAMPAIGN": "キャンペーン下書きをキューに追加"
       },
       "errors": {
         "retentionSaved": "監査の保持が保存されました。"
@@ -3394,7 +3614,36 @@
       "saving": "保存中...",
       "save": "保存",
       "saved": "組織設定が保存されました。",
-      "invalid": "組織の詳細を確認して、再試行してください。"
+      "invalid": "組織の詳細を確認して、再試行してください。",
+      "unsaved": "Unsaved changes",
+      "dirtyHint": "You have unsaved changes.",
+      "cleanHint": "All changes saved.",
+      "reset": "Reset",
+      "nameHint": "e.g. Sakura Martial Arts Academy — shown across the app, portal, PDFs and as the appName token in emails.",
+      "namePlaceholder": "e.g. Sakura Martial Arts Academy",
+      "supportEmailHint": "e.g. hello@yourdojo.com — the school contact address. Not added to emails automatically.",
+      "supportEmailPlaceholder": "e.g. hello@yourdojo.com",
+      "preview": {
+        "title": "Booking preview",
+        "note": "学校名と予約ページの文言を編集するとプレビューが更新されます。保存すると外観設定も更新されます。",
+        "cta": "Choose a class"
+      },
+      "quickLinks": {
+        "title": "Quick links",
+        "appearance": "Appearance",
+        "appearanceHint": "Brand colours, logos, width and booking copy",
+        "locations": "Locations",
+        "locationsHint": "Manage dojo sites and check-in links"
+      },
+      "booking": {
+        "title": "公開予約ページ",
+        "description": "公開予約ページ (/book) に表示される文言。",
+        "headline": "予約ページの見出し",
+        "headlineHint": "最大120文字。予約ページのタイトルとして表示されます。",
+        "supportingCopy": "補足文",
+        "supportingCopyHint": "最大300文字。見出しの下に表示されます。",
+        "defaultHeadline": "無料体験レッスンを予約する"
+      }
     },
     "appearance": {
       "metaTitle": "[object Object] — 外観",
@@ -3427,9 +3676,9 @@
       },
       "colors": {
         "primaryLabel": "原色",
-        "primaryHint": "メインボタン、リンク、アクティブ状態に使用されます。",
+        "primaryHint": "メインボタン、リンク、アクティブ状態に使用します。組み込みテーマの色を使うには空欄にします。",
         "secondaryLabel": "二次色",
-        "secondaryHint": "タグ、錠剤、バッジ、および二次要素に使用されます。",
+        "secondaryHint": "タグ、ピル、バッジ、二次要素に使用します。組み込みテーマの色を使うには空欄にします。",
         "reset": "リセット"
       },
       "layout": {
@@ -3442,10 +3691,11 @@
         "constrained": "制約された",
         "full": "全幅",
         "wide": "ワイド",
-        "constrainedHint": "閲覧・フォームページ",
+        "constrainedHint": "閲覧・フォームページ向け。/learn は 72rem に固定",
         "wideHint": "リストと詳細ワークスペース用の96rem",
         "fullHint": "ダッシュボードと分析は常に全幅",
-        "selected": "選択中"
+        "selected": "選択中",
+        "radiusSlider": "Border radius slider"
       },
       "booking": {
         "headline": "予約ページの見出し",
@@ -3491,10 +3741,36 @@
         "fullValue": "常に全幅",
         "wide": "生徒、クラス、出席、帯...",
         "wideValue": "最小ワイド",
-        "setting": "フォーム、プロフィール、学習ポータル",
-        "settingValue": "設定に従う"
+        "setting": "フォーム、プロフィール",
+        "settingValue": "設定に従う",
+        "learning": "学習ポータル (/learn)",
+        "learningValue": "制限幅に固定"
       },
-      "openStyleGuide": "ライブスタイルガイドを開く"
+      "openStyleGuide": "ライブスタイルガイドを開く",
+      "unsaved": "Unsaved changes",
+      "dirtyHint": "You have unsaved changes.",
+      "cleanHint": "All changes saved.",
+      "resetChanges": "Reset changes",
+      "lastUpdated": "Last updated {date} by {name}",
+      "system": "System",
+      "contrast": {
+        "title": "Contrast check",
+        "hint": "Button text contrast for your brand colours; 4.5:1 or higher meets WCAG AA for normal text.",
+        "primaryLight": "Primary button (light)",
+        "primaryDark": "Primary button (dark)",
+        "secondaryLight": "Secondary button (light)",
+        "secondaryDarkNote": "In dark mode secondary uses the fixed dark-theme palette.",
+        "accentLight": "Accent text on light",
+        "accentDark": "Accent text on dark",
+        "ratio": "{ratio}:1",
+        "pass": "Pass",
+        "fail": "Below AA"
+      },
+      "bookingPreview": {
+        "title": "Booking page preview",
+        "note": "Uses the current headline and description; the dojo name sits above automatically.",
+        "cta": "Choose a class"
+      }
     },
     "users": {
       "metaTitle": "[object Object] — ユーザー",
@@ -3511,7 +3787,10 @@
         "disabled": "無効",
         "active": "有効",
         "editAria": "{name} を編集",
-        "clearSearch": "検索をクリア"
+        "clearSearch": "検索をクリア",
+        "statusFilterLabel": "Status",
+        "statusFilterAria": "Filter staff by status",
+        "allStatuses": "All statuses"
       },
       "form": {
         "addTitle": "ユーザーの追加",
@@ -3544,14 +3823,34 @@
         "deleteTitle": "ユーザーを削除しますか?",
         "deleteDescription": "{name} 永久に削除されます。これを元に戻すことはできません。監査履歴は保存されます (「削除されたユーザー」として表示されます)。",
         "deleteUser": "ユーザーの削除",
-        "confirmDelete": "消去"
+        "confirmDelete": "消去",
+        "selfDisableHint": "You cannot disable your own account.",
+        "roleHint": "Changing role updates permissions on the next sign-in or page refresh.",
+        "signInHint": "Reset password requires confirmation. SSO accounts manage their password with the identity provider.",
+        "accessHint": "Disabling prevents sign-in without deleting audit history.",
+        "effectiveTitle": "Access preview",
+        "effectiveHint": "Effective permissions from the selected role",
+        "effectiveNone": "This role has no permissions.",
+        "effectiveCount": "{granted} / {total}",
+        "cancel": "Cancel"
       },
       "errors": {
         "invalid": "ユーザーの詳細を確認して、再試行してください。",
         "roleMissing": "選択された役割は存在しません。",
         "emailExists": "このメールアドレスを持つユーザーはすでに存在します。",
         "createFailed": "ユーザーを作成できませんでした。もう一度試してください。",
-        "created": "ユーザーが作成されました。"
+        "created": "ユーザーが作成されました。",
+        "userMissing": "そのユーザーは存在しません。",
+        "selfAction": "自分のアカウントは無効化または削除できません。",
+        "lastAdmin": "設定へのアクセス権を持つ有効なユーザーが少なくとも1人必要です。",
+        "disabled": "ユーザーを無効化しました。",
+        "enabled": "ユーザーを有効化しました。",
+        "roleChanged": "ロールを更新しました。",
+        "deleted": "ユーザーを削除しました。",
+        "passwordTooShort": "パスワードは12文字以上にしてください。",
+        "ssoNoPassword": "SSOアカウントにはリセットできるローカルパスワードがありません。",
+        "updateFailed": "ユーザーを更新できませんでした。もう一度お試しください。",
+        "passwordReset": "パスワードをリセットしました。"
       },
       "table": {
         "staff": "スタッフ",
@@ -3559,6 +3858,24 @@
         "status": "ステータス",
         "added": "追加日",
         "actions": "操作"
+      },
+      "you": "You",
+      "kpis": {
+        "total": "Staff accounts",
+        "totalNote": "All staff users",
+        "active": "Active",
+        "activeNote": "Can sign in",
+        "disabled": "Disabled",
+        "disabledNote": "Sign-in blocked",
+        "rolesInUse": "Roles in use",
+        "noRoles": "No roles assigned"
+      },
+      "callouts": {
+        "rolesTitle": "Permissions come from roles",
+        "rolesBody": "Each staff user inherits permissions from their assigned role. Change a user's role here, or review and edit role permissions in Roles.",
+        "manageRoles": "Manage roles",
+        "safetyTitle": "Safety rules",
+        "safetyBody": "Deleting a user preserves audit history as \"Deleted user\". You cannot disable or delete your own account, and the last user with settings access cannot be disabled, deleted, or moved to a role without it."
       }
     },
     "roles": {
@@ -3579,7 +3896,11 @@
         "duplicate": "重複",
         "deleteTitle": "役割を削除しますか?",
         "deleteDescription": "」{name}\" ロールは完全に削除されます。これは、そのロールに割り当てられているユーザーがいない場合にのみ可能です。",
-        "delete": "消去"
+        "delete": "消去",
+        "noDescription": "No description",
+        "deleteBlocked": "In use — reassign users before deleting",
+        "seededTitle": "初期登録されるシステムロール",
+        "seededBody": "Admin、Trainer、Viewer は初回起動時に作成されます。Admin は常にすべての権限を持ち編集できません。Trainer と Viewer は既定値から始まりカスタマイズできます（新しい権限キーは起動時に自動で戻されます）。ロールを複製してカスタムコピーを作成できます。"
       },
       "editor": {
         "createTitle": "ロールの作成",
@@ -3592,7 +3913,11 @@
         "saving": "保存中...",
         "create": "ロールの作成",
         "save": "変更を保存する",
-        "cancel": "キャンセル"
+        "cancel": "キャンセル",
+        "searchPlaceholder": "Search permissions…",
+        "searchAria": "Search permissions",
+        "noMatch": "No permissions match your search.",
+        "clearSearch": "Clear search"
       },
       "errors": {
         "invalid": "ロールの詳細を確認して、再試行してください。",
@@ -3674,7 +3999,14 @@
         "addTitle": "場所を追加",
         "addDescription": "生徒が割り当てられる道場の場所を作成します。",
         "assigned": "{count, plural, one {# 割り当てられた学生} other {# 割り当てられた生徒}}",
-        "clearSearch": "検索をクリア"
+        "clearSearch": "検索をクリア",
+        "active": "Active",
+        "edit": "Edit location",
+        "checkInReady": "Check-in ready",
+        "noCheckin": "No check-in token yet",
+        "printQr": "Print QR",
+        "reactivate": "Reactivate",
+        "reactivating": "Reactivating…"
       },
       "form": {
         "name": "名前",
@@ -3696,7 +4028,11 @@
         "alt": "チェックインQR {name}",
         "notGenerated": "QR はまだ生成されていません。この画像が初めて読み込まれるときに表示されます。",
         "regenerate": "QRを再生成する",
-        "regenerateHint": "再生成すると、以前に印刷された QR は無効になります。"
+        "regenerateHint": "再生成すると、以前に印刷された QR は無効になります。",
+        "inactive": "この拠点が無効の間はチェックインが無効です。チェックインリンクとQRを使うには拠点を再有効化してください。",
+        "noToken": "チェックイントークンがまだありません。生成すると公開リンクとQRコードが作成されます。",
+        "noTokenShort": "チェックインリンクがまだありません — 編集から生成してください。",
+        "generate": "QRトークンを生成"
       },
       "danger": {
         "title": "危険地帯",
@@ -3709,7 +4045,29 @@
         "duplicate": "この名前の場所はすでに存在します。",
         "created": "場所が作成されました。",
         "updated": "位置情報が更新されました。",
-        "hasStudents": "この場所にはまだ学生がいます。代わりに非アクティブ化してください。"
+        "hasStudents": "この場所にはまだ学生がいます。代わりに非アクティブ化してください。",
+        "hasCourses": "この拠点にはまだクラスが割り当てられています — 代わりに無効化してください。",
+        "notFound": "その拠点は存在しません。",
+        "inactive": "チェックイントークンを生成する前に拠点を再有効化してください。"
+      },
+      "closures": {
+        "title": "Upcoming closures",
+        "link": "Breaks & closures",
+        "manage": "Manage breaks",
+        "empty": "No upcoming closures.",
+        "allLocations": "All locations",
+        "viewBreak": "View break"
+      },
+      "print": {
+        "title": "Print check-in QR",
+        "heading": "Check-in QR",
+        "scanHint": "Scan to check in",
+        "urlLabel": "Check-in link",
+        "back": "Back to locations",
+        "inactiveTitle": "拠点が無効です",
+        "inactiveDescription": "無効な拠点ではチェックインQRコードが無効です。QRを印刷するには Admin → 拠点 でこの拠点を再有効化してください。",
+        "noTokenTitle": "チェックイントークンがありません",
+        "noTokenDescription": "このQRを印刷する前に Admin → 拠点 でチェックイントークンを生成してください。"
       }
     },
     "breaks": {
@@ -3727,7 +4085,9 @@
         "cancelledSessions": "{count, plural, one {# 件のセッションをキャンセル} other {# 件のセッションをキャンセル}}",
         "addTitle": "休業を追加",
         "addDescription": "期間中はクラスが生成されず、予定済みのセッションはキャンセルされます。",
-        "timezoneHint": "期間内のセッションは自動的にキャンセルされます。"
+        "timezoneHint": "期間内のセッションは自動的にキャンセルされます。",
+        "upcomingBadge": "Upcoming",
+        "pastCount": "Past breaks ({count})"
       },
       "form": {
         "name": "名前",
@@ -3756,13 +4116,106 @@
         "endBeforeStart": "終了日は開始日以降にしてください。",
         "unknownLocation": "その拠点は存在しません。",
         "created": "休業を作成しました。",
-        "updated": "休業を更新しました。"
+        "updated": "休業を更新しました。",
+        "notFound": "その休業期間は存在しません。"
+      },
+      "impact": {
+        "title": "Impact preview",
+        "hint": "Choose a location, start date and end date to preview affected sessions.",
+        "calculating": "Checking affected sessions…",
+        "error": "Could not preview affected sessions.",
+        "noSessions": "No scheduled sessions fall in this range.",
+        "cancel": "{count, plural, one {# scheduled session will be cancelled} other {# scheduled sessions will be cancelled}}",
+        "restore": "{count, plural, one {# session will be restored} other {# sessions will be restored}}",
+        "currentlyCancelled": "Currently cancelled by this break: {count}",
+        "editNote": "Sessions still inside the updated range stay cancelled; sessions outside it are restored."
+      },
+      "howItWorks": {
+        "title": "How breaks work",
+        "body": "Breaks cancel matching scheduled sessions and remember which sessions they cancelled. Removing or shrinking a break restores only those sessions — manual cancellations are never touched."
       }
     },
     "accessTabs": {
       "aria": "アクセス管理セクション",
       "title": "ユーザーとロール",
       "staff": "スタッフユーザー"
+    },
+    "home": {
+      "metaTitle": "Admin",
+      "title": "Admin",
+      "subtitle": "Configure how your dojo runs, communicates and stays secure.",
+      "actions": {
+        "audit": "View audit log",
+        "health": "Health check"
+      },
+      "directory": {
+        "title": "Settings directory",
+        "searchLabel": "Find a setting",
+        "searchPlaceholder": "Find a setting, e.g. \"SMTP\", \"currency\", \"agreement\"…",
+        "empty": "No admin sections match your search.",
+        "clear": "Clear search",
+        "restricted": "Role-aware: permissions control which Admin cards and sidebar sections appear. You only see sections your role can open."
+      },
+      "hints": {
+        "smtpConfigured": "SMTP configured",
+        "smtpMissing": "SMTP not configured",
+        "verificationTypes": "{count, plural, one {# verification type active} other {# verification types active}}",
+        "agreementDocs": "{count, plural, one {# agreement document} other {# agreement documents}}",
+        "learningHomeSet": "Learning home page published",
+        "learningHomeMissing": "Learning home page not set",
+        "schedulerOn": "Scheduler enabled",
+        "schedulerOff": "Scheduler disabled",
+        "dbOk": "Database OK",
+        "dbError": "Database error"
+      },
+      "checklist": {
+        "title": "Setup checklist",
+        "description": "Essential setup for a ready-to-run dojo.",
+        "progress": "{done} of {total} complete",
+        "done": "Done",
+        "todo": "To do",
+        "open": "Open",
+        "items": {
+          "school": "School details",
+          "booking": "Booking page copy",
+          "agreements": "Agreement documents",
+          "smtp": "SMTP email",
+          "verifications": "Verification types",
+          "learningHome": "Learning home page"
+        },
+        "itemHints": {
+          "school": "Set the school name and a support email.",
+          "booking": "Review the public booking headline and description.",
+          "agreements": "Publish at least one agreement document.",
+          "smtp": "Configure SMTP so reminders and campaigns can send.",
+          "verifications": "Enable at least one trainer verification type.",
+          "learningHome": "Publish a learning home page for members."
+        }
+      },
+      "activity": {
+        "title": "Recent admin activity",
+        "view": "Audit log",
+        "empty": "No admin activity yet."
+      },
+      "health": {
+        "title": "Health summary",
+        "database": "Database",
+        "storage": "Storage",
+        "scheduler": "Scheduler",
+        "email": "Email delivery",
+        "ok": "OK",
+        "error": "Error",
+        "configured": "Configured",
+        "notConfigured": "Not configured",
+        "schedulerOn": "Enabled",
+        "schedulerOff": "Disabled",
+        "lastRun": "Last run: {time}",
+        "neverRun": "Never run",
+        "providerLocal": "Local disk",
+        "providerS3": "S3",
+        "providerAzure": "Azure Blob",
+        "storageIncomplete": "Configured with missing details"
+      }
     }
   },
   "CommandPalette": {

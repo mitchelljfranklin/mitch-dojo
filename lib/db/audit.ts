@@ -62,6 +62,30 @@ export function logAuditSafe(
   );
 }
 
+export type LatestSettingUpdate = {
+  createdAt: Date;
+  userName: string | null;
+};
+
+export async function getLatestSettingUpdate(
+  entityId: string,
+): Promise<LatestSettingUpdate | null> {
+  const row = await prisma.auditLog.findFirst({
+    where: {
+      action: "UPDATE_SETTINGS",
+      entityType: "Setting",
+      entityId,
+    },
+    select: {
+      createdAt: true,
+      user: { select: { name: true } },
+    },
+    orderBy: { createdAt: "desc" },
+  });
+  if (!row) return null;
+  return { createdAt: row.createdAt, userName: row.user?.name ?? null };
+}
+
 const DEFAULT_AUDIT_PAGE_SIZE = 10;
 
 function buildAuditLogWhere(
@@ -413,6 +437,7 @@ export const AUDIT_ACTIONS = {
   RECORD_PAYMENT: "RECORD_PAYMENT",
   DELETE_PAYMENT: "DELETE_PAYMENT",
   GENERATE_INVOICES: "GENERATE_INVOICES",
+  SEND_PAYMENT_REMINDER: "SEND_PAYMENT_REMINDER",
   WEBSITE_BOOKING: "WEBSITE_BOOKING",
   UPDATE_TRIAL_STAGE: "UPDATE_TRIAL_STAGE",
   SEND_PORTAL_LINK: "SEND_PORTAL_LINK",
@@ -434,6 +459,7 @@ export const AUDIT_ACTIONS = {
   CLEANUP_LEARNING_ASSETS: "CLEANUP_LEARNING_ASSETS",
   RETRY_EMAIL_SEND: "RETRY_EMAIL_SEND",
   CREATE_CAMPAIGN: "CREATE_CAMPAIGN",
+  QUEUE_CAMPAIGN: "QUEUE_CAMPAIGN",
   SEND_CAMPAIGN: "SEND_CAMPAIGN",
   RECORD_AGREEMENT: "RECORD_AGREEMENT",
   SEND_AGREEMENT_REMINDER: "SEND_AGREEMENT_REMINDER",
