@@ -3090,7 +3090,16 @@
     "noStudents": "कोई छात्र नियुक्त नहीं किया गया.",
     "kioskEnter": "कियॉस्क मोड",
     "kioskExit": "कियोस्क से बाहर निकलें",
-    "checkedIn": "चेक-इन हो गया"
+    "checkedIn": "चेक-इन हो गया",
+    "checkedInCount": "{checked} of {total} checked in",
+    "checkedInAt": "Checked in at {time}",
+    "undo": "Undo",
+    "undoAria": "Undo check-in for {name}",
+    "undoLocked": "This check-in can no longer be undone — please see staff at the front desk.",
+    "manualMarked": "{name} already has attendance recorded by staff for this class — please see the front desk.",
+    "rateLimited": "Too many attempts — please wait a moment and try again.",
+    "failed": "Could not check in — please try again or see the front desk.",
+    "notOnList": "Not on this list? Check in at the front desk — this roster shows active and trial students at {location} who train {discipline}."
   },
   "AdminLearning": {
     "metaTitle": "व्यवस्थापक - लर्निंग",

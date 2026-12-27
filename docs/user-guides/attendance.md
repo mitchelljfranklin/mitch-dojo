@@ -32,7 +32,10 @@ The sheet offers four statuses:
 Each location has a **public, no-login check-in page**. Students (or parents) scan the QR code on arrival, pick themselves from the list, and are marked Present. A class lists only the students training that class's discipline.
 
 - The page is secured by a **revocable token** - rotate it from the location page if the QR leaks (a poster in a shared hallway, for example).
-- Check-ins record `Present` with source `CHECKIN`. Staff can overwrite afterwards; the source becomes `MANUAL`.
+- Each session card shows a **live checked-in count and progress bar**, and every checked-in student displays the time they were marked (the attendance row's `markedAt`). Each card carries a "Not on this list? Check in at the front desk" note naming the location and discipline for that roster.
+- Tapping a name shows an **instant confirmation** and locks that chip while the write is in flight, so a double tap cannot fire twice. If the kiosk check-in and the server race, only the first row is kept.
+- Check-ins record `Present` with source `CHECKIN`. Staff can overwrite afterwards; the source becomes `MANUAL`. The kiosk never overwrites an existing staff mark: a `Late`, `Excused` or `Absent` row (or a staff `Present`) is left untouched, and tapping such a student shows a "please see the front desk" message instead.
+- **Undo** — a kiosk-created check-in shows an **Undo** action for a short window (2 minutes). The undo is enforced server-side and only removes a `Present` row whose source is `CHECKIN` and whose `markedAt` is inside that window; staff marks and older check-ins are refused. Both check-in and undo are audit-logged.
 - Students with overdue invoices past the suspension window are **refused check-in** (configurable; see [Memberships settings](../configuration/memberships)).
 - The page follows the school's **Default language** ([Admin → General](../configuration/general)); a selector in the corner switches language for that device and remembers the choice.
 
@@ -42,7 +45,7 @@ The check-in URL is stable per location — print the QR once and stick it at th
 
 ## Kiosk mode
 
-For a tablet at the front desk, the **Kiosk mode** toggle hides the branding chrome, goes edge-to-edge, and enlarges the name chips so students can tap themselves from across the room. It also requests the browser's fullscreen. The mode persists in the URL (`?kiosk=1`) — bookmark it once and the tablet always opens in kiosk mode.
+For a tablet at the front desk, the **Kiosk mode** toggle hides the branding chrome, goes edge-to-edge, and enlarges the name chips so students can tap themselves from across the room. It also requests the browser's fullscreen; **Exit kiosk** leaves the mode and exits fullscreen. The mode persists in the URL (`?kiosk=1`) — bookmark it once and the tablet always opens in kiosk mode. The location name stays visible in the page heading throughout, so the tablet always shows which dojo it belongs to.
 
 ## Why attendance matters
 

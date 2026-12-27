@@ -2,11 +2,9 @@ import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import { CheckCircle2, UserRound } from "lucide-react";
 
 import { BrandMark } from "@/components/brand-mark";
 import { LocaleSwitcher } from "@/components/locale-switcher";
-import { SubmitButton } from "@/components/ui/submit-button";
 import { SectionCard } from "@/components/section-card";
 import { getClientIp } from "@/lib/client-ip";
 import {
@@ -15,7 +13,7 @@ import {
 } from "@/lib/db/checkin";
 import { rateLimit } from "@/lib/rate-limit";
 
-import { checkInAction } from "./actions";
+import { CheckinRoster } from "./checkin-roster";
 import { KioskToggle } from "./kiosk-toggle";
 
 export const dynamic = "force-dynamic";
@@ -172,85 +170,24 @@ export default async function CheckinPage({
               <p className="text-muted-foreground mb-3 text-xs">
                 {translate("tapToCheckIn")}
               </p>
-              <CheckinSessionGroup
+              <CheckinRoster
                 token={token}
                 sessionId={session.id}
-                students={session.students}
-                action={checkInAction}
                 kiosk={kiosk}
-                emptyLabel={translate("noStudents")}
-                checkedInLabel={translate("checkedIn")}
+                students={session.students}
               />
+              {locationName ? (
+                <p className="text-muted-foreground border-border/60 mt-4 border-t pt-3 text-xs">
+                  {translate("notOnList", {
+                    location: locationName,
+                    discipline: session.disciplineName,
+                  })}
+                </p>
+              ) : null}
             </SectionCard>
           ))}
         </div>
       )}
-    </div>
-  );
-}
-
-function CheckinSessionGroup({
-  token,
-  sessionId,
-  students,
-  action,
-  kiosk,
-  emptyLabel,
-  checkedInLabel,
-}: {
-  token: string;
-  sessionId: string;
-  students: { studentId: string; name: string; checkedIn: boolean }[];
-  action: (formData: FormData) => Promise<void>;
-  kiosk: boolean;
-  emptyLabel: string;
-  checkedInLabel: string;
-}) {
-  return (
-    <div className="flex flex-wrap gap-2">
-      {students.map((student) => (
-        <form key={student.studentId} action={action}>
-          <input type="hidden" name="token" value={token} />
-          <input type="hidden" name="sessionId" value={sessionId} />
-          <input type="hidden" name="studentId" value={student.studentId} />
-          <input type="hidden" name="kiosk" value={kiosk ? "1" : ""} />
-          <SubmitButton
-            type="submit"
-            disabled={student.checkedIn}
-            aria-label={
-              student.checkedIn
-                ? `${student.name} — ${checkedInLabel}`
-                : undefined
-            }
-            variant={student.checkedIn ? "secondary" : "outline"}
-            size={kiosk ? "lg" : "sm"}
-            icon={
-              student.checkedIn ? (
-                <CheckCircle2 className="size-4" aria-hidden="true" />
-              ) : (
-                <UserRound className="size-4" aria-hidden="true" />
-              )
-            }
-            className={`max-w-full rounded-full border whitespace-normal transition-colors ${
-              kiosk
-                ? "h-auto px-6 py-4 text-xl"
-                : "px-4 py-2 text-start text-sm"
-            } ${
-              student.checkedIn
-                ? "bg-success/15 border-success/30 text-success-text disabled:opacity-100"
-                : "hover:bg-accent hover:border-primary/40"
-            }`}
-          >
-            <span dir="auto">{student.name}</span>
-            {student.checkedIn ? (
-              <span className="text-xs font-normal">{checkedInLabel}</span>
-            ) : null}
-          </SubmitButton>
-        </form>
-      ))}
-      {students.length === 0 ? (
-        <p className="text-muted-foreground text-sm">{emptyLabel}</p>
-      ) : null}
     </div>
   );
 }

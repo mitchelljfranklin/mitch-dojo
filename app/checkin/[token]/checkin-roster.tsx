@@ -1,0 +1,283 @@
+"use client";
+
+import { useState } from "react";
+import { useFormatter, useTranslations } from "next-intl";
+import { CheckCircle2, Loader2, RotateCcw, UserRound } from "lucide-react";
+
+import { ProgressBar } from "@/components/progress-bar";
+import { Button } from "@/components/ui/button";
+import { checkInAction, undoCheckinAction } from "./actions";
+
+type RosterStudent = {
+  studentId: string;
+  name: string;
+  checkedIn: boolean;
+  markedAt: string | null;
+  canUndo: boolean;
+};
+
+type LocalState = Pick<RosterStudent, "checkedIn" | "markedAt" | "canUndo">;
+
+type CheckinRosterProps = {
+  token: string;
+  sessionId: string;
+  kiosk: boolean;
+  students: RosterStudent[];
+};
+
+function isRedirectError(error: unknown): boolean {
+  return Boolean(
+    error &&
+    typeof error === "object" &&
+    "digest" in error &&
+    typeof error.digest === "string" &&
+    error.digest.startsWith("NEXT_REDIRECT"),
+  );
+}
+
+// Tap-to-check-in roster with instant optimistic confirmation, pending lock
+// (no double taps) and a short guarded undo for kiosk-created check-ins.
+export function CheckinRoster({
+  token,
+  sessionId,
+  kiosk,
+  students,
+}: CheckinRosterProps) {
+  const translate = useTranslations("Checkin");
+  const formatter = useFormatter();
+  const [overrides, setOverrides] = useState<Record<string, LocalState>>({});
+  const [busyIds, setBusyIds] = useState<string[]>([]);
+  const [errors, setErrors] = useState<Record<string, string>>({});
+
+  const displayStudents = students.map((student) => ({
+    ...student,
+    ...(overrides[student.studentId] ?? {}),
+  }));
+  const checkedCount = displayStudents.filter(
+    (student) => student.checkedIn,
+  ).length;
+  const totalCount = displayStudents.length;
+
+  function setBusy(studentId: string, busy: boolean) {
+    setBusyIds((current) =>
+      busy ? [...current, studentId] : current.filter((id) => id !== studentId),
+    );
+  }
+
+  function setError(studentId: string, message: string | null) {
+    setErrors((current) => {
+      const next = { ...current };
+      if (message) next[studentId] = message;
+      else delete next[studentId];
+      return next;
+    });
+  }
+
+  function applyOverride(studentId: string, state: LocalState | null) {
+    setOverrides((current) => {
+      const next = { ...current };
+      if (state) next[studentId] = state;
+      else delete next[studentId];
+      return next;
+    });
+  }
+
+  async function handleCheckIn(student: RosterStudent) {
+    if (busyIds.includes(student.studentId) || student.checkedIn) return;
+    setError(student.studentId, null);
+    setBusy(student.studentId, true);
+    const optimisticAt = new Date().toISOString();
+    applyOverride(student.studentId, {
+      checkedIn: true,
+      markedAt: optimisticAt,
+      canUndo: true,
+    });
+
+    const formData = new FormData();
+    formData.set("token", token);
+    formData.set("sessionId", sessionId);
+    formData.set("studentId", student.studentId);
+    formData.set("kiosk", kiosk ? "1" : "");
+
+    try {
+      const result = await checkInAction(formData);
+      if (result.outcome === "ok") {
+        applyOverride(student.studentId, {
+          checkedIn: true,
+          markedAt: result.checkedInAt,
+          canUndo: true,
+        });
+      } else {
+        applyOverride(student.studentId, null);
+        setError(
+          student.studentId,
+          result.outcome === "manual"
+            ? translate("manualMarked", { name: student.name })
+            : result.outcome === "rate"
+              ? translate("rateLimited")
+              : translate("failed"),
+        );
+      }
+    } catch (error) {
+      if (isRedirectError(error)) throw error;
+      applyOverride(student.studentId, null);
+      setError(student.studentId, translate("failed"));
+    } finally {
+      setBusy(student.studentId, false);
+    }
+  }
+
+  async function handleUndo(student: RosterStudent) {
+    if (busyIds.includes(student.studentId)) return;
+    setError(student.studentId, null);
+    setBusy(student.studentId, true);
+    const previous = overrides[student.studentId];
+
+    const formData = new FormData();
+    formData.set("token", token);
+    formData.set("sessionId", sessionId);
+    formData.set("studentId", student.studentId);
+
+    try {
+      const result = await undoCheckinAction(formData);
+      if (result.outcome === "undone") {
+        applyOverride(student.studentId, {
+          checkedIn: false,
+          markedAt: null,
+          canUndo: false,
+        });
+      } else {
+        if (previous) applyOverride(student.studentId, previous);
+        setError(
+          student.studentId,
+          result.outcome === "not_allowed"
+            ? translate("undoLocked")
+            : result.outcome === "rate"
+              ? translate("rateLimited")
+              : translate("failed"),
+        );
+      }
+    } catch (error) {
+      if (isRedirectError(error)) throw error;
+      if (previous) applyOverride(student.studentId, previous);
+      setError(student.studentId, translate("failed"));
+    } finally {
+      setBusy(student.studentId, false);
+    }
+  }
+
+  return (
+    <div className="flex flex-col gap-3">
+      <div className="flex flex-col gap-1.5">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span className="text-muted-foreground font-medium tabular-nums">
+            {translate("checkedInCount", {
+              checked: checkedCount,
+              total: totalCount,
+            })}
+          </span>
+        </div>
+        <ProgressBar
+          value={totalCount > 0 ? (checkedCount / totalCount) * 100 : 0}
+          tone="success"
+          label={translate("checkedInCount", {
+            checked: checkedCount,
+            total: totalCount,
+          })}
+        />
+      </div>
+
+      <div className="flex flex-wrap gap-2">
+        {displayStudents.map((student) => {
+          const busy = busyIds.includes(student.studentId);
+          const error = errors[student.studentId];
+          const checkedTime = student.markedAt
+            ? formatter.dateTime(new Date(student.markedAt), {
+                hour: "2-digit",
+                minute: "2-digit",
+              })
+            : null;
+          return (
+            <div
+              key={student.studentId}
+              className="flex max-w-full flex-col gap-1"
+            >
+              <div className="flex flex-wrap items-center gap-2">
+                <Button
+                  type="button"
+                  disabled={student.checkedIn || busy}
+                  aria-busy={busy}
+                  aria-label={
+                    student.checkedIn
+                      ? `${student.name} — ${translate("checkedIn")}`
+                      : undefined
+                  }
+                  variant={student.checkedIn ? "secondary" : "outline"}
+                  size={kiosk ? "lg" : "sm"}
+                  onClick={() => handleCheckIn(student)}
+                  className={`max-w-full rounded-full border whitespace-normal transition-colors ${
+                    kiosk
+                      ? "h-auto px-6 py-4 text-xl"
+                      : "px-4 py-2 text-start text-sm"
+                  } ${
+                    student.checkedIn
+                      ? "bg-success/15 border-success/30 text-success-text disabled:opacity-100"
+                      : "hover:bg-accent hover:border-primary/40"
+                  }`}
+                >
+                  {busy ? (
+                    <Loader2
+                      className="size-4 animate-spin"
+                      aria-hidden="true"
+                    />
+                  ) : student.checkedIn ? (
+                    <CheckCircle2 className="size-4" aria-hidden="true" />
+                  ) : (
+                    <UserRound className="size-4" aria-hidden="true" />
+                  )}
+                  <span dir="auto">{student.name}</span>
+                  {student.checkedIn ? (
+                    <span className="text-xs font-normal tabular-nums">
+                      {checkedTime
+                        ? translate("checkedInAt", { time: checkedTime })
+                        : translate("checkedIn")}
+                    </span>
+                  ) : null}
+                </Button>
+                {student.checkedIn && student.canUndo ? (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    disabled={busy}
+                    aria-label={translate("undoAria", {
+                      name: student.name,
+                    })}
+                    onClick={() => handleUndo(student)}
+                    className="gap-1.5"
+                  >
+                    <RotateCcw className="size-3.5" aria-hidden="true" />
+                    {translate("undo")}
+                  </Button>
+                ) : null}
+              </div>
+              {error ? (
+                <p
+                  className="text-destructive-text max-w-xs text-xs"
+                  role="alert"
+                >
+                  {error}
+                </p>
+              ) : null}
+            </div>
+          );
+        })}
+        {displayStudents.length === 0 ? (
+          <p className="text-muted-foreground text-sm">
+            {translate("noStudents")}
+          </p>
+        ) : null}
+      </div>
+    </div>
+  );
+}
