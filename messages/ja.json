@@ -557,7 +557,10 @@
       "phiProtectedBody": "Medical fields are visible only to roles with students:medical permission. Editors without it preserve stored PHI untouched.",
       "disciplineRemovalTitle": "Removing a discipline with belt history",
       "disciplineRemovalBody": "{names} already has belt records. Existing belt history and promotions are preserved, but the student will leave that discipline’s ladder and grading lists.",
-      "disciplineRemovalConfirm": "I understand — remove this discipline link from the student."
+      "disciplineRemovalConfirm": "I understand — remove this discipline link from the student.",
+      "guardianName": "Guardian name",
+      "guardianEmail": "Guardian email",
+      "guardianPhone": "Guardian phone"
     },
     "detail": {
       "studentsCrumb": "学生",
@@ -749,7 +752,9 @@
       "suspendedTitle": "Student is suspended for non-payment",
       "suspendedBody": "An invoice is {days, plural, one {# day} other {# days}} overdue (limit {limit} days). Resolve the balance before enrolling in another plan.",
       "holdTitle": "Membership hold",
-      "holdBody": "If the student needs a break later, use Pause enrollment with a reason and optional resume date. Paused enrollments do not bill."
+      "holdBody": "If the student needs a break later, use Pause enrollment with a reason and optional resume date. Paused enrollments do not bill.",
+      "firstInvoiceAmount": "First invoice amount: {amount}.",
+      "previewInvalidDate": "Enter a valid start date to preview billing."
     },
     "pause": {
       "button": "一時停止",
@@ -1649,7 +1654,8 @@
       "beltRequired": "帯は必須です。",
       "dateRequired": "授与日は必須です。",
       "dateInvalid": "有効な日付（YYYY-MM-DD）を入力してください。",
-      "invalidValue": "値を確認してもう一度お試しください。"
+      "invalidValue": "値を確認してもう一度お試しください。",
+      "nameLine": "used when no email is given (or alongside email)"
     },
     "created": "規律が作成されました。",
     "beltAdded": "ベルトレベルを追加しました。",
@@ -1864,7 +1870,11 @@
         "sendReminder": "Send reminder",
         "sending": "Sending…",
         "referenceTooLong": "参照は120文字以内にしてください。",
-        "invalidSelection": "1〜200件の有効な請求書を選択してください。"
+        "invalidSelection": "1〜200件の有効な請求書を選択してください。",
+        "referenceRequiredLabel": "Reference *",
+        "referenceBankHelp": "Required for bank transfers - enter the transfer reference.",
+        "referenceBankPlaceholder": "Bank transfer reference",
+        "referenceRequired": "Enter a reference for bank transfers."
       },
       "new": {
         "button": "新しい請求書",
@@ -2083,7 +2093,8 @@
       "summary": "インポートされた登録: {created} ({skipped} すでに登録されています）。",
       "problems": "{summary} {count, plural, one {# 行} other {# 行}} 問題がありました — {preview}",
       "more": " …",
-      "inactivePlan": "Row {row}: plan \"{plan}\" is inactive."
+      "inactivePlan": "Row {row}: plan \"{plan}\" is inactive.",
+      "invalidDate": "Row {row}: enter a valid start date (YYYY-MM-DD)."
     },
     "summary": {
       "mrr": "Est. MRR",

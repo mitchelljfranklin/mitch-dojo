@@ -557,7 +557,10 @@
       "phiProtectedBody": "Medical fields are visible only to roles with students:medical permission. Editors without it preserve stored PHI untouched.",
       "disciplineRemovalTitle": "Removing a discipline with belt history",
       "disciplineRemovalBody": "{names} already has belt records. Existing belt history and promotions are preserved, but the student will leave that discipline’s ladder and grading lists.",
-      "disciplineRemovalConfirm": "I understand — remove this discipline link from the student."
+      "disciplineRemovalConfirm": "I understand — remove this discipline link from the student.",
+      "guardianName": "Guardian name",
+      "guardianEmail": "Guardian email",
+      "guardianPhone": "Guardian phone"
     },
     "detail": {
       "studentsCrumb": "Étudiants",
@@ -749,7 +752,9 @@
       "suspendedTitle": "Student is suspended for non-payment",
       "suspendedBody": "An invoice is {days, plural, one {# day} other {# days}} overdue (limit {limit} days). Resolve the balance before enrolling in another plan.",
       "holdTitle": "Membership hold",
-      "holdBody": "If the student needs a break later, use Pause enrollment with a reason and optional resume date. Paused enrollments do not bill."
+      "holdBody": "If the student needs a break later, use Pause enrollment with a reason and optional resume date. Paused enrollments do not bill.",
+      "firstInvoiceAmount": "First invoice amount: {amount}.",
+      "previewInvalidDate": "Enter a valid start date to preview billing."
     },
     "pause": {
       "button": "Pause",
@@ -1649,7 +1654,8 @@
       "beltRequired": "La ceinture est requise.",
       "dateRequired": "La date d'attribution est requise.",
       "dateInvalid": "Saisissez une date valide (AAAA-MM-JJ).",
-      "invalidValue": "Vérifiez la valeur et réessayez."
+      "invalidValue": "Vérifiez la valeur et réessayez.",
+      "nameLine": "used when no email is given (or alongside email)"
     },
     "created": "Discipline créée.",
     "beltAdded": "Niveau de ceinture ajouté.",
@@ -1864,7 +1870,11 @@
         "sendReminder": "Send reminder",
         "sending": "Sending…",
         "referenceTooLong": "La référence doit comporter 120 caractères ou moins.",
-        "invalidSelection": "Choisissez entre 1 et 200 factures valides."
+        "invalidSelection": "Choisissez entre 1 et 200 factures valides.",
+        "referenceRequiredLabel": "Reference *",
+        "referenceBankHelp": "Required for bank transfers - enter the transfer reference.",
+        "referenceBankPlaceholder": "Bank transfer reference",
+        "referenceRequired": "Enter a reference for bank transfers."
       },
       "new": {
         "button": "Nouvelle facture",
@@ -2083,7 +2093,8 @@
       "summary": "Inscriptions importées : {created} ({skipped} déjà inscrit).",
       "problems": "{summary} {count, plural, one {# rangée} other {# lignes}} j'ai eu des problèmes - {preview}",
       "more": " …",
-      "inactivePlan": "Row {row}: plan \"{plan}\" is inactive."
+      "inactivePlan": "Row {row}: plan \"{plan}\" is inactive.",
+      "invalidDate": "Row {row}: enter a valid start date (YYYY-MM-DD)."
     },
     "summary": {
       "mrr": "Est. MRR",

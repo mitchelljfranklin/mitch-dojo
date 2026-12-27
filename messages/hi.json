@@ -557,7 +557,10 @@
       "phiProtectedBody": "Medical fields are visible only to roles with students:medical permission. Editors without it preserve stored PHI untouched.",
       "disciplineRemovalTitle": "Removing a discipline with belt history",
       "disciplineRemovalBody": "{names} already has belt records. Existing belt history and promotions are preserved, but the student will leave that discipline’s ladder and grading lists.",
-      "disciplineRemovalConfirm": "I understand — remove this discipline link from the student."
+      "disciplineRemovalConfirm": "I understand — remove this discipline link from the student.",
+      "guardianName": "Guardian name",
+      "guardianEmail": "Guardian email",
+      "guardianPhone": "Guardian phone"
     },
     "detail": {
       "studentsCrumb": "छात्र",
@@ -749,7 +752,9 @@
       "suspendedTitle": "Student is suspended for non-payment",
       "suspendedBody": "An invoice is {days, plural, one {# day} other {# days}} overdue (limit {limit} days). Resolve the balance before enrolling in another plan.",
       "holdTitle": "Membership hold",
-      "holdBody": "If the student needs a break later, use Pause enrollment with a reason and optional resume date. Paused enrollments do not bill."
+      "holdBody": "If the student needs a break later, use Pause enrollment with a reason and optional resume date. Paused enrollments do not bill.",
+      "firstInvoiceAmount": "First invoice amount: {amount}.",
+      "previewInvalidDate": "Enter a valid start date to preview billing."
     },
     "pause": {
       "button": "विराम",
@@ -1649,7 +1654,8 @@
       "beltRequired": "बेल्ट आवश्यक है।",
       "dateRequired": "प्रदान तिथि आवश्यक है।",
       "dateInvalid": "मान्य तारीख़ दर्ज करें (YYYY-MM-DD)।",
-      "invalidValue": "मान जाँचें और फिर से प्रयास करें।"
+      "invalidValue": "मान जाँचें और फिर से प्रयास करें।",
+      "nameLine": "used when no email is given (or alongside email)"
     },
     "created": "अनुशासन बनाया गया.",
     "beltAdded": "बेल्ट स्तर जोड़ा गया।",
@@ -1864,7 +1870,11 @@
         "sendReminder": "Send reminder",
         "sending": "Sending…",
         "referenceTooLong": "संदर्भ को 120 अक्षरों या कम रखें।",
-        "invalidSelection": "1 से 200 वैध चालान चुनें।"
+        "invalidSelection": "1 से 200 वैध चालान चुनें।",
+        "referenceRequiredLabel": "Reference *",
+        "referenceBankHelp": "Required for bank transfers - enter the transfer reference.",
+        "referenceBankPlaceholder": "Bank transfer reference",
+        "referenceRequired": "Enter a reference for bank transfers."
       },
       "new": {
         "button": "नया चालान",
@@ -2083,7 +2093,8 @@
       "summary": "आयातित नामांकन: {created} ({skipped} पहले से ही नामांकित)।",
       "problems": "{summary} {count, plural, one {# पंक्ति} other {# पंक्तियों}} समस्याएँ थीं - {preview}",
       "more": " …",
-      "inactivePlan": "Row {row}: plan \"{plan}\" is inactive."
+      "inactivePlan": "Row {row}: plan \"{plan}\" is inactive.",
+      "invalidDate": "Row {row}: enter a valid start date (YYYY-MM-DD)."
     },
     "summary": {
       "mrr": "Est. MRR",

@@ -557,7 +557,10 @@
       "phiProtectedBody": "Medical fields are visible only to roles with students:medical permission. Editors without it preserve stored PHI untouched.",
       "disciplineRemovalTitle": "Removing a discipline with belt history",
       "disciplineRemovalBody": "{names} already has belt records. Existing belt history and promotions are preserved, but the student will leave that discipline’s ladder and grading lists.",
-      "disciplineRemovalConfirm": "I understand — remove this discipline link from the student."
+      "disciplineRemovalConfirm": "I understand — remove this discipline link from the student.",
+      "guardianName": "Guardian name",
+      "guardianEmail": "Guardian email",
+      "guardianPhone": "Guardian phone"
     },
     "detail": {
       "studentsCrumb": "Alumnos",
@@ -749,7 +752,9 @@
       "suspendedTitle": "Student is suspended for non-payment",
       "suspendedBody": "An invoice is {days, plural, one {# day} other {# days}} overdue (limit {limit} days). Resolve the balance before enrolling in another plan.",
       "holdTitle": "Membership hold",
-      "holdBody": "If the student needs a break later, use Pause enrollment with a reason and optional resume date. Paused enrollments do not bill."
+      "holdBody": "If the student needs a break later, use Pause enrollment with a reason and optional resume date. Paused enrollments do not bill.",
+      "firstInvoiceAmount": "First invoice amount: {amount}.",
+      "previewInvalidDate": "Enter a valid start date to preview billing."
     },
     "pause": {
       "button": "Pausar",
@@ -1649,7 +1654,8 @@
       "beltRequired": "El cinturón es obligatorio.",
       "dateRequired": "La fecha de concesión es obligatoria.",
       "dateInvalid": "Introduce una fecha válida (AAAA-MM-DD).",
-      "invalidValue": "Comprueba el valor e inténtalo de nuevo."
+      "invalidValue": "Comprueba el valor e inténtalo de nuevo.",
+      "nameLine": "used when no email is given (or alongside email)"
     },
     "created": "Disciplina creada.",
     "beltAdded": "Nivel de cinturón añadido.",
@@ -1864,7 +1870,11 @@
         "sendReminder": "Send reminder",
         "sending": "Sending…",
         "referenceTooLong": "La referencia debe tener 120 caracteres o menos.",
-        "invalidSelection": "Elige entre 1 y 200 facturas válidas."
+        "invalidSelection": "Elige entre 1 y 200 facturas válidas.",
+        "referenceRequiredLabel": "Reference *",
+        "referenceBankHelp": "Required for bank transfers - enter the transfer reference.",
+        "referenceBankPlaceholder": "Bank transfer reference",
+        "referenceRequired": "Enter a reference for bank transfers."
       },
       "new": {
         "button": "Nueva factura",
@@ -2083,7 +2093,8 @@
       "summary": "Inscripciones importadas: {created} ({skipped} ya inscritos).",
       "problems": "{summary} {count, plural, one {# fila} other {# filas}} con problemas — {preview}",
       "more": " …",
-      "inactivePlan": "Row {row}: plan \"{plan}\" is inactive."
+      "inactivePlan": "Row {row}: plan \"{plan}\" is inactive.",
+      "invalidDate": "Row {row}: enter a valid start date (YYYY-MM-DD)."
     },
     "summary": {
       "mrr": "Est. MRR",
