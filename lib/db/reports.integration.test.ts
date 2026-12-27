@@ -185,6 +185,25 @@ beforeAll(async () => {
       },
     },
   });
+
+  await prisma.invoice.create({
+    data: {
+      number: 990_000 + Math.floor(Math.random() * 9_000),
+      studentId,
+      locationId,
+      status: "OPEN",
+      issueDate: daysAgo(3),
+      dueDate: daysAgo(1),
+      taxCents: 500,
+      items: {
+        create: {
+          description: "Outstanding taxable item",
+          quantity: 1,
+          unitPriceCents: 3000,
+        },
+      },
+    },
+  });
 });
 
 afterAll(async () => {
@@ -266,5 +285,11 @@ describe.skipIf(!hasTestDatabase)("reports", () => {
     expect(recurring).toBeDefined();
     expect(recurring!.monthlyCents).toBe(10000);
     expect(recurring!.activeEnrollments).toBeGreaterThanOrEqual(1);
+  });
+
+  it("includes invoice tax in outstanding balances", async () => {
+    const report = await getRevenueReport(6, new Date(), locationId);
+    expect(report.outstandingInvoices).toBe(1);
+    expect(report.outstandingCents).toBe(3500);
   });
 });

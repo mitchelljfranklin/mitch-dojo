@@ -48,7 +48,6 @@ export async function GET(request: Request) {
     );
   }
 
-  const csv = "\uFEFF" + lines.join("\r\n");
   lines.push(
     [
       "Outstanding",
@@ -62,6 +61,8 @@ export async function GET(request: Request) {
       .map(csvEscape)
       .join(","),
   );
+
+  const csv = "\uFEFF" + lines.join("\r\n");
 
   const date = new Date().toISOString().slice(0, 10);
   return new Response(csv, {

@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { computeInvoiceFinancials } from "@/lib/db/memberships";
 import {
   TRAINED_STATUSES,
   type AttendanceStatusValue,
@@ -398,6 +399,7 @@ export async function getRevenueReport(
       },
       select: {
         items: { select: { quantity: true, unitPriceCents: true } },
+        taxCents: true,
         payments: { select: { amountCents: true } },
       },
     }),
@@ -445,15 +447,10 @@ export async function getRevenueReport(
   let outstandingCents = 0;
   let outstandingInvoices = 0;
   for (const invoice of openInvoices) {
-    const total = invoice.items.reduce(
-      (sum, item) => sum + item.quantity * item.unitPriceCents,
+    const balance = Math.max(
       0,
+      computeInvoiceFinancials(invoice).balanceCents,
     );
-    const paid = invoice.payments.reduce(
-      (sum, payment) => sum + payment.amountCents,
-      0,
-    );
-    const balance = Math.max(0, total - paid);
     if (balance <= 0) continue;
     outstandingCents += balance;
     outstandingInvoices += 1;
