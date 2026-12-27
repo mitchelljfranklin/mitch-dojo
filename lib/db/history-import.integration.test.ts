@@ -332,6 +332,7 @@ describe.skipIf(!hasTestDatabase)("recordHistoricalPromotion", () => {
   });
 
   it("links the discipline on import and still surfaces legacy unlinked history in progress", async () => {
+    await prisma.attendance.deleteMany({ where: { studentId: studentId! } });
     const imported = await recordHistoricalPromotion({
       studentId: studentId!,
       beltRangeEntryId: noviceBeltId!,

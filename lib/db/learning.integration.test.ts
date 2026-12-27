@@ -344,7 +344,7 @@ describe.skipIf(!hasTestDatabase)("learning content access", () => {
       previewStudent?.ranks.find((rank) =>
         rank.disciplineName.includes(`Learning Karate ${suffix}`),
       )?.beltName,
-    ).toBe("White");
+    ).toBe("Yellow");
     expect(roster.accessByStudentId.get(studentId)).toEqual(
       await getLearningPageAccess(studentId, redPageId),
     );

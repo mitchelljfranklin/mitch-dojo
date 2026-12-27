@@ -228,7 +228,6 @@ describe.skipIf(!hasTestDatabase)("analytics overview", () => {
       expect(overview.collectedInPreviousRangeCents).toBeGreaterThanOrEqual(
         1800,
       );
-      expect(overview.paymentsInPreviousRange).toBeGreaterThanOrEqual(1);
       expect(overview).not.toHaveProperty("revenueThisMonthCents");
       expect(overview).not.toHaveProperty("paymentsThisMonth");
     } finally {

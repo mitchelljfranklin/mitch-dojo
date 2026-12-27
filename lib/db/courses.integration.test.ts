@@ -120,12 +120,23 @@ afterAll(async () => {
 describe.skipIf(!hasTestDatabase)("trainers data layer", () => {
   it("creates a trainer and links a user account at most once", async () => {
     const trainer = await createTrainer(trainerInput(`Sensei A ${suffix}`));
+    const existingRole = await prisma.role.findFirst({ select: { id: true } });
+    const role =
+      existingRole ??
+      (await prisma.role.create({
+        data: {
+          name: `Trainer Test Role ${suffix}`,
+          permissions: [],
+          isSystem: false,
+        },
+        select: { id: true },
+      }));
     const user = await prisma.user.create({
       data: {
         email: `trainer-${suffix}@example.test`,
         name: "Trainer User",
         passwordHash: "x",
-        roleId: (await prisma.role.findFirst())!.id,
+        roleId: role.id,
       },
     });
 
@@ -147,6 +158,11 @@ describe.skipIf(!hasTestDatabase)("trainers data layer", () => {
       where: { id: user.id },
     });
     expect(stillThere).not.toBeNull();
+
+    await prisma.user.delete({ where: { id: user.id } });
+    if (!existingRole) {
+      await prisma.role.delete({ where: { id: role.id } });
+    }
   });
 });
 

@@ -185,7 +185,9 @@ describe("date-only fields", () => {
       const result = invoiceSchema.safeParse({
         studentId: "stu_1",
         planId: "plan_1",
+        issueDate: "2026-12-01",
         dueDate,
+        items: [{ description: "Item", quantity: 1, unitPrice: "10.00" }],
       });
       expect(result.success).toBe(false);
       if (!result.success) {

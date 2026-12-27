@@ -39,6 +39,35 @@ beforeAll(async () => {
   locationId = location.id;
   const discipline = await createDiscipline(`Agreements Karate ${suffix}`);
   disciplineId = discipline.id;
+  // Starter agreement documents are normally created by the seed; create them
+  // idempotently so this suite is self-contained on a freshly migrated DB.
+  const starterTemplates = [
+    {
+      title: "Privacy information notice",
+      bodyMarkdown: "# Privacy information notice\n\nStarter privacy notice.",
+    },
+    {
+      title: "Informed consent - contact sport",
+      bodyMarkdown: "# Informed consent\n\nStarter informed consent.",
+    },
+    {
+      title: "Safety, respect & discipline expectations",
+      bodyMarkdown: "# Safety and expectations\n\nStarter expectations.",
+    },
+  ];
+  for (const template of starterTemplates) {
+    const existing = await prisma.agreementDocument.findFirst({
+      where: { title: template.title },
+      select: { id: true },
+    });
+    if (!existing) {
+      await createDocument({
+        title: template.title,
+        bodyMarkdown: template.bodyMarkdown,
+        createdById: null,
+      });
+    }
+  }
   studentId = await createStudent({
     firstName: "Agreement",
     lastName: `Kid${suffix}`,

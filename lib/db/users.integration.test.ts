@@ -186,9 +186,10 @@ describe.skipIf(!hasGuardTestDatabase)("user admin guards", () => {
 
   it("refuses disabling the last active admin even when a disabled admin exists", async () => {
     const role = await makeRole("Guard Admin", [adminPermission]);
+    const viewerRole = await makeRole("Guard Viewer", ["students:view"]);
     const active = await makeUser(role.id, { label: "Active Admin" });
     await makeUser(role.id, { disabled: true, label: "Disabled Admin" });
-    const actor = await makeUser(role.id, { label: "Actor" });
+    const actor = await makeUser(viewerRole.id, { label: "Actor" });
 
     const blocked = await setUserDisabledGuarded({
       userId: active.id,
@@ -246,9 +247,10 @@ describe.skipIf(!hasGuardTestDatabase)("user admin guards", () => {
 
   it("refuses deleting the last active admin or yourself", async () => {
     const role = await makeRole("Guard Admin", [adminPermission]);
+    const viewerRole = await makeRole("Guard Viewer", ["students:view"]);
     const active = await makeUser(role.id, { label: "Active Admin" });
     await makeUser(role.id, { disabled: true, label: "Disabled Admin" });
-    const actor = await makeUser(role.id, { label: "Actor" });
+    const actor = await makeUser(viewerRole.id, { label: "Actor" });
 
     const selfDelete = await deleteUserGuarded({
       userId: active.id,

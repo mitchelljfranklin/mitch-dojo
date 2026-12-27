@@ -286,12 +286,15 @@ describe.skipIf(!hasTestDatabase)("attendance data layer", () => {
   });
 
   it("preserves CHECKIN source and timestamp on a notes-only save", async () => {
+    await prisma.attendance.deleteMany({
+      where: { sessionId: sessionTodayId!, studentId: studentBId },
+    });
     const checkinResult = await checkInStudent(
       locationId,
       sessionTodayId!,
       studentBId,
     );
-    expect(checkinResult).toBe("ok");
+    expect(checkinResult.outcome).toBe("ok");
     const before = await prisma.attendance.findFirstOrThrow({
       where: { sessionId: sessionTodayId!, studentId: studentBId },
     });
@@ -394,6 +397,11 @@ describe.skipIf(!hasTestDatabase)("public check-in", () => {
 
   it("never overwrites existing staff PRESENT/LATE/ABSENT/EXCUSED marks", async () => {
     for (const status of ["PRESENT", "LATE", "ABSENT", "EXCUSED"] as const) {
+      // Start each iteration from a clean row so the staff entry is recorded
+      // as MANUAL rather than preserving an unchanged CHECKIN row.
+      await prisma.attendance.deleteMany({
+        where: { sessionId: sessionTodayId!, studentId: studentBId },
+      });
       await setSessionAttendance(
         sessionTodayId!,
         [{ studentId: studentBId, status }],
@@ -502,7 +510,12 @@ describe.skipIf(!hasTestDatabase)("public check-in", () => {
       }),
     ).not.toBeNull();
 
-    // A staff PRESENT mark is never undoable by the kiosk.
+    // A staff PRESENT mark is never undoable by the kiosk. Start from a clean
+    // row so the staff mark is recorded as MANUAL rather than preserving the
+    // unchanged CHECKIN row.
+    await prisma.attendance.deleteMany({
+      where: { sessionId: sessionTodayId!, studentId: studentBId },
+    });
     await setSessionAttendance(
       sessionTodayId!,
       [{ studentId: studentBId, status: "PRESENT" }],
@@ -563,7 +576,7 @@ describe.skipIf(!hasTestDatabase)("public check-in", () => {
       expect(data.sessions).toHaveLength(0);
       expect(
         await checkInStudent(locationId, sessionTodayId!, studentAId),
-      ).toBe("not_found");
+      ).toEqual({ outcome: "not_found" });
     } finally {
       await prisma.location.update({
         where: { id: locationId },
