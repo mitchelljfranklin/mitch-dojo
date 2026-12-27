@@ -1,13 +1,9 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
+import { Palette } from "lucide-react";
 
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { PageHeader } from "@/components/page-header";
+import { SettingsSection } from "@/components/settings-section";
 import { requirePermission } from "@/lib/auth";
 import { PERMISSIONS } from "@/lib/permissions";
 import { getAppearanceSettings } from "@/lib/settings";
@@ -28,34 +24,31 @@ export default async function AdminAppearancePage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">
-          {translate("title")}
-        </h1>
-        <p className="text-muted-foreground text-sm">{translate("subtitle")}</p>
-      </div>
+      <PageHeader
+        icon={Palette}
+        title={translate("title")}
+        description={translate("subtitle")}
+      />
 
-      <Card>
-        <CardHeader>
-          <CardTitle>{translate("cardTitle")}</CardTitle>
-          <CardDescription>{translate("cardDescription")}</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <AppearanceForm
-            primaryHex={appearance.primaryHex}
-            secondaryHex={appearance.secondaryHex}
-            hasLogo={Boolean(appearance.logoKey)}
-            logoKey={appearance.logoKey ?? ""}
-            hasLogoDark={Boolean(appearance.logoDarkKey)}
-            logoDarkKey={appearance.logoDarkKey ?? ""}
-            emailLogoVariant={appearance.emailLogoVariant}
-            borderRadius={appearance.borderRadius}
-            pageWidth={appearance.pageWidth}
-            bookingHeadline={appearance.bookingHeadline}
-            bookingDescription={appearance.bookingDescription}
-          />
-        </CardContent>
-      </Card>
+      <SettingsSection
+        icon={Palette}
+        title={translate("cardTitle")}
+        description={translate("cardDescription")}
+      >
+        <AppearanceForm
+          primaryHex={appearance.primaryHex}
+          secondaryHex={appearance.secondaryHex}
+          hasLogo={Boolean(appearance.logoKey)}
+          logoKey={appearance.logoKey ?? ""}
+          hasLogoDark={Boolean(appearance.logoDarkKey)}
+          logoDarkKey={appearance.logoDarkKey ?? ""}
+          emailLogoVariant={appearance.emailLogoVariant}
+          borderRadius={appearance.borderRadius}
+          pageWidth={appearance.pageWidth}
+          bookingHeadline={appearance.bookingHeadline}
+          bookingDescription={appearance.bookingDescription}
+        />
+      </SettingsSection>
     </div>
   );
 }
