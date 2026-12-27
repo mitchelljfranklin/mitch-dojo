@@ -377,7 +377,8 @@
       "disciplines": "التخصصات",
       "attendance": "الحضور",
       "attendanceAria": "حضور {name}",
-      "belt": "الحزام"
+      "belt": "الحزام",
+      "exportSelected": "Export selected"
     },
     "form": {
       "firstName": "الاسم الأول *",
@@ -698,6 +699,16 @@
       "alreadyAssigned": "يقوم جميع الطلاب المختارين بتدريب هذه التخصصات بالفعل.",
       "enrolledAll": "{count, plural, one {مسجل # طالب في {plan}.} other {مسجل # الطلاب في {plan}.}}",
       "enrolledSome": "مسجل {count} ل {total} الطلاب في {plan} (تم تسجيل الباقي بالفعل)."
+    },
+    "segments": {
+      "aria": "Student segments",
+      "all": "All",
+      "active": "Active",
+      "trial": "Trial",
+      "new": "New this month",
+      "newHint": "Joined this calendar month, regardless of status.",
+      "atRisk": "At risk",
+      "atRiskHint": "Active students with no trained attendance in the last 14 days."
     }
   },
   "Classes": {

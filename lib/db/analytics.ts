@@ -3,22 +3,16 @@ import {
   TRAINED_STATUSES,
   type AttendanceStatusValue,
 } from "@/lib/schemas/attendance";
+import {
+  addUtcDays as addDays,
+  atRiskStudentWhere,
+  daysSinceLastTrained,
+  utcMidnightOf,
+} from "@/lib/db/retention";
 
 // Read-only aggregates for the analytics page. Everything is computed from
 // existing rows in JS after one bounded query per concern — the volume of a
 // single dojo makes SQL group-bys unnecessary and keeps the buckets testable.
-
-function utcMidnightOf(date: Date): Date {
-  return new Date(
-    Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()),
-  );
-}
-
-function addDays(date: Date, days: number): Date {
-  const next = new Date(date);
-  next.setUTCDate(next.getUTCDate() + days);
-  return next;
-}
 
 // --------------- overview counters ---------------
 
@@ -212,10 +206,8 @@ export async function getAtRiskStudents(
   limit = 10,
   now: Date = new Date(),
 ): Promise<AtRiskStudent[]> {
-  const today = utcMidnightOf(now);
-
   const activeStudents = await prisma.student.findMany({
-    where: { status: "ACTIVE" },
+    where: atRiskStudentWhere(now, days),
     select: {
       id: true,
       firstName: true,
@@ -243,12 +235,7 @@ export async function getAtRiskStudents(
         name: `${student.firstName} ${student.lastName}`,
         photoKey: student.photoKey,
         lastAttendedAt: lastDate,
-        daysSince: lastDate
-          ? Math.floor((today.getTime() - lastDate.getTime()) / 86_400_000)
-          : Math.floor(
-              (today.getTime() - utcMidnightOf(student.joinedAt).getTime()) /
-                86_400_000,
-            ),
+        daysSince: daysSinceLastTrained(lastDate, student.joinedAt, now),
       };
     })
     .filter((row) => row.daysSince >= days)

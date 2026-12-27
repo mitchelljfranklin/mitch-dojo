@@ -377,7 +377,8 @@
       "disciplines": "专业",
       "attendance": "出勤",
       "attendanceAria": "{name} 的出勤",
-      "belt": "腰带"
+      "belt": "腰带",
+      "exportSelected": "Export selected"
     },
     "form": {
       "firstName": "名 *",
@@ -698,6 +699,16 @@
       "alreadyAssigned": "所有选定的学生都已经接受过这些学科的训练。",
       "enrolledAll": "{count, plural, one {已注册 # 学生在 {plan}.} other {已注册 # 学生在 {plan}.}}",
       "enrolledSome": "已注册 {count} 的 {total} 学生在 {plan} （其余的已经被录取了）。"
+    },
+    "segments": {
+      "aria": "Student segments",
+      "all": "All",
+      "active": "Active",
+      "trial": "Trial",
+      "new": "New this month",
+      "newHint": "Joined this calendar month, regardless of status.",
+      "atRisk": "At risk",
+      "atRiskHint": "Active students with no trained attendance in the last 14 days."
     }
   },
   "Classes": {

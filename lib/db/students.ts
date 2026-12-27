@@ -5,7 +5,8 @@ import {
 
 import { prisma } from "@/lib/prisma";
 import { storage } from "@/lib/storage";
-import { type StudentInput } from "@/lib/schemas/student";
+import { atRiskStudentWhere, AT_RISK_WINDOW_DAYS } from "@/lib/db/retention";
+import { type StudentInput, type StudentSegment } from "@/lib/schemas/student";
 
 export const STUDENT_SORTS = {
   name: "Name (A–Z)",
@@ -83,10 +84,96 @@ export type StudentListFilters = {
   status?: StudentStatus;
   locationId?: string;
   disciplineId?: string;
+  segment?: StudentSegment;
   sort?: StudentSort;
   page?: number;
   pageSize?: number;
+  now?: Date;
 };
+
+export type StudentSegmentCounts = {
+  all: number;
+  active: number;
+  trial: number;
+  newThisMonth: number;
+  atRisk: number;
+};
+
+function startOfCurrentMonth(now: Date = new Date()): Date {
+  return new Date(Date.UTC(now.getFullYear(), now.getMonth(), 1));
+}
+
+export async function getStudentSegmentCounts(
+  now: Date = new Date(),
+): Promise<StudentSegmentCounts> {
+  const monthStart = startOfCurrentMonth(now);
+  const [all, active, trial, newThisMonth, atRisk] = await Promise.all([
+    prisma.student.count(),
+    prisma.student.count({ where: { status: "ACTIVE" } }),
+    prisma.student.count({ where: { status: "TRIAL" } }),
+    prisma.student.count({ where: { joinedAt: { gte: monthStart } } }),
+    prisma.student.count({
+      where: atRiskStudentWhere(now, AT_RISK_WINDOW_DAYS),
+    }),
+  ]);
+  return { all, active, trial, newThisMonth, atRisk };
+}
+
+// Shared where-clause builder for the list, segment counts and CSV export so
+// the filtered table and the exported file always describe the same set.
+export function buildStudentWhere(
+  filters?: StudentListFilters,
+  now: Date = filters?.now ?? new Date(),
+): Prisma.StudentWhereInput {
+  const conditions: Prisma.StudentWhereInput[] = [];
+
+  if (filters?.query) {
+    const term = filters.query;
+    conditions.push({
+      OR: [
+        { firstName: { contains: term, mode: "insensitive" } },
+        { lastName: { contains: term, mode: "insensitive" } },
+        { email: { contains: term, mode: "insensitive" } },
+        { phone: { contains: term, mode: "insensitive" } },
+      ],
+    });
+  }
+
+  if (filters?.status) {
+    conditions.push({ status: filters.status });
+  }
+
+  if (filters?.locationId) {
+    conditions.push({
+      locations: { some: { locationId: filters.locationId } },
+    });
+  }
+
+  if (filters?.disciplineId) {
+    conditions.push({
+      disciplines: { some: { disciplineId: filters.disciplineId } },
+    });
+  }
+
+  switch (filters?.segment) {
+    case "active":
+      conditions.push({ status: "ACTIVE" });
+      break;
+    case "trial":
+      conditions.push({ status: "TRIAL" });
+      break;
+    case "new":
+      conditions.push({ joinedAt: { gte: startOfCurrentMonth(now) } });
+      break;
+    case "at-risk":
+      conditions.push(atRiskStudentWhere(now, AT_RISK_WINDOW_DAYS));
+      break;
+    default:
+      break;
+  }
+
+  return conditions.length > 0 ? { AND: conditions } : {};
+}
 
 export type StudentListItem = {
   id: string;
@@ -124,29 +211,7 @@ export async function listInvoiceableStudents(): Promise<
 export async function listStudents(
   filters?: StudentListFilters,
 ): Promise<StudentListResult> {
-  const where: Prisma.StudentWhereInput = {};
-
-  if (filters?.query) {
-    const term = filters.query;
-    where.OR = [
-      { firstName: { contains: term, mode: "insensitive" } },
-      { lastName: { contains: term, mode: "insensitive" } },
-      { email: { contains: term, mode: "insensitive" } },
-      { phone: { contains: term, mode: "insensitive" } },
-    ];
-  }
-
-  if (filters?.status) {
-    where.status = filters.status;
-  }
-
-  if (filters?.locationId) {
-    where.locations = { some: { locationId: filters.locationId } };
-  }
-
-  if (filters?.disciplineId) {
-    where.disciplines = { some: { disciplineId: filters.disciplineId } };
-  }
+  const where = buildStudentWhere(filters, filters?.now);
 
   const page = filters?.page ?? 1;
   const pageSize = filters?.pageSize ?? DEFAULT_PAGE_SIZE;
@@ -503,8 +568,21 @@ export type StudentExportRow = {
   locations: { name: string; isPrimary: boolean }[];
 };
 
-export async function exportAllStudents(): Promise<StudentExportRow[]> {
+export async function exportStudents(options?: {
+  filters?: StudentListFilters;
+  ids?: string[];
+}): Promise<StudentExportRow[]> {
+  const conditions: Prisma.StudentWhereInput[] = [];
+  if (options?.filters) {
+    conditions.push(buildStudentWhere(options.filters, options.filters.now));
+  }
+  if (options?.ids && options.ids.length > 0) {
+    conditions.push({ id: { in: options.ids } });
+  }
+  const where: Prisma.StudentWhereInput =
+    conditions.length > 0 ? { AND: conditions } : {};
   const students = await prisma.student.findMany({
+    where,
     orderBy: [{ lastName: "asc" }, { firstName: "asc" }],
     include: { locations: { include: { location: true } } },
   });
@@ -534,4 +612,8 @@ export async function exportAllStudents(): Promise<StudentExportRow[]> {
       isPrimary: link.isPrimary,
     })),
   }));
+}
+
+export async function exportAllStudents(): Promise<StudentExportRow[]> {
+  return exportStudents();
 }

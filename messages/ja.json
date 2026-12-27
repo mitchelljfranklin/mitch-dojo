@@ -377,7 +377,8 @@
       "disciplines": "種目",
       "attendance": "出席",
       "attendanceAria": "{name} の出席",
-      "belt": "帯"
+      "belt": "帯",
+      "exportSelected": "Export selected"
     },
     "form": {
       "firstName": "ファーストネーム *",
@@ -698,6 +699,16 @@
       "alreadyAssigned": "選ばれた生徒は全員、すでにこれらの分野を訓練しています。",
       "enrolledAll": "{count, plural, one {登録済み # の学生 {plan}.} other {登録済み # の学生 {plan}.}}",
       "enrolledSome": "登録済み {count} の {total} の学生 {plan} （残りはすでに登録されています）。"
+    },
+    "segments": {
+      "aria": "Student segments",
+      "all": "All",
+      "active": "Active",
+      "trial": "Trial",
+      "new": "New this month",
+      "newHint": "Joined this calendar month, regardless of status.",
+      "atRisk": "At risk",
+      "atRiskHint": "Active students with no trained attendance in the last 14 days."
     }
   },
   "Classes": {

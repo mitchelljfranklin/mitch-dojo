@@ -377,7 +377,8 @@
       "disciplines": "Disziplinen",
       "attendance": "Anwesenheit",
       "attendanceAria": "Anwesenheit von {name}",
-      "belt": "Gürtel"
+      "belt": "Gürtel",
+      "exportSelected": "Export selected"
     },
     "form": {
       "firstName": "Vorname *",
@@ -698,6 +699,16 @@
       "alreadyAssigned": "Alle ausgewählten Studierenden bilden diese Disziplinen bereits aus.",
       "enrolledAll": "{count, plural, one {Eingeschrieben # Student in {plan}.} other {Eingeschrieben # Studenten in {plan}.}}",
       "enrolledSome": "Eingeschrieben {count} von {total} Studenten in {plan} (Der Rest war bereits angemeldet)."
+    },
+    "segments": {
+      "aria": "Student segments",
+      "all": "All",
+      "active": "Active",
+      "trial": "Trial",
+      "new": "New this month",
+      "newHint": "Joined this calendar month, regardless of status.",
+      "atRisk": "At risk",
+      "atRiskHint": "Active students with no trained attendance in the last 14 days."
     }
   },
   "Classes": {

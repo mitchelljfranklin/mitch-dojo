@@ -66,6 +66,16 @@ test.describe("filter hardening", () => {
     await expect(page.getByText("E2E Attend Kid").first()).toBeVisible();
   });
 
+  test("an unknown student segment falls back to all students", async ({
+    page,
+  }) => {
+    await signIn(page);
+    await page.goto("/students?segment=not-a-segment");
+
+    await expectPageRendered(page);
+    await expect(page.getByText("E2E Attend Kid").first()).toBeVisible();
+  });
+
   test("client list search stays in sync with the URL", async ({ page }) => {
     await signIn(page);
     await page.goto("/admin/locations?q=main");

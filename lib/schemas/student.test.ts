@@ -5,7 +5,9 @@ import {
   studentImportSchema,
   studentCsvRowSchema,
   STUDENT_STATUSES,
+  STUDENT_SEGMENTS,
   parseStudentStatus,
+  parseStudentSegment,
   applyMedicalPermission,
   type StudentInput,
 } from "@/lib/schemas/student";
@@ -25,6 +27,21 @@ describe("parseStudentStatus", () => {
     expect(parseStudentStatus("nonsense")).toBeUndefined();
     expect(parseStudentStatus("")).toBeUndefined();
     expect(parseStudentStatus(undefined)).toBeUndefined();
+  });
+});
+
+describe("parseStudentSegment", () => {
+  it("accepts every supported segment", () => {
+    for (const segment of STUDENT_SEGMENTS) {
+      expect(parseStudentSegment(segment)).toBe(segment);
+    }
+  });
+
+  it("falls back to all for unknown, empty and missing params", () => {
+    expect(parseStudentSegment("bogus")).toBe("all");
+    expect(parseStudentSegment("__all__")).toBe("all");
+    expect(parseStudentSegment("")).toBe("all");
+    expect(parseStudentSegment(undefined)).toBe("all");
   });
 });
 

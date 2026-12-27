@@ -6,7 +6,15 @@ import { useState } from "react";
 import { useActionState } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 
-import { Award, CreditCard, Eye, Pencil, RotateCcw, Save } from "lucide-react";
+import {
+  Award,
+  CreditCard,
+  Download,
+  Eye,
+  Pencil,
+  RotateCcw,
+  Save,
+} from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -243,8 +251,17 @@ export function StudentsTable({
                 key={student.id}
                 className="border-border/60 flex h-full flex-col gap-4 rounded-lg border p-4"
               >
-                <div className="flex h-full flex-col gap-4">
-                  <div className="flex min-w-0 items-start justify-between gap-2">
+                <div className="flex min-w-0 items-start justify-between gap-2">
+                  <div className="flex min-w-0 items-center gap-2">
+                    {canEdit ? (
+                      <Checkbox
+                        aria-label={translate("table.select", {
+                          name: `${student.firstName} ${student.lastName}`,
+                        })}
+                        checked={selectedIds.has(student.id)}
+                        onCheckedChange={() => toggleOne(student.id)}
+                      />
+                    ) : null}
                     <Link
                       href={`/students/${student.id}`}
                       className="focus-visible:ring-ring/50 flex min-w-0 items-center gap-3 rounded-md outline-none focus-visible:ring-2"
@@ -267,68 +284,147 @@ export function StudentsTable({
                         ) : null}
                       </span>
                     </Link>
-                    <Badge
-                      variant="secondary"
-                      className={cn(
-                        "shrink-0 text-xs",
-                        STATUS_CLASSES[student.status],
-                      )}
-                    >
-                      {translate(`status.${student.status}`)}
-                    </Badge>
                   </div>
-                  <dl className="flex flex-col gap-2 text-sm">
+                  <Badge
+                    variant="secondary"
+                    className={cn(
+                      "shrink-0 text-xs",
+                      STATUS_CLASSES[student.status],
+                    )}
+                  >
+                    {translate(`status.${student.status}`)}
+                  </Badge>
+                </div>
+                <dl className="flex flex-col gap-2 text-sm">
+                  <div className="flex items-start justify-between gap-2">
+                    <dt className="text-muted-foreground">
+                      {translate("table.disciplines")}
+                    </dt>
+                    <dd className="flex flex-wrap justify-end gap-1">
+                      {student.disciplineNames.length > 0 ? (
+                        student.disciplineNames.map((name) => (
+                          <Badge
+                            key={name}
+                            variant="outline"
+                            className="text-xs"
+                            dir="auto"
+                          >
+                            {name}
+                          </Badge>
+                        ))
+                      ) : (
+                        <span className="text-muted-foreground">—</span>
+                      )}
+                    </dd>
+                  </div>
+                  <div className="flex items-center justify-between gap-2">
+                    <dt className="text-muted-foreground">
+                      {translate("table.homeDojo")}
+                    </dt>
+                    <dd className="text-end">
+                      {student.primaryLocationName ?? "—"}
+                      {student.locationCount > 1 ? (
+                        <span className="text-muted-foreground">
+                          {" "}
+                          {translate("table.more", {
+                            count: student.locationCount - 1,
+                          })}
+                        </span>
+                      ) : null}
+                    </dd>
+                  </div>
+                  <div className="flex items-center justify-between gap-2">
+                    <dt className="text-muted-foreground">
+                      {translate("table.belt")}
+                    </dt>
+                    <dd className="flex items-center gap-1.5">
+                      {student.beltName ? (
+                        <>
+                          {student.beltColorHex ? (
+                            <span
+                              aria-hidden="true"
+                              className="border-border size-3 shrink-0 rounded-full border"
+                              style={{ backgroundColor: student.beltColorHex }}
+                            />
+                          ) : null}
+                          <span dir="auto">{student.beltName}</span>
+                        </>
+                      ) : (
+                        <span className="text-muted-foreground">—</span>
+                      )}
+                    </dd>
+                  </div>
+                  {showAttendance ? (
                     <div className="flex items-center justify-between gap-2">
                       <dt className="text-muted-foreground">
-                        {translate("table.homeDojo")}
+                        {translate("table.attendance")}
                       </dt>
-                      <dd className="text-end">
-                        {student.primaryLocationName ?? "—"}
-                        {student.locationCount > 1 ? (
-                          <span className="text-muted-foreground">
-                            {" "}
-                            {translate("table.more", {
-                              count: student.locationCount - 1,
-                            })}
+                      <dd className="flex items-center gap-2">
+                        {student.attendanceRate !== null ? (
+                          <>
+                            <div className="w-20">
+                              <ProgressBar
+                                value={student.attendanceRate}
+                                label={translate("table.attendanceAria", {
+                                  name: `${student.firstName} ${student.lastName}`,
+                                })}
+                                tone={
+                                  student.attendanceRate >=
+                                  ScoreThresholds.green * 100
+                                    ? "rag-green"
+                                    : student.attendanceRate >=
+                                        ScoreThresholds.amber * 100
+                                      ? "rag-amber"
+                                      : "rag-red"
+                                }
+                              />
+                            </div>
+                            <span className="text-muted-foreground w-9 text-end text-xs tabular-nums">
+                              {student.attendanceRate}%
+                            </span>
+                          </>
+                        ) : (
+                          <span className="text-muted-foreground text-xs">
+                            —
                           </span>
-                        ) : null}
+                        )}
                       </dd>
                     </div>
-                    <div className="flex items-center justify-between gap-2">
-                      <dt className="text-muted-foreground">
-                        {translate("table.joined")}
-                      </dt>
-                      <dd className="text-muted-foreground tabular-nums">
-                        {formatter.dateTime(new Date(student.joinedAt), {
-                          day: "2-digit",
-                          month: "short",
-                          year: "numeric",
-                        })}
-                      </dd>
-                    </div>
-                  </dl>
-                  <div className="mt-auto flex flex-wrap items-center gap-2">
-                    <Button asChild size="sm" variant="outline">
+                  ) : null}
+                  <div className="flex items-center justify-between gap-2">
+                    <dt className="text-muted-foreground">
+                      {translate("table.joined")}
+                    </dt>
+                    <dd className="text-muted-foreground tabular-nums">
+                      {formatter.dateTime(new Date(student.joinedAt), {
+                        day: "2-digit",
+                        month: "short",
+                        year: "numeric",
+                      })}
+                    </dd>
+                  </div>
+                </dl>
+                <div className="mt-auto flex flex-wrap items-center gap-2">
+                  <Button asChild size="sm" variant="outline">
+                    <Link
+                      href={`/students/${student.id}`}
+                      aria-label={`${translate("table.open")} ${student.firstName} ${student.lastName}`}
+                    >
+                      <Eye aria-hidden="true" className="size-4" />
+                      {translate("table.open")}
+                    </Link>
+                  </Button>
+                  {canEdit ? (
+                    <Button asChild size="sm" variant="ghost">
                       <Link
-                        href={`/students/${student.id}`}
-                        aria-label={`${translate("table.open")} ${student.firstName} ${student.lastName}`}
+                        href={`/students/${student.id}/edit`}
+                        aria-label={`${translateCommon("edit")} ${student.firstName} ${student.lastName}`}
                       >
-                        <Eye aria-hidden="true" className="size-4" />
-                        {translate("table.open")}
+                        <Pencil aria-hidden="true" className="size-4" />
+                        {translateCommon("edit")}
                       </Link>
                     </Button>
-                    {canEdit ? (
-                      <Button asChild size="sm" variant="ghost">
-                        <Link
-                          href={`/students/${student.id}/edit`}
-                          aria-label={`${translateCommon("edit")} ${student.firstName} ${student.lastName}`}
-                        >
-                          <Pencil aria-hidden="true" className="size-4" />
-                          {translateCommon("edit")}
-                        </Link>
-                      </Button>
-                    ) : null}
-                  </div>
+                  ) : null}
                 </div>
               </div>
             ))}
@@ -393,13 +489,11 @@ export function StudentsTable({
                     onSort={handleSort}
                     className="hidden xl:table-cell"
                   />
-                  {canEdit ? (
-                    <TableHead>
-                      <span className="sr-only">
-                        {translate("table.actions")}
-                      </span>
-                    </TableHead>
-                  ) : null}
+                  <TableHead>
+                    <span className="sr-only">
+                      {translate("table.actions")}
+                    </span>
+                  </TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -535,18 +629,29 @@ export function StudentsTable({
                         year: "numeric",
                       })}
                     </TableCell>
-                    {canEdit ? (
-                      <TableCell className="text-end">
-                        <Button asChild size="sm" variant="ghost">
+                    <TableCell className="text-end">
+                      <div className="flex items-center justify-end gap-1">
+                        <Button asChild size="sm" variant="outline">
                           <Link
-                            href={`/students/${student.id}/edit`}
-                            aria-label={`${translateCommon("edit")} ${student.firstName} ${student.lastName}`}
+                            href={`/students/${student.id}`}
+                            aria-label={`${translate("table.open")} ${student.firstName} ${student.lastName}`}
                           >
-                            <Pencil aria-hidden="true" className="size-4" />
+                            <Eye aria-hidden="true" className="size-4" />
+                            {translate("table.open")}
                           </Link>
                         </Button>
-                      </TableCell>
-                    ) : null}
+                        {canEdit ? (
+                          <Button asChild size="sm" variant="ghost">
+                            <Link
+                              href={`/students/${student.id}/edit`}
+                              aria-label={`${translateCommon("edit")} ${student.firstName} ${student.lastName}`}
+                            >
+                              <Pencil aria-hidden="true" className="size-4" />
+                            </Link>
+                          </Button>
+                        ) : null}
+                      </div>
+                    </TableCell>
                   </TableRow>
                 ))}
               </TableBody>
@@ -555,7 +660,7 @@ export function StudentsTable({
         )}
       </DataTableShell>
 
-      {canEdit && view === "rows" && selectedCount > 0 ? (
+      {canEdit && selectedCount > 0 ? (
         <div className="bg-background fixed inset-x-0 bottom-0 z-40 border-t shadow-lg">
           <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-3 px-4 py-3">
             <span className="text-sm font-medium">
@@ -664,6 +769,16 @@ export function StudentsTable({
                 </SubmitButton>
               </form>
             ) : null}
+            <Button asChild size="sm" variant="outline">
+              <a
+                href={`/api/students/export?ids=${encodeURIComponent(
+                  Array.from(selectedIds).join(","),
+                )}`}
+              >
+                <Download aria-hidden="true" className="size-4" />
+                {translate("table.exportSelected")}
+              </a>
+            </Button>
             <Button
               type="button"
               size="sm"

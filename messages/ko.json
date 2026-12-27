@@ -377,7 +377,8 @@
       "disciplines": "종목",
       "attendance": "출석",
       "attendanceAria": "{name}의 출석",
-      "belt": "띠"
+      "belt": "띠",
+      "exportSelected": "Export selected"
     },
     "form": {
       "firstName": "이름 *",
@@ -698,6 +699,16 @@
       "alreadyAssigned": "선발된 모든 학생들은 이미 해당 분야를 훈련하고 있습니다.",
       "enrolledAll": "{count, plural, one {등록됨 # 학생 {plan}.} other {등록됨 # 학생 {plan}.}}",
       "enrolledSome": "등록됨 {count} ~의 {total} 학생 {plan} (나머지는 이미 등록되어 있습니다.)"
+    },
+    "segments": {
+      "aria": "Student segments",
+      "all": "All",
+      "active": "Active",
+      "trial": "Trial",
+      "new": "New this month",
+      "newHint": "Joined this calendar month, regardless of status.",
+      "atRisk": "At risk",
+      "atRiskHint": "Active students with no trained attendance in the last 14 days."
     }
   },
   "Classes": {

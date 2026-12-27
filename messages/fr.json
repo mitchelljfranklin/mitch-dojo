@@ -377,7 +377,8 @@
       "disciplines": "Disciplines",
       "attendance": "Assiduité",
       "attendanceAria": "Assiduité de {name}",
-      "belt": "Ceinture"
+      "belt": "Ceinture",
+      "exportSelected": "Export selected"
     },
     "form": {
       "firstName": "Prénom *",
@@ -698,6 +699,16 @@
       "alreadyAssigned": "Tous les étudiants sélectionnés forment déjà ces disciplines.",
       "enrolledAll": "{count, plural, one {Inscrit # étudiant en {plan}.} other {Inscrit # étudiants en {plan}.}}",
       "enrolledSome": "Inscrit {count} de {total} étudiants en {plan} (les autres étaient déjà inscrits)."
+    },
+    "segments": {
+      "aria": "Student segments",
+      "all": "All",
+      "active": "Active",
+      "trial": "Trial",
+      "new": "New this month",
+      "newHint": "Joined this calendar month, regardless of status.",
+      "atRisk": "At risk",
+      "atRiskHint": "Active students with no trained attendance in the last 14 days."
     }
   },
   "Classes": {

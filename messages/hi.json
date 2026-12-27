@@ -377,7 +377,8 @@
       "disciplines": "अनुशासन",
       "attendance": "उपस्थिति",
       "attendanceAria": "{name} की उपस्थिति",
-      "belt": "बेल्ट"
+      "belt": "बेल्ट",
+      "exportSelected": "Export selected"
     },
     "form": {
       "firstName": "पहला नाम *",
@@ -698,6 +699,16 @@
       "alreadyAssigned": "सभी चयनित छात्र पहले से ही उन विषयों का प्रशिक्षण लेते हैं।",
       "enrolledAll": "{count, plural, one {दाखिला लिया # में छात्र {plan}.} other {दाखिला लिया # में छात्र {plan}.}}",
       "enrolledSome": "दाखिला लिया {count} का {total} में छात्र {plan} (बाकी पहले से ही नामांकित थे)।"
+    },
+    "segments": {
+      "aria": "Student segments",
+      "all": "All",
+      "active": "Active",
+      "trial": "Trial",
+      "new": "New this month",
+      "newHint": "Joined this calendar month, regardless of status.",
+      "atRisk": "At risk",
+      "atRiskHint": "Active students with no trained attendance in the last 14 days."
     }
   },
   "Classes": {

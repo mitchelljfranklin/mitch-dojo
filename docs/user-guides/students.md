@@ -16,7 +16,14 @@ Each student has:
 
 ## The list view
 
-Search by name, email or phone, filter by status, location and discipline, and sort by name. Status summary pills in the table header show the current counts per student status. The table shows each student's home dojo, disciplines, 90-day attendance (when you have analytics access), current belt rank and joined date, with an Edit shortcut per row. Use the **Rows / Cards** toggle to switch between the table and a visual card grid; the preference is remembered in a cookie. Open a student for the full record: profile (with a card-level Edit shortcut) and recent attendance (with a 90-day attendance ring) in the main column, with learner access, memberships/invoices, belt progression, household, locations and health & medical context in the side rail - plus a **Report card** button that downloads a branded PDF (rank per discipline, training summary, balance) for handing to parents.
+Search by name, email or phone, filter by status, location and discipline, and sort by name. Above the filters, one-click **segment chips** carry live counts and are stored in the URL (`?segment=active`, `trial`, `new`, `at-risk`) alongside the other filters:
+
+- **All** — every student record.
+- **Active** / **Trial** — students with that status.
+- **New this month** — students whose joined date falls in the current calendar month, whatever their status.
+- **At risk** — active students with no trained (present or late) attendance in the last 14 days; students who have never trained are measured from their joined date. This is the same rule used by the dashboard retention list.
+
+Status summary pills in the table header show the current counts per student status. The table shows each student's home dojo, disciplines, 90-day attendance (when you have analytics access), current belt rank and joined date, with an explicit **Open** action and an Edit shortcut per row; the card view shows the same belt, attendance and discipline details. Use the **Rows / Cards** toggle to switch between the table and a visual card grid; the preference is remembered in a cookie. Open a student for the full record: profile (with a card-level Edit shortcut) and recent attendance (with a 90-day attendance ring) in the main column, with learner access, memberships/invoices, belt progression, household, locations and health & medical context in the side rail - plus a **Report card** button that downloads a branded PDF (rank per discipline, training summary, balance) for handing to parents.
 
 ## Bulk actions
 
@@ -25,6 +32,7 @@ With `students:edit`, the list gains checkboxes and a floating action bar for wo
 - **Set status** — move many students between trial/active/inactive/alumni at once
 - **Assign discipline** — link a discipline to every selected student (existing links are kept)
 - **Enroll in plan** — enroll the selection into a membership plan (requires `memberships:edit`)
+- **Export selected** — download a CSV containing only the selected students (requires `students:view`)
 
 Every action is audit-logged as one entry with the affected students; the bar reports what changed ("Set 2 students to Trial") and the selection clears on success.
 
@@ -55,7 +63,7 @@ Deleting a student removes their photo and attachments from the storage backend 
 
 ## CSV import & export
 
-- **Export** — download the current list as CSV (all fields, including address and disciplines).
+- **Export** — download the current filtered list as CSV (all fields, including address and disciplines). The header **Export CSV** action carries the active search, status, location, discipline and segment filters; **Export selected** in the bulk bar exports just the ticked students.
 - **Import** — upload a CSV to create or update students; row-level errors are reported and nothing is silently skipped. See [Importing History](./importing-history).
 
 ## Permissions
