@@ -46,6 +46,10 @@ test.describe("learner authentication", () => {
         page.getByText(`Invite pending for ${staffEmail}`),
       ).toBeVisible();
       await page.getByRole("button", { name: "Revoke" }).click();
+      await page
+        .getByRole("alertdialog")
+        .getByRole("button", { name: "Revoke" })
+        .click();
       await expect(
         page.getByText(`Invite pending for ${staffEmail}`),
       ).toHaveCount(0);

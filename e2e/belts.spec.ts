@@ -27,12 +27,11 @@ test.describe("belts", () => {
     await expect(page.getByText("E2E NoDiscipline Kid")).toHaveCount(0);
 
     // The ladder from global-setup is visible
-    await expect(
-      page.getByText("Novice", { exact: true }).first(),
-    ).toBeVisible();
-    await expect(
-      page.getByText("Advanced", { exact: true }).first(),
-    ).toBeVisible();
+    const ladder = page
+      .locator('[data-slot="section-card"]')
+      .filter({ has: page.getByRole("heading", { name: "Belt ladder" }) });
+    await expect(ladder.getByText("Novice", { exact: true })).toBeVisible();
+    await expect(ladder.getByText("Advanced", { exact: true })).toBeVisible();
 
     // Promote the attendance kid to Novice (entry rank — always eligible).
     // The sheet defaults to the next belt in the ladder, which for an
@@ -58,7 +57,10 @@ test.describe("belts", () => {
     await page.getByRole("button", { name: "Done" }).click({ force: true });
 
     await expect(
-      page.getByText("Advanced", { exact: true }).first(),
+      page
+        .getByText("Advanced", { exact: true })
+        .filter({ visible: true })
+        .first(),
     ).toBeVisible();
 
     // Progression filters (still logged in, kid now at Advanced).
