@@ -1606,7 +1606,8 @@
     "subtitle": "クラスを運営する講師。スタッフアカウントを持っている人もいます。",
     "actions": {
       "viewCourses": "コースを見る",
-      "schedule": "週間スケジュール"
+      "schedule": "週間スケジュール",
+      "verificationTypes": "Verification types"
     },
     "manager": {
       "searchAria": "トレーナーを検索",
@@ -1623,7 +1624,29 @@
       "noEmail": "電子メールなし",
       "addTitle": "トレーナーを追加",
       "addDescription": "講師を名簿に追加します。",
-      "taught": "{count, plural, one {# 教えられたコース} other {# 教えられたコース}}"
+      "taught": "{count, plural, one {# 教えられたコース} other {# 教えられたコース}}",
+      "readiness": {
+        "needsAttention": "{count, plural, one {# trainer needs verification attention} other {# trainers need verification attention}}",
+        "allClear": "All trainer verifications are up to date.",
+        "summary": "{expired} expired · {expiring} expiring · {missing} missing",
+        "filter": "Show these trainers",
+        "filterActive": "Showing attention only"
+      },
+      "statusFilter": "Status",
+      "statusAll": "All trainers",
+      "statusActive": "Active",
+      "statusInactive": "Inactive",
+      "verificationFilter": "Verifications",
+      "verificationAll": "All verification states",
+      "verificationAttention": "Needs attention",
+      "verificationExpired": "Expired",
+      "verificationExpiring": "Expiring",
+      "verificationMissing": "Missing",
+      "verificationValid": "Up to date",
+      "active": "Active",
+      "linkedAccountEmail": "Linked account: {email}",
+      "noLinkedAccount": "No linked account",
+      "verificationsAction": "Verifications"
     },
     "form": {
       "name": "名前",

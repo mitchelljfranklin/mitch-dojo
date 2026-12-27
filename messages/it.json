@@ -1606,7 +1606,8 @@
     "subtitle": "Istruttori che gestiscono le tue lezioni. Alcuni possono anche avere conti del personale.",
     "actions": {
       "viewCourses": "Visualizza i corsi",
-      "schedule": "Programma settimanale"
+      "schedule": "Programma settimanale",
+      "verificationTypes": "Verification types"
     },
     "manager": {
       "searchAria": "Cerca formatori",
@@ -1623,7 +1624,29 @@
       "noEmail": "Nessuna e-mail",
       "addTitle": "Aggiungi allenatore",
       "addDescription": "Aggiungi un istruttore al tuo elenco.",
-      "taught": "{count, plural, one {# corso insegnato} other {# corsi tenuti}}"
+      "taught": "{count, plural, one {# corso insegnato} other {# corsi tenuti}}",
+      "readiness": {
+        "needsAttention": "{count, plural, one {# trainer needs verification attention} other {# trainers need verification attention}}",
+        "allClear": "All trainer verifications are up to date.",
+        "summary": "{expired} expired · {expiring} expiring · {missing} missing",
+        "filter": "Show these trainers",
+        "filterActive": "Showing attention only"
+      },
+      "statusFilter": "Status",
+      "statusAll": "All trainers",
+      "statusActive": "Active",
+      "statusInactive": "Inactive",
+      "verificationFilter": "Verifications",
+      "verificationAll": "All verification states",
+      "verificationAttention": "Needs attention",
+      "verificationExpired": "Expired",
+      "verificationExpiring": "Expiring",
+      "verificationMissing": "Missing",
+      "verificationValid": "Up to date",
+      "active": "Active",
+      "linkedAccountEmail": "Linked account: {email}",
+      "noLinkedAccount": "No linked account",
+      "verificationsAction": "Verifications"
     },
     "form": {
       "name": "Nome",

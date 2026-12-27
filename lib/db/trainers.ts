@@ -17,13 +17,14 @@ export async function listTrainers(): Promise<
     isActive: boolean;
     userId: string | null;
     userName: string | null;
+    userEmail: string | null;
     courseCount: number;
   }[]
 > {
   const trainers = await prisma.trainer.findMany({
     orderBy: [{ isActive: "desc" }, { name: "asc" }],
     include: {
-      user: { select: { name: true } },
+      user: { select: { name: true, email: true } },
       _count: { select: { courses: true } },
     },
   });
@@ -37,6 +38,7 @@ export async function listTrainers(): Promise<
     isActive: trainer.isActive,
     userId: trainer.userId,
     userName: trainer.user?.name ?? null,
+    userEmail: trainer.user?.email ?? null,
     courseCount: trainer._count.courses,
   }));
 }

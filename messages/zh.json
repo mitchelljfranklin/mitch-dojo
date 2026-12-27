@@ -1606,7 +1606,8 @@
     "subtitle": "负责您课程的讲师。有些可能还有员工帐户。",
     "actions": {
       "viewCourses": "查看课程",
-      "schedule": "每周日程"
+      "schedule": "每周日程",
+      "verificationTypes": "Verification types"
     },
     "manager": {
       "searchAria": "搜索培训师",
@@ -1623,7 +1624,29 @@
       "noEmail": "没有电子邮件",
       "addTitle": "添加教练",
       "addDescription": "将讲师添加到您的名册中。",
-      "taught": "{count, plural, one {# 所教授的课程} other {# 所教授的课程}}"
+      "taught": "{count, plural, one {# 所教授的课程} other {# 所教授的课程}}",
+      "readiness": {
+        "needsAttention": "{count, plural, one {# trainer needs verification attention} other {# trainers need verification attention}}",
+        "allClear": "All trainer verifications are up to date.",
+        "summary": "{expired} expired · {expiring} expiring · {missing} missing",
+        "filter": "Show these trainers",
+        "filterActive": "Showing attention only"
+      },
+      "statusFilter": "Status",
+      "statusAll": "All trainers",
+      "statusActive": "Active",
+      "statusInactive": "Inactive",
+      "verificationFilter": "Verifications",
+      "verificationAll": "All verification states",
+      "verificationAttention": "Needs attention",
+      "verificationExpired": "Expired",
+      "verificationExpiring": "Expiring",
+      "verificationMissing": "Missing",
+      "verificationValid": "Up to date",
+      "active": "Active",
+      "linkedAccountEmail": "Linked account: {email}",
+      "noLinkedAccount": "No linked account",
+      "verificationsAction": "Verifications"
     },
     "form": {
       "name": "姓名",

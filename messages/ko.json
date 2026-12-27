@@ -1606,7 +1606,8 @@
     "subtitle": "수업을 진행하는 강사입니다. 일부는 직원 계정을 가지고 있을 수도 있습니다.",
     "actions": {
       "viewCourses": "강좌 보기",
-      "schedule": "주간 일정"
+      "schedule": "주간 일정",
+      "verificationTypes": "Verification types"
     },
     "manager": {
       "searchAria": "트레이너 검색",
@@ -1623,7 +1624,29 @@
       "noEmail": "이메일 없음",
       "addTitle": "트레이너 추가",
       "addDescription": "명단에 강사를 추가하세요.",
-      "taught": "{count, plural, one {# 가르친 과정} other {# 가르친 과정}}"
+      "taught": "{count, plural, one {# 가르친 과정} other {# 가르친 과정}}",
+      "readiness": {
+        "needsAttention": "{count, plural, one {# trainer needs verification attention} other {# trainers need verification attention}}",
+        "allClear": "All trainer verifications are up to date.",
+        "summary": "{expired} expired · {expiring} expiring · {missing} missing",
+        "filter": "Show these trainers",
+        "filterActive": "Showing attention only"
+      },
+      "statusFilter": "Status",
+      "statusAll": "All trainers",
+      "statusActive": "Active",
+      "statusInactive": "Inactive",
+      "verificationFilter": "Verifications",
+      "verificationAll": "All verification states",
+      "verificationAttention": "Needs attention",
+      "verificationExpired": "Expired",
+      "verificationExpiring": "Expiring",
+      "verificationMissing": "Missing",
+      "verificationValid": "Up to date",
+      "active": "Active",
+      "linkedAccountEmail": "Linked account: {email}",
+      "noLinkedAccount": "No linked account",
+      "verificationsAction": "Verifications"
     },
     "form": {
       "name": "이름",

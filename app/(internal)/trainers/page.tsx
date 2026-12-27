@@ -1,14 +1,22 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import { BookOpen, CalendarDays, UserRound } from "lucide-react";
+import {
+  BookOpen,
+  CalendarDays,
+  ClipboardCheck,
+  UserRound,
+} from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/page-header";
 import { requirePermission } from "@/lib/auth";
 import { PERMISSIONS, hasPermission } from "@/lib/permissions";
 import { listTrainers } from "@/lib/db/trainers";
-import { getVerificationSummaries } from "@/lib/db/verifications";
+import {
+  getVerificationBadges,
+  getVerificationSummaries,
+} from "@/lib/db/verifications";
 
 import { TrainersManager } from "./trainers-manager";
 
@@ -22,16 +30,22 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function TrainersPage() {
   const user = await requirePermission(PERMISSIONS.CLASSES_VIEW);
   const canEdit = hasPermission(user.permissions, PERMISSIONS.CLASSES_EDIT);
+  const canManageSettings = hasPermission(
+    user.permissions,
+    PERMISSIONS.SETTINGS_MANAGE,
+  );
   const translate = await getTranslations("Trainers");
 
-  const [trainers, summaries] = await Promise.all([
+  const [trainers, summaries, badgeMap] = await Promise.all([
     listTrainers(),
     getVerificationSummaries(),
+    getVerificationBadges(),
   ]);
   const empty = { expired: 0, expiring: 0, missing: 0 };
   const trainersWithVerifications = trainers.map((trainer) => ({
     ...trainer,
     verifications: summaries.get(trainer.id) ?? empty,
+    verificationBadges: badgeMap.get(trainer.id) ?? [],
   }));
 
   return (
@@ -54,6 +68,14 @@ export default async function TrainersPage() {
                 {translate("actions.schedule")}
               </Link>
             </Button>
+            {canManageSettings ? (
+              <Button asChild variant="outline">
+                <Link href="/admin/verifications">
+                  <ClipboardCheck aria-hidden="true" className="size-4" />
+                  {translate("actions.verificationTypes")}
+                </Link>
+              </Button>
+            ) : null}
           </>
         }
       />

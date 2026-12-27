@@ -1606,7 +1606,8 @@
     "subtitle": "प्रशिक्षक जो आपकी कक्षाएं चलाते हैं। कुछ के पास स्टाफ खाते भी हो सकते हैं।",
     "actions": {
       "viewCourses": "पाठ्यक्रम देखें",
-      "schedule": "साप्ताहिक सूची"
+      "schedule": "साप्ताहिक सूची",
+      "verificationTypes": "Verification types"
     },
     "manager": {
       "searchAria": "प्रशिक्षक खोजें",
@@ -1623,7 +1624,29 @@
       "noEmail": "कोई ईमेल नहीं",
       "addTitle": "प्रशिक्षक जोड़ें",
       "addDescription": "अपने रोस्टर में एक प्रशिक्षक जोड़ें।",
-      "taught": "{count, plural, one {# पाठ्यक्रम पढ़ाया गया} other {# पाठ्यक्रम पढ़ाया गया}}"
+      "taught": "{count, plural, one {# पाठ्यक्रम पढ़ाया गया} other {# पाठ्यक्रम पढ़ाया गया}}",
+      "readiness": {
+        "needsAttention": "{count, plural, one {# trainer needs verification attention} other {# trainers need verification attention}}",
+        "allClear": "All trainer verifications are up to date.",
+        "summary": "{expired} expired · {expiring} expiring · {missing} missing",
+        "filter": "Show these trainers",
+        "filterActive": "Showing attention only"
+      },
+      "statusFilter": "Status",
+      "statusAll": "All trainers",
+      "statusActive": "Active",
+      "statusInactive": "Inactive",
+      "verificationFilter": "Verifications",
+      "verificationAll": "All verification states",
+      "verificationAttention": "Needs attention",
+      "verificationExpired": "Expired",
+      "verificationExpiring": "Expiring",
+      "verificationMissing": "Missing",
+      "verificationValid": "Up to date",
+      "active": "Active",
+      "linkedAccountEmail": "Linked account: {email}",
+      "noLinkedAccount": "No linked account",
+      "verificationsAction": "Verifications"
     },
     "form": {
       "name": "नाम",

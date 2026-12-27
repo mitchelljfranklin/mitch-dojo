@@ -30,3 +30,33 @@ export const trainerSchema = z.object({
 });
 
 export type TrainerInput = z.infer<typeof trainerSchema>;
+
+export const TRAINER_STATUS_FILTERS = ["all", "active", "inactive"] as const;
+
+export type TrainerStatusFilter = (typeof TRAINER_STATUS_FILTERS)[number];
+
+export function parseTrainerStatusFilter(
+  value: string | undefined,
+): TrainerStatusFilter {
+  return TRAINER_STATUS_FILTERS.find((filter) => filter === value) ?? "all";
+}
+
+export const TRAINER_VERIFICATION_FILTERS = [
+  "all",
+  "attention",
+  "expired",
+  "expiring",
+  "missing",
+  "valid",
+] as const;
+
+export type TrainerVerificationFilter =
+  (typeof TRAINER_VERIFICATION_FILTERS)[number];
+
+export function parseTrainerVerificationFilter(
+  value: string | undefined,
+): TrainerVerificationFilter {
+  return (
+    TRAINER_VERIFICATION_FILTERS.find((filter) => filter === value) ?? "all"
+  );
+}

@@ -26,7 +26,9 @@ Open **Trainers**, click a trainer, and use the **Verifications** section on the
 - **Document** - a scanned card or certificate (PDF/PNG/JPG; replaces any previous file); an uploaded file can be downloaded from the verification row
 - **Notes**
 
-One current record is kept per type; renewing overwrites it, and the [audit log](../configuration/audit) preserves the change history. The Trainers list shows a badge when a trainer has an **expired**, **expiring**, or **missing** required credential.
+One current record is kept per type; renewing overwrites it, and the [audit log](../configuration/audit) preserves the change history. The Trainers roster opens with a **readiness banner** summarising trainers who need verification attention (counts of expired, expiring, and missing required credentials) and a clickable action that filters the roster to just those trainers. The roster also has URL-backed, validated filters for search, trainer **status** (active/inactive) and **verification state** (needs attention, expired, expiring, missing, up to date), plus a **Verification types** link to Admin → Verifications for roles with `settings:manage`.
+
+Trainer cards show email/phone, bio, active/inactive state, the linked staff account email (or "No linked account"), course count, summary badges and a per-type verification status chip for every active verification type. Each card has a direct **Verifications** action that opens the trainer editor scrolled to the verifications section; roles without `classes:edit` see the roster read-only.
 
 ## Status
 

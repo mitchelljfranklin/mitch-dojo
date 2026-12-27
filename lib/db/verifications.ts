@@ -234,6 +234,55 @@ export async function getVerificationSummaries(
   return summaries;
 }
 
+export type TrainerVerificationBadge = {
+  typeId: string;
+  typeName: string;
+  status: VerificationStatus;
+  required: boolean;
+};
+
+// Per-trainer, per-active-type status chips for the roster cards.
+export async function getVerificationBadges(
+  windowDays: number = DEFAULT_WINDOW_DAYS,
+  now: Date = new Date(),
+): Promise<Map<string, TrainerVerificationBadge[]>> {
+  const [types, records, trainers] = await Promise.all([
+    prisma.verificationType.findMany({
+      where: { isActive: true },
+      orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
+      select: { id: true, name: true, required: true },
+    }),
+    prisma.trainerVerification.findMany({
+      select: { trainerId: true, typeId: true, expiresAt: true },
+    }),
+    prisma.trainer.findMany({ select: { id: true } }),
+  ]);
+  const recordByKey = new Map<string, Date | null>();
+  for (const record of records) {
+    recordByKey.set(`${record.trainerId}|${record.typeId}`, record.expiresAt);
+  }
+  const badges = new Map<string, TrainerVerificationBadge[]>();
+  for (const trainer of trainers) {
+    badges.set(
+      trainer.id,
+      types.map((type) => {
+        const key = `${trainer.id}|${type.id}`;
+        const hasRecord = recordByKey.has(key);
+        const status: VerificationStatus = hasRecord
+          ? verificationStatus(recordByKey.get(key) ?? null, now, windowDays)
+          : "MISSING";
+        return {
+          typeId: type.id,
+          typeName: type.name,
+          required: type.required,
+          status,
+        };
+      }),
+    );
+  }
+  return badges;
+}
+
 export async function saveTrainerVerification(input: {
   trainerId: string;
   typeId: string;

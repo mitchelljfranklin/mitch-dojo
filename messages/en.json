@@ -1606,7 +1606,8 @@
     "subtitle": "Instructors who run your classes. Some may also have staff accounts.",
     "actions": {
       "viewCourses": "View courses",
-      "schedule": "Weekly schedule"
+      "schedule": "Weekly schedule",
+      "verificationTypes": "Verification types"
     },
     "manager": {
       "searchAria": "Search trainers",
@@ -1623,7 +1624,29 @@
       "noEmail": "No email",
       "addTitle": "Add trainer",
       "addDescription": "Add an instructor to your roster.",
-      "taught": "{count, plural, one {# course taught} other {# courses taught}}"
+      "taught": "{count, plural, one {# course taught} other {# courses taught}}",
+      "readiness": {
+        "needsAttention": "{count, plural, one {# trainer needs verification attention} other {# trainers need verification attention}}",
+        "allClear": "All trainer verifications are up to date.",
+        "summary": "{expired} expired · {expiring} expiring · {missing} missing",
+        "filter": "Show these trainers",
+        "filterActive": "Showing attention only"
+      },
+      "statusFilter": "Status",
+      "statusAll": "All trainers",
+      "statusActive": "Active",
+      "statusInactive": "Inactive",
+      "verificationFilter": "Verifications",
+      "verificationAll": "All verification states",
+      "verificationAttention": "Needs attention",
+      "verificationExpired": "Expired",
+      "verificationExpiring": "Expiring",
+      "verificationMissing": "Missing",
+      "verificationValid": "Up to date",
+      "active": "Active",
+      "linkedAccountEmail": "Linked account: {email}",
+      "noLinkedAccount": "No linked account",
+      "verificationsAction": "Verifications"
     },
     "form": {
       "name": "Name",

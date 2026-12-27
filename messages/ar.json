@@ -1606,7 +1606,8 @@
     "subtitle": "المدربون الذين يديرون الفصول الدراسية الخاصة بك. قد يكون لدى البعض أيضًا حسابات للموظفين.",
     "actions": {
       "viewCourses": "عرض الدورات",
-      "schedule": "الجدول الأسبوعي"
+      "schedule": "الجدول الأسبوعي",
+      "verificationTypes": "Verification types"
     },
     "manager": {
       "searchAria": "بحث عن المدربين",
@@ -1623,7 +1624,29 @@
       "noEmail": "لا يوجد بريد إلكتروني",
       "addTitle": "أضف المدرب",
       "addDescription": "أضف مدربًا إلى قائمتك.",
-      "taught": "{count, plural, one {# يتم تدريس الدورة} other {# الدورات التي تم تدريسها}}"
+      "taught": "{count, plural, one {# يتم تدريس الدورة} other {# الدورات التي تم تدريسها}}",
+      "readiness": {
+        "needsAttention": "{count, plural, one {# trainer needs verification attention} other {# trainers need verification attention}}",
+        "allClear": "All trainer verifications are up to date.",
+        "summary": "{expired} expired · {expiring} expiring · {missing} missing",
+        "filter": "Show these trainers",
+        "filterActive": "Showing attention only"
+      },
+      "statusFilter": "Status",
+      "statusAll": "All trainers",
+      "statusActive": "Active",
+      "statusInactive": "Inactive",
+      "verificationFilter": "Verifications",
+      "verificationAll": "All verification states",
+      "verificationAttention": "Needs attention",
+      "verificationExpired": "Expired",
+      "verificationExpiring": "Expiring",
+      "verificationMissing": "Missing",
+      "verificationValid": "Up to date",
+      "active": "Active",
+      "linkedAccountEmail": "Linked account: {email}",
+      "noLinkedAccount": "No linked account",
+      "verificationsAction": "Verifications"
     },
     "form": {
       "name": "اسم",
