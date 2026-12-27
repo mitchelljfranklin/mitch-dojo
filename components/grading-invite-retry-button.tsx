@@ -40,11 +40,6 @@ export function GradingInviteRetryButton({
       >
         {translate("retry")}
       </SubmitButton>
-      {state && "error" in state ? (
-        <p className="text-destructive-text text-xs" role="alert">
-          {state.error}
-        </p>
-      ) : null}
     </ActionForm>
   );
 }

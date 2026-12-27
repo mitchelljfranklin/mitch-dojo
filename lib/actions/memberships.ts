@@ -979,7 +979,7 @@ export async function commitEnrollmentsImportAction(
     ok: true,
     message: translate("summary", {
       created,
-      skipped: summary.duplicates,
+      skipped,
     }),
     summary,
   };

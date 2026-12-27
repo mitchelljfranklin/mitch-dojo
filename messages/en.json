@@ -4399,7 +4399,18 @@
         "noCheckin": "No check-in token yet",
         "printQr": "Print QR",
         "reactivate": "Reactivate",
-        "reactivating": "Reactivating…"
+        "reactivating": "Reactivating…",
+        "qr": {
+          "title": "Public QR check-in",
+          "hint": "Print this QR at the door. Students scan it and tap their name to check in — no app or login required.",
+          "alt": "Check-in QR for {name}",
+          "regenerate": "Regenerate QR",
+          "regenerateHint": "Regenerating invalidates any previously printed QR.",
+          "inactive": "Check-in is disabled while this location is inactive. Reactivate the location to use its check-in link and QR.",
+          "noToken": "No check-in token yet. Generate one to create the public check-in link and QR code.",
+          "noTokenShort": "No check-in link yet — generate one below.",
+          "generate": "Generate QR token"
+        }
       },
       "form": {
         "name": "Name",

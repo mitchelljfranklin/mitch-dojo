@@ -215,50 +215,52 @@ export function ImportWizard({
             {translate("stepUpload")}
           </h2>
           <FormField label={translate("uploadTitle")} htmlFor="import-file">
-            <div className="rounded-xl border border-dashed p-4">
-              <div className="flex flex-wrap items-center gap-3">
-                <FileSpreadsheet
-                  aria-hidden="true"
-                  className="text-muted-foreground size-5"
-                />
-                <div className="min-w-0 flex-1">
-                  <p className="text-sm font-medium">
-                    {translate("uploadHint")}
-                  </p>
-                  <p className="text-muted-foreground text-xs">
-                    {translate("uploadMeta")}
-                  </p>
+            {(controlProps) => (
+              <div className="rounded-xl border border-dashed p-4">
+                <div className="flex flex-wrap items-center gap-3">
+                  <FileSpreadsheet
+                    aria-hidden="true"
+                    className="text-muted-foreground size-5"
+                  />
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-medium">
+                      {translate("uploadHint")}
+                    </p>
+                    <p className="text-muted-foreground text-xs">
+                      {translate("uploadMeta")}
+                    </p>
+                  </div>
                 </div>
+                <Input
+                  key={fileInputKey}
+                  {...controlProps}
+                  name="file"
+                  type="file"
+                  accept=".csv,text/csv"
+                  className="mt-3 cursor-pointer"
+                  onChange={(event) => {
+                    setFile(event.target.files?.[0] ?? null);
+                    setLocalError(null);
+                  }}
+                />
+                {file ? (
+                  <p className="text-muted-foreground mt-2 flex items-center gap-2 text-xs">
+                    <span className="truncate">{file.name}</span>
+                    <button
+                      type="button"
+                      className="text-destructive-text inline-flex items-center gap-1"
+                      onClick={() => {
+                        setFile(null);
+                        setFileInputKey((key) => key + 1);
+                      }}
+                    >
+                      <X aria-hidden="true" className="size-3.5" />
+                      {translate("removeFile")}
+                    </button>
+                  </p>
+                ) : null}
               </div>
-              <Input
-                key={fileInputKey}
-                id="import-file"
-                name="file"
-                type="file"
-                accept=".csv,text/csv"
-                className="mt-3 cursor-pointer"
-                onChange={(event) => {
-                  setFile(event.target.files?.[0] ?? null);
-                  setLocalError(null);
-                }}
-              />
-              {file ? (
-                <p className="text-muted-foreground mt-2 flex items-center gap-2 text-xs">
-                  <span className="truncate">{file.name}</span>
-                  <button
-                    type="button"
-                    className="text-destructive-text inline-flex items-center gap-1"
-                    onClick={() => {
-                      setFile(null);
-                      setFileInputKey((key) => key + 1);
-                    }}
-                  >
-                    <X aria-hidden="true" className="size-3.5" />
-                    {translate("removeFile")}
-                  </button>
-                </p>
-              ) : null}
-            </div>
+            )}
           </FormField>
           <div className="flex flex-wrap items-center gap-2">
             <SubmitButton

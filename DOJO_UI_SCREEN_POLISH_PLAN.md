@@ -426,9 +426,19 @@ commits.
   confirmations.
 
 ### Final review & verification record
-- [ ] Final concurrent peer reviews (mock-up alignment, correctness/security,
+- [x] Final concurrent peer reviews (mock-up alignment, correctness/security,
   tests/docs/i18n, UI/accessibility) and resolution of all findings.
-- [ ] Translation pass for new locale keys (machine-assisted, pending native
-  review).
-- [ ] Full gates on fresh test database: `npm run precheck`, `npm run test`,
-  `npm run build`, `npm run docs:build`, `npm run test:e2e`.
+  Follow-up fixes landed for grading outcomes, campaign delivery claims,
+  trial conversion, enrollment import summaries, enrollment billing preview,
+  student photo submission, settings/form duplicate feedback, and selector/
+  timing/rate-limit isolation in the Playwright suite.
+- [x] Translation pass for new locale keys (machine-assisted, pending native
+  review). All 12 catalogs include the round-two keys, including shared
+  location QR labels.
+- [x] Full gates on fresh test database (2026-12-27, fresh `mitch_dojo_test`
+  created, `prisma migrate deploy` + `prisma db seed`): `npm run precheck`
+  passed (0 errors), `npm run test` passed (180 files / 1060 tests passed,
+  1 file / 5 tests skipped), `npm run build` passed, `npm run docs:build`
+  passed, and `npm run test:e2e` passed (100 tests across chromium +
+  sso-serial). Remaining human follow-up: native review of machine-assisted
+  locale strings.

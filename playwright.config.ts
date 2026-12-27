@@ -101,6 +101,8 @@ export default defineConfig({
       // Keep the scheduler's boot-time pass out of the test run so specs see a
       // deterministic state (the 5-minute interval still runs).
       SCHEDULER_RUN_ON_BOOT: "false",
+      // Let specs isolate per-IP rate limits with a per-test header value.
+      CLIENT_IP_HEADER: "x-e2e-client-ip",
     },
   },
 });

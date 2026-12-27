@@ -47,7 +47,7 @@ beforeAll(async () => {
       bodyMarkdown: "# Privacy information notice\n\nStarter privacy notice.",
     },
     {
-      title: "Informed consent - contact sport",
+      title: "Informed consent \u2014 contact sport",
       bodyMarkdown: "# Informed consent\n\nStarter informed consent.",
     },
     {
@@ -114,10 +114,13 @@ describe.skipIf(!hasTestDatabase)("agreements", () => {
     // The test DB accumulates documents and version bumps across runs —
     // assert on the seeded starters' presence only (the v0 property is
     // covered by the add-document test).
+    const starterTitles = [
+      "Privacy information notice",
+      "Informed consent \u2014 contact sport",
+      "Safety, respect & discipline expectations",
+    ];
     const starters = statuses.filter((status) =>
-      ["Privacy information notice", "Informed consent", "Safety"].some(
-        (title) => status.title.includes(title),
-      ),
+      starterTitles.includes(status.title),
     );
     expect(starters).toHaveLength(3);
     expect(starters.every((status) => !status.signed)).toBe(true);

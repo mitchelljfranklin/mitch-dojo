@@ -58,6 +58,49 @@ export default async function globalSetup() {
 
   await ensureSystemRoles();
 
+  // Starter agreement documents normally come from the seed script; upsert
+  // them here so the suite is self-contained on a freshly migrated database.
+  const starterAgreements = [
+    {
+      title: "Privacy information notice",
+      body: "# Privacy information notice\n\nE2E starter privacy notice.",
+      sortOrder: 1,
+    },
+    {
+      title: "Informed consent \u2014 contact sport",
+      body: "# Informed consent\n\nE2E starter informed consent.",
+      sortOrder: 2,
+    },
+    {
+      title: "Safety, respect & discipline expectations",
+      body: "# Safety and expectations\n\nE2E starter expectations.",
+      sortOrder: 3,
+    },
+  ];
+  for (const starter of starterAgreements) {
+    const existing = await prisma.agreementDocument.findFirst({
+      where: { title: starter.title },
+      select: { id: true },
+    });
+    if (!existing) {
+      await prisma.agreementDocument.create({
+        data: {
+          title: starter.title,
+          bodyMarkdown: starter.body,
+          version: 0,
+          sortOrder: starter.sortOrder,
+          versions: {
+            create: {
+              version: 0,
+              title: starter.title,
+              bodyMarkdown: starter.body,
+            },
+          },
+        },
+      });
+    }
+  }
+
   // Seed locations used by the student specs; the default Main Dojo comes
   // from the seed script but is re-upserted here so the suite never depends
   // on seed state.

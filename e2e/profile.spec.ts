@@ -42,7 +42,9 @@ test.describe("staff profile", () => {
       ).toBeVisible();
       await expect(page.getByText("Role & access")).toBeVisible();
       await expect(page.getByText("Viewer").first()).toBeVisible();
-      await expect(page.getByText("Session")).toBeVisible();
+      await expect(
+        page.getByRole("heading", { name: "Session", exact: true }),
+      ).toBeVisible();
       await expect(page.getByText("Signed in as")).toBeVisible();
 
       // Profile-only save does not require the current password.

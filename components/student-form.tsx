@@ -1130,6 +1130,7 @@ function StudentFormFields({
                 <Input
                   id="photoFile"
                   name="photoFile"
+                  form="student-form"
                   type="file"
                   accept="image/*"
                   className="cursor-pointer"

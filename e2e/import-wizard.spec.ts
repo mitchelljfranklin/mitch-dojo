@@ -66,10 +66,10 @@ test.describe("shared CSV import wizard", () => {
 
       await page.getByRole("button", { name: "Import 1 valid row" }).click();
       await expect(
-        page.getByText("Import result", { exact: true }),
+        page.getByRole("heading", { name: "Import result" }),
       ).toBeVisible();
       await expect(page.getByText("Imported 1 student.").first()).toBeVisible();
-      for (const countField of ["Created", "Skipped", "Duplicates", "Failed"]) {
+      for (const countField of ["Created", "Skipped (duplicates)", "Failed"]) {
         await expect(page.getByText(countField, { exact: true })).toBeVisible();
       }
 
@@ -161,7 +161,7 @@ test.describe("shared CSV import wizard", () => {
 
       await page.getByRole("button", { name: "Import 1 valid row" }).click();
       await expect(
-        page.getByText("Import result", { exact: true }),
+        page.getByRole("heading", { name: "Import result" }),
       ).toBeVisible();
       await expect(
         page.getByText("Imported enrollments: 1 (0 already enrolled).").first(),

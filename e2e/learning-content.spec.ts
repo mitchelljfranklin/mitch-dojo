@@ -525,11 +525,11 @@ test.describe("learning content", () => {
     await expect(
       page.getByRole("button", { name: "Text color" }).locator("svg"),
     ).toBeVisible();
+    await expect(page.locator(".mdxeditor-toolbar")).toBeVisible();
     await expect(page.locator(".mdxeditor-toolbar")).toHaveCSS(
       "position",
-      "sticky",
+      "static",
     );
-    await expect(page.locator(".mdxeditor-toolbar")).toHaveCSS("top", "56px");
 
     // With a bare cursor, text color asks for a selection instead of inserting
     // an unexplained block.

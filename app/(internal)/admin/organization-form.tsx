@@ -198,14 +198,6 @@ function OrganizationFormInner({
                 {state.message}
               </p>
             ) : null}
-            {state && state.ok ? (
-              <p
-                className="text-success-text text-sm sm:col-span-2"
-                role="status"
-              >
-                {state.message}
-              </p>
-            ) : null}
           </div>
         </SettingsSection>
 

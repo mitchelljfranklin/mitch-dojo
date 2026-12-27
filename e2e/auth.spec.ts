@@ -43,9 +43,15 @@ test.describe("authentication", () => {
     });
 
     // The General page carries the Organization and Appearance cards
-    // (regression guard: these were once silently dropped).
-    await expect(page.getByText("Organization", { exact: true })).toBeVisible();
-    await expect(page.getByText("Appearance", { exact: true })).toBeVisible();
+    // (regression guard: these were once silently dropped). Scope to the page
+    // content so the sidebar Appearance link is not matched too.
+    const mainContent = page.locator("#main-content");
+    await expect(
+      mainContent.getByText("Organization", { exact: true }),
+    ).toBeVisible();
+    await expect(
+      mainContent.getByText("Appearance", { exact: true }),
+    ).toBeVisible();
 
     // Admin sidebar shows the section groups (regression guard: the Users
     // and Roles section links were once lost in an edit).

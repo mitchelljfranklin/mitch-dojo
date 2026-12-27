@@ -4399,7 +4399,18 @@
         "noCheckin": "Aún no hay token de check-in",
         "printQr": "Imprimir QR",
         "reactivate": "Reactivar",
-        "reactivating": "Reactivando…"
+        "reactivating": "Reactivando…",
+        "qr": {
+          "title": "Registro público por QR",
+          "hint": "Imprime este QR en la puerta. Los alumnos lo escanean y tocan su nombre para registrarse — sin aplicación ni inicio de sesión.",
+          "alt": "QR de registro de {name}",
+          "regenerate": "Regenerar QR",
+          "regenerateHint": "Regenerar invalida cualquier QR impreso anteriormente.",
+          "inactive": "El registro está desactivado mientras esta ubicación esté inactiva. Reactívala para usar su enlace y QR de registro.",
+          "noToken": "Aún no hay token de registro. Genera uno para crear el enlace público y el código QR.",
+          "noTokenShort": "Aún no hay enlace de registro: genera uno abajo.",
+          "generate": "Generar token QR"
+        }
       },
       "form": {
         "name": "Nombre",

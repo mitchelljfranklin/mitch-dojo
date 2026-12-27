@@ -34,8 +34,12 @@ test.describe("classes", () => {
     await expect(
       page.getByRole("heading", { name: "E2E Course" }),
     ).toBeVisible();
-    await expect(page.getByText("Weekly training times")).toBeVisible();
-    await expect(page.getByText("Upcoming sessions")).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "Weekly training times" }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "Upcoming sessions" }),
+    ).toBeVisible();
     await expect(page.getByText("Main Dojo").first()).toBeVisible();
 
     // The weekly schedule shows the course on its weekday
@@ -102,15 +106,15 @@ test.describe("classes", () => {
     await page.getByRole("option", { name: "Main Dojo" }).click();
     await page.getByLabel("Discipline").click();
     await page.getByRole("option", { name: "E2E Karate" }).click();
-    await page.getByRole("button", { name: "Remove", exact: true }).click();
+    await page.getByRole("button", { name: "Remove slot 1" }).click();
     await expect(page.getByLabel("Slot 1 start time")).toHaveCount(0);
     await page.getByRole("button", { name: "Create course" }).click();
     await page.waitForURL("**/classes/*");
 
     await page.getByRole("link", { name: "Edit", exact: true }).first().click();
-    await page.waitForURL("**/classes/*/edit");
+    await page.waitForURL(/\/classes\/[^/]+\/edit/);
     await expect(page.getByLabel("Slot 1 start time")).toHaveCount(0);
-    await expect(page.getByText(/No weekly slots/)).toBeVisible();
+    await expect(page.getByText(/No weekly slots/).first()).toBeVisible();
     await page.getByRole("button", { name: "Save changes" }).click();
     await expect(page.getByText("Course updated.").first()).toBeVisible();
     await expect(page.getByLabel("Slot 1 start time")).toHaveCount(0);

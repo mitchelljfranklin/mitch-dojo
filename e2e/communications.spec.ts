@@ -271,6 +271,10 @@ test.describe("campaigns", () => {
     await expect(row).toBeVisible();
     await expect(row.getByText("Draft", { exact: true })).toBeVisible();
     await row.getByRole("link", { name: "View" }).click();
-    await expect(page.getByText("Recipient delivery")).toBeVisible();
+    await expect(
+      page.getByText(
+        "These recipients will be emailed once the draft is queued.",
+      ),
+    ).toBeVisible();
   });
 });

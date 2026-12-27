@@ -32,7 +32,7 @@ test.describe("students", () => {
     await page.waitForURL("**/admin/locations**");
     await page.waitForLoadState("networkidle");
     await page.getByRole("button", { name: "New location" }).click();
-    await page.getByLabel("Name", { exact: true }).fill("E2E Dojo Two");
+    await page.getByLabel(/^Name/).fill("E2E Dojo Two");
     await page.getByRole("button", { name: "Create location" }).click();
     await expect(page.getByText("Location created.")).toBeVisible();
 
@@ -172,12 +172,15 @@ test.describe("students", () => {
     await page.waitForURL("**/students/*");
 
     const baseUrl = page.url().split("?")[0]!;
-    await expect(page.getByRole("link", { name: /^Agreements/ })).toBeVisible();
-    await page.getByRole("link", { name: /^Belts/ }).click();
+    const mainContent = page.locator("#main-content");
+    await expect(
+      mainContent.getByRole("link", { name: /^Agreements/ }),
+    ).toBeVisible();
+    await mainContent.getByRole("link", { name: /^Belts/ }).click();
     await expect(page).toHaveURL(/tab=belts/);
     await page.goto(`${baseUrl}?tab=attendance`);
     await expect(
-      page.getByRole("link", { name: /^Attendance/ }),
+      mainContent.getByRole("link", { name: /^Attendance/ }),
     ).toHaveAttribute("aria-current", "page");
     // Medical card stays in the rail on every tab for an admin.
     await expect(page.getByText("Health & medical")).toBeVisible();
@@ -242,7 +245,9 @@ test.describe("students", () => {
     // Successful save redirects straight to the display page.
     await page.waitForURL("**/students/*");
     await expect(page.getByText("Student updated.")).toBeVisible();
-    await expect(page.getByText("Jujitsu", { exact: true })).toBeVisible();
+    await expect(
+      page.getByText("Jujitsu", { exact: true }).first(),
+    ).toBeVisible();
     await expect(
       page.getByText(
         "12 Dojo Lane, Testville, Test Region, TE5 7ER, Australia",

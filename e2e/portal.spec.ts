@@ -90,7 +90,7 @@ test.describe("member portal", () => {
     await expect(page.getByText("Documents & consent")).toBeVisible();
     const privacyCard = page
       .locator("#documents li")
-      .filter({ hasText: "Privacy notice" })
+      .filter({ hasText: "Privacy information notice" })
       .first();
     await expect(privacyCard).toBeVisible();
     await expect(privacyCard.getByText("Signature needed")).toBeVisible();
@@ -121,7 +121,7 @@ test.describe("member portal", () => {
     await page.reload();
     const signedRow = page
       .locator("#documents li")
-      .filter({ hasText: "Privacy notice" })
+      .filter({ hasText: "Privacy information notice" })
       .first();
     await expect(signedRow.getByText(/Version v0 · signed/)).toBeVisible();
     await expect(signedRow.getByText("Current")).toBeVisible();

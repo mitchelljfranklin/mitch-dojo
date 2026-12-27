@@ -4399,7 +4399,18 @@
         "noCheckin": "Pas encore de jeton d'enregistrement",
         "printQr": "Imprimer le code QR",
         "reactivate": "Réactiver",
-        "reactivating": "Réactivation…"
+        "reactivating": "Réactivation…",
+        "qr": {
+          "title": "Enregistrement QR public",
+          "hint": "Imprimez ce QR à la porte. Les étudiants le scannent et appuient sur leur nom pour s'enregistrer – aucune application ni connexion n'est requise.",
+          "alt": "QR d'enregistrement pour {name}",
+          "regenerate": "Régénérer le QR",
+          "regenerateHint": "La régénération invalide tout QR précédemment imprimé.",
+          "inactive": "Le pointage est désactivé tant que ce lieu est inactif. Réactivez le lieu pour utiliser son lien et son QR de pointage.",
+          "noToken": "Aucun jeton de pointage pour l'instant. Générez-en un pour créer le lien public et le code QR.",
+          "noTokenShort": "Pas encore de lien de pointage — générez-le ci-dessous.",
+          "generate": "Générer le jeton QR"
+        }
       },
       "form": {
         "name": "Nom",

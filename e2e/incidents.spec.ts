@@ -85,7 +85,7 @@ test.describe("incidents", () => {
     await expect(page.getByText("Injury & treatment")).toBeVisible();
     await expect(page.getByText("Audit timeline")).toBeVisible();
     await expect(page.getByRole("button", { name: "Print" })).toBeVisible();
-    await expect(page.getByText("19:42")).toBeVisible();
+    await expect(page.getByText("19:42").first()).toBeVisible();
 
     await page.getByRole("link", { name: "Edit report" }).click();
     await expect(page).toHaveURL(/edit=1/);

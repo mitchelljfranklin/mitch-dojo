@@ -249,6 +249,8 @@
 /* The toolbar scrolls with the editor so it never stacks against the sticky
    staff header or the editor's sticky save bar. */
 .learning-editor .mdxeditor-toolbar {
+  position: static;
+  top: auto;
   flex-wrap: wrap;
   overflow-x: visible;
   background-color: var(--muted);

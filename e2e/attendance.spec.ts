@@ -206,14 +206,26 @@ test.describe("attendance", () => {
     await expect(chip).toBeVisible();
     await chip.click();
     await expect(
-      page.getByRole("button", { name: "E2E Attend Kid — Checked in" }),
+      page.getByRole("button", { name: "E2E Attend Kid \u2014 Checked in" }),
     ).toBeVisible();
+    // Wait for the server action to commit before reloading (the optimistic
+    // state appears instantly and a reload would otherwise abort the POST).
+    await expect
+      .poll(async () => {
+        if (!kid) return 0;
+        return prisma.attendance.count({
+          where: {
+            studentId: kid.id,
+            session: { course: { name: "E2E Attend Course" } },
+          },
+        });
+      })
+      .toBe(1);
 
-    // A second tap cannot create a duplicate row; reload shows the persisted
-    // checked-in state with a real timestamp.
+    // Reload shows the persisted checked-in state with a real timestamp.
     await page.reload();
     await expect(
-      page.getByRole("button", { name: "E2E Attend Kid — Checked in" }),
+      page.getByRole("button", { name: "E2E Attend Kid \u2014 Checked in" }),
     ).toBeVisible();
   });
 

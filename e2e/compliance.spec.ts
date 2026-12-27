@@ -171,10 +171,12 @@ test.describe("compliance (medical + agreements)", () => {
 
     await page.goto("/compliance");
     await expect(
-      page.getByRole("heading", { name: "Compliance" }),
+      page.getByRole("heading", { name: "Compliance", exact: true, level: 1 }),
     ).toBeVisible();
     await expect(page.getByText("Fully compliant").first()).toBeVisible();
-    await expect(page.getByText("Compliance matrix")).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "Compliance matrix" }),
+    ).toBeVisible();
 
     // Search narrows to the seeded attend kid without losing the matrix.
     const search = page.getByLabel("Search");

@@ -154,6 +154,33 @@ describe.skipIf(!hasTestDatabase)("CSV import actions", () => {
     }
   });
 
+  it("counts only already-enrolled students separately from duplicate CSV rows in the enrollment summary", async () => {
+    const email = `enroll-summary-${suffix}@example.test`;
+    await prisma.student.create({
+      data: {
+        firstName: "Enroll",
+        lastName: `Summary${suffix}`,
+        email,
+        status: "ACTIVE",
+      },
+    });
+    const lines = [
+      "Email,FirstName,LastName,Plan,StartDate",
+      `${email},,,Import Action Plan ${suffix},`,
+      `${email},,,Import Action Plan ${suffix},`,
+    ];
+    const commit = await commitEnrollmentsImportAction(
+      undefined,
+      csvFile(lines),
+    );
+    expect(commit?.ok).toBe(true);
+    if (commit?.ok) {
+      expect(commit.message).toContain(
+        "Imported enrollments: 1 (0 already enrolled).",
+      );
+    }
+  });
+
   it("reports an invalid non-blank enrollment start date as a row error in preview and commit", async () => {
     await prisma.student.create({
       data: {

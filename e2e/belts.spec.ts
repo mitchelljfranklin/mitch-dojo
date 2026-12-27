@@ -46,7 +46,10 @@ test.describe("belts", () => {
     // Wait for the post-promotion refresh so the next sheet's default belt
     // is computed from the kid's NEW rank (Novice → next: Advanced).
     await expect(
-      page.getByText("Advanced", { exact: true }).first(),
+      page
+        .getByText("Advanced", { exact: true })
+        .filter({ visible: true })
+        .first(),
     ).toBeVisible();
 
     // Kid has at most a couple of trainings since the award — Advanced needs
@@ -108,9 +111,14 @@ test.describe("belts", () => {
     await page.getByText("E2E Attend Kid").first().click();
     await page.waitForURL("**/students/*");
     await expect(page.getByText("Belt progress")).toBeVisible();
-    await page.getByRole("link", { name: /^Belts/ }).click();
+    await page
+      .locator("#main-content")
+      .getByRole("link", { name: /^Belts/ })
+      .click();
     await expect(page).toHaveURL(/\?tab=belts/);
     await expect(page.getByText("Belt progression")).toBeVisible();
-    await expect(page.getByText("Advanced").first()).toBeVisible();
+    await expect(
+      page.getByText("Advanced").filter({ visible: true }).first(),
+    ).toBeVisible();
   });
 });

@@ -25,6 +25,11 @@ test.describe("history import", () => {
     await page.goto("/students");
     await page.getByText("E2E Attend Kid").first().click();
     await page.waitForURL("**/students/*");
+    await page
+      .locator("#main-content")
+      .getByRole("link", { name: /^Attendance/ })
+      .click();
+    await page.waitForURL(/tab=attendance/);
 
     await page.getByRole("button", { name: "Add past attendance" }).click();
     await page
@@ -101,7 +106,10 @@ test.describe("history import", () => {
     await page.getByText("E2E NoDiscipline Kid").first().click();
     await page.waitForURL("**/students/*");
     await expect(page.getByText("Belt progress")).toBeVisible();
-    await page.getByRole("link", { name: /^Belts/ }).click();
+    await page
+      .locator("#main-content")
+      .getByRole("link", { name: /^Belts/ })
+      .click();
     await expect(page).toHaveURL(/\?tab=belts/);
     await expect(page.getByText("Belt progression")).toBeVisible();
     await expect(page.getByText("Advanced").first()).toBeVisible();

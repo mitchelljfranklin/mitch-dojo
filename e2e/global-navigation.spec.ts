@@ -98,22 +98,10 @@ test.describe("global create menu, command palette and shortcuts", () => {
   }) => {
     await signIn(page, E2E_VIEWER_EMAIL, E2E_VIEWER_PASSWORD);
 
-    await page.getByRole("button", { name: "Create", exact: true }).click();
+    // Viewer has no create/edit permissions, so the Create menu is hidden.
     await expect(
-      page.getByRole("menuitem", { name: /^Record payment/ }),
-    ).toBeVisible();
-    for (const label of [
-      "New student",
-      "New trial",
-      "New class",
-      "Log incident",
-      "New household",
-    ]) {
-      await expect(
-        page.getByRole("menuitem", { name: new RegExp(`^${label}`) }),
-      ).toHaveCount(0);
-    }
-    await page.keyboard.press("Escape");
+      page.getByRole("button", { name: "Create", exact: true }),
+    ).toHaveCount(0);
 
     await page.keyboard.press("Control+K");
     const paletteDialog = page.getByRole("dialog");
@@ -123,7 +111,7 @@ test.describe("global create menu, command palette and shortcuts", () => {
     await page.keyboard.press("Escape");
     await expect(page.getByRole("dialog")).toHaveCount(0);
 
-    // Viewer lacks students:create, so S does nothing; P opens open invoices.
+    // Viewer lacks create/edit permissions, so single-key shortcuts do nothing.
     await page.evaluate(() =>
       (document.activeElement as HTMLElement | null)?.blur(),
     );
@@ -131,6 +119,7 @@ test.describe("global create menu, command palette and shortcuts", () => {
     await page.waitForTimeout(400);
     await expect(page).toHaveURL(/\/dashboard$/);
     await page.keyboard.press("p");
-    await page.waitForURL(/\/memberships\/invoices\?status=OPEN$/);
+    await page.waitForTimeout(400);
+    await expect(page).toHaveURL(/\/dashboard$/);
   });
 });

@@ -251,6 +251,7 @@ function EnrollForm({
                 </p>
                 <p>
                   {translate("recurringNextInvoice", {
+                    start: dateLabel(startDateValue),
                     due: dateLabel(dueDate),
                     days: invoiceDueDays,
                     next: dateLabel(nextCycle),

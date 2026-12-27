@@ -4399,7 +4399,18 @@
         "noCheckin": "Nessun token per il check-in ancora",
         "printQr": "Stampa QR",
         "reactivate": "Riattivare",
-        "reactivating": "Riattivazione…"
+        "reactivating": "Riattivazione…",
+        "qr": {
+          "title": "Check-in QR pubblico",
+          "hint": "Stampa questo QR alla porta. Gli studenti lo scansionano e toccano il loro nome per effettuare il check-in: non è richiesta alcuna app o accesso.",
+          "alt": "Check-in QR per {name}",
+          "regenerate": "Rigenera QR",
+          "regenerateHint": "La rigenerazione invalida qualsiasi QR precedentemente stampato.",
+          "inactive": "Il check-in è disattivato mentre questa sede è inattiva. Riattivala per usare link e QR di check-in.",
+          "noToken": "Nessun token di check-in. Generane uno per creare il link pubblico e il codice QR.",
+          "noTokenShort": "Ancora nessun link di check-in — generalo qui sotto.",
+          "generate": "Genera token QR"
+        }
       },
       "form": {
         "name": "Nome",

@@ -47,15 +47,35 @@ test.describe("memberships", () => {
     await page.waitForURL("**/students/*");
     await expect(page.getByText("Memberships").first()).toBeVisible();
 
-    const alreadyEnrolled = await page
-      .getByText(E2E_PLAN_NAME)
-      .first()
-      .isVisible()
-      .catch(() => false);
-    if (!alreadyEnrolled) {
+    const attendKid = await prisma.student.findFirst({
+      where: { firstName: "E2E", lastName: "Attend Kid" },
+      select: { id: true },
+    });
+    const plan = await prisma.membershipPlan.findFirst({
+      where: { name: E2E_PLAN_NAME },
+      select: { id: true },
+    });
+    const existingEnrollment =
+      attendKid && plan
+        ? await prisma.enrollment.findFirst({
+            where: {
+              studentId: attendKid.id,
+              planId: plan.id,
+              status: "ACTIVE",
+            },
+            select: { id: true },
+          })
+        : null;
+    if (!existingEnrollment) {
       await page.getByRole("button", { name: "Enroll in plan" }).click();
       await page.getByRole("combobox", { name: "Plan" }).click();
       await page.getByRole("option", { name: E2E_PLAN_NAME }).click();
+      await expect(
+        page.getByText(/The next invoice date is set to/),
+      ).toBeVisible();
+      await expect(
+        page.getByText(/When the billing run generates it/),
+      ).toBeVisible();
       await page.getByRole("button", { name: "Enroll", exact: true }).click();
       await expect(page.getByText("Member enrolled.").first()).toBeVisible();
       await page.getByRole("button", { name: "Done" }).click({ force: true });
@@ -108,9 +128,15 @@ test.describe("memberships", () => {
     await expect(
       paymentDialog.getByRole("radio", { name: "Cash" }),
     ).toBeChecked();
-    await paymentDialog.getByRole("radio", { name: "Bank transfer" }).check();
+    await paymentDialog.getByText("Bank transfer", { exact: true }).click();
+    await expect(
+      paymentDialog.getByRole("radio", { name: "Bank transfer" }),
+    ).toBeChecked();
     await expect(paymentDialog.getByLabel("Reference *")).toBeVisible();
-    await paymentDialog.getByRole("radio", { name: "Cash" }).check();
+    await paymentDialog.getByText("Cash", { exact: true }).click();
+    await expect(
+      paymentDialog.getByRole("radio", { name: "Cash" }),
+    ).toBeChecked();
     // The sheet's submit shares its name with the page-level button — scope
     // to the dialog so the click cannot race the sheet's mount.
     await paymentDialog

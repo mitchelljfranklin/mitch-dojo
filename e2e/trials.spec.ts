@@ -12,6 +12,12 @@ const BOOKER_EMAIL_PREFIXES = [
 ] as const;
 
 test.describe("trials", () => {
+  test.beforeEach(async ({ page }) => {
+    await page.setExtraHTTPHeaders({
+      "x-e2e-client-ip": `10.0.0.${Math.floor(Math.random() * 250) + 1}`,
+    });
+  });
+
   test.afterAll(async () => {
     try {
       const students = await prisma.student.findMany({
@@ -321,13 +327,17 @@ test.describe("trials", () => {
   }) => {
     const bookerEmail = `quick-booker-${Date.now()}@example.com`;
     await page.goto("/book");
-    await page.getByLabel("First name").fill("Quick");
-    await page.getByLabel("Last name").fill("Booker");
-    await page.getByLabel("Email").fill(bookerEmail);
     await page.getByRole("combobox", { name: "Location" }).click();
     await page.getByRole("option", { name: "E2E Dojo", exact: true }).click();
     await page.getByRole("combobox", { name: "Martial art" }).click();
     await page.getByRole("option", { name: "E2E Karate" }).click();
+    await page
+      .getByRole("button", { name: "Continue to your details" })
+      .click();
+    await page.getByLabel("First name").fill("Quick");
+    await page.getByLabel("Last name").fill("Booker");
+    await page.getByLabel("Email").fill(bookerEmail);
+    await page.getByRole("button", { name: "Review booking" }).click();
     await page.getByRole("button", { name: "Book my free trial" }).click();
     await expect(page.getByText("Booking received!")).toBeVisible();
 
@@ -338,10 +348,11 @@ test.describe("trials", () => {
     await page.waitForURL("**/dashboard");
 
     await page.goto("/trials?view=board");
-    await expect(page.getByRole("link", { name: "Board" })).toHaveAttribute(
-      "aria-current",
-      "page",
-    );
+    await expect(
+      page
+        .locator("#main-content")
+        .getByRole("link", { name: "Board", exact: true }),
+    ).toHaveAttribute("aria-current", "page");
     await expect(page.getByText(bookerEmail).first()).toBeVisible();
 
     const rowPattern = new RegExp(bookerEmail.replaceAll(".", "\\."));
