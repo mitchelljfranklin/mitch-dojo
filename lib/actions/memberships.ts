@@ -34,11 +34,19 @@ import { getField, isValidIsoDateString } from "@/lib/utils";
 import { parseCsvWithHeaders } from "@/lib/csv-parser";
 import { findStudentForImport } from "@/lib/db/students";
 import {
+  buildImportPreview,
+  buildImportSummary,
+  type ImportCommitState,
+  type ImportPreviewRow,
+  type ImportPreviewState,
+} from "@/lib/imports/review";
+import {
   bulkInvoiceReminderSchema,
   bulkPaymentSchema,
   enrollmentCsvRowSchema,
   enrollmentSchema,
   invoiceReminderSchema,
+  isValidCalendarDate,
   invoiceSchema,
   membershipPlanSchema,
   paymentSchema,
@@ -689,38 +697,34 @@ export async function generateInvoicesNowAction(
 
 // Bulk-enroll from CSV. The student is matched by email (or first + last
 // name) and the plan by exact name; blank start dates default to today.
-export async function importEnrollmentsAction(
-  _previousState: MembershipActionState,
-  formData: FormData,
-): Promise<MembershipActionState> {
-  const actor = await requirePermission(PERMISSIONS.MEMBERSHIPS_EDIT);
-  const translate = await getTranslations("Memberships.import");
+type EnrollmentParsedRow = {
+  rowNumber: number;
+  label: string;
+  studentId: string;
+  planId: string;
+  startDate: Date;
+};
 
-  const file = formData.get("file");
-  if (!(file instanceof File) || file.size === 0) {
-    return { error: translate("missingFile") };
-  }
-  if (file.size > 1_000_000) {
-    return { error: translate("tooLarge") };
-  }
-
-  const rows = parseCsvWithHeaders(await file.text());
+async function analyzeEnrollmentCsv(
+  text: string,
+  translate: (key: string, values?: Record<string, string | number>) => string,
+  translateCommon: (key: string) => string,
+) {
+  const rows = parseCsvWithHeaders(text);
   if (rows.length === 0) {
-    return { error: translate("noRows") };
+    return { empty: true as const, preview: null, validRows: [] };
   }
-
   const plans = await listMembershipPlans();
-  const planIdByName = new Map(
-    plans.map((plan) => [plan.name.toLowerCase(), plan.id]),
+  const planByName = new Map(
+    plans.map((plan) => [plan.name.toLowerCase(), plan]),
   );
   const today = startOfToday();
-
-  let created = 0;
-  let skipped = 0;
-  const errors: string[] = [];
+  const previewRows: ImportPreviewRow[] = [];
+  const candidates: EnrollmentParsedRow[] = [];
 
   for (let index = 0; index < rows.length; index++) {
     const raw = rows[index];
+    const rowNumber = index + 2;
     const parsed = enrollmentCsvRowSchema.safeParse({
       email: raw.email ?? "",
       firstName: raw.firstname ?? raw.firstName ?? "",
@@ -728,20 +732,56 @@ export async function importEnrollmentsAction(
       plan: raw.plan ?? raw.planname ?? raw.planName ?? "",
       startDate: raw.startdate ?? raw.startDate ?? "",
     });
-    const rowLabel = index + 2;
+    const rawName = [
+      raw.firstname ?? raw.firstName,
+      raw.lastname ?? raw.lastName,
+    ]
+      .filter(Boolean)
+      .join(" ");
+    const label = [
+      raw.email || rawName,
+      raw.plan ?? raw.planname ?? raw.planName ?? "",
+      raw.startdate ?? raw.startDate ?? "",
+    ]
+      .filter(Boolean)
+      .join(" · ");
     if (!parsed.success) {
-      errors.push(translate("invalidRow", { row: rowLabel }));
+      previewRows.push({
+        rowNumber,
+        label,
+        status: "error",
+        messages: [translate("invalidRow", { row: rowNumber })],
+      });
       continue;
     }
 
-    const planId = planIdByName.get(parsed.data.plan.toLowerCase());
-    if (!planId) {
-      errors.push(
-        translate("unknownPlan", {
-          row: rowLabel,
-          plan: parsed.data.plan,
-        }),
-      );
+    const plan = planByName.get(parsed.data.plan.toLowerCase());
+    if (!plan) {
+      previewRows.push({
+        rowNumber,
+        label,
+        status: "error",
+        messages: [
+          translate("unknownPlan", {
+            row: rowNumber,
+            plan: parsed.data.plan,
+          }),
+        ],
+      });
+      continue;
+    }
+    if (!plan.isActive) {
+      previewRows.push({
+        rowNumber,
+        label,
+        status: "error",
+        messages: [
+          translate("inactivePlan", {
+            row: rowNumber,
+            plan: parsed.data.plan,
+          }),
+        ],
+      });
       continue;
     }
 
@@ -753,50 +793,179 @@ export async function importEnrollmentsAction(
     if (match.status !== "found") {
       const errorKey =
         match.status === "ambiguous" ? "studentAmbiguous" : "studentNotFound";
-      errors.push(translate(errorKey, { row: rowLabel }));
+      previewRows.push({
+        rowNumber,
+        label,
+        status: "error",
+        messages: [translate(errorKey, { row: rowNumber })],
+      });
       continue;
     }
 
     const startDate =
-      parsed.data.startDate && isValidIsoDateString(parsed.data.startDate)
+      parsed.data.startDate &&
+      isValidIsoDateString(parsed.data.startDate) &&
+      isValidCalendarDate(parsed.data.startDate)
         ? calendarDateUtcStart(parsed.data.startDate)
         : today;
+    candidates.push({
+      rowNumber,
+      label,
+      studentId: match.studentId,
+      planId: plan.id,
+      startDate,
+    });
+  }
 
+  const existingEnrollments =
+    candidates.length > 0
+      ? await prisma.enrollment.findMany({
+          where: {
+            status: "ACTIVE",
+            studentId: {
+              in: [...new Set(candidates.map((row) => row.studentId))],
+            },
+            planId: { in: [...new Set(candidates.map((row) => row.planId))] },
+          },
+          select: { studentId: true, planId: true },
+        })
+      : [];
+  const existingKeys = new Set(
+    existingEnrollments.map((row) => `${row.studentId}|${row.planId}`),
+  );
+  const seenKeys = new Set<string>();
+  const validRows: EnrollmentParsedRow[] = [];
+  for (const row of candidates) {
+    const key = `${row.studentId}|${row.planId}`;
+    if (existingKeys.has(key) || seenKeys.has(key)) {
+      previewRows.push({
+        rowNumber: row.rowNumber,
+        label: row.label,
+        status: "duplicate",
+        messages: [translateCommon("duplicateMessage")],
+      });
+      continue;
+    }
+    seenKeys.add(key);
+    previewRows.push({
+      rowNumber: row.rowNumber,
+      label: row.label,
+      status: "valid",
+      messages: [],
+    });
+    validRows.push(row);
+  }
+  previewRows.sort((a, b) => a.rowNumber - b.rowNumber);
+  return {
+    empty: false as const,
+    preview: buildImportPreview(previewRows),
+    validRows,
+  };
+}
+
+export async function previewEnrollmentsImportAction(
+  _previousState: ImportPreviewState,
+  formData: FormData,
+): Promise<ImportPreviewState> {
+  await requirePermission(PERMISSIONS.MEMBERSHIPS_EDIT);
+  const translate = await getTranslations("Memberships.import");
+  const translateCommon = await getTranslations("Common.import");
+  const file = formData.get("file");
+  if (!(file instanceof File) || file.size === 0) {
+    return { ok: false, error: translate("missingFile") };
+  }
+  if (file.size > 1_000_000) {
+    return { ok: false, error: translate("tooLarge") };
+  }
+  const analysis = await analyzeEnrollmentCsv(
+    await file.text(),
+    translate,
+    translateCommon,
+  );
+  if (analysis.empty || !analysis.preview) {
+    return { ok: false, error: translate("noRows") };
+  }
+  return { ok: true, preview: analysis.preview };
+}
+
+export async function commitEnrollmentsImportAction(
+  _previousState: ImportCommitState,
+  formData: FormData,
+): Promise<ImportCommitState> {
+  const actor = await requirePermission(PERMISSIONS.MEMBERSHIPS_EDIT);
+  const translate = await getTranslations("Memberships.import");
+  const translateCommon = await getTranslations("Common.import");
+  const file = formData.get("file");
+  if (!(file instanceof File) || file.size === 0) {
+    return { ok: false, error: translate("missingFile") };
+  }
+  if (file.size > 1_000_000) {
+    return { ok: false, error: translate("tooLarge") };
+  }
+  const analysis = await analyzeEnrollmentCsv(
+    await file.text(),
+    translate,
+    translateCommon,
+  );
+  if (analysis.empty || !analysis.preview) {
+    return { ok: false, error: translate("noRows") };
+  }
+  if (analysis.validRows.length === 0) {
+    return {
+      ok: false,
+      error: translate("problems", {
+        summary: translate("summary", { created: 0, skipped: 0 }),
+        count: analysis.preview.errors,
+        preview:
+          analysis.preview.rows.find((row) => row.status === "error")
+            ?.messages[0] ?? "",
+      }),
+    };
+  }
+
+  let created = 0;
+  let skipped = 0;
+  const runtimeErrors: string[] = [];
+  for (const row of analysis.validRows) {
     try {
       const result = await enrollStudent({
-        studentId: match.studentId,
-        planId,
-        startDate,
+        studentId: row.studentId,
+        planId: row.planId,
+        startDate: row.startDate,
       });
       if (result.outcome === "created") created++;
       else skipped++;
     } catch {
-      errors.push(translate("enrollFailed", { row: rowLabel }));
+      runtimeErrors.push(translate("enrollFailed", { row: row.rowNumber }));
     }
   }
+
+  const previewErrors = analysis.preview.rows
+    .filter((row) => row.status === "error")
+    .map((row) => row.messages[0] ?? "");
+  const summary = buildImportSummary({
+    created,
+    duplicates: analysis.preview.duplicates + skipped,
+    failed: analysis.preview.errors + runtimeErrors.length,
+    errors: [...previewErrors, ...runtimeErrors],
+  });
 
   await logAudit(
     actor.id,
     AUDIT_ACTIONS.IMPORT_ENROLLMENT,
     "Enrollment",
     undefined,
-    { created, skipped, errors: errors.length },
+    { created, skipped: summary.skipped, failed: summary.failed },
   );
 
-  const summary = translate("summary", { created, skipped });
-  if (errors.length > 0) {
-    const preview = errors.slice(0, 3).join("; ");
-    const suffix = errors.length > 3 ? translate("more") : "";
-    return {
-      error:
-        translate("problems", {
-          summary,
-          count: errors.length,
-          preview,
-        }) + suffix,
-    };
-  }
-  return { ok: true, message: summary };
+  return {
+    ok: true,
+    message: translate("summary", {
+      created,
+      skipped: summary.duplicates,
+    }),
+    summary,
+  };
 }
 
 // --------------- bulk payment recording ---------------

@@ -29,6 +29,13 @@ import { prisma } from "@/lib/prisma";
 import { parseCsvWithHeaders } from "@/lib/csv-parser";
 import { beltHistoryImportIssueKey } from "@/lib/imports/csv-errors";
 import {
+  buildImportPreview,
+  buildImportSummary,
+  type ImportCommitState,
+  type ImportPreviewRow,
+  type ImportPreviewState,
+} from "@/lib/imports/review";
+import {
   beltHistoryCsvRowSchema,
   beltLevelSchema,
   promotionSchema,
@@ -356,46 +363,35 @@ export async function deletePromotionAction(formData: FormData) {
 
 // --------------- belt history import ---------------
 
-export type BeltImportState =
-  | { ok: true; message: string; created: number; skipped: number }
-  | { ok: false; error: string }
-  | undefined;
+// --------------- belt history import (preview -> confirm) ---------------
 
-// Feeds useActionState — must not revalidatePath (see AGENTS.md). Belts must
-// already exist in the selected discipline's ladder (per design).
-export async function importBeltHistoryAction(
-  previousState: BeltImportState,
-  formData: FormData,
-): Promise<BeltImportState> {
-  const actor = await requirePermission(PERMISSIONS.BELTS_EDIT);
-  const translate = await getTranslations("Belts.import");
-  const disciplineId = getField(formData, "disciplineId");
+type BeltParsedRow = {
+  rowNumber: number;
+  label: string;
+  studentId: string;
+  beltRangeEntryId: string;
+  awardedAt: Date;
+  notes: string | null;
+};
 
+async function analyzeBeltImportCsv(
+  disciplineId: string,
+  text: string,
+  translate: (key: string, values?: Record<string, string | number>) => string,
+  translateErrors: (key: string) => string,
+  translateCommon: (key: string) => string,
+) {
   const discipline = await prisma.discipline.findUnique({
     where: { id: disciplineId },
     select: { id: true },
   });
   if (!discipline) {
-    return { ok: false, error: translate("chooseDiscipline") };
+    return { error: "chooseDiscipline" as const, preview: null, validRows: [] };
   }
-
-  const file = formData.get("file");
-  if (!(file instanceof File) || file.size === 0) {
-    return { ok: false, error: translate("missingFile") };
-  }
-  if (file.size > 1_000_000) {
-    return { ok: false, error: translate("tooLarge") };
-  }
-
-  const text = await file.text();
   const rows = parseCsvWithHeaders(text);
   if (rows.length === 0) {
-    return {
-      ok: false,
-      error: translate("noRows"),
-    };
+    return { empty: true as const, preview: null, validRows: [] };
   }
-
   const belts = await prisma.beltRangeEntry.findMany({
     where: { disciplineId },
     select: { id: true, name: true },
@@ -403,19 +399,13 @@ export async function importBeltHistoryAction(
   const beltByName = new Map(
     belts.map((belt) => [belt.name.toLowerCase(), belt]),
   );
-
   const today = todayCalendarDateUtc();
-
-  const rowErrors: string[] = [];
-  const validRows: {
-    studentId: string;
-    beltRangeEntryId: string;
-    awardedAt: Date;
-    notes: string | null;
-  }[] = [];
+  const previewRows: ImportPreviewRow[] = [];
+  const candidates: BeltParsedRow[] = [];
 
   for (let i = 0; i < rows.length; i++) {
     const raw = rows[i];
+    const rowNumber = i + 2;
     const parsed = beltHistoryCsvRowSchema.safeParse({
       email: raw.email ?? raw.studentemail ?? "",
       firstName: raw.firstname ?? raw.firstName ?? "",
@@ -424,24 +414,55 @@ export async function importBeltHistoryAction(
       awardedAt: raw.awardedat ?? raw.awardedAt ?? "",
       notes: raw.notes ?? "",
     });
+    const rawName = [
+      raw.firstname ?? raw.firstName,
+      raw.lastname ?? raw.lastName,
+    ]
+      .filter(Boolean)
+      .join(" ");
+    const label = [
+      rawName || raw.email || raw.studentemail || "",
+      raw.belt ?? "",
+      raw.awardedat ?? raw.awardedAt ?? "",
+    ]
+      .filter(Boolean)
+      .join(" · ");
     if (!parsed.success) {
-      const message = translate(
-        beltHistoryImportIssueKey(parsed.error.issues[0]),
-      );
-      rowErrors.push(translate("row", { row: i + 2, message }));
+      previewRows.push({
+        rowNumber,
+        label,
+        status: "error",
+        messages: [
+          translate(beltHistoryImportIssueKey(parsed.error.issues[0])),
+        ],
+      });
       continue;
     }
 
     const row = parsed.data;
     const belt = beltByName.get(row.belt.toLowerCase());
     if (!belt) {
-      rowErrors.push(translate("unknownBelt", { row: i + 2, belt: row.belt }));
+      previewRows.push({
+        rowNumber,
+        label,
+        status: "error",
+        messages: [
+          translate("unknownBelt", { row: rowNumber, belt: row.belt }),
+        ],
+      });
       continue;
     }
 
     const awardedAt = calendarDateUtcStart(row.awardedAt);
     if (awardedAt > today) {
-      rowErrors.push(translate("future", { row: i + 2, date: row.awardedAt }));
+      previewRows.push({
+        rowNumber,
+        label,
+        status: "error",
+        messages: [
+          translate("future", { row: rowNumber, date: row.awardedAt }),
+        ],
+      });
       continue;
     }
 
@@ -457,11 +478,18 @@ export async function importBeltHistoryAction(
           : match.status === "ambiguous"
             ? "studentAmbiguous"
             : "studentLocation";
-      rowErrors.push(translate(errorKey, { row: i + 2 }));
+      previewRows.push({
+        rowNumber,
+        label,
+        status: "error",
+        messages: [translate(errorKey, { row: rowNumber })],
+      });
       continue;
     }
 
-    validRows.push({
+    candidates.push({
+      rowNumber,
+      label,
       studentId: match.studentId,
       beltRangeEntryId: belt.id,
       awardedAt,
@@ -469,32 +497,179 @@ export async function importBeltHistoryAction(
     });
   }
 
+  const existingBelts =
+    candidates.length > 0
+      ? await prisma.studentBelt.findMany({
+          where: {
+            studentId: {
+              in: [...new Set(candidates.map((row) => row.studentId))],
+            },
+            beltRangeEntryId: {
+              in: [...new Set(candidates.map((row) => row.beltRangeEntryId))],
+            },
+          },
+          select: {
+            studentId: true,
+            beltRangeEntryId: true,
+            awardedAt: true,
+          },
+        })
+      : [];
+  const existingKeys = new Set(
+    existingBelts.map(
+      (row) =>
+        `${row.studentId}|${row.beltRangeEntryId}|${row.awardedAt.toISOString().slice(0, 10)}`,
+    ),
+  );
+  const seenKeys = new Set<string>();
+  const validRows: BeltParsedRow[] = [];
+  for (const row of candidates) {
+    const key = `${row.studentId}|${row.beltRangeEntryId}|${row.awardedAt.toISOString().slice(0, 10)}`;
+    if (existingKeys.has(key) || seenKeys.has(key)) {
+      previewRows.push({
+        rowNumber: row.rowNumber,
+        label: row.label,
+        status: "duplicate",
+        messages: [translateCommon("duplicateMessage")],
+      });
+      continue;
+    }
+    seenKeys.add(key);
+    previewRows.push({
+      rowNumber: row.rowNumber,
+      label: row.label,
+      status: "valid",
+      messages: [],
+    });
+    validRows.push(row);
+  }
+  previewRows.sort((a, b) => a.rowNumber - b.rowNumber);
+  return {
+    empty: false as const,
+    preview: buildImportPreview(previewRows),
+    validRows,
+  };
+}
+
+async function readBeltImportFile(formData: FormData) {
+  const disciplineId = getField(formData, "disciplineId");
+  const file = formData.get("file");
+  return { disciplineId, file };
+}
+
+export async function previewBeltHistoryImportAction(
+  _previousState: ImportPreviewState,
+  formData: FormData,
+): Promise<ImportPreviewState> {
+  await requirePermission(PERMISSIONS.BELTS_EDIT);
+  const translate = await getTranslations("Belts.import");
+  const translateErrors = await getTranslations("Belts.errors");
+  const translateCommon = await getTranslations("Common.import");
+  const { disciplineId, file } = await readBeltImportFile(formData);
+  if (!disciplineId) {
+    return { ok: false, error: translate("chooseDiscipline") };
+  }
+  if (!(file instanceof File) || file.size === 0) {
+    return { ok: false, error: translate("missingFile") };
+  }
+  if (file.size > 1_000_000) {
+    return { ok: false, error: translate("tooLarge") };
+  }
+  const analysis = await analyzeBeltImportCsv(
+    disciplineId,
+    await file.text(),
+    translate,
+    translateErrors,
+    translateCommon,
+  );
+  if ("error" in analysis) {
+    return { ok: false, error: translate("chooseDiscipline") };
+  }
+  if (analysis.empty || !analysis.preview) {
+    return { ok: false, error: translate("noRows") };
+  }
+  return { ok: true, preview: analysis.preview };
+}
+
+export async function commitBeltHistoryImportAction(
+  _previousState: ImportCommitState,
+  formData: FormData,
+): Promise<ImportCommitState> {
+  const actor = await requirePermission(PERMISSIONS.BELTS_EDIT);
+  const translate = await getTranslations("Belts.import");
+  const translateErrors = await getTranslations("Belts.errors");
+  const translateCommon = await getTranslations("Common.import");
+  const { disciplineId, file } = await readBeltImportFile(formData);
+  if (!disciplineId) {
+    return { ok: false, error: translate("chooseDiscipline") };
+  }
+  if (!(file instanceof File) || file.size === 0) {
+    return { ok: false, error: translate("missingFile") };
+  }
+  if (file.size > 1_000_000) {
+    return { ok: false, error: translate("tooLarge") };
+  }
+  const analysis = await analyzeBeltImportCsv(
+    disciplineId,
+    await file.text(),
+    translate,
+    translateErrors,
+    translateCommon,
+  );
+  if ("error" in analysis) {
+    return { ok: false, error: translate("chooseDiscipline") };
+  }
+  if (analysis.empty || !analysis.preview) {
+    return { ok: false, error: translate("noRows") };
+  }
+  if (analysis.validRows.length === 0) {
+    return {
+      ok: false,
+      error: translate("none", {
+        error:
+          analysis.preview.rows.find((row) => row.status === "error")
+            ?.messages[0] ?? "",
+      }),
+    };
+  }
+
   let created = 0;
   let skipped = 0;
-  for (const row of validRows) {
+  for (const row of analysis.validRows) {
     const result = await recordHistoricalPromotion(row);
     if (result === "created") created++;
     else skipped++;
   }
+  const previewErrors = analysis.preview.rows
+    .filter((row) => row.status === "error")
+    .map((row) => row.messages[0] ?? "");
+  const summary = buildImportSummary({
+    created,
+    duplicates: analysis.preview.duplicates + skipped,
+    failed: analysis.preview.errors,
+    errors: previewErrors,
+  });
 
   await logAudit(
     actor.id,
     AUDIT_ACTIONS.IMPORT_BELT_HISTORY,
     "Discipline",
     disciplineId,
-    { created, skipped },
+    { created, skipped: summary.skipped, failed: summary.failed },
   );
 
-  if (created > 0 || skipped > 0) {
+  if (created === 0 && summary.duplicates === 0) {
     return {
-      ok: true,
-      message: translate("imported", { created, skipped }),
-      created,
-      skipped,
+      ok: false,
+      error: translate("none", { error: summary.errors[0] ?? "" }),
     };
   }
   return {
-    ok: false,
-    error: translate("none", { error: rowErrors[0] ?? "unknown" }),
+    ok: true,
+    message: translate("imported", {
+      created,
+      skipped: summary.duplicates,
+    }),
+    summary,
   };
 }

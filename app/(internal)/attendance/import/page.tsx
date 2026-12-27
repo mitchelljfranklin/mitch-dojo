@@ -9,6 +9,7 @@ import { requirePermission } from "@/lib/auth";
 import { PERMISSIONS } from "@/lib/permissions";
 
 import { AttendanceImportForm } from "./import-form";
+import { otherImportLinks } from "@/lib/imports/links";
 
 export const dynamic = "force-dynamic";
 
@@ -18,7 +19,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function ImportAttendancePage() {
-  await requirePermission(PERMISSIONS.ATTENDANCE_MARK);
+  const user = await requirePermission(PERMISSIONS.ATTENDANCE_MARK);
+  const otherImports = otherImportLinks("attendance", user.permissions);
   const translate = await getTranslations("Attendance.import");
   const translateClasses = await getTranslations("Classes");
 
@@ -38,11 +40,16 @@ export default async function ImportAttendancePage() {
           description={translate("cardDescription")}
         >
           <div className="max-w-xl">
-            <AttendanceImportForm />
+            <AttendanceImportForm otherImports={otherImports} />
           </div>
         </SectionCard>
         <SectionCard title={translate("columns")}>
           <div className="flex flex-col gap-4">
+            <div className="bg-muted/30 overflow-x-auto rounded-lg border p-3 font-mono text-xs">
+              Date,Course,Email,FirstName,LastName,Status
+              <br />
+              2026-01-15,Main Dojo Karate,jane@example.com,Jane,Doe,PRESENT
+            </div>
             <ul className="text-muted-foreground flex list-disc flex-col gap-1.5 ps-5 text-sm">
               <li>
                 <code>Date</code> — {translate("dateLine")}

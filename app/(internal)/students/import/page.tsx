@@ -5,6 +5,7 @@ import { Users } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
 import { SectionCard } from "@/components/section-card";
 import { StudentImportForm } from "./import-form";
+import { otherImportLinks } from "@/lib/imports/links";
 import { requirePermission } from "@/lib/auth";
 import { PERMISSIONS } from "@/lib/permissions";
 import { listLocations } from "@/lib/db/locations";
@@ -17,7 +18,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function ImportStudentsPage() {
-  await requirePermission(PERMISSIONS.STUDENTS_CREATE);
+  const user = await requirePermission(PERMISSIONS.STUDENTS_CREATE);
+  const otherImports = otherImportLinks("students", user.permissions);
   const translate = await getTranslations("Students.import");
   const translateStudents = await getTranslations("Students");
   const locations = await listLocations();
@@ -39,7 +41,7 @@ export default async function ImportStudentsPage() {
           description={translate("cardDescription")}
         >
           <div className="max-w-2xl">
-            <StudentImportForm />
+            <StudentImportForm otherImports={otherImports} />
           </div>
         </SectionCard>
 

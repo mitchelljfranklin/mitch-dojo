@@ -46,6 +46,53 @@
       "class": "New class",
       "payment": "Record payment",
       "incident": "Log incident"
+    },
+    "import": {
+      "stepsAria": "Import steps",
+      "stepUpload": "1. Upload CSV",
+      "stepPreview": "2. Check preview",
+      "stepResults": "3. Import result",
+      "uploadTitle": "Upload file",
+      "uploadHint": "Drop your CSV here or choose a file",
+      "uploadMeta": "Up to 1 MB · first row is a header · UTF-8 recommended",
+      "removeFile": "Remove",
+      "checkPreview": "Check preview",
+      "validating": "Validating…",
+      "downloadTemplate": "Download template",
+      "fileRequired": "Choose a CSV file first.",
+      "previewTitle": "Validation preview",
+      "rows": "Rows",
+      "valid": "Valid",
+      "errors": "Errors",
+      "duplicates": "Duplicates",
+      "row": "Row",
+      "item": "Item",
+      "result": "Result",
+      "validStatus": "Valid",
+      "errorStatus": "Error",
+      "duplicateStatus": "Duplicate",
+      "truncated": "Showing the first {shown} rows; totals cover the whole file.",
+      "previewNoValid": "No valid rows to import. Fix the errors and upload again.",
+      "willImport": "{valid, plural, one {# valid row will be imported} other {# valid rows will be imported}}; {errors, plural, one {# error row} other {# error rows}} and {duplicates, plural, one {# duplicate} other {# duplicates}} will be skipped.",
+      "back": "Back",
+      "confirm": "Import {count, plural, one {# valid row} other {# valid rows}}",
+      "importing": "Importing...",
+      "resultTitle": "Import result",
+      "created": "Created",
+      "skipped": "Skipped",
+      "failed": "Failed",
+      "firstErrors": "First errors",
+      "importAnother": "Import another file",
+      "otherImports": "Other imports",
+      "links": {
+        "students": "Students",
+        "attendance": "Attendance history",
+        "belts": "Belt history",
+        "memberships": "Enrollments"
+      },
+      "duplicateMessage": "Already exists — will be skipped.",
+      "previewFailed": "Could not validate this file. Check the format and try again.",
+      "importFailed": "The import could not be completed. Please try again."
     }
   },
   "Metadata": {
@@ -862,7 +909,8 @@
       "alreadyAssigned": "所有选定的学生都已经接受过这些学科的训练。",
       "enrolledAll": "{count, plural, one {已注册 # 学生在 {plan}.} other {已注册 # 学生在 {plan}.}}",
       "enrolledSome": "已注册 {count} 的 {total} 学生在 {plan} （其余的已经被录取了）。",
-      "disciplineRemoval": "Confirm the discipline removal before saving: this student has belt history in a removed discipline."
+      "disciplineRemoval": "Confirm the discipline removal before saving: this student has belt history in a removed discipline.",
+      "invalidValue": "Check the value and try again."
     },
     "segments": {
       "aria": "Student segments",
@@ -2032,7 +2080,8 @@
       "enrollFailed": "排 {row}: 无法注册。",
       "summary": "导入招生： {created} ({skipped} 已经报名了）。",
       "problems": "{summary} {count, plural, one {# 排} other {# 行}} 有问题—— {preview}",
-      "more": " …"
+      "more": " …",
+      "inactivePlan": "Row {row}: plan \"{plan}\" is inactive."
     },
     "summary": {
       "mrr": "Est. MRR",

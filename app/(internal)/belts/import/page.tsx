@@ -10,6 +10,7 @@ import { PERMISSIONS } from "@/lib/permissions";
 import { listDisciplines } from "@/lib/db/belts";
 
 import { BeltImportForm } from "./import-form";
+import { otherImportLinks } from "@/lib/imports/links";
 
 export const dynamic = "force-dynamic";
 
@@ -19,7 +20,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function ImportBeltHistoryPage() {
-  await requirePermission(PERMISSIONS.BELTS_EDIT);
+  const user = await requirePermission(PERMISSIONS.BELTS_EDIT);
+  const otherImports = otherImportLinks("belts", user.permissions);
   const translate = await getTranslations("Belts.import");
   const translateBelts = await getTranslations("Belts");
   const disciplines = await listDisciplines();
@@ -49,6 +51,7 @@ export default async function ImportBeltHistoryPage() {
           ) : (
             <div className="max-w-xl">
               <BeltImportForm
+                otherImports={otherImports}
                 disciplines={activeDisciplines.map((discipline) => ({
                   id: discipline.id,
                   name: discipline.name,

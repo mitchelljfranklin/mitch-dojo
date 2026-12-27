@@ -1,19 +1,25 @@
 "use server";
 
-import { requirePermission, getCurrentUser } from "@/lib/auth";
+import { requirePermission } from "@/lib/auth";
 import { PERMISSIONS } from "@/lib/permissions";
 import { getTranslations } from "next-intl/server";
 import {
   setSessionAttendance,
   recordBackfillAttendance,
 } from "@/lib/db/attendance";
-import { ensureHistoricalSession } from "@/lib/db/sessions";
 import { findStudentForImport } from "@/lib/db/students";
 import { logAudit, AUDIT_ACTIONS } from "@/lib/db/audit";
 import { getField } from "@/lib/utils";
 import { prisma } from "@/lib/prisma";
 import { parseCsvWithHeaders } from "@/lib/csv-parser";
 import { attendanceImportIssueKey } from "@/lib/imports/csv-errors";
+import {
+  buildImportPreview,
+  buildImportSummary,
+  type ImportCommitState,
+  type ImportPreviewRow,
+  type ImportPreviewState,
+} from "@/lib/imports/review";
 import {
   attendanceBulkSchema,
   attendanceCsvRowSchema,
@@ -173,34 +179,26 @@ export async function addPastAttendanceAction(
   return { ok: true, message: translate("added") };
 }
 
-export type AttendanceImportState =
-  { ok: true; message: string } | { ok: false; error: string } | undefined;
+// --------------- CSV import (preview -> confirm) ---------------
 
-// Feeds useActionState — must not revalidatePath (see AGENTS.md).
-export async function importAttendanceAction(
-  previousState: AttendanceImportState,
-  formData: FormData,
-): Promise<AttendanceImportState> {
-  const actor = await requirePermission(PERMISSIONS.ATTENDANCE_MARK);
-  const translate = await getTranslations("Attendance.import");
+type AttendanceParsedRow = {
+  rowNumber: number;
+  label: string;
+  courseId: string;
+  date: Date;
+  status: AttendanceStatusValue;
+  studentId: string;
+};
 
-  const file = formData.get("file");
-  if (!(file instanceof File) || file.size === 0) {
-    return { ok: false, error: translate("missingFile") };
-  }
-  if (file.size > 1_000_000) {
-    return { ok: false, error: translate("tooLarge") };
-  }
-
-  const text = await file.text();
+async function analyzeAttendanceCsv(
+  text: string,
+  translate: (key: string, values?: Record<string, string | number>) => string,
+  translateCommon: (key: string) => string,
+) {
   const rows = parseCsvWithHeaders(text);
   if (rows.length === 0) {
-    return {
-      ok: false,
-      error: translate("noRows"),
-    };
+    return { empty: true as const, preview: null, validRows: [] };
   }
-
   const courses = await prisma.course.findMany({
     select: { id: true, name: true, locationId: true },
   });
@@ -231,17 +229,12 @@ export async function importAttendanceAction(
 
   const endOfToday = new Date();
   endOfToday.setHours(23, 59, 59, 999);
-
-  const rowErrors: string[] = [];
-  const validRows: {
-    courseId: string;
-    date: Date;
-    status: AttendanceStatusValue;
-    studentId: string;
-  }[] = [];
+  const previewRows: ImportPreviewRow[] = [];
+  const candidates: AttendanceParsedRow[] = [];
 
   for (let i = 0; i < rows.length; i++) {
     const raw = rows[i];
+    const rowNumber = i + 2;
     const parsed = attendanceCsvRowSchema.safeParse({
       date: raw.date ?? "",
       course: raw.course ?? "",
@@ -250,26 +243,51 @@ export async function importAttendanceAction(
       lastName: raw.lastname ?? raw.lastName ?? "",
       status: raw.status ?? "",
     });
+    const label = [
+      raw.date,
+      raw.course,
+      raw.email ?? raw.studentemail ?? "",
+      [raw.firstname ?? raw.firstName, raw.lastname ?? raw.lastName]
+        .filter(Boolean)
+        .join(" "),
+    ]
+      .filter(Boolean)
+      .join(" · ");
     if (!parsed.success) {
       const message = translate(
         attendanceImportIssueKey(parsed.error.issues[0]),
       );
-      rowErrors.push(translate("row", { row: i + 2, message }));
+      previewRows.push({
+        rowNumber,
+        label,
+        status: "error",
+        messages: [message],
+      });
       continue;
     }
 
     const row = parsed.data;
     const course = courseByName.get(row.course.toLowerCase());
     if (!course) {
-      rowErrors.push(
-        translate("unknownCourse", { row: i + 2, course: row.course }),
-      );
+      previewRows.push({
+        rowNumber,
+        label,
+        status: "error",
+        messages: [
+          translate("unknownCourse", { row: rowNumber, course: row.course }),
+        ],
+      });
       continue;
     }
 
     const date = new Date(`${row.date}T00:00:00`);
     if (date > endOfToday) {
-      rowErrors.push(translate("future", { row: i + 2, date: row.date }));
+      previewRows.push({
+        rowNumber,
+        label,
+        status: "error",
+        messages: [translate("future", { row: rowNumber, date: row.date })],
+      });
       continue;
     }
 
@@ -277,9 +295,17 @@ export async function importAttendanceAction(
       row.status.length > 0 &&
       !(ATTENDANCE_STATUSES as readonly string[]).includes(row.status)
     ) {
-      rowErrors.push(
-        translate("unknownStatus", { row: i + 2, status: row.status }),
-      );
+      previewRows.push({
+        rowNumber,
+        label,
+        status: "error",
+        messages: [
+          translate("unknownStatus", {
+            row: rowNumber,
+            status: row.status,
+          }),
+        ],
+      });
       continue;
     }
     const status = (
@@ -299,11 +325,18 @@ export async function importAttendanceAction(
           : match.status === "ambiguous"
             ? "studentAmbiguous"
             : "studentLocation";
-      rowErrors.push(translate(errorKey, { row: i + 2 }));
+      previewRows.push({
+        rowNumber,
+        label,
+        status: "error",
+        messages: [translate(errorKey, { row: rowNumber })],
+      });
       continue;
     }
 
-    validRows.push({
+    candidates.push({
+      rowNumber,
+      label,
       courseId: course.id,
       date,
       status,
@@ -311,9 +344,124 @@ export async function importAttendanceAction(
     });
   }
 
+  const existingAttendance =
+    candidates.length > 0
+      ? await prisma.attendance.findMany({
+          where: {
+            studentId: {
+              in: [...new Set(candidates.map((row) => row.studentId))],
+            },
+            session: {
+              courseId: {
+                in: [...new Set(candidates.map((row) => row.courseId))],
+              },
+              date: { in: [...new Set(candidates.map((row) => row.date))] },
+            },
+          },
+          select: {
+            studentId: true,
+            session: { select: { courseId: true, date: true } },
+          },
+        })
+      : [];
+  const existingKeys = new Set(
+    existingAttendance.map(
+      (row) =>
+        `${row.studentId}|${row.session.courseId}|${row.session.date.getTime()}`,
+    ),
+  );
+  const seenKeys = new Set<string>();
+  const validRows: AttendanceParsedRow[] = [];
+  for (const row of candidates) {
+    const key = `${row.studentId}|${row.courseId}|${row.date.getTime()}`;
+    if (existingKeys.has(key) || seenKeys.has(key)) {
+      previewRows.push({
+        rowNumber: row.rowNumber,
+        label: row.label,
+        status: "duplicate",
+        messages: [translateCommon("duplicateMessage")],
+      });
+      continue;
+    }
+    seenKeys.add(key);
+    previewRows.push({
+      rowNumber: row.rowNumber,
+      label: row.label,
+      status: "valid",
+      messages: [],
+    });
+    validRows.push(row);
+  }
+  previewRows.sort((a, b) => a.rowNumber - b.rowNumber);
+
+  return {
+    empty: false as const,
+    preview: buildImportPreview(previewRows),
+    validRows,
+  };
+}
+
+export async function previewAttendanceImportAction(
+  _previousState: ImportPreviewState,
+  formData: FormData,
+): Promise<ImportPreviewState> {
+  await requirePermission(PERMISSIONS.ATTENDANCE_MARK);
+  const translate = await getTranslations("Attendance.import");
+  const translateCommon = await getTranslations("Common.import");
+  const file = formData.get("file");
+  if (!(file instanceof File) || file.size === 0) {
+    return { ok: false, error: translate("missingFile") };
+  }
+  if (file.size > 1_000_000) {
+    return { ok: false, error: translate("tooLarge") };
+  }
+  const analysis = await analyzeAttendanceCsv(
+    await file.text(),
+    translate,
+    translateCommon,
+  );
+  if (analysis.empty || !analysis.preview) {
+    return { ok: false, error: translate("noRows") };
+  }
+  return { ok: true, preview: analysis.preview };
+}
+
+export async function commitAttendanceImportAction(
+  _previousState: ImportCommitState,
+  formData: FormData,
+): Promise<ImportCommitState> {
+  const actor = await requirePermission(PERMISSIONS.ATTENDANCE_MARK);
+  const translate = await getTranslations("Attendance.import");
+  const translateCommon = await getTranslations("Common.import");
+  const file = formData.get("file");
+  if (!(file instanceof File) || file.size === 0) {
+    return { ok: false, error: translate("missingFile") };
+  }
+  if (file.size > 1_000_000) {
+    return { ok: false, error: translate("tooLarge") };
+  }
+  const analysis = await analyzeAttendanceCsv(
+    await file.text(),
+    translate,
+    translateCommon,
+  );
+  if (analysis.empty || !analysis.preview) {
+    return { ok: false, error: translate("noRows") };
+  }
+  if (analysis.validRows.length === 0) {
+    return {
+      ok: false,
+      error: translate("none", {
+        error:
+          analysis.preview.rows.find((row) => row.status === "error")
+            ?.messages[0] ?? "",
+      }),
+    };
+  }
+
   let imported = 0;
   let skipped = 0;
-  for (const row of validRows) {
+  for (const row of analysis.validRows) {
     const result = await recordBackfillAttendance({
       studentId: row.studentId,
       courseId: row.courseId,
@@ -325,22 +473,36 @@ export async function importAttendanceAction(
     else skipped++;
   }
 
+  const previewErrors = analysis.preview.rows
+    .filter((row) => row.status === "error")
+    .map((row) => row.messages[0] ?? "");
+  const summary = buildImportSummary({
+    created: imported,
+    duplicates: analysis.preview.duplicates + skipped,
+    failed: analysis.preview.errors,
+    errors: previewErrors,
+  });
+
   await logAudit(
     actor.id,
     AUDIT_ACTIONS.IMPORT_ATTENDANCE,
     "Course",
     undefined,
-    { imported, skipped },
+    { imported, skipped: summary.skipped, failed: summary.failed },
   );
 
-  if (imported > 0 || skipped > 0) {
+  if (imported === 0 && summary.duplicates === 0) {
     return {
-      ok: true,
-      message: translate("imported", { imported, skipped }),
+      ok: false,
+      error: translate("none", { error: summary.errors[0] ?? "" }),
     };
   }
   return {
-    ok: false,
-    error: translate("none", { error: rowErrors[0] ?? "unknown" }),
+    ok: true,
+    message: translate("imported", {
+      imported,
+      skipped: summary.duplicates,
+    }),
+    summary,
   };
 }

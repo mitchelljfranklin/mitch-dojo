@@ -36,6 +36,13 @@ import {
 import { parseCsvWithHeaders } from "@/lib/csv-parser";
 import { studentImportIssueKey } from "@/lib/imports/csv-errors";
 import {
+  buildImportPreview,
+  buildImportSummary,
+  type ImportCommitState,
+  type ImportPreviewRow,
+  type ImportPreviewState,
+} from "@/lib/imports/review";
+import {
   studentSchema,
   studentImportSchema,
   studentCsvRowSchema,
@@ -458,55 +465,48 @@ export async function deleteAttachmentAction(formData: FormData) {
   revalidatePath(`/students/${studentId}`);
 }
 
-export type StudentsImportState =
-  | { ok: true; message: string; count: number }
-  | { ok: false; error: string }
-  | undefined;
+// --------------- CSV import (preview -> confirm) ---------------
 
 function studentImportIssueMessage(
   issue:
-    | { path: readonly PropertyKey[]; message: string; code?: string }
+    | { path?: readonly PropertyKey[]; message: string; code?: string }
     | undefined,
   translateErrors: (key: string) => string,
 ): string {
   return translateErrors(studentImportIssueKey(issue));
 }
 
-export async function importStudentsAction(
-  previousState: StudentsImportState,
-  formData: FormData,
-): Promise<StudentsImportState> {
-  const actor = await requirePermission(PERMISSIONS.STUDENTS_CREATE);
-  const translate = await getTranslations("Students.import");
-  const translateErrors = await getTranslations("Students.errors");
-
-  const file = formData.get("file");
-  if (!(file instanceof File) || file.size === 0) {
-    return { ok: false, error: translate("missingFile") };
-  }
-  if (file.size > 1_000_000) {
-    return { ok: false, error: translate("tooLarge") };
-  }
-
-  const text = await file.text();
+async function analyzeStudentCsv(
+  text: string,
+  translate: (key: string, values?: Record<string, string | number>) => string,
+  translateErrors: (key: string) => string,
+  translateCommon: (key: string) => string,
+  locations: { id: string; name: string }[],
+) {
   const rows = parseCsvWithHeaders(text);
   if (rows.length === 0) {
-    return {
-      ok: false,
-      error: translate("noRows"),
-    };
+    return { empty: true as const, preview: null, validInputs: [] };
   }
 
-  const locations = await listLocations();
   const locationIdByName = new Map(
     locations.map((location) => [location.name.toLowerCase(), location.id]),
   );
-
-  const rowErrors: string[] = [];
-  const parsedInputs: StudentInput[] = [];
+  const existingStudents = await prisma.student.findMany({
+    where: { email: { not: null } },
+    select: { email: true },
+  });
+  const existingEmails = new Set(
+    existingStudents
+      .map((student) => student.email?.toLowerCase())
+      .filter((email): email is string => Boolean(email)),
+  );
+  const seenEmails = new Set<string>();
+  const previewRows: ImportPreviewRow[] = [];
+  const validInputs: { rowNumber: number; input: StudentInput }[] = [];
 
   for (let i = 0; i < rows.length; i++) {
     const raw = rows[i];
+    const rowNumber = i + 2;
     const rawLocations = (raw.locations ?? "")
       .split(";")
       .map((name) => name.trim())
@@ -535,31 +535,42 @@ export async function importStudentsAction(
       locations: raw.locations ?? "",
       primaryLocation: raw.primarylocation ?? raw.primaryLocation ?? "",
     });
+    const rawName = [
+      raw.firstname ?? raw.firstName,
+      raw.lastname ?? raw.lastName,
+    ]
+      .filter(Boolean)
+      .join(" ");
 
     if (!parsedRow.success) {
-      rowErrors.push(
-        translate("row", {
-          row: i + 2,
-          message: studentImportIssueMessage(
-            parsedRow.error.issues[0],
-            translateErrors,
-          ),
-        }),
-      );
+      previewRows.push({
+        rowNumber,
+        label: rawName,
+        status: "error",
+        messages: [
+          studentImportIssueMessage(parsedRow.error.issues[0], translateErrors),
+        ],
+      });
       continue;
     }
 
     const csvRow: StudentCsvRow = parsedRow.data;
+    const label = `${csvRow.firstName} ${csvRow.lastName}`.trim() || rawName;
     const unknownLocations = rawLocations.filter(
       (name) => !locationIdByName.has(name.toLowerCase()),
     );
     if (unknownLocations.length > 0) {
-      rowErrors.push(
-        translate("unknownLocations", {
-          row: i + 2,
-          names: unknownLocations.join(", "),
-        }),
-      );
+      previewRows.push({
+        rowNumber,
+        label,
+        status: "error",
+        messages: [
+          translate("unknownLocations", {
+            row: rowNumber,
+            names: unknownLocations.join(", "),
+          }),
+        ],
+      });
       continue;
     }
 
@@ -569,7 +580,12 @@ export async function importStudentsAction(
     const primaryName = csvRow.primaryLocation || rawLocations[0] || "";
     const primaryLocationId = locationIdByName.get(primaryName.toLowerCase());
     if (!primaryLocationId) {
-      rowErrors.push(translate("noLocation", { row: i + 2 }));
+      previewRows.push({
+        rowNumber,
+        label,
+        status: "error",
+        messages: [translate("noLocation", { row: rowNumber })],
+      });
       continue;
     }
 
@@ -594,73 +610,152 @@ export async function importStudentsAction(
       notes: csvRow.notes,
       locationIds,
       primaryLocationId,
-      // CSV import has no discipline column; the link comes from the
-      // attendance/belt backfill or manual assignment after import.
       disciplineIds: [],
     });
     if (!input.success) {
-      rowErrors.push(
-        translate("row", {
-          row: i + 2,
-          message: studentImportIssueMessage(
-            input.error.issues[0],
-            translateErrors,
-          ),
-        }),
-      );
+      previewRows.push({
+        rowNumber,
+        label,
+        status: "error",
+        messages: [
+          studentImportIssueMessage(input.error.issues[0], translateErrors),
+        ],
+      });
       continue;
     }
 
-    parsedInputs.push(input.data);
+    const email = input.data.email?.toLowerCase() ?? null;
+    const duplicate =
+      email !== null && (existingEmails.has(email) || seenEmails.has(email));
+    if (email) seenEmails.add(email);
+    if (duplicate) {
+      previewRows.push({
+        rowNumber,
+        label,
+        status: "duplicate",
+        messages: [translateCommon("duplicateMessage")],
+      });
+      continue;
+    }
+    previewRows.push({ rowNumber, label, status: "valid", messages: [] });
+    validInputs.push({ rowNumber, input: input.data });
   }
 
-  if (parsedInputs.length === 0) {
+  return {
+    empty: false as const,
+    preview: buildImportPreview(previewRows),
+    validInputs,
+  };
+}
+
+export async function previewStudentsImportAction(
+  _previousState: ImportPreviewState,
+  formData: FormData,
+): Promise<ImportPreviewState> {
+  await requirePermission(PERMISSIONS.STUDENTS_CREATE);
+  const translate = await getTranslations("Students.import");
+  const translateErrors = await getTranslations("Students.errors");
+  const translateCommon = await getTranslations("Common.import");
+  const file = formData.get("file");
+  if (!(file instanceof File) || file.size === 0) {
+    return { ok: false, error: translate("missingFile") };
+  }
+  if (file.size > 1_000_000) {
+    return { ok: false, error: translate("tooLarge") };
+  }
+  const locations = await listLocations();
+  const analysis = await analyzeStudentCsv(
+    await file.text(),
+    translate,
+    translateErrors,
+    translateCommon,
+    locations,
+  );
+  if (analysis.empty || !analysis.preview) {
+    return { ok: false, error: translate("noRows") };
+  }
+  return { ok: true, preview: analysis.preview };
+}
+
+export async function commitStudentsImportAction(
+  _previousState: ImportCommitState,
+  formData: FormData,
+): Promise<ImportCommitState> {
+  const actor = await requirePermission(PERMISSIONS.STUDENTS_CREATE);
+  const translate = await getTranslations("Students.import");
+  const translateErrors = await getTranslations("Students.errors");
+  const translateCommon = await getTranslations("Common.import");
+  const file = formData.get("file");
+  if (!(file instanceof File) || file.size === 0) {
+    return { ok: false, error: translate("missingFile") };
+  }
+  if (file.size > 1_000_000) {
+    return { ok: false, error: translate("tooLarge") };
+  }
+  const locations = await listLocations();
+  const analysis = await analyzeStudentCsv(
+    await file.text(),
+    translate,
+    translateErrors,
+    translateCommon,
+    locations,
+  );
+  if (analysis.empty || !analysis.preview) {
+    return { ok: false, error: translate("noRows") };
+  }
+  if (analysis.validInputs.length === 0) {
     return {
       ok: false,
-      error: translate("noValid", { error: rowErrors[0] ?? "unknown" }),
+      error: translate("noValid", {
+        error: analysis.preview.rows[0]?.messages[0] ?? "",
+      }),
     };
   }
 
   let count = 0;
-  const duplicateEmails: string[] = [];
-  for (const input of parsedInputs) {
+  let runtimeDuplicates = 0;
+  const runtimeErrors: string[] = [];
+  for (const row of analysis.validInputs) {
     try {
-      await createStudent(input);
+      await createStudent(row.input);
       count++;
     } catch (error: unknown) {
       if (isDuplicateEmailError(error)) {
-        duplicateEmails.push(input.email ?? input.firstName);
+        runtimeDuplicates++;
       } else {
-        throw error;
+        runtimeErrors.push(
+          translate("row", {
+            row: row.rowNumber,
+            message: translateErrors("invalidValue"),
+          }),
+        );
       }
     }
   }
 
-  if (actor) {
-    await logAudit(
-      actor.id,
-      AUDIT_ACTIONS.IMPORT_STUDENT,
-      "Student",
-      undefined,
-      {
-        count,
-        skipped: duplicateEmails.length,
-      },
-    );
-  }
+  const previewErrors = analysis.preview.rows
+    .filter((row) => row.status === "error")
+    .map((row) => row.messages[0] ?? "");
+  const summary = buildImportSummary({
+    created: count,
+    duplicates: analysis.preview.duplicates + runtimeDuplicates,
+    failed: analysis.preview.errors + runtimeErrors.length,
+    errors: [...previewErrors, ...runtimeErrors],
+  });
 
-  if (count > 0) {
-    // No revalidatePath: this feeds useActionState — the client refreshes via
-    // useActionFeedback (see AGENTS.md).
-    return {
-      ok: true,
-      message: translate("imported", { count }),
-      count,
-    };
-  }
+  await logAudit(actor.id, AUDIT_ACTIONS.IMPORT_STUDENT, "Student", undefined, {
+    count,
+    skipped: summary.skipped,
+    failed: summary.failed,
+  });
+
   return {
-    ok: false,
-    error: translate("noneImported", { error: rowErrors[0] ?? "" }),
+    ok: true,
+    message:
+      count > 0
+        ? translate("imported", { count })
+        : translate("noneImported", { error: summary.errors[0] ?? "" }),
+    summary,
   };
 }
 

@@ -12,6 +12,7 @@ import { requirePermission } from "@/lib/auth";
 import { PERMISSIONS } from "@/lib/permissions";
 
 import { EnrollmentImportForm } from "./enrollment-import-form";
+import { otherImportLinks } from "@/lib/imports/links";
 
 export const dynamic = "force-dynamic";
 
@@ -21,7 +22,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function ImportEnrollmentsPage() {
-  await requirePermission(PERMISSIONS.MEMBERSHIPS_EDIT);
+  const user = await requirePermission(PERMISSIONS.MEMBERSHIPS_EDIT);
+  const otherImports = otherImportLinks("memberships", user.permissions);
   const translate = await getTranslations("Memberships.import");
   const translateMemberships = await getTranslations("Memberships");
 
@@ -53,7 +55,7 @@ export default async function ImportEnrollmentsPage() {
       <div className="grid gap-4 lg:grid-cols-3">
         <div className="flex min-w-0 flex-col gap-4 lg:col-span-2">
           <SectionCard title={translate("uploadTitle")}>
-            <EnrollmentImportForm />
+            <EnrollmentImportForm otherImports={otherImports} />
           </SectionCard>
         </div>
         <aside className="flex min-w-0 flex-col gap-4">

@@ -2,6 +2,14 @@
 
 Migrating schools bring their history in three ways. All imports are **idempotent** — re-running them never duplicates records — and report row-level errors rather than guessing.
 
+## Shared 3-step import wizard (students, attendance, belt history, enrollments)
+
+All four CSV imports (`/students/import`, `/attendance/import`, `/belts/import`, `/memberships/import`) share one **Upload → Check preview → Import result** flow:
+
+1. **Upload CSV** — choose a file (up to 1 MB, first row is a header, UTF-8 recommended) and optionally select the discipline (belt history). **Download template** gives a sample CSV for that import. Cross-links to the other permitted imports are shown below the wizard.
+2. **Validation preview** — nothing is written yet. The preview shows total rows plus **Valid / Errors / Duplicates** counts and a row table with localized row-level messages (row numbers match your CSV lines, header is row 1). Duplicate rows (existing student email, already-recorded attendance, existing belt on the same date, active enrollment) are marked and will be skipped; error rows are never partially written. Confirm imports only the valid rows; the server re-validates the file again on commit (no trust in the preview payload).
+3. **Import result** — a structured summary reports **Created / Skipped / Duplicates / Failed** counts plus the first errors, and **Import another file** starts over without leaving the page.
+
 ## 1. Per-student backfill
 
 For one-off gaps: on a student's page, use **Add past attendance**. Pick the course, date, and status — if the session doesn't exist yet it's created automatically (as a past session on the course's weekly slot).
