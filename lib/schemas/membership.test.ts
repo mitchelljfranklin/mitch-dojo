@@ -127,6 +127,33 @@ describe("bulk payment and reminder schemas", () => {
     ).toBe(true);
   });
 
+  it("requires a reference for bulk bank transfers just like single payments", () => {
+    expect(
+      bulkPaymentSchema.safeParse({
+        invoiceIds: ids,
+        method: "BANK_TRANSFER",
+        paidAt: "2026-12-27",
+        reference: "",
+      }).success,
+    ).toBe(false);
+    expect(
+      bulkPaymentSchema.safeParse({
+        invoiceIds: ids,
+        method: "BANK_TRANSFER",
+        paidAt: "2026-12-27",
+        reference: "TRF-BULK-1",
+      }).success,
+    ).toBe(true);
+    expect(
+      bulkPaymentSchema.safeParse({
+        invoiceIds: ids,
+        method: "CASH",
+        paidAt: "2026-12-27",
+        reference: "",
+      }).success,
+    ).toBe(true);
+  });
+
   it("validates payment method, date and reference length", () => {
     const base = {
       invoiceIds: ids,

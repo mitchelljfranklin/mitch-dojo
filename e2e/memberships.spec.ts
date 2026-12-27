@@ -4,6 +4,14 @@ import { E2E_ADMIN_EMAIL, E2E_ADMIN_PASSWORD } from "./global-setup";
 
 const E2E_PLAN_NAME = "E2E Monthly Membership";
 
+async function signIn(page: import("@playwright/test").Page) {
+  await page.goto("/login");
+  await page.getByLabel("Email").fill(E2E_ADMIN_EMAIL);
+  await page.getByLabel("Password").fill(E2E_ADMIN_PASSWORD);
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await page.waitForURL("**/dashboard");
+}
+
 test.describe("memberships", () => {
   test("creates a plan, enrolls a student, bills, and records a payment", async ({
     page,
@@ -94,10 +102,16 @@ test.describe("memberships", () => {
     expect(body.subarray(0, 4).toString("latin1")).toBe("%PDF");
 
     await page.getByRole("button", { name: "Record payment" }).click();
+    const paymentDialog = page.getByRole("dialog");
+    await expect(
+      paymentDialog.getByRole("radio", { name: "Cash" }),
+    ).toBeChecked();
+    await paymentDialog.getByRole("radio", { name: "Bank transfer" }).check();
+    await expect(paymentDialog.getByLabel("Reference *")).toBeVisible();
+    await paymentDialog.getByRole("radio", { name: "Cash" }).check();
     // The sheet's submit shares its name with the page-level button — scope
     // to the dialog so the click cannot race the sheet's mount.
-    await page
-      .getByRole("dialog")
+    await paymentDialog
       .getByRole("button", { name: /Record .*payment/ })
       .click();
     await expect(page.getByText("Payment recorded.").first()).toBeVisible();
@@ -114,5 +128,30 @@ test.describe("memberships", () => {
         .getByRole("row", { name: /E2E Monthly Membership/ })
         .getByText("1", { exact: true }),
     ).toBeVisible();
+  });
+
+  test("new invoice due date tracks the issue date until manually edited", async ({
+    page,
+  }) => {
+    await signIn(page);
+    await page.goto("/memberships/invoices");
+    await page.getByRole("button", { name: "New invoice" }).click();
+    const dialog = page.getByRole("dialog");
+    const issue = dialog.locator("#invoice-issue");
+    const due = dialog.locator("#invoice-due");
+
+    await issue.fill("2026-03-10");
+    const initialDue = await due.inputValue();
+    expect(initialDue).not.toBe("");
+    const nextDay = new Date(`${initialDue}T00:00:00.000Z`);
+    nextDay.setUTCDate(nextDay.getUTCDate() + 1);
+    const expectedNextDue = nextDay.toISOString().slice(0, 10);
+
+    await issue.fill("2026-03-11");
+    await expect(due).toHaveValue(expectedNextDue);
+
+    await due.fill("2026-04-01");
+    await issue.fill("2026-03-12");
+    await expect(due).toHaveValue("2026-04-01");
   });
 });

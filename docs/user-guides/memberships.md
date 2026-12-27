@@ -4,7 +4,7 @@ Plans, enrollments, invoices, and manual payment recording. Online gateways (Str
 
 ## Plans & enrollments
 
-A **plan** defines a recurring membership - name, price, and billing period (e.g. "Kids monthly - $95/month"). Students **enroll** in a plan from their record; the enrollment drives invoice generation. The **Enroll in plan** sheet shows selectable plan cards (price, period, recurring/one-off, attendance-gated badge) and explains the real billing schedule: enrolling itself creates **no invoice**; a recurring enrollment sets the next invoice date to the start date, and when the scheduled billing run generates that invoice it is dated the start date and due after your invoice due-days term (then the cycle advances). One-off plans bill manually. The sheet also warns when the student has an overdue or suspended balance and explains how **Pause enrollment** stops billing later. Start dates must be valid calendar dates.
+A **plan** defines a recurring membership - name, price, and billing period (e.g. "Kids monthly - $95/month"). Students **enroll** in a plan from their record; the enrollment drives invoice generation. The **Enroll in plan** sheet shows selectable plan cards (price, period, recurring/one-off, attendance-gated badge) and explains the real billing schedule: enrolling itself creates **no invoice**; a recurring enrollment sets the next invoice date to the start date, and when the scheduled billing run generates that invoice it is dated the start date and due after your invoice due-days term (then the cycle advances). The billing preview shows the first invoice amount (plan price plus tax) and, for recurring plans, an invalid/blank start date asks for a valid date instead of showing one-off copy. One-off plans bill manually and show their amount. The sheet also warns when the student has an overdue or suspended balance and explains how **Pause enrollment** stops billing later (a hold can carry a resume date, at which it resumes automatically, or be resumed manually). Start dates must be valid calendar dates.
 
 The page opens with a summary strip: **Est. MRR** (normalised monthly value of active recurring enrollments), **Active members** (distinct students on active recurring plans), **Paused holds** (with the nearest resume date) and **Outstanding** (open-invoice balance plus overdue count). Below the plans table, **Next billing run** shows whether auto-generation is on, the invoice due window, and the next enrollments due with their amounts.
 
@@ -38,9 +38,9 @@ Injured, travelling, or taking a break? **Pause** an enrollment from the student
 
 - Match the student by **Email**, or by **FirstName + LastName** when no email is given.
 - **Plan** must match an existing plan name exactly.
-- **StartDate** is optional (YYYY-MM-DD); blank = today.
-- Students already enrolled on that plan are skipped — the import never duplicates.
-- The result reports how many were created and lists the first few rows that had problems.
+- **StartDate** is optional (YYYY-MM-DD); blank = today, while a non-blank invalid date is reported as a row error in both preview and commit.
+- Students already enrolled on that plan are skipped - the import never duplicates.
+- The result reports how many were created and lists the first few rows that had problems with their row numbers.
 
 ## Invoices
 
@@ -59,11 +59,11 @@ Each open invoice row offers **Record payment**, **Send reminder**, **PDF**, and
 
 ## Manual invoices
 
-**New invoice** on **Memberships → Invoices** composes a manual invoice not linked to a recurring enrollment. Pick a student from the searchable student picker (optional location), set the **issue date** (defaults to today) and **due date** (defaults to issue date + your invoice due-days setting, editable), and build one or more **line items** (description, quantity, unit price — add/remove rows, max 50 items, quantity 1–999). Selecting a plan fills a line item from its current price, and **Copy from plan** prefills from the selected student's active plan when one exists (or the selected plan). The live invoice preview shows billed-to, dates, lines, subtotal, tax and total; **Create invoice** shows the total in its label. Invoice numbers are assigned automatically, tax rate/label are snapshotted from Membership settings at issue time, and validation errors appear inline on the failing field/row.
+**New invoice** on **Memberships → Invoices** composes a manual invoice not linked to a recurring enrollment. Pick a student from the searchable student picker (optional location), set the **issue date** (defaults to today) and **due date** (defaults to issue date + your invoice due-days setting; it tracks the issue date until you edit the due date manually), and build one or more **line items** (description, quantity, unit price - add/remove rows, max 50 items, quantity 1-999). Selecting a plan fills a line item from its current price, and **Copy from plan** prefills from the selected student's active plan when one exists (or the selected plan). The live invoice preview shows billed-to, dates, lines, subtotal, tax and total; **Create invoice** shows the total in its label. Invoice numbers are assigned automatically, tax rate/label are snapshotted from Membership settings at issue time, and validation errors appear inline on the failing field/row (including the location field) and focus jumps to the first invalid field.
 
 ## Recording payments
 
-Open an invoice (click its **#** or the **View** button on the list) and record a payment: amount, date, and method (cash, transfer, terminal, other). The **Record payment** sheet shows the invoice total, amount already paid and remaining balance, offers quick **Full balance**, **Half** (rounded down to exact cents so it can never exceed the balance) and **Other** amount choices, and previews the balance/status after payment. The reference field is optional for cash/card/other but **required for bank transfers** (server- and client-validated, max 120 characters); recent payments are listed in the sheet. The invoice's balance updates and its status reflects paid/partial/overdue. Full payment history is kept on the invoice, and **Download PDF** produces a branded, printable invoice (line items, payment history, balance due).
+Open an invoice (click its **#** or the **View** button on the list) and record a payment: amount, date, and an accessible segmented method radio group (cash, transfer, terminal, other). The **Record payment** sheet shows the invoice total, amount already paid and remaining balance, offers quick **Full balance**, **Half** (rounded down to exact cents so it can never exceed the balance) and **Other** amount choices, and previews the balance/status after payment. The reference field is optional for cash/card/other but **required for bank transfers** (label, help and required state switch for bank transfer; server- and client-validated, max 120 characters); recent payments are listed in the sheet, including when opening it from the invoices list. The invoice's balance updates and its status reflects paid/partial/overdue. Full payment history is kept on the invoice, and **Download PDF** produces a branded, printable invoice (line items, payment history, balance due).
 
 ### Recording several at once
 
@@ -71,9 +71,9 @@ When a batch of members pays the same way (e.g. ten people paid cash at the desk
 
 1. On **Invoices**, tick the checkboxes of the open invoices (use the header checkbox to select all on the page). Only OPEN invoices with a remaining balance can be selected; the sticky selection bar shows the count.
 2. Click **Record payment**.
-3. Choose the method and date, then confirm.
+3. Choose the method and date (segmented method radios; a bank transfer requires a reference, matching the single-payment rule), then confirm.
 
-Each selected invoice is settled for its **full outstanding balance** — a part-paid invoice is topped up to zero. Already-settled invoices are skipped. Every payment is audit-logged individually.
+Each selected invoice is settled for its **full outstanding balance** - a part-paid invoice is topped up to zero. Already-settled invoices are skipped. Every payment is audit-logged individually.
 
 The same selection bar offers **Send reminder** to email every eligible selected invoice at once (ineligible or already-settled ones are skipped and reported).
 

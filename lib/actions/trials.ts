@@ -93,10 +93,6 @@ export async function convertTrialAction(
   const studentId = getField(formData, "studentId");
   const planId = getField(formData, "planId");
   const createFirstInvoice = getField(formData, "createFirstInvoice") === "on";
-  const startDate = parseCalendarDateUtc(getField(formData, "startDate"));
-  if (!startDate) {
-    return { ok: false, message: translate("invalidDate") };
-  }
 
   const current = await prisma.student.findUnique({
     where: { id: studentId },
@@ -125,6 +121,12 @@ export async function convertTrialAction(
   const createInvoiceNow = Boolean(
     canBill && usePlan && createFirstInvoice && plan,
   );
+  const startDate = usePlan
+    ? parseCalendarDateUtc(getField(formData, "startDate"))
+    : null;
+  if (usePlan && !startDate) {
+    return { ok: false, message: translate("invalidDate") };
+  }
 
   let result: ConvertTrialResult = {
     studentId,
@@ -134,7 +136,7 @@ export async function convertTrialAction(
     invoice: null,
   };
 
-  if (usePlan && plan) {
+  if (usePlan && plan && startDate) {
     try {
       const settings = await getMembershipsSettings();
       const period = plan.billingPeriod ?? "MONTHLY";

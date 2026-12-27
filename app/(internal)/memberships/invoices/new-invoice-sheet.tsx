@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useRef, useState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import { CheckCircle2, Copy, Info, Plus, Trash2, X } from "lucide-react";
 
@@ -34,7 +34,11 @@ import {
 import { useActionFeedback } from "@/hooks/use-action-feedback";
 import { useActionSheet } from "@/hooks/use-action-sheet";
 import { localCalendarDateIso } from "@/lib/calendar-date";
-import { addBillingDays, parseCalendarDateUtc } from "@/lib/billing-schedule";
+import {
+  addBillingDays,
+  billingDueDateIso,
+  parseCalendarDateUtc,
+} from "@/lib/billing-schedule";
 import { priceInputSchema } from "@/lib/schemas/membership";
 
 type PlanOption = {
@@ -99,11 +103,48 @@ function NewInvoiceForm({
   const fieldErrors = state && "error" in state ? state.fieldErrors : undefined;
   const fieldError = (field: string) => fieldErrors?.[field];
 
+  useEffect(() => {
+    if (!state || !("error" in state) || !state.fieldErrors) return;
+    const firstField = Object.keys(state.fieldErrors)[0];
+    if (!firstField) return;
+    const fieldIds: Record<string, string> = {
+      studentId: "invoice-student",
+      locationId: "invoice-location",
+      planId: "invoice-plan",
+      issueDate: "invoice-issue",
+      dueDate: "invoice-due",
+      notes: "invoice-notes",
+    };
+    let target: HTMLElement | null = null;
+    if (firstField.startsWith("items.")) {
+      const [, indexPart, part] = firstField.split(".");
+      const itemIndex = Number(indexPart ?? 0);
+      const inputName =
+        part === "quantity"
+          ? "itemQuantity"
+          : part === "unitPrice"
+            ? "itemUnitPrice"
+            : "itemDescription";
+      target =
+        document.querySelectorAll<HTMLElement>(`[name="${inputName}"]`)[
+          itemIndex
+        ] ?? null;
+    } else if (firstField === "items") {
+      target = document.querySelector<HTMLElement>('[name="itemDescription"]');
+    } else {
+      target =
+        document.getElementById(fieldIds[firstField] ?? firstField) ??
+        document.querySelector<HTMLElement>(`[name="${firstField}"]`);
+    }
+    target?.focus();
+  }, [state]);
+
   const nextItemKey = useRef(2);
   const [studentId, setStudentId] = useState("");
   const [planId, setPlanId] = useState("");
   const [issueDate, setIssueDate] = useState(localCalendarDateIso());
   const [dueDate, setDueDate] = useState(defaultDueDate(invoiceDueDays));
+  const [dueDateTouched, setDueDateTouched] = useState(false);
   const [items, setItems] = useState<LineItemDraft[]>([
     { key: 1, description: "", quantity: "1", unitPrice: "" },
   ]);
@@ -241,7 +282,11 @@ function NewInvoiceForm({
                 />
               )}
             </FormField>
-            <FormField label={translate("location")} htmlFor="invoice-location">
+            <FormField
+              label={translate("location")}
+              htmlFor="invoice-location"
+              error={fieldError("locationId")}
+            >
               {(controlProps) => (
                 <Select name="locationId" defaultValue="SCHOOL_WIDE">
                   <SelectTrigger {...controlProps}>
@@ -307,7 +352,13 @@ function NewInvoiceForm({
                 type="date"
                 required
                 value={issueDate}
-                onChange={(event) => setIssueDate(event.target.value)}
+                onChange={(event) => {
+                  const value = event.target.value;
+                  setIssueDate(value);
+                  if (!dueDateTouched) {
+                    setDueDate(billingDueDateIso(value, invoiceDueDays) ?? "");
+                  }
+                }}
               />
             </FormField>
             <FormField
@@ -321,7 +372,10 @@ function NewInvoiceForm({
                 type="date"
                 required
                 value={dueDate}
-                onChange={(event) => setDueDate(event.target.value)}
+                onChange={(event) => {
+                  setDueDate(event.target.value);
+                  setDueDateTouched(true);
+                }}
               />
             </FormField>
           </div>

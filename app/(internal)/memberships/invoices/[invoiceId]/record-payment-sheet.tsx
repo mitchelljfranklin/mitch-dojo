@@ -10,13 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FormField } from "@/components/ui/form-field";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { PaymentMethodField } from "@/components/payment-method-field";
 import {
   Sheet,
   SheetContent,
@@ -29,7 +23,11 @@ import {
   recordPaymentAction,
   type MembershipActionState,
 } from "@/lib/actions/memberships";
-import { PAYMENT_METHODS, priceInputSchema } from "@/lib/schemas/membership";
+import {
+  PAYMENT_METHODS,
+  priceInputSchema,
+  type PaymentMethod,
+} from "@/lib/schemas/membership";
 import { useActionFeedback } from "@/hooks/use-action-feedback";
 import { useActionSheet } from "@/hooks/use-action-sheet";
 
@@ -49,7 +47,6 @@ type RecordPaymentSheetProps = {
   balanceCents: number;
   totalCents?: number;
   paidCents?: number;
-  studentName?: string;
   recentPayments?: RecentPaymentView[];
   triggerVariant?: React.ComponentProps<typeof Button>["variant"];
   triggerSize?: React.ComponentProps<typeof Button>["size"];
@@ -70,7 +67,6 @@ function RecordPaymentForm({
   balanceCents,
   totalCents,
   paidCents,
-  studentName,
   recentPayments,
   onClose,
 }: Pick<
@@ -81,7 +77,6 @@ function RecordPaymentForm({
   | "balanceCents"
   | "totalCents"
   | "paidCents"
-  | "studentName"
   | "recentPayments"
 > & { onClose: () => void }) {
   const translate = useTranslations("Memberships.invoices.record");
@@ -98,7 +93,7 @@ function RecordPaymentForm({
   const [quickChoice, setQuickChoice] = useState<"full" | "half" | "other">(
     "full",
   );
-  const [method, setMethod] = useState("CASH");
+  const [method, setMethod] = useState<PaymentMethod>("CASH");
 
   const formatMoney = (cents: number) => {
     try {
@@ -183,7 +178,6 @@ function RecordPaymentForm({
           number: invoiceNumber,
           total: formatMoney(total),
           paid: formatMoney(paid),
-          ...(studentName ? { student: studentName } : {}),
         })}
       </p>
       <FormField
@@ -232,23 +226,21 @@ function RecordPaymentForm({
           {translate("quickOther")}
         </Button>
       </div>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <FormField label={translate("method")} htmlFor="payment-method">
-          {(controlProps) => (
-            <Select name="method" value={method} onValueChange={setMethod}>
-              <SelectTrigger {...controlProps}>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {PAYMENT_METHODS.map((paymentMethod) => (
-                  <SelectItem key={paymentMethod} value={paymentMethod}>
-                    {translateInvoices(`paymentMethod.${paymentMethod}`)}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          )}
-        </FormField>
+      <div className="grid gap-4 sm:grid-cols-2 sm:items-start">
+        <PaymentMethodField
+          name="method"
+          legend={translate("method")}
+          value={method}
+          options={PAYMENT_METHODS}
+          labels={{
+            CASH: translateInvoices("paymentMethod.CASH"),
+            BANK_TRANSFER: translateInvoices("paymentMethod.BANK_TRANSFER"),
+            CARD_TERMINAL: translateInvoices("paymentMethod.CARD_TERMINAL"),
+            OTHER: translateInvoices("paymentMethod.OTHER"),
+          }}
+          onChange={setMethod}
+          idPrefix="payment-method"
+        />
         <FormField label={translate("date")} htmlFor="payment-date">
           <Input
             id="payment-date"
@@ -379,7 +371,6 @@ export function RecordPaymentSheet({
   balanceCents,
   totalCents,
   paidCents,
-  studentName,
   recentPayments,
   triggerVariant,
   triggerSize,
@@ -424,7 +415,6 @@ export function RecordPaymentSheet({
             balanceCents={balanceCents}
             totalCents={totalCents}
             paidCents={paidCents}
-            studentName={studentName}
             recentPayments={recentPayments}
             onClose={close}
           />

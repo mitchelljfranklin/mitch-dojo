@@ -440,7 +440,6 @@ export default async function InvoiceDetailPage({
                     balanceCents={balanceCents}
                     totalCents={totalCents}
                     paidCents={paidCents}
-                    studentName={`${invoice.student.firstName} ${invoice.student.lastName}`}
                     recentPayments={invoice.payments
                       .slice(0, 3)
                       .map((payment) => ({

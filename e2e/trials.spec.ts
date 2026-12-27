@@ -237,8 +237,18 @@ test.describe("trials", () => {
     // The toast fires when the action resolves — navigating earlier would
     // abort the POST and assert a pre-conversion page.
     await expect(page.getByText(/Trial converted/).first()).toBeVisible();
+    // The result summary stays mounted until Done/close refreshes the pipeline.
+    await expect(
+      dialog.getByText("Conversion complete", { exact: true }),
+    ).toBeVisible();
+    await expect(
+      dialog.getByRole("link", { name: "Open student record" }),
+    ).toBeVisible();
+    await dialog.getByRole("button", { name: "Done" }).click();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
 
-    // The converted lead leaves the open pipeline...
+    // The converted lead leaves the open pipeline after the close refresh.
+    await expect(page.getByRole("row", { name: rowPattern })).toHaveCount(0);
     await page.goto("/trials");
     await expect(page.getByRole("row", { name: rowPattern })).toHaveCount(0);
 

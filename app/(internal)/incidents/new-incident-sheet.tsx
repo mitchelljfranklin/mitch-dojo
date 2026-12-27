@@ -1,6 +1,12 @@
 "use client";
 
-import { useActionState, useCallback, useEffect, useState } from "react";
+import {
+  useActionState,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { useTranslations } from "next-intl";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
@@ -79,6 +85,28 @@ function NewIncidentForm({
   const saved = state !== undefined && "ok" in state && state.ok;
   const [severity, setSeverity] = useState<IncidentSeverityValue>("MINOR");
   const [medicalAttention, setMedicalAttention] = useState(false);
+  const severityButtonsRef = useRef<Array<HTMLButtonElement | null>>([]);
+
+  function handleSeverityKeyDown(
+    event: React.KeyboardEvent<HTMLButtonElement>,
+    index: number,
+  ) {
+    let nextIndex: number | null = null;
+    if (event.key === "ArrowRight" || event.key === "ArrowDown") {
+      nextIndex = (index + 1) % INCIDENT_SEVERITIES.length;
+    } else if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
+      nextIndex =
+        (index - 1 + INCIDENT_SEVERITIES.length) % INCIDENT_SEVERITIES.length;
+    } else if (event.key === "Home") {
+      nextIndex = 0;
+    } else if (event.key === "End") {
+      nextIndex = INCIDENT_SEVERITIES.length - 1;
+    }
+    if (nextIndex === null) return;
+    event.preventDefault();
+    setSeverity(INCIDENT_SEVERITIES[nextIndex]!);
+    severityButtonsRef.current[nextIndex]?.focus();
+  }
 
   return (
     <ActionForm
@@ -200,15 +228,20 @@ function NewIncidentForm({
           aria-labelledby="incident-severity-label"
           className="grid gap-2 sm:grid-cols-3"
         >
-          {INCIDENT_SEVERITIES.map((value) => {
+          {INCIDENT_SEVERITIES.map((value, index) => {
             const selected = severity === value;
             return (
               <button
                 key={value}
+                ref={(node) => {
+                  severityButtonsRef.current[index] = node;
+                }}
                 type="button"
                 role="radio"
                 aria-checked={selected}
+                tabIndex={selected ? 0 : -1}
                 onClick={() => setSeverity(value)}
+                onKeyDown={(event) => handleSeverityKeyDown(event, index)}
                 className={cn(
                   "focus-visible:ring-ring/50 rounded-xl border p-3 text-start text-sm outline-none focus-visible:ring-2",
                   selected

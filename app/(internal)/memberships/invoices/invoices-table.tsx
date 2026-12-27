@@ -19,13 +19,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Link as UiLink } from "@/components/ui/link";
 import { FormField } from "@/components/ui/form-field";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { PaymentMethodField } from "@/components/payment-method-field";
 import {
   Sheet,
   SheetContent,
@@ -53,10 +47,13 @@ import {
   recordBulkPaymentsAction,
   sendInvoiceReminderBulkAction,
 } from "@/lib/actions/memberships";
-import { PAYMENT_METHODS } from "@/lib/schemas/membership";
+import { PAYMENT_METHODS, type PaymentMethod } from "@/lib/schemas/membership";
 import { cn } from "@/lib/utils";
 
-import { RecordPaymentSheet } from "./[invoiceId]/record-payment-sheet";
+import {
+  RecordPaymentSheet,
+  type RecentPaymentView,
+} from "./[invoiceId]/record-payment-sheet";
 import {
   pruneInvoiceSelection,
   toggleInvoiceSelection,
@@ -76,6 +73,7 @@ export type InvoiceRowView = {
   isOverdue: boolean;
   totalCents: number;
   balanceCents: number;
+  recentPayments?: RecentPaymentView[];
 };
 
 function todayIsoDate(): string {
@@ -305,7 +303,7 @@ export function InvoicesTable({
                             0,
                             row.totalCents - row.balanceCents,
                           )}
-                          studentName={row.studentName}
+                          recentPayments={row.recentPayments}
                           triggerVariant="ghost"
                           triggerSize="sm"
                           triggerClassName="h-8 px-2 text-xs"
@@ -438,6 +436,8 @@ function BulkPaymentForm({
   >(recordBulkPaymentsAction, undefined);
   useActionFeedback(state);
   const saved = state !== undefined && "ok" in state && state.ok;
+  const [method, setMethod] = useState<PaymentMethod>("CASH");
+  const bankTransfer = method === "BANK_TRANSFER";
 
   useEffect(() => {
     if (saved) onSuccess();
@@ -448,22 +448,20 @@ function BulkPaymentForm({
       {selectedIds.map((id) => (
         <input key={id} type="hidden" name="invoiceIds" value={id} />
       ))}
-      <FormField label={translate("bulk.method")} htmlFor="bulk-method">
-        {(controlProps) => (
-          <Select name="method" defaultValue="CASH">
-            <SelectTrigger {...controlProps}>
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {PAYMENT_METHODS.map((method) => (
-                <SelectItem key={method} value={method}>
-                  {translate(`paymentMethod.${method}`)}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        )}
-      </FormField>
+      <PaymentMethodField
+        name="method"
+        legend={translate("bulk.method")}
+        value={method}
+        options={PAYMENT_METHODS}
+        labels={{
+          CASH: translate("paymentMethod.CASH"),
+          BANK_TRANSFER: translate("paymentMethod.BANK_TRANSFER"),
+          CARD_TERMINAL: translate("paymentMethod.CARD_TERMINAL"),
+          OTHER: translate("paymentMethod.OTHER"),
+        }}
+        onChange={setMethod}
+        idPrefix="bulk-method"
+      />
       <FormField label={translate("bulk.date")} htmlFor="bulk-paidAt">
         <Input
           id="bulk-paidAt"
@@ -473,12 +471,28 @@ function BulkPaymentForm({
           defaultValue={todayIsoDate()}
         />
       </FormField>
-      <FormField label={translate("bulk.reference")} htmlFor="bulk-reference">
+      <FormField
+        label={
+          bankTransfer
+            ? translate("bulk.referenceRequiredLabel")
+            : translate("bulk.reference")
+        }
+        htmlFor="bulk-reference"
+        helpText={
+          bankTransfer ? translate("bulk.referenceBankHelp") : undefined
+        }
+      >
         <Input
           id="bulk-reference"
           name="reference"
           dir="auto"
+          required={bankTransfer}
           maxLength={120}
+          placeholder={
+            bankTransfer
+              ? translate("bulk.referenceBankPlaceholder")
+              : translate("bulk.referencePlaceholder")
+          }
         />
       </FormField>
       {state && "error" in state ? (

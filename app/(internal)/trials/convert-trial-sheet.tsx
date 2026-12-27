@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useActionState, useEffect, useRef, useState } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import {
   BadgeCheck,
@@ -39,7 +40,7 @@ import {
   type ConvertTrialState,
 } from "@/lib/actions/trials";
 import { useActionFeedback } from "@/hooks/use-action-feedback";
-import { useActionSheet } from "@/hooks/use-action-sheet";
+import { focusMainContent, useActionSheet } from "@/hooks/use-action-sheet";
 import { localCalendarDateIso } from "@/lib/calendar-date";
 import {
   addBillingDays,
@@ -97,12 +98,28 @@ function ConvertTrialForm({
   const [planId, setPlanId] = useState("");
   const [startDate, setStartDate] = useState(localCalendarDateIso());
   const [createFirstInvoice, setCreateFirstInvoice] = useState(false);
+  const router = useRouter();
   const [state, formAction, isPending] = useActionState<
     ConvertTrialState,
     FormData
   >(convertTrialAction, undefined);
-  useActionFeedback(state);
+  useActionFeedback(state, { refresh: false });
   const saved = state !== undefined && state.ok;
+  const savedRef = useRef(false);
+  useEffect(() => {
+    savedRef.current = saved;
+  }, [saved]);
+  // Keep the result summary mounted and interactive until the sheet closes
+  // (the converted row leaves the open pipeline on refresh).
+  useEffect(
+    () => () => {
+      if (savedRef.current) {
+        router.refresh();
+        focusMainContent();
+      }
+    },
+    [router],
+  );
   const selectedPlan = plans.find((plan) => plan.id === planId) ?? null;
 
   const money = (cents: number) => {

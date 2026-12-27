@@ -46,7 +46,6 @@ import {
   enrollmentCsvRowSchema,
   enrollmentSchema,
   invoiceReminderSchema,
-  isValidCalendarDate,
   invoiceSchema,
   membershipPlanSchema,
   paymentSchema,
@@ -802,12 +801,18 @@ async function analyzeEnrollmentCsv(
       continue;
     }
 
-    const startDate =
-      parsed.data.startDate &&
-      isValidIsoDateString(parsed.data.startDate) &&
-      isValidCalendarDate(parsed.data.startDate)
-        ? calendarDateUtcStart(parsed.data.startDate)
-        : today;
+    if (parsed.data.startDate && !isValidIsoDateString(parsed.data.startDate)) {
+      previewRows.push({
+        rowNumber,
+        label,
+        status: "error",
+        messages: [translate("invalidDate", { row: rowNumber })],
+      });
+      continue;
+    }
+    const startDate = parsed.data.startDate
+      ? calendarDateUtcStart(parsed.data.startDate)
+      : today;
     candidates.push({
       rowNumber,
       label,
@@ -916,9 +921,7 @@ export async function commitEnrollmentsImportAction(
       error: translate("problems", {
         summary: translate("summary", { created: 0, skipped: 0 }),
         count: analysis.preview.errors,
-        preview:
-          analysis.preview.rows.find((row) => row.status === "error")
-            ?.messages[0] ?? "",
+        preview: analysis.preview.errorMessages.join(" "),
       }),
     };
   }
@@ -940,14 +943,11 @@ export async function commitEnrollmentsImportAction(
     }
   }
 
-  const previewErrors = analysis.preview.rows
-    .filter((row) => row.status === "error")
-    .map((row) => row.messages[0] ?? "");
   const summary = buildImportSummary({
     created,
     duplicates: analysis.preview.duplicates + skipped,
     failed: analysis.preview.errors + runtimeErrors.length,
-    errors: [...previewErrors, ...runtimeErrors],
+    errors: [...analysis.preview.errorMessages, ...runtimeErrors],
   });
 
   await logAudit(
@@ -998,7 +998,15 @@ export async function recordBulkPaymentsAction(
     if (methodIssue) return { error: translate("invalidMethod") };
     if (dateIssue) return { error: translate("invalidDate") };
     if (referenceIssue) {
-      return { error: translate("referenceTooLong") };
+      const referenceRequired = parsed.error.issues.some(
+        (issue) =>
+          issue.path[0] === "reference" && issue.message.includes("required"),
+      );
+      return {
+        error: translate(
+          referenceRequired ? "referenceRequired" : "referenceTooLong",
+        ),
+      };
     }
     const emptySelection = parsed.error.issues.some(
       (issue) =>

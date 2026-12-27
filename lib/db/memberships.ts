@@ -589,12 +589,7 @@ export async function createInvoice(input: CreateInvoiceInput) {
 }
 
 export type InvoiceListRow = Prisma.InvoiceGetPayload<{
-  include: {
-    student: { select: { id: true; firstName: true; lastName: true } };
-    location: { select: { id: true; name: true } };
-    items: { select: { quantity: true; unitPriceCents: true } };
-    payments: { select: { amountCents: true } };
-  };
+  include: typeof INVOICE_LIST_INCLUDE;
 }> & { financials: InvoiceFinancials; isOverdue: boolean };
 
 export type InvoiceListFilters = {
@@ -639,7 +634,17 @@ const INVOICE_LIST_INCLUDE = {
   student: { select: { id: true, firstName: true, lastName: true } },
   location: { select: { id: true, name: true } },
   items: { select: { quantity: true, unitPriceCents: true } },
-  payments: { select: { amountCents: true } },
+  payments: {
+    select: {
+      id: true,
+      amountCents: true,
+      method: true,
+      reference: true,
+      paidAt: true,
+      recordedBy: { select: { name: true } },
+    },
+    orderBy: { paidAt: "desc" },
+  },
 } satisfies Prisma.InvoiceInclude;
 
 function mapInvoiceRow(

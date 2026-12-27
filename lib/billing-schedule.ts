@@ -53,3 +53,12 @@ export function parseCalendarDateUtc(value: string): Date | null {
   if (parsed.toISOString().slice(0, 10) !== value) return null;
   return parsed;
 }
+
+export function billingDueDateIso(
+  issueDateIso: string,
+  dueDays: number,
+): string | null {
+  const parsed = parseCalendarDateUtc(issueDateIso);
+  if (!parsed) return null;
+  return addBillingDays(parsed, dueDays).toISOString().slice(0, 10);
+}

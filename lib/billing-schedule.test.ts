@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   addBillingDays,
   advanceBillingCycle,
+  billingDueDateIso,
   parseCalendarDateUtc,
 } from "@/lib/billing-schedule";
 
@@ -27,5 +28,11 @@ describe("billing-schedule", () => {
     expect(parseCalendarDateUtc("2026-02-31")).toBeNull();
     expect(parseCalendarDateUtc("27/12/2026")).toBeNull();
     expect(parseCalendarDateUtc("")).toBeNull();
+  });
+
+  it("derives an ISO due date from the issue date and due-days term", () => {
+    expect(billingDueDateIso("2026-12-27", 14)).toBe("2027-01-10");
+    expect(billingDueDateIso("2026-02-31", 14)).toBeNull();
+    expect(billingDueDateIso("", 14)).toBeNull();
   });
 });

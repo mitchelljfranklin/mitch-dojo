@@ -37,6 +37,10 @@ import {
   advanceBillingCycle,
   parseCalendarDateUtc,
 } from "@/lib/billing-schedule";
+import {
+  invoiceTotalWithTaxCents,
+  resolveEnrollPreviewMode,
+} from "@/lib/membership-preview";
 import type { BillingPeriod } from "@/lib/schemas/membership";
 
 type PlanOption = {
@@ -56,6 +60,7 @@ type StudentMembershipsSheetProps = {
   overdueDays: number;
   suspended: boolean;
   suspendAfterDays: number;
+  taxRatePercent?: number;
 };
 
 function EnrollForm({
@@ -66,6 +71,7 @@ function EnrollForm({
   overdueDays,
   suspended,
   suspendAfterDays,
+  taxRatePercent = 0,
   onClose,
 }: StudentMembershipsSheetProps & { onClose: () => void }) {
   const translate = useTranslations("Students.enroll");
@@ -99,12 +105,17 @@ function EnrollForm({
   const dueDate = startDateValue
     ? addBillingDays(startDateValue, invoiceDueDays)
     : null;
-  const recurring = selectedPlan?.planType === "RECURRING";
+  const previewMode = selectedPlan
+    ? resolveEnrollPreviewMode(selectedPlan.planType, startDate)
+    : null;
   const period = (selectedPlan?.billingPeriod ?? "MONTHLY") as BillingPeriod;
   const nextCycle =
-    recurring && startDateValue
+    previewMode === "recurring" && startDateValue
       ? advanceBillingCycle(startDateValue, period)
       : null;
+  const firstInvoiceTotalCents = selectedPlan
+    ? invoiceTotalWithTaxCents(selectedPlan.priceCents, taxRatePercent)
+    : 0;
 
   return (
     <ActionForm
@@ -225,30 +236,48 @@ function EnrollForm({
           title={translate("billingPreviewTitle")}
           icon={<Info className="size-4" />}
         >
-          {recurring && startDateValue && dueDate && nextCycle ? (
+          {previewMode === "recurring" ? (
+            startDateValue && dueDate && nextCycle ? (
+              <div className="flex flex-col gap-1">
+                <p>
+                  {translate("recurringNoInvoiceNow", {
+                    start: dateLabel(startDateValue),
+                  })}
+                </p>
+                <p>
+                  {translate("firstInvoiceAmount", {
+                    amount: money(firstInvoiceTotalCents),
+                  })}
+                </p>
+                <p>
+                  {translate("recurringNextInvoice", {
+                    due: dateLabel(dueDate),
+                    days: invoiceDueDays,
+                    next: dateLabel(nextCycle),
+                  })}
+                </p>
+                {selectedPlan.chargeOnlyWithAttendance ? (
+                  <p>{translate("gatedNote")}</p>
+                ) : null}
+              </div>
+            ) : (
+              <p>{translate("previewInvalidDate")}</p>
+            )
+          ) : previewMode === "invalid-date" ? (
+            <p>{translate("previewInvalidDate")}</p>
+          ) : (
             <div className="flex flex-col gap-1">
               <p>
-                {translate("recurringNoInvoiceNow", {
-                  start: dateLabel(startDateValue),
+                {translate("oneOffNoBilling", {
+                  plan: selectedPlan.name,
                 })}
               </p>
               <p>
-                {translate("recurringNextInvoice", {
-                  due: dateLabel(dueDate),
-                  days: invoiceDueDays,
-                  next: dateLabel(nextCycle),
+                {translate("firstInvoiceAmount", {
+                  amount: money(firstInvoiceTotalCents),
                 })}
               </p>
-              {selectedPlan.chargeOnlyWithAttendance ? (
-                <p>{translate("gatedNote")}</p>
-              ) : null}
             </div>
-          ) : (
-            <p>
-              {translate("oneOffNoBilling", {
-                plan: selectedPlan.name,
-              })}
-            </p>
           )}
         </InfoCallout>
       ) : null}
@@ -304,6 +333,7 @@ export function EnrollStudentSheet({
   overdueDays,
   suspended,
   suspendAfterDays,
+  taxRatePercent = 0,
 }: StudentMembershipsSheetProps) {
   const translate = useTranslations("Students.enroll");
   const { open, setOpen, close, onOpenChange, triggerRef } = useActionSheet();
@@ -334,6 +364,7 @@ export function EnrollStudentSheet({
             overdueDays={overdueDays}
             suspended={suspended}
             suspendAfterDays={suspendAfterDays}
+            taxRatePercent={taxRatePercent}
             onClose={close}
           />
         </SheetContent>

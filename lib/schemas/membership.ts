@@ -68,15 +68,6 @@ export const membershipPlanSchema = z
 
 export type MembershipPlanInput = z.infer<typeof membershipPlanSchema>;
 
-export function isValidCalendarDate(value: string): boolean {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
-  const parsed = new Date(`${value}T00:00:00.000Z`);
-  return (
-    !Number.isNaN(parsed.getTime()) &&
-    parsed.toISOString().slice(0, 10) === value
-  );
-}
-
 export const enrollmentSchema = z.object({
   studentId: z.string().min(1, "Choose a student"),
   planId: z.string().min(1, "Choose a plan"),
@@ -122,6 +113,18 @@ export const invoiceSchema = z
 
 export type InvoiceInput = z.infer<typeof invoiceSchema>;
 
+function requiresBankTransferReference(payment: {
+  method: string;
+  reference: string;
+}): boolean {
+  return (
+    payment.method !== "BANK_TRANSFER" || payment.reference.trim().length > 0
+  );
+}
+
+const BANK_TRANSFER_REFERENCE_MESSAGE =
+  "A reference is required for bank transfers";
+
 export const paymentSchema = z
   .object({
     amount: priceInputSchema.refine((cents) => cents > 0, {
@@ -131,14 +134,10 @@ export const paymentSchema = z
     paidAt: isoDate,
     reference: z.string().trim().max(120).optional().default(""),
   })
-  .refine(
-    (payment) =>
-      payment.method !== "BANK_TRANSFER" || payment.reference.trim().length > 0,
-    {
-      message: "A reference is required for bank transfers",
-      path: ["reference"],
-    },
-  );
+  .refine(requiresBankTransferReference, {
+    message: BANK_TRANSFER_REFERENCE_MESSAGE,
+    path: ["reference"],
+  });
 
 export type PaymentInput = z.infer<typeof paymentSchema>;
 
@@ -155,12 +154,17 @@ export const bulkInvoiceReminderSchema = z.object({
   invoiceIds: bulkInvoiceIdsSchema,
 });
 
-export const bulkPaymentSchema = z.object({
-  invoiceIds: bulkInvoiceIdsSchema,
-  method: z.enum(PAYMENT_METHODS),
-  paidAt: isoDate,
-  reference: z.string().trim().max(120).optional().default(""),
-});
+export const bulkPaymentSchema = z
+  .object({
+    invoiceIds: bulkInvoiceIdsSchema,
+    method: z.enum(PAYMENT_METHODS),
+    paidAt: isoDate,
+    reference: z.string().trim().max(120).optional().default(""),
+  })
+  .refine(requiresBankTransferReference, {
+    message: BANK_TRANSFER_REFERENCE_MESSAGE,
+    path: ["reference"],
+  });
 
 // CSV row for the enrollment import. The student is matched by email (or
 // first + last name) and the plan by exact name; the start date defaults to

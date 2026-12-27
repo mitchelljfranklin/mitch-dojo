@@ -1032,6 +1032,7 @@ export default async function StudentDetailPage({
                     plans={plans}
                     currency={currency}
                     invoiceDueDays={membershipsSettings?.invoiceDueDays ?? 14}
+                    taxRatePercent={membershipsSettings?.taxRatePercent ?? 0}
                     overdueDays={suspensionState.daysOverdue}
                     suspended={suspensionState.suspended}
                     suspendAfterDays={suspensionState.suspendAfterDays}

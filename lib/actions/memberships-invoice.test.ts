@@ -100,6 +100,27 @@ describe("createInvoiceAction", () => {
     });
   });
 
+  it("returns a location field error when the chosen location no longer exists", async () => {
+    mocks.prisma.location.findUnique.mockResolvedValue(null);
+    const result = await createInvoiceAction(
+      undefined,
+      form(
+        {
+          studentId: "s1",
+          issueDate: "2026-12-27",
+          dueDate: "2027-01-10",
+          locationId: "gone",
+        },
+        [{ description: "Fee", quantity: "1", unitPrice: "10.00" }],
+      ),
+    );
+    expect(mocks.createInvoice).not.toHaveBeenCalled();
+    expect(result).toEqual({
+      error: "locationMissing",
+      fieldErrors: { locationId: "locationMissing" },
+    });
+  });
+
   it("creates a manual invoice from items with issue/due dates and no plan", async () => {
     const result = await createInvoiceAction(
       undefined,

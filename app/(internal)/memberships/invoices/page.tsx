@@ -109,6 +109,19 @@ export default async function InvoicesPage({
     isOverdue: invoice.isOverdue,
     totalCents: invoice.financials.totalCents,
     balanceCents: invoice.financials.balanceCents,
+    recentPayments: invoice.payments.slice(0, 3).map((payment) => ({
+      id: payment.id,
+      amountCents: payment.amountCents,
+      method: payment.method,
+      reference: payment.reference,
+      paidAtLabel: formatter.dateTime(payment.paidAt, {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+        timeZone: "UTC",
+      }),
+      recordedByName: payment.recordedBy?.name ?? null,
+    })),
   }));
 
   const hasFilters = Boolean(

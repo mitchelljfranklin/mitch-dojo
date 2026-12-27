@@ -63,6 +63,7 @@ function form(fields: Record<string, string>): FormData {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  mocks.hasPermission.mockReturnValue(true);
   mocks.requirePermission.mockResolvedValue({
     id: "staff-1",
     permissions: ["students:edit", "memberships:edit"],
@@ -94,13 +95,47 @@ beforeEach(() => {
 });
 
 describe("convertTrialAction", () => {
-  it("rejects an invalid start date before converting", async () => {
+  it("rejects an invalid start date when a plan enrollment is requested", async () => {
     const result = await convertTrialAction(
       undefined,
-      form({ studentId: "s1", startDate: "2026-02-31" }),
+      form({ studentId: "s1", planId: "p1", startDate: "2026-02-31" }),
     );
     expect(result).toEqual({ ok: false, message: "invalidDate" });
     expect(mocks.setTrialStage).not.toHaveBeenCalled();
+  });
+
+  it("converts plainly without a start date or billing permission", async () => {
+    mocks.requirePermission.mockResolvedValue({
+      id: "staff-1",
+      permissions: ["students:edit"],
+    });
+    mocks.hasPermission.mockReturnValue(false);
+    const result = await convertTrialAction(
+      undefined,
+      form({ studentId: "s1" }),
+    );
+    expect(result).toMatchObject({
+      ok: true,
+      message: "converted",
+      result: { enrollment: null, invoice: null },
+    });
+    expect(mocks.prisma.membershipPlan.findUnique).not.toHaveBeenCalled();
+    expect(mocks.enrollStudent).not.toHaveBeenCalled();
+    expect(mocks.createInvoice).not.toHaveBeenCalled();
+    expect(mocks.setTrialStage).toHaveBeenCalledWith("s1", "CONVERTED");
+  });
+
+  it("converts plainly when there are no active plans even with billing permission", async () => {
+    const result = await convertTrialAction(
+      undefined,
+      form({ studentId: "s1", planId: "", startDate: "" }),
+    );
+    expect(result).toMatchObject({
+      ok: true,
+      message: "converted",
+      result: { enrollment: null, invoice: null },
+    });
+    expect(mocks.enrollStudent).not.toHaveBeenCalled();
   });
 
   it("uses the start date for enrollment, first invoice due date and next cycle", async () => {

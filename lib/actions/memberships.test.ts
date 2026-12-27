@@ -12,8 +12,11 @@ vi.mock("@/lib/auth", () => ({
   getCurrentUser: async () => ({ id: mocks.actorId }),
 }));
 
-const { recordBulkPaymentsAction, sendInvoiceReminderBulkAction } =
-  await import("./memberships");
+const {
+  recordBulkPaymentsAction,
+  recordPaymentAction,
+  sendInvoiceReminderBulkAction,
+} = await import("./memberships");
 
 function form(values: Record<string, string>, invoiceIds: string[] = []) {
   const data = new FormData();
@@ -83,6 +86,34 @@ describe("recordBulkPaymentsAction validation", () => {
         form({ method: "CASH", paidAt: "2026-02-31" }, ["inv_1"]),
       ),
     ).toEqual({ error: "Enter a valid payment date." });
+  });
+
+  it("requires a reference for bulk bank transfers", async () => {
+    expect(
+      await recordBulkPaymentsAction(
+        undefined,
+        form({ method: "BANK_TRANSFER", paidAt: "2026-12-27", reference: "" }, [
+          "inv_1",
+        ]),
+      ),
+    ).toEqual({ error: "Enter a reference for bank transfers." });
+  });
+});
+
+describe("recordPaymentAction validation", () => {
+  it("requires a bank-transfer reference on the server", async () => {
+    expect(
+      await recordPaymentAction(
+        undefined,
+        form({
+          invoiceId: "inv_1",
+          amount: "10.00",
+          method: "BANK_TRANSFER",
+          paidAt: "2026-12-27",
+          reference: "",
+        }),
+      ),
+    ).toEqual({ error: "Enter a reference for bank transfers." });
   });
 });
 
