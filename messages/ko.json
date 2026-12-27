@@ -390,7 +390,8 @@
       "disciplines": "종목",
       "attendance": "출석",
       "attendanceAria": "{name}의 출석",
-      "belt": "띠"
+      "belt": "띠",
+      "exportSelected": "Export selected"
     },
     "form": {
       "firstName": "이름 *",
@@ -549,7 +550,47 @@
         "EXCUSED": "실례",
         "ABSENT": "결석한"
       },
-      "attendanceRateLabel": "90일 출석률"
+      "attendanceRateLabel": "90일 출석률",
+      "ageAdult": "Adult ({age})",
+      "ageJunior": "Junior ({age})",
+      "tabs": {
+        "aria": "Student record sections",
+        "overview": "Overview",
+        "attendance": "Attendance",
+        "belts": "Belts",
+        "agreements": "Agreements",
+        "incidents": "Incidents",
+        "notes": "Notes"
+      },
+      "medicalAlertTitle": "Medical alert",
+      "medicalAlertNote": "Visible to medical-permitted roles only.",
+      "agreementsAlertTitle": "Agreements need attention",
+      "agreementsAlertSummary": "{unsigned} unsigned · {reSign} need re-signing",
+      "agreementsAlertLink": "Review agreements",
+      "recentAttendanceTitle": "Recent attendance",
+      "recentAttendanceDescription": "Latest attendance sessions for this student.",
+      "viewAllAttendance": "All attendance",
+      "viewSheet": "View sheet",
+      "noAttendance": "No attendance recorded yet.",
+      "noBelts": "No belt promotions recorded yet.",
+      "noAgreements": "No enabled agreement documents.",
+      "noNotes": "No notes recorded yet.",
+      "beltProgressTitle": "Belt progress",
+      "beltProgressDescription": "Next rank by discipline.",
+      "beltCurrentToNext": "{current} → {next}",
+      "unranked": "Unranked",
+      "beltProgressCount": "{current} / {required} trainings",
+      "beltProgressEligible": "Eligible for next rank",
+      "beltProgressMax": "Highest rank on the ladder",
+      "householdPortalTitle": "Household & portal",
+      "portalAccessLabel": "Portal link",
+      "portalLinkActive": "Sent · expires {date}",
+      "portalLinkExpired": "Last link expired {date}",
+      "portalNotSent": "No portal link sent yet",
+      "learningAccountLabel": "Learning account",
+      "learningAccountLinked": "Linked",
+      "learningInvitePending": "Invite pending",
+      "learningAccountNone": "No account"
     },
     "portalLink": {
       "send": "포털 링크 보내기",
@@ -661,7 +702,39 @@
       "errorInvalid": "세대 이름과 유효한 연락처 이메일을 입력하세요.",
       "errorNotFound": "가족을 찾을 수 없습니다.",
       "created": "가구가 생성되었습니다.",
-      "updated": "가구가 업데이트되었습니다."
+      "updated": "가구가 업데이트되었습니다.",
+      "addingToHousehold": "Adding to a household",
+      "addingToHouseholdBody": "This student will join {name}. Blank guardian details are inherited from the household contact.",
+      "searchLabel": "Search",
+      "searchPlaceholder": "Household, contact or student name",
+      "portalStateLabel": "Portal access",
+      "portalStateAria": "Filter households by portal access",
+      "portalStateAll": "All portal states",
+      "portalStateLinked": "Account linked",
+      "portalStatePending": "Invite pending",
+      "portalStateNone": "Not linked",
+      "filter": "Filter",
+      "clearFilters": "Clear filters",
+      "filteredEmpty": "No households match the selected filters.",
+      "addChild": "Add child",
+      "notes": "Household notes",
+      "notesPlaceholder": "Good to know: billing, pickup, or family notes",
+      "outstandingBalance": "Outstanding balance: {amount}",
+      "consentNone": "No agreements configured",
+      "consentCurrent": "Consent current",
+      "consentProgress": "{signed} of {total} signed",
+      "consentReSign": "{count} need re-signing",
+      "portalLinkedBadge": "Account linked",
+      "portalPendingBadge": "Invite pending",
+      "portalNoneBadge": "Portal not linked",
+      "portalLinkLabel": "Portal link",
+      "portalLinkActive": "sent · expires {date}",
+      "portalLinkExpired": "expired {date}",
+      "portalLinkNever": "No portal link sent yet",
+      "memberUnranked": "Unranked",
+      "noMembers": "No students in this household yet.",
+      "inheritanceTitle": "Good to know",
+      "inheritanceBody": "Blank guardian details on sibling students are inherited from the household contact. Changes to the household contact update the family display without overwriting per-student overrides."
     },
     "import": {
       "metaTitle": "학생 가져오기",
@@ -711,6 +784,16 @@
       "alreadyAssigned": "선발된 모든 학생들은 이미 해당 분야를 훈련하고 있습니다.",
       "enrolledAll": "{count, plural, one {등록됨 # 학생 {plan}.} other {등록됨 # 학생 {plan}.}}",
       "enrolledSome": "등록됨 {count} ~의 {total} 학생 {plan} (나머지는 이미 등록되어 있습니다.)"
+    },
+    "segments": {
+      "aria": "Student segments",
+      "all": "All",
+      "active": "Active",
+      "trial": "Trial",
+      "new": "New this month",
+      "newHint": "Joined this calendar month, regardless of status.",
+      "atRisk": "At risk",
+      "atRiskHint": "Active students with no trained attendance in the last 14 days."
     }
   },
   "Classes": {
@@ -1667,12 +1750,19 @@
     "title": "체험",
     "subtitle": "평가판 파이프라인 — 접촉, 일류 및 전환을 통해 리드를 이동합니다.",
     "actions": {
-      "openBooking": "예약 페이지 열기"
+      "openBooking": "예약 페이지 열기",
+      "markContacted": "Mark contacted",
+      "markLost": "Mark lost",
+      "markLostTitle": "Mark trial lost?",
+      "markLostDescription": "{name} will be marked as lost and leave the open pipeline. You can reopen them later.",
+      "markLostConfirm": "Mark lost",
+      "reopen": "Reopen"
     },
     "stats": {
       "open": "공개 평가판",
       "converted": "이번 달에 전환됨",
-      "conversionRate": "전환율"
+      "conversionRate": "전환율",
+      "followUp": "Follow-up due"
     },
     "filters": {
       "all": "모두",
@@ -1700,7 +1790,15 @@
       "apply": "적용하다",
       "noLocation": "위치 없음",
       "days": "{count}디",
-      "emptyFiltered": "이 단계의 체험 신청이 없습니다."
+      "emptyFiltered": "이 단계의 체험 신청이 없습니다.",
+      "bookedFor": "Booked class",
+      "bookedLabel": "Booked",
+      "notBooked": "No class booked",
+      "lastTrained": "Last trained {date}",
+      "neverTrained": "No attendance yet",
+      "noContact": "No contact details",
+      "guardian": "Guardian contact",
+      "guardianName": "Guardian: {name}"
     },
     "convert": {
       "button": "전환하다",
@@ -1718,6 +1816,26 @@
       "converted": "평가판이 변환되었습니다.",
       "convertedEnrolled": "평가판이 변환되어 등록되었습니다.",
       "convertedInvoiced": "평가판이 변환되고 등록되었으며 첫 번째 송장이 생성되었습니다."
+    },
+    "channel": {
+      "email": "Email",
+      "phone": "Phone",
+      "none": "No contact"
+    },
+    "view": {
+      "aria": "Trial view",
+      "list": "List",
+      "board": "Board"
+    },
+    "board": {
+      "emptyColumn": "No leads in this stage."
+    },
+    "followUp": {
+      "title": "Follow-up due",
+      "attended": "{name} attended {days} days ago and is still in First class.",
+      "booked": "{name} booked a class {days} days ago without a recorded attendance.",
+      "joined": "{name} has been in First class for {days} days without a recorded attendance.",
+      "more": "+{count} more"
     }
   },
   "Trainers": {
@@ -1726,7 +1844,8 @@
     "subtitle": "수업을 진행하는 강사입니다. 일부는 직원 계정을 가지고 있을 수도 있습니다.",
     "actions": {
       "viewCourses": "강좌 보기",
-      "schedule": "주간 일정"
+      "schedule": "주간 일정",
+      "verificationTypes": "Verification types"
     },
     "manager": {
       "searchAria": "트레이너 검색",
@@ -1743,7 +1862,29 @@
       "noEmail": "이메일 없음",
       "addTitle": "트레이너 추가",
       "addDescription": "명단에 강사를 추가하세요.",
-      "taught": "{count, plural, one {# 가르친 과정} other {# 가르친 과정}}"
+      "taught": "{count, plural, one {# 가르친 과정} other {# 가르친 과정}}",
+      "readiness": {
+        "needsAttention": "{count, plural, one {# trainer needs verification attention} other {# trainers need verification attention}}",
+        "allClear": "All trainer verifications are up to date.",
+        "summary": "{expired} expired · {expiring} expiring · {missing} missing",
+        "filter": "Show these trainers",
+        "filterActive": "Showing attention only"
+      },
+      "statusFilter": "Status",
+      "statusAll": "All trainers",
+      "statusActive": "Active",
+      "statusInactive": "Inactive",
+      "verificationFilter": "Verifications",
+      "verificationAll": "All verification states",
+      "verificationAttention": "Needs attention",
+      "verificationExpired": "Expired",
+      "verificationExpiring": "Expiring",
+      "verificationMissing": "Missing",
+      "verificationValid": "Up to date",
+      "active": "Active",
+      "linkedAccountEmail": "Linked account: {email}",
+      "noLinkedAccount": "No linked account",
+      "verificationsAction": "Verifications"
     },
     "form": {
       "name": "이름",
@@ -1762,7 +1903,7 @@
       "cancel": "취소",
       "danger": "위험지대",
       "delete": "트레이너 삭제",
-      "deleteHint": "이 트레이너가 가르치는 강좌는 계속 존재하지만 트레이너 할당이 손실됩니다.",
+      "deleteHint": "Courses taught by this trainer stay in place with no trainer assigned. Audit history is preserved. This cannot be undone.",
       "verifications": "검증",
       "created": "트레이너가 생성되었습니다.",
       "updated": "트레이너가 업데이트되었습니다.",
@@ -1807,22 +1948,89 @@
       "invalid": "인증 세부정보를 확인하고 다시 시도하세요.",
       "loadError": "인증 정보를 불러올 수 없습니다.",
       "retry": "다시 시도",
-      "downloadDocument": "서류"
+      "downloadDocument": "서류",
+      "add": "Add",
+      "renew": "Renew",
+      "expiresToday": "expires today",
+      "expiredToday": "expired today",
+      "expiresInDays": "{days, plural, one {expires in # day} other {expires in # days}}",
+      "expiredDaysAgo": "{days, plural, one {expired # day ago} other {expired # days ago}}"
     }
   },
   "Compliance": {
     "metaTitle": "규정 준수",
     "title": "규정 준수",
-    "subtitle": "계약서가 아직 서명을 기다리고 있습니다. 문서는 서명된 적이 없거나 마지막 서명 이후 업데이트된 경우 미해결 문서로 간주됩니다.",
+    "subtitle": "Screening matrix of active and trial students against every enabled agreement document. A document counts as outstanding when it has never been signed, or when the signed version is older than the current one.",
     "stats": {
       "students": "할 일이 있는 학생",
-      "signatures": "뛰어난 서명"
+      "signatures": "뛰어난 서명",
+      "compliant": "Fully compliant",
+      "compliantNote": "of {total} active and trial students",
+      "reSign": "Re-sign required",
+      "reSignNote": "Signed an older version",
+      "unsigned": "Unsigned",
+      "unsignedNote": "Never signed"
     },
     "card": {
       "title": "뛰어난 계약",
       "description": "학생을 열어 종이 서명을 기록하거나 회원 포털에 서명하도록 하세요.",
       "empty": "모든 활동적인 학생은 최신 상태입니다. 쫓을 것이 없습니다.",
       "reSign": " (사직하다)"
+    },
+    "actions": {
+      "export": "Export CSV"
+    },
+    "filters": {
+      "filter": "Filter",
+      "clear": "Clear filters",
+      "search": "Search",
+      "searchPlaceholder": "Student, guardian or location",
+      "location": "Location",
+      "locationAria": "Filter compliance by location",
+      "allLocations": "All locations",
+      "document": "Document",
+      "documentAria": "Filter compliance by document",
+      "allDocuments": "All documents",
+      "status": "Status",
+      "statusAria": "Filter compliance by status",
+      "statusAll": "All statuses",
+      "statusOutstanding": "Outstanding",
+      "statusCompliant": "Fully compliant",
+      "statusReSign": "Re-sign required"
+    },
+    "matrix": {
+      "title": "Compliance matrix",
+      "description": "Showing {students} of {total} active and trial students.",
+      "student": "Student",
+      "version": "v{version}",
+      "minor": "Minor",
+      "guardian": "Guardian: {name}",
+      "noLocation": "No location",
+      "moreLocations": "(+{count} more)",
+      "progress": "{signed} / {total} signed",
+      "select": "Select {name}",
+      "selectAll": "Select all students with outstanding agreements",
+      "cellSigned": "Signed v{version}",
+      "cellReSign": "Re-sign v{signed} → v{active}",
+      "cellUnsigned": "Not signed v{version}",
+      "signedTitle": "Signed v{version} by {name} on {date} (current v{active})",
+      "unsignedTitle": "Not signed against v{version} (never signed)",
+      "recordAria": "Record signature — {document} for {name}",
+      "noDocuments": "No enabled agreement documents. Add one under Admin → Documents.",
+      "noStudents": "No active or trial students to show.",
+      "emptyFiltered": "No students match the selected filters."
+    },
+    "remind": {
+      "button": "Remind selected",
+      "sending": "Sending…",
+      "selected": "{count, plural, one {# selected} other {# selected}}",
+      "clear": "Clear",
+      "noneSelected": "Select at least one student with an outstanding agreement.",
+      "smtp": "Set up email (SMTP) before sending reminders.",
+      "failed": "Reminders could not be sent. Check the email log and try again.",
+      "alreadySent": "Already reminded for this document version.",
+      "noneSent": "No reminders were sent — the selected members are missing an email or have opted out.",
+      "sent": "{sent, plural, one {# reminder sent} other {# reminders sent}} · {skipped} skipped"
     }
   },
   "Incidents": {
@@ -1832,7 +2040,19 @@
     "filters": {
       "open": "열려 있는 ({count})",
       "closed": "닫은",
-      "all": "모두"
+      "all": "모두",
+      "filter": "Filter",
+      "clear": "Clear filters",
+      "search": "Search",
+      "searchPlaceholder": "Title, student or location",
+      "severity": "Severity",
+      "severityAria": "Filter incidents by severity",
+      "allSeverities": "All severities",
+      "location": "Location",
+      "locationAria": "Filter incidents by location",
+      "allLocations": "All locations",
+      "closedCount": "Closed ({count})",
+      "allCount": "All ({count})"
     },
     "bookTitle": "사고 수첩",
     "empty": "기록된 사건이 ​​없습니다.",
@@ -1844,7 +2064,9 @@
       "severity": "심각성",
       "status": "상태",
       "view": "보다",
-      "actions": "작업"
+      "actions": "작업",
+      "reportedBy": "Reported by",
+      "medicalAttention": "Medical attention"
     },
     "severity": {
       "MINOR": "미성년자",
@@ -1869,7 +2091,8 @@
       "treatment": "치료 제공(선택 사항)",
       "medical": "의학적 치료가 필요했습니다",
       "actions": "취한 조치(선택사항)",
-      "invalid": "사건 내용을 확인하신 후 다시 시도해 주세요."
+      "invalid": "사건 내용을 확인하신 후 다시 시도해 주세요.",
+      "time": "Time (optional)"
     },
     "new": {
       "button": "사건 기록",
@@ -1905,9 +2128,59 @@
       "medical": "의학적 주의가 필요함",
       "yes": "예",
       "no": "아니요",
-      "actions": "취해진 조치"
+      "actions": "취해진 조치",
+      "edit": "Edit report",
+      "viewReport": "View report",
+      "occurred": "Occurred",
+      "medicalAttentionBadge": "Medical attention required",
+      "whatTitle": "What happened",
+      "injuryBlockTitle": "Injury & treatment",
+      "notRecorded": "Not recorded",
+      "closingNoteTitle": "Closing note",
+      "closedBy": "Closed by {name} · {date}",
+      "noClosingNote": "No closing note recorded.",
+      "timelineTitle": "Audit timeline",
+      "timelineDescription": "Logged, edited, closed and reopened events with actor and time.",
+      "timeline": {
+        "system": "System",
+        "empty": "No audit entries recorded.",
+        "logged": "Incident logged",
+        "updated": "Report updated",
+        "closed": "Incident closed",
+        "reopened": "사고 재개",
+        "deleted": "Report deleted"
+      },
+      "closeSheet": {
+        "title": "Close incident",
+        "description": "Close \"{title}\" and record the outcome. The closing note is required.",
+        "noteLabel": "Closing note *",
+        "noteHelp": "Summarise the resolution, follow-up or referral.",
+        "notePlaceholder": "e.g. Follow-up complete; guardian notified.",
+        "submit": "Close incident",
+        "closing": "Closing…",
+        "closed": "Incident closed.",
+        "noteRequired": "Enter a closing note before closing the incident.",
+        "alreadyClosed": "이 사고는 이미 종료되었습니다.",
+        "notFound": "Incident not found."
+      }
     },
-    "emptyFiltered": "이 필터와 일치하는 사건이 없습니다."
+    "emptyFiltered": "이 필터와 일치하는 사건이 없습니다.",
+    "actions": {
+      "export": "Export CSV"
+    },
+    "stats": {
+      "open": "Open incidents",
+      "openNote": "{serious} serious",
+      "medical": "Medical attention required",
+      "medicalNote": "Open: {open}",
+      "month": "Total this month",
+      "monthNote": "of {total} all time",
+      "closed": "Closed"
+    },
+    "summary": {
+      "severityMix": "Severity mix"
+    },
+    "bookDescription": "Showing {count} of {total} incidents in the register."
   },
   "Analytics": {
     "metaTitle": "분석",

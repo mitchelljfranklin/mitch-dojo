@@ -8,6 +8,7 @@ import { ActionForm } from "@/components/action-form";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FormField } from "@/components/ui/form-field";
+import { Textarea } from "@/components/ui/textarea";
 import { SubmitButton } from "@/components/ui/submit-button";
 import {
   Sheet,
@@ -79,6 +80,16 @@ function CreateHouseholdForm({ onClose }: { onClose: () => void }) {
           type="tel"
           dir="auto"
           maxLength={40}
+        />
+      </FormField>
+      <FormField label={translate("notes")} htmlFor="household-notes">
+        <Textarea
+          id="household-notes"
+          name="notes"
+          dir="auto"
+          rows={3}
+          maxLength={2000}
+          placeholder={translate("notesPlaceholder")}
         />
       </FormField>
       {state && "error" in state ? (

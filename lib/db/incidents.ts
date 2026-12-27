@@ -2,6 +2,7 @@ import { prisma } from "@/lib/prisma";
 import {
   type IncidentSeverity,
   type IncidentStatus,
+  type Prisma,
 } from "../../prisma/generated/prisma/client";
 
 // Accident book data access. Incidents are optionally tied to a student and a
@@ -27,9 +28,11 @@ export type IncidentListRow = {
   occurredAt: Date;
   severity: IncidentSeverity;
   status: IncidentStatus;
+  medicalAttentionRequired: boolean;
   studentId: string | null;
   studentName: string | null;
   locationName: string | null;
+  reportedByName: string | null;
 };
 
 export type IncidentDetail = {
@@ -44,23 +47,122 @@ export type IncidentDetail = {
   medicalAttentionRequired: boolean;
   actionsTaken: string | null;
   closedAt: Date | null;
+  closingNote: string | null;
   createdAt: Date;
   studentId: string | null;
   studentName: string | null;
   locationId: string | null;
   locationName: string | null;
+  locationAddress: string | null;
   reportedByName: string | null;
 };
 
-export async function listIncidents(filter?: {
+export type IncidentListFilter = {
   status?: IncidentStatus;
-}): Promise<IncidentListRow[]> {
+  severity?: IncidentSeverity;
+  locationId?: string;
+  query?: string;
+};
+
+function buildIncidentWhere(
+  filter?: IncidentListFilter,
+): Prisma.IncidentWhereInput | undefined {
+  const conditions: Prisma.IncidentWhereInput[] = [];
+  if (filter?.status) conditions.push({ status: filter.status });
+  if (filter?.severity) conditions.push({ severity: filter.severity });
+  if (filter?.locationId) {
+    conditions.push({ locationId: filter.locationId });
+  }
+  if (filter?.query) {
+    const term = filter.query;
+    conditions.push({
+      OR: [
+        { title: { contains: term, mode: "insensitive" } },
+        { description: { contains: term, mode: "insensitive" } },
+        {
+          student: {
+            is: {
+              OR: [
+                { firstName: { contains: term, mode: "insensitive" } },
+                { lastName: { contains: term, mode: "insensitive" } },
+              ],
+            },
+          },
+        },
+        {
+          location: {
+            is: { name: { contains: term, mode: "insensitive" } },
+          },
+        },
+      ],
+    });
+  }
+  return conditions.length > 0 ? { AND: conditions } : undefined;
+}
+
+export type IncidentExportRow = {
+  id: string;
+  occurredAt: Date;
+  title: string;
+  studentName: string | null;
+  locationName: string | null;
+  severity: IncidentSeverity;
+  status: IncidentStatus;
+  medicalAttentionRequired: boolean;
+  reportedByName: string | null;
+  description: string;
+  injuryDescription: string | null;
+  treatmentGiven: string | null;
+  actionsTaken: string | null;
+  closedAt: Date | null;
+  closingNote: string | null;
+  createdAt: Date;
+};
+
+export async function exportIncidents(
+  filter?: IncidentListFilter,
+): Promise<IncidentExportRow[]> {
   const rows = await prisma.incident.findMany({
-    where: filter?.status ? { status: filter.status } : undefined,
+    where: buildIncidentWhere(filter),
     orderBy: [{ occurredAt: "desc" }, { createdAt: "desc" }],
     include: {
       student: { select: { firstName: true, lastName: true } },
       location: { select: { name: true } },
+      reportedBy: { select: { name: true } },
+    },
+  });
+  return rows.map((row) => ({
+    id: row.id,
+    occurredAt: row.occurredAt,
+    title: row.title,
+    studentName: row.student
+      ? `${row.student.firstName} ${row.student.lastName}`
+      : null,
+    locationName: row.location?.name ?? null,
+    severity: row.severity,
+    status: row.status,
+    medicalAttentionRequired: row.medicalAttentionRequired,
+    reportedByName: row.reportedBy?.name ?? null,
+    description: row.description,
+    injuryDescription: row.injuryDescription,
+    treatmentGiven: row.treatmentGiven,
+    actionsTaken: row.actionsTaken,
+    closedAt: row.closedAt,
+    closingNote: row.closingNote,
+    createdAt: row.createdAt,
+  }));
+}
+
+export async function listIncidents(
+  filter?: IncidentListFilter,
+): Promise<IncidentListRow[]> {
+  const rows = await prisma.incident.findMany({
+    where: buildIncidentWhere(filter),
+    orderBy: [{ occurredAt: "desc" }, { createdAt: "desc" }],
+    include: {
+      student: { select: { firstName: true, lastName: true } },
+      location: { select: { name: true } },
+      reportedBy: { select: { name: true } },
     },
   });
   return rows.map((row) => ({
@@ -69,12 +171,79 @@ export async function listIncidents(filter?: {
     occurredAt: row.occurredAt,
     severity: row.severity,
     status: row.status,
+    medicalAttentionRequired: row.medicalAttentionRequired,
     studentId: row.studentId,
     studentName: row.student
       ? `${row.student.firstName} ${row.student.lastName}`
       : null,
     locationName: row.location?.name ?? null,
+    reportedByName: row.reportedBy?.name ?? null,
   }));
+}
+
+export type IncidentSummary = {
+  total: number;
+  open: number;
+  closed: number;
+  totalThisMonth: number;
+  medicalAttention: number;
+  openMedicalAttention: number;
+  severity: Record<IncidentSeverity, number>;
+  openSeverity: Record<IncidentSeverity, number>;
+};
+
+export async function getIncidentSummary(
+  now: Date = new Date(),
+): Promise<IncidentSummary> {
+  const monthStart = new Date(Date.UTC(now.getFullYear(), now.getMonth(), 1));
+  const monthEnd = new Date(Date.UTC(now.getFullYear(), now.getMonth() + 1, 1));
+  const incidents = await prisma.incident.findMany({
+    select: {
+      occurredAt: true,
+      severity: true,
+      status: true,
+      medicalAttentionRequired: true,
+    },
+  });
+  const summary: IncidentSummary = {
+    total: incidents.length,
+    open: 0,
+    closed: 0,
+    totalThisMonth: 0,
+    medicalAttention: 0,
+    openMedicalAttention: 0,
+    severity: { MINOR: 0, MODERATE: 0, SERIOUS: 0 },
+    openSeverity: { MINOR: 0, MODERATE: 0, SERIOUS: 0 },
+  };
+  for (const incident of incidents) {
+    if (incident.status === "OPEN") {
+      summary.open += 1;
+      summary.openSeverity[incident.severity] += 1;
+    } else {
+      summary.closed += 1;
+    }
+    if (
+      incident.occurredAt.getTime() >= monthStart.getTime() &&
+      incident.occurredAt.getTime() < monthEnd.getTime()
+    ) {
+      summary.totalThisMonth += 1;
+    }
+    if (incident.medicalAttentionRequired) {
+      summary.medicalAttention += 1;
+      if (incident.status === "OPEN") summary.openMedicalAttention += 1;
+    }
+    summary.severity[incident.severity] += 1;
+  }
+  return summary;
+}
+
+export function listIncidentLocations(): Promise<
+  { id: string; name: string }[]
+> {
+  return prisma.location.findMany({
+    orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
+    select: { id: true, name: true },
+  });
 }
 
 export async function getIncidentDetail(
@@ -84,7 +253,7 @@ export async function getIncidentDetail(
     where: { id: incidentId },
     include: {
       student: { select: { firstName: true, lastName: true } },
-      location: { select: { name: true } },
+      location: { select: { name: true, address: true } },
       reportedBy: { select: { name: true } },
     },
   });
@@ -101,6 +270,7 @@ export async function getIncidentDetail(
     medicalAttentionRequired: row.medicalAttentionRequired,
     actionsTaken: row.actionsTaken,
     closedAt: row.closedAt,
+    closingNote: row.closingNote,
     createdAt: row.createdAt,
     studentId: row.studentId,
     studentName: row.student
@@ -108,6 +278,7 @@ export async function getIncidentDetail(
       : null,
     locationId: row.locationId,
     locationName: row.location?.name ?? null,
+    locationAddress: row.location?.address ?? null,
     reportedByName: row.reportedBy?.name ?? null,
   };
 }
@@ -158,10 +329,16 @@ export async function updateIncident(
 export async function setIncidentStatus(
   incidentId: string,
   status: IncidentStatus,
+  closingNote?: string | null,
 ): Promise<void> {
+  const note = closingNote?.trim() || null;
   await prisma.incident.update({
     where: { id: incidentId },
-    data: { status, closedAt: status === "CLOSED" ? new Date() : null },
+    data: {
+      status,
+      closedAt: status === "CLOSED" ? new Date() : null,
+      closingNote: status === "CLOSED" ? note : null,
+    },
   });
 }
 
@@ -184,9 +361,11 @@ export async function listStudentIncidents(
     occurredAt: row.occurredAt,
     severity: row.severity,
     status: row.status,
+    medicalAttentionRequired: row.medicalAttentionRequired,
     studentId: row.studentId,
     studentName: null,
     locationName: row.location?.name ?? null,
+    reportedByName: null,
   }));
 }
 

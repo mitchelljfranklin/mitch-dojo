@@ -1,6 +1,14 @@
 import { describe, expect, it } from "vitest";
 
-import { incidentFormSchema } from "./incident";
+import {
+  combineIncidentOccurredAt,
+  incidentCloseSchema,
+  incidentFormSchema,
+  incidentHasTime,
+  incidentTimeInputValue,
+  parseIncidentSeverity,
+  parseIncidentStatusFilter,
+} from "./incident";
 
 const BASE = {
   title: "Ankle sprain",
@@ -48,5 +56,52 @@ describe("incidentFormSchema", () => {
     expect(parsed.severity).toBe("SERIOUS");
     expect(parsed.studentId).toBe("stu_1");
     expect(parsed.medicalAttentionRequired).toBe(true);
+  });
+
+  it("accepts an optional time and rejects malformed times", () => {
+    expect(
+      incidentFormSchema.parse({ ...BASE, occurredTime: "19:42" }).occurredTime,
+    ).toBe("19:42");
+    expect(
+      incidentFormSchema.safeParse({ ...BASE, occurredTime: "25:00" }).success,
+    ).toBe(false);
+    expect(incidentFormSchema.parse(BASE).occurredTime).toBe("");
+  });
+});
+
+describe("incidentCloseSchema", () => {
+  it("requires a non-blank closing note", () => {
+    expect(incidentCloseSchema.safeParse({ closingNote: "  " }).success).toBe(
+      false,
+    );
+    expect(
+      incidentCloseSchema.safeParse({ closingNote: "Follow-up complete" })
+        .success,
+    ).toBe(true);
+  });
+});
+
+describe("incident occurrence helpers", () => {
+  it("combines date and optional time using the UTC wall-clock convention", () => {
+    const dateOnly = combineIncidentOccurredAt("2026-12-22", "");
+    expect(dateOnly.toISOString()).toBe("2026-12-22T00:00:00.000Z");
+    expect(incidentHasTime(dateOnly)).toBe(false);
+    expect(incidentTimeInputValue(dateOnly)).toBe("");
+
+    const withTime = combineIncidentOccurredAt("2026-12-22", "19:42");
+    expect(withTime.toISOString()).toBe("2026-12-22T19:42:00.000Z");
+    expect(incidentHasTime(withTime)).toBe(true);
+    expect(incidentTimeInputValue(withTime)).toBe("19:42");
+
+    expect(combineIncidentOccurredAt("2026-12-22", "bad").toISOString()).toBe(
+      "2026-12-22T00:00:00.000Z",
+    );
+  });
+
+  it("parses status and severity filters safely", () => {
+    expect(parseIncidentStatusFilter("OPEN")).toBe("OPEN");
+    expect(parseIncidentStatusFilter("bogus")).toBeUndefined();
+    expect(parseIncidentSeverity("SERIOUS")).toBe("SERIOUS");
+    expect(parseIncidentSeverity("__all__")).toBeUndefined();
   });
 });

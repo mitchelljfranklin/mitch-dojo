@@ -16,7 +16,16 @@ Each student has:
 
 ## The list view
 
-Search by name, email or phone, filter by status, location and discipline, and sort by name. Status summary pills in the table header show the current counts per student status. The table shows each student's home dojo, disciplines, 90-day attendance (when you have analytics access), current belt rank and joined date, with an Edit shortcut per row. Use the **Rows / Cards** toggle to switch between the table and a visual card grid; the preference is remembered in a cookie. Open a student for the full record: profile (with a card-level Edit shortcut) and recent attendance (with a 90-day attendance ring) in the main column, with learner access, memberships/invoices, belt progression, household, locations and health & medical context in the side rail - plus a **Report card** button that downloads a branded PDF (rank per discipline, training summary, balance) for handing to parents.
+Search by name, email or phone, filter by status, location and discipline, and sort by name. Above the filters, one-click **segment chips** carry live counts and are stored in the URL (`?segment=active`, `trial`, `new`, `at-risk`) alongside the other filters:
+
+- **All** — every student record.
+- **Active** / **Trial** — students with that status.
+- **New this month** — students whose joined date falls in the current calendar month, whatever their status.
+- **At risk** — active students with no trained (present or late) attendance in the last 14 days; students who have never trained are measured from their joined date. This is the same rule used by the dashboard retention list.
+
+Status summary pills in the table header show the current counts per student status. The table shows each student's home dojo, disciplines, 90-day attendance (when you have analytics access), current belt rank and joined date, with an explicit **Open** action and an Edit shortcut per row; the card view shows the same belt, attendance and discipline details. Use the **Rows / Cards** toggle to switch between the table and a visual card grid; the preference is remembered in a cookie. Open a student for the full record. The header shows status, an **Adult/Junior age badge** computed from the date of birth when one is recorded, and the student's locations and disciplines, with **Edit** as the primary action. Any medical alert (only for roles with `students:medical`) and an agreements alert for unsigned or re-sign-required documents sit above the record tabs on every view.
+
+The record is split into URL deep-linkable tabs with live counts — **Overview**, **Attendance**, **Belts**, **Agreements**, **Incidents** (only with `incidents:view`) and **Notes** (`/students/<id>?tab=attendance`, etc.). Overview holds the profile and a recent-attendance snapshot; Attendance has the 90-day attendance ring, the most recent 10 attendance rows and the backfill sheet, with a **View sheet** link to the session for roles with `attendance:view` (tab counts show the real total records, not the capped preview); Belts holds promotion history; Agreements holds the compliance card (print form and paper signature sheet); Notes holds student notes and attachments. The sticky side rail shows memberships/invoices, per-discipline **belt progress** (next rank and x / y trainings from the same rules as the progression table), household and portal context (the unexpired/expired portal magic-link state — there is no stored portal account), learning portal accounts and pending invites, locations, and health & medical (gated) — plus a **Report card** button in the header that downloads a branded PDF (rank per discipline, training summary, balance) for handing to parents.
 
 ## Bulk actions
 
@@ -25,6 +34,7 @@ With `students:edit`, the list gains checkboxes and a floating action bar for wo
 - **Set status** — move many students between trial/active/inactive/alumni at once
 - **Assign discipline** — link a discipline to every selected student (existing links are kept)
 - **Enroll in plan** — enroll the selection into a membership plan (requires `memberships:edit`)
+- **Export selected** — download a CSV containing only the selected students (requires `students:view`)
 
 Every action is audit-logged as one entry with the affected students; the bar reports what changed ("Set 2 students to Trial") and the selection clears on success.
 
@@ -49,13 +59,13 @@ Deleting a student removes their photo and attachments from the storage backend 
 
 ## Households
 
-**Households** (sidebar → People, under Students) groups siblings under one family contact (name, email, phone). Click **New household** to add one, and **Edit** on any household to change its name or contact. Assign a student to a household from their **Edit** form; when you do, any **blank** guardian details are inherited from the household, so a new sibling picks up the family contact automatically. The student record shows the household and its other members. Deleting a household leaves the student records intact (they simply become unassigned).
+**Households** (sidebar → People, under Students) groups siblings under one family contact (name, email, phone, and optional household notes). Click **New household** to add one, and **Edit** on any household to change its name, contact details or notes. Assign a student to a household from their **Edit** form, or use **Add child** on a household card to open the new-student form with that household preselected (`/students/new?householdId=...`); when you do, any **blank** guardian details are inherited from the household, so a new sibling picks up the family contact automatically. The student record shows the household and its other members. Deleting a household leaves the student records intact (they simply become unassigned).
 
-**Email portal link** on a household sends one login that shows **every child** in the family (switch between them in the portal). Family-level invoicing remains per student for now.
+Each household card summarises its members (status, belt rank and primary location), the shared outstanding balance across children (positive OPEN invoice balances; visible with `memberships:view`; invoices follow the student's current household assignment, so a student who moves households carries their invoice history to the new household), a consent badge for enabled documents × **active/trial** member signatures matching the compliance matrix (with a re-sign count when any member signed an older version), and — for users with a learning permission — the learner access state (accounts linked, invite pending, or not linked) plus the latest household portal magic-link expiry. Search by household, contact or student name and filter by portal state; both live in the URL (`?q=...&portalState=linked|pending|none`) and the portal-state filter/badges are hidden without a learning permission. **Send portal link** sends one login that shows **every child** in the family (switch between them in the portal). Family-level invoicing remains per student for now; balances are summarised only.
 
 ## CSV import & export
 
-- **Export** — download the current list as CSV (all fields, including address and disciplines).
+- **Export** — download the current filtered list as CSV (all fields, including address and disciplines). The header **Export CSV** action carries the active search, status, location, discipline and segment filters; **Export selected** in the bulk bar exports just the ticked students.
 - **Import** — upload a CSV to create or update students; row-level errors are reported and nothing is silently skipped. See [Importing History](./importing-history).
 
 ## Permissions

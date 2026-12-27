@@ -9,6 +9,7 @@ import {
   deleteTrainerVerification,
   deleteVerificationType,
   getTrainerVerificationView,
+  getVerificationBadges,
   getVerificationSummaries,
   listVerificationTypes,
   saveTrainerVerification,
@@ -174,6 +175,117 @@ describe.skipIf(!hasTestDatabase)("trainer verification records", () => {
     ).toBeNull();
 
     await deleteVerificationType(requiredType.id);
+  });
+});
+
+describe.skipIf(!hasTestDatabase)("verification readiness filtering", () => {
+  it("counts only active required types and keeps active-type chips", async () => {
+    const requiredType = await createVerificationType({
+      name: `Readiness Required ${suffix}`,
+      description: null,
+      required: true,
+      requiresExpiry: true,
+      defaultValidityMonths: null,
+      isActive: true,
+    });
+    const optionalType = await createVerificationType({
+      name: `Readiness Optional ${suffix}`,
+      description: null,
+      required: false,
+      requiresExpiry: true,
+      defaultValidityMonths: null,
+      isActive: true,
+    });
+    const disabledType = await createVerificationType({
+      name: `Readiness Disabled ${suffix}`,
+      description: null,
+      required: true,
+      requiresExpiry: true,
+      defaultValidityMonths: null,
+      isActive: true,
+    });
+    const requiredRecord = await saveTrainerVerification({
+      trainerId,
+      typeId: requiredType.id,
+      referenceNumber: null,
+      issuedAt: daysFromNow(-400),
+      expiresAt: daysFromNow(-10),
+      notes: null,
+      recordedById: null,
+    });
+    const optionalRecord = await saveTrainerVerification({
+      trainerId,
+      typeId: optionalType.id,
+      referenceNumber: null,
+      issuedAt: daysFromNow(-400),
+      expiresAt: daysFromNow(-5),
+      notes: null,
+      recordedById: null,
+    });
+    const disabledRecord = await saveTrainerVerification({
+      trainerId,
+      typeId: disabledType.id,
+      referenceNumber: null,
+      issuedAt: daysFromNow(-400),
+      expiresAt: daysFromNow(-5),
+      notes: null,
+      recordedById: null,
+    });
+    await setVerificationTypeActive(disabledType.id, false);
+    try {
+      const summaries = await getVerificationSummaries(
+        undefined,
+        daysFromNow(0),
+      );
+      const summary = summaries.get(trainerId);
+      expect(summary?.expired).toBe(1);
+      expect(summary?.expiring).toBe(0);
+
+      const badges = await getVerificationBadges(undefined, daysFromNow(0));
+      const trainerBadges = badges.get(trainerId) ?? [];
+      expect(
+        trainerBadges.find((badge) => badge.typeId === optionalType.id)?.status,
+      ).toBe("EXPIRED");
+      expect(
+        trainerBadges.some((badge) => badge.typeId === disabledType.id),
+      ).toBe(false);
+
+      const view = await getTrainerVerificationView(
+        trainerId,
+        undefined,
+        daysFromNow(0),
+      );
+      expect(view.rows.some((row) => row.typeId === optionalType.id)).toBe(
+        true,
+      );
+      expect(view.summary.expired).toBe(1);
+    } finally {
+      await deleteTrainerVerification(requiredRecord.id);
+      await deleteTrainerVerification(optionalRecord.id);
+      await deleteTrainerVerification(disabledRecord.id);
+      await deleteVerificationType(requiredType.id);
+      await deleteVerificationType(optionalType.id);
+      await deleteVerificationType(disabledType.id);
+    }
+  });
+
+  it("keeps inactive trainers out of readiness while still summarising them", async () => {
+    const inactive = await createTrainer({
+      name: `Inactive Sensei ${suffix}`,
+      email: null,
+      phone: null,
+      bio: null,
+      isActive: false,
+      userId: null,
+    });
+    try {
+      const summaries = await getVerificationSummaries();
+      expect(summaries.has(inactive.id)).toBe(true);
+      const badges = await getVerificationBadges();
+      expect(badges.has(inactive.id)).toBe(true);
+    } finally {
+      await deleteTrainer(inactive.id).catch(() => undefined);
+    }
   });
 });
 

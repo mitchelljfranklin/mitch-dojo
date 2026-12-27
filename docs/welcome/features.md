@@ -5,12 +5,14 @@
 - Multi-location enrolment — students train at one or more dojo sites with exactly one **primary (home) dojo**
 - Photos, attachments, guardian and emergency contacts, structured addresses with an org-wide default country
 - Disciplines assignment — a student's rank lives per discipline, globally across all locations teaching it
-- Statuses for the full lifecycle: trial, active, inactive, alumni; CSV import/export for migrating schools
+- **Households** — siblings grouped under one family contact and notes, with guardian-detail inheritance, member/belt summaries, shared outstanding balance, active/trial consent badge, learner-portal access state, and URL-backed search / portal-state filters
+- Student record with deep-linkable tabs (overview, attendance, belts, agreements, incidents, notes), real attendance totals and 90-day rate, belt progress, and household/portal/learning context
+- Statuses for the full lifecycle: trial, active, inactive, alumni; saved list segments (all, active, trial, new this month, at risk), CSV import/export and selected-student export
 
 ## Classes & schedule
 
-- Trainer roster with optional login accounts — guest instructors never need one
-- **Trainer verifications** — school-defined credential types (working-with-children checks, first aid, insurance…) with numbers, expiry dates, scanned documents, status badges, and expiry reminders
+- Trainer roster with optional login accounts, enriched cards (contact, bio, linked account, course count), status and verification filters with a readiness banner, and a direct verifications action — guest instructors never need one
+- **Trainer verifications** — school-defined credential types (working-with-children checks, first aid, insurance…) with numbers, expiry dates, scanned documents, active-type status chips, expiry reminders, and a readiness banner that counts active trainers and required credentials only (optional expiries stay visible without marking attention)
 - Courses tied to exactly one location and one discipline, with recurring weekly training times
 - Sessions auto-generated two weeks ahead, idempotently; a weekly timetable view per location
 - **Calendar breaks**: close a location, or all locations, for a date range (holidays, renovations) — no sessions are generated inside the break and already-scheduled ones are cancelled
@@ -54,8 +56,9 @@
 
 ## Trials & member portal
 
-- Public trial-booking page at `/book` — rate-limited and honeypot-protected, creates a trial student with a chosen class
-- A lead pipeline (New → Contacted → First class → Converted/Lost) with guarded stage transitions and conversion stats
+- Public trial-booking page at `/book` — for yourself or a child (guardian details captured), rate-limited, honeypot-protected and pending-state safe, creates a trial student with a chosen class
+- A lead pipeline (New → Contacted → First class → Converted/Lost) in List or Board view with guarded transitions, quick stage actions and live stage filters; the Convert sheet can enroll into a plan and create the first invoice
+- Follow-up due callout for stale First class leads, automated follow-up emails, booking confirmations, and conversion stats
 - Staff-emailed magic links (hashed tokens, 30-day expiry) to a member portal: progress, belts, upcoming classes, attendance, invoices, and balance — plus digital signing, PDF downloads, self-service contact updates, and email preferences
 
 ## Analytics
@@ -72,9 +75,10 @@
   add/rename/disable/delete documents under Admin → Documents. Saving an
   edit creates a new version and requires members to re-sign
 - Digital signing through the member portal (confirmation + typed name, date recorded) with a staff-recorded paper fallback and printable branded forms
-- **Compliance page** listing every member with an outstanding signature, plus optional scheduler reminders and an optional check-in gate
+- **Compliance matrix** — every active/trial member × enabled agreement with signed / re-sign required / unsigned status cells, version context, filters, CSV export, inline paper-signature recording, and bulk “Remind selected” reminders (SENT dedupe, failed attempts retry manually; scheduler retries failures up to a bounded count)
+- Optional scheduler agreement reminders and an optional check-in gate
 - Health & medical section on the student record (medications, conditions, injuries) gated by a dedicated PHI permission
-- **Incident reports / accident book** — dated, severity-rated incidents optionally linked to a student and location, with open/closed tracking and a per-student history
+- **Incident reports / accident book** — dated, severity-rated incidents optionally linked to a student and location, with summary stats, search/severity/location/status filters, structured detail view, audit timeline (logged/updated/closed/reopened), required closing note, closing-note CSV export, and a per-student history
 
 ## White-label branding
 

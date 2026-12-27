@@ -29,6 +29,8 @@ type RecordSignatureSheetProps = {
   documentId: string;
   documentLabel: string;
   activeVersion: number;
+  compact?: boolean;
+  triggerAriaLabel?: string;
 };
 
 function todayIsoDate(): string {
@@ -43,7 +45,10 @@ function RecordSignatureForm({
   documentId,
   activeVersion,
   onClose,
-}: Omit<RecordSignatureSheetProps, "documentLabel"> & {
+}: Omit<
+  RecordSignatureSheetProps,
+  "documentLabel" | "compact" | "triggerAriaLabel"
+> & {
   onClose: () => void;
 }) {
   const translate = useTranslations("Students.signature");
@@ -116,22 +121,39 @@ export function RecordSignatureSheet({
   documentId,
   documentLabel,
   activeVersion,
+  compact = false,
+  triggerAriaLabel,
 }: RecordSignatureSheetProps) {
   const translate = useTranslations("Students.signature");
   const { open, setOpen, close, onOpenChange, triggerRef } = useActionSheet();
 
   return (
     <>
-      <Button
-        type="button"
-        size="sm"
-        variant="outline"
-        ref={triggerRef}
-        onClick={() => setOpen(true)}
-      >
-        <Pencil aria-hidden="true" className="size-4" />
-        {translate("record")}
-      </Button>
+      {compact ? (
+        <Button
+          type="button"
+          size="sm"
+          variant="ghost"
+          className="h-6 px-1.5"
+          ref={triggerRef}
+          aria-label={triggerAriaLabel ?? translate("record")}
+          title={triggerAriaLabel ?? translate("record")}
+          onClick={() => setOpen(true)}
+        >
+          <Pencil aria-hidden="true" className="size-3.5" />
+        </Button>
+      ) : (
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          ref={triggerRef}
+          onClick={() => setOpen(true)}
+        >
+          <Pencil aria-hidden="true" className="size-4" />
+          {translate("record")}
+        </Button>
+      )}
       <Sheet open={open} onOpenChange={onOpenChange}>
         <SheetContent className="w-full overflow-y-auto sm:max-w-md">
           <SheetHeader>

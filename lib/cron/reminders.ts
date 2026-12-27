@@ -1,19 +1,24 @@
 import { prisma } from "@/lib/prisma";
 import { sendEmail } from "@/lib/email/mailer";
-import { listDocuments } from "@/lib/db/agreements";
+import { agreementReminderDedupKey, listDocuments } from "@/lib/db/agreements";
+import {
+  loadReminderDedupeStates,
+  shouldAttemptReminder,
+} from "@/lib/reminder-dedupe";
 import {
   getCommunicationsSettings,
   getEmailSettings,
   getOrganizationSettings,
 } from "@/lib/settings";
-import { formatDate, formatDateUtc } from "@/lib/utils";
+import { formatDateUtc } from "@/lib/utils";
 import { getTranslations } from "next-intl/server";
 
 // Reminder jobs for the scheduler. Each job is idempotent via NotificationLog
-// dedup keys stored in the assessmentId column: once a key has ANY log row
-// (sent or failed), the reminder is never attempted again — "once per
-// period", safe across scheduler restarts. Failed sends stay visible in the
-// audit/email log for manual follow-up.
+// dedup keys stored in the assessmentId column: once a key has a log row it is
+// treated as handled - "once per period", safe across scheduler restarts
+// (agreement reminders use the shared bounded-retry helper in
+// lib/reminder-dedupe so transient failures retry up to 3 attempts). Failed
+// sends stay visible in the audit/email log for manual follow-up.
 
 // Cap the number of sends (attempts) each reminder job performs per tick so a
 // large dojo can't outrun the 5-minute scheduler interval. Unhandled
@@ -371,7 +376,9 @@ export async function sendTrialFollowUps(
 // One reminder per student per outstanding enabled document. "Outstanding"
 // means unsigned, or signed against an older version (re-sign required), so
 // bumping a document's version re-arms the reminder for everyone. Version
-// based only — no time-based expiry.
+// based only - no time-based expiry. Dedupe states are loaded in one batch;
+// failed sends retry on later ticks up to CRON_REMINDER_MAX_ATTEMPTS (SENT
+// suppresses forever), matching the shared manual/scheduler semantics.
 export async function sendAgreementReminders(): Promise<number> {
   const settings = await getCommunicationsSettings();
   if (!settings.agreementRemindersEnabled) return 0;
@@ -393,37 +400,59 @@ export async function sendAgreementReminders(): Promise<number> {
     },
   });
 
-  let sent = 0;
-  let handled = 0;
+  const candidates: {
+    student: (typeof students)[number];
+    document: (typeof documents)[number];
+    dedupKey: string;
+    recipient: string;
+  }[] = [];
   for (const student of students) {
     if (student.emailOptOut) continue;
     for (const document of documents) {
-      if (handled >= MAX_REMINDER_SENDS_PER_TICK) break;
       const signature = student.agreements.find(
         (row) => row.documentId === document.id,
       );
       if (signature && signature.version === document.version) continue;
-
-      const dedupKey = `agreement-reminder:${student.id}:${document.id}:${document.version}`;
-      if (!(await notYetSent(dedupKey))) continue;
-
       const recipient = resolveRecipient(student);
       if (!recipient) continue;
-
-      handled++;
-      const result = await sendEmail(
+      candidates.push({
+        student,
+        document,
+        dedupKey: agreementReminderDedupKey(
+          student.id,
+          document.id,
+          document.version,
+        ),
         recipient,
-        "agreementReminder",
-        {
-          studentName: `${student.firstName} ${student.lastName}`,
-          documentTitle: document.title,
-          appName,
-        },
-        { assessmentId: dedupKey },
-      );
-      if (result.ok) sent++;
+      });
     }
+  }
+  if (candidates.length === 0) return 0;
+
+  const dedupeStates = await loadReminderDedupeStates(
+    candidates.map((candidate) => candidate.dedupKey),
+  );
+
+  let sent = 0;
+  let handled = 0;
+  for (const candidate of candidates) {
     if (handled >= MAX_REMINDER_SENDS_PER_TICK) break;
+    if (!shouldAttemptReminder(dedupeStates.get(candidate.dedupKey), "cron")) {
+      continue;
+    }
+
+    handled++;
+    const result = await sendEmail(
+      candidate.recipient,
+      "agreementReminder",
+      {
+        studentName: `${candidate.student.firstName} ${candidate.student.lastName}`,
+        documentTitle: candidate.document.title,
+        appName,
+      },
+      { assessmentId: candidate.dedupKey },
+    );
+    if (result.ok) sent++;
   }
   return sent;
 }

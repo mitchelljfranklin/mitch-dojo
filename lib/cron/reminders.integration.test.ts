@@ -432,7 +432,8 @@ describe.skipIf(!hasTestDatabase)("agreement reminders", () => {
     expect(firstLogs).toHaveLength(1);
     expect(firstLogs[0]!.type).toBe("AGREEMENTREMINDER");
 
-    // Second tick: the dedup key exists → no new row.
+    // Failed sends retry on later ticks up to the shared bounded attempt cap
+    // (3 attempts total), then stop so a broken SMTP setup cannot spam.
     await sendAgreementReminders();
     expect(
       (
@@ -440,7 +441,40 @@ describe.skipIf(!hasTestDatabase)("agreement reminders", () => {
           where: { assessmentId: firstKey },
         })
       ).length,
-    ).toBe(1);
+    ).toBe(2);
+    await sendAgreementReminders();
+    expect(
+      (
+        await prisma.notificationLog.findMany({
+          where: { assessmentId: firstKey },
+        })
+      ).length,
+    ).toBe(3);
+    await sendAgreementReminders();
+    expect(
+      (
+        await prisma.notificationLog.findMany({
+          where: { assessmentId: firstKey },
+        })
+      ).length,
+    ).toBe(3);
+
+    // A SENT row suppresses further attempts forever.
+    const sentLog = await prisma.notificationLog.findFirst({
+      where: { assessmentId: firstKey },
+    });
+    await prisma.notificationLog.update({
+      where: { id: sentLog!.id },
+      data: { status: "SENT", errorMessage: null },
+    });
+    await sendAgreementReminders();
+    expect(
+      (
+        await prisma.notificationLog.findMany({
+          where: { assessmentId: firstKey },
+        })
+      ).length,
+    ).toBe(3);
 
     // Editing the document bumps the version, re-arming the reminder.
     await createDocumentVersion({

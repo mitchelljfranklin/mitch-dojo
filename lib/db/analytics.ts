@@ -3,22 +3,17 @@ import {
   TRAINED_STATUSES,
   type AttendanceStatusValue,
 } from "@/lib/schemas/attendance";
+import {
+  addUtcDays as addDays,
+  atRiskStudentWhere,
+  daysSinceLastTrained,
+  isAtRiskStudent,
+  utcMidnightOf,
+} from "@/lib/db/retention";
 
 // Read-only aggregates for the analytics page. Everything is computed from
 // existing rows in JS after one bounded query per concern — the volume of a
 // single dojo makes SQL group-bys unnecessary and keeps the buckets testable.
-
-function utcMidnightOf(date: Date): Date {
-  return new Date(
-    Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()),
-  );
-}
-
-function addDays(date: Date, days: number): Date {
-  const next = new Date(date);
-  next.setUTCDate(next.getUTCDate() + days);
-  return next;
-}
 
 // --------------- overview counters ---------------
 
@@ -301,11 +296,10 @@ export async function getAtRiskStudents(
   now: Date = new Date(),
   locationId?: string,
 ): Promise<AtRiskStudent[]> {
-  const today = utcMidnightOf(now);
-
   const activeStudents = await prisma.student.findMany({
+<<<<<<< HEAD
     where: {
-      status: "ACTIVE",
+      ...atRiskStudentWhere(now, days),
       ...(locationId ? { locations: { some: { locationId } } } : {}),
     },
     select: {
@@ -332,6 +326,16 @@ export async function getAtRiskStudents(
   });
 
   return activeStudents
+    .filter((student) =>
+      isAtRiskStudent(
+        {
+          lastAttendedAt: student.attendance[0]?.session.date ?? null,
+          joinedAt: student.joinedAt,
+        },
+        now,
+        days,
+      ),
+    )
     .map((student) => {
       const lastDate = student.attendance[0]?.session.date ?? null;
       return {
@@ -339,19 +343,13 @@ export async function getAtRiskStudents(
         name: `${student.firstName} ${student.lastName}`,
         photoKey: student.photoKey,
         lastAttendedAt: lastDate,
-        daysSince: lastDate
-          ? Math.floor((today.getTime() - lastDate.getTime()) / 86_400_000)
-          : Math.floor(
-              (today.getTime() - utcMidnightOf(student.joinedAt).getTime()) /
-                86_400_000,
-            ),
+        daysSince: daysSinceLastTrained(lastDate, student.joinedAt, now),
         email: student.email,
         phone: student.phone,
         guardianEmail: student.guardianEmail,
         guardianPhone: student.guardianPhone,
       };
     })
-    .filter((row) => row.daysSince >= days)
     .sort((a, b) => b.daysSince - a.daysSince)
     .slice(0, limit);
 }

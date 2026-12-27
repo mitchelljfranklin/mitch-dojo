@@ -17,6 +17,21 @@ export function utcCalendarDateIso(date: Date): string {
   return date.toISOString().slice(0, 10);
 }
 
+// Real instant of local midnight for the given local calendar day. Use this
+// when comparing against timestamp columns (joinedAt, convertedAt, ...) so
+// day boundaries follow the deployment timezone rather than UTC.
+export function localMidnight(date: Date, offsetDays = 0): Date {
+  return new Date(
+    date.getFullYear(),
+    date.getMonth(),
+    date.getDate() + offsetDays,
+  );
+}
+
+export function localMonthStart(date: Date): Date {
+  return new Date(date.getFullYear(), date.getMonth(), 1);
+}
+
 export function todayCalendarDateUtc(): Date {
   return calendarDateUtcStart(localCalendarDateIso());
 }

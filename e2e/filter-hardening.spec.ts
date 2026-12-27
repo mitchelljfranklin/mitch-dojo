@@ -66,6 +66,35 @@ test.describe("filter hardening", () => {
     await expect(page.getByText("E2E Attend Kid").first()).toBeVisible();
   });
 
+  test("an unknown student segment falls back to all students", async ({
+    page,
+  }) => {
+    await signIn(page);
+    await page.goto("/students?segment=not-a-segment");
+
+    await expectPageRendered(page);
+    await expect(page.getByText("E2E Attend Kid").first()).toBeVisible();
+  });
+
+  test("an unknown incident filter combination degrades safely", async ({
+    page,
+  }) => {
+    await signIn(page);
+    await page.goto("/incidents?status=bogus&severity=bogus&locationId=bogus");
+
+    await expectPageRendered(page);
+  });
+
+  test("student CSV export never falls back to all for empty ids", async ({
+    page,
+  }) => {
+    await signIn(page);
+    const emptyIds = await page.request.get("/api/students/export?ids=");
+    expect(emptyIds.status()).toBe(400);
+    const blankIds = await page.request.get("/api/students/export?ids=%20");
+    expect(blankIds.status()).toBe(400);
+  });
+
   test("client list search stays in sync with the URL", async ({ page }) => {
     await signIn(page);
     await page.goto("/admin/locations?q=main");

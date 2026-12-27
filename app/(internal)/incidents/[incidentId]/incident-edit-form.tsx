@@ -30,6 +30,7 @@ export function IncidentEditForm({
   incidentId,
   title,
   occurredAt,
+  occurredTime,
   severity,
   description,
   injuryDescription,
@@ -44,6 +45,7 @@ export function IncidentEditForm({
   incidentId: string;
   title: string;
   occurredAt: string;
+  occurredTime: string;
   severity: string;
   description: string;
   injuryDescription: string;
@@ -77,7 +79,7 @@ export function IncidentEditForm({
           maxLength={120}
         />
       </FormField>
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-4 sm:grid-cols-3">
         <FormField label={translateForm("date")} htmlFor="occurredAt">
           <Input
             id="occurredAt"
@@ -85,6 +87,14 @@ export function IncidentEditForm({
             type="date"
             defaultValue={occurredAt}
             required
+          />
+        </FormField>
+        <FormField label={translateForm("time")} htmlFor="occurredTime">
+          <Input
+            id="occurredTime"
+            name="occurredTime"
+            type="time"
+            defaultValue={occurredTime}
           />
         </FormField>
         <FormField label={translateForm("severity")} htmlFor="severity">

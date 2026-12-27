@@ -30,8 +30,11 @@ New → Contacted → First class → Converted / Lost
 ```
 
 - **Guarded transitions** — a trial can't skip stages (no New → Converted), keeping the data meaningful for conversion stats.
-- **Stage actions** — record first-class attendance, convert (flips the student to `ACTIVE` with a conversion timestamp), or mark lost.
-- **Conversion stats** — the pipeline header shows how trials are moving.
+- **List / Board views** — the list stays the default; the **Board** toggle (`/trials?view=board`) groups open leads into New, Contacted and First class columns with per-stage counts. Stage chips above the list/board show live counts for every stage (`/trials?stage=FIRST_CLASS`). Both views keep the same filters and actions.
+- **Enriched rows and cards** — each lead shows its stage, days in the pipeline, booked class date (`trialBookedFor`), last trained date, disciplines and locations, and contact details with the contact channel (email or phone) and a guardian marker for child bookings.
+- **Quick stage actions** — one click marks a New lead **Contacted**, **Reopens** a Lost lead into Contacted, and **Mark lost** asks for confirmation before closing the lead; all transitions are audit-logged. The stage dropdown + Apply remains for every guarded transition. The **Convert** sheet on First class stays the richer path (plan enrollment + first invoice).
+- **Follow-up due callout** — First class leads with no progress for the configured follow-up window (Communication settings → `trialFollowUpDaysAfterJoin`, default 3 days) are summarised at the top. The reference date is the most recent trained attendance, else the booked class date, else the join date — derived only from stored timestamps.
+- **Conversion stats** — the side stats show open trials, follow-up due, converted this month and conversion rate.
 
 ## Follow-up emails
 

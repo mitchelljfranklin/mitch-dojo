@@ -390,7 +390,8 @@
       "disciplines": "Disciplinas",
       "attendance": "Asistencia",
       "attendanceAria": "Asistencia de {name}",
-      "belt": "Cinturón"
+      "belt": "Cinturón",
+      "exportSelected": "Export selected"
     },
     "form": {
       "firstName": "Nombre *",
@@ -549,7 +550,47 @@
         "EXCUSED": "Justificado",
         "ABSENT": "Ausente"
       },
-      "attendanceRateLabel": "Tasa de asistencia de 90 días"
+      "attendanceRateLabel": "Tasa de asistencia de 90 días",
+      "ageAdult": "Adult ({age})",
+      "ageJunior": "Junior ({age})",
+      "tabs": {
+        "aria": "Student record sections",
+        "overview": "Overview",
+        "attendance": "Attendance",
+        "belts": "Belts",
+        "agreements": "Agreements",
+        "incidents": "Incidents",
+        "notes": "Notes"
+      },
+      "medicalAlertTitle": "Medical alert",
+      "medicalAlertNote": "Visible to medical-permitted roles only.",
+      "agreementsAlertTitle": "Agreements need attention",
+      "agreementsAlertSummary": "{unsigned} unsigned · {reSign} need re-signing",
+      "agreementsAlertLink": "Review agreements",
+      "recentAttendanceTitle": "Recent attendance",
+      "recentAttendanceDescription": "Latest attendance sessions for this student.",
+      "viewAllAttendance": "All attendance",
+      "viewSheet": "View sheet",
+      "noAttendance": "No attendance recorded yet.",
+      "noBelts": "No belt promotions recorded yet.",
+      "noAgreements": "No enabled agreement documents.",
+      "noNotes": "No notes recorded yet.",
+      "beltProgressTitle": "Belt progress",
+      "beltProgressDescription": "Next rank by discipline.",
+      "beltCurrentToNext": "{current} → {next}",
+      "unranked": "Unranked",
+      "beltProgressCount": "{current} / {required} trainings",
+      "beltProgressEligible": "Eligible for next rank",
+      "beltProgressMax": "Highest rank on the ladder",
+      "householdPortalTitle": "Household & portal",
+      "portalAccessLabel": "Portal link",
+      "portalLinkActive": "Sent · expires {date}",
+      "portalLinkExpired": "Last link expired {date}",
+      "portalNotSent": "No portal link sent yet",
+      "learningAccountLabel": "Learning account",
+      "learningAccountLinked": "Linked",
+      "learningInvitePending": "Invite pending",
+      "learningAccountNone": "No account"
     },
     "portalLink": {
       "send": "Enviar enlace del portal",
@@ -661,7 +702,39 @@
       "errorInvalid": "Introduce un nombre de hogar y un correo de contacto válido.",
       "errorNotFound": "Hogar no encontrado.",
       "created": "Hogar creado.",
-      "updated": "Hogar actualizado."
+      "updated": "Hogar actualizado.",
+      "addingToHousehold": "Adding to a household",
+      "addingToHouseholdBody": "This student will join {name}. Blank guardian details are inherited from the household contact.",
+      "searchLabel": "Search",
+      "searchPlaceholder": "Household, contact or student name",
+      "portalStateLabel": "Portal access",
+      "portalStateAria": "Filter households by portal access",
+      "portalStateAll": "All portal states",
+      "portalStateLinked": "Account linked",
+      "portalStatePending": "Invite pending",
+      "portalStateNone": "Not linked",
+      "filter": "Filter",
+      "clearFilters": "Clear filters",
+      "filteredEmpty": "No households match the selected filters.",
+      "addChild": "Add child",
+      "notes": "Household notes",
+      "notesPlaceholder": "Good to know: billing, pickup, or family notes",
+      "outstandingBalance": "Outstanding balance: {amount}",
+      "consentNone": "No agreements configured",
+      "consentCurrent": "Consent current",
+      "consentProgress": "{signed} of {total} signed",
+      "consentReSign": "{count} need re-signing",
+      "portalLinkedBadge": "Account linked",
+      "portalPendingBadge": "Invite pending",
+      "portalNoneBadge": "Portal not linked",
+      "portalLinkLabel": "Portal link",
+      "portalLinkActive": "sent · expires {date}",
+      "portalLinkExpired": "expired {date}",
+      "portalLinkNever": "No portal link sent yet",
+      "memberUnranked": "Unranked",
+      "noMembers": "No students in this household yet.",
+      "inheritanceTitle": "Good to know",
+      "inheritanceBody": "Blank guardian details on sibling students are inherited from the household contact. Changes to the household contact update the family display without overwriting per-student overrides."
     },
     "import": {
       "metaTitle": "Importar alumnos",
@@ -711,6 +784,16 @@
       "alreadyAssigned": "Todos los alumnos seleccionados ya entrenan esas disciplinas.",
       "enrolledAll": "{count, plural, one {Se inscribió # alumno en {plan}.} other {Se inscribieron # alumnos en {plan}.}}",
       "enrolledSome": "Se inscribieron {count} de {total} alumnos en {plan} (el resto ya estaba inscrito)."
+    },
+    "segments": {
+      "aria": "Student segments",
+      "all": "All",
+      "active": "Active",
+      "trial": "Trial",
+      "new": "New this month",
+      "newHint": "Joined this calendar month, regardless of status.",
+      "atRisk": "At risk",
+      "atRiskHint": "Active students with no trained attendance in the last 14 days."
     }
   },
   "Classes": {
@@ -1667,12 +1750,19 @@
     "title": "Pruebas",
     "subtitle": "Embudo de pruebas — mueve a los interesados por contacto, primera clase y conversión.",
     "actions": {
-      "openBooking": "Abrir página de reservas"
+      "openBooking": "Abrir página de reservas",
+      "markContacted": "Mark contacted",
+      "markLost": "Mark lost",
+      "markLostTitle": "Mark trial lost?",
+      "markLostDescription": "{name} will be marked as lost and leave the open pipeline. You can reopen them later.",
+      "markLostConfirm": "Mark lost",
+      "reopen": "Reopen"
     },
     "stats": {
       "open": "Pruebas abiertas",
       "converted": "Convertidos este mes",
-      "conversionRate": "Tasa de conversión"
+      "conversionRate": "Tasa de conversión",
+      "followUp": "Follow-up due"
     },
     "filters": {
       "all": "Todas",
@@ -1700,7 +1790,15 @@
       "apply": "Aplicar",
       "noLocation": "Sin sede",
       "days": "{count}d",
-      "emptyFiltered": "No hay pruebas en esta etapa."
+      "emptyFiltered": "No hay pruebas en esta etapa.",
+      "bookedFor": "Booked class",
+      "bookedLabel": "Booked",
+      "notBooked": "No class booked",
+      "lastTrained": "Last trained {date}",
+      "neverTrained": "No attendance yet",
+      "noContact": "No contact details",
+      "guardian": "Guardian contact",
+      "guardianName": "Guardian: {name}"
     },
     "convert": {
       "button": "Convertir",
@@ -1718,6 +1816,26 @@
       "converted": "Prueba convertida.",
       "convertedEnrolled": "Prueba convertida e inscrita.",
       "convertedInvoiced": "Prueba convertida, inscrita y primera factura creada."
+    },
+    "channel": {
+      "email": "Email",
+      "phone": "Phone",
+      "none": "No contact"
+    },
+    "view": {
+      "aria": "Trial view",
+      "list": "List",
+      "board": "Board"
+    },
+    "board": {
+      "emptyColumn": "No leads in this stage."
+    },
+    "followUp": {
+      "title": "Follow-up due",
+      "attended": "{name} attended {days} days ago and is still in First class.",
+      "booked": "{name} booked a class {days} days ago without a recorded attendance.",
+      "joined": "{name} has been in First class for {days} days without a recorded attendance.",
+      "more": "+{count} more"
     }
   },
   "Trainers": {
@@ -1726,7 +1844,8 @@
     "subtitle": "Instructores que imparten tus clases. Algunos también pueden tener cuentas de personal.",
     "actions": {
       "viewCourses": "Ver cursos",
-      "schedule": "Horario semanal"
+      "schedule": "Horario semanal",
+      "verificationTypes": "Verification types"
     },
     "manager": {
       "searchAria": "Buscar instructores",
@@ -1743,7 +1862,29 @@
       "noEmail": "Sin correo",
       "addTitle": "Añadir instructor",
       "addDescription": "Añade un instructor a tu plantilla.",
-      "taught": "{count, plural, one {# curso impartido} other {# cursos impartidos}}"
+      "taught": "{count, plural, one {# curso impartido} other {# cursos impartidos}}",
+      "readiness": {
+        "needsAttention": "{count, plural, one {# trainer needs verification attention} other {# trainers need verification attention}}",
+        "allClear": "All trainer verifications are up to date.",
+        "summary": "{expired} expired · {expiring} expiring · {missing} missing",
+        "filter": "Show these trainers",
+        "filterActive": "Showing attention only"
+      },
+      "statusFilter": "Status",
+      "statusAll": "All trainers",
+      "statusActive": "Active",
+      "statusInactive": "Inactive",
+      "verificationFilter": "Verifications",
+      "verificationAll": "All verification states",
+      "verificationAttention": "Needs attention",
+      "verificationExpired": "Expired",
+      "verificationExpiring": "Expiring",
+      "verificationMissing": "Missing",
+      "verificationValid": "Up to date",
+      "active": "Active",
+      "linkedAccountEmail": "Linked account: {email}",
+      "noLinkedAccount": "No linked account",
+      "verificationsAction": "Verifications"
     },
     "form": {
       "name": "Nombre",
@@ -1762,7 +1903,7 @@
       "cancel": "Cancelar",
       "danger": "Zona de peligro",
       "delete": "Eliminar instructor",
-      "deleteHint": "Los cursos impartidos por este instructor se conservan, pero pierden la asignación de instructor.",
+      "deleteHint": "Courses taught by this trainer stay in place with no trainer assigned. Audit history is preserved. This cannot be undone.",
       "verifications": "Verificaciones",
       "created": "Instructor creado.",
       "updated": "Instructor actualizado.",
@@ -1807,22 +1948,89 @@
       "invalid": "Revisa los datos de la verificación e inténtalo de nuevo.",
       "loadError": "No se pudieron cargar las verificaciones.",
       "retry": "Reintentar",
-      "downloadDocument": "Documento"
+      "downloadDocument": "Documento",
+      "add": "Add",
+      "renew": "Renew",
+      "expiresToday": "expires today",
+      "expiredToday": "expired today",
+      "expiresInDays": "{days, plural, one {expires in # day} other {expires in # days}}",
+      "expiredDaysAgo": "{days, plural, one {expired # day ago} other {expired # days ago}}"
     }
   },
   "Compliance": {
     "metaTitle": "Cumplimiento",
     "title": "Cumplimiento",
-    "subtitle": "Acuerdos pendientes de firma. Un documento cuenta como pendiente cuando nunca se ha firmado o cuando se ha actualizado desde la última firma.",
+    "subtitle": "Screening matrix of active and trial students against every enabled agreement document. A document counts as outstanding when it has never been signed, or when the signed version is older than the current one.",
     "stats": {
       "students": "Alumnos con tareas pendientes",
-      "signatures": "Firmas pendientes"
+      "signatures": "Firmas pendientes",
+      "compliant": "Fully compliant",
+      "compliantNote": "of {total} active and trial students",
+      "reSign": "Re-sign required",
+      "reSignNote": "Signed an older version",
+      "unsigned": "Unsigned",
+      "unsignedNote": "Never signed"
     },
     "card": {
       "title": "Acuerdos pendientes",
       "description": "Abre un alumno para registrar una firma en papel o haz que firme en el portal del socio.",
       "empty": "Todos los alumnos activos están al día. Nada que reclamar.",
       "reSign": " (volver a firmar)"
+    },
+    "actions": {
+      "export": "Export CSV"
+    },
+    "filters": {
+      "filter": "Filter",
+      "clear": "Clear filters",
+      "search": "Search",
+      "searchPlaceholder": "Student, guardian or location",
+      "location": "Location",
+      "locationAria": "Filter compliance by location",
+      "allLocations": "All locations",
+      "document": "Document",
+      "documentAria": "Filter compliance by document",
+      "allDocuments": "All documents",
+      "status": "Status",
+      "statusAria": "Filter compliance by status",
+      "statusAll": "All statuses",
+      "statusOutstanding": "Outstanding",
+      "statusCompliant": "Fully compliant",
+      "statusReSign": "Re-sign required"
+    },
+    "matrix": {
+      "title": "Compliance matrix",
+      "description": "Showing {students} of {total} active and trial students.",
+      "student": "Student",
+      "version": "v{version}",
+      "minor": "Minor",
+      "guardian": "Guardian: {name}",
+      "noLocation": "No location",
+      "moreLocations": "(+{count} more)",
+      "progress": "{signed} / {total} signed",
+      "select": "Select {name}",
+      "selectAll": "Select all students with outstanding agreements",
+      "cellSigned": "Signed v{version}",
+      "cellReSign": "Re-sign v{signed} → v{active}",
+      "cellUnsigned": "Not signed v{version}",
+      "signedTitle": "Signed v{version} by {name} on {date} (current v{active})",
+      "unsignedTitle": "Not signed against v{version} (never signed)",
+      "recordAria": "Record signature — {document} for {name}",
+      "noDocuments": "No enabled agreement documents. Add one under Admin → Documents.",
+      "noStudents": "No active or trial students to show.",
+      "emptyFiltered": "No students match the selected filters."
+    },
+    "remind": {
+      "button": "Remind selected",
+      "sending": "Sending…",
+      "selected": "{count, plural, one {# selected} other {# selected}}",
+      "clear": "Clear",
+      "noneSelected": "Select at least one student with an outstanding agreement.",
+      "smtp": "Set up email (SMTP) before sending reminders.",
+      "failed": "Reminders could not be sent. Check the email log and try again.",
+      "alreadySent": "Already reminded for this document version.",
+      "noneSent": "No reminders were sent — the selected members are missing an email or have opted out.",
+      "sent": "{sent, plural, one {# reminder sent} other {# reminders sent}} · {skipped} skipped"
     }
   },
   "Incidents": {
@@ -1832,7 +2040,19 @@
     "filters": {
       "open": "Abiertos ({count})",
       "closed": "Cerrados",
-      "all": "Todos"
+      "all": "Todos",
+      "filter": "Filter",
+      "clear": "Clear filters",
+      "search": "Search",
+      "searchPlaceholder": "Title, student or location",
+      "severity": "Severity",
+      "severityAria": "Filter incidents by severity",
+      "allSeverities": "All severities",
+      "location": "Location",
+      "locationAria": "Filter incidents by location",
+      "allLocations": "All locations",
+      "closedCount": "Closed ({count})",
+      "allCount": "All ({count})"
     },
     "bookTitle": "Libro de accidentes",
     "empty": "No hay incidentes registrados.",
@@ -1844,7 +2064,9 @@
       "severity": "Gravedad",
       "status": "Estado",
       "view": "Ver",
-      "actions": "Acciones"
+      "actions": "Acciones",
+      "reportedBy": "Reported by",
+      "medicalAttention": "Medical attention"
     },
     "severity": {
       "MINOR": "Leve",
@@ -1869,7 +2091,8 @@
       "treatment": "Tratamiento aplicado (opcional)",
       "medical": "Se requirió atención médica",
       "actions": "Acciones tomadas (opcional)",
-      "invalid": "Revisa los datos del incidente e inténtalo de nuevo."
+      "invalid": "Revisa los datos del incidente e inténtalo de nuevo.",
+      "time": "Time (optional)"
     },
     "new": {
       "button": "Registrar incidente",
@@ -1905,9 +2128,59 @@
       "medical": "Atención médica requerida",
       "yes": "Sí",
       "no": "No",
-      "actions": "Acciones tomadas"
+      "actions": "Acciones tomadas",
+      "edit": "Edit report",
+      "viewReport": "View report",
+      "occurred": "Occurred",
+      "medicalAttentionBadge": "Medical attention required",
+      "whatTitle": "What happened",
+      "injuryBlockTitle": "Injury & treatment",
+      "notRecorded": "Not recorded",
+      "closingNoteTitle": "Closing note",
+      "closedBy": "Closed by {name} · {date}",
+      "noClosingNote": "No closing note recorded.",
+      "timelineTitle": "Audit timeline",
+      "timelineDescription": "Logged, edited, closed and reopened events with actor and time.",
+      "timeline": {
+        "system": "System",
+        "empty": "No audit entries recorded.",
+        "logged": "Incident logged",
+        "updated": "Report updated",
+        "closed": "Incident closed",
+        "reopened": "Incidente reabierto",
+        "deleted": "Report deleted"
+      },
+      "closeSheet": {
+        "title": "Close incident",
+        "description": "Close \"{title}\" and record the outcome. The closing note is required.",
+        "noteLabel": "Closing note *",
+        "noteHelp": "Summarise the resolution, follow-up or referral.",
+        "notePlaceholder": "e.g. Follow-up complete; guardian notified.",
+        "submit": "Close incident",
+        "closing": "Closing…",
+        "closed": "Incident closed.",
+        "noteRequired": "Enter a closing note before closing the incident.",
+        "alreadyClosed": "Este incidente ya está cerrado.",
+        "notFound": "Incident not found."
+      }
     },
-    "emptyFiltered": "No hay incidentes que coincidan con este filtro."
+    "emptyFiltered": "No hay incidentes que coincidan con este filtro.",
+    "actions": {
+      "export": "Export CSV"
+    },
+    "stats": {
+      "open": "Open incidents",
+      "openNote": "{serious} serious",
+      "medical": "Medical attention required",
+      "medicalNote": "Open: {open}",
+      "month": "Total this month",
+      "monthNote": "of {total} all time",
+      "closed": "Closed"
+    },
+    "summary": {
+      "severityMix": "Severity mix"
+    },
+    "bookDescription": "Showing {count} of {total} incidents in the register."
   },
   "Analytics": {
     "metaTitle": "Analítica",

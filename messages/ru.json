@@ -390,7 +390,8 @@
       "disciplines": "Дисциплины",
       "attendance": "Посещаемость",
       "attendanceAria": "Посещаемость: {name}",
-      "belt": "Пояс"
+      "belt": "Пояс",
+      "exportSelected": "Export selected"
     },
     "form": {
       "firstName": "Имя *",
@@ -549,7 +550,47 @@
         "EXCUSED": "оправдан",
         "ABSENT": "Отсутствующий"
       },
-      "attendanceRateLabel": "Посещаемость за 90 дней"
+      "attendanceRateLabel": "Посещаемость за 90 дней",
+      "ageAdult": "Adult ({age})",
+      "ageJunior": "Junior ({age})",
+      "tabs": {
+        "aria": "Student record sections",
+        "overview": "Overview",
+        "attendance": "Attendance",
+        "belts": "Belts",
+        "agreements": "Agreements",
+        "incidents": "Incidents",
+        "notes": "Notes"
+      },
+      "medicalAlertTitle": "Medical alert",
+      "medicalAlertNote": "Visible to medical-permitted roles only.",
+      "agreementsAlertTitle": "Agreements need attention",
+      "agreementsAlertSummary": "{unsigned} unsigned · {reSign} need re-signing",
+      "agreementsAlertLink": "Review agreements",
+      "recentAttendanceTitle": "Recent attendance",
+      "recentAttendanceDescription": "Latest attendance sessions for this student.",
+      "viewAllAttendance": "All attendance",
+      "viewSheet": "View sheet",
+      "noAttendance": "No attendance recorded yet.",
+      "noBelts": "No belt promotions recorded yet.",
+      "noAgreements": "No enabled agreement documents.",
+      "noNotes": "No notes recorded yet.",
+      "beltProgressTitle": "Belt progress",
+      "beltProgressDescription": "Next rank by discipline.",
+      "beltCurrentToNext": "{current} → {next}",
+      "unranked": "Unranked",
+      "beltProgressCount": "{current} / {required} trainings",
+      "beltProgressEligible": "Eligible for next rank",
+      "beltProgressMax": "Highest rank on the ladder",
+      "householdPortalTitle": "Household & portal",
+      "portalAccessLabel": "Portal link",
+      "portalLinkActive": "Sent · expires {date}",
+      "portalLinkExpired": "Last link expired {date}",
+      "portalNotSent": "No portal link sent yet",
+      "learningAccountLabel": "Learning account",
+      "learningAccountLinked": "Linked",
+      "learningInvitePending": "Invite pending",
+      "learningAccountNone": "No account"
     },
     "portalLink": {
       "send": "Отправить ссылку на портал",
@@ -661,7 +702,39 @@
       "errorInvalid": "Введите домашнее имя и действительный контактный адрес электронной почты.",
       "errorNotFound": "Домохозяйство не обнаружено.",
       "created": "Домохозяйство создано.",
-      "updated": "Домохозяйство обновлено."
+      "updated": "Домохозяйство обновлено.",
+      "addingToHousehold": "Adding to a household",
+      "addingToHouseholdBody": "This student will join {name}. Blank guardian details are inherited from the household contact.",
+      "searchLabel": "Search",
+      "searchPlaceholder": "Household, contact or student name",
+      "portalStateLabel": "Portal access",
+      "portalStateAria": "Filter households by portal access",
+      "portalStateAll": "All portal states",
+      "portalStateLinked": "Account linked",
+      "portalStatePending": "Invite pending",
+      "portalStateNone": "Not linked",
+      "filter": "Filter",
+      "clearFilters": "Clear filters",
+      "filteredEmpty": "No households match the selected filters.",
+      "addChild": "Add child",
+      "notes": "Household notes",
+      "notesPlaceholder": "Good to know: billing, pickup, or family notes",
+      "outstandingBalance": "Outstanding balance: {amount}",
+      "consentNone": "No agreements configured",
+      "consentCurrent": "Consent current",
+      "consentProgress": "{signed} of {total} signed",
+      "consentReSign": "{count} need re-signing",
+      "portalLinkedBadge": "Account linked",
+      "portalPendingBadge": "Invite pending",
+      "portalNoneBadge": "Portal not linked",
+      "portalLinkLabel": "Portal link",
+      "portalLinkActive": "sent · expires {date}",
+      "portalLinkExpired": "expired {date}",
+      "portalLinkNever": "No portal link sent yet",
+      "memberUnranked": "Unranked",
+      "noMembers": "No students in this household yet.",
+      "inheritanceTitle": "Good to know",
+      "inheritanceBody": "Blank guardian details on sibling students are inherited from the household contact. Changes to the household contact update the family display without overwriting per-student overrides."
     },
     "import": {
       "metaTitle": "Импортировать студентов",
@@ -711,6 +784,16 @@
       "alreadyAssigned": "Все отобранные студенты уже изучают эти дисциплины.",
       "enrolledAll": "{count, plural, one {Зачислен # студент в {plan}.} other {Зачислен # студенты в {plan}.}}",
       "enrolledSome": "Зачислен {count} из {total} студенты в {plan} (остальные уже зачислены)."
+    },
+    "segments": {
+      "aria": "Student segments",
+      "all": "All",
+      "active": "Active",
+      "trial": "Trial",
+      "new": "New this month",
+      "newHint": "Joined this calendar month, regardless of status.",
+      "atRisk": "At risk",
+      "atRiskHint": "Active students with no trained attendance in the last 14 days."
     }
   },
   "Classes": {
@@ -1667,12 +1750,19 @@
     "title": "Пробные занятия",
     "subtitle": "Пробный конвейер — перемещайте потенциальных клиентов посредством контакта, первого класса и конверсии.",
     "actions": {
-      "openBooking": "Открыть страницу бронирования"
+      "openBooking": "Открыть страницу бронирования",
+      "markContacted": "Mark contacted",
+      "markLost": "Mark lost",
+      "markLostTitle": "Mark trial lost?",
+      "markLostDescription": "{name} will be marked as lost and leave the open pipeline. You can reopen them later.",
+      "markLostConfirm": "Mark lost",
+      "reopen": "Reopen"
     },
     "stats": {
       "open": "Открытые испытания",
       "converted": "Преобразовано в этом месяце",
-      "conversionRate": "Коэффициент конверсии"
+      "conversionRate": "Коэффициент конверсии",
+      "followUp": "Follow-up due"
     },
     "filters": {
       "all": "Все",
@@ -1700,7 +1790,15 @@
       "apply": "Применять",
       "noLocation": "Нет местоположения",
       "days": "{count}д",
-      "emptyFiltered": "В этой стадии нет пробных занятий."
+      "emptyFiltered": "В этой стадии нет пробных занятий.",
+      "bookedFor": "Booked class",
+      "bookedLabel": "Booked",
+      "notBooked": "No class booked",
+      "lastTrained": "Last trained {date}",
+      "neverTrained": "No attendance yet",
+      "noContact": "No contact details",
+      "guardian": "Guardian contact",
+      "guardianName": "Guardian: {name}"
     },
     "convert": {
       "button": "Конвертировать",
@@ -1718,6 +1816,26 @@
       "converted": "Пробная версия преобразована.",
       "convertedEnrolled": "Пробная версия преобразована и зарегистрирована.",
       "convertedInvoiced": "Пробная версия преобразована, зарегистрирована и создан первый счет."
+    },
+    "channel": {
+      "email": "Email",
+      "phone": "Phone",
+      "none": "No contact"
+    },
+    "view": {
+      "aria": "Trial view",
+      "list": "List",
+      "board": "Board"
+    },
+    "board": {
+      "emptyColumn": "No leads in this stage."
+    },
+    "followUp": {
+      "title": "Follow-up due",
+      "attended": "{name} attended {days} days ago and is still in First class.",
+      "booked": "{name} booked a class {days} days ago without a recorded attendance.",
+      "joined": "{name} has been in First class for {days} days without a recorded attendance.",
+      "more": "+{count} more"
     }
   },
   "Trainers": {
@@ -1726,7 +1844,8 @@
     "subtitle": "Преподаватели, которые проводят ваши занятия. Некоторые из них также могут иметь учетные записи сотрудников.",
     "actions": {
       "viewCourses": "Посмотреть курсы",
-      "schedule": "Еженедельный график"
+      "schedule": "Еженедельный график",
+      "verificationTypes": "Verification types"
     },
     "manager": {
       "searchAria": "Поиск тренеров",
@@ -1743,7 +1862,29 @@
       "noEmail": "Нет электронной почты",
       "addTitle": "Добавить тренера",
       "addDescription": "Добавьте инструктора в свой список.",
-      "taught": "{count, plural, one {# курс преподавался} other {# преподаваемые курсы}}"
+      "taught": "{count, plural, one {# курс преподавался} other {# преподаваемые курсы}}",
+      "readiness": {
+        "needsAttention": "{count, plural, one {# trainer needs verification attention} other {# trainers need verification attention}}",
+        "allClear": "All trainer verifications are up to date.",
+        "summary": "{expired} expired · {expiring} expiring · {missing} missing",
+        "filter": "Show these trainers",
+        "filterActive": "Showing attention only"
+      },
+      "statusFilter": "Status",
+      "statusAll": "All trainers",
+      "statusActive": "Active",
+      "statusInactive": "Inactive",
+      "verificationFilter": "Verifications",
+      "verificationAll": "All verification states",
+      "verificationAttention": "Needs attention",
+      "verificationExpired": "Expired",
+      "verificationExpiring": "Expiring",
+      "verificationMissing": "Missing",
+      "verificationValid": "Up to date",
+      "active": "Active",
+      "linkedAccountEmail": "Linked account: {email}",
+      "noLinkedAccount": "No linked account",
+      "verificationsAction": "Verifications"
     },
     "form": {
       "name": "Имя",
@@ -1762,7 +1903,7 @@
       "cancel": "Отмена",
       "danger": "Опасная зона",
       "delete": "Удалить тренера",
-      "deleteHint": "Курсы, преподаваемые этим тренером, продолжают существовать, но теряют свое назначение преподавателя.",
+      "deleteHint": "Courses taught by this trainer stay in place with no trainer assigned. Audit history is preserved. This cannot be undone.",
       "verifications": "Проверки",
       "created": "Тренер создан.",
       "updated": "Трейнер обновлен.",
@@ -1807,22 +1948,89 @@
       "invalid": "Проверьте данные проверки и повторите попытку.",
       "loadError": "Не удалось загрузить подтверждения.",
       "retry": "Повторить",
-      "downloadDocument": "Документ"
+      "downloadDocument": "Документ",
+      "add": "Add",
+      "renew": "Renew",
+      "expiresToday": "expires today",
+      "expiredToday": "expired today",
+      "expiresInDays": "{days, plural, one {expires in # day} other {expires in # days}}",
+      "expiredDaysAgo": "{days, plural, one {expired # day ago} other {expired # days ago}}"
     }
   },
   "Compliance": {
     "metaTitle": "Соответствие",
     "title": "Соответствие",
-    "subtitle": "Соглашения все еще ждут подписи. Документ считается невыполненным, если он ни разу не подписывался или был обновлен с момента последней подписи.",
+    "subtitle": "Screening matrix of active and trial students against every enabled agreement document. A document counts as outstanding when it has never been signed, or when the signed version is older than the current one.",
     "stats": {
       "students": "Студенты, у которых есть работа",
-      "signatures": "Выдающиеся подписи"
+      "signatures": "Выдающиеся подписи",
+      "compliant": "Fully compliant",
+      "compliantNote": "of {total} active and trial students",
+      "reSign": "Re-sign required",
+      "reSignNote": "Signed an older version",
+      "unsigned": "Unsigned",
+      "unsignedNote": "Never signed"
     },
     "card": {
       "title": "Невыполненные соглашения",
       "description": "Откройте учащегося, чтобы записать бумажную подпись, или попросите его подписаться на портале для участников.",
       "empty": "Каждый активный студент находится в курсе событий. Не за чем гоняться.",
       "reSign": " (подать в отставку)"
+    },
+    "actions": {
+      "export": "Export CSV"
+    },
+    "filters": {
+      "filter": "Filter",
+      "clear": "Clear filters",
+      "search": "Search",
+      "searchPlaceholder": "Student, guardian or location",
+      "location": "Location",
+      "locationAria": "Filter compliance by location",
+      "allLocations": "All locations",
+      "document": "Document",
+      "documentAria": "Filter compliance by document",
+      "allDocuments": "All documents",
+      "status": "Status",
+      "statusAria": "Filter compliance by status",
+      "statusAll": "All statuses",
+      "statusOutstanding": "Outstanding",
+      "statusCompliant": "Fully compliant",
+      "statusReSign": "Re-sign required"
+    },
+    "matrix": {
+      "title": "Compliance matrix",
+      "description": "Showing {students} of {total} active and trial students.",
+      "student": "Student",
+      "version": "v{version}",
+      "minor": "Minor",
+      "guardian": "Guardian: {name}",
+      "noLocation": "No location",
+      "moreLocations": "(+{count} more)",
+      "progress": "{signed} / {total} signed",
+      "select": "Select {name}",
+      "selectAll": "Select all students with outstanding agreements",
+      "cellSigned": "Signed v{version}",
+      "cellReSign": "Re-sign v{signed} → v{active}",
+      "cellUnsigned": "Not signed v{version}",
+      "signedTitle": "Signed v{version} by {name} on {date} (current v{active})",
+      "unsignedTitle": "Not signed against v{version} (never signed)",
+      "recordAria": "Record signature — {document} for {name}",
+      "noDocuments": "No enabled agreement documents. Add one under Admin → Documents.",
+      "noStudents": "No active or trial students to show.",
+      "emptyFiltered": "No students match the selected filters."
+    },
+    "remind": {
+      "button": "Remind selected",
+      "sending": "Sending…",
+      "selected": "{count, plural, one {# selected} other {# selected}}",
+      "clear": "Clear",
+      "noneSelected": "Select at least one student with an outstanding agreement.",
+      "smtp": "Set up email (SMTP) before sending reminders.",
+      "failed": "Reminders could not be sent. Check the email log and try again.",
+      "alreadySent": "Already reminded for this document version.",
+      "noneSent": "No reminders were sent — the selected members are missing an email or have opted out.",
+      "sent": "{sent, plural, one {# reminder sent} other {# reminders sent}} · {skipped} skipped"
     }
   },
   "Incidents": {
@@ -1832,7 +2040,19 @@
     "filters": {
       "open": "Открыть ({count})",
       "closed": "Закрыто",
-      "all": "Все"
+      "all": "Все",
+      "filter": "Filter",
+      "clear": "Clear filters",
+      "search": "Search",
+      "searchPlaceholder": "Title, student or location",
+      "severity": "Severity",
+      "severityAria": "Filter incidents by severity",
+      "allSeverities": "All severities",
+      "location": "Location",
+      "locationAria": "Filter incidents by location",
+      "allLocations": "All locations",
+      "closedCount": "Closed ({count})",
+      "allCount": "All ({count})"
     },
     "bookTitle": "Книга несчастных случаев",
     "empty": "Происшествий не зафиксировано.",
@@ -1844,7 +2064,9 @@
       "severity": "Серьезность",
       "status": "Статус",
       "view": "Вид",
-      "actions": "Действия"
+      "actions": "Действия",
+      "reportedBy": "Reported by",
+      "medicalAttention": "Medical attention"
     },
     "severity": {
       "MINOR": "Незначительный",
@@ -1869,7 +2091,8 @@
       "treatment": "Проведенное лечение (по желанию)",
       "medical": "Требовалась медицинская помощь",
       "actions": "Предпринятые действия (необязательно)",
-      "invalid": "Проверьте сведения об инциденте и повторите попытку."
+      "invalid": "Проверьте сведения об инциденте и повторите попытку.",
+      "time": "Time (optional)"
     },
     "new": {
       "button": "Записать инцидент",
@@ -1905,9 +2128,59 @@
       "medical": "Требуется медицинская помощь",
       "yes": "Да",
       "no": "Нет",
-      "actions": "Предпринятые действия"
+      "actions": "Предпринятые действия",
+      "edit": "Edit report",
+      "viewReport": "View report",
+      "occurred": "Occurred",
+      "medicalAttentionBadge": "Medical attention required",
+      "whatTitle": "What happened",
+      "injuryBlockTitle": "Injury & treatment",
+      "notRecorded": "Not recorded",
+      "closingNoteTitle": "Closing note",
+      "closedBy": "Closed by {name} · {date}",
+      "noClosingNote": "No closing note recorded.",
+      "timelineTitle": "Audit timeline",
+      "timelineDescription": "Logged, edited, closed and reopened events with actor and time.",
+      "timeline": {
+        "system": "System",
+        "empty": "No audit entries recorded.",
+        "logged": "Incident logged",
+        "updated": "Report updated",
+        "closed": "Incident closed",
+        "reopened": "Инцидент открыт повторно",
+        "deleted": "Report deleted"
+      },
+      "closeSheet": {
+        "title": "Close incident",
+        "description": "Close \"{title}\" and record the outcome. The closing note is required.",
+        "noteLabel": "Closing note *",
+        "noteHelp": "Summarise the resolution, follow-up or referral.",
+        "notePlaceholder": "e.g. Follow-up complete; guardian notified.",
+        "submit": "Close incident",
+        "closing": "Closing…",
+        "closed": "Incident closed.",
+        "noteRequired": "Enter a closing note before closing the incident.",
+        "alreadyClosed": "Этот инцидент уже закрыт.",
+        "notFound": "Incident not found."
+      }
     },
-    "emptyFiltered": "Нет инцидентов, соответствующих этому фильтру."
+    "emptyFiltered": "Нет инцидентов, соответствующих этому фильтру.",
+    "actions": {
+      "export": "Export CSV"
+    },
+    "stats": {
+      "open": "Open incidents",
+      "openNote": "{serious} serious",
+      "medical": "Medical attention required",
+      "medicalNote": "Open: {open}",
+      "month": "Total this month",
+      "monthNote": "of {total} all time",
+      "closed": "Closed"
+    },
+    "summary": {
+      "severityMix": "Severity mix"
+    },
+    "bookDescription": "Showing {count} of {total} incidents in the register."
   },
   "Analytics": {
     "metaTitle": "Аналитика",

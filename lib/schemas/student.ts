@@ -20,6 +20,40 @@ export function parseStudentStatus(
   return STUDENT_STATUSES.find((status) => status === value);
 }
 
+// Saved one-click segments above the students list. "new" is based on joinedAt
+// within the current calendar month regardless of status; "at-risk" mirrors
+// the analytics retention predicate (ACTIVE, no trained attendance in 14 days).
+export const STUDENT_SEGMENTS = [
+  "all",
+  "active",
+  "trial",
+  "new",
+  "at-risk",
+] as const;
+
+export type StudentSegment = (typeof STUDENT_SEGMENTS)[number];
+
+export function parseStudentSegment(value: string | undefined): StudentSegment {
+  return STUDENT_SEGMENTS.find((segment) => segment === value) ?? "all";
+}
+
+export const STUDENT_DETAIL_TABS = [
+  "overview",
+  "attendance",
+  "belts",
+  "agreements",
+  "incidents",
+  "notes",
+] as const;
+
+export type StudentDetailTab = (typeof STUDENT_DETAIL_TABS)[number];
+
+export function parseStudentDetailTab(
+  value: string | undefined,
+): StudentDetailTab {
+  return STUDENT_DETAIL_TABS.find((tab) => tab === value) ?? "overview";
+}
+
 export const STUDENT_STATUS_LABELS: Record<
   (typeof STUDENT_STATUSES)[number],
   string

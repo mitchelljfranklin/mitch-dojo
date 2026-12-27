@@ -7,7 +7,9 @@ import {
   createStudent,
   deleteStudent,
   exportAllStudents,
+  exportStudents,
   getStudent,
+  getStudentSegmentCounts,
   getStudentStatusCounts,
   listStudents,
   setStudentLocations,
@@ -250,6 +252,88 @@ describe.skipIf(!hasTestDatabase)("students data layer", () => {
     const disciplineIds = byDiscipline.students.map((student) => student.id);
     expect(disciplineIds).toContain(mainOnly);
     expect(disciplineIds).not.toContain(onlyNorth);
+  });
+
+  it("filters saved segments and exports only the requested students", async () => {
+    const activeId = await createStudent({
+      firstName: "Segment",
+      lastName: `Active${suffix}`,
+      email: null,
+      phone: null,
+      dateOfBirth: null,
+      emergencyContactName: null,
+      emergencyContactPhone: null,
+      guardianName: null,
+      guardianEmail: null,
+      guardianPhone: null,
+      guardianRelationship: null,
+      medicalMedications: null,
+      medicalConditions: null,
+      medicalInjuries: null,
+      addressLine: null,
+      city: null,
+      state: null,
+      postcode: null,
+      country: null,
+      status: "ACTIVE",
+      notes: null,
+      locationIds: [mainDojoId],
+      primaryLocationId: mainDojoId,
+      disciplineIds: [],
+    });
+    const trialId = await createStudent({
+      firstName: "Segment",
+      lastName: `Trial${suffix}`,
+      email: null,
+      phone: null,
+      dateOfBirth: null,
+      emergencyContactName: null,
+      emergencyContactPhone: null,
+      guardianName: null,
+      guardianEmail: null,
+      guardianPhone: null,
+      guardianRelationship: null,
+      medicalMedications: null,
+      medicalConditions: null,
+      medicalInjuries: null,
+      addressLine: null,
+      city: null,
+      state: null,
+      postcode: null,
+      country: null,
+      status: "TRIAL",
+      notes: null,
+      locationIds: [mainDojoId],
+      primaryLocationId: mainDojoId,
+      disciplineIds: [],
+    });
+
+    const activeSegment = await listStudents({ segment: "active" });
+    const activeIds = activeSegment.students.map((student) => student.id);
+    expect(activeIds).toContain(activeId);
+    expect(activeIds).not.toContain(trialId);
+
+    const newSegment = await listStudents({ segment: "new" });
+    const newIds = newSegment.students.map((student) => student.id);
+    expect(newIds).toContain(activeId);
+    expect(newIds).toContain(trialId);
+
+    const exported = await exportStudents({ ids: [activeId] });
+    expect(exported.map((row) => row.id)).toEqual([activeId]);
+
+    const exportedBySegment = await exportStudents({
+      filters: { segment: "trial" },
+    });
+    const trialExportedIds = exportedBySegment.map((row) => row.id);
+    expect(trialExportedIds).toContain(trialId);
+    expect(trialExportedIds).not.toContain(activeId);
+
+    const beforeCounts = await getStudentSegmentCounts();
+    expect(beforeCounts.all).toBeGreaterThanOrEqual(2);
+    expect(beforeCounts.newThisMonth).toBeGreaterThanOrEqual(2);
+
+    await deleteStudent(activeId);
+    await deleteStudent(trialId);
   });
 
   it("counts active students joined in the current month", async () => {

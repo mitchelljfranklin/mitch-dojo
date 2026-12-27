@@ -13,7 +13,55 @@ export const INCIDENT_SEVERITY_LABELS: Record<
   SERIOUS: "Serious",
 };
 
+export type IncidentSeverityValue = (typeof INCIDENT_SEVERITIES)[number];
+
 export const INCIDENT_STATUSES = ["OPEN", "CLOSED"] as const;
+
+export type IncidentStatusValue = (typeof INCIDENT_STATUSES)[number];
+
+export function parseIncidentStatusFilter(
+  value: string | undefined,
+): IncidentStatusValue | undefined {
+  return INCIDENT_STATUSES.find((status) => status === value);
+}
+
+export function parseIncidentSeverity(
+  value: string | undefined,
+): IncidentSeverityValue | undefined {
+  return INCIDENT_SEVERITIES.find((severity) => severity === value);
+}
+
+const INCIDENT_TIME_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+// Occurrence timestamps keep the existing convention: UTC midnight for a
+// date-only report, or UTC wall-clock for the optional time-of-day (formatted
+// with timeZone: "UTC" everywhere so the dojo wall-clock reads back exactly).
+export function incidentHasTime(date: Date): boolean {
+  return (
+    date.getUTCHours() !== 0 ||
+    date.getUTCMinutes() !== 0 ||
+    date.getUTCSeconds() !== 0
+  );
+}
+
+export function combineIncidentOccurredAt(
+  date: string,
+  time?: string | null,
+): Date {
+  const trimmed = (time ?? "").trim();
+  const safeTime =
+    trimmed.length > 0 && INCIDENT_TIME_PATTERN.test(trimmed)
+      ? trimmed
+      : "00:00";
+  return new Date(`${date}T${safeTime}:00.000Z`);
+}
+
+export function incidentTimeInputValue(date: Date): string {
+  if (!incidentHasTime(date)) return "";
+  return `${String(date.getUTCHours()).padStart(2, "0")}:${String(
+    date.getUTCMinutes(),
+  ).padStart(2, "0")}`;
+}
 
 // Sentinel used by the create/edit selects for "no student/location" (Radix
 // Select cannot use an empty string value).
@@ -46,6 +94,17 @@ export const incidentFormSchema = z.object({
     .refine(isValidIsoDateString, {
       message: "Enter a valid date (YYYY-MM-DD)",
     }),
+  occurredTime: z
+    .string()
+    .trim()
+    .optional()
+    .default("")
+    .refine(
+      (value) => value.length === 0 || INCIDENT_TIME_PATTERN.test(value),
+      {
+        message: "Enter a valid time (HH:MM)",
+      },
+    ),
   studentId: optionalId,
   locationId: optionalId,
   severity: z.enum(INCIDENT_SEVERITIES).default("MINOR"),
@@ -61,3 +120,13 @@ export const incidentFormSchema = z.object({
 });
 
 export type IncidentFormInput = z.infer<typeof incidentFormSchema>;
+
+export const incidentCloseSchema = z.object({
+  closingNote: z
+    .string()
+    .trim()
+    .min(1, "Enter a closing note")
+    .max(2000, "Keep the closing note to 2000 characters or fewer"),
+});
+
+export type IncidentCloseInput = z.infer<typeof incidentCloseSchema>;

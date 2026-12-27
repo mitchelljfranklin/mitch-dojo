@@ -3,6 +3,7 @@ import { getTranslations } from "next-intl/server";
 import type { Metadata } from "next";
 import { Users } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
+import { InfoCallout } from "@/components/info-callout";
 import { SectionCard } from "@/components/section-card";
 import { StudentForm } from "@/components/student-form";
 import { createStudentAction } from "@/lib/actions/students";
@@ -45,6 +46,14 @@ export default async function NewStudentPage({
     listHouseholdOptions(),
     getOrganizationSettings(),
   ]);
+  const defaultHouseholdId = households.some(
+    (household) => household.id === query.householdId,
+  )
+    ? query.householdId
+    : undefined;
+  const selectedHousehold = households.find(
+    (household) => household.id === defaultHouseholdId,
+  );
 
   return (
     <div className="flex flex-col gap-6">
@@ -59,6 +68,16 @@ export default async function NewStudentPage({
         title={translate("actions.new")}
         description={translate("form.createDescription")}
       />
+      {selectedHousehold ? (
+        <InfoCallout
+          tone="info"
+          title={translate("households.addingToHousehold")}
+        >
+          {translate("households.addingToHouseholdBody", {
+            name: selectedHousehold.name,
+          })}
+        </InfoCallout>
+      ) : null}
       <SectionCard title={translate("form.detailsTitle")}>
         <div className="max-w-3xl">
           <StudentForm
@@ -73,6 +92,7 @@ export default async function NewStudentPage({
               PERMISSIONS.STUDENTS_MEDICAL,
             )}
             defaultStatus={defaultStatus}
+            defaultHouseholdId={defaultHouseholdId}
           />
         </div>
       </SectionCard>

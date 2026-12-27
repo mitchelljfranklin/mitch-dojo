@@ -390,7 +390,8 @@
       "disciplines": "अनुशासन",
       "attendance": "उपस्थिति",
       "attendanceAria": "{name} की उपस्थिति",
-      "belt": "बेल्ट"
+      "belt": "बेल्ट",
+      "exportSelected": "Export selected"
     },
     "form": {
       "firstName": "पहला नाम *",
@@ -549,7 +550,47 @@
         "EXCUSED": "माफ़",
         "ABSENT": "अनुपस्थित"
       },
-      "attendanceRateLabel": "90 दिनों की उपस्थिति दर"
+      "attendanceRateLabel": "90 दिनों की उपस्थिति दर",
+      "ageAdult": "Adult ({age})",
+      "ageJunior": "Junior ({age})",
+      "tabs": {
+        "aria": "Student record sections",
+        "overview": "Overview",
+        "attendance": "Attendance",
+        "belts": "Belts",
+        "agreements": "Agreements",
+        "incidents": "Incidents",
+        "notes": "Notes"
+      },
+      "medicalAlertTitle": "Medical alert",
+      "medicalAlertNote": "Visible to medical-permitted roles only.",
+      "agreementsAlertTitle": "Agreements need attention",
+      "agreementsAlertSummary": "{unsigned} unsigned · {reSign} need re-signing",
+      "agreementsAlertLink": "Review agreements",
+      "recentAttendanceTitle": "Recent attendance",
+      "recentAttendanceDescription": "Latest attendance sessions for this student.",
+      "viewAllAttendance": "All attendance",
+      "viewSheet": "View sheet",
+      "noAttendance": "No attendance recorded yet.",
+      "noBelts": "No belt promotions recorded yet.",
+      "noAgreements": "No enabled agreement documents.",
+      "noNotes": "No notes recorded yet.",
+      "beltProgressTitle": "Belt progress",
+      "beltProgressDescription": "Next rank by discipline.",
+      "beltCurrentToNext": "{current} → {next}",
+      "unranked": "Unranked",
+      "beltProgressCount": "{current} / {required} trainings",
+      "beltProgressEligible": "Eligible for next rank",
+      "beltProgressMax": "Highest rank on the ladder",
+      "householdPortalTitle": "Household & portal",
+      "portalAccessLabel": "Portal link",
+      "portalLinkActive": "Sent · expires {date}",
+      "portalLinkExpired": "Last link expired {date}",
+      "portalNotSent": "No portal link sent yet",
+      "learningAccountLabel": "Learning account",
+      "learningAccountLinked": "Linked",
+      "learningInvitePending": "Invite pending",
+      "learningAccountNone": "No account"
     },
     "portalLink": {
       "send": "पोर्टल लिंक भेजें",
@@ -661,7 +702,39 @@
       "errorInvalid": "घर का नाम और वैध संपर्क ईमेल दर्ज करें।",
       "errorNotFound": "घर नहीं मिला.",
       "created": "घर बनाया गया.",
-      "updated": "घरेलू अद्यतन."
+      "updated": "घरेलू अद्यतन.",
+      "addingToHousehold": "Adding to a household",
+      "addingToHouseholdBody": "This student will join {name}. Blank guardian details are inherited from the household contact.",
+      "searchLabel": "Search",
+      "searchPlaceholder": "Household, contact or student name",
+      "portalStateLabel": "Portal access",
+      "portalStateAria": "Filter households by portal access",
+      "portalStateAll": "All portal states",
+      "portalStateLinked": "Account linked",
+      "portalStatePending": "Invite pending",
+      "portalStateNone": "Not linked",
+      "filter": "Filter",
+      "clearFilters": "Clear filters",
+      "filteredEmpty": "No households match the selected filters.",
+      "addChild": "Add child",
+      "notes": "Household notes",
+      "notesPlaceholder": "Good to know: billing, pickup, or family notes",
+      "outstandingBalance": "Outstanding balance: {amount}",
+      "consentNone": "No agreements configured",
+      "consentCurrent": "Consent current",
+      "consentProgress": "{signed} of {total} signed",
+      "consentReSign": "{count} need re-signing",
+      "portalLinkedBadge": "Account linked",
+      "portalPendingBadge": "Invite pending",
+      "portalNoneBadge": "Portal not linked",
+      "portalLinkLabel": "Portal link",
+      "portalLinkActive": "sent · expires {date}",
+      "portalLinkExpired": "expired {date}",
+      "portalLinkNever": "No portal link sent yet",
+      "memberUnranked": "Unranked",
+      "noMembers": "No students in this household yet.",
+      "inheritanceTitle": "Good to know",
+      "inheritanceBody": "Blank guardian details on sibling students are inherited from the household contact. Changes to the household contact update the family display without overwriting per-student overrides."
     },
     "import": {
       "metaTitle": "छात्रों को आयात करें",
@@ -711,6 +784,16 @@
       "alreadyAssigned": "सभी चयनित छात्र पहले से ही उन विषयों का प्रशिक्षण लेते हैं।",
       "enrolledAll": "{count, plural, one {दाखिला लिया # में छात्र {plan}.} other {दाखिला लिया # में छात्र {plan}.}}",
       "enrolledSome": "दाखिला लिया {count} का {total} में छात्र {plan} (बाकी पहले से ही नामांकित थे)।"
+    },
+    "segments": {
+      "aria": "Student segments",
+      "all": "All",
+      "active": "Active",
+      "trial": "Trial",
+      "new": "New this month",
+      "newHint": "Joined this calendar month, regardless of status.",
+      "atRisk": "At risk",
+      "atRiskHint": "Active students with no trained attendance in the last 14 days."
     }
   },
   "Classes": {
@@ -1667,12 +1750,19 @@
     "title": "परीक्षण",
     "subtitle": "परीक्षण पाइपलाइन - स्थानांतरण संपर्क, प्रथम श्रेणी और रूपांतरण के माध्यम से आगे बढ़ता है।",
     "actions": {
-      "openBooking": "बुकिंग पेज खोलें"
+      "openBooking": "बुकिंग पेज खोलें",
+      "markContacted": "Mark contacted",
+      "markLost": "Mark lost",
+      "markLostTitle": "Mark trial lost?",
+      "markLostDescription": "{name} will be marked as lost and leave the open pipeline. You can reopen them later.",
+      "markLostConfirm": "Mark lost",
+      "reopen": "Reopen"
     },
     "stats": {
       "open": "खुला परीक्षण",
       "converted": "इसी माह परिवर्तित हुआ",
-      "conversionRate": "रूपांतरण दर"
+      "conversionRate": "रूपांतरण दर",
+      "followUp": "Follow-up due"
     },
     "filters": {
       "all": "सभी",
@@ -1700,7 +1790,15 @@
       "apply": "आवेदन करना",
       "noLocation": "कोई स्थान नहीं",
       "days": "{count}डी",
-      "emptyFiltered": "इस चरण में कोई ट्रायल नहीं।"
+      "emptyFiltered": "इस चरण में कोई ट्रायल नहीं।",
+      "bookedFor": "Booked class",
+      "bookedLabel": "Booked",
+      "notBooked": "No class booked",
+      "lastTrained": "Last trained {date}",
+      "neverTrained": "No attendance yet",
+      "noContact": "No contact details",
+      "guardian": "Guardian contact",
+      "guardianName": "Guardian: {name}"
     },
     "convert": {
       "button": "बदलना",
@@ -1718,6 +1816,26 @@
       "converted": "परीक्षण परिवर्तित.",
       "convertedEnrolled": "परीक्षण परिवर्तित और नामांकित।",
       "convertedInvoiced": "परीक्षण परिवर्तित, नामांकित, और पहला चालान बनाया गया।"
+    },
+    "channel": {
+      "email": "Email",
+      "phone": "Phone",
+      "none": "No contact"
+    },
+    "view": {
+      "aria": "Trial view",
+      "list": "List",
+      "board": "Board"
+    },
+    "board": {
+      "emptyColumn": "No leads in this stage."
+    },
+    "followUp": {
+      "title": "Follow-up due",
+      "attended": "{name} attended {days} days ago and is still in First class.",
+      "booked": "{name} booked a class {days} days ago without a recorded attendance.",
+      "joined": "{name} has been in First class for {days} days without a recorded attendance.",
+      "more": "+{count} more"
     }
   },
   "Trainers": {
@@ -1726,7 +1844,8 @@
     "subtitle": "प्रशिक्षक जो आपकी कक्षाएं चलाते हैं। कुछ के पास स्टाफ खाते भी हो सकते हैं।",
     "actions": {
       "viewCourses": "पाठ्यक्रम देखें",
-      "schedule": "साप्ताहिक सूची"
+      "schedule": "साप्ताहिक सूची",
+      "verificationTypes": "Verification types"
     },
     "manager": {
       "searchAria": "प्रशिक्षक खोजें",
@@ -1743,7 +1862,29 @@
       "noEmail": "कोई ईमेल नहीं",
       "addTitle": "प्रशिक्षक जोड़ें",
       "addDescription": "अपने रोस्टर में एक प्रशिक्षक जोड़ें।",
-      "taught": "{count, plural, one {# पाठ्यक्रम पढ़ाया गया} other {# पाठ्यक्रम पढ़ाया गया}}"
+      "taught": "{count, plural, one {# पाठ्यक्रम पढ़ाया गया} other {# पाठ्यक्रम पढ़ाया गया}}",
+      "readiness": {
+        "needsAttention": "{count, plural, one {# trainer needs verification attention} other {# trainers need verification attention}}",
+        "allClear": "All trainer verifications are up to date.",
+        "summary": "{expired} expired · {expiring} expiring · {missing} missing",
+        "filter": "Show these trainers",
+        "filterActive": "Showing attention only"
+      },
+      "statusFilter": "Status",
+      "statusAll": "All trainers",
+      "statusActive": "Active",
+      "statusInactive": "Inactive",
+      "verificationFilter": "Verifications",
+      "verificationAll": "All verification states",
+      "verificationAttention": "Needs attention",
+      "verificationExpired": "Expired",
+      "verificationExpiring": "Expiring",
+      "verificationMissing": "Missing",
+      "verificationValid": "Up to date",
+      "active": "Active",
+      "linkedAccountEmail": "Linked account: {email}",
+      "noLinkedAccount": "No linked account",
+      "verificationsAction": "Verifications"
     },
     "form": {
       "name": "नाम",
@@ -1762,7 +1903,7 @@
       "cancel": "रद्द करना",
       "danger": "खतरा क्षेत्र",
       "delete": "प्रशिक्षक हटाएँ",
-      "deleteHint": "इस प्रशिक्षक द्वारा पढ़ाए गए पाठ्यक्रम विद्यमान रहते हैं लेकिन उनका प्रशिक्षक कार्यभार समाप्त हो जाता है।",
+      "deleteHint": "Courses taught by this trainer stay in place with no trainer assigned. Audit history is preserved. This cannot be undone.",
       "verifications": "सत्यापन",
       "created": "प्रशिक्षक बनाया गया.",
       "updated": "ट्रेनर अपडेट किया गया.",
@@ -1807,22 +1948,89 @@
       "invalid": "सत्यापन विवरण जांचें और पुनः प्रयास करें।",
       "loadError": "सत्यापन लोड नहीं हो सके।",
       "retry": "पुनः प्रयास करें",
-      "downloadDocument": "दस्तावेज़"
+      "downloadDocument": "दस्तावेज़",
+      "add": "Add",
+      "renew": "Renew",
+      "expiresToday": "expires today",
+      "expiredToday": "expired today",
+      "expiresInDays": "{days, plural, one {expires in # day} other {expires in # days}}",
+      "expiredDaysAgo": "{days, plural, one {expired # day ago} other {expired # days ago}}"
     }
   },
   "Compliance": {
     "metaTitle": "अनुपालन",
     "title": "अनुपालन",
-    "subtitle": "समझौते अभी भी हस्ताक्षर की प्रतीक्षा में हैं। कोई दस्तावेज़ तब बकाया माना जाता है जब उस पर कभी हस्ताक्षर नहीं किया गया हो, या जब उसे अंतिम हस्ताक्षर के बाद अद्यतन किया गया हो।",
+    "subtitle": "Screening matrix of active and trial students against every enabled agreement document. A document counts as outstanding when it has never been signed, or when the signed version is older than the current one.",
     "stats": {
       "students": "जिन विद्यार्थियों को काम करना है",
-      "signatures": "उत्कृष्ट हस्ताक्षर"
+      "signatures": "उत्कृष्ट हस्ताक्षर",
+      "compliant": "Fully compliant",
+      "compliantNote": "of {total} active and trial students",
+      "reSign": "Re-sign required",
+      "reSignNote": "Signed an older version",
+      "unsigned": "Unsigned",
+      "unsignedNote": "Never signed"
     },
     "card": {
       "title": "उत्कृष्ट समझौते",
       "description": "किसी छात्र का कागजी हस्ताक्षर रिकॉर्ड करने के लिए खोलें या उससे सदस्य पोर्टल पर हस्ताक्षर करवाएं।",
       "empty": "प्रत्येक सक्रिय छात्र अप टू डेट है। पीछा करने के लिए कुछ भी नहीं.",
       "reSign": " (इस्तीफ़ा देना)"
+    },
+    "actions": {
+      "export": "Export CSV"
+    },
+    "filters": {
+      "filter": "Filter",
+      "clear": "Clear filters",
+      "search": "Search",
+      "searchPlaceholder": "Student, guardian or location",
+      "location": "Location",
+      "locationAria": "Filter compliance by location",
+      "allLocations": "All locations",
+      "document": "Document",
+      "documentAria": "Filter compliance by document",
+      "allDocuments": "All documents",
+      "status": "Status",
+      "statusAria": "Filter compliance by status",
+      "statusAll": "All statuses",
+      "statusOutstanding": "Outstanding",
+      "statusCompliant": "Fully compliant",
+      "statusReSign": "Re-sign required"
+    },
+    "matrix": {
+      "title": "Compliance matrix",
+      "description": "Showing {students} of {total} active and trial students.",
+      "student": "Student",
+      "version": "v{version}",
+      "minor": "Minor",
+      "guardian": "Guardian: {name}",
+      "noLocation": "No location",
+      "moreLocations": "(+{count} more)",
+      "progress": "{signed} / {total} signed",
+      "select": "Select {name}",
+      "selectAll": "Select all students with outstanding agreements",
+      "cellSigned": "Signed v{version}",
+      "cellReSign": "Re-sign v{signed} → v{active}",
+      "cellUnsigned": "Not signed v{version}",
+      "signedTitle": "Signed v{version} by {name} on {date} (current v{active})",
+      "unsignedTitle": "Not signed against v{version} (never signed)",
+      "recordAria": "Record signature — {document} for {name}",
+      "noDocuments": "No enabled agreement documents. Add one under Admin → Documents.",
+      "noStudents": "No active or trial students to show.",
+      "emptyFiltered": "No students match the selected filters."
+    },
+    "remind": {
+      "button": "Remind selected",
+      "sending": "Sending…",
+      "selected": "{count, plural, one {# selected} other {# selected}}",
+      "clear": "Clear",
+      "noneSelected": "Select at least one student with an outstanding agreement.",
+      "smtp": "Set up email (SMTP) before sending reminders.",
+      "failed": "Reminders could not be sent. Check the email log and try again.",
+      "alreadySent": "Already reminded for this document version.",
+      "noneSent": "No reminders were sent — the selected members are missing an email or have opted out.",
+      "sent": "{sent, plural, one {# reminder sent} other {# reminders sent}} · {skipped} skipped"
     }
   },
   "Incidents": {
@@ -1832,7 +2040,19 @@
     "filters": {
       "open": "खुला ({count})",
       "closed": "बंद किया हुआ",
-      "all": "सभी"
+      "all": "सभी",
+      "filter": "Filter",
+      "clear": "Clear filters",
+      "search": "Search",
+      "searchPlaceholder": "Title, student or location",
+      "severity": "Severity",
+      "severityAria": "Filter incidents by severity",
+      "allSeverities": "All severities",
+      "location": "Location",
+      "locationAria": "Filter incidents by location",
+      "allLocations": "All locations",
+      "closedCount": "Closed ({count})",
+      "allCount": "All ({count})"
     },
     "bookTitle": "दुर्घटना पुस्तिका",
     "empty": "कोई घटना दर्ज नहीं की गई.",
@@ -1844,7 +2064,9 @@
       "severity": "गंभीरता",
       "status": "स्थिति",
       "view": "देखना",
-      "actions": "क्रियाएँ"
+      "actions": "क्रियाएँ",
+      "reportedBy": "Reported by",
+      "medicalAttention": "Medical attention"
     },
     "severity": {
       "MINOR": "नाबालिग",
@@ -1869,7 +2091,8 @@
       "treatment": "उपचार दिया गया (वैकल्पिक)",
       "medical": "चिकित्सा देखभाल की आवश्यकता थी",
       "actions": "की गई कार्रवाई (वैकल्पिक)",
-      "invalid": "घटना के विवरण की जाँच करें और पुनः प्रयास करें।"
+      "invalid": "घटना के विवरण की जाँच करें और पुनः प्रयास करें।",
+      "time": "Time (optional)"
     },
     "new": {
       "button": "लॉग घटना",
@@ -1905,9 +2128,59 @@
       "medical": "चिकित्सा देखभाल की आवश्यकता है",
       "yes": "हाँ",
       "no": "नहीं",
-      "actions": "उठाए गए कदम"
+      "actions": "उठाए गए कदम",
+      "edit": "Edit report",
+      "viewReport": "View report",
+      "occurred": "Occurred",
+      "medicalAttentionBadge": "Medical attention required",
+      "whatTitle": "What happened",
+      "injuryBlockTitle": "Injury & treatment",
+      "notRecorded": "Not recorded",
+      "closingNoteTitle": "Closing note",
+      "closedBy": "Closed by {name} · {date}",
+      "noClosingNote": "No closing note recorded.",
+      "timelineTitle": "Audit timeline",
+      "timelineDescription": "Logged, edited, closed and reopened events with actor and time.",
+      "timeline": {
+        "system": "System",
+        "empty": "No audit entries recorded.",
+        "logged": "Incident logged",
+        "updated": "Report updated",
+        "closed": "Incident closed",
+        "reopened": "घटना फिर से खोली गई",
+        "deleted": "Report deleted"
+      },
+      "closeSheet": {
+        "title": "Close incident",
+        "description": "Close \"{title}\" and record the outcome. The closing note is required.",
+        "noteLabel": "Closing note *",
+        "noteHelp": "Summarise the resolution, follow-up or referral.",
+        "notePlaceholder": "e.g. Follow-up complete; guardian notified.",
+        "submit": "Close incident",
+        "closing": "Closing…",
+        "closed": "Incident closed.",
+        "noteRequired": "Enter a closing note before closing the incident.",
+        "alreadyClosed": "यह घटना पहले से बंद है।",
+        "notFound": "Incident not found."
+      }
     },
-    "emptyFiltered": "इस फ़िल्टर से कोई घटना मेल नहीं खाती।"
+    "emptyFiltered": "इस फ़िल्टर से कोई घटना मेल नहीं खाती।",
+    "actions": {
+      "export": "Export CSV"
+    },
+    "stats": {
+      "open": "Open incidents",
+      "openNote": "{serious} serious",
+      "medical": "Medical attention required",
+      "medicalNote": "Open: {open}",
+      "month": "Total this month",
+      "monthNote": "of {total} all time",
+      "closed": "Closed"
+    },
+    "summary": {
+      "severityMix": "Severity mix"
+    },
+    "bookDescription": "Showing {count} of {total} incidents in the register."
   },
   "Analytics": {
     "metaTitle": "विश्लेषण",

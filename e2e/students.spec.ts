@@ -146,6 +146,62 @@ test.describe("students", () => {
     await expect(page).not.toHaveURL(/__all__/);
   });
 
+  test("student record tabs are deep-linkable and keep alerts visible", async ({
+    page,
+  }) => {
+    await page.goto("/login");
+    await page.getByLabel("Email").fill(E2E_ADMIN_EMAIL);
+    await page.getByLabel("Password").fill(E2E_ADMIN_PASSWORD);
+    await page.getByRole("button", { name: "Sign in" }).click();
+    await page.waitForURL("**/dashboard");
+
+    await page.goto("/students");
+    await page.getByText("E2E Student").first().click();
+    await page.waitForURL("**/students/*");
+
+    const baseUrl = page.url().split("?")[0]!;
+    await expect(page.getByRole("link", { name: /^Agreements/ })).toBeVisible();
+    await page.getByRole("link", { name: /^Belts/ }).click();
+    await expect(page).toHaveURL(/tab=belts/);
+    await page.goto(`${baseUrl}?tab=attendance`);
+    await expect(
+      page.getByRole("link", { name: /^Attendance/ }),
+    ).toHaveAttribute("aria-current", "page");
+    // Medical card stays in the rail on every tab for an admin.
+    await expect(page.getByText("Health & medical")).toBeVisible();
+  });
+
+  test("segment chips update the URL and selected rows export as CSV", async ({
+    page,
+  }) => {
+    await page.goto("/login");
+    await page.getByLabel("Email").fill(E2E_ADMIN_EMAIL);
+    await page.getByLabel("Password").fill(E2E_ADMIN_PASSWORD);
+    await page.getByRole("button", { name: "Sign in" }).click();
+    await page.waitForURL("**/dashboard");
+
+    await page.goto("/students");
+    const activeChip = page
+      .getByRole("group", { name: "Student segments" })
+      .getByRole("link", { name: /^Active/ });
+    await activeChip.click();
+    await expect(page).toHaveURL(/segment=active/);
+    await expect(page.getByText("E2E Attend Kid").first()).toBeVisible();
+
+    await page
+      .getByRole("checkbox", { name: "Select E2E Student" })
+      .setChecked(true);
+    const exportLink = page.getByRole("link", { name: "Export selected" });
+    await expect(exportLink).toBeVisible();
+    const href = await exportLink.getAttribute("href");
+    const csvResponse = await page.request.get(href ?? "");
+    expect(csvResponse.status()).toBe(200);
+    expect(csvResponse.headers()["content-type"]).toContain("text/csv");
+    const csv = await csvResponse.text();
+    expect(csv).toContain("E2E");
+    expect(csv).not.toContain("E2E Attend Kid");
+  });
+
   test("edit form saves and returns to the student record with the change", async ({
     page,
   }) => {

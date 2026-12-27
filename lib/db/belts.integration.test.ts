@@ -93,6 +93,12 @@ describe.skipIf(!hasTestDatabase)("belt ladder", () => {
     const row = rows.find((entry) => entry.studentId === studentId);
     expect(row?.currentBeltName).toBeNull();
     expect(row?.trainingsTotal).toBe(0);
+
+    const progress = await getStudentBeltProgress(studentId!);
+    const entry = progress.find((item) => item.disciplineId === disciplineId);
+    expect(entry?.currentBeltName).toBeNull();
+    expect(entry?.nextBeltName).toBe("White");
+    expect(entry?.trainingsTotal).toBe(0);
   });
 
   it("refuses to delete a belt that has been awarded", async () => {

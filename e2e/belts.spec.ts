@@ -100,10 +100,13 @@ test.describe("belts", () => {
     await expect(page.getByText("E2E Attend Kid")).toBeVisible();
     await expect(search).toHaveValue("");
 
-    // History is visible on the student record
+    // History is visible on the student record's Belts tab
     await page.goto("/students");
     await page.getByText("E2E Attend Kid").first().click();
     await page.waitForURL("**/students/*");
+    await expect(page.getByText("Belt progress")).toBeVisible();
+    await page.getByRole("link", { name: /^Belts/ }).click();
+    await expect(page).toHaveURL(/\?tab=belts/);
     await expect(page.getByText("Belt progression")).toBeVisible();
     await expect(page.getByText("Advanced").first()).toBeVisible();
   });

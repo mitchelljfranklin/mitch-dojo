@@ -4,12 +4,15 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useActionState } from "react";
 import { useTranslations } from "next-intl";
 import {
+  ClipboardCheck,
   Loader2,
   Pencil,
   Plus,
   RotateCcw,
   Save,
+  SlidersHorizontal,
   Trash2,
+  TriangleAlert,
   X,
 } from "lucide-react";
 
@@ -51,6 +54,16 @@ import { useActionFeedback } from "@/hooks/use-action-feedback";
 import { useUrlFilters } from "@/hooks/use-url-filters";
 import { useSheetTriggerFocus } from "@/hooks/use-action-sheet";
 import { TrainerVerifications } from "./trainer-verifications";
+import {
+  parseTrainerStatusFilter,
+  parseTrainerVerificationFilter,
+  type TrainerVerificationFilter,
+} from "@/lib/schemas/trainer";
+import {
+  matchesTrainerVerificationFilter,
+  summarizeVerificationReadiness,
+} from "@/lib/trainer-readiness";
+import { cn } from "@/lib/utils";
 
 export type TrainerView = {
   id: string;
@@ -61,8 +74,15 @@ export type TrainerView = {
   isActive: boolean;
   userId: string | null;
   userName: string | null;
+  userEmail: string | null;
   courseCount: number;
   verifications: { expired: number; expiring: number; missing: number };
+  verificationBadges: {
+    typeId: string;
+    typeName: string;
+    status: "VALID" | "EXPIRING" | "EXPIRED" | "MISSING";
+    required: boolean;
+  }[];
 };
 
 export type LinkableUser = {
@@ -156,7 +176,7 @@ function TrainerFields({
             <Select
               name="userId"
               defaultValue={trainer?.userId ?? ""}
-              disabled={linkableUsersLoading}
+              disabled={linkableUsersLoading || linkableUsersError}
             >
               <SelectTrigger {...controlProps}>
                 <SelectValue placeholder={translate("noAccount")} />
@@ -165,9 +185,11 @@ function TrainerFields({
                 <SelectItem value="">{translate("noAccount")}</SelectItem>
                 {linkedUserMissing && trainer?.userId ? (
                   <SelectItem value={trainer.userId}>
-                    {trainer.userName ??
-                      trainer.email ??
-                      translate("linkedAccount")}
+                    {trainer.userName
+                      ? `${trainer.userName}${trainer.userEmail ? ` (${trainer.userEmail})` : ""}`
+                      : (trainer.userEmail ??
+                        trainer.email ??
+                        translate("linkedAccount"))}
                   </SelectItem>
                 ) : null}
                 {userOptions.map((user) => (
@@ -256,11 +278,11 @@ function NewTrainerForm({
           {state.error}
         </p>
       ) : null}
-      <SheetFooter className="px-0">
+      <SheetFooter className="bg-background sticky bottom-0 z-10 border-t px-0 pt-3">
         <SubmitButton
           type="submit"
           pending={isPending}
-          disabled={isPending || linkableUsersLoading}
+          disabled={isPending || linkableUsersLoading || linkableUsersError}
           icon={<Plus aria-hidden="true" className="size-4" />}
         >
           {isPending ? translate("creating") : translate("create")}
@@ -324,7 +346,10 @@ function EditTrainerForm({
         </p>
       ) : null}
 
-      <div className="grid gap-3 border-t pt-4">
+      <div
+        id={`trainer-verifications-${trainer.id}`}
+        className="grid scroll-mt-4 gap-3 border-t pt-4"
+      >
         <Label>{translate("verifications")}</Label>
         <TrainerVerifications trainerId={trainer.id} />
       </div>
@@ -350,12 +375,12 @@ function EditTrainerForm({
         </p>
       </div>
 
-      <SheetFooter className="px-0">
+      <SheetFooter className="bg-background sticky bottom-0 z-10 border-t px-0 pt-3">
         <SubmitButton
           type="submit"
           form={`edit-trainer-${trainer.id}`}
           pending={isPending}
-          disabled={isPending || linkableUsersLoading}
+          disabled={isPending || linkableUsersLoading || linkableUsersError}
           icon={<Save aria-hidden="true" className="size-4" />}
         >
           {isPending ? translate("saving") : translate("save")}
@@ -369,7 +394,27 @@ function EditTrainerForm({
   );
 }
 
-const TRAINER_FILTER_DEFAULTS: { q: string } = { q: "" };
+const TRAINER_FILTER_DEFAULTS = { q: "", status: "all", verification: "all" };
+
+const VERIFICATION_CHIP_TONES: Record<
+  TrainerView["verificationBadges"][number]["status"],
+  string
+> = {
+  VALID: "bg-success/10 text-success-text",
+  EXPIRING: "bg-warning/10 text-warning-text",
+  EXPIRED: "bg-destructive/10 text-destructive-text",
+  MISSING: "bg-muted text-muted-foreground",
+};
+
+function normalizeTrainerFilters(
+  values: typeof TRAINER_FILTER_DEFAULTS,
+): typeof TRAINER_FILTER_DEFAULTS {
+  return {
+    ...values,
+    status: parseTrainerStatusFilter(values.status),
+    verification: parseTrainerVerificationFilter(values.verification),
+  };
+}
 
 export function TrainersManager({
   trainers,
@@ -379,13 +424,15 @@ export function TrainersManager({
   canEdit: boolean;
 }) {
   const translate = useTranslations("Trainers.manager");
+  const translateVerifications = useTranslations("Trainers.verifications");
   const translateCommon = useTranslations("Common");
   const { values, setFilter, clearFilters } = useUrlFilters(
     TRAINER_FILTER_DEFAULTS,
-    { debounceMs: 250 },
+    { debounceMs: 250, normalize: normalizeTrainerFilters },
   );
   const query = values.q;
   const [editing, setEditing] = useState<EditorTarget | null>(null);
+  const [editorFocus, setEditorFocus] = useState<"verifications" | null>(null);
   const [linkableUsers, setLinkableUsers] = useState<LinkableUser[]>([]);
   const [linkableUsersStatus, setLinkableUsersStatus] = useState<
     "ready" | "loading" | "error"
@@ -399,13 +446,41 @@ export function TrainersManager({
 
   const filtered = useMemo(() => {
     const term = query.trim().toLowerCase();
-    if (!term) return trainers;
-    return trainers.filter(
-      (trainer) =>
-        trainer.name.toLowerCase().includes(term) ||
-        (trainer.email ?? "").toLowerCase().includes(term),
-    );
-  }, [trainers, query]);
+    return trainers.filter((trainer) => {
+      if (
+        term &&
+        ![
+          trainer.name,
+          trainer.email,
+          trainer.phone,
+          trainer.userName,
+          trainer.userEmail,
+        ]
+          .filter(Boolean)
+          .join(" ")
+          .toLowerCase()
+          .includes(term)
+      ) {
+        return false;
+      }
+      if (values.status === "active" && !trainer.isActive) return false;
+      if (values.status === "inactive" && trainer.isActive) return false;
+      if (
+        !matchesTrainerVerificationFilter(
+          trainer,
+          values.verification as TrainerVerificationFilter,
+        )
+      ) {
+        return false;
+      }
+      return true;
+    });
+  }, [trainers, query, values.status, values.verification]);
+
+  const readiness = useMemo(
+    () => summarizeVerificationReadiness(trainers),
+    [trainers],
+  );
 
   const editingTrainer =
     editing && editing !== "new"
@@ -438,14 +513,92 @@ export function TrainersManager({
     }
   }, [canEdit]);
 
-  function openEditor(target: EditorTarget, trigger: HTMLButtonElement) {
+  useEffect(() => {
+    if (!isOpen || editorFocus !== "verifications") return;
+    const frame = requestAnimationFrame(() => {
+      const targetId =
+        editingTrainer !== null
+          ? `trainer-verifications-${editingTrainer.id}`
+          : null;
+      if (!targetId) return;
+      document
+        .getElementById(targetId)
+        ?.scrollIntoView({ block: "start", behavior: "smooth" });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [isOpen, editorFocus, editingTrainer]);
+
+  function openEditor(
+    target: EditorTarget,
+    trigger: HTMLButtonElement,
+    focus: "verifications" | null = null,
+  ) {
     rememberTrigger(trigger);
+    setEditorFocus(focus);
     setEditing(target);
     void loadLinkableUsers();
   }
 
   return (
     <div className="flex flex-col gap-4">
+      <div
+        className={cn(
+          "flex flex-wrap items-start justify-between gap-3 rounded-xl border p-4",
+          readiness.attention > 0
+            ? "border-warning/30 bg-warning/10"
+            : "border-border/60 bg-muted/30",
+        )}
+      >
+        <div className="flex min-w-0 items-start gap-3">
+          <TriangleAlert
+            aria-hidden="true"
+            className={cn(
+              "mt-0.5 size-4 shrink-0",
+              readiness.attention > 0
+                ? "text-warning-text"
+                : "text-muted-foreground",
+            )}
+          />
+          <div className="min-w-0">
+            <p className="text-sm font-semibold">
+              {readiness.attention > 0
+                ? translate("readiness.needsAttention", {
+                    count: readiness.attention,
+                  })
+                : translate("readiness.allClear")}
+            </p>
+            <p className="text-muted-foreground text-xs">
+              {translate("readiness.summary", {
+                expired: readiness.expired,
+                expiring: readiness.expiring,
+                missing: readiness.missing,
+              })}
+            </p>
+          </div>
+        </div>
+        {readiness.attention > 0 ? (
+          <Button
+            type="button"
+            size="sm"
+            variant={
+              values.verification === "attention" ? "default" : "outline"
+            }
+            aria-pressed={values.verification === "attention"}
+            onClick={() =>
+              setFilter(
+                "verification",
+                values.verification === "attention" ? "all" : "attention",
+              )
+            }
+          >
+            <SlidersHorizontal aria-hidden="true" className="size-4" />
+            {values.verification === "attention"
+              ? translate("readiness.filterActive")
+              : translate("readiness.filter")}
+          </Button>
+        ) : null}
+      </div>
+
       <FilterBar
         trailing={
           canEdit && trainers.length > 0 ? (
@@ -470,6 +623,45 @@ export function TrainersManager({
             value={query}
             onChange={(event) => setFilter("q", event.target.value)}
           />
+        </FilterField>
+        <FilterField
+          label={translate("statusFilter")}
+          htmlFor="trainer-status-filter"
+          className="w-full sm:w-40"
+        >
+          <select
+            id="trainer-status-filter"
+            value={values.status}
+            onChange={(event) => setFilter("status", event.target.value)}
+            className="border-input bg-background focus-visible:border-ring focus-visible:ring-ring/50 h-9 w-full rounded-md border px-3 text-sm outline-none focus-visible:ring-2"
+          >
+            <option value="all">{translate("statusAll")}</option>
+            <option value="active">{translate("statusActive")}</option>
+            <option value="inactive">{translate("statusInactive")}</option>
+          </select>
+        </FilterField>
+        <FilterField
+          label={translate("verificationFilter")}
+          htmlFor="trainer-verification-filter"
+          className="w-full sm:w-48"
+        >
+          <select
+            id="trainer-verification-filter"
+            value={values.verification}
+            onChange={(event) => setFilter("verification", event.target.value)}
+            className="border-input bg-background focus-visible:border-ring focus-visible:ring-ring/50 h-9 w-full rounded-md border px-3 text-sm outline-none focus-visible:ring-2"
+          >
+            <option value="all">{translate("verificationAll")}</option>
+            <option value="attention">
+              {translate("verificationAttention")}
+            </option>
+            <option value="expired">{translate("verificationExpired")}</option>
+            <option value="expiring">
+              {translate("verificationExpiring")}
+            </option>
+            <option value="missing">{translate("verificationMissing")}</option>
+            <option value="valid">{translate("verificationValid")}</option>
+          </select>
         </FilterField>
       </FilterBar>
 
@@ -507,18 +699,34 @@ export function TrainersManager({
           {filtered.map((trainer) => (
             <SectionCard key={trainer.id} className="h-full">
               <div className="flex flex-wrap items-start justify-between gap-3">
-                <div className="flex min-w-0 flex-1 flex-col gap-1">
-                  <span className="text-sm font-medium" dir="auto">
-                    {trainer.name}
-                    {trainer.userName ? (
-                      <span className="text-muted-foreground text-xs font-normal">
-                        {" "}
-                        · {trainer.userName}
-                      </span>
-                    ) : null}
-                  </span>
-                  <span className="text-muted-foreground text-xs">
-                    {trainer.email || translate("noEmail")}
+                <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+                  <div className="flex min-w-0 flex-col">
+                    <span className="text-sm font-medium" dir="auto">
+                      {trainer.name}
+                    </span>
+                    <span className="text-muted-foreground text-xs" dir="auto">
+                      {trainer.email || translate("noEmail")}
+                      {trainer.phone ? ` · ${trainer.phone}` : ""}
+                    </span>
+                  </div>
+                  {trainer.bio ? (
+                    <p
+                      className="text-muted-foreground text-xs whitespace-pre-wrap"
+                      dir="auto"
+                    >
+                      {trainer.bio}
+                    </p>
+                  ) : null}
+                  <span className="text-muted-foreground text-xs" dir="auto">
+                    {trainer.userId
+                      ? translate("linkedAccountEmail", {
+                          email:
+                            trainer.userEmail ??
+                            trainer.userName ??
+                            trainer.email ??
+                            "—",
+                        })
+                      : translate("noLinkedAccount")}
                   </span>
                   <div className="flex flex-wrap items-center gap-1.5 pt-1">
                     <Badge variant="secondary" className="text-xs">
@@ -526,6 +734,21 @@ export function TrainersManager({
                         count: trainer.courseCount,
                       })}
                     </Badge>
+                    {trainer.isActive ? (
+                      <Badge
+                        variant="secondary"
+                        className="bg-success/10 text-success-text text-xs"
+                      >
+                        {translate("active")}
+                      </Badge>
+                    ) : (
+                      <Badge
+                        variant="secondary"
+                        className="bg-muted text-muted-foreground text-xs"
+                      >
+                        {translate("inactive")}
+                      </Badge>
+                    )}
                     {trainer.verifications.expired > 0 ? (
                       <Badge
                         variant="secondary"
@@ -551,34 +774,56 @@ export function TrainersManager({
                         })}
                       </Badge>
                     ) : null}
-                    {trainer.userId ? (
-                      <Badge variant="outline" className="text-xs">
-                        {translate("hasAccount")}
-                      </Badge>
-                    ) : null}
-                    {trainer.isActive ? null : (
-                      <Badge
-                        variant="secondary"
-                        className="bg-muted text-muted-foreground text-xs"
-                      >
-                        {translate("inactive")}
-                      </Badge>
-                    )}
                   </div>
+                  {trainer.verificationBadges.length > 0 ? (
+                    <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                      {trainer.verificationBadges.map((badge) => (
+                        <Badge
+                          key={badge.typeId}
+                          variant="secondary"
+                          className={cn(
+                            "text-xs",
+                            VERIFICATION_CHIP_TONES[badge.status],
+                          )}
+                        >
+                          <span dir="auto">{badge.typeName}</span> ·{" "}
+                          {translateVerifications(`status.${badge.status}`)}
+                        </Badge>
+                      ))}
+                    </div>
+                  ) : null}
                 </div>
                 {canEdit ? (
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="outline"
-                    onClick={(event) =>
-                      openEditor(trainer, event.currentTarget)
-                    }
-                    aria-label={`${translateCommon("edit")} ${trainer.name}`}
-                  >
-                    <Pencil aria-hidden="true" className="size-4" />
-                    {translateCommon("edit")}
-                  </Button>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      onClick={(event) =>
+                        openEditor(
+                          trainer,
+                          event.currentTarget,
+                          "verifications",
+                        )
+                      }
+                      aria-label={`${translate("verificationsAction")} ${trainer.name}`}
+                    >
+                      <ClipboardCheck aria-hidden="true" className="size-4" />
+                      {translate("verificationsAction")}
+                    </Button>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      onClick={(event) =>
+                        openEditor(trainer, event.currentTarget)
+                      }
+                      aria-label={`${translateCommon("edit")} ${trainer.name}`}
+                    >
+                      <Pencil aria-hidden="true" className="size-4" />
+                      {translateCommon("edit")}
+                    </Button>
+                  </div>
                 ) : null}
               </div>
             </SectionCard>

@@ -1,8 +1,10 @@
 import { requirePermission } from "@/lib/auth";
 import { PERMISSIONS } from "@/lib/permissions";
-import { exportAllStudents } from "@/lib/db/students";
+import { exportStudents } from "@/lib/db/students";
 import { countryName } from "@/lib/countries";
 import {
+  parseStudentSegment,
+  parseStudentStatus,
   STUDENT_STATUS_LABELS,
   type StudentStatus,
 } from "@/lib/schemas/student";
@@ -32,14 +34,71 @@ const COLUMNS = [
   "Notes",
 ];
 
+const MAX_EXPORT_IDS = 500;
+const MAX_ID_LENGTH = 64;
+const MAX_QUERY_LENGTH = 100;
+
 function isoDateOrNull(value: Date | null): string {
   return value ? value.toISOString().slice(0, 10) : "";
 }
 
-export async function GET() {
+function parseSafeId(value: string | null): string | undefined {
+  if (!value) return undefined;
+  const trimmed = value.trim();
+  if (trimmed.length === 0 || trimmed.length > MAX_ID_LENGTH) return undefined;
+  return trimmed;
+}
+
+export type ParsedExportIds = {
+  provided: boolean;
+  ids: string[];
+};
+
+export function parseExportIds(searchParams: URLSearchParams): ParsedExportIds {
+  const values = [
+    ...searchParams.getAll("ids"),
+    ...searchParams.getAll("ids[]"),
+  ];
+  if (values.length === 0) return { provided: false, ids: [] };
+  const ids = values
+    .flatMap((value) => value.split(","))
+    .map((value) => value.trim())
+    .filter((value) => value.length > 0 && value.length <= MAX_ID_LENGTH);
+  return {
+    provided: true,
+    ids: [...new Set(ids)].slice(0, MAX_EXPORT_IDS),
+  };
+}
+
+export async function GET(request: Request) {
   await requirePermission(PERMISSIONS.STUDENTS_VIEW);
 
-  const students = await exportAllStudents();
+  const { searchParams } = new URL(request.url);
+  const parsedIds = parseExportIds(searchParams);
+  if (parsedIds.provided && parsedIds.ids.length === 0) {
+    return new Response(JSON.stringify({ error: "No valid student ids." }), {
+      status: 400,
+      headers: { "Content-Type": "application/json; charset=utf-8" },
+    });
+  }
+  const query =
+    (searchParams.get("query") ?? "").trim().slice(0, MAX_QUERY_LENGTH) ||
+    undefined;
+  const status = parseStudentStatus(searchParams.get("status") ?? undefined);
+  const locationId = parseSafeId(searchParams.get("locationId"));
+  const disciplineId = parseSafeId(searchParams.get("disciplineId"));
+  const segment = parseStudentSegment(searchParams.get("segment") ?? undefined);
+
+  const students = await exportStudents({
+    ...(parsedIds.provided ? { ids: parsedIds.ids } : {}),
+    filters: {
+      query,
+      status,
+      locationId,
+      disciplineId,
+      segment,
+    },
+  });
   const lines = [COLUMNS.join(",")];
 
   for (const student of students) {

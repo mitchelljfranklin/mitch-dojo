@@ -8,6 +8,7 @@ import {
 } from "@/lib/query-params";
 
 import {
+  AUDIT_ACTION_LABELS,
   type AuditLogFilters,
   type AuditLogResult,
   type AuditLogEntry,
@@ -122,6 +123,41 @@ async function serializeAuditRows(
     meta: (row.meta as Prisma.JsonValue) ?? null,
     createdAt: row.createdAt,
     user: row.user ?? { id: "", name: "Deleted user" },
+  }));
+}
+
+export type EntityAuditTrailEntry = {
+  id: string;
+  action: string;
+  label: string;
+  meta: Prisma.JsonValue | null;
+  createdAt: Date;
+  userName: string | null;
+};
+
+// Audit timeline for one entity (e.g. an incident report): fetch the latest
+// `limit` entries (newest first) then reverse so callers render oldest first
+// without dropping recent activity on long-lived records.
+export async function listAuditTrailForEntity(
+  entityType: string,
+  entityId: string,
+  limit = 100,
+): Promise<EntityAuditTrailEntry[]> {
+  const rows = (
+    await prisma.auditLog.findMany({
+      where: { entityType, entityId },
+      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+      take: limit,
+      include: { user: { select: { name: true } } },
+    })
+  ).reverse();
+  return rows.map((row) => ({
+    id: row.id,
+    action: row.action,
+    label: AUDIT_ACTION_LABELS[row.action] ?? row.action,
+    meta: row.meta ?? null,
+    createdAt: row.createdAt,
+    userName: row.user?.name ?? null,
   }));
 }
 
@@ -400,9 +436,11 @@ export const AUDIT_ACTIONS = {
   CREATE_CAMPAIGN: "CREATE_CAMPAIGN",
   SEND_CAMPAIGN: "SEND_CAMPAIGN",
   RECORD_AGREEMENT: "RECORD_AGREEMENT",
+  SEND_AGREEMENT_REMINDER: "SEND_AGREEMENT_REMINDER",
   CREATE_INCIDENT: "CREATE_INCIDENT",
   UPDATE_INCIDENT: "UPDATE_INCIDENT",
   CLOSE_INCIDENT: "CLOSE_INCIDENT",
+  REOPEN_INCIDENT: "REOPEN_INCIDENT",
   DELETE_INCIDENT: "DELETE_INCIDENT",
   UPDATE_PORTAL_CONTACT: "UPDATE_PORTAL_CONTACT",
   UPDATE_EMAIL_PREFERENCE: "UPDATE_EMAIL_PREFERENCE",

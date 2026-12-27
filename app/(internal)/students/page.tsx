@@ -19,6 +19,7 @@ import { StudentsTable } from "./students-table";
 import { requirePermission } from "@/lib/auth";
 import { PERMISSIONS, hasPermission } from "@/lib/permissions";
 import {
+  getStudentSegmentCounts,
   getStudentStatusCounts,
   listStudents,
   parseStudentSort,
@@ -32,8 +33,14 @@ import {
 import { listDisciplines } from "@/lib/db/belts";
 import { listAssignableLocations } from "@/lib/db/locations";
 import { listActivePlansForSelection } from "@/lib/db/memberships";
-import { parseStudentStatus, STUDENT_STATUSES } from "@/lib/schemas/student";
+import {
+  parseStudentSegment,
+  parseStudentStatus,
+  STUDENT_STATUSES,
+  type StudentSegment,
+} from "@/lib/schemas/student";
 import { parsePageParam } from "@/lib/query-params";
+import { cn } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
@@ -70,11 +77,14 @@ export default async function StudentsPage({
   );
   const sort = parseStudentSort(query.sort);
   const page = parsePageParam(query.page);
-  const [locations, allDisciplines, statusCounts] = await Promise.all([
-    listAssignableLocations(),
-    listDisciplines(),
-    getStudentStatusCounts(),
-  ]);
+  const segment = parseStudentSegment(query.segment);
+  const [locations, allDisciplines, statusCounts, segmentCounts] =
+    await Promise.all([
+      listAssignableLocations(),
+      listDisciplines(),
+      getStudentStatusCounts(),
+      getStudentSegmentCounts(),
+    ]);
   const statusFilter = parseStudentStatus(query.status);
   const locationFilter = locations.some(
     (location) => location.id === query.locationId,
@@ -91,6 +101,7 @@ export default async function StudentsPage({
     status: statusFilter,
     locationId: locationFilter,
     disciplineId: disciplineFilter,
+    segment,
     sort,
     page,
   });
@@ -112,7 +123,52 @@ export default async function StudentsPage({
     Boolean(query.query) ||
     Boolean(statusFilter) ||
     Boolean(locationFilter) ||
-    Boolean(disciplineFilter);
+    Boolean(disciplineFilter) ||
+    segment !== "all";
+
+  const exportParams = new URLSearchParams();
+  if (query.query) exportParams.set("query", query.query);
+  if (statusFilter) exportParams.set("status", statusFilter);
+  if (locationFilter) exportParams.set("locationId", locationFilter);
+  if (disciplineFilter) exportParams.set("disciplineId", disciplineFilter);
+  if (segment !== "all") exportParams.set("segment", segment);
+  const exportQuery = exportParams.toString();
+  const exportHref = `/api/students/export${exportQuery ? `?${exportQuery}` : ""}`;
+
+  const segmentChips: {
+    value: StudentSegment;
+    labelKey: string;
+    count: number;
+  }[] = [
+    { value: "all", labelKey: "segments.all", count: segmentCounts.all },
+    {
+      value: "active",
+      labelKey: "segments.active",
+      count: segmentCounts.active,
+    },
+    { value: "trial", labelKey: "segments.trial", count: segmentCounts.trial },
+    {
+      value: "new",
+      labelKey: "segments.new",
+      count: segmentCounts.newThisMonth,
+    },
+    {
+      value: "at-risk",
+      labelKey: "segments.atRisk",
+      count: segmentCounts.atRisk,
+    },
+  ];
+
+  function segmentHref(nextSegment: StudentSegment): string {
+    const params = new URLSearchParams();
+    if (query.query) params.set("query", query.query);
+    if (locationFilter) params.set("locationId", locationFilter);
+    if (disciplineFilter) params.set("disciplineId", disciplineFilter);
+    if (sort !== "name") params.set("sort", sort);
+    if (nextSegment !== "all") params.set("segment", nextSegment);
+    const queryString = params.toString();
+    return queryString ? `/students?${queryString}` : "/students";
+  }
 
   return (
     <div className="flex flex-col gap-6">
@@ -129,7 +185,7 @@ export default async function StudentsPage({
               </Link>
             </Button>
             <Button asChild variant="outline">
-              <a href="/api/students/export">
+              <a href={exportHref}>
                 <Download aria-hidden="true" className="size-4" />
                 {translate("actions.export")}
               </a>
@@ -154,7 +210,52 @@ export default async function StudentsPage({
         }
       />
 
+      <div
+        role="group"
+        aria-label={translate("segments.aria")}
+        className="flex flex-wrap items-center gap-2"
+      >
+        {segmentChips.map((chip) => {
+          const active = segment === chip.value;
+          return (
+            <Link
+              key={chip.value}
+              href={segmentHref(chip.value)}
+              aria-current={active ? "page" : undefined}
+              title={
+                chip.value === "new"
+                  ? translate("segments.newHint")
+                  : chip.value === "at-risk"
+                    ? translate("segments.atRiskHint")
+                    : undefined
+              }
+              className={cn(
+                "focus-visible:ring-ring/50 inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-sm font-medium transition-colors outline-none focus-visible:ring-2",
+                active
+                  ? "border-primary bg-primary text-primary-foreground"
+                  : "border-border bg-background text-foreground hover:bg-muted",
+              )}
+            >
+              {translate(chip.labelKey)}
+              <span
+                className={cn(
+                  "rounded-full px-1.5 text-xs tabular-nums",
+                  active
+                    ? "bg-primary-foreground/20"
+                    : "bg-muted text-muted-foreground",
+                )}
+              >
+                {chip.count}
+              </span>
+            </Link>
+          );
+        })}
+      </div>
+
       <form>
+        {segment !== "all" ? (
+          <input type="hidden" name="segment" value={segment} />
+        ) : null}
         <FilterSearchBar
           buttonLabel={translate("filters.filter")}
           search={

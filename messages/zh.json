@@ -390,7 +390,8 @@
       "disciplines": "专业",
       "attendance": "出勤",
       "attendanceAria": "{name} 的出勤",
-      "belt": "腰带"
+      "belt": "腰带",
+      "exportSelected": "Export selected"
     },
     "form": {
       "firstName": "名 *",
@@ -549,7 +550,47 @@
         "EXCUSED": "原谅",
         "ABSENT": "缺席的"
       },
-      "attendanceRateLabel": "90 天出勤率"
+      "attendanceRateLabel": "90 天出勤率",
+      "ageAdult": "Adult ({age})",
+      "ageJunior": "Junior ({age})",
+      "tabs": {
+        "aria": "Student record sections",
+        "overview": "Overview",
+        "attendance": "Attendance",
+        "belts": "Belts",
+        "agreements": "Agreements",
+        "incidents": "Incidents",
+        "notes": "Notes"
+      },
+      "medicalAlertTitle": "Medical alert",
+      "medicalAlertNote": "Visible to medical-permitted roles only.",
+      "agreementsAlertTitle": "Agreements need attention",
+      "agreementsAlertSummary": "{unsigned} unsigned · {reSign} need re-signing",
+      "agreementsAlertLink": "Review agreements",
+      "recentAttendanceTitle": "Recent attendance",
+      "recentAttendanceDescription": "Latest attendance sessions for this student.",
+      "viewAllAttendance": "All attendance",
+      "viewSheet": "View sheet",
+      "noAttendance": "No attendance recorded yet.",
+      "noBelts": "No belt promotions recorded yet.",
+      "noAgreements": "No enabled agreement documents.",
+      "noNotes": "No notes recorded yet.",
+      "beltProgressTitle": "Belt progress",
+      "beltProgressDescription": "Next rank by discipline.",
+      "beltCurrentToNext": "{current} → {next}",
+      "unranked": "Unranked",
+      "beltProgressCount": "{current} / {required} trainings",
+      "beltProgressEligible": "Eligible for next rank",
+      "beltProgressMax": "Highest rank on the ladder",
+      "householdPortalTitle": "Household & portal",
+      "portalAccessLabel": "Portal link",
+      "portalLinkActive": "Sent · expires {date}",
+      "portalLinkExpired": "Last link expired {date}",
+      "portalNotSent": "No portal link sent yet",
+      "learningAccountLabel": "Learning account",
+      "learningAccountLinked": "Linked",
+      "learningInvitePending": "Invite pending",
+      "learningAccountNone": "No account"
     },
     "portalLink": {
       "send": "发送门户链接",
@@ -661,7 +702,39 @@
       "errorInvalid": "输入家庭姓名和有效的联系电子邮件。",
       "errorNotFound": "未找到家庭。",
       "created": "家庭创建。",
-      "updated": "家庭更新。"
+      "updated": "家庭更新。",
+      "addingToHousehold": "Adding to a household",
+      "addingToHouseholdBody": "This student will join {name}. Blank guardian details are inherited from the household contact.",
+      "searchLabel": "Search",
+      "searchPlaceholder": "Household, contact or student name",
+      "portalStateLabel": "Portal access",
+      "portalStateAria": "Filter households by portal access",
+      "portalStateAll": "All portal states",
+      "portalStateLinked": "Account linked",
+      "portalStatePending": "Invite pending",
+      "portalStateNone": "Not linked",
+      "filter": "Filter",
+      "clearFilters": "Clear filters",
+      "filteredEmpty": "No households match the selected filters.",
+      "addChild": "Add child",
+      "notes": "Household notes",
+      "notesPlaceholder": "Good to know: billing, pickup, or family notes",
+      "outstandingBalance": "Outstanding balance: {amount}",
+      "consentNone": "No agreements configured",
+      "consentCurrent": "Consent current",
+      "consentProgress": "{signed} of {total} signed",
+      "consentReSign": "{count} need re-signing",
+      "portalLinkedBadge": "Account linked",
+      "portalPendingBadge": "Invite pending",
+      "portalNoneBadge": "Portal not linked",
+      "portalLinkLabel": "Portal link",
+      "portalLinkActive": "sent · expires {date}",
+      "portalLinkExpired": "expired {date}",
+      "portalLinkNever": "No portal link sent yet",
+      "memberUnranked": "Unranked",
+      "noMembers": "No students in this household yet.",
+      "inheritanceTitle": "Good to know",
+      "inheritanceBody": "Blank guardian details on sibling students are inherited from the household contact. Changes to the household contact update the family display without overwriting per-student overrides."
     },
     "import": {
       "metaTitle": "导入学生",
@@ -711,6 +784,16 @@
       "alreadyAssigned": "所有选定的学生都已经接受过这些学科的训练。",
       "enrolledAll": "{count, plural, one {已注册 # 学生在 {plan}.} other {已注册 # 学生在 {plan}.}}",
       "enrolledSome": "已注册 {count} 的 {total} 学生在 {plan} （其余的已经被录取了）。"
+    },
+    "segments": {
+      "aria": "Student segments",
+      "all": "All",
+      "active": "Active",
+      "trial": "Trial",
+      "new": "New this month",
+      "newHint": "Joined this calendar month, regardless of status.",
+      "atRisk": "At risk",
+      "atRiskHint": "Active students with no trained attendance in the last 14 days."
     }
   },
   "Classes": {
@@ -1667,12 +1750,19 @@
     "title": "试课",
     "subtitle": "试用管道——通过接触、一流和转化来移动潜在客户。",
     "actions": {
-      "openBooking": "打开预订页面"
+      "openBooking": "打开预订页面",
+      "markContacted": "Mark contacted",
+      "markLost": "Mark lost",
+      "markLostTitle": "Mark trial lost?",
+      "markLostDescription": "{name} will be marked as lost and leave the open pipeline. You can reopen them later.",
+      "markLostConfirm": "Mark lost",
+      "reopen": "Reopen"
     },
     "stats": {
       "open": "公开试验",
       "converted": "本月已转换",
-      "conversionRate": "转化率"
+      "conversionRate": "转化率",
+      "followUp": "Follow-up due"
     },
     "filters": {
       "all": "全部",
@@ -1700,7 +1790,15 @@
       "apply": "申请",
       "noLocation": "没有位置",
       "days": "{count}d",
-      "emptyFiltered": "此阶段没有体验。"
+      "emptyFiltered": "此阶段没有体验。",
+      "bookedFor": "Booked class",
+      "bookedLabel": "Booked",
+      "notBooked": "No class booked",
+      "lastTrained": "Last trained {date}",
+      "neverTrained": "No attendance yet",
+      "noContact": "No contact details",
+      "guardian": "Guardian contact",
+      "guardianName": "Guardian: {name}"
     },
     "convert": {
       "button": "转变",
@@ -1718,6 +1816,26 @@
       "converted": "试用已转换。",
       "convertedEnrolled": "试验转换并注册。",
       "convertedInvoiced": "试用已转换、注册并创建了第一张发票。"
+    },
+    "channel": {
+      "email": "Email",
+      "phone": "Phone",
+      "none": "No contact"
+    },
+    "view": {
+      "aria": "Trial view",
+      "list": "List",
+      "board": "Board"
+    },
+    "board": {
+      "emptyColumn": "No leads in this stage."
+    },
+    "followUp": {
+      "title": "Follow-up due",
+      "attended": "{name} attended {days} days ago and is still in First class.",
+      "booked": "{name} booked a class {days} days ago without a recorded attendance.",
+      "joined": "{name} has been in First class for {days} days without a recorded attendance.",
+      "more": "+{count} more"
     }
   },
   "Trainers": {
@@ -1726,7 +1844,8 @@
     "subtitle": "负责您课程的讲师。有些可能还有员工帐户。",
     "actions": {
       "viewCourses": "查看课程",
-      "schedule": "每周日程"
+      "schedule": "每周日程",
+      "verificationTypes": "Verification types"
     },
     "manager": {
       "searchAria": "搜索培训师",
@@ -1743,7 +1862,29 @@
       "noEmail": "没有电子邮件",
       "addTitle": "添加教练",
       "addDescription": "将讲师添加到您的名册中。",
-      "taught": "{count, plural, one {# 所教授的课程} other {# 所教授的课程}}"
+      "taught": "{count, plural, one {# 所教授的课程} other {# 所教授的课程}}",
+      "readiness": {
+        "needsAttention": "{count, plural, one {# trainer needs verification attention} other {# trainers need verification attention}}",
+        "allClear": "All trainer verifications are up to date.",
+        "summary": "{expired} expired · {expiring} expiring · {missing} missing",
+        "filter": "Show these trainers",
+        "filterActive": "Showing attention only"
+      },
+      "statusFilter": "Status",
+      "statusAll": "All trainers",
+      "statusActive": "Active",
+      "statusInactive": "Inactive",
+      "verificationFilter": "Verifications",
+      "verificationAll": "All verification states",
+      "verificationAttention": "Needs attention",
+      "verificationExpired": "Expired",
+      "verificationExpiring": "Expiring",
+      "verificationMissing": "Missing",
+      "verificationValid": "Up to date",
+      "active": "Active",
+      "linkedAccountEmail": "Linked account: {email}",
+      "noLinkedAccount": "No linked account",
+      "verificationsAction": "Verifications"
     },
     "form": {
       "name": "姓名",
@@ -1762,7 +1903,7 @@
       "cancel": "取消",
       "danger": "危险区域",
       "delete": "删除教练",
-      "deleteHint": "该培训师教授的课程仍然存在，但失去了培训师任务。",
+      "deleteHint": "Courses taught by this trainer stay in place with no trainer assigned. Audit history is preserved. This cannot be undone.",
       "verifications": "验证",
       "created": "教练创建。",
       "updated": "教练更新了。",
@@ -1807,22 +1948,89 @@
       "invalid": "检查验证详细信息并重试。",
       "loadError": "无法加载验证信息。",
       "retry": "重试",
-      "downloadDocument": "文件"
+      "downloadDocument": "文件",
+      "add": "Add",
+      "renew": "Renew",
+      "expiresToday": "expires today",
+      "expiredToday": "expired today",
+      "expiresInDays": "{days, plural, one {expires in # day} other {expires in # days}}",
+      "expiredDaysAgo": "{days, plural, one {expired # day ago} other {expired # days ago}}"
     }
   },
   "Compliance": {
     "metaTitle": "合规",
     "title": "合规",
-    "subtitle": "协议仍在等待签署。当文档从未被签名或自上次签名以来已更新时，该文档被视为未完成。",
+    "subtitle": "Screening matrix of active and trial students against every enabled agreement document. A document counts as outstanding when it has never been signed, or when the signed version is older than the current one.",
     "stats": {
       "students": "有作业要做的学生",
-      "signatures": "优秀签名"
+      "signatures": "优秀签名",
+      "compliant": "Fully compliant",
+      "compliantNote": "of {total} active and trial students",
+      "reSign": "Re-sign required",
+      "reSignNote": "Signed an older version",
+      "unsigned": "Unsigned",
+      "unsignedNote": "Never signed"
     },
     "card": {
       "title": "未完成的协议",
       "description": "打开学生记录纸质签名或让他们在会员门户中签名。",
       "empty": "每个活跃的学生都是最新的。没什么可追的。",
       "reSign": " （辞职）"
+    },
+    "actions": {
+      "export": "Export CSV"
+    },
+    "filters": {
+      "filter": "Filter",
+      "clear": "Clear filters",
+      "search": "Search",
+      "searchPlaceholder": "Student, guardian or location",
+      "location": "Location",
+      "locationAria": "Filter compliance by location",
+      "allLocations": "All locations",
+      "document": "Document",
+      "documentAria": "Filter compliance by document",
+      "allDocuments": "All documents",
+      "status": "Status",
+      "statusAria": "Filter compliance by status",
+      "statusAll": "All statuses",
+      "statusOutstanding": "Outstanding",
+      "statusCompliant": "Fully compliant",
+      "statusReSign": "Re-sign required"
+    },
+    "matrix": {
+      "title": "Compliance matrix",
+      "description": "Showing {students} of {total} active and trial students.",
+      "student": "Student",
+      "version": "v{version}",
+      "minor": "Minor",
+      "guardian": "Guardian: {name}",
+      "noLocation": "No location",
+      "moreLocations": "(+{count} more)",
+      "progress": "{signed} / {total} signed",
+      "select": "Select {name}",
+      "selectAll": "Select all students with outstanding agreements",
+      "cellSigned": "Signed v{version}",
+      "cellReSign": "Re-sign v{signed} → v{active}",
+      "cellUnsigned": "Not signed v{version}",
+      "signedTitle": "Signed v{version} by {name} on {date} (current v{active})",
+      "unsignedTitle": "Not signed against v{version} (never signed)",
+      "recordAria": "Record signature — {document} for {name}",
+      "noDocuments": "No enabled agreement documents. Add one under Admin → Documents.",
+      "noStudents": "No active or trial students to show.",
+      "emptyFiltered": "No students match the selected filters."
+    },
+    "remind": {
+      "button": "Remind selected",
+      "sending": "Sending…",
+      "selected": "{count, plural, one {# selected} other {# selected}}",
+      "clear": "Clear",
+      "noneSelected": "Select at least one student with an outstanding agreement.",
+      "smtp": "Set up email (SMTP) before sending reminders.",
+      "failed": "Reminders could not be sent. Check the email log and try again.",
+      "alreadySent": "Already reminded for this document version.",
+      "noneSent": "No reminders were sent — the selected members are missing an email or have opted out.",
+      "sent": "{sent, plural, one {# reminder sent} other {# reminders sent}} · {skipped} skipped"
     }
   },
   "Incidents": {
@@ -1832,7 +2040,19 @@
     "filters": {
       "open": "打开 （{count})",
       "closed": "关闭",
-      "all": "全部"
+      "all": "全部",
+      "filter": "Filter",
+      "clear": "Clear filters",
+      "search": "Search",
+      "searchPlaceholder": "Title, student or location",
+      "severity": "Severity",
+      "severityAria": "Filter incidents by severity",
+      "allSeverities": "All severities",
+      "location": "Location",
+      "locationAria": "Filter incidents by location",
+      "allLocations": "All locations",
+      "closedCount": "Closed ({count})",
+      "allCount": "All ({count})"
     },
     "bookTitle": "事故簿",
     "empty": "没有记录任何事件。",
@@ -1844,7 +2064,9 @@
       "severity": "严重性",
       "status": "地位",
       "view": "看法",
-      "actions": "操作"
+      "actions": "操作",
+      "reportedBy": "Reported by",
+      "medicalAttention": "Medical attention"
     },
     "severity": {
       "MINOR": "次要的",
@@ -1869,7 +2091,8 @@
       "treatment": "给予的治疗（可选）",
       "medical": "需要医疗救助",
       "actions": "采取的行动（可选）",
-      "invalid": "检查事件详细信息并重试。"
+      "invalid": "检查事件详细信息并重试。",
+      "time": "Time (optional)"
     },
     "new": {
       "button": "记录事件",
@@ -1905,9 +2128,59 @@
       "medical": "需要医疗护理",
       "yes": "是的",
       "no": "不",
-      "actions": "采取的行动"
+      "actions": "采取的行动",
+      "edit": "Edit report",
+      "viewReport": "View report",
+      "occurred": "Occurred",
+      "medicalAttentionBadge": "Medical attention required",
+      "whatTitle": "What happened",
+      "injuryBlockTitle": "Injury & treatment",
+      "notRecorded": "Not recorded",
+      "closingNoteTitle": "Closing note",
+      "closedBy": "Closed by {name} · {date}",
+      "noClosingNote": "No closing note recorded.",
+      "timelineTitle": "Audit timeline",
+      "timelineDescription": "Logged, edited, closed and reopened events with actor and time.",
+      "timeline": {
+        "system": "System",
+        "empty": "No audit entries recorded.",
+        "logged": "Incident logged",
+        "updated": "Report updated",
+        "closed": "Incident closed",
+        "reopened": "事件已重新打开",
+        "deleted": "Report deleted"
+      },
+      "closeSheet": {
+        "title": "Close incident",
+        "description": "Close \"{title}\" and record the outcome. The closing note is required.",
+        "noteLabel": "Closing note *",
+        "noteHelp": "Summarise the resolution, follow-up or referral.",
+        "notePlaceholder": "e.g. Follow-up complete; guardian notified.",
+        "submit": "Close incident",
+        "closing": "Closing…",
+        "closed": "Incident closed.",
+        "noteRequired": "Enter a closing note before closing the incident.",
+        "alreadyClosed": "此事件已关闭。",
+        "notFound": "Incident not found."
+      }
     },
-    "emptyFiltered": "没有符合此筛选条件的事件。"
+    "emptyFiltered": "没有符合此筛选条件的事件。",
+    "actions": {
+      "export": "Export CSV"
+    },
+    "stats": {
+      "open": "Open incidents",
+      "openNote": "{serious} serious",
+      "medical": "Medical attention required",
+      "medicalNote": "Open: {open}",
+      "month": "Total this month",
+      "monthNote": "of {total} all time",
+      "closed": "Closed"
+    },
+    "summary": {
+      "severityMix": "Severity mix"
+    },
+    "bookDescription": "Showing {count} of {total} incidents in the register."
   },
   "Analytics": {
     "metaTitle": "分析",

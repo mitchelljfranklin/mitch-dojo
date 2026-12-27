@@ -390,7 +390,8 @@
       "disciplines": "التخصصات",
       "attendance": "الحضور",
       "attendanceAria": "حضور {name}",
-      "belt": "الحزام"
+      "belt": "الحزام",
+      "exportSelected": "Export selected"
     },
     "form": {
       "firstName": "الاسم الأول *",
@@ -549,7 +550,47 @@
         "EXCUSED": "معذرة",
         "ABSENT": "غائب"
       },
-      "attendanceRateLabel": "معدل الحضور خلال 90 يوماً"
+      "attendanceRateLabel": "معدل الحضور خلال 90 يوماً",
+      "ageAdult": "Adult ({age})",
+      "ageJunior": "Junior ({age})",
+      "tabs": {
+        "aria": "Student record sections",
+        "overview": "Overview",
+        "attendance": "Attendance",
+        "belts": "Belts",
+        "agreements": "Agreements",
+        "incidents": "Incidents",
+        "notes": "Notes"
+      },
+      "medicalAlertTitle": "Medical alert",
+      "medicalAlertNote": "Visible to medical-permitted roles only.",
+      "agreementsAlertTitle": "Agreements need attention",
+      "agreementsAlertSummary": "{unsigned} unsigned · {reSign} need re-signing",
+      "agreementsAlertLink": "Review agreements",
+      "recentAttendanceTitle": "Recent attendance",
+      "recentAttendanceDescription": "Latest attendance sessions for this student.",
+      "viewAllAttendance": "All attendance",
+      "viewSheet": "View sheet",
+      "noAttendance": "No attendance recorded yet.",
+      "noBelts": "No belt promotions recorded yet.",
+      "noAgreements": "No enabled agreement documents.",
+      "noNotes": "No notes recorded yet.",
+      "beltProgressTitle": "Belt progress",
+      "beltProgressDescription": "Next rank by discipline.",
+      "beltCurrentToNext": "{current} → {next}",
+      "unranked": "Unranked",
+      "beltProgressCount": "{current} / {required} trainings",
+      "beltProgressEligible": "Eligible for next rank",
+      "beltProgressMax": "Highest rank on the ladder",
+      "householdPortalTitle": "Household & portal",
+      "portalAccessLabel": "Portal link",
+      "portalLinkActive": "Sent · expires {date}",
+      "portalLinkExpired": "Last link expired {date}",
+      "portalNotSent": "No portal link sent yet",
+      "learningAccountLabel": "Learning account",
+      "learningAccountLinked": "Linked",
+      "learningInvitePending": "Invite pending",
+      "learningAccountNone": "No account"
     },
     "portalLink": {
       "send": "إرسال رابط البوابة",
@@ -661,7 +702,39 @@
       "errorInvalid": "أدخل اسم العائلة وبريدًا إلكترونيًا صالحًا للاتصال.",
       "errorNotFound": "لم يتم العثور على الأسرة.",
       "created": "خلقت الأسرة.",
-      "updated": "تم تحديث الأسرة."
+      "updated": "تم تحديث الأسرة.",
+      "addingToHousehold": "Adding to a household",
+      "addingToHouseholdBody": "This student will join {name}. Blank guardian details are inherited from the household contact.",
+      "searchLabel": "Search",
+      "searchPlaceholder": "Household, contact or student name",
+      "portalStateLabel": "Portal access",
+      "portalStateAria": "Filter households by portal access",
+      "portalStateAll": "All portal states",
+      "portalStateLinked": "Account linked",
+      "portalStatePending": "Invite pending",
+      "portalStateNone": "Not linked",
+      "filter": "Filter",
+      "clearFilters": "Clear filters",
+      "filteredEmpty": "No households match the selected filters.",
+      "addChild": "Add child",
+      "notes": "Household notes",
+      "notesPlaceholder": "Good to know: billing, pickup, or family notes",
+      "outstandingBalance": "Outstanding balance: {amount}",
+      "consentNone": "No agreements configured",
+      "consentCurrent": "Consent current",
+      "consentProgress": "{signed} of {total} signed",
+      "consentReSign": "{count} need re-signing",
+      "portalLinkedBadge": "Account linked",
+      "portalPendingBadge": "Invite pending",
+      "portalNoneBadge": "Portal not linked",
+      "portalLinkLabel": "Portal link",
+      "portalLinkActive": "sent · expires {date}",
+      "portalLinkExpired": "expired {date}",
+      "portalLinkNever": "No portal link sent yet",
+      "memberUnranked": "Unranked",
+      "noMembers": "No students in this household yet.",
+      "inheritanceTitle": "Good to know",
+      "inheritanceBody": "Blank guardian details on sibling students are inherited from the household contact. Changes to the household contact update the family display without overwriting per-student overrides."
     },
     "import": {
       "metaTitle": "استيراد الطلاب",
@@ -711,6 +784,16 @@
       "alreadyAssigned": "يقوم جميع الطلاب المختارين بتدريب هذه التخصصات بالفعل.",
       "enrolledAll": "{count, plural, one {مسجل # طالب في {plan}.} other {مسجل # الطلاب في {plan}.}}",
       "enrolledSome": "مسجل {count} ل {total} الطلاب في {plan} (تم تسجيل الباقي بالفعل)."
+    },
+    "segments": {
+      "aria": "Student segments",
+      "all": "All",
+      "active": "Active",
+      "trial": "Trial",
+      "new": "New this month",
+      "newHint": "Joined this calendar month, regardless of status.",
+      "atRisk": "At risk",
+      "atRiskHint": "Active students with no trained attendance in the last 14 days."
     }
   },
   "Classes": {
@@ -1667,12 +1750,19 @@
     "title": "الحصص التجريبية",
     "subtitle": "خط الأنابيب التجريبي - نقل العملاء المتوقعين من خلال الاتصال والدرجة الأولى والتحويل.",
     "actions": {
-      "openBooking": "فتح صفحة الحجز"
+      "openBooking": "فتح صفحة الحجز",
+      "markContacted": "Mark contacted",
+      "markLost": "Mark lost",
+      "markLostTitle": "Mark trial lost?",
+      "markLostDescription": "{name} will be marked as lost and leave the open pipeline. You can reopen them later.",
+      "markLostConfirm": "Mark lost",
+      "reopen": "Reopen"
     },
     "stats": {
       "open": "المحاكمات المفتوحة",
       "converted": "تحويل هذا الشهر",
-      "conversionRate": "معدل التحويل"
+      "conversionRate": "معدل التحويل",
+      "followUp": "Follow-up due"
     },
     "filters": {
       "all": "الجميع",
@@ -1700,7 +1790,15 @@
       "apply": "يتقدم",
       "noLocation": "لا يوجد موقع",
       "days": "{count}د",
-      "emptyFiltered": "لا توجد تجارب في هذه المرحلة."
+      "emptyFiltered": "لا توجد تجارب في هذه المرحلة.",
+      "bookedFor": "Booked class",
+      "bookedLabel": "Booked",
+      "notBooked": "No class booked",
+      "lastTrained": "Last trained {date}",
+      "neverTrained": "No attendance yet",
+      "noContact": "No contact details",
+      "guardian": "Guardian contact",
+      "guardianName": "Guardian: {name}"
     },
     "convert": {
       "button": "يتحول",
@@ -1718,6 +1816,26 @@
       "converted": "تم تحويل المحاكمة.",
       "convertedEnrolled": "تم تحويل المحاكمة والتسجيل.",
       "convertedInvoiced": "تم تحويل النسخة التجريبية وتسجيلها وإنشاء الفاتورة الأولى."
+    },
+    "channel": {
+      "email": "Email",
+      "phone": "Phone",
+      "none": "No contact"
+    },
+    "view": {
+      "aria": "Trial view",
+      "list": "List",
+      "board": "Board"
+    },
+    "board": {
+      "emptyColumn": "No leads in this stage."
+    },
+    "followUp": {
+      "title": "Follow-up due",
+      "attended": "{name} attended {days} days ago and is still in First class.",
+      "booked": "{name} booked a class {days} days ago without a recorded attendance.",
+      "joined": "{name} has been in First class for {days} days without a recorded attendance.",
+      "more": "+{count} more"
     }
   },
   "Trainers": {
@@ -1726,7 +1844,8 @@
     "subtitle": "المدربون الذين يديرون الفصول الدراسية الخاصة بك. قد يكون لدى البعض أيضًا حسابات للموظفين.",
     "actions": {
       "viewCourses": "عرض الدورات",
-      "schedule": "الجدول الأسبوعي"
+      "schedule": "الجدول الأسبوعي",
+      "verificationTypes": "Verification types"
     },
     "manager": {
       "searchAria": "بحث عن المدربين",
@@ -1743,7 +1862,29 @@
       "noEmail": "لا يوجد بريد إلكتروني",
       "addTitle": "أضف المدرب",
       "addDescription": "أضف مدربًا إلى قائمتك.",
-      "taught": "{count, plural, one {# يتم تدريس الدورة} other {# الدورات التي تم تدريسها}}"
+      "taught": "{count, plural, one {# يتم تدريس الدورة} other {# الدورات التي تم تدريسها}}",
+      "readiness": {
+        "needsAttention": "{count, plural, one {# trainer needs verification attention} other {# trainers need verification attention}}",
+        "allClear": "All trainer verifications are up to date.",
+        "summary": "{expired} expired · {expiring} expiring · {missing} missing",
+        "filter": "Show these trainers",
+        "filterActive": "Showing attention only"
+      },
+      "statusFilter": "Status",
+      "statusAll": "All trainers",
+      "statusActive": "Active",
+      "statusInactive": "Inactive",
+      "verificationFilter": "Verifications",
+      "verificationAll": "All verification states",
+      "verificationAttention": "Needs attention",
+      "verificationExpired": "Expired",
+      "verificationExpiring": "Expiring",
+      "verificationMissing": "Missing",
+      "verificationValid": "Up to date",
+      "active": "Active",
+      "linkedAccountEmail": "Linked account: {email}",
+      "noLinkedAccount": "No linked account",
+      "verificationsAction": "Verifications"
     },
     "form": {
       "name": "اسم",
@@ -1762,7 +1903,7 @@
       "cancel": "يلغي",
       "danger": "منطقة الخطر",
       "delete": "حذف المدرب",
-      "deleteHint": "تظل الدورات التدريبية التي يدرسها هذا المدرب موجودة ولكنها تفقد مهمة المدرب الخاصة بها.",
+      "deleteHint": "Courses taught by this trainer stay in place with no trainer assigned. Audit history is preserved. This cannot be undone.",
       "verifications": "التحقق",
       "created": "تم إنشاء المدرب .",
       "updated": "تم تحديث المدرب .",
@@ -1807,22 +1948,89 @@
       "invalid": "تحقق من تفاصيل التحقق وحاول مرة أخرى.",
       "loadError": "تعذر تحميل عمليات التحقق.",
       "retry": "إعادة المحاولة",
-      "downloadDocument": "المستند"
+      "downloadDocument": "المستند",
+      "add": "Add",
+      "renew": "Renew",
+      "expiresToday": "expires today",
+      "expiredToday": "expired today",
+      "expiresInDays": "{days, plural, one {expires in # day} other {expires in # days}}",
+      "expiredDaysAgo": "{days, plural, one {expired # day ago} other {expired # days ago}}"
     }
   },
   "Compliance": {
     "metaTitle": "الامتثال",
     "title": "الامتثال",
-    "subtitle": "الاتفاقيات لا تزال في انتظار التوقيع. يتم اعتبار المستند معلقًا إذا لم يتم التوقيع عليه مطلقًا، أو عندما يتم تحديثه منذ آخر توقيع.",
+    "subtitle": "Screening matrix of active and trial students against every enabled agreement document. A document counts as outstanding when it has never been signed, or when the signed version is older than the current one.",
     "stats": {
       "students": "الطلاب الذين لديهم عمل للقيام به",
-      "signatures": "التوقيعات المتميزة"
+      "signatures": "التوقيعات المتميزة",
+      "compliant": "Fully compliant",
+      "compliantNote": "of {total} active and trial students",
+      "reSign": "Re-sign required",
+      "reSignNote": "Signed an older version",
+      "unsigned": "Unsigned",
+      "unsignedNote": "Never signed"
     },
     "card": {
       "title": "الاتفاقيات المعلقة",
       "description": "افتح الطالب لتسجيل توقيع ورقي أو اطلب منه تسجيل الدخول إلى بوابة الأعضاء.",
       "empty": "كل طالب نشط محدث. لا شيء لمطاردة.",
       "reSign": " (إعادة التوقيع)"
+    },
+    "actions": {
+      "export": "Export CSV"
+    },
+    "filters": {
+      "filter": "Filter",
+      "clear": "Clear filters",
+      "search": "Search",
+      "searchPlaceholder": "Student, guardian or location",
+      "location": "Location",
+      "locationAria": "Filter compliance by location",
+      "allLocations": "All locations",
+      "document": "Document",
+      "documentAria": "Filter compliance by document",
+      "allDocuments": "All documents",
+      "status": "Status",
+      "statusAria": "Filter compliance by status",
+      "statusAll": "All statuses",
+      "statusOutstanding": "Outstanding",
+      "statusCompliant": "Fully compliant",
+      "statusReSign": "Re-sign required"
+    },
+    "matrix": {
+      "title": "Compliance matrix",
+      "description": "Showing {students} of {total} active and trial students.",
+      "student": "Student",
+      "version": "v{version}",
+      "minor": "Minor",
+      "guardian": "Guardian: {name}",
+      "noLocation": "No location",
+      "moreLocations": "(+{count} more)",
+      "progress": "{signed} / {total} signed",
+      "select": "Select {name}",
+      "selectAll": "Select all students with outstanding agreements",
+      "cellSigned": "Signed v{version}",
+      "cellReSign": "Re-sign v{signed} → v{active}",
+      "cellUnsigned": "Not signed v{version}",
+      "signedTitle": "Signed v{version} by {name} on {date} (current v{active})",
+      "unsignedTitle": "Not signed against v{version} (never signed)",
+      "recordAria": "Record signature — {document} for {name}",
+      "noDocuments": "No enabled agreement documents. Add one under Admin → Documents.",
+      "noStudents": "No active or trial students to show.",
+      "emptyFiltered": "No students match the selected filters."
+    },
+    "remind": {
+      "button": "Remind selected",
+      "sending": "Sending…",
+      "selected": "{count, plural, one {# selected} other {# selected}}",
+      "clear": "Clear",
+      "noneSelected": "Select at least one student with an outstanding agreement.",
+      "smtp": "Set up email (SMTP) before sending reminders.",
+      "failed": "Reminders could not be sent. Check the email log and try again.",
+      "alreadySent": "Already reminded for this document version.",
+      "noneSent": "No reminders were sent — the selected members are missing an email or have opted out.",
+      "sent": "{sent, plural, one {# reminder sent} other {# reminders sent}} · {skipped} skipped"
     }
   },
   "Incidents": {
@@ -1832,7 +2040,19 @@
     "filters": {
       "open": "يفتح ({count})",
       "closed": "مغلق",
-      "all": "الجميع"
+      "all": "الجميع",
+      "filter": "Filter",
+      "clear": "Clear filters",
+      "search": "Search",
+      "searchPlaceholder": "Title, student or location",
+      "severity": "Severity",
+      "severityAria": "Filter incidents by severity",
+      "allSeverities": "All severities",
+      "location": "Location",
+      "locationAria": "Filter incidents by location",
+      "allLocations": "All locations",
+      "closedCount": "Closed ({count})",
+      "allCount": "All ({count})"
     },
     "bookTitle": "كتاب الحوادث",
     "empty": "لم يتم تسجيل أي حوادث.",
@@ -1844,7 +2064,9 @@
       "severity": "خطورة",
       "status": "حالة",
       "view": "منظر",
-      "actions": "الإجراءات"
+      "actions": "الإجراءات",
+      "reportedBy": "Reported by",
+      "medicalAttention": "Medical attention"
     },
     "severity": {
       "MINOR": "صغير",
@@ -1869,7 +2091,8 @@
       "treatment": "العلاج المقدم (اختياري)",
       "medical": "كانت الرعاية الطبية مطلوبة",
       "actions": "الإجراءات المتخذة (اختياري)",
-      "invalid": "تحقق من تفاصيل الحادث وحاول مرة أخرى."
+      "invalid": "تحقق من تفاصيل الحادث وحاول مرة أخرى.",
+      "time": "Time (optional)"
     },
     "new": {
       "button": "حادث السجل",
@@ -1905,9 +2128,59 @@
       "medical": "العناية الطبية مطلوبة",
       "yes": "نعم",
       "no": "لا",
-      "actions": "الإجراءات المتخذة"
+      "actions": "الإجراءات المتخذة",
+      "edit": "Edit report",
+      "viewReport": "View report",
+      "occurred": "Occurred",
+      "medicalAttentionBadge": "Medical attention required",
+      "whatTitle": "What happened",
+      "injuryBlockTitle": "Injury & treatment",
+      "notRecorded": "Not recorded",
+      "closingNoteTitle": "Closing note",
+      "closedBy": "Closed by {name} · {date}",
+      "noClosingNote": "No closing note recorded.",
+      "timelineTitle": "Audit timeline",
+      "timelineDescription": "Logged, edited, closed and reopened events with actor and time.",
+      "timeline": {
+        "system": "System",
+        "empty": "No audit entries recorded.",
+        "logged": "Incident logged",
+        "updated": "Report updated",
+        "closed": "Incident closed",
+        "reopened": "تمت إعادة فتح الحادث",
+        "deleted": "Report deleted"
+      },
+      "closeSheet": {
+        "title": "Close incident",
+        "description": "Close \"{title}\" and record the outcome. The closing note is required.",
+        "noteLabel": "Closing note *",
+        "noteHelp": "Summarise the resolution, follow-up or referral.",
+        "notePlaceholder": "e.g. Follow-up complete; guardian notified.",
+        "submit": "Close incident",
+        "closing": "Closing…",
+        "closed": "Incident closed.",
+        "noteRequired": "Enter a closing note before closing the incident.",
+        "alreadyClosed": "تم إغلاق هذا الحادث بالفعل.",
+        "notFound": "Incident not found."
+      }
     },
-    "emptyFiltered": "لا توجد حوادث تطابق هذا الفلتر."
+    "emptyFiltered": "لا توجد حوادث تطابق هذا الفلتر.",
+    "actions": {
+      "export": "Export CSV"
+    },
+    "stats": {
+      "open": "Open incidents",
+      "openNote": "{serious} serious",
+      "medical": "Medical attention required",
+      "medicalNote": "Open: {open}",
+      "month": "Total this month",
+      "monthNote": "of {total} all time",
+      "closed": "Closed"
+    },
+    "summary": {
+      "severityMix": "Severity mix"
+    },
+    "bookDescription": "Showing {count} of {total} incidents in the register."
   },
   "Analytics": {
     "metaTitle": "التحليلات",
