@@ -57,6 +57,7 @@ import { PAYMENT_METHODS } from "@/lib/schemas/membership";
 import { cn } from "@/lib/utils";
 
 import { RecordPaymentSheet } from "./[invoiceId]/record-payment-sheet";
+import { pruneInvoiceSelection } from "./invoice-selection";
 import { invoiceStatusTintClass } from "./invoice-status";
 import { SendReminderButton } from "./send-reminder-button";
 
@@ -96,7 +97,7 @@ export function InvoicesTable({
 }) {
   const translate = useTranslations("Memberships.invoices");
   const formatter = useFormatter();
-  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [selectedState, setSelected] = useState<Set<string>>(new Set());
   const [bulkSucceeded, setBulkSucceeded] = useState(false);
   const markBulkSucceeded = useCallback(() => setBulkSucceeded(true), []);
   const {
@@ -121,6 +122,9 @@ export function InvoicesTable({
     });
 
   const selectableIds = rows.filter(isSelectable).map((row) => row.id);
+  // Derive the visible selection from the current rows so pagination, filter
+  // changes, and paid/void refreshes never leave invisible invoices selected.
+  const selected = pruneInvoiceSelection(selectedState, selectableIds);
   const allSelected =
     selectableIds.length > 0 && selectableIds.every((id) => selected.has(id));
   const selectedIds = [...selected].sort();

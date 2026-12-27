@@ -62,7 +62,7 @@ export default async function InvoicesPage({
       : undefined;
   const overdueOnly = query.status === "OVERDUE";
   const studentId = parseIdParam(query.studentId);
-  const search = query.q?.trim() ?? "";
+  const search = (query.q ?? "").trim().slice(0, 120);
   const page = parsePageParam(query.page);
 
   const [invoiceStudents, invoicePlans, allLocations] = await Promise.all([
@@ -93,7 +93,7 @@ export default async function InvoicesPage({
       page,
     ),
     getInvoiceStatusCounts(baseFilters),
-    getOverdueInvoiceBreakdown(),
+    getOverdueInvoiceBreakdown(baseFilters),
   ]);
 
   const rowsView: InvoiceRowView[] = rows.map((invoice) => ({
@@ -193,11 +193,31 @@ export default async function InvoicesPage({
 
       {overdue.invoiceCount > 0 ? (
         <InfoCallout tone="warning" title={translate("overdue.title")}>
-          {translate("overdue.summary", {
-            amount: overdueAmount,
-            count: overdue.memberCount,
-            days: overdue.oldestDaysOverdue,
-          })}
+          <p>
+            {translate("overdue.summary", {
+              amount: overdueAmount,
+              count: overdue.memberCount,
+              days: overdue.oldestDaysOverdue,
+            })}
+          </p>
+          {overdue.topOverdue.length > 0 ? (
+            <p className="mt-1 text-xs">
+              {translate("overdue.topLabel")}{" "}
+              {overdue.topOverdue
+                .map((item) =>
+                  translate("overdue.item", {
+                    student: item.studentName,
+                    number: item.number,
+                    days: item.daysOverdue,
+                    amount: formatter.number(item.balanceCents / 100, {
+                      style: "currency",
+                      currency,
+                    }),
+                  }),
+                )
+                .join(", ")}
+            </p>
+          ) : null}
         </InfoCallout>
       ) : null}
 

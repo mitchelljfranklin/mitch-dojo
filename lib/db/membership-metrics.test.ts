@@ -2,8 +2,10 @@ import { describe, expect, it } from "vitest";
 
 import {
   countOverdueDays,
+  daysUntilDate,
   estimateMonthlyRecurringCents,
   normalizedMonthlyCents,
+  utcDateOnly,
 } from "./membership-metrics";
 
 describe("normalizedMonthlyCents", () => {
@@ -32,6 +34,23 @@ describe("countOverdueDays", () => {
     expect(countOverdueDays(new Date(Date.UTC(2026, 11, 15)), today)).toBe(12);
     expect(countOverdueDays(today, today)).toBe(0);
     expect(countOverdueDays(new Date(Date.UTC(2026, 11, 28)), today)).toBe(0);
+  });
+});
+
+describe("daysUntilDate", () => {
+  it("counts calendar days from UTC midnights without local-time drift", () => {
+    const today = new Date(Date.UTC(2026, 0, 1));
+    const target = new Date(Date.UTC(2026, 0, 5));
+    expect(utcDateOnly(target).toISOString()).toBe("2026-01-05T00:00:00.000Z");
+    expect(daysUntilDate(target, today)).toBe(4);
+  });
+
+  it("ignores a stored time-of-day and clamps past dates to zero", () => {
+    const today = new Date(Date.UTC(2026, 0, 10));
+    expect(daysUntilDate(new Date(Date.UTC(2026, 0, 12, 18, 30)), today)).toBe(
+      2,
+    );
+    expect(daysUntilDate(new Date(Date.UTC(2026, 0, 9)), today)).toBe(0);
   });
 });
 

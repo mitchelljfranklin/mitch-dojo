@@ -8,6 +8,7 @@ import {
 } from "@/lib/schemas/attendance";
 import {
   countOverdueDays,
+  daysUntilDate,
   estimateMonthlyRecurringCents,
 } from "./membership-metrics";
 
@@ -166,14 +167,7 @@ export async function getMembershipProgrammeSummary(
   const nextResumeEnrollment = withResume[0];
   let nextResume: MembershipProgrammeSummary["nextResume"] = null;
   if (nextResumeEnrollment?.resumeAt) {
-    const daysUntil = Math.max(
-      0,
-      Math.round(
-        (startOfToday(nextResumeEnrollment.resumeAt).getTime() -
-          today.getTime()) /
-          86_400_000,
-      ),
-    );
+    const daysUntil = daysUntilDate(nextResumeEnrollment.resumeAt, today);
     nextResume = {
       studentName: `${nextResumeEnrollment.student.firstName} ${nextResumeEnrollment.student.lastName}`,
       daysUntil,
@@ -724,11 +718,20 @@ export async function getInvoiceStatusCounts(
   return { all, open, overdue, paid, void: voidCount };
 }
 
+export type OverdueInvoiceTopItem = {
+  invoiceId: string;
+  number: number;
+  studentName: string;
+  balanceCents: number;
+  daysOverdue: number;
+};
+
 export type OverdueInvoiceBreakdown = {
   invoiceCount: number;
   memberCount: number;
   totalBalanceCents: number;
   oldestDaysOverdue: number;
+  topOverdue: OverdueInvoiceTopItem[];
 };
 
 export async function getOverdueInvoiceBreakdown(
@@ -744,8 +747,11 @@ export async function getOverdueInvoiceBreakdown(
       dueDate: { lt: today },
     },
     select: {
+      id: true,
+      number: true,
       studentId: true,
       dueDate: true,
+      student: { select: { firstName: true, lastName: true } },
       items: { select: { quantity: true, unitPriceCents: true } },
       payments: { select: { amountCents: true } },
     },
@@ -755,6 +761,7 @@ export async function getOverdueInvoiceBreakdown(
   let invoiceCount = 0;
   let totalBalanceCents = 0;
   let oldestDaysOverdue = 0;
+  const topItems: OverdueInvoiceTopItem[] = [];
   for (const invoice of invoices) {
     const balanceCents = computeInvoiceFinancials(invoice).balanceCents;
     if (balanceCents <= 0) continue;
@@ -763,13 +770,26 @@ export async function getOverdueInvoiceBreakdown(
     memberIds.add(invoice.studentId);
     const daysOverdue = countOverdueDays(invoice.dueDate, today);
     if (daysOverdue > oldestDaysOverdue) oldestDaysOverdue = daysOverdue;
+    topItems.push({
+      invoiceId: invoice.id,
+      number: invoice.number,
+      studentName: `${invoice.student.firstName} ${invoice.student.lastName}`,
+      balanceCents,
+      daysOverdue,
+    });
   }
+  topItems.sort(
+    (left, right) =>
+      right.daysOverdue - left.daysOverdue ||
+      right.balanceCents - left.balanceCents,
+  );
 
   return {
     invoiceCount,
     memberCount: memberIds.size,
     totalBalanceCents,
     oldestDaysOverdue,
+    topOverdue: topItems.slice(0, 3),
   };
 }
 
@@ -800,66 +820,74 @@ export async function getInvoiceDetail(invoiceId: string) {
   };
 }
 
-export async function recordPayment(input: {
+type RecordPaymentInput = {
   invoiceId: string;
   amountCents: number;
   method: PaymentMethodValue;
   paidAt: Date;
   reference: string | null;
   recordedById: string | null;
-}) {
-  return prisma.$transaction(async (tx) => {
-    // Lock the invoice row for the duration of the check + write. Two
-    // concurrent payments on the same invoice would otherwise both read the
-    // same balance and both pass, over-allocating the invoice.
-    const locked = await tx.$queryRaw<{ id: string }[]>`
-      SELECT id FROM invoices WHERE id = ${input.invoiceId} FOR UPDATE
-    `;
-    if (locked.length === 0) throw new Error("Invoice not found.");
+};
 
-    const invoice = await tx.invoice.findUnique({
-      where: { id: input.invoiceId },
-      include: {
-        items: { select: { quantity: true, unitPriceCents: true } },
-        payments: { select: { amountCents: true } },
-      },
-    });
-    if (!invoice) throw new Error("Invoice not found.");
-    if (invoice.status === "VOID") {
-      throw new Error("This invoice is void — payments cannot be recorded.");
-    }
+async function recordPaymentInTransaction(
+  tx: Prisma.TransactionClient,
+  input: RecordPaymentInput,
+) {
+  // Lock the invoice row for the duration of the check + write. Two
+  // concurrent payments on the same invoice would otherwise both read the
+  // same balance and both pass, over-allocating the invoice.
+  const locked = await tx.$queryRaw<{ id: string }[]>`
+    SELECT id FROM invoices WHERE id = ${input.invoiceId} FOR UPDATE
+  `;
+  if (locked.length === 0) throw new Error("Invoice not found.");
 
-    const financials = computeInvoiceFinancials(invoice);
-    if (input.amountCents > financials.balanceCents) {
-      throw new Error(
-        "The payment exceeds the outstanding balance on this invoice.",
-      );
-    }
-
-    const payment = await tx.payment.create({
-      data: {
-        invoiceId: input.invoiceId,
-        amountCents: input.amountCents,
-        method: input.method,
-        paidAt: input.paidAt,
-        reference: input.reference,
-        recordedById: input.recordedById,
-      },
-    });
-    await tx.invoice.update({
-      where: { id: input.invoiceId },
-      data: {
-        status: input.amountCents === financials.balanceCents ? "PAID" : "OPEN",
-      },
-    });
-    return payment;
+  const invoice = await tx.invoice.findUnique({
+    where: { id: input.invoiceId },
+    include: {
+      items: { select: { quantity: true, unitPriceCents: true } },
+      payments: { select: { amountCents: true } },
+    },
   });
+  if (!invoice) throw new Error("Invoice not found.");
+  if (invoice.status === "VOID") {
+    throw new Error("This invoice is void — payments cannot be recorded.");
+  }
+
+  const financials = computeInvoiceFinancials(invoice);
+  if (input.amountCents > financials.balanceCents) {
+    throw new Error(
+      "The payment exceeds the outstanding balance on this invoice.",
+    );
+  }
+
+  const payment = await tx.payment.create({
+    data: {
+      invoiceId: input.invoiceId,
+      amountCents: input.amountCents,
+      method: input.method,
+      paidAt: input.paidAt,
+      reference: input.reference,
+      recordedById: input.recordedById,
+    },
+  });
+  await tx.invoice.update({
+    where: { id: input.invoiceId },
+    data: {
+      status: input.amountCents === financials.balanceCents ? "PAID" : "OPEN",
+    },
+  });
+  return payment;
+}
+
+export async function recordPayment(input: RecordPaymentInput) {
+  return prisma.$transaction((tx) => recordPaymentInTransaction(tx, input));
 }
 
 // Records the full outstanding balance of each OPEN invoice in the set with a
 // single shared method/date — the "a batch of members paid in cash" flow.
-// Invoices that are already settled (or VOID/missing) are skipped. Sequential
-// because recordPayment locks each invoice row.
+// Runs in one transaction so a failure on any invoice rolls the batch back
+// rather than leaving a partial set recorded. Invoices that are already
+// settled (or VOID/missing) are skipped.
 export async function recordBulkPayments(input: {
   invoiceIds: string[];
   method: PaymentMethodValue;
@@ -871,34 +899,41 @@ export async function recordBulkPayments(input: {
   skipped: number;
   recordedInvoiceIds: string[];
 }> {
-  const invoices = await prisma.invoice.findMany({
-    where: { id: { in: input.invoiceIds }, status: "OPEN" },
-    include: {
-      items: { select: { quantity: true, unitPriceCents: true } },
-      payments: { select: { amountCents: true } },
-    },
+  const uniqueInvoiceIds = [...new Set(input.invoiceIds)];
+  return prisma.$transaction(async (tx) => {
+    const recordedInvoiceIds: string[] = [];
+    for (const invoiceId of uniqueInvoiceIds) {
+      const locked = await tx.$queryRaw<{ id: string }[]>`
+        SELECT id FROM invoices WHERE id = ${invoiceId} FOR UPDATE
+      `;
+      if (locked.length === 0) continue;
+      const invoice = await tx.invoice.findUnique({
+        where: { id: invoiceId },
+        include: {
+          items: { select: { quantity: true, unitPriceCents: true } },
+          payments: { select: { amountCents: true } },
+        },
+      });
+      if (!invoice || invoice.status !== "OPEN") continue;
+      const { balanceCents } = computeInvoiceFinancials(invoice);
+      if (balanceCents <= 0) continue;
+      await recordPaymentInTransaction(tx, {
+        invoiceId,
+        amountCents: balanceCents,
+        method: input.method,
+        paidAt: input.paidAt,
+        reference: input.reference,
+        recordedById: input.recordedById,
+      });
+      recordedInvoiceIds.push(invoiceId);
+    }
+
+    return {
+      recorded: recordedInvoiceIds.length,
+      skipped: uniqueInvoiceIds.length - recordedInvoiceIds.length,
+      recordedInvoiceIds,
+    };
   });
-
-  const recordedInvoiceIds: string[] = [];
-  for (const invoice of invoices) {
-    const { balanceCents } = computeInvoiceFinancials(invoice);
-    if (balanceCents <= 0) continue;
-    await recordPayment({
-      invoiceId: invoice.id,
-      amountCents: balanceCents,
-      method: input.method,
-      paidAt: input.paidAt,
-      reference: input.reference,
-      recordedById: input.recordedById,
-    });
-    recordedInvoiceIds.push(invoice.id);
-  }
-
-  return {
-    recorded: recordedInvoiceIds.length,
-    skipped: input.invoiceIds.length - recordedInvoiceIds.length,
-    recordedInvoiceIds,
-  };
 }
 
 export async function deletePayment(paymentId: string): Promise<void> {

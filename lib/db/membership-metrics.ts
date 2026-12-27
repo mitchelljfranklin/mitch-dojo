@@ -30,6 +30,24 @@ export function countOverdueDays(dueDate: Date, today: Date): number {
   return Math.floor((today.getTime() - dueDate.getTime()) / 86_400_000);
 }
 
+// Stored date-only values are UTC midnight. Deriving their day with local
+// getters shifts them backwards in UTC-negative zones; always use UTC getters
+// for stored calendar dates.
+export function utcDateOnly(date: Date): Date {
+  return new Date(
+    Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()),
+  );
+}
+
+export function daysUntilDate(target: Date, todayUtcMidnight: Date): number {
+  return Math.max(
+    0,
+    Math.round(
+      (utcDateOnly(target).getTime() - todayUtcMidnight.getTime()) / 86_400_000,
+    ),
+  );
+}
+
 export type RecurringEnrollmentPrice = {
   plan: {
     priceCents: number;

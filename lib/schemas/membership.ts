@@ -94,8 +94,20 @@ export const invoiceReminderSchema = z.object({
   invoiceId: z.string().trim().min(1).max(64),
 });
 
+export const bulkInvoiceIdsSchema = z
+  .array(z.string().trim().min(1).max(64))
+  .min(1)
+  .max(200);
+
 export const bulkInvoiceReminderSchema = z.object({
-  invoiceIds: z.array(z.string().trim().min(1).max(64)).min(1).max(200),
+  invoiceIds: bulkInvoiceIdsSchema,
+});
+
+export const bulkPaymentSchema = z.object({
+  invoiceIds: bulkInvoiceIdsSchema,
+  method: z.enum(PAYMENT_METHODS),
+  paidAt: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Enter a valid payment date"),
+  reference: z.string().trim().max(120).optional().default(""),
 });
 
 // CSV row for the enrollment import. The student is matched by email (or

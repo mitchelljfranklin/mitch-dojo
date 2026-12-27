@@ -25,18 +25,23 @@ describe("manualPaymentReminderDedupKey", () => {
     const key = manualPaymentReminderDedupKey(
       "inv_1",
       new Date(1_700_000_000_000),
+      "nonce",
     );
-    expect(key).toBe("payment-manual:inv_1:1700000000000");
+    expect(key).toBe("payment-manual:inv_1:1700000000000:nonce");
     expect(key.startsWith("payment-due:")).toBe(false);
     expect(key.startsWith("payment-overdue:")).toBe(false);
+    expect(key).not.toBe("payment-due:inv_1");
+    expect(key).not.toBe("payment-overdue:inv_1");
   });
 
-  it("gives separate keys for separate sends", () => {
-    expect(
-      manualPaymentReminderDedupKey("inv_1", new Date(1_700_000_000_000)),
-    ).not.toBe(
-      manualPaymentReminderDedupKey("inv_1", new Date(1_700_000_000_001)),
+  it("gives separate keys for separate sends, even in the same millisecond", () => {
+    const sameTime = new Date(1_700_000_000_000);
+    expect(manualPaymentReminderDedupKey("inv_1", sameTime)).not.toBe(
+      manualPaymentReminderDedupKey("inv_1", sameTime),
     );
+    expect(
+      manualPaymentReminderDedupKey("inv_1", new Date(1_700_000_000_001)),
+    ).not.toBe(manualPaymentReminderDedupKey("inv_1", sameTime));
   });
 });
 

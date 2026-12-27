@@ -35,13 +35,13 @@ import { parseCsvWithHeaders } from "@/lib/csv-parser";
 import { findStudentForImport } from "@/lib/db/students";
 import {
   bulkInvoiceReminderSchema,
+  bulkPaymentSchema,
   enrollmentCsvRowSchema,
   enrollmentSchema,
   invoiceReminderSchema,
   invoiceSchema,
   membershipPlanSchema,
   paymentSchema,
-  PAYMENT_METHODS,
   type PaymentMethod,
 } from "@/lib/schemas/membership";
 
@@ -678,26 +678,45 @@ export async function recordBulkPaymentsAction(
   const actor = await requirePermission(PERMISSIONS.MEMBERSHIPS_EDIT);
   const translate = await getTranslations("Memberships.invoices.bulk");
 
-  const invoiceIds = formData.getAll("invoiceIds").map(String).filter(Boolean);
-  if (invoiceIds.length === 0) {
-    return { error: translate("selectOne") };
+  const parsed = bulkPaymentSchema.safeParse({
+    invoiceIds: formData.getAll("invoiceIds").map(String).filter(Boolean),
+    method: getField(formData, "method"),
+    paidAt: getField(formData, "paidAt"),
+    reference: getField(formData, "reference") ?? "",
+  });
+  if (!parsed.success) {
+    const methodIssue = parsed.error.issues.some(
+      (issue) => issue.path[0] === "method",
+    );
+    const dateIssue = parsed.error.issues.some(
+      (issue) => issue.path[0] === "paidAt",
+    );
+    const referenceIssue = parsed.error.issues.some(
+      (issue) => issue.path[0] === "reference",
+    );
+    if (methodIssue) return { error: translate("invalidMethod") };
+    if (dateIssue) return { error: translate("invalidDate") };
+    if (referenceIssue) {
+      return { error: translate("referenceTooLong") };
+    }
+    const emptySelection = parsed.error.issues.some(
+      (issue) =>
+        issue.path.length === 1 &&
+        issue.path[0] === "invoiceIds" &&
+        issue.code === "too_small",
+    );
+    return {
+      error: translate(emptySelection ? "selectOne" : "invalidSelection"),
+    };
   }
 
-  const methodRaw = getField(formData, "method");
-  if (!(PAYMENT_METHODS as readonly string[]).includes(methodRaw)) {
-    return { error: translate("invalidMethod") };
-  }
-  const method = methodRaw as PaymentMethod;
-
-  const paidAtRaw = getField(formData, "paidAt");
-  if (!isValidIsoDateString(paidAtRaw)) {
-    return { error: translate("invalidDate") };
-  }
-  const paidAt = calendarDateUtcStart(paidAtRaw);
-  const reference = getField(formData, "reference").trim() || null;
+  const method = parsed.data.method as PaymentMethod;
+  const paidAt = calendarDateUtcStart(parsed.data.paidAt);
+  const reference =
+    parsed.data.reference.length > 0 ? parsed.data.reference : null;
 
   const result = await recordBulkPayments({
-    invoiceIds,
+    invoiceIds: [...new Set(parsed.data.invoiceIds)],
     method,
     paidAt,
     reference,
@@ -708,7 +727,7 @@ export async function recordBulkPaymentsAction(
     await logAudit(
       actor.id,
       AUDIT_ACTIONS.RECORD_PAYMENT,
-      "Invoice",
+      "Payment",
       invoiceId,
       { method, bulk: true },
     );
@@ -762,13 +781,15 @@ export async function sendInvoiceReminderAction(
   const result = await sendManualPaymentReminder(parsed.data.invoiceId, {
     sentById: user.id,
   });
-  await logAudit(
-    user.id,
-    AUDIT_ACTIONS.SEND_PAYMENT_REMINDER,
-    "Invoice",
-    parsed.data.invoiceId,
-    { manual: true, outcome: result.outcome },
-  );
+  if (result.outcome === "sent" || result.outcome === "failed") {
+    await logAudit(
+      user.id,
+      AUDIT_ACTIONS.SEND_PAYMENT_REMINDER,
+      "Invoice",
+      parsed.data.invoiceId,
+      { manual: true, outcome: result.outcome },
+    );
+  }
 
   if (result.outcome === "sent") {
     return { ok: true, message: translate("sent") };
@@ -787,7 +808,13 @@ export async function sendInvoiceReminderBulkAction(
     invoiceIds: formData.getAll("invoiceIds").map(String).filter(Boolean),
   });
   if (!parsed.success) {
-    return { error: translate("selectOne") };
+    const emptySelection = parsed.error.issues.some(
+      (issue) =>
+        issue.path.length === 1 &&
+        issue.path[0] === "invoiceIds" &&
+        issue.code === "too_small",
+    );
+    return { error: translate(emptySelection ? "selectOne" : "invalidBulk") };
   }
 
   const uniqueIds = [...new Set(parsed.data.invoiceIds)];
@@ -801,13 +828,15 @@ export async function sendInvoiceReminderBulkAction(
     const result = await sendManualPaymentReminder(invoiceId, {
       sentById: user.id,
     });
-    await logAudit(
-      user.id,
-      AUDIT_ACTIONS.SEND_PAYMENT_REMINDER,
-      "Invoice",
-      invoiceId,
-      { manual: true, bulk: true, outcome: result.outcome },
-    );
+    if (result.outcome === "sent" || result.outcome === "failed") {
+      await logAudit(
+        user.id,
+        AUDIT_ACTIONS.SEND_PAYMENT_REMINDER,
+        "Invoice",
+        invoiceId,
+        { manual: true, bulk: true, outcome: result.outcome },
+      );
+    }
     if (result.outcome === "sent") {
       sent++;
     } else if (result.outcome === "failed") {

@@ -1,3 +1,5 @@
+import { randomUUID } from "node:crypto";
+
 import { sendEmail } from "@/lib/email/mailer";
 import { computeInvoiceFinancials } from "@/lib/db/memberships";
 import { prisma } from "@/lib/prisma";
@@ -16,8 +18,9 @@ export function resolveEmailRecipient(student: {
 export function manualPaymentReminderDedupKey(
   invoiceId: string,
   sentAt: Date,
+  nonce: string = randomUUID(),
 ): string {
-  return `payment-manual:${invoiceId}:${sentAt.getTime()}`;
+  return `payment-manual:${invoiceId}:${sentAt.getTime()}:${nonce}`;
 }
 
 export function buildPaymentReminderTokens(input: {

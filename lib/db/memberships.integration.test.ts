@@ -1369,12 +1369,20 @@ describe.skipIf(!hasTestDatabase)("invoice summaries", () => {
       const breakdown = await getOverdueInvoiceBreakdown({
         studentId: summaryStudentId,
       });
-      expect(breakdown).toEqual({
+      expect(breakdown).toMatchObject({
         invoiceCount: 1,
         memberCount: 1,
         totalBalanceCents: 5000,
         oldestDaysOverdue: 12,
       });
+      expect(breakdown.topOverdue).toHaveLength(1);
+      expect(breakdown.topOverdue[0]).toMatchObject({
+        invoiceId: overdue.id,
+        number: overdue.number,
+        balanceCents: 5000,
+        daysOverdue: 12,
+      });
+      expect(breakdown.topOverdue[0].studentName.length).toBeGreaterThan(0);
 
       const exported = await listInvoicesForExport({
         studentId: summaryStudentId,
