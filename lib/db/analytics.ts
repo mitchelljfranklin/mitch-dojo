@@ -7,6 +7,7 @@ import {
   addUtcDays as addDays,
   atRiskStudentWhere,
   daysSinceLastTrained,
+  isAtRiskStudent,
   utcMidnightOf,
 } from "@/lib/db/retention";
 
@@ -228,6 +229,16 @@ export async function getAtRiskStudents(
   });
 
   return activeStudents
+    .filter((student) =>
+      isAtRiskStudent(
+        {
+          lastAttendedAt: student.attendance[0]?.session.date ?? null,
+          joinedAt: student.joinedAt,
+        },
+        now,
+        days,
+      ),
+    )
     .map((student) => {
       const lastDate = student.attendance[0]?.session.date ?? null;
       return {
@@ -238,7 +249,6 @@ export async function getAtRiskStudents(
         daysSince: daysSinceLastTrained(lastDate, student.joinedAt, now),
       };
     })
-    .filter((row) => row.daysSince >= days)
     .sort((a, b) => b.daysSince - a.daysSince)
     .slice(0, limit);
 }

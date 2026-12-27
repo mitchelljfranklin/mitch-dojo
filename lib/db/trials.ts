@@ -3,6 +3,7 @@ import {
   TRAINED_STATUSES,
   type AttendanceStatusValue,
 } from "@/lib/schemas/attendance";
+import { localMonthStart } from "@/lib/calendar-date";
 
 // Trial pipeline (Phase 9). TRIAL students move NEW → CONTACTED →
 // FIRST_CLASS → CONVERTED/LOST. Conversion flips the student to ACTIVE and
@@ -63,7 +64,7 @@ export async function listTrials(now: Date = new Date()): Promise<{
   lostCount: number;
 }> {
   const today = utcMidnightOf(now);
-  const monthStart = new Date(Date.UTC(now.getFullYear(), now.getMonth(), 1));
+  const monthStart = localMonthStart(now);
 
   const trials = await prisma.student.findMany({
     where: { trialStage: { not: null } },

@@ -1,27 +1,36 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  calendarDateUtcStart,
-  localCalendarDateIso,
-  todayCalendarDateUtc,
-} from "./calendar-date";
+import { localMidnight, localMonthStart } from "./calendar-date";
 
-describe("calendar date helpers", () => {
-  it("formats local calendar dates with day offsets across month boundaries", () => {
-    const base = new Date(2026, 11, 31, 23, 30);
-    expect(localCalendarDateIso(base)).toBe("2026-12-31");
-    expect(localCalendarDateIso(base, 1)).toBe("2027-01-01");
-    expect(localCalendarDateIso(base, -31)).toBe("2026-11-30");
-  });
+function withTimezone(timezone: string, run: () => void) {
+  const previous = process.env.TZ;
+  process.env.TZ = timezone;
+  try {
+    run();
+  } finally {
+    if (previous === undefined) delete process.env.TZ;
+    else process.env.TZ = previous;
+  }
+}
 
-  it("creates UTC midnight from an ISO calendar date", () => {
-    const date = calendarDateUtcStart("2026-12-27");
-    expect(date.toISOString()).toBe("2026-12-27T00:00:00.000Z");
-  });
+describe("local calendar boundaries", () => {
+  it("returns local-midnight instants for month and day boundaries", () => {
+    withTimezone("Asia/Tokyo", () => {
+      const now = new Date(2026, 11, 27, 23, 0);
+      const monthStart = localMonthStart(now);
+      expect(monthStart.getTime()).toBe(new Date(2026, 11, 1, 0, 0).getTime());
+      expect(monthStart.toISOString()).toBe("2026-11-30T15:00:00.000Z");
 
-  it("returns today's calendar date at UTC midnight", () => {
-    const today = todayCalendarDateUtc();
-    expect(today.toISOString().slice(0, 10)).toBe(localCalendarDateIso());
-    expect(today.toISOString().slice(11)).toBe("00:00:00.000Z");
+      const midnight = localMidnight(now, -14);
+      expect(midnight.getHours()).toBe(0);
+      expect(midnight.getDate()).toBe(13);
+    });
+
+    withTimezone("America/New_York", () => {
+      const now = new Date(2026, 11, 27, 23, 0);
+      const monthStart = localMonthStart(now);
+      expect(monthStart.getTime()).toBe(new Date(2026, 11, 1, 0, 0).getTime());
+      expect(monthStart.toISOString()).toBe("2026-12-01T05:00:00.000Z");
+    });
   });
 });

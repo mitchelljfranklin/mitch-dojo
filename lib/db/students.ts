@@ -6,6 +6,7 @@ import {
 import { prisma } from "@/lib/prisma";
 import { storage } from "@/lib/storage";
 import { atRiskStudentWhere, AT_RISK_WINDOW_DAYS } from "@/lib/db/retention";
+import { localMonthStart } from "@/lib/calendar-date";
 import { type StudentInput, type StudentSegment } from "@/lib/schemas/student";
 
 export const STUDENT_SORTS = {
@@ -73,7 +74,7 @@ export async function getStudentStatusCounts(): Promise<
 export async function countActiveStudentsJoinedThisMonth(
   now: Date = new Date(),
 ): Promise<number> {
-  const monthStart = new Date(Date.UTC(now.getFullYear(), now.getMonth(), 1));
+  const monthStart = localMonthStart(now);
   return prisma.student.count({
     where: { status: "ACTIVE", joinedAt: { gte: monthStart } },
   });
@@ -100,7 +101,7 @@ export type StudentSegmentCounts = {
 };
 
 function startOfCurrentMonth(now: Date = new Date()): Date {
-  return new Date(Date.UTC(now.getFullYear(), now.getMonth(), 1));
+  return localMonthStart(now);
 }
 
 export async function getStudentSegmentCounts(
