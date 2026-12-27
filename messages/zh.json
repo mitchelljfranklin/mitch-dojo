@@ -32,7 +32,9 @@
     "breadcrumb": "面包屑",
     "scrollToTop": "滚动到顶部",
     "skipToContent": "跳至内容",
-    "step": "步 {number}:"
+    "step": "步 {number}:",
+    "removeConfirmTitle": "移除此项目？",
+    "removeConfirmDescription": "此操作无法撤销。"
   },
   "Metadata": {
     "description": "开源道场管理软件"

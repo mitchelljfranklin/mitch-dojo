@@ -32,7 +32,9 @@
     "breadcrumb": "ブレッドクラム",
     "scrollToTop": "一番上までスクロール",
     "skipToContent": "コンテンツにスキップ",
-    "step": "ステップ {number}:"
+    "step": "ステップ {number}:",
+    "removeConfirmTitle": "この項目を削除しますか？",
+    "removeConfirmDescription": "この操作は元に戻せません。"
   },
   "Metadata": {
     "description": "オープンソースの道場管理ソフトウェア"

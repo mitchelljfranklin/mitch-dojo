@@ -32,7 +32,9 @@
     "breadcrumb": "ब्रेडक्रम्ब",
     "scrollToTop": "शीर्ष तक स्क्रॉल करें",
     "skipToContent": "सामग्री पर जाएं",
-    "step": "कदम {number}:"
+    "step": "कदम {number}:",
+    "removeConfirmTitle": "इस आइटम को हटाएं?",
+    "removeConfirmDescription": "यह क्रिया पूर्ववत नहीं की जा सकती।"
   },
   "Metadata": {
     "description": "ओपन-सोर्स डोजो प्रबंधन सॉफ्टवेयर"

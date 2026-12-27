@@ -32,7 +32,9 @@
     "breadcrumb": "Breadcrumb",
     "scrollToTop": "Scroll to top",
     "skipToContent": "Skip to content",
-    "step": "Step {number}:"
+    "step": "Step {number}:",
+    "removeConfirmTitle": "Remove this item?",
+    "removeConfirmDescription": "This action cannot be undone."
   },
   "Metadata": {
     "description": "Open-source dojo management software"

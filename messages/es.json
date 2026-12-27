@@ -32,7 +32,9 @@
     "breadcrumb": "Migas de pan",
     "scrollToTop": "Volver arriba",
     "skipToContent": "Saltar al contenido",
-    "step": "Paso {number}:"
+    "step": "Paso {number}:",
+    "removeConfirmTitle": "¿Quitar este elemento?",
+    "removeConfirmDescription": "Esta acción no se puede deshacer."
   },
   "Metadata": {
     "description": "Software de gestión de dojos de código abierto"

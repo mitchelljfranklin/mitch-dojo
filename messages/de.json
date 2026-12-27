@@ -32,7 +32,9 @@
     "breadcrumb": "Semmelbrösel",
     "scrollToTop": "Scrollen Sie nach oben",
     "skipToContent": "Zum Inhalt springen",
-    "step": "Schritt {number}:"
+    "step": "Schritt {number}:",
+    "removeConfirmTitle": "Dieses Element entfernen?",
+    "removeConfirmDescription": "Diese Aktion kann nicht rückgängig gemacht werden."
   },
   "Metadata": {
     "description": "Open-Source-Dojo-Management-Software"

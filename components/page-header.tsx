@@ -19,7 +19,9 @@ export function PageHeader({
         <Icon className="size-5" aria-hidden="true" />
       </div>
       <div className="min-w-0 flex-1 basis-60">
-        <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
+        <h1 className="text-2xl font-semibold tracking-tight" dir="auto">
+          {title}
+        </h1>
         {description ? (
           <p className="text-muted-foreground mt-0.5 text-sm">{description}</p>
         ) : null}

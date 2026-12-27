@@ -32,7 +32,9 @@
     "breadcrumb": "Fil d'Ariane",
     "scrollToTop": "Faire défiler vers le haut",
     "skipToContent": "Passer au contenu",
-    "step": "Étape {number}:"
+    "step": "Étape {number}:",
+    "removeConfirmTitle": "Supprimer cet élément ?",
+    "removeConfirmDescription": "Cette action est irréversible."
   },
   "Metadata": {
     "description": "Logiciel de gestion de dojo open source"

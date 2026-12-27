@@ -4,6 +4,7 @@ import { cn } from "@/lib/utils";
 
 type SectionCardProps = {
   title?: string;
+  titleClassName?: string;
   description?: ReactNode;
   actions?: ReactNode;
   header?: ReactNode;
@@ -15,6 +16,7 @@ type SectionCardProps = {
 
 export function SectionCard({
   title,
+  titleClassName,
   description,
   actions,
   header,
@@ -37,7 +39,12 @@ export function SectionCard({
           <div className="border-border/60 flex flex-wrap items-center justify-between gap-2 border-b px-6 py-4">
             <div className="min-w-0">
               {title ? (
-                <h2 className="text-base font-semibold">{title}</h2>
+                <h2
+                  className={cn("text-base font-semibold", titleClassName)}
+                  dir="auto"
+                >
+                  {title}
+                </h2>
               ) : null}
               {description ? (
                 <p className="text-muted-foreground mt-0.5 text-sm">

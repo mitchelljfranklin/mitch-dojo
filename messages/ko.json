@@ -32,7 +32,9 @@
     "breadcrumb": "탐색경로",
     "scrollToTop": "맨 위로 스크롤",
     "skipToContent": "콘텐츠로 건너뛰기",
-    "step": "단계 {number}:"
+    "step": "단계 {number}:",
+    "removeConfirmTitle": "이 항목을 제거하시겠습니까?",
+    "removeConfirmDescription": "이 작업은 되돌릴 수 없습니다."
   },
   "Metadata": {
     "description": "오픈 소스 도장 관리 소프트웨어"

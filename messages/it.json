@@ -32,7 +32,9 @@
     "breadcrumb": "Pangrattato",
     "scrollToTop": "Scorri verso l'alto",
     "skipToContent": "Vai al contenuto",
-    "step": "Fare un passo {number}:"
+    "step": "Fare un passo {number}:",
+    "removeConfirmTitle": "Rimuovere questo elemento?",
+    "removeConfirmDescription": "Questa azione non può essere annullata."
   },
   "Metadata": {
     "description": "Software di gestione del dojo open source"

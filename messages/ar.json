@@ -32,7 +32,9 @@
     "breadcrumb": "مسار التنقل",
     "scrollToTop": "قم بالتمرير إلى الأعلى",
     "skipToContent": "انتقل إلى المحتوى",
-    "step": "خطوة {number}:"
+    "step": "خطوة {number}:",
+    "removeConfirmTitle": "إزالة هذا العنصر؟",
+    "removeConfirmDescription": "لا يمكن التراجع عن هذا الإجراء."
   },
   "Metadata": {
     "description": "برنامج إدارة دوجو مفتوح المصدر"

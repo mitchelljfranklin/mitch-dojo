@@ -3,6 +3,7 @@
 import { cloneElement, isValidElement, useId, type ReactNode } from "react";
 
 import { Label } from "@/components/ui/label";
+import { cn } from "@/lib/utils";
 
 type ControlProps = {
   id?: string;
@@ -15,6 +16,7 @@ type FormFieldProps = {
   htmlFor?: string;
   error?: string;
   helpText?: ReactNode;
+  className?: string;
   children: ReactNode | ((props: ControlProps) => ReactNode);
 };
 
@@ -23,6 +25,7 @@ export function FormField({
   htmlFor,
   error,
   helpText,
+  className,
   children,
 }: FormFieldProps) {
   const errorId = useId();
@@ -47,7 +50,7 @@ export function FormField({
         : children;
 
   return (
-    <div className="grid gap-1.5">
+    <div className={cn("grid gap-1.5", className)}>
       <Label htmlFor={htmlFor}>{label}</Label>
       {control}
       {helpText ? (

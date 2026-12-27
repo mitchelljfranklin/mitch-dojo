@@ -32,7 +32,9 @@
     "breadcrumb": "хлебные крошки",
     "scrollToTop": "Прокрутить вверх",
     "skipToContent": "Перейти к содержимому",
-    "step": "Шаг {number}:"
+    "step": "Шаг {number}:",
+    "removeConfirmTitle": "Удалить этот элемент?",
+    "removeConfirmDescription": "Это действие нельзя отменить."
   },
   "Metadata": {
     "description": "Программное обеспечение для управления додзё с открытым исходным кодом"

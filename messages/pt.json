@@ -32,7 +32,9 @@
     "breadcrumb": "Pão ralado",
     "scrollToTop": "Role para cima",
     "skipToContent": "Pular para o conteúdo",
-    "step": "Etapa {number}:"
+    "step": "Etapa {number}:",
+    "removeConfirmTitle": "Remover este item?",
+    "removeConfirmDescription": "Esta ação não pode ser desfeita."
   },
   "Metadata": {
     "description": "Software de gerenciamento de dojo de código aberto"

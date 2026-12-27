@@ -67,7 +67,7 @@ export function EmptyState({
 }: {
   icon: EmptyStateIcon;
   title: string;
-  description: string;
+  description?: string;
   compact?: boolean;
   action?: React.ReactNode;
 }) {
@@ -90,17 +90,22 @@ export function EmptyState({
           aria-hidden="true"
         />
       </div>
-      <p className={cn("font-medium", compact ? "text-sm" : "text-sm")}>
+      <p
+        className={cn("font-medium", compact ? "text-sm" : "text-sm")}
+        dir="auto"
+      >
         {title}
       </p>
-      <p
-        className={cn(
-          "text-muted-foreground",
-          compact ? "max-w-xs text-xs" : "max-w-sm text-sm",
-        )}
-      >
-        {description}
-      </p>
+      {description ? (
+        <p
+          className={cn(
+            "text-muted-foreground",
+            compact ? "max-w-xs text-xs" : "max-w-sm text-sm",
+          )}
+        >
+          {description}
+        </p>
+      ) : null}
       {action ? <div className="mt-1">{action}</div> : null}
     </div>
   );

@@ -23,12 +23,14 @@ export function DataTableColumnHeader({
   sortKey,
   sortDirection,
   onSort,
+  className,
 }: {
   column: string;
   label: string;
   sortKey: string | null;
   sortDirection: SortDirection | null;
   onSort: (column: string, direction: SortDirection) => void;
+  className?: string;
 }) {
   const active = column === sortKey;
   const ariaSort = ariaSortForColumn(column, sortKey, sortDirection);
@@ -39,7 +41,7 @@ export function DataTableColumnHeader({
     : ChevronsUpDown;
 
   return (
-    <TableHead aria-sort={ariaSort}>
+    <TableHead aria-sort={ariaSort} className={className}>
       <Button
         variant="ghost"
         size="sm"
