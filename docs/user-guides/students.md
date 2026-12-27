@@ -40,16 +40,20 @@ Every action is audit-logged as one entry with the affected students; the bar re
 
 ## Adding students
 
+The create and edit forms share one sectioned layout: **Basics & contact**, **Locations & disciplines**, **Guardian & household**, and **Emergency contact & medical**, with a sticky record-summary rail (name, status, locations, disciplines and photo) and a sticky Cancel/Save footer. Required fields carry `*` markers, inline errors are announced and focus jumps to the first invalid field, and a failed save keeps everything you entered.
+
 1. Click **Add student**.
 2. Fill in identity, contacts, and address.
 3. Pick the student's disciplines and locations (mark the primary dojo).
-4. Save — you land on the student's page with a confirmation toast.
+4. Choose an existing household or click **New household** to create one in a side sheet without leaving the form; picking it selects the household and blank guardian fields inherit its contact details.
+5. Save — you land on the student's page with a confirmation toast. The summary rail explains what will happen next (portal link, plan enrollment, payment).
 
 Bulk onboarding: see [Importing History](./importing-history) for the CSV import.
 
 ## Editing & lifecycle
 
-- **Edit** any section from the student's page; saving returns you there with the changes applied.
+- **Edit** any section from the student's page; the form shows an identity card (name, status, joined date), an **Unsaved changes** badge once you alter anything, and Cancel returns to the record without saving. Saving returns you there with the changes applied.
+- **Removing a discipline with belt history** shows an inline warning on the edit form and requires an explicit confirmation checkbox before saving; existing belt history and promotions are preserved. Medical fields stay gated by `students:medical` — editors without it see a protection note and stored PHI is preserved untouched.
 - **Status changes** reflect the lifecycle: trial students convert to active (from the [trial pipeline](./trials)), inactive students keep their history, alumni are graduated/past members.
 - **Deleting** a student removes their photo and attachments from storage and is permanent. Prefer `INACTIVE` for students who simply stop training.
 

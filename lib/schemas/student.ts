@@ -206,6 +206,20 @@ export function applyMedicalPermission(
   };
 }
 
+// Disciplines being unlinked from a student that already carry awarded belt
+// history. The edit form warns and the action requires explicit confirmation.
+export function findRemovedDisciplinesWithHistory(
+  existingDisciplineIds: string[],
+  incomingDisciplineIds: string[],
+  historyDisciplineIds: string[],
+): string[] {
+  const incoming = new Set(incomingDisciplineIds);
+  const history = new Set(historyDisciplineIds);
+  return existingDisciplineIds.filter(
+    (disciplineId) => history.has(disciplineId) && !incoming.has(disciplineId),
+  );
+}
+
 export const studentCsvRowSchema = z.object({
   firstName: z.string().trim().min(1, "First name is required"),
   lastName: z.string().trim().min(1, "Last name is required"),

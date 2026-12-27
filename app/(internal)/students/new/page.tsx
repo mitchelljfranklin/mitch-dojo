@@ -4,7 +4,6 @@ import type { Metadata } from "next";
 import { Users } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
 import { InfoCallout } from "@/components/info-callout";
-import { SectionCard } from "@/components/section-card";
 import { StudentForm } from "@/components/student-form";
 import { createStudentAction } from "@/lib/actions/students";
 import { requirePermission } from "@/lib/auth";
@@ -78,24 +77,25 @@ export default async function NewStudentPage({
           })}
         </InfoCallout>
       ) : null}
-      <SectionCard title={translate("form.detailsTitle")}>
-        <div className="max-w-3xl">
-          <StudentForm
-            action={createStudentAction}
-            locations={locations}
-            disciplines={disciplines}
-            households={households}
-            defaultCountry={organization.defaultCountry}
-            submitLabel={translate("form.create")}
-            canViewMedical={hasPermission(
-              user.permissions,
-              PERMISSIONS.STUDENTS_MEDICAL,
-            )}
-            defaultStatus={defaultStatus}
-            defaultHouseholdId={defaultHouseholdId}
-          />
-        </div>
-      </SectionCard>
+      <StudentForm
+        action={createStudentAction}
+        locations={locations}
+        disciplines={disciplines}
+        households={households}
+        defaultCountry={organization.defaultCountry}
+        submitLabel={translate("form.create")}
+        canViewMedical={hasPermission(
+          user.permissions,
+          PERMISSIONS.STUDENTS_MEDICAL,
+        )}
+        defaultStatus={defaultStatus}
+        defaultHouseholdId={defaultHouseholdId}
+        cancelHref="/students"
+        canCreateHousehold={
+          hasPermission(user.permissions, PERMISSIONS.STUDENTS_EDIT) ||
+          hasPermission(user.permissions, PERMISSIONS.STUDENTS_CREATE)
+        }
+      />
     </div>
   );
 }

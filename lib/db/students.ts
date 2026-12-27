@@ -400,6 +400,25 @@ export async function updateStudent(
   });
 }
 
+// Discipline ids where the student already holds an awarded belt row. Used by
+// the edit form to warn before unlinking a discipline whose history must stay
+// intact.
+export async function getStudentBeltHistoryDisciplineIds(
+  studentId: string,
+): Promise<string[]> {
+  const belts = await prisma.studentBelt.findMany({
+    where: { studentId, beltRangeEntryId: { not: null } },
+    select: { beltRangeEntry: { select: { disciplineId: true } } },
+  });
+  return [
+    ...new Set(
+      belts
+        .map((belt) => belt.beltRangeEntry?.disciplineId)
+        .filter((id): id is string => Boolean(id)),
+    ),
+  ];
+}
+
 export async function updateStudentStatus(
   studentId: string,
   status: StudentStatus,

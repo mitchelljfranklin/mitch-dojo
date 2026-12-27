@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { getTranslations } from "next-intl/server";
 
-import { requirePermission } from "@/lib/auth";
+import { requireAnyPermission, requirePermission } from "@/lib/auth";
 import { PERMISSIONS } from "@/lib/permissions";
 import {
   createHousehold,
@@ -19,7 +19,13 @@ import {
 } from "@/lib/schemas/household";
 
 export type HouseholdActionState =
-  { error: string } | { ok: true; message: string } | undefined;
+  | { error: string; fieldErrors?: Record<string, string> }
+  | {
+      ok: true;
+      message: string;
+      household?: { id: string; name: string };
+    }
+  | undefined;
 
 function parseHousehold(formData: FormData): HouseholdInputData | null {
   const parsed = householdSchema.safeParse({
@@ -36,7 +42,10 @@ export async function createHouseholdAction(
   _previousState: HouseholdActionState,
   formData: FormData,
 ): Promise<HouseholdActionState> {
-  const actor = await requirePermission(PERMISSIONS.STUDENTS_EDIT);
+  const actor = await requireAnyPermission([
+    PERMISSIONS.STUDENTS_EDIT,
+    PERMISSIONS.STUDENTS_CREATE,
+  ]);
   const translate = await getTranslations("Students.households");
   const input = parseHousehold(formData);
   if (!input) {
@@ -48,7 +57,11 @@ export async function createHouseholdAction(
     created: input.name,
     hasNotes: input.notes !== null,
   });
-  return { ok: true, message: translate("created") };
+  return {
+    ok: true,
+    message: translate("created"),
+    household: { id, name: input.name },
+  };
 }
 
 export async function updateHouseholdAction(

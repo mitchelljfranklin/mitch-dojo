@@ -11,6 +11,7 @@ import {
   parseStudentSegment,
   parseStudentDetailTab,
   applyMedicalPermission,
+  findRemovedDisciplinesWithHistory,
   type StudentInput,
 } from "@/lib/schemas/student";
 import { locationSchema } from "@/lib/schemas/location";
@@ -364,5 +365,27 @@ describe("studentSchema email normalisation", () => {
     if (result.success) {
       expect(result.data.email).toBe("aiko.tanaka@example.com");
     }
+  });
+});
+
+describe("findRemovedDisciplinesWithHistory", () => {
+  it("flags only removed disciplines that carry belt history", () => {
+    expect(
+      findRemovedDisciplinesWithHistory(
+        ["karate", "jujitsu", "iai"],
+        ["karate"],
+        ["jujitsu", "kendo"],
+      ),
+    ).toEqual(["jujitsu"]);
+  });
+
+  it("returns empty when kept disciplines retain their history", () => {
+    expect(
+      findRemovedDisciplinesWithHistory(
+        ["karate", "jujitsu"],
+        ["karate", "jujitsu"],
+        ["karate"],
+      ),
+    ).toEqual([]);
   });
 });

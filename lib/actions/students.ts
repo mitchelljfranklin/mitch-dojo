@@ -13,6 +13,7 @@ import {
   deleteStudent,
   exportAllStudents,
   getStudent,
+  getStudentBeltHistoryDisciplineIds,
   listStudents,
   setStudentPhoto,
   setStudentLocations,
@@ -40,6 +41,7 @@ import {
   studentCsvRowSchema,
   STUDENT_STATUSES,
   applyMedicalPermission,
+  findRemovedDisciplinesWithHistory,
   type StudentInput,
   type StudentCsvRow,
 } from "@/lib/schemas/student";
@@ -259,8 +261,29 @@ export async function updateStudentAction(
       medicalMedications: true,
       medicalConditions: true,
       medicalInjuries: true,
+      disciplines: { select: { disciplineId: true } },
     },
   });
+
+  if (existing) {
+    const existingDisciplines = existing.disciplines.map(
+      (link) => link.disciplineId,
+    );
+    const removedHistoryDisciplines = findRemovedDisciplinesWithHistory(
+      existingDisciplines,
+      parsed.data.disciplineIds,
+      await getStudentBeltHistoryDisciplineIds(studentId),
+    );
+    if (
+      removedHistoryDisciplines.length > 0 &&
+      getField(formData, "confirmDisciplineRemoval") !== "true"
+    ) {
+      return {
+        error: translate("disciplineRemoval"),
+        fieldErrors: { disciplineIds: translate("disciplineRemoval") },
+      };
+    }
+  }
 
   // Without students:medical the medical inputs are absent from the form —
   // writing the parsed (empty → null) values would erase the student's PHI.

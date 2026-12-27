@@ -1,25 +1,49 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import {
+  useActionState,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
+import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
-import { Save, Trash2 } from "lucide-react";
+import { Check, Plus, Save, Upload, UserRound, X } from "lucide-react";
 
 import { ActionForm } from "@/components/action-form";
 import { ConfirmDialog } from "@/components/confirm-dialog";
-import { Button } from "@/components/ui/button";
+import { InfoCallout } from "@/components/info-callout";
+import { SectionCard } from "@/components/section-card";
+import { Badge } from "@/components/ui/badge";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { FormField } from "@/components/ui/form-field";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { Textarea } from "@/components/ui/textarea";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetFooter,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
 import { useActionFeedback } from "@/hooks/use-action-feedback";
+import { useActionSheet } from "@/hooks/use-action-sheet";
 import { localCalendarDateIso } from "@/lib/calendar-date";
 import { COUNTRIES, countryName } from "@/lib/countries";
+import {
+  createHouseholdAction,
+  type HouseholdActionState,
+} from "@/lib/actions/households";
 import {
   GUARDIAN_RELATIONSHIPS,
   STUDENT_STATUSES,
   type GuardianRelationship,
 } from "@/lib/schemas/student";
+import { cn } from "@/lib/utils";
 
 export type StudentFormLocation = {
   id: string;
@@ -68,7 +92,6 @@ export type StudentFormState =
   | { ok: true; message: string }
   | undefined;
 
-// Stored relationship values stay in English; only the label is translated.
 const RELATIONSHIP_MESSAGE_KEYS: Record<GuardianRelationship, string> = {
   Mother: "mother",
   Father: "father",
@@ -99,13 +122,12 @@ type StudentFormProps = {
   canViewMedical: boolean;
   defaultStatus?: string;
   defaultHouseholdId?: string;
+  cancelHref: string;
+  joinedAtLabel?: string;
+  beltHistoryDisciplineIds?: string[];
+  canCreateHousehold?: boolean;
 };
 
-// The form's uncontrolled inputs (checkboxes, selects) only read their
-// defaults at mount. Keying the inner form on a fingerprint of the server
-// data remounts it whenever a refresh delivers changed values — e.g. right
-// after a successful save — while leaving in-progress edits untouched when
-// nothing changed (a failed save never triggers a refresh).
 export function StudentForm(props: StudentFormProps) {
   const fingerprint = JSON.stringify([
     props.values,
@@ -116,22 +138,147 @@ export function StudentForm(props: StudentFormProps) {
     props.canViewMedical,
     props.defaultStatus,
     props.defaultHouseholdId,
+    props.cancelHref,
+    props.joinedAtLabel,
+    props.beltHistoryDisciplineIds,
+    props.canCreateHousehold,
   ]);
-  return <StudentFormInner key={fingerprint} {...props} />;
+  return <StudentFormFields key={fingerprint} {...props} />;
 }
 
-function StudentFormInner({
+function InlineCreateHouseholdForm({
+  onClose,
+  onCreated,
+}: {
+  onClose: () => void;
+  onCreated: (household: { id: string; name: string }) => void;
+}) {
+  const translate = useTranslations("Students.households");
+  const [state, formAction, isPending] = useActionState<
+    HouseholdActionState,
+    FormData
+  >(createHouseholdAction, undefined);
+  useActionFeedback(state);
+  const saved = state !== undefined && "ok" in state && state.ok;
+  const createdId = saved ? state.household?.id : undefined;
+  const createdName = saved ? state.household?.name : undefined;
+  const handledRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (!createdId || !createdName || handledRef.current === createdId) return;
+    handledRef.current = createdId;
+    onCreated({ id: createdId, name: createdName });
+  }, [createdId, createdName, onCreated]);
+
+  return (
+    <ActionForm action={formAction} className="flex flex-1 flex-col gap-4 px-4">
+      <FormField label={translate("name")} htmlFor="inline-household-name">
+        <Input
+          id="inline-household-name"
+          name="name"
+          dir="auto"
+          required
+          maxLength={80}
+          placeholder={translate("namePlaceholder")}
+        />
+      </FormField>
+      <FormField
+        label={translate("contactName")}
+        htmlFor="inline-household-contact-name"
+      >
+        <Input
+          id="inline-household-contact-name"
+          name="contactName"
+          dir="auto"
+          maxLength={80}
+          placeholder={translate("contactPlaceholder")}
+        />
+      </FormField>
+      <FormField
+        label={translate("contactEmail")}
+        htmlFor="inline-household-contact-email"
+      >
+        <Input
+          id="inline-household-contact-email"
+          name="contactEmail"
+          type="email"
+          dir="auto"
+          maxLength={120}
+        />
+      </FormField>
+      <FormField
+        label={translate("contactPhone")}
+        htmlFor="inline-household-contact-phone"
+      >
+        <Input
+          id="inline-household-contact-phone"
+          name="contactPhone"
+          type="tel"
+          dir="auto"
+          maxLength={40}
+        />
+      </FormField>
+      <FormField label={translate("notes")} htmlFor="inline-household-notes">
+        <Textarea
+          id="inline-household-notes"
+          name="notes"
+          dir="auto"
+          rows={3}
+          maxLength={2000}
+          placeholder={translate("notesPlaceholder")}
+        />
+      </FormField>
+      {state && "error" in state ? (
+        <p className="text-destructive-text text-sm" role="alert">
+          {state.error}
+        </p>
+      ) : null}
+      {saved && state && "message" in state ? (
+        <p className="text-success-text text-sm" role="status">
+          {state.message}
+        </p>
+      ) : null}
+      <SheetFooter className="px-0">
+        {saved ? (
+          <Button type="button" onClick={onClose}>
+            <Check aria-hidden="true" className="size-4" />
+            {translate("done")}
+          </Button>
+        ) : (
+          <SubmitButton
+            pending={isPending}
+            type="submit"
+            disabled={isPending}
+            icon={<Save aria-hidden="true" className="size-4" />}
+          >
+            {isPending ? translate("creating") : translate("create")}
+          </SubmitButton>
+        )}
+        <Button type="button" variant="outline" onClick={onClose}>
+          <X aria-hidden="true" className="size-4" />
+          {translate("cancel")}
+        </Button>
+      </SheetFooter>
+    </ActionForm>
+  );
+}
+
+function StudentFormFields({
   action,
   values,
   locations,
   disciplines,
-  households,
+  households: initialHouseholds,
   defaultCountry,
   submitLabel,
   studentId,
   canViewMedical,
   defaultStatus,
   defaultHouseholdId,
+  cancelHref,
+  joinedAtLabel,
+  beltHistoryDisciplineIds = [],
+  canCreateHousehold = false,
 }: StudentFormProps) {
   const translate = useTranslations("Students.form");
   const translateStatus = useTranslations("Students.status");
@@ -145,8 +292,6 @@ function StudentFormInner({
   const fieldErrors = state && "error" in state ? state.fieldErrors : undefined;
   const fieldError = (field: string) => fieldErrors?.[field];
 
-  // Move focus to the first field the server flagged so keyboard users land on
-  // the control that needs fixing.
   useEffect(() => {
     if (!state || !("error" in state) || !state.fieldErrors) return;
     const firstField = Object.keys(state.fieldErrors)[0];
@@ -158,6 +303,12 @@ function StudentFormInner({
   }, [state]);
 
   const [removePhoto, setRemovePhoto] = useState(false);
+  const [dirty, setDirty] = useState(false);
+  const [firstName, setFirstName] = useState(values?.firstName ?? "");
+  const [lastName, setLastName] = useState(values?.lastName ?? "");
+  const [selectedStatus, setSelectedStatus] = useState(
+    values?.status ?? defaultStatus ?? "TRIAL",
+  );
   const [selectedLocationIds, setSelectedLocationIds] = useState<string[]>(
     values?.locationIds ?? [],
   );
@@ -167,16 +318,54 @@ function StudentFormInner({
   const [selectedDisciplineIds, setSelectedDisciplineIds] = useState<string[]>(
     values?.disciplineIds ?? [],
   );
+  const [households, setHouseholds] =
+    useState<{ id: string; name: string }[]>(initialHouseholds);
+  const [selectedHouseholdId, setSelectedHouseholdId] = useState<string>(
+    values?.householdId ?? defaultHouseholdId ?? "",
+  );
+  const [confirmDisciplineRemoval, setConfirmDisciplineRemoval] =
+    useState(false);
+  const {
+    open: householdOpen,
+    setOpen: setHouseholdOpen,
+    close: closeHousehold,
+    onOpenChange: onHouseholdOpenChange,
+    triggerRef: householdTriggerRef,
+  } = useActionSheet();
+
+  const handleHouseholdCreated = useCallback(
+    (household: { id: string; name: string }) => {
+      setHouseholds((previous) =>
+        previous.some((row) => row.id === household.id)
+          ? previous
+          : [...previous, household].sort((a, b) =>
+              a.name.localeCompare(b.name),
+            ),
+      );
+      setSelectedHouseholdId(household.id);
+      setDirty(true);
+    },
+    [],
+  );
 
   const toggleLocation = (locationId: string, checked: boolean) => {
-    setSelectedLocationIds((previous) =>
-      checked
+    setDirty(true);
+    setSelectedLocationIds((previous) => {
+      const next = checked
         ? [...previous, locationId]
-        : previous.filter((id) => id !== locationId),
-    );
+        : previous.filter((id) => id !== locationId);
+      if (!checked && primaryLocationId === locationId) {
+        setPrimaryLocationId(next[0] ?? "");
+      }
+      if (checked && !primaryLocationId) {
+        setPrimaryLocationId(locationId);
+      }
+      return next;
+    });
   };
 
   const toggleDiscipline = (disciplineId: string, checked: boolean) => {
+    setDirty(true);
     setSelectedDisciplineIds((previous) =>
       checked
         ? [...previous, disciplineId]
@@ -184,494 +373,812 @@ function StudentFormInner({
     );
   };
 
+  const originalDisciplineIds = values?.disciplineIds ?? [];
+  const removedHistoryDisciplines = originalDisciplineIds.filter(
+    (disciplineId) =>
+      beltHistoryDisciplineIds.includes(disciplineId) &&
+      !selectedDisciplineIds.includes(disciplineId),
+  );
+  const removedHistoryNames = removedHistoryDisciplines
+    .map(
+      (disciplineId) =>
+        disciplines.find((discipline) => discipline.id === disciplineId)?.name,
+    )
+    .filter((name): name is string => Boolean(name));
+
+  const selectedLocationNames = selectedLocationIds
+    .map((locationId) =>
+      locations.find((location) => location.id === locationId),
+    )
+    .filter((location): location is StudentFormLocation => Boolean(location))
+    .map((location) => location.name);
+  const selectedDisciplineNames = selectedDisciplineIds
+    .map((disciplineId) =>
+      disciplines.find((discipline) => discipline.id === disciplineId),
+    )
+    .filter((discipline): discipline is StudentFormDiscipline =>
+      Boolean(discipline),
+    )
+    .map((discipline) => discipline.name);
+  const displayName =
+    [firstName.trim(), lastName.trim()].filter(Boolean).join(" ") ||
+    translate("summaryEmpty");
+  const initials =
+    [firstName.trim(), lastName.trim()]
+      .filter(Boolean)
+      .map((part) => part[0]?.toUpperCase())
+      .join("") || null;
   const dateValue = values?.dateOfBirth ?? "";
+  const hasExistingPhoto = Boolean(values?.photoKey && values?.id);
+  const photoUrl = hasExistingPhoto
+    ? `/api/students/${values?.id}/photo?v=${values?.photoKey}`
+    : null;
+  const needsRemovalConfirmation = removedHistoryDisciplines.length > 0;
+  const isEdit = Boolean(studentId);
 
   return (
-    <ActionForm
-      id="student-form"
-      action={formAction}
-      className="flex flex-col gap-6"
-    >
-      {studentId ? (
-        <input type="hidden" name="studentId" value={studentId} />
-      ) : null}
-      <input
-        type="hidden"
-        name="removePhoto"
-        value={removePhoto ? "true" : "false"}
-      />
-
-      <div className="grid gap-4 sm:grid-cols-2">
-        <FormField
-          label={translate("firstName")}
-          htmlFor="firstName"
-          error={fieldError("firstName")}
+    <>
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start">
+        <ActionForm
+          id="student-form"
+          action={formAction}
+          className="flex min-w-0 flex-col gap-4"
+          onChange={() => setDirty(true)}
         >
-          <Input
-            id="firstName"
-            name="firstName"
-            dir="auto"
-            defaultValue={values?.firstName}
-            required
+          {studentId ? (
+            <input type="hidden" name="studentId" value={studentId} />
+          ) : null}
+          <input
+            type="hidden"
+            name="removePhoto"
+            value={removePhoto ? "true" : "false"}
           />
-        </FormField>
-        <FormField
-          label={translate("lastName")}
-          htmlFor="lastName"
-          error={fieldError("lastName")}
-        >
-          <Input
-            id="lastName"
-            name="lastName"
-            dir="auto"
-            defaultValue={values?.lastName}
-            required
+          <input
+            type="hidden"
+            name="confirmDisciplineRemoval"
+            value={
+              needsRemovalConfirmation && confirmDisciplineRemoval
+                ? "true"
+                : "false"
+            }
           />
-        </FormField>
-        <FormField
-          label={translate("email")}
-          htmlFor="email"
-          error={fieldError("email")}
-        >
-          <Input
-            id="email"
-            name="email"
-            dir="auto"
-            type="email"
-            defaultValue={values?.email ?? ""}
-          />
-        </FormField>
-        <FormField label={translate("phone")} htmlFor="phone">
-          <Input id="phone" name="phone" defaultValue={values?.phone ?? ""} />
-        </FormField>
-        <FormField label={translate("dateOfBirth")} htmlFor="dateOfBirth">
-          <Input
-            id="dateOfBirth"
-            name="dateOfBirth"
-            type="date"
-            defaultValue={dateValue}
-            max={localCalendarDateIso()}
-          />
-        </FormField>
-        <FormField label={translate("status")} htmlFor="status">
-          <select
-            id="status"
-            name="status"
-            defaultValue={values?.status ?? defaultStatus ?? "TRIAL"}
-            className="border-input bg-background focus-visible:border-ring focus-visible:ring-ring/50 h-9 w-full rounded-md border px-3 text-sm outline-none focus-visible:ring-2"
-          >
-            {STUDENT_STATUSES.map((status) => (
-              <option key={status} value={status}>
-                {translateStatus(status)}
-              </option>
-            ))}
-          </select>
-        </FormField>
-      </div>
 
-      <div className="border-t pt-4">
-        <h3 className="mb-2 text-sm font-medium">{translate("address")}</h3>
-        <div className="grid gap-4 sm:grid-cols-3">
-          <FormField
-            label={translate("street")}
-            htmlFor="addressLine"
-            className="sm:col-span-3"
-          >
-            <Input
-              id="addressLine"
-              name="addressLine"
-              dir="auto"
-              defaultValue={values?.addressLine ?? ""}
-              maxLength={200}
-            />
-          </FormField>
-          <FormField label={translate("city")} htmlFor="city">
-            <Input
-              id="city"
-              name="city"
-              dir="auto"
-              defaultValue={values?.city ?? ""}
-              maxLength={80}
-            />
-          </FormField>
-          <FormField label={translate("state")} htmlFor="state">
-            <Input
-              id="state"
-              name="state"
-              dir="auto"
-              defaultValue={values?.state ?? ""}
-              maxLength={80}
-            />
-          </FormField>
-          <FormField label={translate("postcode")} htmlFor="postcode">
-            <Input
-              id="postcode"
-              name="postcode"
-              dir="auto"
-              defaultValue={values?.postcode ?? ""}
-              maxLength={20}
-            />
-          </FormField>
-          <FormField
-            label={translate("country")}
-            htmlFor="country"
-            className="sm:col-span-3"
-          >
-            <select
-              id="country"
-              name="country"
-              defaultValue={values?.country ?? defaultCountry}
-              className="border-input bg-background focus-visible:border-ring focus-visible:ring-ring/50 h-9 w-full rounded-md border px-3 text-sm outline-none focus-visible:ring-2"
-            >
-              <option value="">{translate("none")}</option>
-              {COUNTRIES.map((code) => (
-                <option key={code} value={code}>
-                  {countryName(code, locale)}
-                </option>
-              ))}
-            </select>
-          </FormField>
-        </div>
-      </div>
-
-      <div className="border-t pt-4">
-        <h3 className="mb-2 text-sm font-medium">{translate("guardian")}</h3>
-        <div className="grid gap-4 sm:grid-cols-3">
-          <FormField label={translate("name")} htmlFor="guardianName">
-            <Input
-              id="guardianName"
-              name="guardianName"
-              dir="auto"
-              defaultValue={values?.guardianName ?? ""}
-            />
-          </FormField>
-          <FormField
-            label={translate("email")}
-            htmlFor="guardianEmail"
-            error={fieldError("guardianEmail")}
-          >
-            <Input
-              id="guardianEmail"
-              name="guardianEmail"
-              dir="auto"
-              type="email"
-              defaultValue={values?.guardianEmail ?? ""}
-            />
-          </FormField>
-          <FormField label={translate("phone")} htmlFor="guardianPhone">
-            <Input
-              id="guardianPhone"
-              name="guardianPhone"
-              defaultValue={values?.guardianPhone ?? ""}
-            />
-          </FormField>
-        </div>
-        <div className="mt-4 grid gap-4 sm:grid-cols-3">
-          <FormField
-            label={translate("relationship")}
-            htmlFor="guardianRelationship"
-          >
-            <select
-              id="guardianRelationship"
-              name="guardianRelationship"
-              defaultValue={values?.guardianRelationship ?? ""}
-              className="border-input bg-background focus-visible:border-ring focus-visible:ring-ring/50 h-9 w-full rounded-md border px-3 text-sm outline-none focus-visible:ring-2"
-            >
-              <option value="">{translate("notStated")}</option>
-              {GUARDIAN_RELATIONSHIPS.map((relationship) => (
-                <option key={relationship} value={relationship}>
-                  {translate(
-                    `relationships.${RELATIONSHIP_MESSAGE_KEYS[relationship]}`,
-                  )}
-                </option>
-              ))}
-            </select>
-          </FormField>
-        </div>
-      </div>
-
-      {canViewMedical ? (
-        <div className="border-t pt-4">
-          <h3 className="mb-2 text-sm font-medium">
-            {translate("medical")}{" "}
-            <span className="text-muted-foreground text-xs font-normal">
-              {translate("medicalNote")}
-            </span>
-          </h3>
-          <div className="grid gap-4">
-            <FormField
-              label={translate("medications")}
-              htmlFor="medicalMedications"
-            >
-              <Textarea
-                id="medicalMedications"
-                name="medicalMedications"
-                rows={2}
-                defaultValue={values?.medicalMedications ?? ""}
-              />
-            </FormField>
-            <FormField
-              label={translate("conditions")}
-              htmlFor="medicalConditions"
-            >
-              <Textarea
-                id="medicalConditions"
-                name="medicalConditions"
-                rows={2}
-                defaultValue={values?.medicalConditions ?? ""}
-              />
-            </FormField>
-            <FormField label={translate("injuries")} htmlFor="medicalInjuries">
-              <Textarea
-                id="medicalInjuries"
-                name="medicalInjuries"
-                rows={2}
-                defaultValue={values?.medicalInjuries ?? ""}
-              />
-            </FormField>
-          </div>
-        </div>
-      ) : null}
-
-      <div className="border-t pt-4">
-        <h3 className="mb-2 text-sm font-medium">{translate("emergency")}</h3>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <FormField label={translate("name")} htmlFor="emergencyContactName">
-            <Input
-              id="emergencyContactName"
-              name="emergencyContactName"
-              dir="auto"
-              defaultValue={values?.emergencyContactName ?? ""}
-            />
-          </FormField>
-          <FormField label={translate("phone")} htmlFor="emergencyContactPhone">
-            <Input
-              id="emergencyContactPhone"
-              name="emergencyContactPhone"
-              defaultValue={values?.emergencyContactPhone ?? ""}
-            />
-          </FormField>
-        </div>
-      </div>
-
-      <div className="border-t pt-4">
-        <h3 className="text-sm font-medium">{translate("locations")}</h3>
-        <p className="text-muted-foreground mb-2 text-xs">
-          {translate("locationsHint")}
-        </p>
-        <div className="flex flex-col gap-2">
-          <div className="grid gap-2 sm:grid-cols-2">
-            {locations.map((location) => {
-              const checked = selectedLocationIds.includes(location.id);
-              return (
-                <label
-                  key={location.id}
-                  className="flex items-center gap-2 rounded-md border p-2 text-sm"
+          <SectionCard
+            title={translate("sections.basics")}
+            description={translate("sections.basicsHint")}
+            actions={
+              dirty ? (
+                <Badge
+                  variant="secondary"
+                  className="bg-warning/10 text-warning-text"
                 >
-                  <Checkbox
-                    name="locationIds"
-                    value={location.id}
-                    defaultChecked={checked}
-                    onCheckedChange={(next: boolean | "indeterminate") =>
-                      toggleLocation(location.id, next === true)
-                    }
-                  />
-                  <span className="min-w-0 flex-1">
-                    {location.name}
-                    {location.isActive ? null : (
-                      <span className="text-muted-foreground">
-                        {" "}
-                        {translate("inactive")}
-                      </span>
-                    )}
-                  </span>
-                </label>
-              );
-            })}
-          </div>
-          {locations.length === 0 ? (
-            <p className="text-muted-foreground text-sm">
-              {translate("noLocations")}
-            </p>
-          ) : null}
-          {fieldError("locationIds") ? (
-            <p className="text-destructive-text text-xs" role="alert">
-              {fieldError("locationIds")}
-            </p>
-          ) : null}
-        </div>
-        <div className="mt-4 max-w-xs">
-          <FormField
-            label={translate("primary")}
-            htmlFor="primaryLocationId"
-            error={fieldError("primaryLocationId")}
+                  {translate("unsavedChanges")}
+                </Badge>
+              ) : null
+            }
           >
-            <select
-              id="primaryLocationId"
-              name="primaryLocationId"
-              value={primaryLocationId}
-              onChange={(event) => setPrimaryLocationId(event.target.value)}
-              className="border-input bg-background focus-visible:border-ring focus-visible:ring-ring/50 h-9 w-full rounded-md border px-3 text-sm outline-none focus-visible:ring-2"
-            >
-              <option value="">{translate("choose")}</option>
-              {locations
-                .filter((location) => selectedLocationIds.includes(location.id))
-                .map((location) => (
-                  <option key={location.id} value={location.id}>
-                    {location.name}
-                  </option>
-                ))}
-            </select>
-          </FormField>
-        </div>
-      </div>
-
-      <div className="border-t pt-4">
-        <h3 className="text-sm font-medium">{translate("disciplines")}</h3>
-        <p className="text-muted-foreground mb-2 text-xs">
-          {translate("disciplinesHint")}
-        </p>
-        <div className="grid gap-2 sm:grid-cols-2">
-          {disciplines.map((discipline) => {
-            const checked = selectedDisciplineIds.includes(discipline.id);
-            return (
-              <label
-                key={discipline.id}
-                className="flex items-center gap-2 rounded-md border p-2 text-sm"
+            <div className="grid gap-4 sm:grid-cols-2">
+              <FormField
+                label={translate("firstName")}
+                htmlFor="firstName"
+                helpText={translate("firstNameHelp")}
+                error={fieldError("firstName")}
               >
-                <Checkbox
-                  name="disciplineIds"
-                  value={discipline.id}
-                  defaultChecked={checked}
-                  onCheckedChange={(next: boolean | "indeterminate") =>
-                    toggleDiscipline(discipline.id, next === true)
-                  }
+                <Input
+                  id="firstName"
+                  name="firstName"
+                  dir="auto"
+                  value={firstName}
+                  onChange={(event) => setFirstName(event.target.value)}
+                  required
                 />
-                <span className="min-w-0 flex-1">
-                  {discipline.name}
-                  {discipline.isActive ? null : (
-                    <span className="text-muted-foreground">
-                      {" "}
-                      {translate("inactive")}
-                    </span>
-                  )}
-                </span>
-              </label>
-            );
-          })}
-        </div>
-        {disciplines.length === 0 ? (
-          <p className="text-muted-foreground text-sm">
-            {translate("noDisciplines")}
-          </p>
-        ) : null}
-        {fieldError("disciplineIds") ? (
-          <p className="text-destructive-text mt-2 text-xs" role="alert">
-            {fieldError("disciplineIds")}
-          </p>
-        ) : null}
-      </div>
-
-      {households.length > 0 ? (
-        <div className="border-t pt-4">
-          <FormField
-            label={translate("household")}
-            htmlFor="householdId"
-            helpText={translate("householdHint")}
-            className="max-w-md"
-          >
-            <select
-              id="householdId"
-              name="householdId"
-              defaultValue={values?.householdId ?? defaultHouseholdId ?? ""}
-              className="border-input bg-background focus-visible:border-ring focus-visible:ring-ring/50 h-9 w-full rounded-md border px-3 text-sm outline-none focus-visible:ring-2"
-            >
-              <option value="">{translate("noHousehold")}</option>
-              {households.map((household) => (
-                <option key={household.id} value={household.id}>
-                  {household.name}
-                </option>
-              ))}
-            </select>
-          </FormField>
-        </div>
-      ) : null}
-
-      <div className="border-t pt-4">
-        <h3 className="mb-2 text-sm font-medium">{translate("photo")}</h3>
-        {values?.photoKey ? (
-          <div className="flex items-center gap-3">
-            <img
-              src={`/api/students/${values.id}/photo?v=${values.photoKey}`}
-              alt={translate("photoAlt")}
-              className={`size-16 rounded-md border object-cover ${removePhoto ? "opacity-40" : ""}`}
-            />
-            <ConfirmDialog
-              title={translate("removePhotoTitle")}
-              description={translate("removePhotoDescription")}
-              confirmLabel={translate("removePhoto")}
-              onConfirm={() => setRemovePhoto(true)}
-            >
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                className="text-destructive-text w-fit"
+              </FormField>
+              <FormField
+                label={translate("lastName")}
+                htmlFor="lastName"
+                helpText={translate("lastNameHelp")}
+                error={fieldError("lastName")}
               >
-                <Trash2 aria-hidden="true" className="size-4" />
-                {translate("removePhoto")}
-              </Button>
-            </ConfirmDialog>
+                <Input
+                  id="lastName"
+                  name="lastName"
+                  dir="auto"
+                  value={lastName}
+                  onChange={(event) => setLastName(event.target.value)}
+                  required
+                />
+              </FormField>
+              <FormField
+                label={translate("email")}
+                htmlFor="email"
+                helpText={translate("emailHelp")}
+                error={fieldError("email")}
+              >
+                <Input
+                  id="email"
+                  name="email"
+                  dir="auto"
+                  type="email"
+                  placeholder={translate("emailPlaceholder")}
+                  defaultValue={values?.email ?? ""}
+                />
+              </FormField>
+              <FormField
+                label={translate("phone")}
+                htmlFor="phone"
+                helpText={translate("phoneHelp")}
+              >
+                <Input
+                  id="phone"
+                  name="phone"
+                  placeholder={translate("phonePlaceholder")}
+                  defaultValue={values?.phone ?? ""}
+                />
+              </FormField>
+              <FormField label={translate("dateOfBirth")} htmlFor="dateOfBirth">
+                <Input
+                  id="dateOfBirth"
+                  name="dateOfBirth"
+                  type="date"
+                  defaultValue={dateValue}
+                  max={localCalendarDateIso()}
+                />
+              </FormField>
+              <FormField label={translate("status")} htmlFor="status">
+                <select
+                  id="status"
+                  name="status"
+                  value={selectedStatus}
+                  onChange={(event) => setSelectedStatus(event.target.value)}
+                  className="border-input bg-background focus-visible:border-ring focus-visible:ring-ring/50 h-9 w-full rounded-md border px-3 text-sm outline-none focus-visible:ring-2"
+                >
+                  {STUDENT_STATUSES.map((status) => (
+                    <option key={status} value={status}>
+                      {translateStatus(status)}
+                    </option>
+                  ))}
+                </select>
+              </FormField>
+            </div>
+
+            <div className="border-border/60 mt-4 border-t pt-4">
+              <h3 className="mb-2 text-sm font-medium">
+                {translate("address")}
+              </h3>
+              <div className="grid gap-4 sm:grid-cols-3">
+                <FormField
+                  label={translate("street")}
+                  htmlFor="addressLine"
+                  className="sm:col-span-3"
+                >
+                  <Input
+                    id="addressLine"
+                    name="addressLine"
+                    dir="auto"
+                    placeholder={translate("streetPlaceholder")}
+                    defaultValue={values?.addressLine ?? ""}
+                    maxLength={200}
+                  />
+                </FormField>
+                <FormField label={translate("city")} htmlFor="city">
+                  <Input
+                    id="city"
+                    name="city"
+                    dir="auto"
+                    defaultValue={values?.city ?? ""}
+                    maxLength={80}
+                  />
+                </FormField>
+                <FormField label={translate("state")} htmlFor="state">
+                  <Input
+                    id="state"
+                    name="state"
+                    dir="auto"
+                    defaultValue={values?.state ?? ""}
+                    maxLength={80}
+                  />
+                </FormField>
+                <FormField label={translate("postcode")} htmlFor="postcode">
+                  <Input
+                    id="postcode"
+                    name="postcode"
+                    dir="auto"
+                    defaultValue={values?.postcode ?? ""}
+                    maxLength={20}
+                  />
+                </FormField>
+                <FormField
+                  label={translate("country")}
+                  htmlFor="country"
+                  className="sm:col-span-3"
+                >
+                  <select
+                    id="country"
+                    name="country"
+                    defaultValue={values?.country ?? defaultCountry}
+                    className="border-input bg-background focus-visible:border-ring focus-visible:ring-ring/50 h-9 w-full rounded-md border px-3 text-sm outline-none focus-visible:ring-2"
+                  >
+                    <option value="">{translate("none")}</option>
+                    {COUNTRIES.map((code) => (
+                      <option key={code} value={code}>
+                        {countryName(code, locale)}
+                      </option>
+                    ))}
+                  </select>
+                </FormField>
+              </div>
+            </div>
+          </SectionCard>
+
+          <SectionCard
+            title={translate("sections.locations")}
+            description={translate("sections.locationsHint")}
+          >
+            <h3 className="text-sm font-medium">
+              {translate("locationsLabel")}
+            </h3>
+            <p className="text-muted-foreground mb-2 text-xs">
+              {translate("locationsHint")}
+            </p>
+            <div className="flex flex-col gap-2">
+              <div className="grid gap-2 sm:grid-cols-2">
+                {locations.map((location) => {
+                  const checked = selectedLocationIds.includes(location.id);
+                  return (
+                    <label
+                      key={location.id}
+                      className="flex items-center gap-2 rounded-md border p-2 text-sm"
+                    >
+                      <Checkbox
+                        name="locationIds"
+                        value={location.id}
+                        defaultChecked={checked}
+                        onCheckedChange={(next: boolean | "indeterminate") =>
+                          toggleLocation(location.id, next === true)
+                        }
+                      />
+                      <span className="min-w-0 flex-1">
+                        {location.name}
+                        {location.isActive ? null : (
+                          <span className="text-muted-foreground">
+                            {" "}
+                            {translate("inactive")}
+                          </span>
+                        )}
+                      </span>
+                    </label>
+                  );
+                })}
+              </div>
+              {locations.length === 0 ? (
+                <p className="text-muted-foreground text-sm">
+                  {translate("noLocations")}
+                </p>
+              ) : null}
+              {fieldError("locationIds") ? (
+                <p className="text-destructive-text text-xs" role="alert">
+                  {fieldError("locationIds")}
+                </p>
+              ) : null}
+            </div>
+            <div className="mt-4 max-w-xs">
+              <FormField
+                label={translate("primary")}
+                htmlFor="primaryLocationId"
+                error={fieldError("primaryLocationId")}
+              >
+                <select
+                  id="primaryLocationId"
+                  name="primaryLocationId"
+                  value={primaryLocationId}
+                  onChange={(event) => {
+                    setPrimaryLocationId(event.target.value);
+                    setDirty(true);
+                  }}
+                  className="border-input bg-background focus-visible:border-ring focus-visible:ring-ring/50 h-9 w-full rounded-md border px-3 text-sm outline-none focus-visible:ring-2"
+                >
+                  <option value="">{translate("choose")}</option>
+                  {locations
+                    .filter((location) =>
+                      selectedLocationIds.includes(location.id),
+                    )
+                    .map((location) => (
+                      <option key={location.id} value={location.id}>
+                        {location.name}
+                      </option>
+                    ))}
+                </select>
+              </FormField>
+            </div>
+
+            <div className="border-border/60 mt-4 border-t pt-4">
+              <h3 className="text-sm font-medium">
+                {translate("disciplinesLabel")}
+              </h3>
+              <p className="text-muted-foreground mb-2 text-xs">
+                {translate("disciplinesHint")}
+              </p>
+              <div className="grid gap-2 sm:grid-cols-2">
+                {disciplines.map((discipline) => {
+                  const checked = selectedDisciplineIds.includes(discipline.id);
+                  return (
+                    <label
+                      key={discipline.id}
+                      className="flex items-center gap-2 rounded-md border p-2 text-sm"
+                    >
+                      <Checkbox
+                        name="disciplineIds"
+                        value={discipline.id}
+                        defaultChecked={checked}
+                        onCheckedChange={(next: boolean | "indeterminate") =>
+                          toggleDiscipline(discipline.id, next === true)
+                        }
+                      />
+                      <span className="min-w-0 flex-1">
+                        {discipline.name}
+                        {discipline.isActive ? null : (
+                          <span className="text-muted-foreground">
+                            {" "}
+                            {translate("inactive")}
+                          </span>
+                        )}
+                      </span>
+                    </label>
+                  );
+                })}
+              </div>
+              {disciplines.length === 0 ? (
+                <p className="text-muted-foreground text-sm">
+                  {translate("noDisciplines")}
+                </p>
+              ) : null}
+              {fieldError("disciplineIds") ? (
+                <p className="text-destructive-text mt-2 text-xs" role="alert">
+                  {fieldError("disciplineIds")}
+                </p>
+              ) : null}
+              {needsRemovalConfirmation ? (
+                <div className="mt-3">
+                  <InfoCallout
+                    tone="warning"
+                    title={translate("disciplineRemovalTitle")}
+                  >
+                    <p>
+                      {translate("disciplineRemovalBody", {
+                        names: removedHistoryNames.join(", "),
+                      })}
+                    </p>
+                    <label className="text-foreground mt-3 flex items-start gap-2">
+                      <Checkbox
+                        checked={confirmDisciplineRemoval}
+                        onCheckedChange={(next: boolean | "indeterminate") =>
+                          setConfirmDisciplineRemoval(next === true)
+                        }
+                      />
+                      <span>{translate("disciplineRemovalConfirm")}</span>
+                    </label>
+                  </InfoCallout>
+                </div>
+              ) : null}
+            </div>
+          </SectionCard>
+
+          <SectionCard
+            title={translate("sections.guardian")}
+            description={translate("sections.guardianHint")}
+          >
+            <div className="grid gap-4">
+              <div className="flex flex-wrap items-end gap-3">
+                <FormField
+                  label={translate("householdOptional")}
+                  htmlFor="householdId"
+                  helpText={translate("householdHint")}
+                  className="min-w-60 flex-1"
+                  error={fieldError("householdId")}
+                >
+                  <select
+                    id="householdId"
+                    name="householdId"
+                    value={selectedHouseholdId}
+                    onChange={(event) => {
+                      setSelectedHouseholdId(event.target.value);
+                      setDirty(true);
+                    }}
+                    className="border-input bg-background focus-visible:border-ring focus-visible:ring-ring/50 h-9 w-full rounded-md border px-3 text-sm outline-none focus-visible:ring-2"
+                  >
+                    <option value="">{translate("noHousehold")}</option>
+                    {households.map((household) => (
+                      <option key={household.id} value={household.id}>
+                        {household.name}
+                      </option>
+                    ))}
+                  </select>
+                </FormField>
+                {canCreateHousehold ? (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    ref={householdTriggerRef}
+                    onClick={() => setHouseholdOpen(true)}
+                  >
+                    <Plus aria-hidden="true" className="size-4" />
+                    {translate("newHousehold")}
+                  </Button>
+                ) : null}
+              </div>
+              <div className="grid gap-4 sm:grid-cols-3">
+                <FormField label={translate("name")} htmlFor="guardianName">
+                  <Input
+                    id="guardianName"
+                    name="guardianName"
+                    dir="auto"
+                    placeholder={translate("guardianNamePlaceholder")}
+                    defaultValue={values?.guardianName ?? ""}
+                  />
+                </FormField>
+                <FormField
+                  label={translate("email")}
+                  htmlFor="guardianEmail"
+                  error={fieldError("guardianEmail")}
+                >
+                  <Input
+                    id="guardianEmail"
+                    name="guardianEmail"
+                    dir="auto"
+                    type="email"
+                    defaultValue={values?.guardianEmail ?? ""}
+                  />
+                </FormField>
+                <FormField label={translate("phone")} htmlFor="guardianPhone">
+                  <Input
+                    id="guardianPhone"
+                    name="guardianPhone"
+                    defaultValue={values?.guardianPhone ?? ""}
+                  />
+                </FormField>
+              </div>
+              <div className="grid gap-4 sm:grid-cols-3">
+                <FormField
+                  label={translate("relationship")}
+                  htmlFor="guardianRelationship"
+                >
+                  <select
+                    id="guardianRelationship"
+                    name="guardianRelationship"
+                    defaultValue={values?.guardianRelationship ?? ""}
+                    className="border-input bg-background focus-visible:border-ring focus-visible:ring-ring/50 h-9 w-full rounded-md border px-3 text-sm outline-none focus-visible:ring-2"
+                  >
+                    <option value="">{translate("notStated")}</option>
+                    {GUARDIAN_RELATIONSHIPS.map((relationship) => (
+                      <option key={relationship} value={relationship}>
+                        {translate(
+                          `relationships.${RELATIONSHIP_MESSAGE_KEYS[relationship]}`,
+                        )}
+                      </option>
+                    ))}
+                  </select>
+                </FormField>
+              </div>
+            </div>
+          </SectionCard>
+
+          <SectionCard title={translate("sections.medical")}>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <FormField
+                label={translate("emergencyName")}
+                htmlFor="emergencyContactName"
+              >
+                <Input
+                  id="emergencyContactName"
+                  name="emergencyContactName"
+                  dir="auto"
+                  placeholder={translate("emergencyNamePlaceholder")}
+                  defaultValue={values?.emergencyContactName ?? ""}
+                />
+              </FormField>
+              <FormField
+                label={translate("emergencyPhone")}
+                htmlFor="emergencyContactPhone"
+              >
+                <Input
+                  id="emergencyContactPhone"
+                  name="emergencyContactPhone"
+                  placeholder={translate("phonePlaceholder")}
+                  defaultValue={values?.emergencyContactPhone ?? ""}
+                />
+              </FormField>
+            </div>
+
+            {canViewMedical ? (
+              <div className="border-border/60 mt-4 grid gap-4 border-t pt-4">
+                <p className="text-muted-foreground text-xs">
+                  {translate("medicalNote")}
+                </p>
+                <FormField
+                  label={translate("medications")}
+                  htmlFor="medicalMedications"
+                >
+                  <Textarea
+                    id="medicalMedications"
+                    name="medicalMedications"
+                    rows={2}
+                    defaultValue={values?.medicalMedications ?? ""}
+                  />
+                </FormField>
+                <FormField
+                  label={translate("conditions")}
+                  htmlFor="medicalConditions"
+                >
+                  <Textarea
+                    id="medicalConditions"
+                    name="medicalConditions"
+                    rows={2}
+                    placeholder={translate("conditionsPlaceholder")}
+                    defaultValue={values?.medicalConditions ?? ""}
+                  />
+                </FormField>
+                <FormField
+                  label={translate("injuries")}
+                  htmlFor="medicalInjuries"
+                >
+                  <Textarea
+                    id="medicalInjuries"
+                    name="medicalInjuries"
+                    rows={2}
+                    defaultValue={values?.medicalInjuries ?? ""}
+                  />
+                </FormField>
+              </div>
+            ) : isEdit ? (
+              <div className="mt-4">
+                <InfoCallout
+                  tone="warning"
+                  title={translate("phiProtectedTitle")}
+                >
+                  {translate("phiProtectedBody")}
+                </InfoCallout>
+              </div>
+            ) : null}
+
+            <div className="border-border/60 mt-4 border-t pt-4">
+              <FormField label={translate("notes")} htmlFor="notes">
+                <Textarea
+                  id="notes"
+                  name="notes"
+                  dir="auto"
+                  rows={3}
+                  placeholder={translate("notesPlaceholder")}
+                  defaultValue={values?.notes ?? ""}
+                />
+              </FormField>
+            </div>
+          </SectionCard>
+
+          {state && "error" in state ? (
+            <p className="text-destructive-text text-sm" role="alert">
+              {state.error}
+            </p>
+          ) : null}
+
+          <div className="border-border/60 bg-card sticky bottom-0 z-10 flex flex-wrap items-center justify-between gap-3 rounded-xl border p-4 shadow-sm">
+            <div className="min-w-0 text-sm">
+              {dirty ? (
+                <Badge
+                  variant="secondary"
+                  className="bg-warning/10 text-warning-text"
+                >
+                  {translate("unsavedChanges")}
+                </Badge>
+              ) : isEdit ? (
+                <span className="text-muted-foreground">
+                  {translate("changesSavedHint")}
+                </span>
+              ) : null}
+            </div>
+            <div className="flex items-center gap-3">
+              <Link
+                href={cancelHref}
+                className={buttonVariants({ variant: "outline" })}
+              >
+                <X aria-hidden="true" className="size-4" />
+                {translate("cancel")}
+              </Link>
+              <SubmitButton
+                type="submit"
+                disabled={
+                  isPending ||
+                  (needsRemovalConfirmation && !confirmDisciplineRemoval)
+                }
+                pending={isPending}
+                icon={<Save aria-hidden="true" className="size-4" />}
+              >
+                {isPending ? translate("saving") : submitLabel}
+              </SubmitButton>
+            </div>
           </div>
-        ) : null}
-        <FormField
-          label={translate("uploadPhoto")}
-          htmlFor="photoFile"
-          helpText={translate("photoHint")}
-          className="max-w-sm"
-        >
-          <Input
-            id="photoFile"
-            name="photoFile"
-            type="file"
-            accept="image/*"
-            className="cursor-pointer"
-            onChange={() => setRemovePhoto(false)}
-          />
-        </FormField>
-        {removePhoto ? (
-          <p className="text-destructive-text text-xs" role="status">
-            {translate("removePhotoDescription")}
-          </p>
-        ) : null}
+        </ActionForm>
+
+        <aside className="flex flex-col gap-4 lg:sticky lg:top-20">
+          <SectionCard
+            title={
+              isEdit ? translate("identityTitle") : translate("summaryTitle")
+            }
+            description={isEdit ? undefined : translate("summaryDescription")}
+          >
+            <div className="flex items-center gap-3">
+              {photoUrl ? (
+                <img
+                  src={photoUrl}
+                  alt={translate("photoAlt")}
+                  className={cn(
+                    "size-14 rounded-full border object-cover",
+                    removePhoto && "opacity-40",
+                  )}
+                />
+              ) : (
+                <div className="bg-muted text-muted-foreground flex size-14 items-center justify-center rounded-full border text-sm font-semibold">
+                  {initials ?? (
+                    <UserRound aria-hidden="true" className="size-6" />
+                  )}
+                </div>
+              )}
+              <div className="min-w-0">
+                <p className="truncate text-sm font-semibold" dir="auto">
+                  {isEdit ? displayName : displayName}
+                </p>
+                <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                  <Badge variant="secondary">
+                    {translateStatus(selectedStatus)}
+                  </Badge>
+                  {isEdit && joinedAtLabel ? (
+                    <span className="text-muted-foreground text-xs">
+                      {translate("joined", { date: joinedAtLabel })}
+                    </span>
+                  ) : null}
+                </div>
+              </div>
+            </div>
+
+            <dl className="mt-4 grid gap-2 text-sm">
+              <div className="flex items-start justify-between gap-3">
+                <dt className="text-muted-foreground">
+                  {translate("summaryLocations")}
+                </dt>
+                <dd className="text-end font-medium" dir="auto">
+                  {selectedLocationNames.length > 0
+                    ? selectedLocationNames.join(", ")
+                    : translate("summaryEmpty")}
+                </dd>
+              </div>
+              <div className="flex items-start justify-between gap-3">
+                <dt className="text-muted-foreground">
+                  {translate("summaryDisciplines")}
+                </dt>
+                <dd className="text-end font-medium" dir="auto">
+                  {selectedDisciplineNames.length > 0
+                    ? selectedDisciplineNames.join(", ")
+                    : translate("summaryEmpty")}
+                </dd>
+              </div>
+              <div className="flex items-start justify-between gap-3">
+                <dt className="text-muted-foreground">
+                  {translate("summaryPhoto")}
+                </dt>
+                <dd className="text-end font-medium">
+                  {values?.photoKey && !removePhoto
+                    ? translate("summaryPhotoCurrent")
+                    : translate("summaryPhotoNone")}
+                </dd>
+              </div>
+            </dl>
+
+            <div className="border-border/60 mt-4 border-t pt-4">
+              {photoUrl && !removePhoto ? (
+                <div className="flex flex-wrap items-center gap-2">
+                  <ConfirmDialog
+                    title={translate("removePhotoTitle")}
+                    description={translate("removePhotoDescription")}
+                    confirmLabel={translate("removePhoto")}
+                    onConfirm={() => {
+                      setRemovePhoto(true);
+                      setDirty(true);
+                    }}
+                  >
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      className="text-destructive-text w-fit"
+                    >
+                      <X aria-hidden="true" className="size-4" />
+                      {translate("removePhoto")}
+                    </Button>
+                  </ConfirmDialog>
+                </div>
+              ) : null}
+              {removePhoto ? (
+                <p className="text-destructive-text mb-2 text-xs" role="status">
+                  {translate("removePhotoDescription")}
+                </p>
+              ) : null}
+              <FormField
+                label={
+                  hasExistingPhoto
+                    ? translate("replacePhoto")
+                    : translate("uploadPhoto")
+                }
+                htmlFor="photoFile"
+                helpText={translate("photoHint")}
+              >
+                <Input
+                  id="photoFile"
+                  name="photoFile"
+                  type="file"
+                  accept="image/*"
+                  className="cursor-pointer"
+                  onChange={() => {
+                    setRemovePhoto(false);
+                    setDirty(true);
+                  }}
+                />
+              </FormField>
+              {!hasExistingPhoto ? (
+                <p className="text-muted-foreground mt-2 flex items-center gap-1.5 text-xs">
+                  <Upload aria-hidden="true" className="size-3.5" />
+                  {translate("photoSummaryNone")}
+                </p>
+              ) : null}
+            </div>
+          </SectionCard>
+
+          {!canViewMedical && isEdit ? (
+            <InfoCallout tone="warning" title={translate("phiProtectedTitle")}>
+              {translate("phiProtectedBody")}
+            </InfoCallout>
+          ) : null}
+
+          {!isEdit ? (
+            <InfoCallout tone="info" title={translate("afterSavingTitle")}>
+              {translate("afterSavingBody")}
+            </InfoCallout>
+          ) : (
+            <InfoCallout tone="info" title={translate("whatChangesTitle")}>
+              <p>
+                {translate("whatChangesBody", {
+                  locations:
+                    selectedLocationNames.join(", ") ||
+                    translate("summaryEmpty"),
+                  disciplines:
+                    selectedDisciplineNames.join(", ") ||
+                    translate("summaryEmpty"),
+                  photo:
+                    values?.photoKey && !removePhoto
+                      ? translate("summaryPhotoCurrent")
+                      : translate("summaryPhotoNone"),
+                })}
+              </p>
+            </InfoCallout>
+          )}
+        </aside>
       </div>
 
-      <FormField label={translate("notes")} htmlFor="notes">
-        <Textarea
-          id="notes"
-          name="notes"
-          dir="auto"
-          rows={3}
-          defaultValue={values?.notes ?? ""}
-        />
-      </FormField>
-
-      {state && "error" in state ? (
-        <p className="text-destructive-text text-sm" role="alert">
-          {state.error}
-        </p>
+      {canCreateHousehold ? (
+        <Sheet open={householdOpen} onOpenChange={onHouseholdOpenChange}>
+          <SheetContent className="w-full overflow-y-auto sm:max-w-md">
+            <SheetHeader>
+              <SheetTitle>{translate("newHouseholdTitle")}</SheetTitle>
+              <SheetDescription>
+                {translate("newHouseholdDescription")}
+              </SheetDescription>
+            </SheetHeader>
+            <InlineCreateHouseholdForm
+              key={householdOpen ? "open" : "closed"}
+              onClose={closeHousehold}
+              onCreated={handleHouseholdCreated}
+            />
+          </SheetContent>
+        </Sheet>
       ) : null}
-
-      <div className="border-border/60 flex items-center justify-end gap-3 border-t pt-4">
-        <SubmitButton
-          type="submit"
-          disabled={isPending}
-          pending={isPending}
-          icon={<Save aria-hidden="true" className="size-4" />}
-        >
-          {isPending ? translate("saving") : submitLabel}
-        </SubmitButton>
-      </div>
-    </ActionForm>
+    </>
   );
 }
