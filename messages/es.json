@@ -3392,12 +3392,20 @@
       "title": "Tu progreso",
       "classes": "{count, plural, one {# clase} other {# clases}} entrenadas en total.",
       "none": "Aún no hay grados — ¡tu primer cinturón te espera!",
-      "since": "desde {date}"
+      "since": "desde {date}",
+      "nextBelt": "{current} → {next}",
+      "unranked": "Unranked",
+      "trainings": "{done} of {required} trainings",
+      "percent": "{percent}%",
+      "eligible": "Eligible for {belt}",
+      "maxRank": "Highest rank reached",
+      "nextGrading": "Next grading: {name} · {date}"
     },
     "upcoming": {
       "title": "Próximas clases",
       "description": "Próximos 14 días en tus sedes.",
-      "none": "No hay clases programadas en las próximas dos semanas."
+      "none": "No hay clases programadas en las próximas dos semanas.",
+      "noneMore": "No more classes in the next two weeks."
     },
     "attendance": {
       "title": "Asistencia reciente",
@@ -3491,6 +3499,31 @@
       "unavailable": "Ese documento ya no está disponible.",
       "signed": "Firmado — gracias, {name}."
     },
-    "openLearning": "Portal de aprendizaje"
+    "openLearning": "Portal de aprendizaje",
+    "greeting": "Hi {name} · Member since {date}",
+    "childSwitcher": {
+      "label": "Switch child"
+    },
+    "nextClass": {
+      "title": "Next class",
+      "description": "Your next scheduled class at your dojo.",
+      "none": "No classes scheduled in the next two weeks."
+    },
+    "attention": {
+      "title": "Needs attention",
+      "description": "Things that need your signature, payment or details.",
+      "allClear": "You're all caught up — nothing needs signing or paying.",
+      "agreementNeeded": "{count, plural, one {# agreement needs your signature} other {# agreements need your signature}}",
+      "agreementUpdated": "{count, plural, one {# agreement was updated — please sign the new version} other {# agreements were updated — please sign the new version}}",
+      "agreementUpdatedNote": "{count, plural, one {# updated agreement} other {# updated agreements}} also {count, plural, one {needs} other {need}} a new signature.",
+      "balanceDue": "{amount} outstanding balance",
+      "balanceOverdue": "{amount} outstanding — {count, plural, one {# invoice is overdue} other {# invoices are overdue}}",
+      "contactMissingEmail": "Add your email address so we can reach you",
+      "contactMissingPhone": "Add your phone number so we can reach you",
+      "contactMissingBoth": "Add your contact details so we can reach you",
+      "actionAgreements": "Review & sign",
+      "actionBalance": "View invoices",
+      "actionContact": "Update details"
+    }
   }
 }

@@ -23,14 +23,18 @@ Anyone with the link can see that student's data. Tokens are scoped to one stude
 
 ## What students see
 
+The portal opens on what matters first — what's next, what needs signing, and what is owed — before any history. On phones the cards stack cleanly in the same order; for a guardian household the child switcher sits at the top and the portal remembers the child you last viewed (a `?child=` link always takes precedence).
+
 | Section | Contents |
 |---|---|
-| **Progress** | Current belt per discipline, promotion history, next-belt eligibility |
-| **Upcoming classes** | Their courses' next sessions, plus an **Add classes to calendar** `.ics` download |
-| **Attendance** | Recent attendance history |
+| **Next class** | The member's next scheduled class (date, time, location, coach) per child, with the **Add classes to calendar** `.ics` download for all upcoming classes |
+| **Needs attention** | An actionable checklist: agreements awaiting a signature (new or updated versions), any outstanding balance with overdue invoice count, and missing contact details (email or phone). Each row links to the matching section below |
+| **Progress** | Current belt per discipline with the next belt, a trainings progress bar (`trained` of `required` trainings, using the same progression rule as the staff Belts table), eligibility once met, and a **Next grading** badge only when a real open grading event exists for the member's disciplines |
 | **Invoices & balance** | Their invoices and current balance |
+| **Upcoming classes** | The remaining sessions in the next two weeks beyond the next class |
 | **Documents & consent** | Read and digitally sign the school's agreements ([Compliance](./compliance)) |
 | **Your details** | Update their own contact details and email preferences (see below) |
+| **Attendance** | Recent attendance history |
 
 The portal lets the member edit only their **own contact details** — email, phone, address, emergency contact, and guardian details — plus their **email preference**. Identity fields (name, date of birth, status, photo, medical) and everything else (progress, invoices) stay staff-managed. Contact edits and preference changes are **audit-logged** and rate-limited; portal access (account or link) is re-checked server-side on every write.
 

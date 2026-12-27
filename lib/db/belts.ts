@@ -123,6 +123,51 @@ export type ProgressRow = {
   isEligible: boolean;
 };
 
+export type LadderEntry = {
+  id: string;
+  name: string;
+  colorHex: string;
+  order: number;
+  requiredTrainings: number;
+};
+
+export type StudentProgressInput = {
+  ladder: LadderEntry[];
+  currentBeltEntryId: string | null;
+  currentBeltName: string | null;
+  currentBeltColor: string | null;
+  trainingsCredit: number;
+  attendanceCount: number;
+};
+
+// Shared progression rule: the next belt is the lowest ladder rung above the
+// current one (or the first rung before any award), and a student is eligible
+// once their cumulative trainings (prior credit + trained attendance across
+// every course of the discipline) reach that rung's requirement.
+export function computeStudentProgress(input: StudentProgressInput) {
+  const currentBelt = input.currentBeltEntryId
+    ? (input.ladder.find((belt) => belt.id === input.currentBeltEntryId) ??
+      null)
+    : null;
+  const sortedLadder = [...input.ladder].sort((a, b) => a.order - b.order);
+  const nextBelt = currentBelt
+    ? (sortedLadder.find((belt) => belt.order > currentBelt.order) ?? null)
+    : (sortedLadder[0] ?? null);
+  const requiredTrainings = nextBelt ? nextBelt.requiredTrainings : null;
+  const trainingsTotal = input.trainingsCredit + input.attendanceCount;
+
+  return {
+    currentBeltName: input.currentBeltName,
+    currentBeltColor: input.currentBeltColor,
+    trainingsTotal,
+    nextBeltName: nextBelt?.name ?? null,
+    nextBeltColor: nextBelt?.colorHex ?? null,
+    requiredTrainings,
+    isEligible:
+      requiredTrainings !== null && trainingsTotal >= requiredTrainings,
+  };
+}
+
 // All ACTIVE/TRIAL students school-wide with their belt progress for this
 // discipline: current rank, total trained sessions across ALL courses of
 // that discipline (cumulative, from their first class), and whether they
@@ -199,13 +244,6 @@ export async function getDisciplineProgress(disciplineId: string): Promise<{
   });
   const courseIds = disciplineCourses.map((course) => course.id);
 
-  function nextBeltOf(current: BeltRangeEntry): BeltRangeEntry | null {
-    const next = belts
-      .filter((belt) => belt.order > current.order)
-      .sort((a, b) => a.order - b.order);
-    return next[0] ?? null;
-  }
-
   // One grouped count for the whole roster instead of a query per student.
   const attendanceCounts =
     courseIds.length > 0
@@ -229,30 +267,27 @@ export async function getDisciplineProgress(disciplineId: string): Promise<{
   for (const student of students) {
     const currentRecord = currentByStudent.get(student.id) ?? null;
     const trainingsCredit = student.disciplines[0]?.trainingsCredit ?? 0;
-
-    const trainingsTotal =
-      trainingsCredit + (attendanceByStudent.get(student.id) ?? 0);
-
-    const currentBelt = currentRecord
-      ? (belts.find((belt) => belt.id === currentRecord.beltRangeEntryId) ??
-        null)
-      : null;
-    const nextBelt = currentBelt ? nextBeltOf(currentBelt) : (belts[0] ?? null);
-    const requiredTrainings = nextBelt ? nextBelt.requiredTrainings : null;
+    const progress = computeStudentProgress({
+      ladder: belts,
+      currentBeltEntryId: currentRecord?.beltRangeEntryId ?? null,
+      currentBeltName: currentRecord?.beltName ?? null,
+      currentBeltColor: currentRecord?.colorHex ?? null,
+      trainingsCredit,
+      attendanceCount: attendanceByStudent.get(student.id) ?? 0,
+    });
 
     rows.push({
       studentId: student.id,
       name: `${student.firstName} ${student.lastName}`,
       photoKey: student.photoKey,
-      currentBeltName: currentRecord?.beltName ?? null,
-      currentBeltColor: currentRecord?.colorHex ?? null,
+      currentBeltName: progress.currentBeltName,
+      currentBeltColor: progress.currentBeltColor,
       awardedAt: currentRecord?.awardedAt ?? null,
-      trainingsTotal,
-      nextBeltName: nextBelt?.name ?? null,
-      nextBeltColor: nextBelt?.colorHex ?? null,
-      requiredTrainings,
-      isEligible:
-        requiredTrainings !== null && trainingsTotal >= requiredTrainings,
+      trainingsTotal: progress.trainingsTotal,
+      nextBeltName: progress.nextBeltName,
+      nextBeltColor: progress.nextBeltColor,
+      requiredTrainings: progress.requiredTrainings,
+      isEligible: progress.isEligible,
     });
   }
 
@@ -265,6 +300,94 @@ export async function getDisciplineProgress(disciplineId: string): Promise<{
     belts,
     rows,
   };
+}
+
+export type StudentBeltProgress = {
+  disciplineId: string;
+  disciplineName: string;
+  currentBeltName: string | null;
+  currentBeltColor: string | null;
+  nextBeltName: string | null;
+  nextBeltColor: string | null;
+  trainingsTotal: number;
+  requiredTrainings: number | null;
+  isEligible: boolean;
+};
+
+// One student's belt progress per discipline, using the same rule as the
+// staff progression table. Works for any student status (the member portal
+// also shows inactive/alumni records).
+export async function getStudentBeltProgress(
+  studentId: string,
+): Promise<StudentBeltProgress[]> {
+  const student = await prisma.student.findUnique({
+    where: { id: studentId },
+    select: {
+      disciplines: {
+        orderBy: { discipline: { name: "asc" } },
+        select: {
+          disciplineId: true,
+          trainingsCredit: true,
+          discipline: {
+            select: {
+              name: true,
+              beltRangeEntries: {
+                orderBy: { order: "asc" },
+                select: {
+                  id: true,
+                  name: true,
+                  colorHex: true,
+                  order: true,
+                  requiredTrainings: true,
+                },
+              },
+            },
+          },
+        },
+      },
+      belts: {
+        orderBy: [{ awardedAt: "desc" }, { beltRangeEntry: { order: "desc" } }],
+        select: {
+          beltName: true,
+          colorHex: true,
+          beltRangeEntryId: true,
+          beltRangeEntry: { select: { disciplineId: true } },
+        },
+      },
+    },
+  });
+  if (!student) return [];
+
+  return Promise.all(
+    student.disciplines.map(async (link) => {
+      const currentRecord =
+        student.belts.find(
+          (belt) => belt.beltRangeEntry?.disciplineId === link.disciplineId,
+        ) ?? null;
+      const attendanceCount = await prisma.attendance.count({
+        where: {
+          studentId,
+          status: {
+            in: TRAINED_STATUSES as unknown as AttendanceStatusValue[],
+          },
+          session: { course: { disciplineId: link.disciplineId } },
+        },
+      });
+      const progress = computeStudentProgress({
+        ladder: link.discipline.beltRangeEntries,
+        currentBeltEntryId: currentRecord?.beltRangeEntryId ?? null,
+        currentBeltName: currentRecord?.beltName ?? null,
+        currentBeltColor: currentRecord?.colorHex ?? null,
+        trainingsCredit: link.trainingsCredit,
+        attendanceCount,
+      });
+      return {
+        disciplineId: link.disciplineId,
+        disciplineName: link.discipline.name,
+        ...progress,
+      };
+    }),
+  );
 }
 
 // --------------- promotion history ---------------
