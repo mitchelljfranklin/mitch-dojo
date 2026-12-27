@@ -6,10 +6,14 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Breadcrumbs } from "@/components/breadcrumbs";
+import { PageHeader } from "@/components/page-header";
+import { EmptyState } from "@/components/empty-state";
+import { Link as UiLink } from "@/components/ui/link";
 import { requirePermission } from "@/lib/auth";
-import { PERMISSIONS } from "@/lib/permissions";
+import { PERMISSIONS, hasPermission } from "@/lib/permissions";
 import { ensureUpcomingSessions, getWeeklySchedule } from "@/lib/db/sessions";
 import { WEEKDAY_ORDER } from "@/lib/schemas/course";
+import { CalendarDays } from "lucide-react";
 
 export const dynamic = "force-dynamic";
 
@@ -40,7 +44,8 @@ function formatTime(
 }
 
 export default async function SchedulePage() {
-  await requirePermission(PERMISSIONS.CLASSES_VIEW);
+  const user = await requirePermission(PERMISSIONS.CLASSES_VIEW);
+  const canEdit = hasPermission(user.permissions, PERMISSIONS.CLASSES_EDIT);
   const translate = await getTranslations("Classes.schedule");
   const translateClasses = await getTranslations("Classes");
   const formatter = await getFormatter();
@@ -65,37 +70,32 @@ export default async function SchedulePage() {
           { label: translate("title") },
         ]}
       />
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">
-            {translate("title")}
-          </h1>
-          <p className="text-muted-foreground text-sm">
-            {translate("subtitle")}
-          </p>
-        </div>
-        <Button asChild variant="outline">
-          <Link href="/classes">{translateClasses("actions.viewCourses")}</Link>
-        </Button>
-      </div>
+      <PageHeader
+        icon={CalendarDays}
+        title={translate("title")}
+        description={translate("subtitle")}
+        actions={
+          <Button asChild variant="outline">
+            <Link href="/classes">
+              {translateClasses("actions.viewCourses")}
+            </Link>
+          </Button>
+        }
+      />
 
       {slots.length === 0 ? (
-        <Card>
-          <CardHeader>
-            <CardTitle>{translate("emptyTitle")}</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-muted-foreground text-sm">
-              {translate("emptyDescription")}
-            </p>
-            <Link
-              href="/classes/new"
-              className="text-primary mt-2 inline-block text-sm hover:underline"
-            >
-              {translateClasses("actions.createCourse")}
-            </Link>
-          </CardContent>
-        </Card>
+        <EmptyState
+          icon="classes"
+          title={translate("emptyTitle")}
+          description={translate("emptyDescription")}
+          action={
+            canEdit ? (
+              <UiLink href="/classes/new">
+                {translateClasses("actions.createCourse")}
+              </UiLink>
+            ) : undefined
+          }
+        />
       ) : (
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
           {WEEKDAY_ORDER.map((weekday) => {

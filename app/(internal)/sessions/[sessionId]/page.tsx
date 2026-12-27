@@ -5,13 +5,9 @@ import { getFormatter, getTranslations } from "next-intl/server";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { PageHeader } from "@/components/page-header";
+import { SectionCard } from "@/components/section-card";
+import { ClipboardCheck } from "lucide-react";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { requirePermission } from "@/lib/auth";
 import { PERMISSIONS, hasPermission } from "@/lib/permissions";
@@ -68,12 +64,11 @@ export default async function SessionAttendancePage({
         ]}
       />
 
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">
-            {session.courseName}
-          </h1>
-          <div className="mt-1 flex flex-wrap items-center gap-2 text-sm">
+      <PageHeader
+        icon={ClipboardCheck}
+        title={session.courseName}
+        meta={
+          <>
             <Badge variant="outline">{session.locationName}</Badge>
             <Badge variant="secondary">{session.disciplineName}</Badge>
             <span className="text-muted-foreground font-mono text-xs">
@@ -87,81 +82,80 @@ export default async function SessionAttendancePage({
                 {translate("trainer", { name: session.trainerName })}
               </span>
             ) : null}
-          </div>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <Button asChild variant="outline">
-            <Link
-              href={
-                includeAll
-                  ? `/sessions/${session.id}`
-                  : `/sessions/${session.id}?scope=all`
-              }
-            >
-              {includeAll
-                ? translate("showDiscipline")
-                : translate("showEveryone")}
-            </Link>
-          </Button>
-          <Button asChild variant="outline">
-            <a
-              href={`/api/sessions/${session.id}/attendance-pdf${includeAll ? "?scope=all" : ""}`}
-              download
-            >
-              {translate("downloadPdf")}
-            </a>
-          </Button>
-          <Button asChild variant="outline">
-            <Link href={`/classes/${session.courseId}`}>
-              {translate("backToCourse")}
-            </Link>
-          </Button>
-        </div>
-      </div>
+          </>
+        }
+        actions={
+          <>
+            <Button asChild variant="outline">
+              <Link
+                href={
+                  includeAll
+                    ? `/sessions/${session.id}`
+                    : `/sessions/${session.id}?scope=all`
+                }
+              >
+                {includeAll
+                  ? translate("showDiscipline")
+                  : translate("showEveryone")}
+              </Link>
+            </Button>
+            <Button asChild variant="outline">
+              <a
+                href={`/api/sessions/${session.id}/attendance-pdf${includeAll ? "?scope=all" : ""}`}
+                download
+              >
+                {translate("downloadPdf")}
+              </a>
+            </Button>
+            <Button asChild variant="outline">
+              <Link href={`/classes/${session.courseId}`}>
+                {translate("backToCourse")}
+              </Link>
+            </Button>
+          </>
+        }
+      />
 
-      <Card>
-        <CardHeader>
-          <CardTitle>{translate("attendanceTitle")}</CardTitle>
-          <CardDescription>
-            {roster.length === 0
+      <SectionCard
+        title={translate("attendanceTitle")}
+        description={
+          roster.length === 0
+            ? includeAll
+              ? translate("emptyAll", { location: session.locationName })
+              : translate("emptyDiscipline", {
+                  discipline: session.disciplineName,
+                  location: session.locationName,
+                })
+            : canMark
               ? includeAll
-                ? translate("emptyAll", { location: session.locationName })
-                : translate("emptyDiscipline", {
+                ? translate("markAll")
+                : translate("markDiscipline", {
                     discipline: session.disciplineName,
-                    location: session.locationName,
                   })
-              : canMark
-                ? includeAll
-                  ? translate("markAll")
-                  : translate("markDiscipline", {
-                      discipline: session.disciplineName,
-                    })
-                : translate("readOnly")}
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          {roster.length > 0 ? (
-            <AttendanceForm
-              sessionId={session.id}
-              canMark={canMark}
-              students={roster.map((entry) => ({
-                studentId: entry.studentId,
-                name: `${entry.firstName} ${entry.lastName}`,
-                photoKey: entry.photoKey,
-                status: entry.status,
-                source: entry.source,
-              }))}
-            />
-          ) : (
-            <p className="text-muted-foreground text-sm">
-              {translate("assignHint", {
-                discipline: session.disciplineName,
-                location: session.locationName,
-              })}
-            </p>
-          )}
-        </CardContent>
-      </Card>
+              : translate("readOnly")
+        }
+      >
+        {roster.length > 0 ? (
+          <AttendanceForm
+            sessionId={session.id}
+            canMark={canMark}
+            students={roster.map((entry) => ({
+              studentId: entry.studentId,
+              name: `${entry.firstName} ${entry.lastName}`,
+              photoKey: entry.photoKey,
+              status: entry.status,
+              source: entry.source,
+            }))}
+          />
+        ) : (
+          <p className="text-muted-foreground text-sm">
+            {translate("assignHint", {
+              discipline: session.disciplineName,
+              location: session.locationName,
+            })}
+          </p>
+        )}
+      </SectionCard>
     </div>
   );
 }

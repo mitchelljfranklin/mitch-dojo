@@ -1,13 +1,9 @@
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { GraduationCap } from "lucide-react";
+import { PageHeader } from "@/components/page-header";
+import { SectionCard } from "@/components/section-card";
 import { CourseForm } from "@/components/course-form";
 import { createCourseAction } from "@/lib/actions/courses";
 import { requirePermission } from "@/lib/auth";
@@ -40,33 +36,27 @@ export default async function NewCoursePage() {
           { label: translate("page.newBreadcrumb") },
         ]}
       />
-      <h1 className="text-2xl font-semibold tracking-tight">
-        {translate("page.newTitle")}
-      </h1>
-      <Card>
-        <CardHeader>
-          <CardTitle>{translate("page.detailsTitle")}</CardTitle>
-          <CardDescription>
-            {translate("page.createDescription")}
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <CourseForm
-            action={createCourseAction}
-            locations={locations}
-            disciplines={disciplines.map((discipline) => ({
-              id: discipline.id,
-              name: discipline.name,
-              isActive: discipline.isActive,
-            }))}
-            trainers={trainers.map((trainer) => ({
-              id: trainer.id,
-              name: trainer.name,
-            }))}
-            submitLabel={translate("form.create")}
-          />
-        </CardContent>
-      </Card>
+      <PageHeader
+        icon={GraduationCap}
+        title={translate("page.newTitle")}
+        description={translate("page.createDescription")}
+      />
+      <SectionCard title={translate("page.detailsTitle")}>
+        <CourseForm
+          action={createCourseAction}
+          locations={locations}
+          disciplines={disciplines.map((discipline) => ({
+            id: discipline.id,
+            name: discipline.name,
+            isActive: discipline.isActive,
+          }))}
+          trainers={trainers.map((trainer) => ({
+            id: trainer.id,
+            name: trainer.name,
+          }))}
+          submitLabel={translate("form.create")}
+        />
+      </SectionCard>
     </div>
   );
 }

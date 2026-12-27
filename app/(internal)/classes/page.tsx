@@ -1,12 +1,16 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
+import { GraduationCap } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { AutoSubmitSelect } from "@/components/auto-submit-select";
+import { PageHeader } from "@/components/page-header";
+import { FilterBar, FilterField } from "@/components/filter-bar";
+import { EmptyState } from "@/components/empty-state";
 import { Pagination } from "@/components/pagination";
 import { requirePermission } from "@/lib/auth";
 import { PERMISSIONS, hasPermission } from "@/lib/permissions";
@@ -62,42 +66,36 @@ export default async function ClassesPage({ searchParams }: ClassesPageProps) {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">
-            {translate("title")}
-          </h1>
-          <p className="text-muted-foreground text-sm">
-            {translate("subtitle")}
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <Button asChild variant="outline">
-            <Link href="/classes/schedule">
-              {translate("actions.schedule")}
-            </Link>
-          </Button>
-          {canImportAttendance ? (
+      <PageHeader
+        icon={GraduationCap}
+        title={translate("title")}
+        description={translate("subtitle")}
+        actions={
+          <>
             <Button asChild variant="outline">
-              <Link href="/attendance/import">
-                {translate("actions.importAttendance")}
+              <Link href="/classes/schedule">
+                {translate("actions.schedule")}
               </Link>
             </Button>
-          ) : null}
-          {canEdit ? (
-            <Button asChild>
-              <Link href="/classes/new">{translate("actions.new")}</Link>
-            </Button>
-          ) : null}
-        </div>
-      </div>
+            {canImportAttendance ? (
+              <Button asChild variant="outline">
+                <Link href="/attendance/import">
+                  {translate("actions.importAttendance")}
+                </Link>
+              </Button>
+            ) : null}
+            {canEdit ? (
+              <Button asChild>
+                <Link href="/classes/new">{translate("actions.new")}</Link>
+              </Button>
+            ) : null}
+          </>
+        }
+      />
 
-      <div className="flex flex-wrap items-end justify-between gap-2">
-        <form className="flex flex-wrap items-end gap-2">
-          <div className="flex flex-col gap-1">
-            <label className="text-muted-foreground text-xs" htmlFor="query">
-              {translate("filters.search")}
-            </label>
+      <FilterBar>
+        <form className="flex flex-wrap items-end gap-3">
+          <FilterField label={translate("filters.search")} htmlFor="query">
             <Input
               id="query"
               name="query"
@@ -105,14 +103,11 @@ export default async function ClassesPage({ searchParams }: ClassesPageProps) {
               defaultValue={query.query ?? ""}
               className="w-48"
             />
-          </div>
-          <div className="flex flex-col gap-1">
-            <label
-              className="text-muted-foreground text-xs"
-              htmlFor="locationId"
-            >
-              {translate("filters.location")}
-            </label>
+          </FilterField>
+          <FilterField
+            label={translate("filters.location")}
+            htmlFor="locationId"
+          >
             <AutoSubmitSelect
               name="locationId"
               defaultValue={query.locationId ?? ""}
@@ -126,14 +121,8 @@ export default async function ClassesPage({ searchParams }: ClassesPageProps) {
                 label: location.name,
               }))}
             />
-          </div>
-          <div className="flex flex-col gap-1">
-            <label
-              className="text-muted-foreground text-xs"
-              htmlFor="trainerId"
-            >
-              {translate("filters.trainer")}
-            </label>
+          </FilterField>
+          <FilterField label={translate("filters.trainer")} htmlFor="trainerId">
             <AutoSubmitSelect
               name="trainerId"
               defaultValue={query.trainerId ?? ""}
@@ -147,11 +136,8 @@ export default async function ClassesPage({ searchParams }: ClassesPageProps) {
                 label: trainer.name,
               }))}
             />
-          </div>
-          <div className="flex flex-col gap-1">
-            <label className="text-muted-foreground text-xs" htmlFor="sort">
-              {translate("filters.sort")}
-            </label>
+          </FilterField>
+          <FilterField label={translate("filters.sort")} htmlFor="sort">
             <AutoSubmitSelect
               name="sort"
               defaultValue={sort}
@@ -165,36 +151,41 @@ export default async function ClassesPage({ searchParams }: ClassesPageProps) {
                 }),
               )}
             />
-          </div>
-          <Button type="submit" variant="secondary" size="sm" className="mb-px">
+          </FilterField>
+          <Button type="submit" variant="secondary" size="sm">
             {translate("filters.filter")}
           </Button>
           {hasFilters ? (
-            <Button asChild variant="ghost" size="sm" className="mb-px">
+            <Button asChild variant="ghost" size="sm">
               <Link href="/classes">{translate("filters.clear")}</Link>
             </Button>
           ) : null}
         </form>
-      </div>
+      </FilterBar>
 
       {courses.length === 0 ? (
         hasFilters ? (
-          <p className="text-muted-foreground text-sm">
-            {translate("empty.filtered")}
-          </p>
+          <EmptyState
+            icon="classes"
+            title={translate("empty.filtered")}
+            description=""
+            compact
+          />
         ) : (
-          <Card>
-            <CardHeader>
-              <CardTitle>{translate("empty.title")}</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-muted-foreground text-sm">
-                {canEdit
-                  ? translate("empty.create")
-                  : translate("empty.readOnly")}
-              </p>
-            </CardContent>
-          </Card>
+          <EmptyState
+            icon="classes"
+            title={translate("empty.title")}
+            description={
+              canEdit ? translate("empty.create") : translate("empty.readOnly")
+            }
+            action={
+              canEdit ? (
+                <Button asChild>
+                  <Link href="/classes/new">{translate("actions.new")}</Link>
+                </Button>
+              ) : undefined
+            }
+          />
         )
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

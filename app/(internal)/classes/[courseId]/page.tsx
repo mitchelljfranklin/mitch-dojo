@@ -4,13 +4,9 @@ import { getFormatter, getTranslations } from "next-intl/server";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { SectionCard } from "@/components/section-card";
+import { PageHeader } from "@/components/page-header";
+import { GraduationCap } from "lucide-react";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { FlashToast } from "@/components/flash-toast";
@@ -83,12 +79,12 @@ export default async function CourseDetailPage({
         <FlashToast variant="success" message={translateDetail("created")} />
       ) : null}
 
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">
-            {course.name}
-          </h1>
-          <div className="mt-1 flex flex-wrap items-center gap-2">
+      <PageHeader
+        icon={GraduationCap}
+        title={course.name}
+        description={course.description ?? undefined}
+        meta={
+          <>
             <Badge variant="outline">{course.discipline.name}</Badge>
             <Badge variant="outline">{course.location.name}</Badge>
             {course.trainer ? (
@@ -101,15 +97,10 @@ export default async function CourseDetailPage({
             {course.isActive ? null : (
               <Badge variant="outline">{translateDetail("inactive")}</Badge>
             )}
-          </div>
-          {course.description ? (
-            <p className="text-muted-foreground mt-2 max-w-2xl text-sm">
-              {course.description}
-            </p>
-          ) : null}
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          {canEdit ? (
+          </>
+        }
+        actions={
+          canEdit ? (
             <>
               <Button asChild variant="outline">
                 <Link href={`/classes/${course.id}/edit`}>
@@ -135,19 +126,16 @@ export default async function CourseDetailPage({
                 </ConfirmDialog>
               </form>
             </>
-          ) : null}
-        </div>
-      </div>
+          ) : undefined
+        }
+      />
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <Card>
-          <CardHeader>
-            <CardTitle>{translateDetail("weeklyTitle")}</CardTitle>
-            <CardDescription>
-              {translateDetail("weeklyDescription")}
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="flex flex-col gap-2">
+        <SectionCard
+          title={translateDetail("weeklyTitle")}
+          description={translateDetail("weeklyDescription")}
+        >
+          <div className="flex flex-col gap-2">
             {course.trainingTimes.length === 0 ? (
               <p className="text-muted-foreground text-sm">
                 {translateDetail("noWeekly")}
@@ -174,17 +162,14 @@ export default async function CourseDetailPage({
                 </div>
               ))
             )}
-          </CardContent>
-        </Card>
+          </div>
+        </SectionCard>
 
-        <Card>
-          <CardHeader>
-            <CardTitle>{translateDetail("upcomingTitle")}</CardTitle>
-            <CardDescription>
-              {translateDetail("upcomingDescription")}
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="flex flex-col gap-2">
+        <SectionCard
+          title={translateDetail("upcomingTitle")}
+          description={translateDetail("upcomingDescription")}
+        >
+          <div className="flex flex-col gap-2">
             {upcoming.sessions.length === 0 ? (
               <p className="text-muted-foreground text-sm">
                 {translateDetail("noUpcoming")}
@@ -283,8 +268,8 @@ export default async function CourseDetailPage({
                 );
               })
             )}
-          </CardContent>
-        </Card>
+          </div>
+        </SectionCard>
       </div>
     </div>
   );

@@ -3,13 +3,9 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 
 import { Breadcrumbs } from "@/components/breadcrumbs";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { PageHeader } from "@/components/page-header";
+import { SectionCard } from "@/components/section-card";
+import { GraduationCap } from "lucide-react";
 import { CourseForm } from "@/components/course-form";
 import { updateCourseAction } from "@/lib/actions/courses";
 import { requirePermission } from "@/lib/auth";
@@ -53,47 +49,43 @@ export default async function EditCoursePage({ params }: EditCoursePageProps) {
           { label: translate("page.editBreadcrumb") },
         ]}
       />
-      <h1 className="text-2xl font-semibold tracking-tight">
-        {translate("page.editTitle")}
-      </h1>
-      <Card>
-        <CardHeader>
-          <CardTitle>{translate("page.detailsTitle")}</CardTitle>
-          <CardDescription>{translate("page.editDescription")}</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <CourseForm
-            action={updateCourseAction}
-            courseId={course.id}
-            locations={locations}
-            disciplines={disciplines.map((discipline) => ({
-              id: discipline.id,
-              name: discipline.name,
-              isActive: discipline.isActive,
-            }))}
-            trainers={trainers.map((trainer) => ({
-              id: trainer.id,
-              name: trainer.name,
-            }))}
-            submitLabel={translate("form.save")}
-            values={{
-              name: course.name,
-              description: course.description,
-              locationId: course.locationId,
-              disciplineId: course.disciplineId,
-              trainerId: course.trainerId,
-              isActive: course.isActive,
-              trainingTimes: course.trainingTimes.map((slot) => ({
-                weekday: slot.weekday,
-                startTime: slot.startTime,
-                endTime: slot.endTime,
-                trialBookable: slot.trialBookable,
-                capacity: slot.capacity,
-              })),
-            }}
-          />
-        </CardContent>
-      </Card>
+      <PageHeader
+        icon={GraduationCap}
+        title={translate("page.editTitle")}
+        description={translate("page.editDescription")}
+      />
+      <SectionCard title={translate("page.detailsTitle")}>
+        <CourseForm
+          action={updateCourseAction}
+          courseId={course.id}
+          locations={locations}
+          disciplines={disciplines.map((discipline) => ({
+            id: discipline.id,
+            name: discipline.name,
+            isActive: discipline.isActive,
+          }))}
+          trainers={trainers.map((trainer) => ({
+            id: trainer.id,
+            name: trainer.name,
+          }))}
+          submitLabel={translate("form.save")}
+          values={{
+            name: course.name,
+            description: course.description,
+            locationId: course.locationId,
+            disciplineId: course.disciplineId,
+            trainerId: course.trainerId,
+            isActive: course.isActive,
+            trainingTimes: course.trainingTimes.map((slot) => ({
+              weekday: slot.weekday,
+              startTime: slot.startTime,
+              endTime: slot.endTime,
+              trialBookable: slot.trialBookable,
+              capacity: slot.capacity,
+            })),
+          }}
+        />
+      </SectionCard>
     </div>
   );
 }
