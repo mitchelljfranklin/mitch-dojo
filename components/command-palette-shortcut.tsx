@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { useTranslations } from "next-intl";
 
 import { cn } from "@/lib/utils";
 
@@ -15,10 +16,12 @@ function subscribe() {
 }
 
 export function CommandPaletteShortcut({ className }: { className?: string }) {
+  const translate = useTranslations("Common");
+  const shortcut = translate("commandPaletteShortcut");
   const label = useSyncExternalStore(
     subscribe,
-    () => (isApplePlatform() ? "⌘K" : "Ctrl K"),
-    () => "Ctrl K",
+    () => (isApplePlatform() ? "⌘K" : shortcut),
+    () => shortcut,
   );
 
   return (

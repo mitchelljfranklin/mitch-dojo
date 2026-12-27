@@ -104,7 +104,8 @@
     "ragGood": "On track",
     "ragWarning": "Needs attention",
     "ragRisk": "At risk",
-    "copyFailedShort": "Copy failed"
+    "copyFailedShort": "Copy failed",
+    "commandPaletteShortcut": "Ctrl K"
   },
   "Metadata": {
     "description": "오픈 소스 도장 관리 소프트웨어"

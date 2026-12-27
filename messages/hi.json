@@ -104,7 +104,8 @@
     "ragGood": "On track",
     "ragWarning": "Needs attention",
     "ragRisk": "At risk",
-    "copyFailedShort": "Copy failed"
+    "copyFailedShort": "Copy failed",
+    "commandPaletteShortcut": "Ctrl K"
   },
   "Metadata": {
     "description": "ओपन-सोर्स डोजो प्रबंधन सॉफ्टवेयर"
