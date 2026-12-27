@@ -269,6 +269,44 @@ describe.skipIf(!hasTestDatabase)("reports", () => {
     expect(anniversary!.years).toBeGreaterThanOrEqual(1);
     expect(Array.isArray(anniversary!.locationNames)).toBe(true);
     expect(anniversary!.wishSent).toBe(false);
+
+    const year = new Date().getFullYear();
+    const dedupKey = `birthday:${studentId}:${year}`;
+    await prisma.notificationLog.create({
+      data: {
+        assessmentId: dedupKey,
+        type: "BIRTHDAY",
+        sentTo: "report-kid@example.test",
+        status: "FAILED",
+      },
+    });
+    try {
+      const whileFailed = await getCelebrations();
+      expect(
+        whileFailed.birthdays.find((entry) => entry.studentId === studentId)
+          ?.wishSent,
+      ).toBe(false);
+      await prisma.notificationLog.update({
+        where: {
+          id: (
+            await prisma.notificationLog.findFirstOrThrow({
+              where: { assessmentId: dedupKey },
+              select: { id: true },
+            })
+          ).id,
+        },
+        data: { status: "SENT", errorMessage: null },
+      });
+      const afterSent = await getCelebrations();
+      expect(
+        afterSent.birthdays.find((entry) => entry.studentId === studentId)
+          ?.wishSent,
+      ).toBe(true);
+    } finally {
+      await prisma.notificationLog.deleteMany({
+        where: { assessmentId: dedupKey },
+      });
+    }
   });
 
   it("breaks revenue down by plan and estimates recurring revenue", async () => {

@@ -172,9 +172,26 @@ describe.skipIf(!hasTestDatabase)("courses data layer", () => {
     expect(found?.trialBookableSlotCount).toBeGreaterThanOrEqual(0);
     expect(found?.eligibleRosterCount).toBeGreaterThanOrEqual(0);
 
-    const roster = await getCourseRosterSnapshot(locationAId, disciplineId);
-    expect(roster.totalCount).toBeGreaterThanOrEqual(0);
-    expect(Array.isArray(roster.students)).toBe(true);
+    const rosterStudent = await prisma.student.create({
+      data: {
+        firstName: "Roster",
+        lastName: `Course${suffix}`,
+        status: "ACTIVE",
+        locations: { create: { locationId: locationAId, isPrimary: true } },
+        disciplines: { create: { disciplineId } },
+      },
+    });
+    try {
+      const roster = await getCourseRosterSnapshot(locationAId, disciplineId);
+      expect(roster.totalCount).toBeGreaterThanOrEqual(1);
+      expect(
+        roster.students.some((student) => student.id === rosterStudent.id),
+      ).toBe(true);
+    } finally {
+      await prisma.student
+        .delete({ where: { id: rosterStudent.id } })
+        .catch(() => undefined);
+    }
   });
 
   it("updates slots wholesale without touching generated sessions", async () => {
