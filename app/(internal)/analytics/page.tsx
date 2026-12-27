@@ -24,6 +24,7 @@ import { AttendanceChart } from "@/components/analytics-attendance-chart";
 import { RevenueChart } from "@/components/analytics-revenue-chart";
 import { requirePermission } from "@/lib/auth";
 import { PERMISSIONS } from "@/lib/permissions";
+import { parseIdParam } from "@/lib/query-params";
 import {
   getAnalyticsOverview,
   getAttendanceTrend,
@@ -53,8 +54,13 @@ export default async function AnalyticsPage({
   const query = await searchParams;
   const translate = await getTranslations("Analytics");
   const formatter = await getFormatter();
+  const locations = await listAssignableLocations();
+  const requestedLocationId = parseIdParam(query.location);
   const locationId =
-    query.location && query.location !== "ALL" ? query.location : undefined;
+    requestedLocationId &&
+    locations.some((location) => location.id === requestedLocationId)
+      ? requestedLocationId
+      : undefined;
 
   const [
     overview,
@@ -62,7 +68,6 @@ export default async function AnalyticsPage({
     revenueTrend,
     atRisk,
     perLocation,
-    locations,
     { currency },
   ] = await Promise.all([
     getAnalyticsOverview(),
@@ -70,7 +75,6 @@ export default async function AnalyticsPage({
     getRevenueTrend(6, locationId),
     getAtRiskStudents(14, 10),
     getMembersPerLocation(),
-    listAssignableLocations(),
     getMembershipsSettings(),
   ]);
 
@@ -120,7 +124,7 @@ export default async function AnalyticsPage({
             <AutoSubmitSelect
               name="location"
               id="analytics-location"
-              defaultValue={query.location ?? "ALL"}
+              defaultValue={locationId ?? "ALL"}
               className="w-56"
               ariaLabel={translate("filters.locationAria")}
               options={[

@@ -1,10 +1,11 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { type FormEvent } from "react";
 import { CircleCheck, MoreHorizontal, OctagonX, Save } from "lucide-react";
 import { toast } from "sonner";
 
 import { ConfirmDialog } from "@/components/confirm-dialog";
+import { useActionSheet } from "@/hooks/use-action-sheet";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -24,11 +25,17 @@ import {
 } from "@/components/ui/sheet";
 
 export function StyleGuideInteractions() {
-  const [sheetOpen, setSheetOpen] = useState(false);
+  const {
+    open: sheetOpen,
+    setOpen: setSheetOpen,
+    close: closeSheet,
+    onOpenChange: onSheetOpenChange,
+    triggerRef: sheetTriggerRef,
+  } = useActionSheet();
 
   function handleSheetSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setSheetOpen(false);
+    closeSheet();
     toast.success("Changes saved.");
   }
 
@@ -40,7 +47,11 @@ export function StyleGuideInteractions() {
   return (
     <>
       <div className="flex flex-wrap items-center gap-3">
-        <Button type="button" onClick={() => setSheetOpen(true)}>
+        <Button
+          type="button"
+          ref={sheetTriggerRef}
+          onClick={() => setSheetOpen(true)}
+        >
           Open editor sheet
         </Button>
         <form id="style-guide-delete-form" onSubmit={handleDelete}>
@@ -93,7 +104,7 @@ export function StyleGuideInteractions() {
         </Button>
       </div>
 
-      <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
+      <Sheet open={sheetOpen} onOpenChange={onSheetOpenChange}>
         <SheetContent className="w-full overflow-y-auto sm:max-w-md">
           <SheetHeader>
             <SheetTitle>Edit student</SheetTitle>
@@ -118,11 +129,7 @@ export function StyleGuideInteractions() {
                 <Save aria-hidden="true" className="size-4" />
                 Save
               </Button>
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => setSheetOpen(false)}
-              >
+              <Button type="button" variant="outline" onClick={closeSheet}>
                 Cancel
               </Button>
             </SheetFooter>

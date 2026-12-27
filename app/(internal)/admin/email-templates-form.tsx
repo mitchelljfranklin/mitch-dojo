@@ -185,7 +185,7 @@ function EmailTemplatesFormInner({ templates }: EmailTemplatesFormProps) {
                 id="sample-recipient"
                 name="recipient"
                 type="email"
-                placeholder="office@example.com"
+                placeholder={translate("recipientPlaceholder")}
                 required
               />
             </FormField>

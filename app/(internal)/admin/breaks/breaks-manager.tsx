@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useActionState } from "react";
 import { useTranslations } from "next-intl";
 import { Plus, Save, Trash2, X } from "lucide-react";
@@ -29,6 +29,7 @@ import {
   type CalendarBreakActionState,
 } from "@/lib/actions/location-breaks";
 import { useActionFeedback } from "@/hooks/use-action-feedback";
+import { useSheetTriggerFocus } from "@/hooks/use-action-sheet";
 
 export type CalendarBreakView = {
   id: string;
@@ -252,7 +253,7 @@ function BreakList({
   onSelect,
 }: {
   entries: CalendarBreakView[];
-  onSelect: (entry: CalendarBreakView) => void;
+  onSelect: (entry: CalendarBreakView, trigger: HTMLButtonElement) => void;
 }) {
   const translate = useTranslations("Admin.breaks.manager");
 
@@ -262,7 +263,7 @@ function BreakList({
         <button
           key={entry.id}
           type="button"
-          onClick={() => onSelect(entry)}
+          onClick={(event) => onSelect(entry, event.currentTarget)}
           className="hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:ring-ring/50 flex flex-wrap items-center justify-between gap-2 p-3 text-start outline-none focus-visible:ring-2"
         >
           <div className="flex min-w-0 flex-col">
@@ -298,6 +299,18 @@ export function CalendarBreaksManager({
 }) {
   const translate = useTranslations("Admin.breaks.manager");
   const [editing, setEditing] = useState<EditorTarget | null>(null);
+  const { rememberTrigger, restoreFocus } = useSheetTriggerFocus();
+  const closeEditor = useCallback(() => {
+    setEditing(null);
+    restoreFocus();
+  }, [restoreFocus]);
+  const openEditor = useCallback(
+    (entry: CalendarBreakView, trigger: HTMLButtonElement) => {
+      rememberTrigger(trigger);
+      setEditing(entry);
+    },
+    [rememberTrigger],
+  );
 
   const allEntries = [...upcoming, ...past];
   const editingEntry =
@@ -306,6 +319,12 @@ export function CalendarBreaksManager({
       : null;
 
   const isOpen = editing === "new" || editingEntry !== null;
+
+  useEffect(() => {
+    if (editing !== null && !isOpen) {
+      restoreFocus();
+    }
+  }, [editing, isOpen, restoreFocus]);
   const isEmpty = upcoming.length === 0 && past.length === 0;
 
   return (
@@ -315,7 +334,13 @@ export function CalendarBreaksManager({
           {translate("timezoneHint")}
         </p>
         {isEmpty ? null : (
-          <Button size="sm" onClick={() => setEditing("new")}>
+          <Button
+            size="sm"
+            onClick={(event) => {
+              rememberTrigger(event.currentTarget);
+              setEditing("new");
+            }}
+          >
             <Plus aria-hidden="true" className="size-4" />
             {translate("new")}
           </Button>
@@ -329,7 +354,13 @@ export function CalendarBreaksManager({
           title={translate("empty")}
           description={translate("addDescription")}
           action={
-            <Button size="sm" onClick={() => setEditing("new")}>
+            <Button
+              size="sm"
+              onClick={(event) => {
+                rememberTrigger(event.currentTarget);
+                setEditing("new");
+              }}
+            >
               <Plus aria-hidden="true" className="size-4" />
               {translate("new")}
             </Button>
@@ -340,13 +371,13 @@ export function CalendarBreaksManager({
           {upcoming.length > 0 ? (
             <div className="flex min-w-0 flex-col gap-2">
               <h3 className="text-sm font-medium">{translate("upcoming")}</h3>
-              <BreakList entries={upcoming} onSelect={setEditing} />
+              <BreakList entries={upcoming} onSelect={openEditor} />
             </div>
           ) : null}
           {past.length > 0 ? (
             <div className="flex min-w-0 flex-col gap-2">
               <h3 className="text-sm font-medium">{translate("past")}</h3>
-              <BreakList entries={past} onSelect={setEditing} />
+              <BreakList entries={past} onSelect={openEditor} />
             </div>
           ) : null}
         </div>
@@ -355,7 +386,7 @@ export function CalendarBreaksManager({
       <Sheet
         open={isOpen}
         onOpenChange={(open) => {
-          if (!open) setEditing(null);
+          if (!open) closeEditor();
         }}
       >
         {editing === "new" ? (
@@ -367,7 +398,7 @@ export function CalendarBreaksManager({
             <NewBreakForm
               key="new"
               locations={locations}
-              onClose={() => setEditing(null)}
+              onClose={closeEditor}
             />
           </SheetContent>
         ) : editingEntry ? (
@@ -385,7 +416,7 @@ export function CalendarBreaksManager({
             <EditBreakForm
               entry={editingEntry}
               locations={locations}
-              onClose={() => setEditing(null)}
+              onClose={closeEditor}
             />
           </SheetContent>
         ) : null}

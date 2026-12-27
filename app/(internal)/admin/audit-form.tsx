@@ -3,6 +3,7 @@
 import NextLink from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useFormatter, useTranslations } from "next-intl";
+import { parseIdParam } from "@/lib/query-params";
 import { Download, RotateCcw, SlidersHorizontal } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
@@ -59,6 +60,10 @@ function entityLink(entityType: string, entityId: string): string {
       return `/memberships/invoices/${entityId}`;
     case "Trainer":
       return "/trainers";
+    case "Incident":
+      return `/incidents/${entityId}`;
+    case "ClassSession":
+      return `/sessions/${entityId}`;
     case "Discipline":
       return "/belts";
     case "BeltRangeEntry":
@@ -142,6 +147,11 @@ export function AuditForm({ result, actions, users }: AuditFormProps) {
   const { entries, totalCount, page, pageSize } = result;
   const totalPages = Math.max(1, Math.ceil(totalCount / pageSize));
   const searchParams = useSearchParams();
+  const rawAction = searchParams.get("action")?.trim() ?? "";
+  const selectedAction = actions.includes(rawAction) ? rawAction : "";
+  const rawUserId = parseIdParam(searchParams.get("userId") ?? undefined);
+  const selectedUserId =
+    rawUserId && users.some((user) => user.id === rawUserId) ? rawUserId : "";
   const actionLabel = (action: string) =>
     translate.has(`actions.${action}`)
       ? translate(`actions.${action}`)
@@ -163,8 +173,8 @@ export function AuditForm({ result, actions, users }: AuditFormProps) {
     return log.entityName ?? translate("deleted");
   };
   const hasFilters =
-    Boolean(searchParams.get("action")) ||
-    Boolean(searchParams.get("userId")) ||
+    Boolean(selectedAction) ||
+    Boolean(selectedUserId) ||
     Boolean(searchParams.get("fromDate")) ||
     Boolean(searchParams.get("toDate"));
 
@@ -257,8 +267,8 @@ export function AuditForm({ result, actions, users }: AuditFormProps) {
           >
             <AutoSubmitSelect
               name="action"
-              defaultValue={searchParams.get("action") ?? ""}
-              key={`action-${searchParams.get("action") ?? ""}`}
+              defaultValue={selectedAction}
+              key={`action-${selectedAction}`}
               emptyOptionLabel={translate("filters.allActions")}
               id="action"
               className="w-full"
@@ -276,8 +286,8 @@ export function AuditForm({ result, actions, users }: AuditFormProps) {
           >
             <AutoSubmitSelect
               name="userId"
-              defaultValue={searchParams.get("userId") ?? ""}
-              key={`userId-${searchParams.get("userId") ?? ""}`}
+              defaultValue={selectedUserId}
+              key={`userId-${selectedUserId}`}
               emptyOptionLabel={translate("filters.allUsers")}
               id="userId"
               className="w-full"

@@ -221,7 +221,7 @@ function CommunicationsFormInner({
               id="bookingStaffAlertRecipients"
               name="bookingStaffAlertRecipients"
               type="text"
-              placeholder="sensei@example.com, owner@example.com"
+              placeholder={translate("staffRecipientsPlaceholder")}
               defaultValue={bookingStaffAlertRecipients.join(", ")}
             />
           </FormField>
@@ -287,7 +287,7 @@ function CommunicationsFormInner({
               id="verificationReminderRecipients"
               name="verificationReminderRecipients"
               type="text"
-              placeholder="office@example.com"
+              placeholder={translate("verificationRecipientsPlaceholder")}
               defaultValue={verificationReminderRecipients.join(", ")}
             />
           </FormField>

@@ -13,7 +13,7 @@ import { LearningRulesEditor } from "@/components/learning/learning-rules-editor
 import { LearningStudentGrantsEditor } from "@/components/learning/learning-student-grants-editor";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { FormField } from "@/components/ui/form-field";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { useActionFeedback } from "@/hooks/use-action-feedback";
 import {
@@ -110,8 +110,7 @@ export function LearningPageEditor({
       </div>
 
       <div className="grid gap-3 md:grid-cols-2">
-        <div className="grid gap-1">
-          <Label htmlFor="page-title">{translate("form.title")}</Label>
+        <FormField label={translate("form.title")} htmlFor="page-title">
           <Input
             id="page-title"
             name="title"
@@ -121,9 +120,12 @@ export function LearningPageEditor({
             required
             maxLength={160}
           />
-        </div>
-        <div className="grid gap-1">
-          <Label htmlFor="page-menu-label">{translate("form.menuLabel")}</Label>
+        </FormField>
+        <FormField
+          label={translate("form.menuLabel")}
+          htmlFor="page-menu-label"
+          helpText={translate("form.menuLabelHint")}
+        >
           <Input
             id="page-menu-label"
             name="menuLabel"
@@ -132,12 +134,8 @@ export function LearningPageEditor({
             onChange={(event) => setMenuLabel(event.target.value)}
             maxLength={80}
           />
-          <p className="text-muted-foreground text-xs">
-            {translate("form.menuLabelHint")}
-          </p>
-        </div>
-        <div className="grid gap-1">
-          <Label htmlFor="page-kind">{translate("form.kind")}</Label>
+        </FormField>
+        <FormField label={translate("form.kind")} htmlFor="page-kind">
           <select
             id="page-kind"
             name="kind"
@@ -151,9 +149,8 @@ export function LearningPageEditor({
             <option value="GROUP">{translate("form.kindGroup")}</option>
             <option value="SCHEDULE">{translate("form.kindSchedule")}</option>
           </select>
-        </div>
-        <div className="grid gap-1">
-          <Label htmlFor="page-parent">{translate("form.parent")}</Label>
+        </FormField>
+        <FormField label={translate("form.parent")} htmlFor="page-parent">
           <select
             id="page-parent"
             name="parentId"
@@ -163,15 +160,18 @@ export function LearningPageEditor({
           >
             <option value="">{translate("form.parentNone")}</option>
             {parents.map((parent) => (
-              <option key={parent.id} value={parent.id}>
+              <option key={parent.id} value={parent.id} dir="auto">
                 {"— ".repeat(parent.depth)}
                 {parent.title}
               </option>
             ))}
           </select>
-        </div>
-        <div className="grid gap-1">
-          <Label htmlFor="page-slug">{translate("form.slug")}</Label>
+        </FormField>
+        <FormField
+          label={translate("form.slug")}
+          htmlFor="page-slug"
+          helpText={translate("form.slugHint")}
+        >
           <Input
             id="page-slug"
             name="slug"
@@ -182,12 +182,8 @@ export function LearningPageEditor({
             maxLength={120}
             placeholder={translate("form.slugPlaceholder")}
           />
-          <p className="text-muted-foreground text-xs">
-            {translate("form.slugHint")}
-          </p>
-        </div>
-        <div className="grid gap-1">
-          <Label htmlFor="page-sort">{translate("form.sortOrder")}</Label>
+        </FormField>
+        <FormField label={translate("form.sortOrder")} htmlFor="page-sort">
           <Input
             id="page-sort"
             name="sortOrder"
@@ -197,11 +193,10 @@ export function LearningPageEditor({
             value={sortOrder}
             onChange={(event) => setSortOrder(event.target.value)}
           />
-        </div>
+        </FormField>
       </div>
 
-      <div className="grid gap-1">
-        <Label htmlFor="page-summary">{translate("form.summary")}</Label>
+      <FormField label={translate("form.summary")} htmlFor="page-summary">
         <Input
           id="page-summary"
           name="summary"
@@ -210,7 +205,7 @@ export function LearningPageEditor({
           onChange={(event) => setSummary(event.target.value)}
           maxLength={300}
         />
-      </div>
+      </FormField>
 
       <label className="flex w-fit items-center gap-2 text-sm">
         <Checkbox
@@ -222,17 +217,20 @@ export function LearningPageEditor({
       </label>
 
       {kind === "CONTENT" ? (
-        <div className="grid gap-1">
-          <Label>{translate("form.body")}</Label>
-          <MarkdownEditor
-            pageId={page.id}
-            name="bodyMarkdown"
-            defaultValue={page.bodyMarkdown}
-          />
-          <p className="text-muted-foreground text-xs">
-            {translate("form.bodyHint")}
-          </p>
-        </div>
+        <FormField
+          label={translate("form.body")}
+          helpText={translate("form.bodyHint")}
+        >
+          {(controlProps) => (
+            <MarkdownEditor
+              pageId={page.id}
+              name="bodyMarkdown"
+              defaultValue={page.bodyMarkdown}
+              ariaLabel={translate("form.body")}
+              ariaDescribedBy={controlProps["aria-describedby"]}
+            />
+          )}
+        </FormField>
       ) : kind === "SCHEDULE" ? (
         <div className="grid gap-1">
           <p className="text-muted-foreground rounded-md border p-3 text-sm">
@@ -245,20 +243,22 @@ export function LearningPageEditor({
       )}
 
       {kind === "CONTENT" ? (
-        <div className="grid gap-1">
-          <Label htmlFor="page-video">{translate("form.video")}</Label>
-          <Input
-            id="page-video"
-            name="videoUrl"
-            dir="ltr"
-            value={videoUrl}
-            onChange={(event) => setVideoUrl(event.target.value)}
-            maxLength={300}
-            placeholder={translate("form.videoPlaceholder")}
-          />
-          <p className="text-muted-foreground text-xs">
-            {translate("form.videoHint")}
-          </p>
+        <div className="grid gap-1.5">
+          <FormField
+            label={translate("form.video")}
+            htmlFor="page-video"
+            helpText={translate("form.videoHint")}
+          >
+            <Input
+              id="page-video"
+              name="videoUrl"
+              dir="ltr"
+              value={videoUrl}
+              onChange={(event) => setVideoUrl(event.target.value)}
+              maxLength={300}
+              placeholder={translate("form.videoPlaceholder")}
+            />
+          </FormField>
           <InfoCallout tone="warning">
             {translate("form.videoWarning")}
           </InfoCallout>

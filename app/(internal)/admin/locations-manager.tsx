@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useActionState } from "react";
 import { useTranslations } from "next-intl";
 import { Plus, RefreshCw, RotateCcw, Save, Trash2, X } from "lucide-react";
@@ -32,6 +32,8 @@ import {
 } from "@/lib/actions/locations";
 import { CopyLink } from "@/components/copy-link";
 import { useActionFeedback } from "@/hooks/use-action-feedback";
+import { useUrlFilters } from "@/hooks/use-url-filters";
+import { useSheetTriggerFocus } from "@/hooks/use-action-sheet";
 
 export type LocationView = {
   id: string;
@@ -276,10 +278,21 @@ function EditLocationForm({
   );
 }
 
+const LOCATION_FILTER_DEFAULTS: { q: string } = { q: "" };
+
 export function LocationsManager({ locations }: { locations: LocationView[] }) {
   const translate = useTranslations("Admin.locations.manager");
-  const [query, setQuery] = useState("");
+  const { values, setFilter, clearFilters } = useUrlFilters(
+    LOCATION_FILTER_DEFAULTS,
+    { debounceMs: 250 },
+  );
+  const query = values.q;
   const [editing, setEditing] = useState<EditorTarget | null>(null);
+  const { rememberTrigger, restoreFocus } = useSheetTriggerFocus();
+  const closeEditor = useCallback(() => {
+    setEditing(null);
+    restoreFocus();
+  }, [restoreFocus]);
 
   const filtered = useMemo(() => {
     const term = query.trim().toLowerCase();
@@ -296,13 +309,25 @@ export function LocationsManager({ locations }: { locations: LocationView[] }) {
 
   const isOpen = editing === "new" || editingLocation !== null;
 
+  useEffect(() => {
+    if (editing !== null && !isOpen) {
+      restoreFocus();
+    }
+  }, [editing, isOpen, restoreFocus]);
+
   return (
     <div className="flex flex-col gap-4">
       <FilterBar
         embedded
         trailing={
           locations.length > 0 ? (
-            <Button size="sm" onClick={() => setEditing("new")}>
+            <Button
+              size="sm"
+              onClick={(event) => {
+                rememberTrigger(event.currentTarget);
+                setEditing("new");
+              }}
+            >
               <Plus aria-hidden="true" className="size-4" />
               {translate("new")}
             </Button>
@@ -318,7 +343,7 @@ export function LocationsManager({ locations }: { locations: LocationView[] }) {
             id="locations-search"
             placeholder={translate("searchPlaceholder")}
             value={query}
-            onChange={(event) => setQuery(event.target.value)}
+            onChange={(event) => setFilter("q", event.target.value)}
           />
         </FilterField>
       </FilterBar>
@@ -331,7 +356,13 @@ export function LocationsManager({ locations }: { locations: LocationView[] }) {
             title={translate("empty")}
             description={translate("addDescription")}
             action={
-              <Button size="sm" onClick={() => setEditing("new")}>
+              <Button
+                size="sm"
+                onClick={(event) => {
+                  rememberTrigger(event.currentTarget);
+                  setEditing("new");
+                }}
+              >
                 <Plus aria-hidden="true" className="size-4" />
                 {translate("new")}
               </Button>
@@ -343,7 +374,7 @@ export function LocationsManager({ locations }: { locations: LocationView[] }) {
             icon="generic"
             title={translate("noMatch")}
             action={
-              <Button size="sm" variant="outline" onClick={() => setQuery("")}>
+              <Button size="sm" variant="outline" onClick={clearFilters}>
                 <RotateCcw aria-hidden="true" className="size-4" />
                 {translate("clearSearch")}
               </Button>
@@ -356,7 +387,10 @@ export function LocationsManager({ locations }: { locations: LocationView[] }) {
             <button
               key={location.id}
               type="button"
-              onClick={() => setEditing(location)}
+              onClick={(event) => {
+                rememberTrigger(event.currentTarget);
+                setEditing(location);
+              }}
               className="hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:ring-ring/50 flex flex-wrap items-center justify-between gap-2 p-3 text-start outline-none focus-visible:ring-2"
             >
               <div className="flex min-w-0 flex-col">
@@ -387,7 +421,7 @@ export function LocationsManager({ locations }: { locations: LocationView[] }) {
       <Sheet
         open={isOpen}
         onOpenChange={(open) => {
-          if (!open) setEditing(null);
+          if (!open) closeEditor();
         }}
       >
         {editing === "new" ? (
@@ -396,7 +430,7 @@ export function LocationsManager({ locations }: { locations: LocationView[] }) {
               <SheetTitle>{translate("addTitle")}</SheetTitle>
               <SheetDescription>{translate("addDescription")}</SheetDescription>
             </SheetHeader>
-            <NewLocationForm onClose={() => setEditing(null)} />
+            <NewLocationForm onClose={closeEditor} />
           </SheetContent>
         ) : editingLocation ? (
           <SheetContent
@@ -413,7 +447,7 @@ export function LocationsManager({ locations }: { locations: LocationView[] }) {
             </SheetHeader>
             <EditLocationForm
               location={editingLocation}
-              onClose={() => setEditing(null)}
+              onClose={closeEditor}
             />
           </SheetContent>
         ) : null}

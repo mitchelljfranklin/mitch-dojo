@@ -6,7 +6,7 @@ import { Plus } from "lucide-react";
 
 import { ActionForm } from "@/components/action-form";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { FormField } from "@/components/ui/form-field";
 import { SubmitButton } from "@/components/ui/submit-button";
 import {
   createLearningPageAction,
@@ -43,8 +43,7 @@ export function NewLearningPageForm({
       action={formAction}
       className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_10rem_minmax(0,1fr)_auto] sm:items-end"
     >
-      <div className="grid gap-1">
-        <Label htmlFor="new-page-title">{translate("form.title")}</Label>
+      <FormField label={translate("form.title")} htmlFor="new-page-title">
         <Input
           id="new-page-title"
           name="title"
@@ -56,9 +55,8 @@ export function NewLearningPageForm({
           autoFocus={Boolean(defaultParentId)}
           placeholder={translate("form.titlePlaceholder")}
         />
-      </div>
-      <div className="grid gap-1">
-        <Label htmlFor="new-page-kind">{translate("form.kind")}</Label>
+      </FormField>
+      <FormField label={translate("form.kind")} htmlFor="new-page-kind">
         <select
           id="new-page-kind"
           name="kind"
@@ -70,9 +68,8 @@ export function NewLearningPageForm({
           <option value="GROUP">{translate("form.kindGroup")}</option>
           <option value="SCHEDULE">{translate("form.kindSchedule")}</option>
         </select>
-      </div>
-      <div className="grid gap-1">
-        <Label htmlFor="new-page-parent">{translate("form.parent")}</Label>
+      </FormField>
+      <FormField label={translate("form.parent")} htmlFor="new-page-parent">
         <select
           id="new-page-parent"
           name="parentId"
@@ -88,7 +85,7 @@ export function NewLearningPageForm({
             </option>
           ))}
         </select>
-      </div>
+      </FormField>
       <SubmitButton
         type="submit"
         pending={isPending}

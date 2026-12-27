@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useActionState } from "react";
 import { useTranslations } from "next-intl";
 import { Copy, Pencil, Plus, Save, Trash2, X } from "lucide-react";
@@ -35,6 +35,7 @@ import {
   updateRoleAction,
 } from "@/lib/actions/roles";
 import { useActionFeedback } from "@/hooks/use-action-feedback";
+import { useSheetTriggerFocus } from "@/hooks/use-action-sheet";
 
 export type RoleView = {
   id: string;
@@ -235,8 +236,14 @@ function RoleEditorSheet({
       </SheetHeader>
 
       {isAdmin ? (
-        <div className="flex flex-col gap-4 px-4">
+        <div className="flex flex-1 flex-col gap-4 px-4">
           <PermissionSummary permissions={role?.permissions ?? []} />
+          <SheetFooter className="px-0">
+            <Button type="button" variant="outline" onClick={onClose}>
+              <X aria-hidden="true" className="size-4" />
+              {translate("editor.cancel")}
+            </Button>
+          </SheetFooter>
         </div>
       ) : (
         <form action={formAction} className="flex flex-1 flex-col gap-4 px-4">
@@ -306,6 +313,11 @@ export function RolesManager({ roles }: { roles: RoleView[] }) {
     systemRoleNames.has(name) ? translateRoles(`systemRoles.${name}`) : name;
   const [query, setQuery] = useState("");
   const [editing, setEditing] = useState<EditorTarget | null>(null);
+  const { rememberTrigger, restoreFocus } = useSheetTriggerFocus();
+  const closeEditor = useCallback(() => {
+    setEditing(null);
+    restoreFocus();
+  }, [restoreFocus]);
 
   const filtered = useMemo(() => {
     const term = query.trim().toLowerCase();
@@ -318,7 +330,13 @@ export function RolesManager({ roles }: { roles: RoleView[] }) {
       <FilterBar
         embedded
         trailing={
-          <Button size="sm" onClick={() => setEditing("new")}>
+          <Button
+            size="sm"
+            onClick={(event) => {
+              rememberTrigger(event.currentTarget);
+              setEditing("new");
+            }}
+          >
             <Plus aria-hidden="true" className="size-4" />
             {translate("new")}
           </Button>
@@ -349,7 +367,10 @@ export function RolesManager({ roles }: { roles: RoleView[] }) {
             >
               <button
                 type="button"
-                onClick={() => setEditing(role)}
+                onClick={(event) => {
+                  rememberTrigger(event.currentTarget);
+                  setEditing(role);
+                }}
                 className="hover:text-primary-text focus-visible:ring-ring/50 flex min-w-0 flex-1 flex-col items-start gap-1 rounded-md text-start outline-none focus-visible:ring-2"
               >
                 <span className="flex flex-wrap items-center gap-2 text-sm font-medium">
@@ -371,7 +392,10 @@ export function RolesManager({ roles }: { roles: RoleView[] }) {
                   type="button"
                   size="sm"
                   variant="ghost"
-                  onClick={() => setEditing(role)}
+                  onClick={(event) => {
+                    rememberTrigger(event.currentTarget);
+                    setEditing(role);
+                  }}
                 >
                   <Pencil aria-hidden="true" className="size-4" />
                   {translate("edit")}
@@ -410,14 +434,14 @@ export function RolesManager({ roles }: { roles: RoleView[] }) {
       <Sheet
         open={editing !== null}
         onOpenChange={(open) => {
-          if (!open) setEditing(null);
+          if (!open) closeEditor();
         }}
       >
         {editing !== null ? (
           <RoleEditorSheet
             key={editing === "new" ? "new" : editing.id}
             target={editing}
-            onClose={() => setEditing(null)}
+            onClose={closeEditor}
           />
         ) : null}
       </Sheet>

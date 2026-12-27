@@ -49,7 +49,8 @@
     "profileDescription": "无法加载您的个人资料。请重试或联系支持人员。",
     "tryAgain": "再试一次",
     "notFoundDescription": "您要查找的页面不存在或已被移动。",
-    "backToDashboard": "返回仪表板"
+    "backToDashboard": "返回仪表板",
+    "reference": "错误参考：{digest}"
   },
   "Email": {
     "learnerInviteSubject": "设置您的 {appName} 学习账户",
@@ -944,7 +945,11 @@
       "studentAmbiguous": "排 {row}：学生姓名与多个学生匹配。",
       "studentLocation": "排 {row}：学生不在该课程所在的位置。",
       "imported": "已导入训练记录：{imported}（{skipped} 条已记录）。",
-      "none": "No attendance imported.第一个错误： {error}"
+      "none": "No attendance imported.第一个错误： {error}",
+      "dateRequired": "日期为必填项。",
+      "dateInvalid": "请输入有效日期（YYYY-MM-DD）。",
+      "courseRequired": "课程为必填项。",
+      "invalidValue": "请检查该值后重试。"
     }
   },
   "Belts": {
@@ -1141,7 +1146,11 @@
       "studentAmbiguous": "排 {row}：学生姓名与多个学生匹配。",
       "studentLocation": "排 {row}: 学生不在该位置。",
       "imported": "进口促销： {created} ({skipped} 重复项被跳过）。",
-      "none": "没有导入促销活动。第一个错误： {error}"
+      "none": "没有导入促销活动。第一个错误： {error}",
+      "beltRequired": "腰带为必填项。",
+      "dateRequired": "授予日期为必填项。",
+      "dateInvalid": "请输入有效日期（YYYY-MM-DD）。",
+      "invalidValue": "请检查该值后重试。"
     },
     "created": "纪律已建立。",
     "beltAdded": "添加了腰带级别。",
@@ -1505,7 +1514,10 @@
       "created": "教练创建。",
       "updated": "教练更新了。",
       "invalid": "检查培训师详细信息并重试。",
-      "duplicate": "该电子邮件或链接的帐户已被使用。"
+      "duplicate": "该电子邮件或链接的帐户已被使用。",
+      "loadingAccounts": "正在加载员工账户…",
+      "accountsError": "无法加载要关联的员工账户。",
+      "retry": "重试"
     },
     "verifications": {
       "status": {
@@ -1811,7 +1823,9 @@
         "verificationRecipients": "后备收件人（以逗号分隔的电子邮件）",
         "verificationRecipientsHint": "当培训师的记录中没有电子邮件时使用。当凭证保持过期或即将到期时，提醒每周重复一次。",
         "saving": "保存...",
-        "save": "保存通讯设置"
+        "save": "保存通讯设置",
+        "staffRecipientsPlaceholder": "sensei@example.com, owner@example.com",
+        "verificationRecipientsPlaceholder": "office@example.com"
       },
       "errors": {
         "invalid": "检查通信设置并重试。",
@@ -1906,7 +1920,8 @@
         "sampleSent": "已发送提醒样本。",
         "invalidRecipient": "输入有效的收件人电子邮件地址。",
         "sampleFailed": "发送失败 — 检查电子邮件日志。最常见的原因：未配置 SMTP。"
-      }
+      },
+      "recipientPlaceholder": "office@example.com"
     },
     "campaigns": {
       "metaTitle": "[object Object] — 活动",
@@ -2379,7 +2394,8 @@
         "generating": "生成…",
         "regenerate": "重新生成网址",
         "generate": "生成网址",
-        "sensitive": "敏感"
+        "sensitive": "敏感",
+        "displayNamePlaceholder": "Okta"
       },
       "sessions": {
         "loginRateLimit": "登录速率限制（每分钟）",

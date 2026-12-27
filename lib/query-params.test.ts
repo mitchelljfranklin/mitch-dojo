@@ -2,9 +2,25 @@ import { describe, expect, it } from "vitest";
 
 import {
   parseDateParam,
+  parseIdParam,
   parsePageParam,
   parsePageSizeParam,
 } from "@/lib/query-params";
+
+describe("parseIdParam", () => {
+  it("keeps well-formed ids and trims whitespace", () => {
+    expect(parseIdParam("cm123abc-XYZ_9")).toBe("cm123abc-XYZ_9");
+    expect(parseIdParam("  abc  ")).toBe("abc");
+    expect(parseIdParam("a".repeat(64))).toBe("a".repeat(64));
+  });
+
+  it("drops blank, oversized and malformed ids", () => {
+    expect(parseIdParam(undefined)).toBeUndefined();
+    expect(parseIdParam("   ")).toBeUndefined();
+    expect(parseIdParam("bad id!")).toBeUndefined();
+    expect(parseIdParam("a".repeat(65))).toBeUndefined();
+  });
+});
 
 describe("parsePageParam", () => {
   it("keeps a positive integer", () => {

@@ -7,6 +7,7 @@ import { PanelLeftIcon } from "lucide-react";
 import { Slot } from "radix-ui";
 
 import { useIsMobile } from "@/hooks/use-mobile";
+import { useSheetTriggerFocus } from "@/hooks/use-action-sheet";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -41,6 +42,8 @@ type SidebarContextProps = {
   setOpenMobile: (open: boolean) => void;
   isMobile: boolean;
   toggleSidebar: () => void;
+  rememberMobileTrigger: (trigger: HTMLButtonElement | null) => void;
+  restoreMobileFocus: () => void;
 };
 
 const SidebarContext = React.createContext<SidebarContextProps | null>(null);
@@ -69,6 +72,7 @@ function SidebarProvider({
 }) {
   const isMobile = useIsMobile();
   const [openMobile, setOpenMobile] = React.useState(false);
+  const { rememberTrigger, restoreFocus } = useSheetTriggerFocus();
 
   // This is the internal state of the sidebar.
   // We use openProp and setOpenProp for control from outside the component.
@@ -123,8 +127,20 @@ function SidebarProvider({
       openMobile,
       setOpenMobile,
       toggleSidebar,
+      rememberMobileTrigger: rememberTrigger,
+      restoreMobileFocus: restoreFocus,
     }),
-    [state, open, setOpen, isMobile, openMobile, setOpenMobile, toggleSidebar],
+    [
+      state,
+      open,
+      setOpen,
+      isMobile,
+      openMobile,
+      setOpenMobile,
+      toggleSidebar,
+      rememberTrigger,
+      restoreFocus,
+    ],
   );
 
   return (
@@ -164,7 +180,8 @@ function Sidebar({
   variant?: "sidebar" | "floating" | "inset";
   collapsible?: "offcanvas" | "icon" | "none";
 }) {
-  const { isMobile, state, openMobile, setOpenMobile } = useSidebar();
+  const { isMobile, state, openMobile, setOpenMobile, restoreMobileFocus } =
+    useSidebar();
   const translate = useTranslations("Common");
 
   if (collapsible === "none") {
@@ -186,7 +203,10 @@ function Sidebar({
     return (
       <Sheet
         open={openMobile}
-        onOpenChange={setOpenMobile}
+        onOpenChange={(open) => {
+          setOpenMobile(open);
+          if (!open) restoreMobileFocus();
+        }}
         modal={false}
         {...props}
       >
@@ -268,7 +288,8 @@ function SidebarTrigger({
   label,
   ...props
 }: React.ComponentProps<typeof Button> & { label?: string }) {
-  const { toggleSidebar } = useSidebar();
+  const { toggleSidebar, isMobile, openMobile, rememberMobileTrigger } =
+    useSidebar();
   const translate = useTranslations("Common");
   const resolvedLabel = label ?? translate("toggleSidebar");
 
@@ -281,6 +302,9 @@ function SidebarTrigger({
       className={cn("size-7", className)}
       onClick={(event) => {
         onClick?.(event);
+        if (isMobile && !openMobile) {
+          rememberMobileTrigger(event.currentTarget);
+        }
         toggleSidebar();
       }}
       {...props}

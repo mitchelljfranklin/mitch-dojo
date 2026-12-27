@@ -49,7 +49,8 @@
     "profileDescription": "No se pudo cargar tu perfil. Inténtalo de nuevo o contacta con soporte.",
     "tryAgain": "Reintentar",
     "notFoundDescription": "La página que buscas no existe o se ha movido.",
-    "backToDashboard": "Volver al panel"
+    "backToDashboard": "Volver al panel",
+    "reference": "Referencia del error: {digest}"
   },
   "Email": {
     "learnerInviteSubject": "Configura tu cuenta de aprendizaje de {appName}",
@@ -944,7 +945,11 @@
       "studentAmbiguous": "Fila {row}: el nombre coincide con varios alumnos.",
       "studentLocation": "Fila {row}: el alumno no está en la sede de este curso.",
       "imported": "Asistencias importadas: {imported} ({skipped} ya registradas).",
-      "none": "No se importó ninguna asistencia. Primer error: {error}"
+      "none": "No se importó ninguna asistencia. Primer error: {error}",
+      "dateRequired": "La fecha es obligatoria.",
+      "dateInvalid": "Introduce una fecha válida (AAAA-MM-DD).",
+      "courseRequired": "El curso es obligatorio.",
+      "invalidValue": "Comprueba el valor e inténtalo de nuevo."
     }
   },
   "Belts": {
@@ -1141,7 +1146,11 @@
       "studentAmbiguous": "Fila {row}: el nombre coincide con varios alumnos.",
       "studentLocation": "Fila {row}: el alumno no está en esta sede.",
       "imported": "Ascensos importados: {created} ({skipped} duplicados omitidos).",
-      "none": "No se importó ningún ascenso. Primer error: {error}"
+      "none": "No se importó ningún ascenso. Primer error: {error}",
+      "beltRequired": "El cinturón es obligatorio.",
+      "dateRequired": "La fecha de concesión es obligatoria.",
+      "dateInvalid": "Introduce una fecha válida (AAAA-MM-DD).",
+      "invalidValue": "Comprueba el valor e inténtalo de nuevo."
     },
     "created": "Disciplina creada.",
     "beltAdded": "Nivel de cinturón añadido.",
@@ -1505,7 +1514,10 @@
       "created": "Instructor creado.",
       "updated": "Instructor actualizado.",
       "invalid": "Revisa los datos del instructor e inténtalo de nuevo.",
-      "duplicate": "Ese correo o cuenta vinculada ya está en uso."
+      "duplicate": "Ese correo o cuenta vinculada ya está en uso.",
+      "loadingAccounts": "Cargando cuentas del personal…",
+      "accountsError": "No se pudieron cargar las cuentas del personal para vincular.",
+      "retry": "Reintentar"
     },
     "verifications": {
       "status": {
@@ -1811,7 +1823,9 @@
         "verificationRecipients": "Destinatarios alternativos (correos separados por comas)",
         "verificationRecipientsHint": "Se usan cuando el instructor no tiene correo en su ficha. Los recordatorios se repiten semanalmente mientras la credencial esté caducada o por caducar.",
         "saving": "Guardando...",
-        "save": "Guardar ajustes de comunicación"
+        "save": "Guardar ajustes de comunicación",
+        "staffRecipientsPlaceholder": "sensei@example.com, owner@example.com",
+        "verificationRecipientsPlaceholder": "office@example.com"
       },
       "errors": {
         "invalid": "Revisa los ajustes de comunicación e inténtalo de nuevo.",
@@ -1906,7 +1920,8 @@
         "sampleSent": "Recordatorio de muestra enviado.",
         "invalidRecipient": "Introduce una dirección de correo válida.",
         "sampleFailed": "El envío falló — revisa el registro de correo. Causa más habitual: SMTP no configurado."
-      }
+      },
+      "recipientPlaceholder": "office@example.com"
     },
     "campaigns": {
       "metaTitle": "Administración — Campañas",
@@ -2379,7 +2394,8 @@
         "generating": "Generando…",
         "regenerate": "Regenerar URL",
         "generate": "Generar URL",
-        "sensitive": "Sensible"
+        "sensitive": "Sensible",
+        "displayNamePlaceholder": "Okta"
       },
       "sessions": {
         "loginRateLimit": "Límite de inicios de sesión (por minuto)",

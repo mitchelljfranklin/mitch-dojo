@@ -49,7 +49,8 @@
     "profileDescription": "आपकी प्रोफ़ाइल लोड नहीं की जा सकी. कृपया पुनः प्रयास करें या सहायता से संपर्क करें।",
     "tryAgain": "पुनः प्रयास करें",
     "notFoundDescription": "आप जिस पृष्ठ की तलाश कर रहे हैं वह मौजूद नहीं है या उसे स्थानांतरित कर दिया गया है।",
-    "backToDashboard": "डैशबोर्ड पर वापस जाएँ"
+    "backToDashboard": "डैशबोर्ड पर वापस जाएँ",
+    "reference": "त्रुटि संदर्भ: {digest}"
   },
   "Email": {
     "learnerInviteSubject": "अपना {appName} लर्निंग खाता सेट करें",
@@ -944,7 +945,11 @@
       "studentAmbiguous": "पंक्ति {row}: छात्र का नाम कई छात्रों से मेल खाता है।",
       "studentLocation": "पंक्ति {row}: छात्र इस पाठ्यक्रम के स्थान पर नहीं है।",
       "imported": "आयातित प्रशिक्षण: {imported} ({skipped} पहले ही रिकॉर्ड किया जा चुका है)।",
-      "none": "कोई उपस्थिति आयातित नहीं. पहली त्रुटि: {error}"
+      "none": "कोई उपस्थिति आयातित नहीं. पहली त्रुटि: {error}",
+      "dateRequired": "तारीख़ आवश्यक है।",
+      "dateInvalid": "मान्य तारीख़ दर्ज करें (YYYY-MM-DD)।",
+      "courseRequired": "कोर्स आवश्यक है।",
+      "invalidValue": "मान जाँचें और फिर से प्रयास करें।"
     }
   },
   "Belts": {
@@ -1141,7 +1146,11 @@
       "studentAmbiguous": "पंक्ति {row}: छात्र का नाम कई छात्रों से मेल खाता है।",
       "studentLocation": "पंक्ति {row}: छात्र इस स्थान पर नहीं है.",
       "imported": "आयातित प्रचार: {created} ({skipped} डुप्लिकेट छोड़ दिए गए)।",
-      "none": "कोई प्रचार आयात नहीं किया गया. पहली त्रुटि: {error}"
+      "none": "कोई प्रचार आयात नहीं किया गया. पहली त्रुटि: {error}",
+      "beltRequired": "बेल्ट आवश्यक है।",
+      "dateRequired": "प्रदान तिथि आवश्यक है।",
+      "dateInvalid": "मान्य तारीख़ दर्ज करें (YYYY-MM-DD)।",
+      "invalidValue": "मान जाँचें और फिर से प्रयास करें।"
     },
     "created": "अनुशासन बनाया गया.",
     "beltAdded": "बेल्ट स्तर जोड़ा गया।",
@@ -1505,7 +1514,10 @@
       "created": "प्रशिक्षक बनाया गया.",
       "updated": "ट्रेनर अपडेट किया गया.",
       "invalid": "प्रशिक्षक विवरण की जाँच करें और पुनः प्रयास करें।",
-      "duplicate": "वह ईमेल या लिंक किया गया खाता पहले से ही उपयोग में है."
+      "duplicate": "वह ईमेल या लिंक किया गया खाता पहले से ही उपयोग में है.",
+      "loadingAccounts": "स्टाफ़ खाते लोड हो रहे हैं…",
+      "accountsError": "लिंक करने के लिए स्टाफ़ खाते लोड नहीं हो सके।",
+      "retry": "पुनः प्रयास करें"
     },
     "verifications": {
       "status": {
@@ -1811,7 +1823,9 @@
         "verificationRecipients": "फ़ॉलबैक प्राप्तकर्ता (अल्पविराम से अलग किए गए ईमेल)",
         "verificationRecipientsHint": "इसका उपयोग तब किया जाता है जब किसी प्रशिक्षक के रिकॉर्ड में कोई ईमेल न हो। किसी क्रेडेंशियल के समाप्त होने या समाप्त होने पर अनुस्मारक साप्ताहिक रूप से दोहराए जाते हैं।",
         "saving": "सहेजा जा रहा है...",
-        "save": "संचार सेटिंग्स सहेजें"
+        "save": "संचार सेटिंग्स सहेजें",
+        "staffRecipientsPlaceholder": "sensei@example.com, owner@example.com",
+        "verificationRecipientsPlaceholder": "office@example.com"
       },
       "errors": {
         "invalid": "संचार सेटिंग्स जांचें और पुनः प्रयास करें।",
@@ -1906,7 +1920,8 @@
         "sampleSent": "नमूना अनुस्मारक भेजा गया.",
         "invalidRecipient": "एक वैध प्राप्तकर्ता ईमेल पता दर्ज करें।",
         "sampleFailed": "भेजना विफल - ईमेल लॉग जांचें। सबसे आम कारण: एसएमटीपी कॉन्फ़िगर नहीं किया गया।"
-      }
+      },
+      "recipientPlaceholder": "office@example.com"
     },
     "campaigns": {
       "metaTitle": "[object Object] — अभियान",
@@ -2379,7 +2394,8 @@
         "generating": "उत्पन्न हो रहा है...",
         "regenerate": "यूआरएल पुनः जनरेट करें",
         "generate": "यूआरएल जनरेट करें",
-        "sensitive": "संवेदनशील"
+        "sensitive": "संवेदनशील",
+        "displayNamePlaceholder": "Okta"
       },
       "sessions": {
         "loginRateLimit": "लॉगिन दर सीमा (प्रति मिनट)",

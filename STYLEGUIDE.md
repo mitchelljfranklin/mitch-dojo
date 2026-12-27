@@ -158,7 +158,12 @@ discipline metadata and summary facts in `meta`; put icon-led page actions in
 - URL-driven filters: search/status/location/discipline/sort/page in
   `searchParams`; parse with `lib/query-params.ts`/schema parsers; never pass
   raw values to Prisma. Changing a filter resets page to 1. Clear filters link
-  preserves nothing (or keeps sort when appropriate).
+  preserves nothing (or keeps sort when appropriate). URL-backed client-side
+  list filters (Trainers, Admin Locations, Belt progress) use `useUrlFilters`
+  (debounced sync, back/forward, optional normalizer) and shared `SearchInput`
+  reuses it; validate URL ids against real options so selects never blank out.
+  Small fixed in-memory admin searches may use local state when the list is
+  already client-filtered.
 - Filter bar uses `FilterBar`/`FilterField` with visible labels; `AutoSubmitSelect`
   for auto-submit selects; `FilterSearchBar` for search + filter button.
 - Tables live in `DataTableShell` + `TableFrame embedded`/`Table`, with
@@ -200,8 +205,10 @@ discipline metadata and summary facts in `meta`; put icon-led page actions in
   on the destination; stay-on-page saves use `useActionFeedback` (no
   `revalidatePath` in state-fed actions).
 - Slide-over editors use the stay-open + **Done** pattern (`useActionSheet`
-  focus return), key the inner state on open so a successful save reset happens
-  when reopened, and include `SheetTitle` + `SheetDescription` (required).
+  for single-trigger sheets and `useSheetTriggerFocus` for manager/list sheets
+  with row triggers; both return focus), key the inner state on open so a
+  successful save reset happens when reopened, and include `SheetTitle` +
+  `SheetDescription` (required).
 - Import screens: two-column layout with upload form main card + column/reference
   guidance side rail (upload first in DOM on mobile); destructive/overwrite
   notes use `InfoCallout`.
@@ -315,8 +322,10 @@ card; use an inner bordered panel or embedded table/filter in that case.
 
 ### Sheets, toasts, feedback
 - Sheets: `SheetTitle` + `SheetDescription`, footer `px-0` inside padded form,
-  stay-open + Done after save, focus return via `useActionSheet`, key inner
-  form/state on open so subsequent entries start fresh.
+  stay-open + Done after save, focus return via `useActionSheet`/`useSheetTriggerFocus`,
+  key inner form/state on open so subsequent entries start fresh. Keep a
+  fallback option for an existing linked record while picker data loads/errors
+  and disable submit while loading so saves cannot silently clear the link.
 - Toaster: Sonner mounted in internal layout, `zIndex: 40` below modal layer,
   semantic icons/contrast surfaces. Success/error toasts via `useActionFeedback`.
 - `FlashToast` only for post-redirect feedback.

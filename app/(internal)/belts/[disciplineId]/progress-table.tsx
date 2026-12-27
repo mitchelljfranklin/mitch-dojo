@@ -3,7 +3,7 @@
 import { ActionForm } from "@/components/action-form";
 import { localCalendarDateIso } from "@/lib/calendar-date";
 
-import { useMemo, useState, useActionState } from "react";
+import { useCallback, useMemo, useState, useActionState } from "react";
 import { useTranslations } from "next-intl";
 import { Award, Check, RotateCcw, X } from "lucide-react";
 
@@ -30,6 +30,8 @@ import {
   type BeltActionState,
 } from "@/lib/actions/belts";
 import { useActionFeedback } from "@/hooks/use-action-feedback";
+import { useUrlFilters } from "@/hooks/use-url-filters";
+import { useSheetTriggerFocus } from "@/hooks/use-action-sheet";
 import type { BeltRangeView } from "./belt-ladder-manager";
 import type { ProgressRow } from "@/lib/db/belts";
 
@@ -74,6 +76,12 @@ function defaultBeltIdFor(
   return next?.id ?? belts[0]?.id ?? "";
 }
 
+const PROGRESS_FILTER_DEFAULTS: {
+  query: string;
+  belt: string;
+  eligibility: string;
+} = { query: "", belt: "ALL", eligibility: "ALL" };
+
 export function ProgressTable({
   disciplineId,
   belts,
@@ -83,11 +91,39 @@ export function ProgressTable({
   const translate = useTranslations("Belts.progress");
   const [promoting, setPromoting] = useState<ProgressRow | null>(null);
   const [defaultBeltId, setDefaultBeltId] = useState("");
-  // Client-side filters: the rows are already in memory, so filtering
-  // stays instant with no server round-trip.
-  const [query, setQuery] = useState("");
-  const [beltFilter, setBeltFilter] = useState("ALL");
-  const [eligibilityFilter, setEligibilityFilter] = useState("ALL");
+  const { rememberTrigger, restoreFocus } = useSheetTriggerFocus();
+  const closePromotion = useCallback(() => {
+    setPromoting(null);
+    restoreFocus();
+  }, [restoreFocus]);
+  const normalizeFilters = useCallback(
+    (filters: typeof PROGRESS_FILTER_DEFAULTS) => {
+      const belt =
+        filters.belt === "ALL" ||
+        filters.belt === "UNRANKED" ||
+        belts.some((entry) => entry.id === filters.belt)
+          ? filters.belt
+          : "ALL";
+      const eligibility =
+        filters.eligibility === "ALL" ||
+        filters.eligibility === "ELIGIBLE" ||
+        filters.eligibility === "NEEDS"
+          ? filters.eligibility
+          : "ALL";
+      if (belt === filters.belt && eligibility === filters.eligibility) {
+        return filters;
+      }
+      return { ...filters, belt, eligibility };
+    },
+    [belts],
+  );
+  const { values, setFilter, clearFilters } = useUrlFilters(
+    PROGRESS_FILTER_DEFAULTS,
+    { debounceMs: 250, normalize: normalizeFilters },
+  );
+  const query = values.query;
+  const beltFilter = values.belt;
+  const eligibilityFilter = values.eligibility;
 
   const filteredRows = useMemo(() => {
     const term = query.trim().toLowerCase();
@@ -139,7 +175,7 @@ export function ProgressTable({
                 id="progress-search"
                 placeholder={translate("searchPlaceholder")}
                 value={query}
-                onChange={(event) => setQuery(event.target.value)}
+                onChange={(event) => setFilter("query", event.target.value)}
                 className="h-9 w-52"
               />
             </FilterField>
@@ -147,7 +183,7 @@ export function ProgressTable({
               <select
                 id="progress-belt"
                 value={beltFilter}
-                onChange={(event) => setBeltFilter(event.target.value)}
+                onChange={(event) => setFilter("belt", event.target.value)}
                 className={selectClassName}
               >
                 <option value="ALL">{translate("allBelts")}</option>
@@ -166,7 +202,9 @@ export function ProgressTable({
               <select
                 id="progress-eligibility"
                 value={eligibilityFilter}
-                onChange={(event) => setEligibilityFilter(event.target.value)}
+                onChange={(event) =>
+                  setFilter("eligibility", event.target.value)
+                }
                 className={selectClassName}
               >
                 <option value="ALL">{translate("allStudents")}</option>
@@ -179,11 +217,7 @@ export function ProgressTable({
                 type="button"
                 variant="ghost"
                 size="sm"
-                onClick={() => {
-                  setQuery("");
-                  setBeltFilter("ALL");
-                  setEligibilityFilter("ALL");
-                }}
+                onClick={clearFilters}
               >
                 <RotateCcw aria-hidden="true" className="size-4" />
                 {translate("clear")}
@@ -265,7 +299,8 @@ export function ProgressTable({
                           type="button"
                           size="sm"
                           variant="outline"
-                          onClick={() => {
+                          onClick={(event) => {
+                            rememberTrigger(event.currentTarget);
                             setPromoting(row);
                             setDefaultBeltId(defaultBeltIdFor(row, belts));
                           }}
@@ -286,7 +321,7 @@ export function ProgressTable({
       <Sheet
         open={promoting !== null}
         onOpenChange={(open) => {
-          if (!open) setPromoting(null);
+          if (!open) closePromotion();
         }}
       >
         {promoting ? (
@@ -299,7 +334,7 @@ export function ProgressTable({
             belts={belts}
             student={promoting}
             defaultBeltId={defaultBeltId}
-            onClose={() => setPromoting(null)}
+            onClose={closePromotion}
           />
         ) : null}
       </Sheet>

@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useActionState } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import {
   Ban,
+  Check,
   CheckCircle2,
   Pencil,
   Plus,
@@ -56,6 +57,7 @@ import {
   type UserActionState,
 } from "@/lib/actions/users";
 import { useActionFeedback } from "@/hooks/use-action-feedback";
+import { useSheetTriggerFocus } from "@/hooks/use-action-sheet";
 import { SYSTEM_ROLE_NAMES } from "@/lib/permissions";
 
 export type UserView = {
@@ -157,12 +159,15 @@ function EditUserForm({
   user,
   roles,
   isSelf,
+  onClose,
 }: {
   user: UserView;
   roles: RoleOption[];
   isSelf: boolean;
+  onClose: () => void;
 }) {
   const translate = useTranslations("Admin.users.edit");
+  const translateCommon = useTranslations("Common");
   const translateRoles = useTranslations("Admin.roles");
   const systemRoleNames = new Set<string>(Object.values(SYSTEM_ROLE_NAMES));
   const roleLabel = (name: string) =>
@@ -307,6 +312,13 @@ function EditUserForm({
           </form>
         </div>
       ) : null}
+
+      <SheetFooter className="px-0">
+        <Button type="button" onClick={onClose}>
+          <Check aria-hidden="true" className="size-4" />
+          {translateCommon("done")}
+        </Button>
+      </SheetFooter>
     </div>
   );
 }
@@ -330,6 +342,11 @@ export function UsersManager({
   const formatter = useFormatter();
   const [query, setQuery] = useState("");
   const [editing, setEditing] = useState<EditorTarget | null>(null);
+  const { rememberTrigger, restoreFocus } = useSheetTriggerFocus();
+  const closeEditor = useCallback(() => {
+    setEditing(null);
+    restoreFocus();
+  }, [restoreFocus]);
 
   const filtered = useMemo(() => {
     const term = query.trim().toLowerCase();
@@ -347,14 +364,26 @@ export function UsersManager({
       : null;
 
   // Deriving `open` from the live list means a deleted user auto-closes the
-  // editor without a setState-in-effect.
+  // editor; this effect also returns focus to the trigger.
   const isOpen = editing === "new" || editingUser !== null;
+
+  useEffect(() => {
+    if (editing !== null && !isOpen) {
+      restoreFocus();
+    }
+  }, [editing, isOpen, restoreFocus]);
 
   return (
     <div className="flex flex-col gap-4">
       <FilterBar
         trailing={
-          <Button size="sm" onClick={() => setEditing("new")}>
+          <Button
+            size="sm"
+            onClick={(event) => {
+              rememberTrigger(event.currentTarget);
+              setEditing("new");
+            }}
+          >
             <Plus aria-hidden="true" className="size-4" />
             {translate("new")}
           </Button>
@@ -387,7 +416,13 @@ export function UsersManager({
                 title={translate("empty")}
                 description={translateForm("addDescription")}
                 action={
-                  <Button size="sm" onClick={() => setEditing("new")}>
+                  <Button
+                    size="sm"
+                    onClick={(event) => {
+                      rememberTrigger(event.currentTarget);
+                      setEditing("new");
+                    }}
+                  >
                     <Plus aria-hidden="true" className="size-4" />
                     {translate("new")}
                   </Button>
@@ -498,7 +533,10 @@ export function UsersManager({
                         type="button"
                         size="sm"
                         variant="ghost"
-                        onClick={() => setEditing(user)}
+                        onClick={(event) => {
+                          rememberTrigger(event.currentTarget);
+                          setEditing(user);
+                        }}
                         aria-label={translate("editAria", {
                           name: user.name,
                         })}
@@ -517,7 +555,7 @@ export function UsersManager({
       <Sheet
         open={isOpen}
         onOpenChange={(open) => {
-          if (!open) setEditing(null);
+          if (!open) closeEditor();
         }}
       >
         {editing === "new" ? (
@@ -528,7 +566,7 @@ export function UsersManager({
                 {translateForm("addDescription")}
               </SheetDescription>
             </SheetHeader>
-            <NewUserForm roles={roles} onClose={() => setEditing(null)} />
+            <NewUserForm roles={roles} onClose={closeEditor} />
           </SheetContent>
         ) : editingUser ? (
           <SheetContent
@@ -543,6 +581,7 @@ export function UsersManager({
               user={editingUser}
               roles={roles}
               isSelf={editingUser.id === currentUserId}
+              onClose={closeEditor}
             />
           </SheetContent>
         ) : null}

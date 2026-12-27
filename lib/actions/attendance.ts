@@ -13,6 +13,7 @@ import { logAudit, AUDIT_ACTIONS } from "@/lib/db/audit";
 import { getField } from "@/lib/utils";
 import { prisma } from "@/lib/prisma";
 import { parseCsvWithHeaders } from "@/lib/csv-parser";
+import { attendanceImportIssueKey } from "@/lib/imports/csv-errors";
 import {
   attendanceBulkSchema,
   attendanceCsvRowSchema,
@@ -222,12 +223,10 @@ export async function importAttendanceAction(
       status: raw.status ?? "",
     });
     if (!parsed.success) {
-      rowErrors.push(
-        translate("row", {
-          row: i + 2,
-          message: parsed.error.issues[0]?.message ?? "invalid",
-        }),
+      const message = translate(
+        attendanceImportIssueKey(parsed.error.issues[0]),
       );
+      rowErrors.push(translate("row", { row: i + 2, message }));
       continue;
     }
 

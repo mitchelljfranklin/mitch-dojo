@@ -318,7 +318,12 @@ DATABASE_URL="postgresql://mitch:mitch@localhost:5432/mitch_dojo_test?schema=pub
 # Run tests
 TEST_DATABASE_URL="postgresql://mitch:mitch@localhost:5432/mitch_dojo_test?schema=public" npm run test
 npm run test:e2e    # Playwright (also needs DATABASE_URL pointed at the test database)
+
+# Optional: seed realistic demo data for manual review (guarded to *test* databases)
+DATABASE_URL="postgresql://mitch:mitch@localhost:5432/mitch_dojo_test?schema=public" npm run db:seed:demo
 ```
+
+See [Demo Seed Data](docs/advanced/demo-seed.md) for demo accounts, public links and coverage.
 
 ### Backup
 

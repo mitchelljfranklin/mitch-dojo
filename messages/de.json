@@ -49,7 +49,8 @@
     "profileDescription": "Ihr Profil konnte nicht geladen werden. Bitte versuchen Sie es erneut oder wenden Sie sich an den Support.",
     "tryAgain": "Versuchen Sie es erneut",
     "notFoundDescription": "Die gesuchte Seite existiert nicht oder wurde verschoben.",
-    "backToDashboard": "Zurück zum Dashboard"
+    "backToDashboard": "Zurück zum Dashboard",
+    "reference": "Fehlerreferenz: {digest}"
   },
   "Email": {
     "learnerInviteSubject": "Richten Sie Ihr {appName}-Lernkonto ein",
@@ -944,7 +945,11 @@
       "studentAmbiguous": "Reihe {row}: Schülername stimmt mit mehreren Schülern überein.",
       "studentLocation": "Reihe {row}: Student ist nicht am Standort dieses Kurses.",
       "imported": "Importierte Schulungen: {imported} ({skipped} bereits aufgezeichnet).",
-      "none": "Keine Anwesenheit importiert. Erster Fehler: {error}"
+      "none": "Keine Anwesenheit importiert. Erster Fehler: {error}",
+      "dateRequired": "Datum ist erforderlich.",
+      "dateInvalid": "Geben Sie ein gültiges Datum ein (JJJJ-MM-TT).",
+      "courseRequired": "Kurs ist erforderlich.",
+      "invalidValue": "Prüfen Sie den Wert und versuchen Sie es erneut."
     }
   },
   "Belts": {
@@ -1141,7 +1146,11 @@
       "studentAmbiguous": "Reihe {row}: Schülername stimmt mit mehreren Schülern überein.",
       "studentLocation": "Reihe {row}: Student ist nicht an diesem Ort.",
       "imported": "Importierte Werbeaktionen: {created} ({skipped} Duplikate übersprungen).",
-      "none": "Keine Werbeaktionen importiert. Erster Fehler: {error}"
+      "none": "Keine Werbeaktionen importiert. Erster Fehler: {error}",
+      "beltRequired": "Gürtel ist erforderlich.",
+      "dateRequired": "Verleihdatum ist erforderlich.",
+      "dateInvalid": "Geben Sie ein gültiges Datum ein (JJJJ-MM-TT).",
+      "invalidValue": "Prüfen Sie den Wert und versuchen Sie es erneut."
     },
     "created": "Disziplin geschaffen.",
     "beltAdded": "Gürtelebene hinzugefügt.",
@@ -1505,7 +1514,10 @@
       "created": "Trainer erstellt.",
       "updated": "Trainer aktualisiert.",
       "invalid": "Überprüfen Sie die Trainerdetails und versuchen Sie es erneut.",
-      "duplicate": "Diese E-Mail-Adresse oder dieses verknüpfte Konto wird bereits verwendet."
+      "duplicate": "Diese E-Mail-Adresse oder dieses verknüpfte Konto wird bereits verwendet.",
+      "loadingAccounts": "Mitarbeiterkonten werden geladen…",
+      "accountsError": "Mitarbeiterkonten zum Verknüpfen konnten nicht geladen werden.",
+      "retry": "Erneut versuchen"
     },
     "verifications": {
       "status": {
@@ -1811,7 +1823,9 @@
         "verificationRecipients": "Fallback-Empfänger (durch Kommas getrennte E-Mails)",
         "verificationRecipientsHint": "Wird verwendet, wenn ein Trainer keine E-Mail-Adresse in seiner Akte hat. Erinnerungen werden wöchentlich wiederholt, solange eine Berechtigung abgelaufen ist oder abläuft.",
         "saving": "Sparen...",
-        "save": "Kommunikationseinstellungen speichern"
+        "save": "Kommunikationseinstellungen speichern",
+        "staffRecipientsPlaceholder": "sensei@example.com, owner@example.com",
+        "verificationRecipientsPlaceholder": "office@example.com"
       },
       "errors": {
         "invalid": "Überprüfen Sie die Kommunikationseinstellungen und versuchen Sie es erneut.",
@@ -1906,7 +1920,8 @@
         "sampleSent": "Mustererinnerung gesendet.",
         "invalidRecipient": "Geben Sie eine gültige Empfänger-E-Mail-Adresse ein.",
         "sampleFailed": "Senden fehlgeschlagen – überprüfen Sie das E-Mail-Protokoll. Häufigste Ursache: SMTP nicht konfiguriert."
-      }
+      },
+      "recipientPlaceholder": "office@example.com"
     },
     "campaigns": {
       "metaTitle": "[object Object] — Kampagnen",
@@ -2379,7 +2394,8 @@
         "generating": "Generieren…",
         "regenerate": "URL neu generieren",
         "generate": "URL generieren",
-        "sensitive": "Vertraulich"
+        "sensitive": "Vertraulich",
+        "displayNamePlaceholder": "Okta"
       },
       "sessions": {
         "loginRateLimit": "Limit für die Anmelderate (pro Minute)",

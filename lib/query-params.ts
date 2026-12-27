@@ -8,6 +8,12 @@ import { isValidIsoDateString } from "@/lib/utils";
 
 const DEFAULT_MAX_PAGE_SIZE = 100;
 
+export function parseIdParam(value: string | undefined): string | undefined {
+  const trimmed = value?.trim();
+  if (!trimmed || trimmed.length > 64) return undefined;
+  return /^[A-Za-z0-9_-]+$/.test(trimmed) ? trimmed : undefined;
+}
+
 export function parsePageParam(
   value: string | number | undefined,
   fallback = 1,

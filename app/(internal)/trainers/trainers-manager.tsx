@@ -1,9 +1,17 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useActionState } from "react";
 import { useTranslations } from "next-intl";
-import { Pencil, Plus, RotateCcw, Save, Trash2, X } from "lucide-react";
+import {
+  Loader2,
+  Pencil,
+  Plus,
+  RotateCcw,
+  Save,
+  Trash2,
+  X,
+} from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { ActionForm } from "@/components/action-form";
@@ -40,6 +48,8 @@ import {
   type TrainerActionState,
 } from "@/lib/actions/trainers";
 import { useActionFeedback } from "@/hooks/use-action-feedback";
+import { useUrlFilters } from "@/hooks/use-url-filters";
+import { useSheetTriggerFocus } from "@/hooks/use-action-sheet";
 import { TrainerVerifications } from "./trainer-verifications";
 
 export type TrainerView = {
@@ -69,9 +79,15 @@ const initialState: TrainerActionState = undefined;
 function TrainerFields({
   trainer,
   linkableUsers,
+  linkableUsersLoading,
+  linkableUsersError,
+  onRetryLinkableUsers,
 }: {
   trainer?: TrainerView;
   linkableUsers: LinkableUser[];
+  linkableUsersLoading: boolean;
+  linkableUsersError: boolean;
+  onRetryLinkableUsers: () => void;
 }) {
   const translate = useTranslations("Trainers.form");
   // Include unlinked users, plus the account already linked to this trainer
@@ -80,6 +96,9 @@ function TrainerFields({
     (user) =>
       user.linkedTrainerId === null || user.linkedTrainerId === trainer?.id,
   );
+  const linkedUserMissing =
+    Boolean(trainer?.userId) &&
+    !userOptions.some((user) => user.id === trainer?.userId);
 
   return (
     <>
@@ -133,19 +152,58 @@ function TrainerFields({
         helpText={translate("linkHint")}
       >
         {(controlProps) => (
-          <Select name="userId" defaultValue={trainer?.userId ?? ""}>
-            <SelectTrigger {...controlProps}>
-              <SelectValue placeholder={translate("noAccount")} />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="">{translate("noAccount")}</SelectItem>
-              {userOptions.map((user) => (
-                <SelectItem key={user.id} value={user.id}>
-                  {user.name} ({user.email})
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <div className="grid gap-2">
+            <Select
+              name="userId"
+              defaultValue={trainer?.userId ?? ""}
+              disabled={linkableUsersLoading}
+            >
+              <SelectTrigger {...controlProps}>
+                <SelectValue placeholder={translate("noAccount")} />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="">{translate("noAccount")}</SelectItem>
+                {linkedUserMissing && trainer?.userId ? (
+                  <SelectItem value={trainer.userId}>
+                    {trainer.userName ??
+                      trainer.email ??
+                      translate("linkedAccount")}
+                  </SelectItem>
+                ) : null}
+                {userOptions.map((user) => (
+                  <SelectItem key={user.id} value={user.id}>
+                    {user.name} ({user.email})
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            {linkableUsersLoading ? (
+              <p
+                className="text-muted-foreground flex items-center gap-1.5 text-xs"
+                role="status"
+              >
+                <Loader2 aria-hidden="true" className="size-3.5 animate-spin" />
+                {translate("loadingAccounts")}
+              </p>
+            ) : null}
+            {linkableUsersError ? (
+              <div
+                className="text-destructive-text flex flex-wrap items-center gap-2 text-xs"
+                role="alert"
+              >
+                <span>{translate("accountsError")}</span>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={onRetryLinkableUsers}
+                >
+                  <RotateCcw aria-hidden="true" className="size-3.5" />
+                  {translate("retry")}
+                </Button>
+              </div>
+            ) : null}
+          </div>
         )}
       </FormField>
       <label className="flex w-fit items-center gap-2 text-sm">
@@ -161,9 +219,15 @@ function TrainerFields({
 
 function NewTrainerForm({
   linkableUsers,
+  linkableUsersLoading,
+  linkableUsersError,
+  onRetryLinkableUsers,
   onClose,
 }: {
   linkableUsers: LinkableUser[];
+  linkableUsersLoading: boolean;
+  linkableUsersError: boolean;
+  onRetryLinkableUsers: () => void;
   onClose: () => void;
 }) {
   const translate = useTranslations("Trainers.form");
@@ -181,7 +245,12 @@ function NewTrainerForm({
 
   return (
     <ActionForm action={formAction} className="flex flex-1 flex-col gap-4 px-4">
-      <TrainerFields linkableUsers={linkableUsers} />
+      <TrainerFields
+        linkableUsers={linkableUsers}
+        linkableUsersLoading={linkableUsersLoading}
+        linkableUsersError={linkableUsersError}
+        onRetryLinkableUsers={onRetryLinkableUsers}
+      />
       {state && "error" in state ? (
         <p className="text-destructive-text text-sm" role="alert">
           {state.error}
@@ -191,7 +260,7 @@ function NewTrainerForm({
         <SubmitButton
           type="submit"
           pending={isPending}
-          disabled={isPending}
+          disabled={isPending || linkableUsersLoading}
           icon={<Plus aria-hidden="true" className="size-4" />}
         >
           {isPending ? translate("creating") : translate("create")}
@@ -208,10 +277,16 @@ function NewTrainerForm({
 function EditTrainerForm({
   trainer,
   linkableUsers,
+  linkableUsersLoading,
+  linkableUsersError,
+  onRetryLinkableUsers,
   onClose,
 }: {
   trainer: TrainerView;
   linkableUsers: LinkableUser[];
+  linkableUsersLoading: boolean;
+  linkableUsersError: boolean;
+  onRetryLinkableUsers: () => void;
   onClose: () => void;
 }) {
   const translate = useTranslations("Trainers.form");
@@ -235,7 +310,13 @@ function EditTrainerForm({
         className="flex flex-col gap-4"
       >
         <input type="hidden" name="trainerId" value={trainer.id} />
-        <TrainerFields trainer={trainer} linkableUsers={linkableUsers} />
+        <TrainerFields
+          trainer={trainer}
+          linkableUsers={linkableUsers}
+          linkableUsersLoading={linkableUsersLoading}
+          linkableUsersError={linkableUsersError}
+          onRetryLinkableUsers={onRetryLinkableUsers}
+        />
       </ActionForm>
       {state && "error" in state ? (
         <p className="text-destructive-text text-sm" role="alert">
@@ -274,7 +355,7 @@ function EditTrainerForm({
           type="submit"
           form={`edit-trainer-${trainer.id}`}
           pending={isPending}
-          disabled={isPending}
+          disabled={isPending || linkableUsersLoading}
           icon={<Save aria-hidden="true" className="size-4" />}
         >
           {isPending ? translate("saving") : translate("save")}
@@ -288,6 +369,8 @@ function EditTrainerForm({
   );
 }
 
+const TRAINER_FILTER_DEFAULTS: { q: string } = { q: "" };
+
 export function TrainersManager({
   trainers,
   canEdit,
@@ -297,9 +380,22 @@ export function TrainersManager({
 }) {
   const translate = useTranslations("Trainers.manager");
   const translateCommon = useTranslations("Common");
-  const [query, setQuery] = useState("");
+  const { values, setFilter, clearFilters } = useUrlFilters(
+    TRAINER_FILTER_DEFAULTS,
+    { debounceMs: 250 },
+  );
+  const query = values.q;
   const [editing, setEditing] = useState<EditorTarget | null>(null);
   const [linkableUsers, setLinkableUsers] = useState<LinkableUser[]>([]);
+  const [linkableUsersStatus, setLinkableUsersStatus] = useState<
+    "ready" | "loading" | "error"
+  >("ready");
+  const linkableRequestRef = useRef(0);
+  const { rememberTrigger, restoreFocus } = useSheetTriggerFocus();
+  const closeEditor = useCallback(() => {
+    setEditing(null);
+    restoreFocus();
+  }, [restoreFocus]);
 
   const filtered = useMemo(() => {
     const term = query.trim().toLowerCase();
@@ -318,18 +414,34 @@ export function TrainersManager({
 
   const isOpen = editing === "new" || editingTrainer !== null;
 
-  async function openEditor(target: EditorTarget) {
-    if (canEdit) {
-      try {
-        const response = await fetch("/api/trainers/linkable-users");
-        if (response.ok) {
-          setLinkableUsers((await response.json()) as LinkableUser[]);
-        }
-      } catch {
-        setLinkableUsers([]);
-      }
+  useEffect(() => {
+    if (editing !== null && !isOpen) {
+      restoreFocus();
     }
+  }, [editing, isOpen, restoreFocus]);
+
+  const loadLinkableUsers = useCallback(async () => {
+    if (!canEdit) return;
+    const requestId = ++linkableRequestRef.current;
+    setLinkableUsersStatus("loading");
+    try {
+      const response = await fetch("/api/trainers/linkable-users");
+      if (!response.ok) throw new Error("Failed to load staff accounts");
+      const users = (await response.json()) as LinkableUser[];
+      if (requestId !== linkableRequestRef.current) return;
+      setLinkableUsers(users);
+      setLinkableUsersStatus("ready");
+    } catch {
+      if (requestId !== linkableRequestRef.current) return;
+      setLinkableUsers([]);
+      setLinkableUsersStatus("error");
+    }
+  }, [canEdit]);
+
+  function openEditor(target: EditorTarget, trigger: HTMLButtonElement) {
+    rememberTrigger(trigger);
     setEditing(target);
+    void loadLinkableUsers();
   }
 
   return (
@@ -337,7 +449,10 @@ export function TrainersManager({
       <FilterBar
         trailing={
           canEdit && trainers.length > 0 ? (
-            <Button size="sm" onClick={() => openEditor("new")}>
+            <Button
+              size="sm"
+              onClick={(event) => openEditor("new", event.currentTarget)}
+            >
               <Plus aria-hidden="true" className="size-4" />
               {translate("new")}
             </Button>
@@ -353,7 +468,7 @@ export function TrainersManager({
             id="trainer-search"
             placeholder={translate("searchPlaceholder")}
             value={query}
-            onChange={(event) => setQuery(event.target.value)}
+            onChange={(event) => setFilter("q", event.target.value)}
           />
         </FilterField>
       </FilterBar>
@@ -370,17 +485,16 @@ export function TrainersManager({
             action={
               trainers.length === 0 ? (
                 canEdit ? (
-                  <Button size="sm" onClick={() => openEditor("new")}>
+                  <Button
+                    size="sm"
+                    onClick={(event) => openEditor("new", event.currentTarget)}
+                  >
                     <Plus aria-hidden="true" className="size-4" />
                     {translate("new")}
                   </Button>
                 ) : undefined
               ) : (
-                <Button
-                  size="sm"
-                  variant="outline"
-                  onClick={() => setQuery("")}
-                >
+                <Button size="sm" variant="outline" onClick={clearFilters}>
                   <RotateCcw aria-hidden="true" className="size-4" />
                   {translateCommon("clearSearch")}
                 </Button>
@@ -457,7 +571,9 @@ export function TrainersManager({
                     type="button"
                     size="sm"
                     variant="outline"
-                    onClick={() => openEditor(trainer)}
+                    onClick={(event) =>
+                      openEditor(trainer, event.currentTarget)
+                    }
                     aria-label={`${translateCommon("edit")} ${trainer.name}`}
                   >
                     <Pencil aria-hidden="true" className="size-4" />
@@ -474,7 +590,7 @@ export function TrainersManager({
         <Sheet
           open={isOpen}
           onOpenChange={(open) => {
-            if (!open) setEditing(null);
+            if (!open) closeEditor();
           }}
         >
           {editing === "new" ? (
@@ -487,7 +603,12 @@ export function TrainersManager({
               </SheetHeader>
               <NewTrainerForm
                 linkableUsers={linkableUsers}
-                onClose={() => setEditing(null)}
+                linkableUsersLoading={linkableUsersStatus === "loading"}
+                linkableUsersError={linkableUsersStatus === "error"}
+                onRetryLinkableUsers={() => {
+                  void loadLinkableUsers();
+                }}
+                onClose={closeEditor}
               />
             </SheetContent>
           ) : editingTrainer ? (
@@ -506,7 +627,12 @@ export function TrainersManager({
               <EditTrainerForm
                 trainer={editingTrainer}
                 linkableUsers={linkableUsers}
-                onClose={() => setEditing(null)}
+                linkableUsersLoading={linkableUsersStatus === "loading"}
+                linkableUsersError={linkableUsersStatus === "error"}
+                onRetryLinkableUsers={() => {
+                  void loadLinkableUsers();
+                }}
+                onClose={closeEditor}
               />
             </SheetContent>
           ) : null}

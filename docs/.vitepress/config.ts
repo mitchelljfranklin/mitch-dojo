@@ -80,6 +80,7 @@ const sidebar = [
       { text: "Security", link: "/advanced/security" },
       { text: "Dual-Mode Database", link: "/advanced/dual-mode-database" },
       { text: "Adding a Language", link: "/advanced/adding-a-language" },
+      { text: "Demo Seed Data", link: "/advanced/demo-seed" },
     ],
   },
   {

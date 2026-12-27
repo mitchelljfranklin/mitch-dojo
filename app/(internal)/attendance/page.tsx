@@ -29,7 +29,7 @@ import { Pagination } from "@/components/pagination";
 import { AutoSubmitSelect } from "@/components/auto-submit-select";
 import { requirePermission } from "@/lib/auth";
 import { PERMISSIONS, hasPermission } from "@/lib/permissions";
-import { parsePageParam } from "@/lib/query-params";
+import { parseIdParam, parsePageParam } from "@/lib/query-params";
 import { isValidIsoDateString } from "@/lib/utils";
 import {
   calendarDateUtcStart,
@@ -77,17 +77,21 @@ export default async function AttendancePage({
   const to = isValidIsoDateString(toParam)
     ? toParam
     : isoDaysFromToday(DEFAULT_TO_DAYS);
-  const location = query.location || "";
+  // The course filter matches the discipline select on the booking page in
+  // spirit — here we list courses directly (they are few in a single dojo).
+  const locations = await listAssignableLocations();
+  const requestedLocationId = parseIdParam(query.location);
+  const location =
+    requestedLocationId &&
+    locations.some((entry) => entry.id === requestedLocationId)
+      ? requestedLocationId
+      : "";
   const statusInput =
     query.status === "SCHEDULED" || query.status === "CANCELLED"
       ? query.status
       : "";
   const statusFilter = statusInput || undefined;
   const page = parsePageParam(query.page);
-
-  // The course filter matches the discipline select on the booking page in
-  // spirit — here we list courses directly (they are few in a single dojo).
-  const locations = await listAssignableLocations();
 
   const courseName = query.course?.trim() ?? "";
   const result = await listSessions({

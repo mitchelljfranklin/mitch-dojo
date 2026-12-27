@@ -103,7 +103,8 @@ app/                 # Next.js App Router
   style-guide/       # component showcase
 components/
   ui/                # shadcn/ui primitives; domain composites sit flat in components/
-hooks/               # use-form-toast, use-action-feedback, use-mobile
+hooks/               # use-action-feedback, use-action-sheet (+useSheetTriggerFocus),
+                     #   use-url-filters, use-form-toast, use-mobile
 lib/                 # cross-cutting logic
   actions/           # server actions
   db/                # typed data-access layer (colocated *.integration.test.ts)
@@ -153,6 +154,10 @@ proxy.ts             # Next.js 16 proxy (CSP nonce + security headers)
   `prisma/schema.prisma`; the client is generated to `prisma/generated/`
   (gitignored) and `typecheck`/`build` fail if it is stale.
 - `npm run db:migrate` / `db:deploy` / `db:deploy:lite` / `db:seed`
+- `npm run db:seed:demo` — idempotent demo dataset for manual peer review
+  (`prisma/seed-demo.ts`); Postgres `DATABASE_URL` must name a `*test*` database
+  (`ALLOW_DEMO_SEED_ON_THIS_DB=1` is for throwaway PGlite dirs only); see
+  `docs/advanced/demo-seed.md`
 - `npm run bump -- X.Y.Z` — single command updates all 4 version spots
   (package.json, lockfile ×2, Dockerfile build-info, lib/build-info.ts
   fallback, ARCHITECTURE.md header). Transform-then-write with per-spot

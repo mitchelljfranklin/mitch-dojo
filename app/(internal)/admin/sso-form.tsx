@@ -177,7 +177,7 @@ export function SsoForm(props: SsoFormProps) {
                 id="oidcName"
                 name="oidcName"
                 defaultValue={props.oidcName}
-                placeholder="Okta"
+                placeholder={translate("displayNamePlaceholder")}
                 className="w-full"
               />
             </FormField>

@@ -22,6 +22,7 @@
     "db:deploy": "prisma migrate deploy",
     "db:deploy:lite": "node scripts/migrate-pglite.mjs",
     "db:seed": "prisma db seed",
+    "db:seed:demo": "tsx prisma/seed-demo.ts",
     "db:studio": "prisma studio",
     "bump": "node scripts/bump-version.mjs",
     "docs:dev": "vitepress dev docs",

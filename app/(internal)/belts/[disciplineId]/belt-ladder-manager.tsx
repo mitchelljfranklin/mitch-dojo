@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useActionState } from "react";
+import { useCallback, useEffect, useState, useActionState } from "react";
 import { useTranslations } from "next-intl";
 import { Pencil, Plus, Save, Trash2, X } from "lucide-react";
 
@@ -29,6 +29,7 @@ import {
   type BeltActionState,
 } from "@/lib/actions/belts";
 import { useActionFeedback } from "@/hooks/use-action-feedback";
+import { useSheetTriggerFocus } from "@/hooks/use-action-sheet";
 
 export type BeltRangeView = {
   id: string;
@@ -267,12 +268,24 @@ export function BeltLadderManager({
 }) {
   const translate = useTranslations("Belts.ladder");
   const [editing, setEditing] = useState<EditorTarget | null>(null);
+  const { rememberTrigger, restoreFocus } = useSheetTriggerFocus();
+  const closeEditor = useCallback(() => {
+    setEditing(null);
+    restoreFocus();
+  }, [restoreFocus]);
 
   const editingBelt =
     editing && editing !== "new"
       ? (belts.find((belt) => belt.id === editing.id) ?? null)
       : null;
   const isOpen = editing === "new" || editingBelt !== null;
+
+  useEffect(() => {
+    if (editing !== null && !isOpen) {
+      restoreFocus();
+    }
+  }, [editing, isOpen, restoreFocus]);
+
   const nextOrder =
     belts.length > 0 ? Math.max(...belts.map((belt) => belt.order)) + 1 : 0;
 
@@ -282,7 +295,13 @@ export function BeltLadderManager({
       description={translate("description")}
       actions={
         canEdit ? (
-          <Button size="sm" onClick={() => setEditing("new")}>
+          <Button
+            size="sm"
+            onClick={(event) => {
+              rememberTrigger(event.currentTarget);
+              setEditing("new");
+            }}
+          >
             <Plus aria-hidden="true" className="size-4" />
             {translate("add")}
           </Button>
@@ -338,7 +357,10 @@ export function BeltLadderManager({
                 key={belt.id}
                 type="button"
                 variant="ghost"
-                onClick={() => setEditing(belt)}
+                onClick={(event) => {
+                  rememberTrigger(event.currentTarget);
+                  setEditing(belt);
+                }}
                 className={`${rowClass} h-auto w-full rounded-none font-normal whitespace-normal`}
               >
                 {rowContent}
@@ -355,7 +377,7 @@ export function BeltLadderManager({
       <Sheet
         open={isOpen}
         onOpenChange={(open) => {
-          if (!open) setEditing(null);
+          if (!open) closeEditor();
         }}
       >
         {editing === "new" ? (
@@ -367,7 +389,7 @@ export function BeltLadderManager({
             <NewBeltForm
               disciplineId={disciplineId}
               nextOrder={nextOrder}
-              onClose={() => setEditing(null)}
+              onClose={closeEditor}
             />
           </SheetContent>
         ) : editingBelt ? (
@@ -384,7 +406,7 @@ export function BeltLadderManager({
             <EditBeltForm
               disciplineId={disciplineId}
               belt={editingBelt}
-              onClose={() => setEditing(null)}
+              onClose={closeEditor}
             />
           </SheetContent>
         ) : null}

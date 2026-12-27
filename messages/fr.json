@@ -49,7 +49,8 @@
     "profileDescription": "Votre profil n'a pas pu être chargé. Veuillez réessayer ou contacter l'assistance.",
     "tryAgain": "Essayer à nouveau",
     "notFoundDescription": "La page que vous recherchez n'existe pas ou a été déplacée.",
-    "backToDashboard": "Retour au tableau de bord"
+    "backToDashboard": "Retour au tableau de bord",
+    "reference": "Référence de l'erreur : {digest}"
   },
   "Email": {
     "learnerInviteSubject": "Configurez votre compte d'apprentissage {appName}",
@@ -944,7 +945,11 @@
       "studentAmbiguous": "Rangée {row}: le nom de l'étudiant correspond à plusieurs étudiants.",
       "studentLocation": "Rangée {row}: l'étudiant n'est pas sur le lieu de ce cours.",
       "imported": "Formations importées : {imported} ({skipped} déjà enregistré).",
-      "none": "Aucune fréquentation importée. Première erreur : {error}"
+      "none": "Aucune fréquentation importée. Première erreur : {error}",
+      "dateRequired": "La date est requise.",
+      "dateInvalid": "Saisissez une date valide (AAAA-MM-JJ).",
+      "courseRequired": "Le cours est requis.",
+      "invalidValue": "Vérifiez la valeur et réessayez."
     }
   },
   "Belts": {
@@ -1141,7 +1146,11 @@
       "studentAmbiguous": "Rangée {row}: le nom de l'étudiant correspond à plusieurs étudiants.",
       "studentLocation": "Rangée {row}: l'étudiant n'est pas à cet endroit.",
       "imported": "Promotions importées : {created} ({skipped} doublons ignorés).",
-      "none": "Aucune promotion importée. Première erreur : {error}"
+      "none": "Aucune promotion importée. Première erreur : {error}",
+      "beltRequired": "La ceinture est requise.",
+      "dateRequired": "La date d'attribution est requise.",
+      "dateInvalid": "Saisissez une date valide (AAAA-MM-JJ).",
+      "invalidValue": "Vérifiez la valeur et réessayez."
     },
     "created": "Discipline créée.",
     "beltAdded": "Niveau de ceinture ajouté.",
@@ -1505,7 +1514,10 @@
       "created": "Formateur créé.",
       "updated": "Formateur mis à jour.",
       "invalid": "Vérifiez les détails du formateur et réessayez.",
-      "duplicate": "Cette adresse e-mail ou ce compte lié est déjà utilisé."
+      "duplicate": "Cette adresse e-mail ou ce compte lié est déjà utilisé.",
+      "loadingAccounts": "Chargement des comptes du personnel…",
+      "accountsError": "Impossible de charger les comptes du personnel à associer.",
+      "retry": "Réessayer"
     },
     "verifications": {
       "status": {
@@ -1811,7 +1823,9 @@
         "verificationRecipients": "Destinataires de secours (e-mails séparés par des virgules)",
         "verificationRecipientsHint": "Utilisé lorsqu'un formateur n'a pas d'e-mail dans son dossier. Les rappels se répètent chaque semaine pendant qu'un identifiant reste expiré ou arrive à expiration.",
         "saving": "Économie...",
-        "save": "Enregistrer les paramètres de communication"
+        "save": "Enregistrer les paramètres de communication",
+        "staffRecipientsPlaceholder": "sensei@example.com, owner@example.com",
+        "verificationRecipientsPlaceholder": "office@example.com"
       },
       "errors": {
         "invalid": "Vérifiez les paramètres de communication et réessayez.",
@@ -1906,7 +1920,8 @@
         "sampleSent": "Exemple de rappel envoyé.",
         "invalidRecipient": "Saisissez une adresse e-mail de destinataire valide.",
         "sampleFailed": "Échec de l'envoi : vérifiez le journal des e-mails. Cause la plus courante : SMTP non configuré."
-      }
+      },
+      "recipientPlaceholder": "office@example.com"
     },
     "campaigns": {
       "metaTitle": "[object Object] — Campagnes",
@@ -2379,7 +2394,8 @@
         "generating": "Générateur…",
         "regenerate": "Régénérer l'URL",
         "generate": "Générer une URL",
-        "sensitive": "Sensible"
+        "sensitive": "Sensible",
+        "displayNamePlaceholder": "Okta"
       },
       "sessions": {
         "loginRateLimit": "Limite de taux de connexion (par minute)",

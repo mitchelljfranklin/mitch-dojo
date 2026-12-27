@@ -144,13 +144,24 @@ and public/auth/learner/cross-cutting. Implemented and verified with
   portal due dates, attendance/course filters, grading/promotion defaults).
 - Verification result: all three area auditors returned PASS after follow-up
   fixes (no remaining High findings).
-- Deferred explicitly (low/medium risk, recorded for the final review): URL
-  migration for the remaining client-side Trainer/Location/Belt progress
-  searches; raw ID validation for a few existing list filters; sheet focus
-  return on manager/list sheets and a few Done/close edge cases; full FormField
-  migration of learning editor fields; residual low-priority feedback/spinner
-  and hardcoded-placeholder items; native review of machine-assisted locale
-  strings.
+- Follow-up batches resolved the previously deferred low/medium items (each
+  batch implemented, gated and independently peer-reviewed):
+  - Batch 1: URL-synced filters (`useUrlFilters` + pure `url-filter-state`
+    sync helpers/tests; `SearchInput` reuses the hook), raw URL id/action
+    validation across list filters + audit export, hidden filter preservation.
+  - Batch 2: focus return across manager/list sheets and the mobile sidebar
+    (`useSheetTriggerFocus`, `useActionSheet`), Done/close edge cases and the
+    style-guide sheet showcase.
+  - Batch 3: full `FormField` migration of learning editor fields with logical
+    section headings and preserved video callout ordering.
+  - Batch 4: translated CSV import Zod messages, trainer linked-account
+    loading/error UX with safe save behaviour, localized global-error boundary
+    (catalog-locked map + tests), translated admin placeholder examples,
+    removal of unused `PendingLink`, and endpoint e2e coverage for URL filter
+    sync and manager sheet focus return.
+- Remaining human follow-up (not code): native review of the machine-assisted
+  locale strings in `messages/`; automated key parity, ICU checks and
+  global-error catalog sync tests pass.
 
 ---
 
@@ -183,7 +194,11 @@ security/tests, and remaining surfaces. Resolved before delivery:
   validated booking sessions server-side (location/discipline/future/slot).
 - Fixed list pager submit defaults, learner next allowlist, incident filtered
   empty + date displays, portal unique-email error, and DOM-order overrides.
-- Remaining low/medium items documented for future native cleanup: URL-synced
-  client filters, focus return on a few manager sheets, full FormField migration
-  of learning editor fields, hardcoded admin placeholders/global-error copy,
-  native review of machine-assisted locale strings.
+- Follow-up low/medium polish landed in controlled batches (URL-synced client
+  filters, raw ID validation, manager/list sheet focus return, learning FormField
+  migration, translated CSV import errors, trainer linked-account loading/error
+  UX, localized global-error boundary, translated admin placeholders). Only
+  human native review of machine-assisted locale strings remains.
+- Added `prisma/seed-demo.ts` (`npm run db:seed:demo`) for a rich, idempotent
+  demo dataset against a guarded `*test*` database, documented in
+  `docs/advanced/demo-seed.md`.

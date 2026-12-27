@@ -10,7 +10,11 @@ import { PageSkeleton } from "@/components/page-skeleton";
 import { buildAdminAccessTabs } from "@/lib/admin-access";
 import { requirePermission } from "@/lib/auth";
 import { PERMISSIONS, hasPermission } from "@/lib/permissions";
-import { parsePageParam, parsePageSizeParam } from "@/lib/query-params";
+import {
+  parseIdParam,
+  parsePageParam,
+  parsePageSizeParam,
+} from "@/lib/query-params";
 import { getAuditRetention } from "@/lib/settings";
 import { listStaffAccounts } from "@/lib/db/users";
 import { listRoles } from "@/lib/db/roles";
@@ -125,9 +129,20 @@ async function AuditContent({
   query: Record<string, string | undefined>;
   users: { id: string; name: string }[];
 }) {
+  const actions = listAuditActions();
+  const requestedAction = query.action?.trim();
+  const action =
+    requestedAction && actions.includes(requestedAction)
+      ? requestedAction
+      : undefined;
+  const requestedUserId = parseIdParam(query.userId);
+  const userId =
+    requestedUserId && users.some((entry) => entry.id === requestedUserId)
+      ? requestedUserId
+      : undefined;
   const auditLogs = await listAuditLogs({
-    action: query.action,
-    userId: query.userId,
+    action,
+    userId,
     fromDate: query.fromDate,
     toDate: query.toDate,
     page: parsePageParam(query.auditPage),
@@ -136,7 +151,5 @@ async function AuditContent({
       : undefined,
   });
 
-  return (
-    <AuditForm result={auditLogs} actions={listAuditActions()} users={users} />
-  );
+  return <AuditForm result={auditLogs} actions={actions} users={users} />;
 }

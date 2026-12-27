@@ -11,12 +11,16 @@ export type MarkdownEditorProps = {
   pageId: string;
   name: string;
   defaultValue: string;
+  ariaLabel?: string;
+  ariaDescribedBy?: string;
 };
 
 export function MarkdownEditor({
   pageId,
   name,
   defaultValue,
+  ariaLabel,
+  ariaDescribedBy,
 }: MarkdownEditorProps) {
   const [markdown, setMarkdown] = useState(defaultValue);
   return (
@@ -27,7 +31,13 @@ export function MarkdownEditor({
         value={markdown}
         data-learning-body-markdown=""
       />
-      <Editor pageId={pageId} markdown={markdown} onChange={setMarkdown} />
+      <Editor
+        pageId={pageId}
+        markdown={markdown}
+        onChange={setMarkdown}
+        ariaLabel={ariaLabel}
+        ariaDescribedBy={ariaDescribedBy}
+      />
     </>
   );
 }

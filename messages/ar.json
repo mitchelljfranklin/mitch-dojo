@@ -49,7 +49,8 @@
     "profileDescription": "لا يمكن تحميل ملف التعريف الخاص بك. يرجى المحاولة مرة أخرى أو الاتصال بالدعم.",
     "tryAgain": "حاول ثانية",
     "notFoundDescription": "الصفحة التي تبحث عنها غير موجودة أو تم نقلها.",
-    "backToDashboard": "العودة إلى لوحة القيادة"
+    "backToDashboard": "العودة إلى لوحة القيادة",
+    "reference": "مرجع الخطأ: {digest}"
   },
   "Email": {
     "learnerInviteSubject": "أنشئ حسابك في التعلّم على {appName}",
@@ -944,7 +945,11 @@
       "studentAmbiguous": "صف {row}: اسم الطالب يتطابق مع عدة طلاب.",
       "studentLocation": "صف {row}: الطالب ليس في موقع هذا المقرر الدراسي.",
       "imported": "التدريبات المستوردة: {imported} ({skipped} مسجلة بالفعل).",
-      "none": "لم يتم استيراد الحضور. الخطأ الأول: {error}"
+      "none": "لم يتم استيراد الحضور. الخطأ الأول: {error}",
+      "dateRequired": "التاريخ مطلوب.",
+      "dateInvalid": "أدخل تاريخًا صالحًا (YYYY-MM-DD).",
+      "courseRequired": "الدورة مطلوبة.",
+      "invalidValue": "تحقق من القيمة وحاول مرة أخرى."
     }
   },
   "Belts": {
@@ -1141,7 +1146,11 @@
       "studentAmbiguous": "صف {row}: اسم الطالب يتطابق مع عدة طلاب.",
       "studentLocation": "صف {row}: الطالب ليس في هذا الموقع.",
       "imported": "الترقيات المستوردة: {created} ({skipped} تم تخطي التكرارات).",
-      "none": "لم يتم استيراد أي عروض ترويجية. الخطأ الأول: {error}"
+      "none": "لم يتم استيراد أي عروض ترويجية. الخطأ الأول: {error}",
+      "beltRequired": "الحزام مطلوب.",
+      "dateRequired": "تاريخ المنح مطلوب.",
+      "dateInvalid": "أدخل تاريخًا صالحًا (YYYY-MM-DD).",
+      "invalidValue": "تحقق من القيمة وحاول مرة أخرى."
     },
     "created": "تم إنشاء الانضباط.",
     "beltAdded": "تمت إضافة مستوى الحزام.",
@@ -1505,7 +1514,10 @@
       "created": "تم إنشاء المدرب .",
       "updated": "تم تحديث المدرب .",
       "invalid": "تحقق من تفاصيل المدرب وحاول مرة أخرى.",
-      "duplicate": "هذا البريد الإلكتروني أو الحساب المرتبط قيد الاستخدام بالفعل."
+      "duplicate": "هذا البريد الإلكتروني أو الحساب المرتبط قيد الاستخدام بالفعل.",
+      "loadingAccounts": "جارٍ تحميل حسابات الموظفين…",
+      "accountsError": "تعذّر تحميل حسابات الموظفين للربط.",
+      "retry": "إعادة المحاولة"
     },
     "verifications": {
       "status": {
@@ -1811,7 +1823,9 @@
         "verificationRecipients": "المستلمون الاحتياطيون (رسائل البريد الإلكتروني المفصولة بفواصل)",
         "verificationRecipientsHint": "يُستخدم عندما لا يكون لدى المدرب بريد إلكتروني في سجله. يتم تكرار التذكيرات أسبوعيًا أثناء انتهاء صلاحية بيانات الاعتماد أو انتهاء صلاحيتها.",
         "saving": "توفير...",
-        "save": "حفظ إعدادات الاتصال"
+        "save": "حفظ إعدادات الاتصال",
+        "staffRecipientsPlaceholder": "sensei@example.com, owner@example.com",
+        "verificationRecipientsPlaceholder": "office@example.com"
       },
       "errors": {
         "invalid": "تحقق من إعدادات الاتصال وحاول مرة أخرى.",
@@ -1906,7 +1920,8 @@
         "sampleSent": "تم إرسال نموذج التذكير.",
         "invalidRecipient": "أدخل عنوان بريد إلكتروني صالحًا للمستلم.",
         "sampleFailed": "فشل الإرسال — تحقق من سجل البريد الإلكتروني. السبب الأكثر شيوعًا: لم يتم تكوين SMTP."
-      }
+      },
+      "recipientPlaceholder": "office@example.com"
     },
     "campaigns": {
       "metaTitle": "[object Object] — الحملات",
@@ -2379,7 +2394,8 @@
         "generating": "جارٍ الإنشاء…",
         "regenerate": "إعادة إنشاء عنوان URL",
         "generate": "إنشاء عنوان URL",
-        "sensitive": "حساس"
+        "sensitive": "حساس",
+        "displayNamePlaceholder": "Okta"
       },
       "sessions": {
         "loginRateLimit": "حد معدل تسجيل الدخول (في الدقيقة)",

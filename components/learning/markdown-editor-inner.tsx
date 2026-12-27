@@ -33,10 +33,14 @@ export default function MarkdownEditorInner({
   pageId,
   markdown,
   onChange,
+  ariaLabel,
+  ariaDescribedBy,
 }: {
   pageId: string;
   markdown: string;
   onChange: (markdown: string) => void;
+  ariaLabel?: string;
+  ariaDescribedBy?: string;
 }) {
   const { resolvedTheme } = useTheme();
   const dark = resolvedTheme === "dark";
@@ -89,6 +93,9 @@ export default function MarkdownEditorInner({
 
   return (
     <div
+      role="group"
+      aria-label={ariaLabel}
+      aria-describedby={ariaDescribedBy}
       className={
         dark
           ? "learning-editor dark-theme dark-editor rounded-md border"

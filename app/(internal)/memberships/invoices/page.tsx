@@ -18,7 +18,7 @@ import { NewInvoiceSheet } from "./new-invoice-sheet";
 import { InvoicesTable, type InvoiceRowView } from "./invoices-table";
 import { requirePermission } from "@/lib/auth";
 import { PERMISSIONS, hasPermission } from "@/lib/permissions";
-import { parsePageParam } from "@/lib/query-params";
+import { parseIdParam, parsePageParam } from "@/lib/query-params";
 import {
   listInvoices,
   listActivePlansForSelection,
@@ -55,11 +55,22 @@ export default async function InvoicesPage({
       ? query.status
       : undefined;
   const overdueOnly = query.status === "OVERDUE";
-  const studentId = query.studentId;
+  const studentId = parseIdParam(query.studentId);
   const search = query.q?.trim() ?? "";
-  const locationFilter =
-    query.location && query.location !== "ALL" ? query.location : undefined;
   const page = parsePageParam(query.page);
+
+  const [invoiceStudents, invoicePlans, allLocations] = await Promise.all([
+    canEdit ? listInvoiceableStudents() : Promise.resolve([]),
+    canEdit ? listActivePlansForSelection() : Promise.resolve([]),
+    listAssignableLocations(),
+  ]);
+  const invoiceLocations = allLocations.filter((location) => location.isActive);
+  const requestedLocationId = parseIdParam(query.location);
+  const locationFilter =
+    requestedLocationId &&
+    invoiceLocations.some((location) => location.id === requestedLocationId)
+      ? requestedLocationId
+      : undefined;
 
   const { rows, total } = await listInvoices(
     {
@@ -86,12 +97,6 @@ export default async function InvoicesPage({
     balanceCents: invoice.financials.balanceCents,
   }));
 
-  const [invoiceStudents, invoicePlans, allLocations] = await Promise.all([
-    canEdit ? listInvoiceableStudents() : Promise.resolve([]),
-    canEdit ? listActivePlansForSelection() : Promise.resolve([]),
-    listAssignableLocations(),
-  ]);
-  const invoiceLocations = allLocations.filter((location) => location.isActive);
   const hasFilters = Boolean(
     search || statusFilter || overdueOnly || studentId || locationFilter,
   );
@@ -130,16 +135,19 @@ export default async function InvoicesPage({
         />
         <form className="flex flex-wrap items-center gap-3">
           {search ? <input type="hidden" name="q" value={search} /> : null}
+          {studentId ? (
+            <input type="hidden" name="studentId" value={studentId} />
+          ) : null}
           <FilterField
             label={translate("filters.statusAria")}
             htmlFor="invoices-status"
             className="w-40"
           >
             <AutoSubmitSelect
-              key={`status-${query.status ?? "ALL"}`}
+              key={`status-${overdueOnly ? "OVERDUE" : (statusFilter ?? "ALL")}`}
               id="invoices-status"
               name="status"
-              defaultValue={query.status ?? "ALL"}
+              defaultValue={overdueOnly ? "OVERDUE" : (statusFilter ?? "ALL")}
               ariaLabel={translate("filters.statusAria")}
               options={[
                 { value: "ALL", label: translate("filters.allStatuses") },

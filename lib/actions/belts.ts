@@ -27,6 +27,7 @@ import {
 } from "@/lib/calendar-date";
 import { prisma } from "@/lib/prisma";
 import { parseCsvWithHeaders } from "@/lib/csv-parser";
+import { beltHistoryImportIssueKey } from "@/lib/imports/csv-errors";
 import {
   beltHistoryCsvRowSchema,
   beltLevelSchema,
@@ -412,12 +413,10 @@ export async function importBeltHistoryAction(
       notes: raw.notes ?? "",
     });
     if (!parsed.success) {
-      rowErrors.push(
-        translate("row", {
-          row: i + 2,
-          message: parsed.error.issues[0]?.message ?? "invalid",
-        }),
+      const message = translate(
+        beltHistoryImportIssueKey(parsed.error.issues[0]),
       );
+      rowErrors.push(translate("row", { row: i + 2, message }));
       continue;
     }
 

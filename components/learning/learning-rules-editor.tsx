@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { Plus, Trash2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
+import { FormField } from "@/components/ui/form-field";
 
 type DisciplineOption = {
   id: string;
@@ -54,7 +54,7 @@ export function LearningRulesEditor({
     <div className="flex flex-col gap-3">
       <input type="hidden" name="rules" value={serialized} />
       <div className="flex flex-col gap-1">
-        <Label>{translate("rulesTitle")}</Label>
+        <h2 className="text-sm font-medium">{translate("rulesTitle")}</h2>
         <p className="text-muted-foreground text-xs">
           {translate("rulesDescription")}
         </p>
@@ -73,10 +73,10 @@ export function LearningRulesEditor({
             key={index}
             className="grid gap-2 rounded-md border p-2 sm:grid-cols-[1fr_1fr_auto] sm:items-end"
           >
-            <div className="grid gap-1">
-              <Label htmlFor={`rule-discipline-${index}`}>
-                {translate("discipline")}
-              </Label>
+            <FormField
+              label={translate("discipline")}
+              htmlFor={`rule-discipline-${index}`}
+            >
               <select
                 id={`rule-discipline-${index}`}
                 className="border-input bg-background focus-visible:border-ring focus-visible:ring-ring/50 h-9 w-full rounded-md border px-2 text-sm outline-none focus-visible:ring-2"
@@ -95,11 +95,11 @@ export function LearningRulesEditor({
                   </option>
                 ))}
               </select>
-            </div>
-            <div className="grid gap-1">
-              <Label htmlFor={`rule-belt-${index}`}>
-                {translate("minimumBelt")}
-              </Label>
+            </FormField>
+            <FormField
+              label={translate("minimumBelt")}
+              htmlFor={`rule-belt-${index}`}
+            >
               <select
                 id={`rule-belt-${index}`}
                 className="border-input bg-background focus-visible:border-ring focus-visible:ring-ring/50 h-9 w-full rounded-md border px-2 text-sm outline-none focus-visible:ring-2 disabled:opacity-60"
@@ -116,7 +116,7 @@ export function LearningRulesEditor({
                   </option>
                 ))}
               </select>
-            </div>
+            </FormField>
             <Button
               type="button"
               variant="ghost"

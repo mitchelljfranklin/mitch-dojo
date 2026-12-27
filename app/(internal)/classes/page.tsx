@@ -22,7 +22,7 @@ import { Pagination } from "@/components/pagination";
 import { SectionCard } from "@/components/section-card";
 import { requirePermission } from "@/lib/auth";
 import { PERMISSIONS, hasPermission } from "@/lib/permissions";
-import { parsePageParam } from "@/lib/query-params";
+import { parseIdParam, parsePageParam } from "@/lib/query-params";
 import { listCourses, type CourseSort } from "@/lib/db/courses";
 import { listAssignableLocations } from "@/lib/db/locations";
 import { listTrainers } from "@/lib/db/trainers";
@@ -57,21 +57,31 @@ export default async function ClassesPage({ searchParams }: ClassesPageProps) {
   const sort: CourseSort =
     query.sort === "location" || query.sort === "newest" ? query.sort : "name";
   const page = parsePageParam(query.page);
-  const { courses, totalCount, pageSize } = await listCourses({
-    query: query.query,
-    locationId: query.locationId || undefined,
-    trainerId: query.trainerId || undefined,
-    sort,
-    page,
-  });
   const [locations, trainers] = await Promise.all([
     listAssignableLocations(),
     listTrainers(),
   ]);
+  const requestedLocationId = parseIdParam(query.locationId);
+  const requestedTrainerId = parseIdParam(query.trainerId);
+  const locationId = locations.some(
+    (location) => location.id === requestedLocationId,
+  )
+    ? requestedLocationId
+    : undefined;
+  const trainerId = trainers.some(
+    (trainer) => trainer.id === requestedTrainerId,
+  )
+    ? requestedTrainerId
+    : undefined;
+  const { courses, totalCount, pageSize } = await listCourses({
+    query: query.query,
+    locationId,
+    trainerId,
+    sort,
+    page,
+  });
   const hasFilters =
-    Boolean(query.query) ||
-    Boolean(query.locationId) ||
-    Boolean(query.trainerId);
+    Boolean(query.query) || Boolean(locationId) || Boolean(trainerId);
 
   return (
     <div className="flex flex-col gap-6">
@@ -129,8 +139,8 @@ export default async function ClassesPage({ searchParams }: ClassesPageProps) {
               >
                 <AutoSubmitSelect
                   name="locationId"
-                  defaultValue={query.locationId ?? ""}
-                  key={`location-${query.locationId ?? ""}`}
+                  defaultValue={locationId ?? ""}
+                  key={`location-${locationId ?? ""}`}
                   emptyOptionLabel={translate("filters.allLocations")}
                   id="locationId"
                   className="w-44"
@@ -147,8 +157,8 @@ export default async function ClassesPage({ searchParams }: ClassesPageProps) {
               >
                 <AutoSubmitSelect
                   name="trainerId"
-                  defaultValue={query.trainerId ?? ""}
-                  key={`trainer-${query.trainerId ?? ""}`}
+                  defaultValue={trainerId ?? ""}
+                  key={`trainer-${trainerId ?? ""}`}
                   emptyOptionLabel={translate("filters.anyTrainer")}
                   id="trainerId"
                   className="w-44"

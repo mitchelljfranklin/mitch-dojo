@@ -6,6 +6,7 @@ import { GraduationCap } from "lucide-react";
 
 import { hasPermission, PERMISSIONS } from "@/lib/permissions";
 import { requirePermission } from "@/lib/auth";
+import { parseIdParam } from "@/lib/query-params";
 import {
   getLearningHealth,
   listAdminLearningPages,
@@ -42,6 +43,15 @@ export default async function AdminLearningPage({
     listLearningParentOptions(),
     getLearningHealth(),
   ]);
+  const parentChoices = parentOptions.filter(
+    (page) => page.kind === "GROUP" || page.kind === "CONTENT",
+  );
+  const requestedParentId = parseIdParam(query.parentId);
+  const defaultParentId =
+    requestedParentId &&
+    parentChoices.some((page) => page.id === requestedParentId)
+      ? requestedParentId
+      : "";
 
   return (
     <div className="flex flex-col gap-6">
@@ -61,11 +71,9 @@ export default async function AdminLearningPage({
           description={translate("newDescription")}
         >
           <NewLearningPageForm
-            key={query.parentId ?? "root"}
-            parents={parentOptions.filter(
-              (page) => page.kind === "GROUP" || page.kind === "CONTENT",
-            )}
-            defaultParentId={query.parentId ?? ""}
+            key={defaultParentId || "root"}
+            parents={parentChoices}
+            defaultParentId={defaultParentId}
           />
         </SectionCard>
       ) : null}

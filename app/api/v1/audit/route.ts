@@ -1,6 +1,7 @@
 import { requirePermission } from "@/lib/auth";
 import { PERMISSIONS } from "@/lib/permissions";
-import { exportAuditLogs } from "@/lib/db/audit";
+import { parseIdParam } from "@/lib/query-params";
+import { exportAuditLogs, listAuditActions } from "@/lib/db/audit";
 import { AUDIT_ACTION_LABELS } from "@/lib/db/audit-types";
 import { csvEscape } from "@/lib/utils";
 
@@ -10,9 +11,12 @@ export async function GET(request: Request) {
   await requirePermission(PERMISSIONS.AUDIT_VIEW);
 
   const params = new URL(request.url).searchParams;
+  const rawAction = params.get("action")?.trim();
+  const action =
+    rawAction && listAuditActions().includes(rawAction) ? rawAction : undefined;
   const entries = await exportAuditLogs({
-    action: params.get("action") ?? undefined,
-    userId: params.get("userId") ?? undefined,
+    action,
+    userId: parseIdParam(params.get("userId") ?? undefined),
     fromDate: params.get("fromDate") ?? undefined,
     toDate: params.get("toDate") ?? undefined,
   });

@@ -445,7 +445,7 @@ export async function cleanupLearningAssetsAction(
 
   const page = await prisma.learningPage.findUnique({
     where: { id: pageId },
-    select: { status: true },
+    select: { status: true, bodyMarkdown: true },
   });
   if (!page) return { error: translate("errors.notFound") };
   if (page.status === "PUBLISHED" && !canManage) {
@@ -456,7 +456,12 @@ export async function cleanupLearningAssetsAction(
   if (typeof currentBody !== "string") {
     return { error: translate("errors.invalid") };
   }
-  const assets = await listUnusedLearningAssets(pageId, currentBody);
+  const [unusedNow, unusedSaved] = await Promise.all([
+    listUnusedLearningAssets(pageId, currentBody),
+    listUnusedLearningAssets(pageId, page.bodyMarkdown),
+  ]);
+  const unusedNowIds = new Set(unusedNow.map((asset) => asset.id));
+  const assets = unusedSaved.filter((asset) => unusedNowIds.has(asset.id));
   if (assets.length === 0) {
     return { ok: true, message: translate("cleanupNone") };
   }

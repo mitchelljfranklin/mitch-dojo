@@ -65,4 +65,34 @@ test.describe("filter hardening", () => {
     await expectPageRendered(page);
     await expect(page.getByText("E2E Attend Kid").first()).toBeVisible();
   });
+
+  test("client list search stays in sync with the URL", async ({ page }) => {
+    await signIn(page);
+    await page.goto("/admin/locations?q=main");
+    const search = page.locator("#locations-search");
+    await expect(search).toHaveValue("main");
+
+    await search.fill("no-such-location");
+    await expect(page).toHaveURL(/q=no-such-location/);
+
+    await search.fill("");
+    await expect(page).not.toHaveURL(/q=/);
+    await expect(search).toHaveValue("");
+  });
+
+  test("manager sheet close returns focus to its trigger", async ({ page }) => {
+    await signIn(page);
+    await page.goto("/admin/locations");
+    const trigger = page.getByRole("button", { name: "New location" });
+
+    await trigger.click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await page.getByRole("button", { name: "Cancel" }).click();
+    await expect(trigger).toBeFocused();
+
+    await trigger.click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(trigger).toBeFocused();
+  });
 });

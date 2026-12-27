@@ -288,6 +288,14 @@ async function resolveEntityNames(
               `${record.student.firstName} ${record.student.lastName} — ${record.beltName}`,
             );
           }
+        } else if (type === "Incident") {
+          const incidents = await prisma.incident.findMany({
+            where: { id: { in: uniqueIds } },
+            select: { id: true, title: true },
+          });
+          for (const incident of incidents) {
+            map.set(incident.id, incident.title);
+          }
         } else if (type === "Setting") {
           // Settings saves log the tab key as entityId (e.g. "general",
           // "operations") — the key itself is the readable name.

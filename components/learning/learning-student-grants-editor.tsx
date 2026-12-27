@@ -4,8 +4,8 @@ import { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 
 import { Checkbox } from "@/components/ui/checkbox";
+import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 
 type StudentOption = {
   id: string;
@@ -51,7 +51,7 @@ export function LearningStudentGrantsEditor({
         value={JSON.stringify([...selected])}
       />
       <div className="flex flex-col gap-1">
-        <Label>{translate("grantsTitle")}</Label>
+        <h2 className="text-sm font-medium">{translate("grantsTitle")}</h2>
         <p className="text-muted-foreground text-xs">
           {translate("grantsDescription")}
         </p>
@@ -62,13 +62,15 @@ export function LearningStudentGrantsEditor({
         {selected.size === 0 ? ` · ${translate("grantsEmpty")}` : ""}
       </p>
 
-      <Input
-        value={filter}
-        onChange={(event) => setFilter(event.target.value)}
-        dir="auto"
-        placeholder={translate("grantsFilter")}
-        aria-label={translate("grantsFilter")}
-      />
+      <FormField label={translate("grantsFilter")} htmlFor="grants-filter">
+        <Input
+          id="grants-filter"
+          value={filter}
+          onChange={(event) => setFilter(event.target.value)}
+          dir="auto"
+          placeholder={translate("grantsFilter")}
+        />
+      </FormField>
 
       <ul className="max-h-64 divide-y overflow-y-auto rounded-md border">
         {visibleStudents.length === 0 ? (

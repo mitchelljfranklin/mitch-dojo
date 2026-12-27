@@ -33,6 +33,7 @@ import {
   validateMagicBytes,
 } from "@/lib/upload-validation";
 import { parseCsvWithHeaders } from "@/lib/csv-parser";
+import { studentImportIssueKey } from "@/lib/imports/csv-errors";
 import {
   studentSchema,
   studentImportSchema,
@@ -57,29 +58,10 @@ type TranslateError = (key: string) => string;
 // Zod stops at the first issue for these single-field rules; map its path to a
 // specific translated message so the form can say what is actually missing.
 function studentIssueMessage(
-  issue: { path: readonly PropertyKey[]; message: string },
+  issue: { path: readonly PropertyKey[]; message: string; code?: string },
   translate: TranslateError,
 ): string {
-  const field = issue.path[0];
-  switch (field) {
-    case "firstName":
-      return translate("firstNameRequired");
-    case "lastName":
-      return translate("lastNameRequired");
-    case "email":
-    case "guardianEmail":
-      return translate("emailInvalid");
-    case "locationIds":
-      return translate("locationRequired");
-    case "primaryLocationId":
-      return issue.message.includes("one of the assigned locations")
-        ? translate("primaryMismatch")
-        : translate("primaryRequired");
-    case "disciplineIds":
-      return translate("disciplineRequired");
-    default:
-      return translate("invalid");
-  }
+  return translate(studentImportIssueKey(issue));
 }
 
 function studentValidationError(
@@ -451,12 +433,22 @@ export type StudentsImportState =
   | { ok: false; error: string }
   | undefined;
 
+function studentImportIssueMessage(
+  issue:
+    | { path: readonly PropertyKey[]; message: string; code?: string }
+    | undefined,
+  translateErrors: (key: string) => string,
+): string {
+  return translateErrors(studentImportIssueKey(issue));
+}
+
 export async function importStudentsAction(
   previousState: StudentsImportState,
   formData: FormData,
 ): Promise<StudentsImportState> {
   const actor = await requirePermission(PERMISSIONS.STUDENTS_CREATE);
   const translate = await getTranslations("Students.import");
+  const translateErrors = await getTranslations("Students.errors");
 
   const file = formData.get("file");
   if (!(file instanceof File) || file.size === 0) {
@@ -518,7 +510,10 @@ export async function importStudentsAction(
       rowErrors.push(
         translate("row", {
           row: i + 2,
-          message: parsedRow.error.issues[0]?.message ?? "invalid",
+          message: studentImportIssueMessage(
+            parsedRow.error.issues[0],
+            translateErrors,
+          ),
         }),
       );
       continue;
@@ -577,7 +572,10 @@ export async function importStudentsAction(
       rowErrors.push(
         translate("row", {
           row: i + 2,
-          message: input.error.issues[0]?.message ?? "invalid",
+          message: studentImportIssueMessage(
+            input.error.issues[0],
+            translateErrors,
+          ),
         }),
       );
       continue;

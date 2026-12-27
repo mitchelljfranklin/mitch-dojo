@@ -49,7 +49,8 @@
     "profileDescription": "프로필을 로드할 수 없습니다. 다시 시도하거나 지원팀에 문의하세요.",
     "tryAgain": "다시 시도하세요",
     "notFoundDescription": "찾으시는 페이지가 존재하지 않거나 이동되었습니다.",
-    "backToDashboard": "대시보드로 돌아가기"
+    "backToDashboard": "대시보드로 돌아가기",
+    "reference": "오류 참조: {digest}"
   },
   "Email": {
     "learnerInviteSubject": "{appName} 학습 계정 설정",
@@ -944,7 +945,11 @@
       "studentAmbiguous": "열 {row}: 학생 이름이 여러 학생과 일치합니다.",
       "studentLocation": "열 {row}: 학생이 이 강좌 위치에 없습니다.",
       "imported": "가져온 교육: {imported} ({skipped} 이미 녹음되었습니다).",
-      "none": "출석을 가져오지 않았습니다. 첫 번째 오류: {error}"
+      "none": "출석을 가져오지 않았습니다. 첫 번째 오류: {error}",
+      "dateRequired": "날짜는 필수입니다.",
+      "dateInvalid": "유효한 날짜(YYYY-MM-DD)를 입력하세요.",
+      "courseRequired": "과정은 필수입니다.",
+      "invalidValue": "값을 확인한 후 다시 시도하세요."
     }
   },
   "Belts": {
@@ -1141,7 +1146,11 @@
       "studentAmbiguous": "열 {row}: 학생 이름이 여러 학생과 일치합니다.",
       "studentLocation": "열 {row}: 학생이 이 위치에 없습니다.",
       "imported": "가져온 프로모션: {created} ({skipped} 중복은 건너뛰었습니다).",
-      "none": "가져온 프로모션이 없습니다. 첫 번째 오류: {error}"
+      "none": "가져온 프로모션이 없습니다. 첫 번째 오류: {error}",
+      "beltRequired": "띠는 필수입니다.",
+      "dateRequired": "수여 날짜는 필수입니다.",
+      "dateInvalid": "유효한 날짜(YYYY-MM-DD)를 입력하세요.",
+      "invalidValue": "값을 확인한 후 다시 시도하세요."
     },
     "created": "규율이 만들어졌습니다.",
     "beltAdded": "벨트 레벨이 추가되었습니다.",
@@ -1505,7 +1514,10 @@
       "created": "트레이너가 생성되었습니다.",
       "updated": "트레이너가 업데이트되었습니다.",
       "invalid": "트레이너 세부정보를 확인하고 다시 시도하세요.",
-      "duplicate": "해당 이메일 또는 연결된 계정은 이미 사용 중입니다."
+      "duplicate": "해당 이메일 또는 연결된 계정은 이미 사용 중입니다.",
+      "loadingAccounts": "직원 계정을 불러오는 중…",
+      "accountsError": "연결할 직원 계정을 불러오지 못했습니다.",
+      "retry": "다시 시도"
     },
     "verifications": {
       "status": {
@@ -1811,7 +1823,9 @@
         "verificationRecipients": "대체 수신자(쉼표로 구분된 이메일)",
         "verificationRecipientsHint": "트레이너의 기록에 이메일이 없을 때 사용됩니다. 자격 증명이 만료되었거나 곧 만료되는 동안 미리 알림이 매주 반복됩니다.",
         "saving": "절약...",
-        "save": "통신 설정 저장"
+        "save": "통신 설정 저장",
+        "staffRecipientsPlaceholder": "sensei@example.com, owner@example.com",
+        "verificationRecipientsPlaceholder": "office@example.com"
       },
       "errors": {
         "invalid": "통신 설정을 확인하고 다시 시도하십시오.",
@@ -1906,7 +1920,8 @@
         "sampleSent": "샘플 알림이 전송되었습니다.",
         "invalidRecipient": "유효한 수신자 이메일 주소를 입력하세요.",
         "sampleFailed": "보내기 실패 — 이메일 로그를 확인하세요. 가장 일반적인 원인: SMTP가 구성되지 않았습니다."
-      }
+      },
+      "recipientPlaceholder": "office@example.com"
     },
     "campaigns": {
       "metaTitle": "[object Object] — 캠페인",
@@ -2379,7 +2394,8 @@
         "generating": "생성 중…",
         "regenerate": "URL 재생성",
         "generate": "URL 생성",
-        "sensitive": "민감"
+        "sensitive": "민감",
+        "displayNamePlaceholder": "Okta"
       },
       "sessions": {
         "loginRateLimit": "로그인 속도 제한(분당)",

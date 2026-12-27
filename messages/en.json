@@ -49,7 +49,8 @@
     "profileDescription": "Your profile could not be loaded. Please try again or contact support.",
     "tryAgain": "Try again",
     "notFoundDescription": "The page you are looking for does not exist or has been moved.",
-    "backToDashboard": "Back to dashboard"
+    "backToDashboard": "Back to dashboard",
+    "reference": "Error reference: {digest}"
   },
   "Email": {
     "learnerInviteSubject": "Set up your {appName} learning account",
@@ -944,7 +945,11 @@
       "studentAmbiguous": "Row {row}: student name matches several students.",
       "studentLocation": "Row {row}: student is not at this course's location.",
       "imported": "Imported trainings: {imported} ({skipped} already recorded).",
-      "none": "No attendance imported. First error: {error}"
+      "none": "No attendance imported. First error: {error}",
+      "dateRequired": "Date is required.",
+      "dateInvalid": "Enter a valid date (YYYY-MM-DD).",
+      "courseRequired": "Course is required.",
+      "invalidValue": "Check the value and try again."
     }
   },
   "Belts": {
@@ -1141,7 +1146,11 @@
       "studentAmbiguous": "Row {row}: student name matches several students.",
       "studentLocation": "Row {row}: student is not at this location.",
       "imported": "Imported promotions: {created} ({skipped} duplicates skipped).",
-      "none": "No promotions imported. First error: {error}"
+      "none": "No promotions imported. First error: {error}",
+      "beltRequired": "Belt is required.",
+      "dateRequired": "Award date is required.",
+      "dateInvalid": "Enter a valid date (YYYY-MM-DD).",
+      "invalidValue": "Check the value and try again."
     },
     "created": "Discipline created.",
     "beltAdded": "Belt level added.",
@@ -1505,7 +1514,10 @@
       "created": "Trainer created.",
       "updated": "Trainer updated.",
       "invalid": "Check the trainer details and try again.",
-      "duplicate": "That email or linked account is already in use."
+      "duplicate": "That email or linked account is already in use.",
+      "loadingAccounts": "Loading staff accounts…",
+      "accountsError": "Could not load staff accounts to link.",
+      "retry": "Retry"
     },
     "verifications": {
       "status": {
@@ -1811,7 +1823,9 @@
         "verificationRecipients": "Fallback recipients (comma-separated emails)",
         "verificationRecipientsHint": "Used when a trainer has no email on their record. Reminders repeat weekly while a credential stays expired or expiring.",
         "saving": "Saving...",
-        "save": "Save communication settings"
+        "save": "Save communication settings",
+        "staffRecipientsPlaceholder": "sensei@example.com, owner@example.com",
+        "verificationRecipientsPlaceholder": "office@example.com"
       },
       "errors": {
         "invalid": "Check the communication settings and try again.",
@@ -1906,7 +1920,8 @@
         "sampleSent": "Sample reminder sent.",
         "invalidRecipient": "Enter a valid recipient email address.",
         "sampleFailed": "Send failed — check the email log. Most common cause: SMTP not configured."
-      }
+      },
+      "recipientPlaceholder": "office@example.com"
     },
     "campaigns": {
       "metaTitle": "Admin — Campaigns",
@@ -2379,7 +2394,8 @@
         "generating": "Generating…",
         "regenerate": "Regenerate URL",
         "generate": "Generate URL",
-        "sensitive": "Sensitive"
+        "sensitive": "Sensitive",
+        "displayNamePlaceholder": "Okta"
       },
       "sessions": {
         "loginRateLimit": "Login rate limit (per minute)",
