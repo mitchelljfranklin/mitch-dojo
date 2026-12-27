@@ -308,12 +308,10 @@ export async function getRevenueReport(
     Date.UTC(now.getFullYear(), now.getMonth() - (months - 1), 1),
   );
   const rangeEnd = new Date(Date.UTC(now.getFullYear(), now.getMonth() + 1, 1));
-  const queryStart = new Date(rangeStart.getTime() - 86_400_000);
-  const queryEnd = new Date(rangeEnd.getTime() + 86_400_000);
 
   const [payments, activeEnrollments] = await Promise.all([
     prisma.payment.findMany({
-      where: { paidAt: { gte: queryStart, lt: queryEnd } },
+      where: { paidAt: { gte: rangeStart, lt: rangeEnd } },
       select: {
         amountCents: true,
         invoice: {

@@ -10,7 +10,7 @@ The action vocabulary is fixed (`AUDIT_ACTIONS`) — every entry is a known, typ
 
 ## Using the log
 
-Filter by user, action, entity, and date. The log is append-only — entries can't be edited or removed from the UI.
+Filter by user, action, entity, and date. The log is append-only — entries can't be edited or removed from the UI. Use **Export** to download the current page or all filtered results as a UTF-8 CSV.
 
 ## Retention
 

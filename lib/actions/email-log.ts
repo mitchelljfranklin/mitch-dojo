@@ -9,7 +9,7 @@ import { sendEmail, sendTestEmail } from "@/lib/email/mailer";
 import { createPortalLink } from "@/lib/db/portal";
 import { getOrganizationSettings } from "@/lib/settings";
 import { env } from "@/lib/env";
-import { formatDate } from "@/lib/utils";
+import { formatDateUtc } from "@/lib/utils";
 import { getTranslations } from "next-intl/server";
 
 export type EmailRetryState =
@@ -158,7 +158,7 @@ async function regenerateTokens(
     return {
       studentName: `${student.firstName} ${student.lastName}`,
       className: session.course.name,
-      classTime: `${formatDate(session.date, locale)} ${atLabel} ${session.startTime}`,
+      classTime: `${formatDateUtc(session.date, locale)} ${atLabel} ${session.startTime}`,
       appName,
     };
   }
@@ -180,7 +180,7 @@ async function regenerateTokens(
     return {
       studentName: `${invoice.student.firstName} ${invoice.student.lastName}`,
       invoiceNumber: String(invoice.number),
-      dueDate: formatDate(invoice.dueDate, locale),
+      dueDate: formatDateUtc(invoice.dueDate, locale),
       appName,
     };
   }

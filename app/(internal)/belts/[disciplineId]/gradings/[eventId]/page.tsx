@@ -205,56 +205,66 @@ export default async function GradingEventPage({
                           </SubmitButton>
                         </form>
                       ) : null}
-                      {row.outcome !== "ABSENT" ? (
-                        <form action={recordGradingOutcomeAction}>
-                          <input
-                            type="hidden"
-                            name="eventId"
-                            value={event.id}
-                          />
-                          <input
-                            type="hidden"
-                            name="studentId"
-                            value={row.student.id}
-                          />
-                          <input type="hidden" name="outcome" value="ABSENT" />
-                          <SubmitButton
-                            type="submit"
-                            size="sm"
-                            variant="ghost"
-                            icon={<X aria-hidden="true" className="size-4" />}
-                          >
-                            {translateEvent("absent")}
-                          </SubmitButton>
-                        </form>
-                      ) : (
-                        <form action={recordGradingOutcomeAction}>
-                          <input
-                            type="hidden"
-                            name="eventId"
-                            value={event.id}
-                          />
-                          <input
-                            type="hidden"
-                            name="studentId"
-                            value={row.student.id}
-                          />
-                          <input type="hidden" name="outcome" value="PENDING" />
-                          <SubmitButton
-                            type="submit"
-                            size="sm"
-                            variant="ghost"
-                            icon={
-                              <RotateCcw
-                                aria-hidden="true"
-                                className="size-4"
-                              />
-                            }
-                          >
-                            {translateEvent("reset")}
-                          </SubmitButton>
-                        </form>
-                      )}
+                      {row.outcome !== "PROMOTED" ? (
+                        row.outcome !== "ABSENT" ? (
+                          <form action={recordGradingOutcomeAction}>
+                            <input
+                              type="hidden"
+                              name="eventId"
+                              value={event.id}
+                            />
+                            <input
+                              type="hidden"
+                              name="studentId"
+                              value={row.student.id}
+                            />
+                            <input
+                              type="hidden"
+                              name="outcome"
+                              value="ABSENT"
+                            />
+                            <SubmitButton
+                              type="submit"
+                              size="sm"
+                              variant="ghost"
+                              icon={<X aria-hidden="true" className="size-4" />}
+                            >
+                              {translateEvent("absent")}
+                            </SubmitButton>
+                          </form>
+                        ) : (
+                          <form action={recordGradingOutcomeAction}>
+                            <input
+                              type="hidden"
+                              name="eventId"
+                              value={event.id}
+                            />
+                            <input
+                              type="hidden"
+                              name="studentId"
+                              value={row.student.id}
+                            />
+                            <input
+                              type="hidden"
+                              name="outcome"
+                              value="PENDING"
+                            />
+                            <SubmitButton
+                              type="submit"
+                              size="sm"
+                              variant="ghost"
+                              icon={
+                                <RotateCcw
+                                  aria-hidden="true"
+                                  className="size-4"
+                                />
+                              }
+                            >
+                              {translateEvent("reset")}
+                            </SubmitButton>
+                          </form>
+                        )
+                      ) : null}
                     </>
                   ) : null}
                 </div>

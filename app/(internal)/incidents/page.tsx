@@ -6,6 +6,7 @@ import {
   ExternalLink,
   FolderOpen,
   List,
+  RotateCcw,
   ShieldAlert,
 } from "lucide-react";
 
@@ -132,9 +133,21 @@ export default async function IncidentsPage({
         {incidents.length === 0 ? (
           <EmptyState
             icon="incidents"
-            title={translate("empty")}
+            title={
+              statusFilter ? translate("emptyFiltered") : translate("empty")
+            }
             description=""
             compact
+            action={
+              statusFilter ? (
+                <Button asChild size="sm" variant="outline">
+                  <Link href="/incidents">
+                    <RotateCcw aria-hidden="true" className="size-4" />
+                    {translate("filters.all")}
+                  </Link>
+                </Button>
+              ) : undefined
+            }
           />
         ) : (
           <TableFrame embedded>

@@ -1,4 +1,8 @@
 import { prisma } from "@/lib/prisma";
+import {
+  calendarDateUtcStart,
+  localCalendarDateIso,
+} from "@/lib/calendar-date";
 
 // Learner schedule derivation (Phase 3). There is no per-course enrollment:
 // a learner follows every active course in the disciplines they train at the
@@ -120,8 +124,7 @@ async function loadUpcomingSessions(
   const limit = options.limit ?? DEFAULT_UPCOMING_LIMIT;
 
   const now = options.now ?? new Date();
-  const today = new Date(now);
-  today.setUTCHours(0, 0, 0, 0);
+  const today = calendarDateUtcStart(localCalendarDateIso(now));
   const horizon = new Date(today);
   horizon.setUTCDate(horizon.getUTCDate() + days);
 

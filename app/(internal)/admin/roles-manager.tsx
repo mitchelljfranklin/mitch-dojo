@@ -252,7 +252,9 @@ function RoleEditorSheet({
               id="role-name"
               name="name"
               defaultValue={role?.name ?? ""}
-              disabled={nameLocked}
+              readOnly={nameLocked}
+              aria-readonly={nameLocked || undefined}
+              className={nameLocked ? "text-muted-foreground" : undefined}
               maxLength={50}
               required
             />

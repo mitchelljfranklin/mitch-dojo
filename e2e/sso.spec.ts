@@ -56,8 +56,9 @@ test.describe("sso login page", () => {
 
     await page.goto("/login");
     await expect(
-      page.getByRole("heading", { name: "My Dojo", level: 1 }),
+      page.getByRole("heading", { name: "Sign in", level: 1 }),
     ).toBeVisible();
+    await expect(page.getByText("My Dojo", { exact: true })).toBeVisible();
     const ssoButton = page.getByRole("button", { name: "Sign in with Google" });
     await expect(ssoButton).toBeVisible();
     // Local form still present while local auth is not disabled

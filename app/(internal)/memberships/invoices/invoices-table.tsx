@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useActionState } from "react";
 import Link from "next/link";
 import { useFormatter, useTranslations } from "next-intl";
@@ -85,6 +85,8 @@ export function InvoicesTable({
   const translate = useTranslations("Memberships.invoices");
   const formatter = useFormatter();
   const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [bulkSucceeded, setBulkSucceeded] = useState(false);
+  const markBulkSucceeded = useCallback(() => setBulkSucceeded(true), []);
   const {
     open: sheetOpen,
     setOpen: setSheetOpen,
@@ -255,7 +257,16 @@ export function InvoicesTable({
         </TableBody>
       </Table>
 
-      <Sheet open={sheetOpen} onOpenChange={onSheetOpenChange}>
+      <Sheet
+        open={sheetOpen}
+        onOpenChange={(next) => {
+          if (!next) {
+            if (bulkSucceeded) setSelected(new Set());
+            setBulkSucceeded(false);
+          }
+          onSheetOpenChange(next);
+        }}
+      >
         <SheetContent className="w-full overflow-y-auto sm:max-w-md">
           <SheetHeader>
             <SheetTitle>{translate("bulk.title")}</SheetTitle>
@@ -264,8 +275,10 @@ export function InvoicesTable({
           <BulkPaymentForm
             key={`${sheetOpen ? "open" : "closed"}:${[...selected].sort().join(",")}`}
             selectedIds={[...selected]}
+            onSuccess={markBulkSucceeded}
             onDone={() => {
               setSelected(new Set());
+              setBulkSucceeded(false);
               closeSheet();
             }}
             onCancel={closeSheet}
@@ -278,10 +291,12 @@ export function InvoicesTable({
 
 function BulkPaymentForm({
   selectedIds,
+  onSuccess,
   onDone,
   onCancel,
 }: {
   selectedIds: string[];
+  onSuccess: () => void;
   onDone: () => void;
   onCancel: () => void;
 }) {
@@ -292,6 +307,10 @@ function BulkPaymentForm({
   >(recordBulkPaymentsAction, undefined);
   useActionFeedback(state);
   const saved = state !== undefined && "ok" in state && state.ok;
+
+  useEffect(() => {
+    if (saved) onSuccess();
+  }, [saved, onSuccess]);
 
   return (
     <ActionForm action={formAction} className="flex flex-1 flex-col gap-4 px-4">

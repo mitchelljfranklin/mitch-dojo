@@ -151,10 +151,15 @@ export async function submitBookingAction(formData: FormData): Promise<void> {
       locale: organization.defaultLocale,
       namespace: "Email",
     });
+    const confirmedDate = result.sessionDate ?? (sessionDate || null);
+    const confirmedStartTime =
+      result.sessionStartTime ?? (sessionStartTime || null);
+    const confirmedCourseName =
+      result.sessionCourseName ?? (sessionCourseName || null);
     const classTime =
       formatClassTime(
-        sessionDate || null,
-        sessionStartTime || null,
+        confirmedDate,
+        confirmedStartTime,
         translate("at"),
         organization.defaultLocale,
       ) ?? translate("booking.chosenClass");
@@ -166,7 +171,7 @@ export async function submitBookingAction(formData: FormData): Promise<void> {
           appName: organization.name,
           studentName:
             `${parsed.data.firstName} ${parsed.data.lastName}`.trim(),
-          className: sessionCourseName || translate("booking.trialClass"),
+          className: confirmedCourseName || translate("booking.trialClass"),
           classTime,
         },
         { assessmentId: `booking:${result.studentId}` },

@@ -57,7 +57,12 @@ export default async function LearnerLoginPage({
 }: LoginPageProps) {
   const session = await getLearnerSession();
   const query = await searchParams;
-  const next = query.next ?? "";
+  const rawNext = query.next ?? "";
+  const next =
+    (rawNext.startsWith("/learn") || rawNext.startsWith("/portal")) &&
+    !rawNext.startsWith("//")
+      ? rawNext
+      : "";
 
   if (session && !next) {
     redirect("/learn");

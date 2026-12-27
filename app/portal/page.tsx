@@ -210,7 +210,7 @@ export default async function PortalPage({ searchParams }: PortalPageProps) {
           icon={UserRound}
           title={fullName}
           description={translate("memberSince", {
-            date: formatDay(student.joinedAt),
+            date: formatLocalDay(student.joinedAt),
           })}
           meta={
             <div className="flex flex-wrap items-center gap-2">

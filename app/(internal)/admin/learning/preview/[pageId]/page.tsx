@@ -1,13 +1,11 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Eye, RefreshCw } from "lucide-react";
+import { Eye } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { PageHeader } from "@/components/page-header";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { FormField } from "@/components/ui/form-field";
 import { InfoCallout } from "@/components/info-callout";
 import { LockedPage } from "@/components/learning/locked-page";
 import { LearningScheduleView } from "@/components/learning/learning-schedule";
@@ -21,6 +19,8 @@ import {
   listPreviewStudents,
 } from "@/lib/db/learning";
 import { getLearnerSchedule } from "@/lib/db/schedule";
+
+import { PreviewStudentForm } from "./preview-student-form";
 
 export const dynamic = "force-dynamic";
 
@@ -104,32 +104,10 @@ export default async function LearningPreviewPage({
           </div>
         }
         actions={
-          <form method="get" className="flex items-end gap-2">
-            <FormField
-              label={translate("previewStudent")}
-              htmlFor="preview-student"
-            >
-              {(controlProps) => (
-                <select
-                  {...controlProps}
-                  name="studentId"
-                  dir="auto"
-                  defaultValue={selected?.id ?? ""}
-                  className="border-input bg-background focus-visible:border-ring focus-visible:ring-ring/50 h-8 max-w-48 rounded-md border px-2 text-sm outline-none focus-visible:ring-2"
-                >
-                  {students.map((student) => (
-                    <option key={student.id} value={student.id} dir="auto">
-                      {student.firstName} {student.lastName}
-                    </option>
-                  ))}
-                </select>
-              )}
-            </FormField>
-            <Button type="submit" size="sm" variant="outline">
-              <RefreshCw className="size-4" aria-hidden="true" />
-              {translate("previewUpdate")}
-            </Button>
-          </form>
+          <PreviewStudentForm
+            students={students}
+            selectedId={selected?.id ?? ""}
+          />
         }
       />
 

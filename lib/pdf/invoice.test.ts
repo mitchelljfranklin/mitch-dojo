@@ -33,14 +33,17 @@ describe("shapeInvoiceForPdf", () => {
   });
 
   it("marks OPEN invoices past their due date as overdue", () => {
-    const data = shapeInvoiceForPdf(BASE_INPUT, new Date("2026-09-16"));
+    const data = shapeInvoiceForPdf(
+      BASE_INPUT,
+      new Date(2026, 8, 16, 12, 0, 0),
+    );
     expect(data.isOverdue).toBe(true);
   });
 
   it("does not mark invoices due today as overdue", () => {
     const data = shapeInvoiceForPdf(
       BASE_INPUT,
-      new Date("2026-09-15T10:00:00"),
+      new Date(2026, 8, 15, 10, 0, 0),
     );
     expect(data.isOverdue).toBe(false);
   });
@@ -48,7 +51,7 @@ describe("shapeInvoiceForPdf", () => {
   it("never marks PAID invoices as overdue, even far past due", () => {
     const data = shapeInvoiceForPdf(
       { ...BASE_INPUT, status: "PAID" },
-      new Date("2026-12-01"),
+      new Date(2026, 11, 1, 12, 0, 0),
     );
     expect(data.isOverdue).toBe(false);
   });

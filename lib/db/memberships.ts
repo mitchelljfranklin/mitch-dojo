@@ -238,8 +238,7 @@ export async function enrollStudent(input: {
       studentId: input.studentId,
       planId: plan.id,
       startDate: input.startDate,
-      nextInvoiceDate:
-        plan.planType === "RECURRING" ? startOfToday(input.startDate) : null,
+      nextInvoiceDate: plan.planType === "RECURRING" ? input.startDate : null,
     },
   });
   return { outcome: "created" };
@@ -729,7 +728,7 @@ export async function generateDueInvoices(
   const { taxRatePercent, taxLabel } = await getMembershipsSettings();
   for (const enrollment of dueEnrollments) {
     const period = enrollment.plan.billingPeriod ?? "MONTHLY";
-    let cycleDate = startOfToday(enrollment.nextInvoiceDate ?? today);
+    let cycleDate = new Date(enrollment.nextInvoiceDate ?? today);
     let iterations = 0;
 
     // Attendance-gated plans bill only when the member trained since the

@@ -24,6 +24,7 @@ import {
   getAppearanceSettings,
   getEmailSettings,
   getStorageSettings,
+  getSsoSettings,
   updateOperationsSettings,
   updateOrganizationSettings,
   updateAppearanceSettings,
@@ -870,10 +871,21 @@ export async function saveSsoSettings(
   // Anti-lock-out guard: refusing to save SSO-only mode with zero fully
   // configured providers (the login page would ignore the flag, but the
   // setting should never silently diverge from reality).
+  const existingSso = await getSsoSettings();
   const anyProviderReady =
-    (update.entraIdEnabled && update.entraIdClientId) ||
-    (update.googleEnabled && update.googleClientId) ||
-    (update.oidcEnabled && update.oidcIssuer && update.oidcClientId);
+    (update.entraIdEnabled &&
+      update.entraIdClientId &&
+      (existingSso.entraIdSecretConfigured ||
+        update.entraIdClientSecret.trim().length > 0)) ||
+    (update.googleEnabled &&
+      update.googleClientId &&
+      (existingSso.googleSecretConfigured ||
+        update.googleClientSecret.trim().length > 0)) ||
+    (update.oidcEnabled &&
+      update.oidcIssuer &&
+      update.oidcClientId &&
+      (existingSso.oidcSecretConfigured ||
+        update.oidcClientSecret.trim().length > 0));
   if (update.disableLocalAuth && !anyProviderReady) {
     return {
       ok: false,

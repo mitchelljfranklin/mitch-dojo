@@ -1541,7 +1541,8 @@
       "fileContent": "Le contenu du fichier ne correspond pas à son extension.",
       "invalid": "Vérifiez les détails de la vérification et réessayez.",
       "loadError": "Impossible de charger les vérifications.",
-      "retry": "Réessayer"
+      "retry": "Réessayer",
+      "downloadDocument": "Document"
     }
   },
   "Compliance": {
@@ -1640,7 +1641,8 @@
       "yes": "Oui",
       "no": "Non",
       "actions": "Mesures prises"
-    }
+    },
+    "emptyFiltered": "Aucun incident ne correspond à ce filtre."
   },
   "Analytics": {
     "metaTitle": "Analyses",
@@ -3450,7 +3452,8 @@
       "rateLimited": "Trop de tentatives : veuillez patienter un moment et réessayer.",
       "expired": "Le lien de votre portail a expiré – demandez-nous en un nouveau.",
       "invalid": "Vérifiez les détails et réessayez.",
-      "saved": "Coordonnées enregistrées."
+      "saved": "Coordonnées enregistrées.",
+      "emailTaken": "Cet e-mail est déjà utilisé."
     },
     "preferences": {
       "pause": "Suspendre les e-mails non essentiels (rappels de cours, anniversaires, accords)",

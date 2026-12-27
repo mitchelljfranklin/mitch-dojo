@@ -307,6 +307,7 @@ describe.skipIf(!hasTestDatabase)("website booking", () => {
   it("records the booked class date as the follow-up anchor", async () => {
     const bookedFor = new Date();
     bookedFor.setUTCHours(0, 0, 0, 0);
+    bookedFor.setUTCDate(bookedFor.getUTCDate() + 1);
     const anchorCourse = await prisma.course.create({
       data: { name: `Anchor Course ${suffix}`, locationId, disciplineId },
     });

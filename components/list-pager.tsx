@@ -20,6 +20,7 @@ export function ListPager({
   return (
     <div className="flex items-center gap-1">
       <Button
+        type="button"
         variant="outline"
         size="sm"
         aria-label={translate("previous")}
@@ -29,6 +30,7 @@ export function ListPager({
         <ChevronLeft className="size-4 rtl:rotate-180" aria-hidden="true" />
       </Button>
       <Button
+        type="button"
         variant="outline"
         size="sm"
         aria-label={translate("next")}

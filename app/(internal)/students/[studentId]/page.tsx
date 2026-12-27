@@ -709,7 +709,7 @@ export default async function StudentDetailPage({
                           <span className="text-muted-foreground text-xs">
                             {enrollment.status === "ACTIVE"
                               ? `${translateDetail("since", {
-                                  date: localDay(enrollment.startDate),
+                                  date: formatDay(enrollment.startDate),
                                 })}${
                                   enrollment.nextInvoiceDate
                                     ? ` · ${translateDetail("nextInvoice", {
@@ -728,7 +728,7 @@ export default async function StudentDetailPage({
                                   })}${enrollment.resumeAt ? ` · ${translateDetail("resumes", { date: formatDay(enrollment.resumeAt) })}` : ""}${enrollment.pauseReason ? ` · ${enrollment.pauseReason}` : ""}`
                                 : translateDetail("endedOn", {
                                     date: enrollment.endDate
-                                      ? localDay(enrollment.endDate)
+                                      ? formatDay(enrollment.endDate)
                                       : "",
                                   })}
                           </span>

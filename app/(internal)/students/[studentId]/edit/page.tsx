@@ -46,6 +46,10 @@ export default async function EditStudentPage({
   if (!student) {
     notFound();
   }
+  const canViewMedical = hasPermission(
+    user.permissions,
+    PERMISSIONS.STUDENTS_MEDICAL,
+  );
 
   return (
     <div className="flex flex-col gap-6">
@@ -74,10 +78,7 @@ export default async function EditStudentPage({
             households={households}
             defaultCountry={organization.defaultCountry}
             submitLabel={translate("form.save")}
-            canViewMedical={hasPermission(
-              user.permissions,
-              PERMISSIONS.STUDENTS_MEDICAL,
-            )}
+            canViewMedical={canViewMedical}
             values={{
               firstName: student.firstName,
               lastName: student.lastName,
@@ -92,9 +93,15 @@ export default async function EditStudentPage({
               guardianEmail: student.guardianEmail ?? "",
               guardianPhone: student.guardianPhone ?? "",
               guardianRelationship: student.guardianRelationship ?? "",
-              medicalMedications: student.medicalMedications ?? "",
-              medicalConditions: student.medicalConditions ?? "",
-              medicalInjuries: student.medicalInjuries ?? "",
+              medicalMedications: canViewMedical
+                ? (student.medicalMedications ?? "")
+                : "",
+              medicalConditions: canViewMedical
+                ? (student.medicalConditions ?? "")
+                : "",
+              medicalInjuries: canViewMedical
+                ? (student.medicalInjuries ?? "")
+                : "",
               status: student.status,
               notes: student.notes ?? "",
               photoKey: student.photoKey,

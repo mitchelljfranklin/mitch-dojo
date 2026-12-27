@@ -1,5 +1,9 @@
 import { Document, Page, Text, View } from "@react-pdf/renderer";
 
+import {
+  calendarDateUtcStart,
+  localCalendarDateIso,
+} from "@/lib/calendar-date";
 import { formatMoney, formatDate, formatDateUtc } from "@/lib/utils";
 
 import { PdfBrandHeader, pdfStyles, type PdfBrand } from "./brand";
@@ -58,17 +62,11 @@ export function shapeInvoiceForPdf(
     0,
   );
   const balanceCents = totalCents - paidCents;
+  const today = calendarDateUtcStart(localCalendarDateIso(now));
   const isOverdue =
-    input.status === "OPEN" &&
-    input.dueDate.getTime() < startOfToday(now).getTime();
+    input.status === "OPEN" && input.dueDate.getTime() < today.getTime();
 
   return { ...input, totalCents, paidCents, balanceCents, isOverdue };
-}
-
-function startOfToday(now: Date): Date {
-  const date = new Date(now);
-  date.setHours(0, 0, 0, 0);
-  return date;
 }
 
 const CELL_DESC = { flex: 1 };
@@ -124,7 +122,7 @@ export function InvoicePdfDocument({
           <View style={{ alignItems: "flex-end" }}>
             <Text>
               {labels.issued}: {formatDateUtc(data.issueDate, labels.locale)} ·{" "}
-              {labels.due}: {formatDate(data.dueDate, labels.locale)}
+              {labels.due}: {formatDateUtc(data.dueDate, labels.locale)}
             </Text>
             <Text
               style={{
@@ -187,7 +185,7 @@ export function InvoicePdfDocument({
             {data.payments.map((payment, index) => (
               <View key={index} style={pdfStyles.tableRow} wrap={false}>
                 <Text style={CELL_DESC}>
-                  {formatDate(payment.paidAt, labels.locale)}
+                  {formatDateUtc(payment.paidAt, labels.locale)}
                 </Text>
                 <Text style={CELL_DESC}>
                   {paymentMethodLabel(payment.method, labels.paymentMethods)}

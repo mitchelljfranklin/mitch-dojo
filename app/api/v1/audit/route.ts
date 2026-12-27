@@ -1,0 +1,43 @@
+import { requirePermission } from "@/lib/auth";
+import { PERMISSIONS } from "@/lib/permissions";
+import { exportAuditLogs } from "@/lib/db/audit";
+import { AUDIT_ACTION_LABELS } from "@/lib/db/audit-types";
+import { csvEscape } from "@/lib/utils";
+
+const COLUMNS = ["Date", "User", "Action", "Entity", "ID"];
+
+export async function GET(request: Request) {
+  await requirePermission(PERMISSIONS.AUDIT_VIEW);
+
+  const params = new URL(request.url).searchParams;
+  const entries = await exportAuditLogs({
+    action: params.get("action") ?? undefined,
+    userId: params.get("userId") ?? undefined,
+    fromDate: params.get("fromDate") ?? undefined,
+    toDate: params.get("toDate") ?? undefined,
+  });
+
+  const lines = [COLUMNS.map(csvEscape).join(",")];
+  for (const entry of entries) {
+    lines.push(
+      [
+        entry.createdAt.toISOString(),
+        entry.user.name,
+        AUDIT_ACTION_LABELS[entry.action] ?? entry.action,
+        entry.entityType ?? "",
+        entry.entityId ?? "",
+      ]
+        .map(csvEscape)
+        .join(","),
+    );
+  }
+
+  const csv = "\uFEFF" + lines.join("\r\n");
+  const date = new Date().toISOString().slice(0, 10);
+  return new Response(csv, {
+    headers: {
+      "Content-Type": "text/csv; charset=utf-8",
+      "Content-Disposition": `attachment; filename="audit-export-${date}.csv"`,
+    },
+  });
+}

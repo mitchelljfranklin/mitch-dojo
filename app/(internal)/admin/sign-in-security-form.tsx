@@ -4,7 +4,8 @@ import { useActionState } from "react";
 import { useTranslations } from "next-intl";
 import { Save } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
+import { ActionForm } from "@/components/action-form";
+import { SubmitButton } from "@/components/ui/submit-button";
 import { Input } from "@/components/ui/input";
 import { FormField } from "@/components/ui/form-field";
 import { saveSignInSecuritySettings } from "./actions";
@@ -31,7 +32,7 @@ export function SignInSecurityForm({
   useActionFeedback(state);
 
   return (
-    <form action={action} className="flex flex-col gap-6">
+    <ActionForm action={action} className="flex flex-col gap-6">
       <div className="grid gap-4 sm:grid-cols-2">
         <FormField
           label={translate("loginRateLimit")}
@@ -94,12 +95,27 @@ export function SignInSecurityForm({
         </FormField>
       </div>
 
+      {state && !state.ok ? (
+        <p className="text-destructive-text text-sm" role="alert">
+          {state.message}
+        </p>
+      ) : null}
+      {state && state.ok ? (
+        <p className="text-success-text text-sm" role="status">
+          {state.message}
+        </p>
+      ) : null}
       <div className="border-border/60 flex items-center justify-end gap-2 border-t pt-4">
-        <Button type="submit" disabled={isPending} size="sm">
-          <Save aria-hidden="true" className="size-4" />
+        <SubmitButton
+          type="submit"
+          pending={isPending}
+          disabled={isPending}
+          size="sm"
+          icon={<Save aria-hidden="true" className="size-4" />}
+        >
           {isPending ? translate("saving") : translate("save")}
-        </Button>
+        </SubmitButton>
       </div>
-    </form>
+    </ActionForm>
   );
 }

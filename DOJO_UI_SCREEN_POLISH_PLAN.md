@@ -162,3 +162,28 @@ and public/auth/learner/cross-cutting. Implemented and verified with
 - Rebuild local Docker image + recreate container; verify health and live
   screens for end-user validation.
 - Ensure `AGENTS.md` points to `STYLEGUIDE.md`; update docs/playbook/plan.
+
+### Final review resolution record
+Three independent final reviewers covered UI/a11y/i18n/RTL, workflows/data/
+security/tests, and remaining surfaces. Resolved before delivery:
+- Fixed server→client boundary on the learning preview picker (client
+  `PreviewStudentForm`), UTC-midnight analytics/PDF/enrollment/reminder/belt
+  date handling, billing-cycle/course horizon double-normalization, and PDF
+  overdue checks; added targeted tests and re-ran integration/e2e suites.
+- Fixed student photo removal semantics (state-driven hidden input, no
+  accidental submit), password resets after success, bulk invoice selection
+  cleanup, campaign audience reset, and per-action student bulk feedback.
+- Added audit CSV export route (`/api/v1/audit`), removed PHI from non-medical
+  editor props, made system-role names read-only (validated), fixed SSO
+  anti-lock-out secret guard and introduced `ActionForm` on SSO/sign-in forms.
+- Restricted email-log retry to supported types, added trainer verification
+  document download route + removal feedback, hardened learning uploads
+  (draft/manage authorization, magic-byte validation, nosniff, cleanup against
+  saved + submitted bodies), blocked closed/demoted grading mutations, and
+  validated booking sessions server-side (location/discipline/future/slot).
+- Fixed list pager submit defaults, learner next allowlist, incident filtered
+  empty + date displays, portal unique-email error, and DOM-order overrides.
+- Remaining low/medium items documented for future native cleanup: URL-synced
+  client filters, focus return on a few manager sheets, full FormField migration
+  of learning editor fields, hardcoded admin placeholders/global-error copy,
+  native review of machine-assisted locale strings.

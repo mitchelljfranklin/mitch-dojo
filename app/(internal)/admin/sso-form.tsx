@@ -4,6 +4,7 @@ import { type ComponentProps, type ReactNode, useActionState } from "react";
 import { useTranslations } from "next-intl";
 import { KeyRound, Save } from "lucide-react";
 
+import { ActionForm } from "@/components/action-form";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { CopyLink } from "@/components/copy-link";
@@ -12,6 +13,7 @@ import { Input } from "@/components/ui/input";
 import { FormField } from "@/components/ui/form-field";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
+import { SubmitButton } from "@/components/ui/submit-button";
 import {
   generateBreakGlassUrlAction,
   saveSsoSettings,
@@ -130,7 +132,7 @@ export function SsoForm(props: SsoFormProps) {
 
   return (
     <div className="flex flex-col gap-6">
-      <form action={action} className="flex flex-col gap-6">
+      <ActionForm action={action} className="flex flex-col gap-6">
         <div className="grid gap-4">
           <ProviderFields
             title={translate("titles.entra")}
@@ -243,13 +245,28 @@ export function SsoForm(props: SsoFormProps) {
           </div>
         </div>
 
+        {state?.ok === false ? (
+          <p className="text-destructive-text text-sm" role="alert">
+            {state.message}
+          </p>
+        ) : null}
+        {state?.ok === true ? (
+          <p className="text-success-text text-sm" role="status">
+            {state.message}
+          </p>
+        ) : null}
         <div className="border-border/60 flex items-center justify-end gap-2 border-t pt-4">
-          <Button type="submit" disabled={isPending} size="sm">
-            <Save aria-hidden="true" className="size-4" />
+          <SubmitButton
+            type="submit"
+            pending={isPending}
+            disabled={isPending}
+            size="sm"
+            icon={<Save aria-hidden="true" className="size-4" />}
+          >
             {isPending ? translate("saving") : translate("save")}
-          </Button>
+          </SubmitButton>
         </div>
-      </form>
+      </ActionForm>
 
       <div className="border-destructive/25 bg-destructive/5 flex flex-col gap-4 rounded-xl border p-4">
         <div className="flex flex-wrap items-start justify-between gap-3">
@@ -269,21 +286,25 @@ export function SsoForm(props: SsoFormProps) {
           </Badge>
         </div>
         <InfoCallout tone="warning">{translate("breakGlassHint")}</InfoCallout>
-        <form action={breakGlassAction} className="flex items-center gap-3">
-          <Button
+        <ActionForm
+          action={breakGlassAction}
+          className="flex items-center gap-3"
+        >
+          <SubmitButton
             type="submit"
             variant="outline"
             size="sm"
+            pending={breakGlassPending}
             disabled={breakGlassPending}
+            icon={<KeyRound aria-hidden="true" className="size-4" />}
           >
-            <KeyRound aria-hidden="true" className="size-4" />
             {breakGlassPending
               ? translate("generating")
               : breakGlassState?.ok
                 ? translate("regenerate")
                 : translate("generate")}
-          </Button>
-        </form>
+          </SubmitButton>
+        </ActionForm>
         {breakGlassState?.ok ? <CopyLink value={breakGlassState.url} /> : null}
       </div>
     </div>

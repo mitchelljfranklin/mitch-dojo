@@ -407,3 +407,15 @@ input[type="file"]::file-selector-button:hover {
   background-color: var(--primary);
   color: var(--primary-foreground);
 }
+
+@media print {
+  [data-slot="sidebar"],
+  [data-slot="sidebar-gap"],
+  [data-slot="sidebar-container"],
+  [data-slot="sidebar-inset"] > header {
+    display: none !important;
+  }
+  [data-slot="sidebar-inset"] {
+    margin: 0 !important;
+  }
+}

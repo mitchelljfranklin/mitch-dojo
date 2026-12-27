@@ -1541,7 +1541,8 @@
       "fileContent": "El contenido del archivo no coincide con su extensión.",
       "invalid": "Revisa los datos de la verificación e inténtalo de nuevo.",
       "loadError": "No se pudieron cargar las verificaciones.",
-      "retry": "Reintentar"
+      "retry": "Reintentar",
+      "downloadDocument": "Documento"
     }
   },
   "Compliance": {
@@ -1640,7 +1641,8 @@
       "yes": "Sí",
       "no": "No",
       "actions": "Acciones tomadas"
-    }
+    },
+    "emptyFiltered": "No hay incidentes que coincidan con este filtro."
   },
   "Analytics": {
     "metaTitle": "Analítica",
@@ -3450,7 +3452,8 @@
       "rateLimited": "Demasiados intentos — espera un momento e inténtalo de nuevo.",
       "expired": "Tu enlace del portal ha caducado — pídenos uno nuevo.",
       "invalid": "Revisa los datos e inténtalo de nuevo.",
-      "saved": "Datos de contacto guardados."
+      "saved": "Datos de contacto guardados.",
+      "emailTaken": "Ese correo ya está en uso."
     },
     "preferences": {
       "pause": "Pausar correos no esenciales (recordatorios de clases, cumpleaños, acuerdos)",

@@ -39,7 +39,7 @@ export default async function CompliancePage() {
       />
 
       <div className="grid gap-4 lg:grid-cols-3">
-        <div className="order-2 flex min-w-0 flex-col gap-4 lg:order-1 lg:col-span-2">
+        <div className="flex min-w-0 flex-col gap-4 lg:col-span-2">
           <SectionCard
             title={translate("card.title")}
             description={translate("card.description")}
@@ -92,7 +92,7 @@ export default async function CompliancePage() {
           </SectionCard>
         </div>
 
-        <aside className="order-1 flex flex-col gap-4 lg:order-2">
+        <aside className="flex flex-col gap-4">
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
             <StatCard
               label={translate("stats.students")}

@@ -30,6 +30,7 @@ import { useActionFeedback } from "@/hooks/use-action-feedback";
 import {
   EMAIL_LOG_STATUSES,
   EMAIL_LOG_TYPES,
+  RETRYABLE_EMAIL_LOG_TYPES,
   type EmailLogEntry,
   type EmailLogType,
 } from "@/lib/schemas/email-log";
@@ -40,9 +41,7 @@ import {
 // exist in the prospect's free-text notes, so a retry would re-send with
 // blank class details.
 function isRetryable(log: EmailLogEntry): boolean {
-  return (
-    log.status === "FAILED" && log.type !== "RESET" && log.type !== "BOOKING"
-  );
+  return log.status === "FAILED" && RETRYABLE_EMAIL_LOG_TYPES.has(log.type);
 }
 
 type EmailLogFormProps = {

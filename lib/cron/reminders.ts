@@ -162,7 +162,7 @@ export async function sendClassReminders(
         {
           studentName: `${student.firstName} ${student.lastName}`,
           className: session.course.name,
-          classTime: `${formatDate(session.date, defaultLocale)} ${atLabel} ${session.startTime}`,
+          classTime: `${formatDateUtc(session.date, defaultLocale)} ${atLabel} ${session.startTime}`,
           appName,
         },
         { assessmentId: dedupKey },
@@ -225,7 +225,7 @@ export async function sendPaymentReminders(
       {
         studentName: `${invoice.student.firstName} ${invoice.student.lastName}`,
         invoiceNumber: String(invoice.number),
-        dueDate: formatDate(invoice.dueDate, defaultLocale),
+        dueDate: formatDateUtc(invoice.dueDate, defaultLocale),
         appName,
       },
       { assessmentId: dedupKey },

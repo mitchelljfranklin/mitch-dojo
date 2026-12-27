@@ -151,6 +151,7 @@ function StudentFormInner({
     target?.focus();
   }, [state]);
 
+  const [removePhoto, setRemovePhoto] = useState(false);
   const [selectedLocationIds, setSelectedLocationIds] = useState<string[]>(
     values?.locationIds ?? [],
   );
@@ -188,7 +189,11 @@ function StudentFormInner({
       {studentId ? (
         <input type="hidden" name="studentId" value={studentId} />
       ) : null}
-      <input type="hidden" name="removePhoto" value="false" />
+      <input
+        type="hidden"
+        name="removePhoto"
+        value={removePhoto ? "true" : "false"}
+      />
 
       <div className="grid gap-4 sm:grid-cols-2">
         <FormField
@@ -199,6 +204,7 @@ function StudentFormInner({
           <Input
             id="firstName"
             name="firstName"
+            dir="auto"
             defaultValue={values?.firstName}
             required
           />
@@ -211,6 +217,7 @@ function StudentFormInner({
           <Input
             id="lastName"
             name="lastName"
+            dir="auto"
             defaultValue={values?.lastName}
             required
           />
@@ -223,6 +230,7 @@ function StudentFormInner({
           <Input
             id="email"
             name="email"
+            dir="auto"
             type="email"
             defaultValue={values?.email ?? ""}
           />
@@ -266,6 +274,7 @@ function StudentFormInner({
             <Input
               id="addressLine"
               name="addressLine"
+              dir="auto"
               defaultValue={values?.addressLine ?? ""}
               maxLength={200}
             />
@@ -274,6 +283,7 @@ function StudentFormInner({
             <Input
               id="city"
               name="city"
+              dir="auto"
               defaultValue={values?.city ?? ""}
               maxLength={80}
             />
@@ -282,6 +292,7 @@ function StudentFormInner({
             <Input
               id="state"
               name="state"
+              dir="auto"
               defaultValue={values?.state ?? ""}
               maxLength={80}
             />
@@ -290,6 +301,7 @@ function StudentFormInner({
             <Input
               id="postcode"
               name="postcode"
+              dir="auto"
               defaultValue={values?.postcode ?? ""}
               maxLength={20}
             />
@@ -323,6 +335,7 @@ function StudentFormInner({
             <Input
               id="guardianName"
               name="guardianName"
+              dir="auto"
               defaultValue={values?.guardianName ?? ""}
             />
           </FormField>
@@ -334,6 +347,7 @@ function StudentFormInner({
             <Input
               id="guardianEmail"
               name="guardianEmail"
+              dir="auto"
               type="email"
               defaultValue={values?.guardianEmail ?? ""}
             />
@@ -420,6 +434,7 @@ function StudentFormInner({
             <Input
               id="emergencyContactName"
               name="emergencyContactName"
+              dir="auto"
               defaultValue={values?.emergencyContactName ?? ""}
             />
           </FormField>
@@ -583,18 +598,13 @@ function StudentFormInner({
             <img
               src={`/api/students/${values.id}/photo?v=${values.photoKey}`}
               alt={translate("photoAlt")}
-              className="size-16 rounded-md border object-cover"
+              className={`size-16 rounded-md border object-cover ${removePhoto ? "opacity-40" : ""}`}
             />
             <ConfirmDialog
               title={translate("removePhotoTitle")}
               description={translate("removePhotoDescription")}
               confirmLabel={translate("removePhoto")}
-              onConfirm={() => {
-                const input = document.querySelector(
-                  'input[name="removePhoto"]',
-                ) as HTMLInputElement | null;
-                if (input) input.value = "true";
-              }}
+              onConfirm={() => setRemovePhoto(true)}
             >
               <Button
                 type="button"
@@ -620,14 +630,21 @@ function StudentFormInner({
             type="file"
             accept="image/*"
             className="cursor-pointer"
+            onChange={() => setRemovePhoto(false)}
           />
         </FormField>
+        {removePhoto ? (
+          <p className="text-destructive-text text-xs" role="status">
+            {translate("removePhotoDescription")}
+          </p>
+        ) : null}
       </div>
 
       <FormField label={translate("notes")} htmlFor="notes">
         <Textarea
           id="notes"
           name="notes"
+          dir="auto"
           rows={3}
           defaultValue={values?.notes ?? ""}
         />

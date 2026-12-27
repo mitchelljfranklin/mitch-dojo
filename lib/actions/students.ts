@@ -20,7 +20,7 @@ import {
   updateStudentStatus,
 } from "@/lib/db/students";
 import { listLocations } from "@/lib/db/locations";
-import { enrollStudent } from "@/lib/db/memberships";
+import { enrollStudent, startOfToday } from "@/lib/db/memberships";
 import { logAudit, AUDIT_ACTIONS } from "@/lib/db/audit";
 import { resolveCountryCode } from "@/lib/countries";
 import { getField } from "@/lib/utils";
@@ -749,7 +749,7 @@ export async function bulkEnrollAction(
 
   const results = await Promise.all(
     ids.map((studentId) =>
-      enrollStudent({ studentId, planId, startDate: new Date() }),
+      enrollStudent({ studentId, planId, startDate: startOfToday() }),
     ),
   );
   const created = results.filter(

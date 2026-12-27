@@ -70,7 +70,11 @@ export default async function HouseholdsPage() {
         icon={Users}
         title={translate("title")}
         description={translate("subtitle")}
-        actions={canEdit ? <CreateHouseholdSheet /> : undefined}
+        actions={
+          canEdit && households.length > 0 ? (
+            <CreateHouseholdSheet />
+          ) : undefined
+        }
       />
 
       <SectionCard

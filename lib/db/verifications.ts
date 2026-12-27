@@ -294,6 +294,21 @@ export async function deleteTrainerVerification(
   return { documentKey: record?.documentKey ?? null };
 }
 
+export async function getTrainerVerificationDocument(
+  trainerId: string,
+  verificationId: string,
+): Promise<{ storageKey: string; typeName: string } | null> {
+  const row = await prisma.trainerVerification.findFirst({
+    where: { id: verificationId, trainerId },
+    select: {
+      documentKey: true,
+      type: { select: { name: true } },
+    },
+  });
+  if (!row?.documentKey) return null;
+  return { storageKey: row.documentKey, typeName: row.type.name };
+}
+
 export async function getTrainerVerification(
   trainerId: string,
   typeId: string,

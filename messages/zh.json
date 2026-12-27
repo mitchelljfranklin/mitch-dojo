@@ -1541,7 +1541,8 @@
       "fileContent": "文件内容与其扩展名不匹配。",
       "invalid": "检查验证详细信息并重试。",
       "loadError": "无法加载验证信息。",
-      "retry": "重试"
+      "retry": "重试",
+      "downloadDocument": "文件"
     }
   },
   "Compliance": {
@@ -1640,7 +1641,8 @@
       "yes": "是的",
       "no": "不",
       "actions": "采取的行动"
-    }
+    },
+    "emptyFiltered": "没有符合此筛选条件的事件。"
   },
   "Analytics": {
     "metaTitle": "分析",
@@ -3450,7 +3452,8 @@
       "rateLimited": "尝试次数过多 - 请稍等，然后重试。",
       "expired": "您的门户链接已过期 - 请向我们索取新的链接。",
       "invalid": "检查详细信息并重试。",
-      "saved": "联系方式已保存。"
+      "saved": "联系方式已保存。",
+      "emailTaken": "该邮箱已被使用。"
     },
     "preferences": {
       "pause": "暂停非必要的电子邮件（课程提醒、生日、协议）",

@@ -63,6 +63,7 @@ export async function GET(
         "Content-Type": asset.mimeType,
         "Content-Disposition": `inline; filename="${asset.fileName.replace(/[^a-zA-Z0-9._-]+/g, "-")}"`,
         "Cache-Control": "private, no-store",
+        "X-Content-Type-Options": "nosniff",
       },
     });
   } catch {

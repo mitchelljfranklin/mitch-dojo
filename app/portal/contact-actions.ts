@@ -82,7 +82,19 @@ export async function updatePortalContactAction(
     };
   }
 
-  await updatePortalContact(studentId, parsed.data);
+  try {
+    await updatePortalContact(studentId, parsed.data);
+  } catch (error: unknown) {
+    if (
+      error &&
+      typeof error === "object" &&
+      "code" in error &&
+      error.code === "P2002"
+    ) {
+      return { ok: false, message: translate("emailTaken") };
+    }
+    throw error;
+  }
   await logSystemAudit(
     AUDIT_ACTIONS.UPDATE_PORTAL_CONTACT,
     "Student",

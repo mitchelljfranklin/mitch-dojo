@@ -1,7 +1,7 @@
 "use client";
 
 import { ActionForm } from "@/components/action-form";
-import { useActionState } from "react";
+import { useActionState, useEffect, useRef } from "react";
 import { useTranslations } from "next-intl";
 import { KeyRound, Save, UserRound } from "lucide-react";
 
@@ -33,9 +33,17 @@ function ProfileFormInner({ name, email, hasLocalPassword }: ProfileFormProps) {
     initialState,
   );
   useActionFeedback(state);
+  const formRef = useRef<HTMLFormElement>(null);
+  useEffect(() => {
+    if (state?.ok) formRef.current?.reset();
+  }, [state]);
 
   return (
-    <ActionForm action={formAction} className="flex flex-col gap-6">
+    <ActionForm
+      ref={formRef}
+      action={formAction}
+      className="flex flex-col gap-6"
+    >
       <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
         <SettingsSection
           icon={UserRound}

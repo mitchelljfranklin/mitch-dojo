@@ -3,8 +3,13 @@ import { randomUUID } from "node:crypto";
 import { getCurrentUser } from "@/lib/auth";
 import { getStorage } from "@/lib/storage";
 import { prisma } from "@/lib/prisma";
-import { hasAnyPermission, PERMISSIONS } from "@/lib/permissions";
+import {
+  hasAnyPermission,
+  hasPermission,
+  PERMISSIONS,
+} from "@/lib/permissions";
 import { rateLimit } from "@/lib/rate-limit";
+import { validateMagicBytes } from "@/lib/upload-validation";
 
 export const runtime = "nodejs";
 
@@ -59,15 +64,27 @@ export async function POST(request: Request) {
 
   const page = await prisma.learningPage.findUnique({
     where: { id: pageId },
-    select: { id: true },
+    select: { id: true, status: true },
   });
   if (!page) {
     return new Response("Page not found", { status: 404 });
   }
+  const canManage = hasPermission(
+    user.permissions,
+    PERMISSIONS.LEARNING_MANAGE,
+  );
+  if (!canManage && page.status !== "DRAFT") {
+    return new Response("Forbidden", { status: 403 });
+  }
+
+  const buffer = Buffer.from(await file.arrayBuffer());
+  if (!validateMagicBytes(extension, buffer)) {
+    return new Response("Unsupported image type", { status: 415 });
+  }
 
   const key = `learning/${pageId}/${randomUUID()}.${extension}`;
   const storage = await getStorage();
-  await storage.save(key, Buffer.from(await file.arrayBuffer()));
+  await storage.save(key, buffer);
 
   const asset = await prisma.learningAsset.create({
     data: {

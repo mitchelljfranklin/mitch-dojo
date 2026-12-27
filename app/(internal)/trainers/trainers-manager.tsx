@@ -87,6 +87,7 @@ function TrainerFields({
         <Input
           id="trainer-name"
           name="name"
+          dir="auto"
           defaultValue={trainer?.name}
           required
           maxLength={80}
@@ -97,6 +98,7 @@ function TrainerFields({
           <Input
             id="trainer-email"
             name="email"
+            dir="auto"
             type="email"
             defaultValue={trainer?.email ?? ""}
           />
@@ -113,6 +115,7 @@ function TrainerFields({
         <Textarea
           id="trainer-bio"
           name="bio"
+          dir="auto"
           rows={3}
           defaultValue={trainer?.bio ?? ""}
         />
@@ -333,7 +336,7 @@ export function TrainersManager({
     <div className="flex flex-col gap-4">
       <FilterBar
         trailing={
-          canEdit ? (
+          canEdit && trainers.length > 0 ? (
             <Button size="sm" onClick={() => openEditor("new")}>
               <Plus aria-hidden="true" className="size-4" />
               {translate("new")}

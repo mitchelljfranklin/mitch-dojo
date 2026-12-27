@@ -129,7 +129,7 @@ test.describe("attendance", () => {
       await chip.click();
     }
     await expect(
-      page.getByRole("button", { name: "✓ E2E Attend Kid" }),
+      page.getByRole("button", { name: "E2E Attend Kid — Checked in" }),
     ).toBeVisible();
   });
 

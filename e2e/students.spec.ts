@@ -160,7 +160,7 @@ test.describe("students", () => {
     await page.goto("/students");
     await page.getByText("E2E Attend Kid").first().click();
     await page.waitForURL("**/students/*");
-    await page.getByRole("link", { name: "Edit" }).click();
+    await page.getByRole("link", { name: "Edit", exact: true }).first().click();
     await page.waitForURL("**/students/*/edit");
 
     await page.getByRole("checkbox", { name: "Jujitsu", exact: true }).check();

@@ -12,7 +12,22 @@ export function useActionSheet() {
   const close = useCallback(() => {
     setOpen(false);
     if (typeof window !== "undefined") {
-      window.setTimeout(() => triggerRef.current?.focus(), 0);
+      window.setTimeout(() => {
+        const trigger = triggerRef.current;
+        if (trigger?.isConnected && !trigger.disabled) {
+          trigger.focus();
+          return;
+        }
+        const fallback =
+          document.getElementById("main-content") ??
+          document.querySelector<HTMLElement>("main");
+        if (fallback) {
+          if (!fallback.hasAttribute("tabindex")) {
+            fallback.setAttribute("tabindex", "-1");
+          }
+          fallback.focus({ preventScroll: true });
+        }
+      }, 0);
     }
   }, []);
 

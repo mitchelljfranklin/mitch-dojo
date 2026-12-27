@@ -301,10 +301,12 @@ export function LocationsManager({ locations }: { locations: LocationView[] }) {
       <FilterBar
         embedded
         trailing={
-          <Button size="sm" onClick={() => setEditing("new")}>
-            <Plus aria-hidden="true" className="size-4" />
-            {translate("new")}
-          </Button>
+          locations.length > 0 ? (
+            <Button size="sm" onClick={() => setEditing("new")}>
+              <Plus aria-hidden="true" className="size-4" />
+              {translate("new")}
+            </Button>
+          ) : undefined
         }
       >
         <FilterField

@@ -71,6 +71,12 @@ export default async function IncidentDetailPage({
       year: "numeric",
       timeZone: "UTC",
     });
+  const formatTimestamp = (value: Date) =>
+    formatter.dateTime(value, {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+    });
 
   const incident = await getIncidentDetail(incidentId);
   if (!incident) notFound();
@@ -187,6 +193,12 @@ export default async function IncidentDetailPage({
                   incident.occurredAt,
                   incident.severity,
                   incident.description,
+                  incident.injuryDescription,
+                  incident.treatmentGiven,
+                  incident.medicalAttentionRequired,
+                  incident.actionsTaken,
+                  incident.studentId,
+                  incident.locationId,
                 ])}
                 incidentId={incident.id}
                 title={incident.title}
@@ -316,7 +328,9 @@ export default async function IncidentDetailPage({
             </dl>
             <p className="text-muted-foreground border-border/60 mt-4 border-t pt-3 text-xs">
               {incident.closedAt
-                ? translate("closed", { date: formatDate(incident.closedAt) })
+                ? translate("closed", {
+                    date: formatTimestamp(incident.closedAt),
+                  })
                 : translate("auditHint")}
             </p>
           </SectionCard>

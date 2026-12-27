@@ -314,10 +314,12 @@ export function CalendarBreaksManager({
         <p className="text-muted-foreground text-xs">
           {translate("timezoneHint")}
         </p>
-        <Button size="sm" onClick={() => setEditing("new")}>
-          <Plus aria-hidden="true" className="size-4" />
-          {translate("new")}
-        </Button>
+        {isEmpty ? null : (
+          <Button size="sm" onClick={() => setEditing("new")}>
+            <Plus aria-hidden="true" className="size-4" />
+            {translate("new")}
+          </Button>
+        )}
       </div>
 
       {isEmpty ? (

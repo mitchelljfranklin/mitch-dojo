@@ -1541,7 +1541,8 @@
       "fileContent": "Der Dateiinhalt stimmt nicht mit seiner Erweiterung überein.",
       "invalid": "Überprüfen Sie die Verifizierungsdetails und versuchen Sie es erneut.",
       "loadError": "Verifizierungen konnten nicht geladen werden.",
-      "retry": "Erneut versuchen"
+      "retry": "Erneut versuchen",
+      "downloadDocument": "Dokument"
     }
   },
   "Compliance": {
@@ -1640,7 +1641,8 @@
       "yes": "Ja",
       "no": "NEIN",
       "actions": "Durchgeführte Maßnahmen"
-    }
+    },
+    "emptyFiltered": "Keine Vorfälle entsprechen diesem Filter."
   },
   "Analytics": {
     "metaTitle": "Analysen",
@@ -3450,7 +3452,8 @@
       "rateLimited": "Zu viele Versuche – bitte warten Sie einen Moment und versuchen Sie es erneut.",
       "expired": "Ihr Portal-Link ist abgelaufen – fragen Sie uns nach einem neuen.",
       "invalid": "Überprüfen Sie die Details und versuchen Sie es erneut.",
-      "saved": "Kontaktdaten gespeichert."
+      "saved": "Kontaktdaten gespeichert.",
+      "emailTaken": "Diese E-Mail-Adresse wird bereits verwendet."
     },
     "preferences": {
       "pause": "Pausieren Sie nicht wesentliche E-Mails (Erinnerungen an den Unterricht, Geburtstage, Vereinbarungen)",

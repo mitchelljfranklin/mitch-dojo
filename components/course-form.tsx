@@ -161,6 +161,7 @@ function CourseFormInner({
           <Input
             id="course-name"
             name="name"
+            dir="auto"
             defaultValue={values?.name}
             required
             maxLength={80}
@@ -243,6 +244,7 @@ function CourseFormInner({
         <Textarea
           id="course-description"
           name="description"
+          dir="auto"
           rows={2}
           defaultValue={values?.description ?? ""}
         />

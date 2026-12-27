@@ -151,6 +151,7 @@ export function IncidentEditForm({
         <Textarea
           id="description"
           name="description"
+          dir="auto"
           rows={4}
           defaultValue={description}
           required
@@ -160,6 +161,7 @@ export function IncidentEditForm({
         <Textarea
           id="injuryDescription"
           name="injuryDescription"
+          dir="auto"
           rows={2}
           defaultValue={injuryDescription}
         />
@@ -169,6 +171,7 @@ export function IncidentEditForm({
           <Input
             id="treatmentGiven"
             name="treatmentGiven"
+            dir="auto"
             defaultValue={treatmentGiven}
           />
         </FormField>
@@ -184,6 +187,7 @@ export function IncidentEditForm({
         <Textarea
           id="actionsTaken"
           name="actionsTaken"
+          dir="auto"
           rows={2}
           defaultValue={actionsTaken}
         />

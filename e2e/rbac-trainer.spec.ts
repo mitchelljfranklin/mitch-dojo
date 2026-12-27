@@ -23,14 +23,16 @@ test.describe("rbac trainer", () => {
     await expect(page.getByText("E2E Attend Kid").first()).toBeVisible();
     await page.getByText("E2E Attend Kid").first().click();
     await page.waitForURL("**/students/*");
-    await expect(page.getByRole("link", { name: "Edit" })).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: "Edit", exact: true }).first(),
+    ).toBeVisible();
     await expect(page.locator('form[id^="delete-student-"]')).toHaveCount(0);
 
     // Schedule + classes: timetable and course list are reachable
     // (classes:view; editing courses is classes:edit, which Trainer lacks)
     await page.goto("/classes/schedule");
     await expect(
-      page.getByRole("heading", { name: /Schedule/i }),
+      page.getByRole("heading", { name: "Weekly schedule" }),
     ).toBeVisible();
     await page.goto("/classes");
     await expect(page.getByRole("heading", { name: "Classes" })).toBeVisible();

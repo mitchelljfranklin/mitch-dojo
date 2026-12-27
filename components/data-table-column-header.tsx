@@ -43,6 +43,7 @@ export function DataTableColumnHeader({
   return (
     <TableHead aria-sort={ariaSort} className={className}>
       <Button
+        type="button"
         variant="ghost"
         size="sm"
         className={cn(

@@ -273,7 +273,6 @@ export async function endEnrollmentAction(formData: FormData) {
   revalidatePath("/memberships/invoices");
 }
 
-// Plain form actions (no previousState) — revalidatePath is expected.
 export type PauseEnrollmentState =
   { ok: true; message: string } | { error: string } | undefined;
 
@@ -286,11 +285,14 @@ export async function pauseEnrollmentAction(
   const enrollmentId = getField(formData, "enrollmentId");
   const reason = getField(formData, "pauseReason").trim();
   const resumeAtRaw = getField(formData, "resumeAt").trim();
-  const resumeAt = resumeAtRaw ? calendarDateUtcStart(resumeAtRaw) : null;
 
   if (!enrollmentId) {
     return { error: translate("error") };
   }
+  if (resumeAtRaw && !isValidIsoDateString(resumeAtRaw)) {
+    return { error: translate("error") };
+  }
+  const resumeAt = resumeAtRaw ? calendarDateUtcStart(resumeAtRaw) : null;
 
   await pauseEnrollment(enrollmentId, {
     reason: reason.length > 0 ? reason : null,
@@ -315,7 +317,7 @@ export async function resumeEnrollmentAction(formData: FormData) {
   const enrollmentId = getField(formData, "enrollmentId");
   const studentId = getField(formData, "studentId");
 
-  await resumeEnrollment(enrollmentId, startOfToday());
+  await resumeEnrollment(enrollmentId, new Date());
 
   const user = await getCurrentUser();
   if (user) {

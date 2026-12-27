@@ -1541,7 +1541,8 @@
       "fileContent": "O conteúdo do arquivo não corresponde à sua extensão.",
       "invalid": "Verifique os detalhes de verificação e tente novamente.",
       "loadError": "Não foi possível carregar as verificações.",
-      "retry": "Tentar novamente"
+      "retry": "Tentar novamente",
+      "downloadDocument": "Documento"
     }
   },
   "Compliance": {
@@ -1640,7 +1641,8 @@
       "yes": "Sim",
       "no": "Não",
       "actions": "Ações tomadas"
-    }
+    },
+    "emptyFiltered": "Nenhum incidente corresponde a este filtro."
   },
   "Analytics": {
     "metaTitle": "Análises",
@@ -3450,7 +3452,8 @@
       "rateLimited": "Muitas tentativas. Aguarde um momento e tente novamente.",
       "expired": "O link do seu portal expirou – peça-nos um novo.",
       "invalid": "Verifique os detalhes e tente novamente.",
-      "saved": "Detalhes de contato salvos."
+      "saved": "Detalhes de contato salvos.",
+      "emailTaken": "Esse e-mail já está em uso."
     },
     "preferences": {
       "pause": "Pausar e-mails não essenciais (lembretes de aulas, aniversários, acordos)",

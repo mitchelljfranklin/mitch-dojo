@@ -68,6 +68,7 @@ function BeltFields({
           <Input
             id="belt-name"
             name="name"
+            dir="auto"
             defaultValue={belt?.name}
             required
             maxLength={40}

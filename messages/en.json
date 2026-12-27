@@ -1541,7 +1541,8 @@
       "fileContent": "File content does not match its extension.",
       "invalid": "Check the verification details and try again.",
       "loadError": "Could not load verifications.",
-      "retry": "Retry"
+      "retry": "Retry",
+      "downloadDocument": "Document"
     }
   },
   "Compliance": {
@@ -1640,7 +1641,8 @@
       "yes": "Yes",
       "no": "No",
       "actions": "Actions taken"
-    }
+    },
+    "emptyFiltered": "No incidents match this filter."
   },
   "Analytics": {
     "metaTitle": "Analytics",
@@ -3450,7 +3452,8 @@
       "rateLimited": "Too many attempts — please wait a moment and try again.",
       "expired": "Your portal link has expired — ask us for a fresh one.",
       "invalid": "Check the details and try again.",
-      "saved": "Contact details saved."
+      "saved": "Contact details saved.",
+      "emailTaken": "That email is already in use."
     },
     "preferences": {
       "pause": "Pause non-essential emails (class reminders, birthdays, agreements)",

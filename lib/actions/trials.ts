@@ -11,7 +11,12 @@ import {
   setTrialStage,
   type TrialStageValue,
 } from "@/lib/db/trials";
-import { addDays, createInvoice, enrollStudent } from "@/lib/db/memberships";
+import {
+  addDays,
+  createInvoice,
+  enrollStudent,
+  startOfToday,
+} from "@/lib/db/memberships";
 import { getMembershipsSettings } from "@/lib/settings";
 import { logAudit, AUDIT_ACTIONS } from "@/lib/db/audit";
 import { getField } from "@/lib/utils";
@@ -90,7 +95,7 @@ export async function convertTrialAction(
       const enrollments = await enrollStudent({
         studentId,
         planId,
-        startDate: new Date(),
+        startDate: startOfToday(),
       });
       if (enrollments.outcome === "created") {
         await logAudit(
@@ -102,7 +107,7 @@ export async function convertTrialAction(
       }
       if (createInvoiceNow && enrollments.outcome === "created") {
         const settings = await getMembershipsSettings();
-        const issueDate = new Date();
+        const issueDate = startOfToday();
         const invoice = await createInvoice({
           studentId,
           planId,

@@ -140,18 +140,31 @@ export function StudentsTable({
     BulkActionState,
     FormData
   >(bulkEnrollAction, undefined);
-  useActionFeedback(statusState ?? disciplinesState ?? enrollState);
+  useActionFeedback(statusState);
+  useActionFeedback(disciplinesState);
+  useActionFeedback(enrollState);
 
   // Clear the selection once any bulk action succeeds — render-phase state
-  // adjustment (React's blessed "adjust state during render" pattern; the
-  // extra re-render is immediate and the state never escapes this branch).
-  const [lastClearedFor, setLastClearedFor] =
-    useState<BulkActionState>(undefined);
-  const latestOk = [statusState, disciplinesState, enrollState].find(
-    (state) => state?.ok,
-  );
-  if (latestOk && latestOk !== lastClearedFor) {
-    setLastClearedFor(latestOk);
+  // adjustment per action keeps later actions from being masked by an earlier
+  // success state.
+  const [clearedStates, setClearedStates] = useState<{
+    status?: BulkActionState;
+    disciplines?: BulkActionState;
+    enroll?: BulkActionState;
+  }>({});
+  const statusOk = statusState?.ok ? statusState : undefined;
+  const disciplinesOk = disciplinesState?.ok ? disciplinesState : undefined;
+  const enrollOk = enrollState?.ok ? enrollState : undefined;
+  if (
+    (statusOk && statusOk !== clearedStates.status) ||
+    (disciplinesOk && disciplinesOk !== clearedStates.disciplines) ||
+    (enrollOk && enrollOk !== clearedStates.enroll)
+  ) {
+    setClearedStates({
+      status: statusOk,
+      disciplines: disciplinesOk,
+      enroll: enrollOk,
+    });
     setSelectedIds(new Set());
   }
 

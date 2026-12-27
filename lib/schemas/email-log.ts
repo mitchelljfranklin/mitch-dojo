@@ -23,6 +23,16 @@ export const EMAIL_LOG_TYPES = [
 ] as const;
 export type EmailLogType = (typeof EMAIL_LOG_TYPES)[number];
 
+// Types the retry action can rebuild tokens for from their dedup key.
+export const RETRYABLE_EMAIL_LOG_TYPES = new Set<string>([
+  "PORTALLINK",
+  "CLASSREMINDER",
+  "PAYMENTREMINDER",
+  "BIRTHDAY",
+  "TRIALFOLLOWUP",
+  "TEST",
+]);
+
 export type EmailLogEntry = {
   id: string;
   type: string;

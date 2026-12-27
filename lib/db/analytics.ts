@@ -35,12 +35,6 @@ export async function getAnalyticsOverview(
 ): Promise<AnalyticsOverview> {
   const monthStart = new Date(Date.UTC(now.getFullYear(), now.getMonth(), 1));
   const monthEnd = new Date(Date.UTC(now.getFullYear(), now.getMonth() + 1, 1));
-  // Payment dates are stored at the deployment-local midnight of the chosen
-  // day, so a payment on the 1st sits just before the UTC month bounds east
-  // of UTC. Widen the fetch by a day and bucket by each payment's LOCAL
-  // calendar date (utcMidnightOf) so it lands in the right month.
-  const queryStart = new Date(monthStart.getTime() - 86_400_000);
-  const queryEnd = new Date(monthEnd.getTime() + 86_400_000);
 
   const [activeStudents, trialStudents, activeEnrollments, monthPayments] =
     await Promise.all([
@@ -53,15 +47,16 @@ export async function getAnalyticsOverview(
         },
       }),
       prisma.payment.findMany({
-        where: { paidAt: { gte: queryStart, lt: queryEnd } },
+        where: { paidAt: { gte: monthStart, lt: monthEnd } },
         select: { amountCents: true, paidAt: true },
       }),
     ]);
 
-  const inMonth = monthPayments.filter((payment) => {
-    const day = utcMidnightOf(payment.paidAt).getTime();
-    return day >= monthStart.getTime() && day < monthEnd.getTime();
-  });
+  const inMonth = monthPayments.filter(
+    (payment) =>
+      payment.paidAt.getTime() >= monthStart.getTime() &&
+      payment.paidAt.getTime() < monthEnd.getTime(),
+  );
 
   return {
     activeStudents,
@@ -156,20 +151,14 @@ export async function getRevenueTrend(
   locationId?: string,
   now: Date = new Date(),
 ): Promise<RevenueTrendBucket[]> {
-  // Local calendar months (matching getAnalyticsOverview's "revenue this
-  // month" card) expressed as UTC instants via Date.UTC(local parts).
   const rangeStart = new Date(
     Date.UTC(now.getFullYear(), now.getMonth() - (months - 1), 1),
   );
   const rangeEnd = new Date(Date.UTC(now.getFullYear(), now.getMonth() + 1, 1));
-  // Widen by a day, then bucket by each payment's LOCAL calendar date — see
-  // getAnalyticsOverview (payment dates are stored at local midnight).
-  const queryStart = new Date(rangeStart.getTime() - 86_400_000);
-  const queryEnd = new Date(rangeEnd.getTime() + 86_400_000);
 
   const payments = await prisma.payment.findMany({
     where: {
-      paidAt: { gte: queryStart, lt: queryEnd },
+      paidAt: { gte: rangeStart, lt: rangeEnd },
       invoice: {
         // Null-location invoices (school-wide memberships) only count
         // towards "All locations" — a filter excludes them by design.
@@ -188,8 +177,8 @@ export async function getRevenueTrend(
       Date.UTC(now.getFullYear(), now.getMonth() - index + 1, 1),
     );
     const monthPayments = payments.filter((payment) => {
-      const day = utcMidnightOf(payment.paidAt).getTime();
-      return day >= bucketStart.getTime() && day < bucketEnd.getTime();
+      const paidAt = payment.paidAt.getTime();
+      return paidAt >= bucketStart.getTime() && paidAt < bucketEnd.getTime();
     });
 
     buckets.push({

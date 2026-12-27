@@ -578,12 +578,14 @@ export async function recordHistoricalPromotion(input: {
   }
 
   const dayStart = new Date(
-    input.awardedAt.getFullYear(),
-    input.awardedAt.getMonth(),
-    input.awardedAt.getDate(),
+    Date.UTC(
+      input.awardedAt.getUTCFullYear(),
+      input.awardedAt.getUTCMonth(),
+      input.awardedAt.getUTCDate(),
+    ),
   );
   const dayEnd = new Date(dayStart.getTime());
-  dayEnd.setDate(dayEnd.getDate() + 1);
+  dayEnd.setUTCDate(dayEnd.getUTCDate() + 1);
   const duplicate = await prisma.studentBelt.findFirst({
     where: {
       studentId: input.studentId,

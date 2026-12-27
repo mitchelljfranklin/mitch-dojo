@@ -2,7 +2,7 @@
 
 import { ActionForm } from "@/components/action-form";
 
-import { useActionState } from "react";
+import { useActionState, useEffect, useRef } from "react";
 import { useTranslations } from "next-intl";
 import { Save } from "lucide-react";
 
@@ -20,9 +20,17 @@ export function ChangePasswordForm({ hasPassword }: { hasPassword: boolean }) {
     LearnerAuthState,
     FormData
   >(changeLearnerPasswordAction, undefined);
+  const formRef = useRef<HTMLFormElement>(null);
+  useEffect(() => {
+    if (state && "ok" in state) formRef.current?.reset();
+  }, [state]);
 
   return (
-    <ActionForm action={formAction} className="flex flex-col gap-3">
+    <ActionForm
+      ref={formRef}
+      action={formAction}
+      className="flex flex-col gap-3"
+    >
       {hasPassword ? (
         <FormField
           label={translate("currentPassword")}

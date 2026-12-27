@@ -144,9 +144,15 @@ export async function setGradingOutcome(
 ): Promise<void> {
   const row = await prisma.gradingEventStudent.findUnique({
     where: { eventId_studentId: { eventId, studentId } },
-    include: { event: { select: { date: true, name: true } } },
+    include: { event: { select: { date: true, name: true, status: true } } },
   });
   if (!row) throw new Error("That student is not on this grading event.");
+  if (row.event.status !== "OPEN") {
+    throw new Error("This grading event is closed.");
+  }
+  if (row.outcome === "PROMOTED" && outcome !== "PROMOTED") {
+    throw new Error("A promoted outcome cannot be changed.");
+  }
 
   // Award the belt once, the first time the outcome is set to PROMOTED.
   if (outcome === "PROMOTED" && row.outcome !== "PROMOTED") {

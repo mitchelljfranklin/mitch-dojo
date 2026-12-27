@@ -28,7 +28,7 @@ export function PageHeader({
         {meta ? <div className="mt-1">{meta}</div> : null}
       </div>
       {actions ? (
-        <div className="ms-auto flex flex-wrap items-center gap-2">
+        <div className="ms-auto flex flex-wrap items-center gap-2 print:hidden">
           {actions}
         </div>
       ) : null}

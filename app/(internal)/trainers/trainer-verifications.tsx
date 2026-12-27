@@ -6,6 +6,7 @@ import { useFormatter, useTranslations } from "next-intl";
 import {
   CheckCircle2,
   ClipboardCheck,
+  Download,
   Pencil,
   RotateCcw,
   Save,
@@ -244,6 +245,7 @@ function RemoveButton({
     deleteTrainerVerificationAction,
     undefined,
   );
+  useActionFeedback(state);
   const formId = `delete-verification-${verificationId}`;
 
   useEffect(() => {
@@ -387,6 +389,16 @@ export function TrainerVerifications({ trainerId }: { trainerId: string }) {
                     }),
                   })}`
                 : ""}
+              {row.documentKey && row.recordId ? (
+                <a
+                  href={`/api/trainers/${trainerId}/verifications/${row.recordId}/document`}
+                  aria-label={`${translate("downloadDocument")} — ${row.typeName}`}
+                  className="text-primary-text ms-2 inline-flex items-center gap-1 hover:underline"
+                >
+                  <Download aria-hidden="true" className="size-3.5" />
+                  {translate("downloadDocument")}
+                </a>
+              ) : null}
             </span>
           </div>
           <div className="flex items-center gap-1.5">

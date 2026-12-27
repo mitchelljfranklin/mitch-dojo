@@ -1541,7 +1541,8 @@
       "fileContent": "Il contenuto del file non corrisponde alla sua estensione.",
       "invalid": "Controlla i dettagli di verifica e riprova.",
       "loadError": "Impossibile caricare le verifiche.",
-      "retry": "Riprova"
+      "retry": "Riprova",
+      "downloadDocument": "Documento"
     }
   },
   "Compliance": {
@@ -1640,7 +1641,8 @@
       "yes": "SÌ",
       "no": "NO",
       "actions": "Azioni intraprese"
-    }
+    },
+    "emptyFiltered": "Nessun incidente corrisponde a questo filtro."
   },
   "Analytics": {
     "metaTitle": "Analisi",
@@ -3450,7 +3452,8 @@
       "rateLimited": "Troppi tentativi: attendi un attimo e riprova.",
       "expired": "Il collegamento al tuo portale è scaduto: chiedicene uno nuovo.",
       "invalid": "Controlla i dettagli e riprova.",
-      "saved": "Dettagli di contatto salvati."
+      "saved": "Dettagli di contatto salvati.",
+      "emailTaken": "Quell'email è già in uso."
     },
     "preferences": {
       "pause": "Metti in pausa le email non essenziali (promemoria delle lezioni, compleanni, accordi)",

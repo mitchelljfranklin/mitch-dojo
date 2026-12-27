@@ -63,9 +63,9 @@ export function logAuditSafe(
 
 const DEFAULT_AUDIT_PAGE_SIZE = 10;
 
-export async function listAuditLogs(
+function buildAuditLogWhere(
   filters?: AuditLogFilters,
-): Promise<AuditLogResult> {
+): Prisma.AuditLogWhereInput {
   const where: Prisma.AuditLogWhereInput = {};
 
   if (filters?.action) {
@@ -97,6 +97,38 @@ export async function listAuditLogs(
     }
   }
 
+  return where;
+}
+
+async function serializeAuditRows(
+  rows: {
+    id: string;
+    action: string;
+    entityType: string | null;
+    entityId: string | null;
+    meta: Prisma.JsonValue | null;
+    createdAt: Date;
+    user: { id: string; name: string } | null;
+  }[],
+): Promise<AuditLogEntry[]> {
+  const entityNames = await resolveEntityNames(rows);
+  return rows.map((row) => ({
+    id: row.id,
+    action: row.action,
+    entityType: row.entityType,
+    entityId: row.entityId,
+    entityName:
+      entityNames.get(row.entityType ?? "")?.get(row.entityId ?? "") ?? null,
+    meta: (row.meta as Prisma.JsonValue) ?? null,
+    createdAt: row.createdAt,
+    user: row.user ?? { id: "", name: "Deleted user" },
+  }));
+}
+
+export async function listAuditLogs(
+  filters?: AuditLogFilters,
+): Promise<AuditLogResult> {
+  const where = buildAuditLogWhere(filters);
   const page = parsePageParam(filters?.page);
   const pageSize = parsePageSizeParam(
     filters?.pageSize,
@@ -114,21 +146,19 @@ export async function listAuditLogs(
     prisma.auditLog.count({ where }),
   ]);
 
-  const entityNames = await resolveEntityNames(rows);
-
-  const entries: AuditLogEntry[] = rows.map((row) => ({
-    id: row.id,
-    action: row.action,
-    entityType: row.entityType,
-    entityId: row.entityId,
-    entityName:
-      entityNames.get(row.entityType ?? "")?.get(row.entityId ?? "") ?? null,
-    meta: (row.meta as Prisma.JsonValue) ?? null,
-    createdAt: row.createdAt,
-    user: row.user ?? { id: "", name: "Deleted user" },
-  }));
-
+  const entries = await serializeAuditRows(rows);
   return { entries, totalCount, page, pageSize };
+}
+
+export async function exportAuditLogs(
+  filters?: AuditLogFilters,
+): Promise<AuditLogEntry[]> {
+  const rows = await prisma.auditLog.findMany({
+    where: buildAuditLogWhere(filters),
+    orderBy: { createdAt: "desc" },
+    include: { user: { select: { id: true, name: true } } },
+  });
+  return serializeAuditRows(rows);
 }
 
 // Settings saves log the tab key ("general", "operations", …) as the

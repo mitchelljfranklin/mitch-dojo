@@ -21,6 +21,10 @@ import {
 import { findStudentForImport } from "@/lib/db/students";
 import { logAudit, AUDIT_ACTIONS } from "@/lib/db/audit";
 import { getField } from "@/lib/utils";
+import {
+  calendarDateUtcStart,
+  todayCalendarDateUtc,
+} from "@/lib/calendar-date";
 import { prisma } from "@/lib/prisma";
 import { parseCsvWithHeaders } from "@/lib/csv-parser";
 import {
@@ -387,8 +391,7 @@ export async function importBeltHistoryAction(
     belts.map((belt) => [belt.name.toLowerCase(), belt]),
   );
 
-  const endOfToday = new Date();
-  endOfToday.setHours(23, 59, 59, 999);
+  const today = todayCalendarDateUtc();
 
   const rowErrors: string[] = [];
   const validRows: {
@@ -425,8 +428,8 @@ export async function importBeltHistoryAction(
       continue;
     }
 
-    const awardedAt = new Date(`${row.awardedAt}T00:00:00`);
-    if (awardedAt > endOfToday) {
+    const awardedAt = calendarDateUtcStart(row.awardedAt);
+    if (awardedAt > today) {
       rowErrors.push(translate("future", { row: i + 2, date: row.awardedAt }));
       continue;
     }

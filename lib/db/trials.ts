@@ -190,7 +190,13 @@ export type BookingInput = {
 };
 
 export type BookingResult =
-  | { outcome: "created"; studentId: string }
+  | {
+      outcome: "created";
+      studentId: string;
+      sessionCourseName?: string | null;
+      sessionDate?: string | null;
+      sessionStartTime?: string | null;
+    }
   | { outcome: "duplicate" }
   | { outcome: "full" };
 
@@ -244,47 +250,67 @@ export async function createTrialBooking(
   const { getOrganizationSettings } = await import("@/lib/settings");
   const { defaultCountry } = await getOrganizationSettings();
 
-  const classNote =
-    input.sessionDate && input.sessionCourseName
-      ? `Booked via website for ${input.sessionCourseName} on ${input.sessionDate} at ${location.name}.`
-      : `Booked via website (${discipline.name} at ${location.name}).`;
   if (isChild && !input.guardianName && !input.email && !input.phone) {
     throw new Error("A child booking needs guardian contact details.");
   }
 
-  // Per-slot trial capacity: resolve the weekly TrainingTime behind the
-  // chosen session and refuse when the slot is full. TRIAL students bound to
-  // that slot are what count (converting/rejecting frees the spot).
+  let classNote = `Booked via website (${discipline.name} at ${location.name}).`;
+  let resolvedCourseName: string | null = null;
+  let resolvedDate: string | null = null;
+  let resolvedStartTime: string | null = null;
   let trialTrainingTimeId: string | null = null;
-  // The concrete class date the prospect picked — persisted so the trial
-  // follow-up can anchor on the session they booked rather than the booking
-  // submission instant. Stays null when no session resolved.
   let trialBookedFor: Date | null = null;
   if (input.sessionId) {
+    const now = new Date();
+    const today = utcMidnightOf(now);
     const session = await prisma.classSession.findUnique({
       where: { id: input.sessionId },
-      select: { courseId: true, date: true, startTime: true },
-    });
-    if (session) {
-      trialBookedFor = session.date;
-      const slot = await prisma.trainingTime.findFirst({
-        where: {
-          courseId: session.courseId,
-          weekday: session.date.getUTCDay(),
-          startTime: session.startTime,
+      select: {
+        courseId: true,
+        date: true,
+        startTime: true,
+        locationId: true,
+        status: true,
+        course: {
+          select: { name: true, disciplineId: true, isActive: true },
         },
-        select: { id: true, capacity: true },
+      },
+    });
+    if (
+      !session ||
+      session.status !== "SCHEDULED" ||
+      session.locationId !== input.locationId ||
+      session.course.disciplineId !== input.disciplineId ||
+      !session.course.isActive ||
+      session.date < today ||
+      sessionStartsAt(session.date, session.startTime) <= now
+    ) {
+      throw new Error("That class is no longer available.");
+    }
+    const slot = await prisma.trainingTime.findFirst({
+      where: {
+        courseId: session.courseId,
+        weekday: session.date.getUTCDay(),
+        startTime: session.startTime,
+        trialBookable: true,
+      },
+      select: { id: true, capacity: true },
+    });
+    if (!slot) {
+      throw new Error("That class is no longer available.");
+    }
+    trialTrainingTimeId = slot.id;
+    trialBookedFor = session.date;
+    resolvedCourseName = session.course.name;
+    resolvedDate = session.date.toISOString().slice(0, 10);
+    resolvedStartTime = session.startTime;
+    classNote = `Booked via website for ${resolvedCourseName} on ${resolvedDate} at ${location.name}.`;
+    if (slot.capacity !== null) {
+      const booked = await prisma.student.count({
+        where: { status: "TRIAL", trialTrainingTimeId: slot.id },
       });
-      if (slot) {
-        trialTrainingTimeId = slot.id;
-        if (slot.capacity !== null) {
-          const booked = await prisma.student.count({
-            where: { status: "TRIAL", trialTrainingTimeId: slot.id },
-          });
-          if (booked >= slot.capacity) {
-            return { outcome: "full" };
-          }
-        }
+      if (booked >= slot.capacity) {
+        return { outcome: "full" };
       }
     }
   }
@@ -322,7 +348,13 @@ export async function createTrialBooking(
     select: { id: true },
   });
 
-  return { outcome: "created", studentId: student.id };
+  return {
+    outcome: "created",
+    studentId: student.id,
+    sessionCourseName: resolvedCourseName,
+    sessionDate: resolvedDate,
+    sessionStartTime: resolvedStartTime,
+  };
 }
 
 // Count of NEW-stage trials — the badge on the sidebar Trials item, so a

@@ -9,7 +9,9 @@ import { campaignSchema } from "@/lib/schemas/campaign";
 import { getTranslations } from "next-intl/server";
 
 export type CampaignActionState =
-  { error: string } | { ok: true; message: string } | undefined;
+  | { error: string }
+  | { ok: true; message: string; resetToken?: string }
+  | undefined;
 
 // Feeds useActionState — no revalidatePath (see AGENTS.md); the client
 // refreshes via useActionFeedback.
@@ -52,14 +54,17 @@ export async function createCampaignAction(
     recipients: recipientCount,
   });
 
+  const resetToken = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
   if (recipientCount === 0) {
     return {
       ok: true,
       message: translate("queuedNone"),
+      resetToken,
     };
   }
   return {
     ok: true,
     message: translate("queued", { count: recipientCount }),
+    resetToken,
   };
 }

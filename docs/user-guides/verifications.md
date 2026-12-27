@@ -23,7 +23,7 @@ Open **Trainers**, click a trainer, and use the **Verifications** section on the
 
 - **Reference / number** (e.g. the card number)
 - **Issued** and **Expires** dates
-- **Document** — a scanned card or certificate (PDF/PNG/JPG; replaces any previous file)
+- **Document** - a scanned card or certificate (PDF/PNG/JPG; replaces any previous file); an uploaded file can be downloaded from the verification row
 - **Notes**
 
 One current record is kept per type; renewing overwrites it, and the [audit log](../configuration/audit) preserves the change history. The Trainers list shows a badge when a trainer has an **expired**, **expiring**, or **missing** required credential.

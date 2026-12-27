@@ -89,6 +89,7 @@ export default async function TrialsPage({ searchParams }: TrialsPageProps) {
       day: "2-digit",
       month: "short",
       year: "numeric",
+      timeZone: "UTC",
     });
 
   return (
@@ -109,7 +110,7 @@ export default async function TrialsPage({ searchParams }: TrialsPageProps) {
       />
 
       <div className="grid gap-4 lg:grid-cols-3">
-        <div className="order-2 flex min-w-0 flex-col gap-4 lg:order-1 lg:col-span-2">
+        <div className="flex min-w-0 flex-col gap-4 lg:col-span-2">
           <div className="flex flex-wrap items-center gap-2">
             <Link
               href="/trials"
@@ -298,7 +299,7 @@ export default async function TrialsPage({ searchParams }: TrialsPageProps) {
           </SectionCard>
         </div>
 
-        <aside className="order-1 flex flex-col gap-4 lg:order-2">
+        <aside className="flex flex-col gap-4">
           <div className="grid gap-4 sm:grid-cols-3 lg:grid-cols-1">
             <StatCard
               label={translate("stats.open")}

@@ -197,23 +197,6 @@ export function ProgressTable({
               compact
               title={translate("none")}
               description=""
-              action={
-                filtersActive ? (
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="outline"
-                    onClick={() => {
-                      setQuery("");
-                      setBeltFilter("ALL");
-                      setEligibilityFilter("ALL");
-                    }}
-                  >
-                    <RotateCcw aria-hidden="true" className="size-4" />
-                    {translate("clear")}
-                  </Button>
-                ) : undefined
-              }
             />
           ) : (
             <>

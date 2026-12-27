@@ -97,6 +97,7 @@ export default async function AnalyticsPage({
       day: "2-digit",
       month: "short",
       year: "numeric",
+      timeZone: "UTC",
     });
   const formatMoney = (cents: number) =>
     formatter.number(cents / 100, { style: "currency", currency });
