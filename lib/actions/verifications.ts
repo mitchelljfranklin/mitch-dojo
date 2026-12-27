@@ -20,6 +20,7 @@ import { storage } from "@/lib/storage";
 import {
   getUploadLimits,
   isAllowedUploadExtension,
+  isDangerousUploadMime,
   validateMagicBytes,
 } from "@/lib/upload-validation";
 import { getField } from "@/lib/utils";
@@ -186,6 +187,9 @@ export async function saveTrainerVerificationAction(
       return { error: translate("tooLarge") };
     }
     const ext = file.name.split(".").pop()?.toLowerCase() ?? "";
+    if (isDangerousUploadMime(file.type)) {
+      return { error: translate("fileType", { extension: ext }) };
+    }
     if (!isAllowedUploadExtension(ext, uploadLimits)) {
       return { error: translate("fileType", { extension: ext }) };
     }

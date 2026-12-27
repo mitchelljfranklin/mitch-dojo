@@ -1,3 +1,28 @@
+// Extensions the upload pipeline can validate end-to-end. Every entry has a
+// known magic signature in lib/upload-validation.ts; anything else is rejected
+// even if an admin types it into the allowlist.
+export const SUPPORTED_UPLOAD_EXTENSIONS = [
+  "pdf",
+  "png",
+  "jpg",
+  "jpeg",
+  "gif",
+  "webp",
+  "docx",
+  "xlsx",
+] as const;
+
+export type SupportedUploadExtension =
+  (typeof SUPPORTED_UPLOAD_EXTENSIONS)[number];
+
+export function isSupportedUploadExtension(
+  extension: string,
+): extension is SupportedUploadExtension {
+  return (SUPPORTED_UPLOAD_EXTENSIONS as readonly string[]).includes(
+    extension.toLowerCase(),
+  );
+}
+
 export function parseExtensionList(value: string): string[] {
   return value
     .split(",")

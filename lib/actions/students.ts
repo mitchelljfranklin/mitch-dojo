@@ -362,6 +362,12 @@ export async function addAttachmentAction(
 
   const fileName = file.name;
   const ext = fileName.split(".").pop()?.toLowerCase() ?? "";
+  if (isDangerousUploadMime(file.type)) {
+    return {
+      ok: false,
+      message: translate("badType", { ext }),
+    };
+  }
   if (!isAllowedUploadExtension(ext, uploadLimits)) {
     return {
       ok: false,
