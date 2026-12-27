@@ -16,7 +16,7 @@ test.describe("students", () => {
     await page.getByRole("link", { name: "Admin" }).first().click();
     await page.waitForURL("**/admin**");
     await page.waitForLoadState("networkidle");
-    await page.getByRole("link", { name: "Locations" }).click();
+    await page.getByRole("link", { name: "Locations" }).first().click();
     await page.waitForURL("**/admin/locations**");
     await page.waitForLoadState("networkidle");
     await page.getByRole("button", { name: "New location" }).click();

@@ -11,11 +11,13 @@ Locations are your dojo sites — the physical places you run classes. The tenan
 
 ## Managing locations
 
-Manage sites under **Admin → Locations** (requires `locations:edit`):
+Manage sites under **Admin → Locations** (requires `locations:edit`). Each location appears as a compact card showing its **Active/Inactive** state, address, phone/email, and student count.
 
 1. Click **New location**.
 2. Give it a name (and address details if you like).
 3. Assign students from their records.
+
+Cards for active sites include the check-in tools inline: the `/checkin/<token>` path, **Copy** for the full check-in URL, **Print QR** (opens a clean printable QR sheet at `/print/checkin/<locationId>`), and **Regenerate QR** with a confirmation because it invalidates previously printed codes. **Edit location** opens the sheet for contact details, sort order, active state and deletion. Inactive sites stay visible in a muted card with a one-click **Reactivate** action (audited like an edit); they never silently disappear. The **Breaks & closures** header link jumps to calendar breaks, and the **Upcoming closures** side card lists upcoming school-wide and location-specific breaks from the calendar.
 
 ## Calendar breaks
 

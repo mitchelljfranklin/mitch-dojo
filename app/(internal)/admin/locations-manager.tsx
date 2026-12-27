@@ -3,7 +3,19 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useActionState } from "react";
 import { useTranslations } from "next-intl";
-import { Plus, RefreshCw, RotateCcw, Save, Trash2, X } from "lucide-react";
+import {
+  Mail,
+  Pencil,
+  Phone,
+  Plus,
+  Power,
+  Printer,
+  RefreshCw,
+  RotateCcw,
+  Save,
+  Trash2,
+  X,
+} from "lucide-react";
 
 import { ActionForm } from "@/components/action-form";
 import { Badge } from "@/components/ui/badge";
@@ -27,6 +39,7 @@ import {
   createLocationAction,
   deleteLocationAction,
   updateLocationAction,
+  reactivateLocationAction,
   regenerateCheckinTokenAction,
   type LocationActionState,
 } from "@/lib/actions/locations";
@@ -34,6 +47,7 @@ import { CopyLink } from "@/components/copy-link";
 import { useActionFeedback } from "@/hooks/use-action-feedback";
 import { useUrlFilters } from "@/hooks/use-url-filters";
 import { useSheetTriggerFocus } from "@/hooks/use-action-sheet";
+import { cn } from "@/lib/utils";
 
 export type LocationView = {
   id: string;
@@ -294,11 +308,18 @@ export function LocationsManager({ locations }: { locations: LocationView[] }) {
     restoreFocus();
   }, [restoreFocus]);
 
+  const [origin, setOrigin] = useState("");
+  useEffect(() => {
+    setOrigin(window.location.origin);
+  }, []);
+
   const filtered = useMemo(() => {
     const term = query.trim().toLowerCase();
     if (!term) return locations;
     return locations.filter((location) =>
-      location.name.toLowerCase().includes(term),
+      [location.name, location.address ?? "", location.email ?? ""].some(
+        (value) => value.toLowerCase().includes(term),
+      ),
     );
   }, [locations, query]);
 
@@ -382,39 +403,176 @@ export function LocationsManager({ locations }: { locations: LocationView[] }) {
           />
         )
       ) : (
-        <div className="border-border/60 flex flex-col divide-y rounded-lg border">
-          {filtered.map((location) => (
-            <button
-              key={location.id}
-              type="button"
-              onClick={(event) => {
-                rememberTrigger(event.currentTarget);
-                setEditing(location);
-              }}
-              className="hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:ring-ring/50 flex flex-wrap items-center justify-between gap-2 p-3 text-start outline-none focus-visible:ring-2"
-            >
-              <div className="flex min-w-0 flex-col">
-                <span className="text-sm font-medium" dir="auto">
-                  {location.name}
-                </span>
-                <span className="text-muted-foreground text-xs" dir="auto">
-                  {location.address || translate("noAddress")}
-                </span>
-              </div>
-              <div className="flex flex-wrap items-center gap-1.5">
-                <Badge variant="secondary" className="text-xs">
-                  {translate("studentCount", {
-                    count: location.studentCount,
-                  })}
-                </Badge>
-                {location.isActive ? null : (
-                  <Badge variant="outline" className="text-xs">
-                    {translate("inactive")}
-                  </Badge>
+        <div className="grid gap-4 md:grid-cols-2">
+          {filtered.map((location) => {
+            const fullCheckinUrl = location.checkinToken
+              ? `${origin}/checkin/${location.checkinToken}`
+              : null;
+            return (
+              <article
+                key={location.id}
+                className={cn(
+                  "bg-card flex min-w-0 flex-col gap-3 rounded-xl border p-4 shadow-sm",
+                  !location.isActive && "bg-muted/20",
                 )}
-              </div>
-            </button>
-          ))}
+              >
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <h3 className="text-sm font-semibold" dir="auto">
+                      {location.name}
+                    </h3>
+                    <p className="text-muted-foreground text-xs" dir="auto">
+                      {location.address || translate("noAddress")}
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <Badge variant="secondary" className="text-xs">
+                      {translate("studentCount", {
+                        count: location.studentCount,
+                      })}
+                    </Badge>
+                    {location.isActive ? (
+                      <Badge
+                        variant="secondary"
+                        className="bg-success/10 text-success-text border-transparent text-xs"
+                      >
+                        {translate("active")}
+                      </Badge>
+                    ) : (
+                      <Badge
+                        variant="secondary"
+                        className="bg-muted text-muted-foreground border-transparent text-xs"
+                      >
+                        {translate("inactive")}
+                      </Badge>
+                    )}
+                  </div>
+                </div>
+
+                {location.phone || location.email ? (
+                  <div className="text-muted-foreground flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+                    {location.phone ? (
+                      <a
+                        href={`tel:${location.phone}`}
+                        className="hover:text-foreground inline-flex items-center gap-1 hover:underline"
+                      >
+                        <Phone aria-hidden="true" className="size-3.5" />
+                        <span dir="ltr">{location.phone}</span>
+                      </a>
+                    ) : null}
+                    {location.email ? (
+                      <a
+                        href={`mailto:${location.email}`}
+                        className="hover:text-foreground inline-flex items-center gap-1 break-all hover:underline"
+                      >
+                        <Mail aria-hidden="true" className="size-3.5" />
+                        <span dir="auto">{location.email}</span>
+                      </a>
+                    ) : null}
+                  </div>
+                ) : null}
+
+                {location.isActive ? (
+                  <div className="bg-muted/30 rounded-lg border p-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="text-xs font-medium">
+                        {location.checkinToken
+                          ? translate("checkInReady")
+                          : translate("noCheckin")}
+                      </span>
+                      <span className="text-muted-foreground inline-flex items-center gap-1 text-xs">
+                        {location.checkinToken ? (
+                          <>
+                            <span className="sr-only">
+                              {translate("qr.title")}
+                            </span>
+                            <span
+                              className="max-w-48 truncate font-mono"
+                              dir="ltr"
+                            >
+                              /checkin/{location.checkinToken}
+                            </span>
+                          </>
+                        ) : (
+                          <span className="max-w-48 truncate">
+                            {translate("qr.regenerateHint")}
+                          </span>
+                        )}
+                      </span>
+                    </div>
+                    <div className="mt-2 flex flex-wrap items-center gap-2">
+                      {fullCheckinUrl ? (
+                        <CopyLink value={fullCheckinUrl} compact />
+                      ) : null}
+                      <Button asChild size="sm" variant="outline">
+                        <a
+                          href={`/print/checkin/${location.id}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          <Printer aria-hidden="true" className="size-4" />
+                          {translate("printQr")}
+                        </a>
+                      </Button>
+                      <form
+                        id={`regenerate-inline-${location.id}`}
+                        action={regenerateCheckinTokenAction}
+                      >
+                        <input
+                          type="hidden"
+                          name="locationId"
+                          value={location.id}
+                        />
+                        <ConfirmDialog
+                          title={translate("qr.regenerate")}
+                          description={translate("qr.regenerateHint")}
+                          confirmLabel={translate("qr.regenerate")}
+                          formId={`regenerate-inline-${location.id}`}
+                        >
+                          <Button type="button" variant="outline" size="sm">
+                            <RefreshCw aria-hidden="true" className="size-4" />
+                            {translate("qr.regenerate")}
+                          </Button>
+                        </ConfirmDialog>
+                      </form>
+                    </div>
+                  </div>
+                ) : null}
+
+                <div className="mt-auto flex flex-wrap items-center gap-2">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={(event) => {
+                      rememberTrigger(event.currentTarget);
+                      setEditing(location);
+                    }}
+                  >
+                    <Pencil aria-hidden="true" className="size-4" />
+                    {translate("edit")}
+                  </Button>
+                  {!location.isActive ? (
+                    <form action={reactivateLocationAction}>
+                      <input
+                        type="hidden"
+                        name="locationId"
+                        value={location.id}
+                      />
+                      <SubmitButton
+                        type="submit"
+                        size="sm"
+                        variant="outline"
+                        icon={<Power aria-hidden="true" className="size-4" />}
+                      >
+                        {translate("reactivate")}
+                      </SubmitButton>
+                    </form>
+                  ) : null}
+                </div>
+              </article>
+            );
+          })}
         </div>
       )}
 

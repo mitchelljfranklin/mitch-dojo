@@ -9,12 +9,13 @@ import { PERMISSIONS } from "@/lib/permissions";
 import {
   createLocation,
   deleteLocation,
+  getLocation,
   updateLocation,
 } from "@/lib/db/locations";
 import { regenerateCheckinToken } from "@/lib/db/checkin";
 import { logAudit, AUDIT_ACTIONS } from "@/lib/db/audit";
 import { getField } from "@/lib/utils";
-import { locationSchema } from "@/lib/schemas/location";
+import { locationIdSchema, locationSchema } from "@/lib/schemas/location";
 import { Prisma } from "../../prisma/generated/prisma/client";
 
 export type LocationActionState =
@@ -136,6 +137,44 @@ export async function deleteLocationAction(formData: FormData) {
       locationId,
     );
   }
+  revalidatePath("/admin/locations");
+}
+
+export async function reactivateLocationAction(formData: FormData) {
+  const actor = await requirePermission(PERMISSIONS.LOCATIONS_EDIT);
+  const translate = await getTranslations("Admin.locations.errors");
+  const parsed = locationIdSchema.safeParse({
+    locationId: getField(formData, "locationId"),
+  });
+  if (!parsed.success) {
+    redirect(
+      `/admin/locations?locationError=${encodeURIComponent(translate("invalid"))}`,
+    );
+  }
+
+  const existing = await getLocation(parsed.data.locationId);
+  if (!existing) {
+    redirect(
+      `/admin/locations?locationError=${encodeURIComponent(translate("invalid"))}`,
+    );
+  }
+
+  await updateLocation(existing.id, {
+    name: existing.name,
+    address: existing.address,
+    phone: existing.phone,
+    email: existing.email,
+    isActive: true,
+    sortOrder: existing.sortOrder,
+  });
+
+  await logAudit(
+    actor.id,
+    AUDIT_ACTIONS.UPDATE_LOCATION,
+    "Location",
+    existing.id,
+    { reactivated: true },
+  );
   revalidatePath("/admin/locations");
 }
 

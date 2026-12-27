@@ -2993,7 +2993,14 @@
         "addTitle": "添加位置",
         "addDescription": "创建可以将学生分配到的道场位置。",
         "assigned": "{count, plural, one {# 学生分配} other {# 学生分配}}",
-        "clearSearch": "清除搜索"
+        "clearSearch": "清除搜索",
+        "active": "Active",
+        "edit": "Edit location",
+        "checkInReady": "Check-in ready",
+        "noCheckin": "No check-in token yet",
+        "printQr": "Print QR",
+        "reactivate": "Reactivate",
+        "reactivating": "Reactivating…"
       },
       "form": {
         "name": "姓名",
@@ -3029,6 +3036,21 @@
         "created": "位置已创建。",
         "updated": "位置已更新。",
         "hasStudents": "该位置仍然有学生 - 请停用它。"
+      },
+      "closures": {
+        "title": "Upcoming closures",
+        "link": "Breaks & closures",
+        "manage": "Manage breaks",
+        "empty": "No upcoming closures.",
+        "allLocations": "All locations",
+        "viewBreak": "View break"
+      },
+      "print": {
+        "title": "Print check-in QR",
+        "heading": "Check-in QR",
+        "scanHint": "Scan to check in",
+        "urlLabel": "Check-in link",
+        "back": "Back to locations"
       }
     },
     "breaks": {

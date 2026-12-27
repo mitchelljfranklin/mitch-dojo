@@ -2993,7 +2993,14 @@
         "addTitle": "Aggiungi posizione",
         "addDescription": "Crea una posizione dojo a cui gli studenti possono essere assegnati.",
         "assigned": "{count, plural, one {# studente assegnato} other {# studenti assegnati}}",
-        "clearSearch": "Cancella ricerca"
+        "clearSearch": "Cancella ricerca",
+        "active": "Active",
+        "edit": "Edit location",
+        "checkInReady": "Check-in ready",
+        "noCheckin": "No check-in token yet",
+        "printQr": "Print QR",
+        "reactivate": "Reactivate",
+        "reactivating": "Reactivating…"
       },
       "form": {
         "name": "Nome",
@@ -3029,6 +3036,21 @@
         "created": "Posizione creata.",
         "updated": "Posizione aggiornata.",
         "hasStudents": "Questa sede ha ancora studenti: disattivala invece."
+      },
+      "closures": {
+        "title": "Upcoming closures",
+        "link": "Breaks & closures",
+        "manage": "Manage breaks",
+        "empty": "No upcoming closures.",
+        "allLocations": "All locations",
+        "viewBreak": "View break"
+      },
+      "print": {
+        "title": "Print check-in QR",
+        "heading": "Check-in QR",
+        "scanHint": "Scan to check in",
+        "urlLabel": "Check-in link",
+        "back": "Back to locations"
       }
     },
     "breaks": {

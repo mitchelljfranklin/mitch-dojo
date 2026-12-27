@@ -2993,7 +2993,14 @@
         "addTitle": "أضف الموقع",
         "addDescription": "إنشاء موقع دوجو يمكن تعيين الطلاب إليه.",
         "assigned": "{count, plural, one {# الطالب المعين} other {# الطلاب المعينين}}",
-        "clearSearch": "مسح البحث"
+        "clearSearch": "مسح البحث",
+        "active": "Active",
+        "edit": "Edit location",
+        "checkInReady": "Check-in ready",
+        "noCheckin": "No check-in token yet",
+        "printQr": "Print QR",
+        "reactivate": "Reactivate",
+        "reactivating": "Reactivating…"
       },
       "form": {
         "name": "اسم",
@@ -3029,6 +3036,21 @@
         "created": "تم إنشاء الموقع.",
         "updated": "تم تحديث الموقع.",
         "hasStudents": "لا يزال هذا الموقع به طلاب — قم بإلغاء تنشيطه بدلاً من ذلك."
+      },
+      "closures": {
+        "title": "Upcoming closures",
+        "link": "Breaks & closures",
+        "manage": "Manage breaks",
+        "empty": "No upcoming closures.",
+        "allLocations": "All locations",
+        "viewBreak": "View break"
+      },
+      "print": {
+        "title": "Print check-in QR",
+        "heading": "Check-in QR",
+        "scanHint": "Scan to check in",
+        "urlLabel": "Check-in link",
+        "back": "Back to locations"
       }
     },
     "breaks": {

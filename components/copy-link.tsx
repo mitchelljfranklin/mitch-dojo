@@ -7,7 +7,13 @@ import { Check, Copy } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
-export function CopyLink({ value }: { value: string }) {
+export function CopyLink({
+  value,
+  compact = false,
+}: {
+  value: string;
+  compact?: boolean;
+}) {
   const translate = useTranslations("Common");
   const [copied, setCopied] = useState(false);
 
@@ -19,6 +25,25 @@ export function CopyLink({ value }: { value: string }) {
     } catch {
       setCopied(false);
     }
+  }
+
+  if (compact) {
+    return (
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        onClick={copy}
+        title={value}
+      >
+        {copied ? (
+          <Check className="size-4" aria-hidden="true" />
+        ) : (
+          <Copy className="size-4" aria-hidden="true" />
+        )}
+        {copied ? translate("copied") : translate("copy")}
+      </Button>
+    );
   }
 
   return (

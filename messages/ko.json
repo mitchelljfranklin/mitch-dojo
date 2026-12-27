@@ -2993,7 +2993,14 @@
         "addTitle": "위치 추가",
         "addDescription": "학생들이 배정될 수 있는 도장 위치를 ​​만듭니다.",
         "assigned": "{count, plural, one {# 할당된 학생} other {# 할당된 학생}}",
-        "clearSearch": "검색 지우기"
+        "clearSearch": "검색 지우기",
+        "active": "Active",
+        "edit": "Edit location",
+        "checkInReady": "Check-in ready",
+        "noCheckin": "No check-in token yet",
+        "printQr": "Print QR",
+        "reactivate": "Reactivate",
+        "reactivating": "Reactivating…"
       },
       "form": {
         "name": "이름",
@@ -3029,6 +3036,21 @@
         "created": "위치가 생성되었습니다.",
         "updated": "위치가 업데이트되었습니다.",
         "hasStudents": "이 위치에는 아직 학생이 있습니다. 대신 비활성화하세요."
+      },
+      "closures": {
+        "title": "Upcoming closures",
+        "link": "Breaks & closures",
+        "manage": "Manage breaks",
+        "empty": "No upcoming closures.",
+        "allLocations": "All locations",
+        "viewBreak": "View break"
+      },
+      "print": {
+        "title": "Print check-in QR",
+        "heading": "Check-in QR",
+        "scanHint": "Scan to check in",
+        "urlLabel": "Check-in link",
+        "back": "Back to locations"
       }
     },
     "breaks": {
