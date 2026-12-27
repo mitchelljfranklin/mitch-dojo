@@ -688,7 +688,19 @@
       "invalid": "Controlla i dettagli di registrazione e riprova.",
       "created": "Membro iscritto.",
       "already": "Lo studente è già iscritto a quel piano.",
-      "missingPlan": "Quel piano non esiste più."
+      "missingPlan": "Quel piano non esiste più.",
+      "planCardsAria": "Membership plan choices",
+      "billingPreviewTitle": "Billing preview",
+      "recurringNoInvoiceNow": "No invoice is created when you enroll. The next invoice date is set to {start}.",
+      "recurringNextInvoice": "When the billing run generates it, the invoice is dated {start} and due {due} (start date + your {days}-day invoice term). The following cycle is {next}.",
+      "gatedNote": "Attendance-gated: the first invoice after enrolling always bills; later cycles bill only when the member trained in the previous period.",
+      "oneOffNoBilling": "{plan} is a one-off plan — no recurring invoices are generated. Bill it manually when needed.",
+      "overdueTitle": "Overdue balance",
+      "overdueBody": "This student has an invoice {days, plural, one {# day} other {# days}} overdue. Consider resolving the balance before adding another plan.",
+      "suspendedTitle": "Student is suspended for non-payment",
+      "suspendedBody": "An invoice is {days, plural, one {# day} other {# days}} overdue (limit {limit} days). Resolve the balance before enrolling in another plan.",
+      "holdTitle": "Membership hold",
+      "holdBody": "If the student needs a break later, use Pause enrollment with a reason and optional resume date. Paused enrollments do not bill."
     },
     "pause": {
       "button": "Pausa",

@@ -4,6 +4,7 @@ import {
   bulkInvoiceReminderSchema,
   bulkPaymentSchema,
   enrollmentCsvRowSchema,
+  enrollmentSchema,
   membershipPlanSchema,
   paymentSchema,
   priceInputSchema,
@@ -163,6 +164,25 @@ describe("enrollmentCsvRowSchema", () => {
   it("requires a plan name", () => {
     expect(
       enrollmentCsvRowSchema.safeParse({ email: "a@b.c", plan: "  " }).success,
+    ).toBe(false);
+  });
+});
+
+describe("enrollmentSchema", () => {
+  it("accepts a real calendar start date and rejects rolled-over dates", () => {
+    expect(
+      enrollmentSchema.safeParse({
+        studentId: "s1",
+        planId: "p1",
+        startDate: "2026-12-27",
+      }).success,
+    ).toBe(true);
+    expect(
+      enrollmentSchema.safeParse({
+        studentId: "s1",
+        planId: "p1",
+        startDate: "2026-02-31",
+      }).success,
     ).toBe(false);
   });
 });

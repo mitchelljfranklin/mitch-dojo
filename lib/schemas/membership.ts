@@ -60,12 +60,22 @@ export const membershipPlanSchema = z
 
 export type MembershipPlanInput = z.infer<typeof membershipPlanSchema>;
 
+export function isValidCalendarDate(value: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const parsed = new Date(`${value}T00:00:00.000Z`);
+  return (
+    !Number.isNaN(parsed.getTime()) &&
+    parsed.toISOString().slice(0, 10) === value
+  );
+}
+
 export const enrollmentSchema = z.object({
   studentId: z.string().min(1, "Choose a student"),
   planId: z.string().min(1, "Choose a plan"),
   startDate: z
     .string()
-    .regex(/^\d{4}-\d{2}-\d{2}$/, "Enter a valid start date"),
+    .regex(/^\d{4}-\d{2}-\d{2}$/, "Enter a valid start date")
+    .refine(isValidCalendarDate, "Enter a valid start date"),
 });
 
 export type EnrollmentInput = z.infer<typeof enrollmentSchema>;

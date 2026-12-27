@@ -1027,7 +1027,15 @@ export default async function StudentDetailPage({
               }
               actions={
                 canManageMemberships && plans.length > 0 ? (
-                  <EnrollStudentSheet studentId={student.id} plans={plans} />
+                  <EnrollStudentSheet
+                    studentId={student.id}
+                    plans={plans}
+                    currency={currency}
+                    invoiceDueDays={membershipsSettings?.invoiceDueDays ?? 14}
+                    overdueDays={suspensionState.daysOverdue}
+                    suspended={suspensionState.suspended}
+                    suspendAfterDays={suspensionState.suspendAfterDays}
+                  />
                 ) : undefined
               }
             >

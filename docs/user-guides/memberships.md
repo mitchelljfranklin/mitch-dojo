@@ -4,7 +4,7 @@ Plans, enrollments, invoices, and manual payment recording. Online gateways (Str
 
 ## Plans & enrollments
 
-A **plan** defines a recurring membership — name, price, and billing period (e.g. "Kids monthly — $95/month"). Students **enroll** in a plan from their record; the enrollment drives invoice generation.
+A **plan** defines a recurring membership - name, price, and billing period (e.g. "Kids monthly - $95/month"). Students **enroll** in a plan from their record; the enrollment drives invoice generation. The **Enroll in plan** sheet shows selectable plan cards (price, period, recurring/one-off, attendance-gated badge) and explains the real billing schedule: enrolling itself creates **no invoice**; a recurring enrollment sets the next invoice date to the start date, and when the scheduled billing run generates that invoice it is dated the start date and due after your invoice due-days term (then the cycle advances). One-off plans bill manually. The sheet also warns when the student has an overdue or suspended balance and explains how **Pause enrollment** stops billing later. Start dates must be valid calendar dates.
 
 The page opens with a summary strip: **Est. MRR** (normalised monthly value of active recurring enrollments), **Active members** (distinct students on active recurring plans), **Paused holds** (with the nearest resume date) and **Outstanding** (open-invoice balance plus overdue count). Below the plans table, **Next billing run** shows whether auto-generation is on, the invoice due window, and the next enrollments due with their amounts.
 

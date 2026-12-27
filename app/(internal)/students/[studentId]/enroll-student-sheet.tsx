@@ -1,10 +1,12 @@
 "use client";
 
-import { useActionState } from "react";
-import { useTranslations } from "next-intl";
-import { Check, Plus, Save, X } from "lucide-react";
+import { useActionState, useState } from "react";
+import { useFormatter, useTranslations } from "next-intl";
+import { Check, Info, PauseCircle, Plus, Save, X } from "lucide-react";
 
 import { ActionForm } from "@/components/action-form";
+import { InfoCallout } from "@/components/info-callout";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FormField } from "@/components/ui/form-field";
@@ -19,7 +21,6 @@ import {
   Sheet,
   SheetContent,
   SheetDescription,
-  SheetFooter,
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
@@ -30,40 +31,109 @@ import {
 } from "@/lib/actions/memberships";
 import { useActionFeedback } from "@/hooks/use-action-feedback";
 import { useActionSheet } from "@/hooks/use-action-sheet";
+import { localCalendarDateIso } from "@/lib/calendar-date";
+import {
+  addBillingDays,
+  advanceBillingCycle,
+  parseCalendarDateUtc,
+} from "@/lib/billing-schedule";
+import type { BillingPeriod } from "@/lib/schemas/membership";
 
-type PlanOption = { id: string; name: string; planType: string };
+type PlanOption = {
+  id: string;
+  name: string;
+  planType: string;
+  billingPeriod: string | null;
+  priceCents: number;
+  chargeOnlyWithAttendance?: boolean;
+};
 
 type StudentMembershipsSheetProps = {
   studentId: string;
   plans: PlanOption[];
+  currency: string;
+  invoiceDueDays: number;
+  overdueDays: number;
+  suspended: boolean;
+  suspendAfterDays: number;
 };
-
-function todayIsoDate(): string {
-  const now = new Date();
-  return new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()))
-    .toISOString()
-    .slice(0, 10);
-}
 
 function EnrollForm({
   studentId,
   plans,
+  currency,
+  invoiceDueDays,
+  overdueDays,
+  suspended,
+  suspendAfterDays,
   onClose,
 }: StudentMembershipsSheetProps & { onClose: () => void }) {
   const translate = useTranslations("Students.enroll");
+  const translateMemberships = useTranslations("Memberships");
+  const formatter = useFormatter();
   const [state, formAction, isPending] = useActionState<
     MembershipActionState,
     FormData
   >(enrollStudentAction, undefined);
   useActionFeedback(state);
   const saved = state !== undefined && "ok" in state && state.ok;
+  const [planId, setPlanId] = useState("");
+  const [startDate, setStartDate] = useState(localCalendarDateIso());
+  const selectedPlan = plans.find((plan) => plan.id === planId) ?? null;
+
+  const money = (cents: number) => {
+    try {
+      return formatter.number(cents / 100, { style: "currency", currency });
+    } catch {
+      return `${(cents / 100).toFixed(2)} ${currency}`;
+    }
+  };
+  const dateLabel = (date: Date) =>
+    formatter.dateTime(date, {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+      timeZone: "UTC",
+    });
+  const startDateValue = parseCalendarDateUtc(startDate);
+  const dueDate = startDateValue
+    ? addBillingDays(startDateValue, invoiceDueDays)
+    : null;
+  const recurring = selectedPlan?.planType === "RECURRING";
+  const period = (selectedPlan?.billingPeriod ?? "MONTHLY") as BillingPeriod;
+  const nextCycle =
+    recurring && startDateValue
+      ? advanceBillingCycle(startDateValue, period)
+      : null;
 
   return (
-    <ActionForm action={formAction} className="flex flex-1 flex-col gap-4 px-4">
+    <ActionForm
+      action={formAction}
+      className="flex flex-1 flex-col gap-4 overflow-y-auto px-4 pb-4"
+    >
       <input type="hidden" name="studentId" value={studentId} />
+
+      {suspended ? (
+        <InfoCallout tone="warning" title={translate("suspendedTitle")}>
+          {translate("suspendedBody", {
+            days: overdueDays,
+            limit: suspendAfterDays,
+          })}
+        </InfoCallout>
+      ) : overdueDays > 0 ? (
+        <InfoCallout tone="warning" title={translate("overdueTitle")}>
+          {translate("overdueBody", { days: overdueDays })}
+        </InfoCallout>
+      ) : null}
+
       <FormField label={translate("plan")} htmlFor="enroll-plan">
         {(controlProps) => (
-          <Select name="planId" required>
+          <Select
+            name="planId"
+            required
+            value={planId}
+            onValueChange={setPlanId}
+          >
             <SelectTrigger {...controlProps}>
               <SelectValue placeholder={translate("choosePlan")} />
             </SelectTrigger>
@@ -78,6 +148,62 @@ function EnrollForm({
           </Select>
         )}
       </FormField>
+
+      <div
+        role="group"
+        aria-label={translate("planCardsAria")}
+        className="flex flex-col gap-2"
+      >
+        {plans.map((plan) => {
+          const selected = planId === plan.id;
+          const gated =
+            plan.planType === "RECURRING" && plan.chargeOnlyWithAttendance;
+          return (
+            <button
+              key={plan.id}
+              type="button"
+              aria-pressed={selected}
+              onClick={() => setPlanId(plan.id)}
+              className={`focus-visible:ring-ring/50 rounded-xl border p-3 text-start text-sm outline-none focus-visible:ring-2 ${
+                selected ? "border-primary bg-primary/5" : "hover:bg-accent/40"
+              }`}
+            >
+              <span className="flex flex-wrap items-center justify-between gap-2">
+                <span className="font-medium" dir="auto">
+                  {plan.name}
+                </span>
+                <Badge variant="outline">
+                  {plan.planType === "ITEM"
+                    ? translateMemberships("planType.oneOff")
+                    : translateMemberships("planType.recurring")}
+                </Badge>
+              </span>
+              <span className="text-muted-foreground mt-1 flex flex-wrap items-center gap-2 text-xs">
+                <span className="text-foreground font-medium tabular-nums">
+                  {money(plan.priceCents)}
+                </span>
+                {plan.billingPeriod ? (
+                  <span>
+                    /{" "}
+                    {translateMemberships(
+                      `billingPeriod.${plan.billingPeriod}`,
+                    ).toLowerCase()}
+                  </span>
+                ) : null}
+                {gated ? (
+                  <Badge
+                    variant="secondary"
+                    className="bg-info/10 text-info-text"
+                  >
+                    {translateMemberships("planType.attendanceGated")}
+                  </Badge>
+                ) : null}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+
       <FormField
         label={translate("start")}
         htmlFor="enroll-start"
@@ -88,9 +214,53 @@ function EnrollForm({
           name="startDate"
           type="date"
           required
-          defaultValue={todayIsoDate()}
+          value={startDate}
+          onChange={(event) => setStartDate(event.target.value)}
         />
       </FormField>
+
+      {selectedPlan ? (
+        <InfoCallout
+          tone="info"
+          title={translate("billingPreviewTitle")}
+          icon={<Info className="size-4" />}
+        >
+          {recurring && startDateValue && dueDate && nextCycle ? (
+            <div className="flex flex-col gap-1">
+              <p>
+                {translate("recurringNoInvoiceNow", {
+                  start: dateLabel(startDateValue),
+                })}
+              </p>
+              <p>
+                {translate("recurringNextInvoice", {
+                  due: dateLabel(dueDate),
+                  days: invoiceDueDays,
+                  next: dateLabel(nextCycle),
+                })}
+              </p>
+              {selectedPlan.chargeOnlyWithAttendance ? (
+                <p>{translate("gatedNote")}</p>
+              ) : null}
+            </div>
+          ) : (
+            <p>
+              {translate("oneOffNoBilling", {
+                plan: selectedPlan.name,
+              })}
+            </p>
+          )}
+        </InfoCallout>
+      ) : null}
+
+      <InfoCallout
+        tone="neutral"
+        title={translate("holdTitle")}
+        icon={<PauseCircle className="size-4" />}
+      >
+        {translate("holdBody")}
+      </InfoCallout>
+
       {state && "error" in state ? (
         <p className="text-destructive-text text-sm" role="alert">
           {state.error}
@@ -101,7 +271,11 @@ function EnrollForm({
           {state.message}
         </p>
       ) : null}
-      <SheetFooter className="px-0">
+      <div className="bg-background sticky bottom-0 mt-auto flex flex-wrap items-center justify-end gap-2 border-t pt-4">
+        <Button type="button" variant="outline" onClick={onClose}>
+          <X aria-hidden="true" className="size-4" />
+          {translate("cancel")}
+        </Button>
         {saved ? (
           <Button type="button" onClick={onClose}>
             <Check aria-hidden="true" className="size-4" />
@@ -117,11 +291,7 @@ function EnrollForm({
             {isPending ? translate("enrolling") : translate("submit")}
           </SubmitButton>
         )}
-        <Button type="button" variant="outline" onClick={onClose}>
-          <X aria-hidden="true" className="size-4" />
-          {translate("cancel")}
-        </Button>
-      </SheetFooter>
+      </div>
     </ActionForm>
   );
 }
@@ -129,6 +299,11 @@ function EnrollForm({
 export function EnrollStudentSheet({
   studentId,
   plans,
+  currency,
+  invoiceDueDays,
+  overdueDays,
+  suspended,
+  suspendAfterDays,
 }: StudentMembershipsSheetProps) {
   const translate = useTranslations("Students.enroll");
   const { open, setOpen, close, onOpenChange, triggerRef } = useActionSheet();
@@ -145,7 +320,7 @@ export function EnrollStudentSheet({
         {translate("button")}
       </Button>
       <Sheet open={open} onOpenChange={onOpenChange}>
-        <SheetContent className="w-full overflow-y-auto sm:max-w-md">
+        <SheetContent className="w-full overflow-y-auto sm:max-w-lg">
           <SheetHeader>
             <SheetTitle>{translate("title")}</SheetTitle>
             <SheetDescription>{translate("description")}</SheetDescription>
@@ -154,6 +329,11 @@ export function EnrollStudentSheet({
             key={`${open ? "open" : "closed"}:${studentId}`}
             studentId={studentId}
             plans={plans}
+            currency={currency}
+            invoiceDueDays={invoiceDueDays}
+            overdueDays={overdueDays}
+            suspended={suspended}
+            suspendAfterDays={suspendAfterDays}
             onClose={close}
           />
         </SheetContent>
