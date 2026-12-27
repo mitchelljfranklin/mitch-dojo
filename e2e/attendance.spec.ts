@@ -126,6 +126,55 @@ test.describe("attendance", () => {
     expect(body.subarray(0, 4).toString("latin1")).toBe("%PDF");
   });
 
+  test("saves session notes, persists them across reload, and keeps the PDF downloadable", async ({
+    page,
+  }) => {
+    await page.goto("/login");
+    await page.getByLabel("Email").fill(E2E_ADMIN_EMAIL);
+    await page.getByLabel("Password").fill(E2E_ADMIN_PASSWORD);
+    await page.getByRole("button", { name: "Sign in" }).click();
+    await page.waitForURL("**/dashboard");
+
+    const note = `E2E session note ${Date.now().toString(36)}`;
+    let sessionId = "";
+
+    try {
+      await page.goto("/attendance");
+      const row = page.getByRole("row", { name: /E2E Attend Course/ }).first();
+      await row.getByRole("link", { name: "Mark attendance" }).click();
+      await page.waitForURL("**/sessions/*");
+      sessionId = new URL(page.url()).pathname.split("/").pop() ?? "";
+
+      const notesField = page.getByLabel("Session notes");
+      await notesField.fill(note);
+      await page.getByRole("button", { name: "Save attendance" }).click();
+      await expect(page.getByText("Attendance saved.").first()).toBeVisible();
+
+      await page.reload();
+      await expect(page.getByLabel("Session notes")).toHaveValue(note);
+      const stored = await prisma.classSession.findUnique({
+        where: { id: sessionId },
+        select: { notes: true },
+      });
+      expect(stored?.notes).toBe(note);
+
+      const pdfHref = await page
+        .locator('a[href*="/api/sessions/"][href*="attendance-pdf"]')
+        .getAttribute("href");
+      const pdfResponse = await page.request.get(pdfHref ?? "");
+      expect(pdfResponse.status()).toBe(200);
+      expect(pdfResponse.headers()["content-type"]).toBe("application/pdf");
+      const body = await pdfResponse.body();
+      expect(body.subarray(0, 4).toString("latin1")).toBe("%PDF");
+    } finally {
+      if (sessionId) {
+        await prisma.classSession
+          .update({ where: { id: sessionId }, data: { notes: null } })
+          .catch(() => undefined);
+      }
+    }
+  });
+
   test("public check-in page lists today's class and taps a name", async ({
     page,
   }) => {

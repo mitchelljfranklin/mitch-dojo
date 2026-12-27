@@ -11,7 +11,8 @@ test.describe("rbac viewer", () => {
     await page.getByRole("button", { name: "Sign in" }).click();
 
     await page.waitForURL("**/dashboard");
-    await expect(page.getByRole("link", { name: "Settings" })).toHaveCount(0);
+    // Viewer has no admin-area permission, so the header Admin gear/link is hidden.
+    await expect(page.getByRole("link", { name: "Admin" })).toHaveCount(0);
     await expect(
       page.getByRole("link", { name: "Students", exact: true }),
     ).toBeVisible();
