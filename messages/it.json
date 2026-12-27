@@ -1287,6 +1287,44 @@
       "beltHasLearningRules": "Questa cintura è usata dalle pagine didattiche: rimuovi prima quelle regole.",
       "promotionInvalid": "Controlla i dettagli della promozione e riprova.",
       "eligibility": "{belt} richiede {required} corsi di formazione: lo studente conta {count}. Seleziona \"Ignora idoneità\" per registrare comunque."
+    },
+    "overview": {
+      "stats": {
+        "disciplines": "Disciplines",
+        "disciplinesNote": "{names}",
+        "students": "Students ranked",
+        "studentsNote": "{active, plural, one {# active discipline} other {# active disciplines}}",
+        "gradings": "Gradings",
+        "gradingsNote": "{closed} closed",
+        "eligible": "Eligible soon",
+        "eligibleNote": "{close, plural, one {# needs review} other {# need review}}"
+      },
+      "noBelts": "No belt levels yet",
+      "beltChainAria": "Belt ladder: {names}",
+      "studentsLabel": "Students",
+      "eligibleLabel": "Eligible",
+      "nextGradingLabel": "Next grading",
+      "noGrading": "No grading scheduled",
+      "links": {
+        "ladder": "Ladder",
+        "progress": "Student progress",
+        "gradings": "Gradings"
+      },
+      "upcomingTitle": "Upcoming gradings",
+      "upcomingDescription": "Open grading events with candidates",
+      "allEvents": "All events",
+      "upcomingEmpty": "No upcoming grading events.",
+      "candidates": "{count, plural, one {# candidate} other {# candidates}}",
+      "pending": "{count} pending",
+      "openEvent": "Open",
+      "eligibilityTitle": "Eligibility snapshot",
+      "eligibilityDescription": "Students eligible or close to their next belt (within 5 trainings).",
+      "eligibleForNext": "Eligible for next belt",
+      "closeToEligible": "Close to eligible",
+      "moreNames": "+{count} more",
+      "trainingsProgress": "{current} of {required} trainings",
+      "viewProgress": "View student progress",
+      "eligibilityEmpty": "No students are eligible or close to their next belt yet."
     }
   },
   "Memberships": {

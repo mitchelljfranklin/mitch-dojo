@@ -1287,6 +1287,44 @@
       "beltHasLearningRules": "이 띠는 학습 페이지에서 사용 중입니다. 해당 규칙을 먼저 삭제하세요.",
       "promotionInvalid": "프로모션 세부정보를 확인하고 다시 시도하세요.",
       "eligibility": "{belt} 필요하다 {required} 훈련 - 학생이 중요하다 {count}. 어쨌든 기록하려면 '자격 재정의'를 선택하세요."
+    },
+    "overview": {
+      "stats": {
+        "disciplines": "Disciplines",
+        "disciplinesNote": "{names}",
+        "students": "Students ranked",
+        "studentsNote": "{active, plural, one {# active discipline} other {# active disciplines}}",
+        "gradings": "Gradings",
+        "gradingsNote": "{closed} closed",
+        "eligible": "Eligible soon",
+        "eligibleNote": "{close, plural, one {# needs review} other {# need review}}"
+      },
+      "noBelts": "No belt levels yet",
+      "beltChainAria": "Belt ladder: {names}",
+      "studentsLabel": "Students",
+      "eligibleLabel": "Eligible",
+      "nextGradingLabel": "Next grading",
+      "noGrading": "No grading scheduled",
+      "links": {
+        "ladder": "Ladder",
+        "progress": "Student progress",
+        "gradings": "Gradings"
+      },
+      "upcomingTitle": "Upcoming gradings",
+      "upcomingDescription": "Open grading events with candidates",
+      "allEvents": "All events",
+      "upcomingEmpty": "No upcoming grading events.",
+      "candidates": "{count, plural, one {# candidate} other {# candidates}}",
+      "pending": "{count} pending",
+      "openEvent": "Open",
+      "eligibilityTitle": "Eligibility snapshot",
+      "eligibilityDescription": "Students eligible or close to their next belt (within 5 trainings).",
+      "eligibleForNext": "Eligible for next belt",
+      "closeToEligible": "Close to eligible",
+      "moreNames": "+{count} more",
+      "trainingsProgress": "{current} of {required} trainings",
+      "viewProgress": "View student progress",
+      "eligibilityEmpty": "No students are eligible or close to their next belt yet."
     }
   },
   "Memberships": {

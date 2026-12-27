@@ -43,6 +43,7 @@ export async function createGradingEvent(input: {
 export type GradingEventListRow = {
   id: string;
   disciplineId: string;
+  disciplineName: string;
   name: string;
   date: Date;
   status: string;
@@ -58,6 +59,7 @@ export async function listGradingEvents(
     where: { disciplineId },
     orderBy: { date: "desc" },
     include: {
+      discipline: { select: { name: true } },
       location: { select: { name: true } },
       students: { select: { outcome: true } },
     },
@@ -66,6 +68,7 @@ export async function listGradingEvents(
   return events.map((event) => ({
     id: event.id,
     disciplineId: event.disciplineId,
+    disciplineName: event.discipline.name,
     name: event.name,
     date: event.date,
     status: event.status,
@@ -89,6 +92,7 @@ export async function listUpcomingGradingEvents(
     orderBy: [{ date: "asc" }, { createdAt: "asc" }],
     take: limit,
     include: {
+      discipline: { select: { name: true } },
       location: { select: { name: true } },
       students: { select: { outcome: true } },
     },
@@ -97,6 +101,7 @@ export async function listUpcomingGradingEvents(
   return events.map((event) => ({
     id: event.id,
     disciplineId: event.disciplineId,
+    disciplineName: event.discipline.name,
     name: event.name,
     date: event.date,
     status: event.status,

@@ -2,6 +2,18 @@
 
 Belt progression is per **discipline**, with eligibility computed from cumulative attendance.
 
+## Belts overview
+
+The Belts landing page (`/belts`) is a discipline overview: a stats strip
+(disciplines, students ranked, gradings open/closed, students eligible soon)
+above discipline cards that show the belt colour chain (with named chain text),
+active student count, eligible count, next grading date and direct **Ladder**,
+**Student progress** and **Gradings** links. The side rail lists upcoming open
+grading events with candidates/pending counts and an **Open** link, plus an
+**Eligibility snapshot** of students eligible for their next belt and those
+within 5 trainings of it. **Add discipline** is the primary header action while
+**Import history** stays secondary.
+
 ## Disciplines
 
 A school may teach several disciplines (e.g. Karate, Jujitsu). Each discipline owns its **belt ladder** and its students' ranks:

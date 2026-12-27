@@ -240,6 +240,8 @@ commits.
 - [x] Session attendance workspace - sticky live summary rail with notes +
   unsaved indicator, roster search, explicit Manual/QR source tags, helper copy
   + check-in link, optional `ClassSession.notes` schema/migration/action/PDF.
-- [ ] Belts & gradings
+- [x] Belts & gradings - overview stats strip, discipline cards with belt colour
+  chain/counts/next grading + ladder/progress/gradings links, upcoming gradings
+  rail, eligibility snapshot/close-to-eligible list.
 - [ ] Discipline detail
 - [ ] Grading event detail
