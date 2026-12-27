@@ -29,7 +29,6 @@ export type AnalyticsOverview = {
   collectedInRangeCents: number;
   paymentsInRange: number;
   collectedInPreviousRangeCents: number;
-  paymentsInPreviousRange: number;
 };
 
 export async function getAnalyticsOverview(
@@ -145,7 +144,6 @@ export async function getAnalyticsOverview(
       (sum, payment) => sum + payment.amountCents,
       0,
     ),
-    paymentsInPreviousRange: previousRangePayments.length,
   };
 }
 

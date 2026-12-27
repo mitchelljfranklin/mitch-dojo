@@ -88,7 +88,15 @@ export default async function AnalyticsPage({
   const rangeLabel = translate(`ranges.${rangeKey}`);
   const now = new Date();
 
-  const previousPeriodNow = new Date(now.getTime() - range.days * 86_400_000);
+  // Previous window ends the day before the current window starts, built from
+  // local calendar components at noon so DST and timezone offsets cannot
+  // overlap or skip a boundary day.
+  const previousPeriodNow = new Date(
+    now.getFullYear(),
+    now.getMonth(),
+    now.getDate() - (range.days + 1),
+    12,
+  );
   const [
     overview,
     attendanceTrend,

@@ -17,7 +17,7 @@ import { getVisibleCreateMenuActions } from "@/lib/create-menu-actions";
 type PaletteItem = {
   key: string;
   href: string;
-  permission?: string;
+  permission?: Permission | Permission[];
 };
 
 const ALL_ITEMS: PaletteItem[] = [
@@ -39,12 +39,12 @@ const ALL_ITEMS: PaletteItem[] = [
   {
     key: "createPayment",
     href: "/memberships/invoices?status=OPEN",
-    permission: PERMISSIONS.MEMBERSHIPS_EDIT,
+    permission: PERMISSIONS.MEMBERSHIPS_VIEW,
   },
   {
     key: "createIncident",
     href: "/incidents?new=1",
-    permission: PERMISSIONS.INCIDENTS_MANAGE,
+    permission: [PERMISSIONS.INCIDENTS_VIEW, PERMISSIONS.INCIDENTS_MANAGE],
   },
   { key: "dashboard", href: "/dashboard" },
   {
@@ -182,9 +182,13 @@ export function KeyboardShortcuts({ permissions }: CommandPaletteProps) {
 
   const filteredItems = useMemo(() => {
     return items.filter((item) => {
+      const required = item.permission
+        ? Array.isArray(item.permission)
+          ? item.permission
+          : [item.permission]
+        : [];
       if (
-        item.permission &&
-        !hasPermission(permissions, item.permission as Permission)
+        required.some((permission) => !hasPermission(permissions, permission))
       ) {
         return false;
       }

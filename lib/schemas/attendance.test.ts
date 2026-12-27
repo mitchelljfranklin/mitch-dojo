@@ -80,7 +80,7 @@ describe("pastAttendanceSchema", () => {
 });
 
 describe("attendanceBulkSchema", () => {
-  it("accepts valid entries and rejects empty or oversized batches", () => {
+  it("accepts valid entries and empty batches, and rejects invalid or oversized batches", () => {
     expect(
       attendanceBulkSchema.safeParse({
         entries: [{ studentId: "student-1", status: "PRESENT" }],

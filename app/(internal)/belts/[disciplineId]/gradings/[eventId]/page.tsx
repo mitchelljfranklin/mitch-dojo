@@ -452,7 +452,8 @@ export default async function GradingEventPage({
                             {invite &&
                             invite.status === "FAILED" &&
                             canEdit &&
-                            isOpen ? (
+                            isOpen &&
+                            row.outcome === "PENDING" ? (
                               <GradingInviteRetryButton
                                 logId={invite.id}
                                 studentName={studentName}

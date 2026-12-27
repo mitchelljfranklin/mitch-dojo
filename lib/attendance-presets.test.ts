@@ -20,9 +20,6 @@ afterAll(() => {
 });
 
 describe("attendance date presets", () => {
-  // Sunday 27 Dec 2026, 23:30 local (already Monday in UTC).
-  const now = new Date(2026, 11, 27, 23, 30);
-
   it("parses valid presets and ignores invalid values", () => {
     expect(parseAttendancePreset("today")).toBe("today");
     expect(parseAttendancePreset("thisWeek")).toBe("thisWeek");
@@ -33,6 +30,8 @@ describe("attendance date presets", () => {
   });
 
   it("computes ranges for each preset", () => {
+    // Sunday 27 Dec 2026, 23:30 local (already Monday in UTC).
+    const now = new Date(2026, 11, 27, 23, 30);
     expect(getAttendancePresetRange("today", now)).toEqual({
       from: "2026-12-27",
       to: "2026-12-27",

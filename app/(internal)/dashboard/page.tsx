@@ -172,6 +172,7 @@ export default async function DashboardPage() {
     user.permissions,
     PERMISSIONS.INCIDENTS_MANAGE,
   );
+  const canLogIncident = canViewIncidents && canManageIncidents;
   const canViewAudit = hasPermission(user.permissions, PERMISSIONS.AUDIT_VIEW);
 
   const now = new Date();
@@ -303,7 +304,7 @@ export default async function DashboardPage() {
           icon: ClipboardCheck,
         }
       : null,
-    canManageIncidents
+    canLogIncident
       ? {
           href: "/incidents?new=1",
           label: translate("quickLogIncident"),
