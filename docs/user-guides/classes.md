@@ -33,6 +33,24 @@ course's location and discipline) and permission-gated quick actions: Open
 sessions, Edit and Mark attendance. First-run and filtered-empty states stay
 distinct.
 
+## Class detail
+
+The course page header shows location, discipline, trainer, active state and
+weekly cadence beside **Edit**, **Add training slot** (opens the edit form at
+the weekly times section) and **Delete** (confirmed, `classes:edit`).
+
+- **Upcoming sessions** — each scheduled session shows its eligible roster size,
+  marked/trained progress bar and primary **Mark attendance** label (or
+  **View attendance** without `attendance:mark`), cancelled sessions show the
+  break name (or manual cancellation), and **All sessions** opens Attendance
+  filtered to the course.
+- **Weekly training times** — each slot shows weekday/time, location,
+  trial-bookable status, capacity and an Edit link; a schedule-health callout
+  summarises slots, bookable slots, upcoming sessions and cancellations.
+- **Side rail** — read-only roster snapshot of active/trial students matching
+  the course's location and discipline (links to student profiles, flags when
+  no weekly times are set), plus trainer and location contact cards.
+
 ## Sessions
 
 Sessions are auto-generated **14 days ahead** from the weekly times by the scheduler (every 5 minutes) and on viewing the schedule or a course page. Generation is idempotent — the same course/date/time is never duplicated.

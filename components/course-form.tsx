@@ -270,7 +270,7 @@ function CourseFormInner({
         />
       </FormField>
 
-      <div className="border-t pt-4">
+      <div id="weekly-times" className="scroll-mt-24 border-t pt-4">
         <div className="mb-2 flex items-center justify-between">
           <div>
             <h3 className="text-sm font-medium">{translate("weeklyTimes")}</h3>

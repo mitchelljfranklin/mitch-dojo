@@ -5,6 +5,7 @@ import {
   createCourse,
   deleteCourse,
   getCourse,
+  getCourseRosterSnapshot,
   listCourses,
   updateCourse,
 } from "@/lib/db/courses";
@@ -170,6 +171,10 @@ describe.skipIf(!hasTestDatabase)("courses data layer", () => {
     expect(found?.disciplineName).toBeTruthy();
     expect(found?.trialBookableSlotCount).toBeGreaterThanOrEqual(0);
     expect(found?.eligibleRosterCount).toBeGreaterThanOrEqual(0);
+
+    const roster = await getCourseRosterSnapshot(locationAId, disciplineId);
+    expect(roster.totalCount).toBeGreaterThanOrEqual(0);
+    expect(Array.isArray(roster.students)).toBe(true);
   });
 
   it("updates slots wholesale without touching generated sessions", async () => {

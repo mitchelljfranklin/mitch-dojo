@@ -229,7 +229,10 @@ commits.
 - [x] Classes list - cookie-persisted cards/table toggle, discipline, cadence,
   next session, trial-bookable, eligible roster count and permission-gated
   quick actions in both views with URL filters/sort/pagination preserved.
-- [ ] Class detail
+- [x] Class detail - header cadence + Add training slot, upcoming session
+  eligible roster/progress/primary Mark attendance/break reason/All sessions,
+  weekly slot location/bookable/capacity/edit, schedule-health callout, roster
+  snapshot rail and trainer/location cards.
 - [ ] Attendance browser
 - [ ] Session attendance workspace
 - [ ] Belts & gradings

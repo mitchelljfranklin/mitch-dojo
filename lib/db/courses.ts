@@ -206,6 +206,33 @@ export async function listCourses(
   return { courses, totalCount, page, pageSize };
 }
 
+export type CourseRosterSnapshot = {
+  totalCount: number;
+  students: { id: string; firstName: string; lastName: string }[];
+};
+
+export async function getCourseRosterSnapshot(
+  locationId: string,
+  disciplineId: string,
+  limit = 10,
+): Promise<CourseRosterSnapshot> {
+  const where = {
+    status: { in: ["ACTIVE", "TRIAL"] as ("ACTIVE" | "TRIAL")[] },
+    locations: { some: { locationId } },
+    disciplines: { some: { disciplineId } },
+  };
+  const [students, totalCount] = await Promise.all([
+    prisma.student.findMany({
+      where,
+      select: { id: true, firstName: true, lastName: true },
+      orderBy: [{ lastName: "asc" }, { firstName: "asc" }],
+      take: limit,
+    }),
+    prisma.student.count({ where }),
+  ]);
+  return { totalCount, students };
+}
+
 export async function getCourse(id: string) {
   return prisma.course.findUnique({
     where: { id },
