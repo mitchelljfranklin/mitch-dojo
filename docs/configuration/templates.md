@@ -48,7 +48,7 @@ Tokens work in both subjects and bodies and are replaced at send time:
 
 ## Editing templates
 
-The Templates screen groups the nine editable templates by occasion (reminders, booking, grading, agreement) in a picker beside a single template editor. Available tokens are listed for the selected template as click-to-insert chips — clicking one inserts it into the subject or body at the cursor, so you never need to type `{{...}}` by hand. A live sample preview renders the current subject and body with the school's real organization name and sample token values. **Reset defaults** (confirmed) restores every editable template to the built-in schema defaults. The editor saves only the template you are viewing.
+The Templates screen groups the nine editable templates by occasion (reminders, booking, grading, agreement) in a picker beside a single template editor. Available tokens are listed for the selected template as click-to-insert chips — clicking one inserts it into the subject or body at the cursor, so you never need to type double-brace tokens by hand. A live sample preview renders the current subject and body with the school's real organization name and sample token values. **Reset defaults** (confirmed) restores every editable template to the built-in schema defaults. The editor saves only the template you are viewing.
 
 ## Sample-send
 
