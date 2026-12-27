@@ -1,6 +1,8 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
+import { PageHeader } from "@/components/page-header";
+import { Inbox } from "lucide-react";
 
 import {
   Card,
@@ -42,12 +44,11 @@ export default async function AdminEmailLogPage({
       {query.emailError ? (
         <FlashToast variant="error" message={query.emailError} />
       ) : null}
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">
-          {translate("title")}
-        </h1>
-        <p className="text-muted-foreground text-sm">{translate("subtitle")}</p>
-      </div>
+      <PageHeader
+        icon={Inbox}
+        title={translate("title")}
+        description={translate("subtitle")}
+      />
 
       <Card>
         <CardHeader>

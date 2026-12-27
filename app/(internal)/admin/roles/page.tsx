@@ -1,13 +1,10 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { ShieldCheck } from "lucide-react";
+
+import { PageHeader } from "@/components/page-header";
+import { SettingsSection } from "@/components/settings-section";
 import { FlashToast } from "@/components/flash-toast";
 import { requirePermission } from "@/lib/auth";
 import { PERMISSIONS } from "@/lib/permissions";
@@ -46,22 +43,19 @@ export default async function AdminRolesPage({
       {query.roleError ? (
         <FlashToast variant="error" message={query.roleError} />
       ) : null}
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">
-          {translate("title")}
-        </h1>
-        <p className="text-muted-foreground text-sm">{translate("subtitle")}</p>
-      </div>
+      <PageHeader
+        icon={ShieldCheck}
+        title={translate("title")}
+        description={translate("subtitle")}
+      />
 
-      <Card>
-        <CardHeader>
-          <CardTitle>{translate("cardTitle")}</CardTitle>
-          <CardDescription>{translate("cardDescription")}</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <RolesManager roles={roleViews} />
-        </CardContent>
-      </Card>
+      <SettingsSection
+        icon={ShieldCheck}
+        title={translate("cardTitle")}
+        description={translate("cardDescription")}
+      >
+        <RolesManager roles={roleViews} />
+      </SettingsSection>
     </div>
   );
 }

@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
+import { PageHeader } from "@/components/page-header";
+import { SettingsSection } from "@/components/settings-section";
+import { MailOpen } from "lucide-react";
 
 import {
   Card,
-  CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
@@ -36,12 +38,11 @@ export default async function AdminEmailPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">
-          {translate("title")}
-        </h1>
-        <p className="text-muted-foreground text-sm">{translate("subtitle")}</p>
-      </div>
+      <PageHeader
+        icon={MailOpen}
+        title={translate("title")}
+        description={translate("subtitle")}
+      />
 
       {loopbackWarning ? (
         <Card className="border-destructive/40">
@@ -54,32 +55,30 @@ export default async function AdminEmailPage() {
         </Card>
       ) : null}
 
-      <Card>
-        <CardHeader>
-          <CardTitle>{translate("cardTitle")}</CardTitle>
-          <CardDescription>{translate("cardDescription")}</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <EmailForm
-            smtpHost={email.smtpHost}
-            smtpPort={email.smtpPort}
-            smtpUser={email.smtpUser}
-            fromAddress={email.fromAddress}
-            fromName={email.fromName}
-            smtpPasswordConfigured={email.smtpPasswordConfigured}
-            smtpAuthType={email.smtpAuthType}
-            smtpOAuth2Provider={email.smtpOAuth2Provider}
-            smtpOAuth2ClientId={email.smtpOAuth2ClientId}
-            smtpOAuth2Tenant={email.smtpOAuth2Tenant}
-            smtpOAuth2ClientSecretConfigured={
-              email.smtpOAuth2ClientSecretConfigured
-            }
-            smtpOAuth2RefreshTokenConfigured={
-              email.smtpOAuth2RefreshTokenConfigured
-            }
-          />
-        </CardContent>
-      </Card>
+      <SettingsSection
+        icon={MailOpen}
+        title={translate("cardTitle")}
+        description={translate("cardDescription")}
+      >
+        <EmailForm
+          smtpHost={email.smtpHost}
+          smtpPort={email.smtpPort}
+          smtpUser={email.smtpUser}
+          fromAddress={email.fromAddress}
+          fromName={email.fromName}
+          smtpPasswordConfigured={email.smtpPasswordConfigured}
+          smtpAuthType={email.smtpAuthType}
+          smtpOAuth2Provider={email.smtpOAuth2Provider}
+          smtpOAuth2ClientId={email.smtpOAuth2ClientId}
+          smtpOAuth2Tenant={email.smtpOAuth2Tenant}
+          smtpOAuth2ClientSecretConfigured={
+            email.smtpOAuth2ClientSecretConfigured
+          }
+          smtpOAuth2RefreshTokenConfigured={
+            email.smtpOAuth2RefreshTokenConfigured
+          }
+        />
+      </SettingsSection>
     </div>
   );
 }

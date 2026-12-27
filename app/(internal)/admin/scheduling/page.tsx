@@ -1,13 +1,10 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { CalendarClock } from "lucide-react";
+
+import { PageHeader } from "@/components/page-header";
+import { SettingsSection } from "@/components/settings-section";
 import { prisma } from "@/lib/prisma";
 import { requirePermission } from "@/lib/auth";
 import { PERMISSIONS } from "@/lib/permissions";
@@ -36,25 +33,22 @@ export default async function AdminSchedulingPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">
-          {translate("title")}
-        </h1>
-        <p className="text-muted-foreground text-sm">{translate("subtitle")}</p>
-      </div>
+      <PageHeader
+        icon={CalendarClock}
+        title={translate("title")}
+        description={translate("subtitle")}
+      />
 
-      <Card>
-        <CardHeader>
-          <CardTitle>{translate("cardTitle")}</CardTitle>
-          <CardDescription>{translate("cardDescription")}</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <SchedulingForm
-            cronLastRun={cronLastRun}
-            internalSchedulerEnabled={cronSettings.internalSchedulerEnabled}
-          />
-        </CardContent>
-      </Card>
+      <SettingsSection
+        icon={CalendarClock}
+        title={translate("cardTitle")}
+        description={translate("cardDescription")}
+      >
+        <SchedulingForm
+          cronLastRun={cronLastRun}
+          internalSchedulerEnabled={cronSettings.internalSchedulerEnabled}
+        />
+      </SettingsSection>
     </div>
   );
 }

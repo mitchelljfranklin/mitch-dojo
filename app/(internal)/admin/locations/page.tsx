@@ -1,13 +1,10 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { CalendarDays } from "lucide-react";
+
+import { PageHeader } from "@/components/page-header";
+import { SettingsSection } from "@/components/settings-section";
 import { FlashToast } from "@/components/flash-toast";
 import { requirePermission } from "@/lib/auth";
 import { PERMISSIONS } from "@/lib/permissions";
@@ -49,22 +46,19 @@ export default async function AdminLocationsPage({
       {query.locationError ? (
         <FlashToast variant="error" message={query.locationError} />
       ) : null}
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">
-          {translate("title")}
-        </h1>
-        <p className="text-muted-foreground text-sm">{translate("subtitle")}</p>
-      </div>
+      <PageHeader
+        icon={CalendarDays}
+        title={translate("title")}
+        description={translate("subtitle")}
+      />
 
-      <Card>
-        <CardHeader>
-          <CardTitle>{translate("cardTitle")}</CardTitle>
-          <CardDescription>{translate("cardDescription")}</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <LocationsManager locations={locationViews} />
-        </CardContent>
-      </Card>
+      <SettingsSection
+        icon={CalendarDays}
+        title={translate("cardTitle")}
+        description={translate("cardDescription")}
+      >
+        <LocationsManager locations={locationViews} />
+      </SettingsSection>
     </div>
   );
 }

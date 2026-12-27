@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { getFormatter, getTranslations } from "next-intl/server";
+import { Megaphone } from "lucide-react";
 
+import { PageHeader } from "@/components/page-header";
 import {
   Card,
   CardContent,
@@ -72,12 +74,11 @@ export default async function AdminCampaignsPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">
-          {translate("title")}
-        </h1>
-        <p className="text-muted-foreground text-sm">{translate("subtitle")}</p>
-      </div>
+      <PageHeader
+        icon={Megaphone}
+        title={translate("title")}
+        description={translate("subtitle")}
+      />
 
       <CampaignComposer
         locations={locations.map((location) => ({

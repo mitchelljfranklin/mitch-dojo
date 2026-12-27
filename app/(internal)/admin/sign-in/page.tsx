@@ -1,13 +1,9 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
+import { PageHeader } from "@/components/page-header";
+import { SettingsSection } from "@/components/settings-section";
+import { Gauge } from "lucide-react";
 
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { requirePermission } from "@/lib/auth";
 import { PERMISSIONS } from "@/lib/permissions";
 import { listRoles } from "@/lib/db/roles";
@@ -32,53 +28,48 @@ export default async function AdminSignInPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">
-          {translate("title")}
-        </h1>
-        <p className="text-muted-foreground text-sm">{translate("subtitle")}</p>
-      </div>
+      <PageHeader
+        icon={Gauge}
+        title={translate("title")}
+        description={translate("subtitle")}
+      />
 
-      <Card>
-        <CardHeader>
-          <CardTitle>{translate("ssoTitle")}</CardTitle>
-          <CardDescription>{translate("ssoDescription")}</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <SsoForm
-            entraIdEnabled={sso.entraIdEnabled}
-            entraIdClientId={sso.entraIdClientId}
-            entraIdSecretConfigured={sso.entraIdSecretConfigured}
-            googleEnabled={sso.googleEnabled}
-            googleClientId={sso.googleClientId}
-            googleSecretConfigured={sso.googleSecretConfigured}
-            oidcEnabled={sso.oidcEnabled}
-            oidcName={sso.oidcName}
-            oidcIssuer={sso.oidcIssuer}
-            oidcClientId={sso.oidcClientId}
-            oidcSecretConfigured={sso.oidcSecretConfigured}
-            autoProvisionRoleId={sso.autoProvisionRoleId}
-            roles={roles.map((role) => ({ id: role.id, name: role.name }))}
-            allowedDomain={sso.allowedDomain}
-            disableLocalAuth={sso.disableLocalAuth}
-          />
-        </CardContent>
-      </Card>
+      <SettingsSection
+        icon={Gauge}
+        title={translate("ssoTitle")}
+        description={translate("ssoDescription")}
+      >
+        <SsoForm
+          entraIdEnabled={sso.entraIdEnabled}
+          entraIdClientId={sso.entraIdClientId}
+          entraIdSecretConfigured={sso.entraIdSecretConfigured}
+          googleEnabled={sso.googleEnabled}
+          googleClientId={sso.googleClientId}
+          googleSecretConfigured={sso.googleSecretConfigured}
+          oidcEnabled={sso.oidcEnabled}
+          oidcName={sso.oidcName}
+          oidcIssuer={sso.oidcIssuer}
+          oidcClientId={sso.oidcClientId}
+          oidcSecretConfigured={sso.oidcSecretConfigured}
+          autoProvisionRoleId={sso.autoProvisionRoleId}
+          roles={roles.map((role) => ({ id: role.id, name: role.name }))}
+          allowedDomain={sso.allowedDomain}
+          disableLocalAuth={sso.disableLocalAuth}
+        />
+      </SettingsSection>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>{translate("sessionsTitle")}</CardTitle>
-          <CardDescription>{translate("sessionsDescription")}</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <SignInSecurityForm
-            loginRateLimitPerMin={operations.loginRateLimitPerMin}
-            sessionTimeoutMinutes={operations.sessionTimeoutMinutes}
-            passwordResetPerMin={operations.passwordResetPerMin}
-            breakGlassPerMin={operations.breakGlassPerMin}
-          />
-        </CardContent>
-      </Card>
+      <SettingsSection
+        icon={Gauge}
+        title={translate("sessionsTitle")}
+        description={translate("sessionsDescription")}
+      >
+        <SignInSecurityForm
+          loginRateLimitPerMin={operations.loginRateLimitPerMin}
+          sessionTimeoutMinutes={operations.sessionTimeoutMinutes}
+          passwordResetPerMin={operations.passwordResetPerMin}
+          breakGlassPerMin={operations.breakGlassPerMin}
+        />
+      </SettingsSection>
     </div>
   );
 }

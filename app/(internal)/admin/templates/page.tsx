@@ -1,13 +1,10 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { FileText } from "lucide-react";
+
+import { PageHeader } from "@/components/page-header";
+import { SettingsSection } from "@/components/settings-section";
 import { requirePermission } from "@/lib/auth";
 import { PERMISSIONS } from "@/lib/permissions";
 import { getEmailTemplateSettings } from "@/lib/settings";
@@ -28,44 +25,41 @@ export default async function AdminTemplatesPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">
-          {translate("title")}
-        </h1>
-        <p className="text-muted-foreground text-sm">{translate("subtitle")}</p>
-      </div>
+      <PageHeader
+        icon={FileText}
+        title={translate("title")}
+        description={translate("subtitle")}
+      />
 
-      <Card>
-        <CardHeader>
-          <CardTitle>{translate("cardTitle")}</CardTitle>
-          <CardDescription>{translate("cardDescription")}</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <EmailTemplatesForm
-            templates={{
-              classReminderSubject: emailTemplates.classReminderSubject,
-              classReminderBody: emailTemplates.classReminderBody,
-              paymentReminderSubject: emailTemplates.paymentReminderSubject,
-              paymentReminderBody: emailTemplates.paymentReminderBody,
-              birthdaySubject: emailTemplates.birthdaySubject,
-              birthdayBody: emailTemplates.birthdayBody,
-              bookingSubject: emailTemplates.bookingSubject,
-              bookingBody: emailTemplates.bookingBody,
-              bookingStaffSubject: emailTemplates.bookingStaffSubject,
-              bookingStaffBody: emailTemplates.bookingStaffBody,
-              gradingInviteSubject: emailTemplates.gradingInviteSubject,
-              gradingInviteBody: emailTemplates.gradingInviteBody,
-              trialFollowUpSubject: emailTemplates.trialFollowUpSubject,
-              trialFollowUpBody: emailTemplates.trialFollowUpBody,
-              agreementReminderSubject: emailTemplates.agreementReminderSubject,
-              agreementReminderBody: emailTemplates.agreementReminderBody,
-              verificationReminderSubject:
-                emailTemplates.verificationReminderSubject,
-              verificationReminderBody: emailTemplates.verificationReminderBody,
-            }}
-          />
-        </CardContent>
-      </Card>
+      <SettingsSection
+        icon={FileText}
+        title={translate("cardTitle")}
+        description={translate("cardDescription")}
+      >
+        <EmailTemplatesForm
+          templates={{
+            classReminderSubject: emailTemplates.classReminderSubject,
+            classReminderBody: emailTemplates.classReminderBody,
+            paymentReminderSubject: emailTemplates.paymentReminderSubject,
+            paymentReminderBody: emailTemplates.paymentReminderBody,
+            birthdaySubject: emailTemplates.birthdaySubject,
+            birthdayBody: emailTemplates.birthdayBody,
+            bookingSubject: emailTemplates.bookingSubject,
+            bookingBody: emailTemplates.bookingBody,
+            bookingStaffSubject: emailTemplates.bookingStaffSubject,
+            bookingStaffBody: emailTemplates.bookingStaffBody,
+            gradingInviteSubject: emailTemplates.gradingInviteSubject,
+            gradingInviteBody: emailTemplates.gradingInviteBody,
+            trialFollowUpSubject: emailTemplates.trialFollowUpSubject,
+            trialFollowUpBody: emailTemplates.trialFollowUpBody,
+            agreementReminderSubject: emailTemplates.agreementReminderSubject,
+            agreementReminderBody: emailTemplates.agreementReminderBody,
+            verificationReminderSubject:
+              emailTemplates.verificationReminderSubject,
+            verificationReminderBody: emailTemplates.verificationReminderBody,
+          }}
+        />
+      </SettingsSection>
     </div>
   );
 }

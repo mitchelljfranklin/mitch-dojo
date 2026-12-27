@@ -29,19 +29,46 @@ import { ThemeToggle } from "@/components/theme-toggle";
 export const metadata = { title: "Style guide" };
 
 const COLOURS = [
-  { name: "primary-text", swatch: "var(--primary-text)", token: "text-primary-text" },
-  { name: "success-text", swatch: "var(--success-text)", token: "text-success-text" },
-  { name: "warning-text", swatch: "var(--warning-text)", token: "text-warning-text" },
-  { name: "destructive-text", swatch: "var(--destructive-text)", token: "text-destructive-text" },
-  { name: "rag-green", swatch: "var(--rag-green)", token: "bg-[var(--rag-green)]" },
-  { name: "rag-amber", swatch: "var(--rag-amber)", token: "bg-[var(--rag-amber)]" },
+  {
+    name: "primary-text",
+    swatch: "var(--primary-text)",
+    token: "text-primary-text",
+  },
+  {
+    name: "success-text",
+    swatch: "var(--success-text)",
+    token: "text-success-text",
+  },
+  {
+    name: "warning-text",
+    swatch: "var(--warning-text)",
+    token: "text-warning-text",
+  },
+  {
+    name: "destructive-text",
+    swatch: "var(--destructive-text)",
+    token: "text-destructive-text",
+  },
+  {
+    name: "rag-green",
+    swatch: "var(--rag-green)",
+    token: "bg-[var(--rag-green)]",
+  },
+  {
+    name: "rag-amber",
+    swatch: "var(--rag-amber)",
+    token: "bg-[var(--rag-amber)]",
+  },
   { name: "rag-red", swatch: "var(--rag-red)", token: "bg-[var(--rag-red)]" },
   { name: "info", swatch: "var(--info)", token: "bg-[var(--info)]" },
 ];
 
 export default function StyleGuidePage() {
   return (
-    <main id="main-content" className="mx-auto flex w-full max-w-6xl flex-col gap-6 p-6">
+    <main
+      id="main-content"
+      className="mx-auto flex w-full max-w-6xl flex-col gap-6 p-6"
+    >
       <div className="flex items-center justify-end">
         <ThemeToggle />
       </div>
@@ -58,16 +85,19 @@ export default function StyleGuidePage() {
         }
       />
 
-      <SectionCard title="Foundations" description="Semantic and RAG colour tokens.">
+      <SectionCard
+        title="Foundations"
+        description="Semantic and RAG colour tokens."
+      >
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {COLOURS.map((colour) => (
             <div key={colour.name} className="flex items-center gap-3">
               <span
-                className="size-8 shrink-0 rounded-lg border border-border"
+                className="border-border size-8 shrink-0 rounded-lg border"
                 style={{ backgroundColor: colour.swatch }}
               />
               <div className="min-w-0">
-                <p className="font-subtext text-xs font-bold uppercase tracking-label">
+                <p className="font-subtext tracking-label text-xs font-bold uppercase">
                   {colour.name}
                 </p>
                 <p className="text-muted-foreground truncate text-xs">
@@ -79,7 +109,10 @@ export default function StyleGuidePage() {
         </div>
       </SectionCard>
 
-      <SectionCard title="Buttons and badges" description="Variants extend one primitive via tokens.">
+      <SectionCard
+        title="Buttons and badges"
+        description="Variants extend one primitive via tokens."
+      >
         <div className="flex flex-wrap items-center gap-3">
           <Button>Default</Button>
           <Button variant="secondary">Secondary</Button>
@@ -99,7 +132,10 @@ export default function StyleGuidePage() {
         </div>
       </SectionCard>
 
-      <SectionCard title="Stat cards" description="Summary value, label, note, tone and icon.">
+      <SectionCard
+        title="Stat cards"
+        description="Summary value, label, note, tone and icon."
+      >
         <div className="grid gap-4 sm:grid-cols-3">
           <StatCard
             label="Active students"
@@ -124,7 +160,10 @@ export default function StyleGuidePage() {
         </div>
       </SectionCard>
 
-      <SectionCard title="Progress and status" description="Semantic and RAG progress tracks paired with values.">
+      <SectionCard
+        title="Progress and status"
+        description="Semantic and RAG progress tracks paired with values."
+      >
         <div className="flex max-w-xl flex-col gap-4">
           <div>
             <ProgressBar value={72} tone="success" label="Attendance 72%" />
@@ -137,17 +176,28 @@ export default function StyleGuidePage() {
         </div>
       </SectionCard>
 
-      <SectionCard title="Info callouts" description="Definition, explanation and warning notes.">
+      <SectionCard
+        title="Info callouts"
+        description="Definition, explanation and warning notes."
+      >
         <div className="flex max-w-xl flex-col gap-3">
-          <InfoCallout tone="info">A definition or explanation note for operators.</InfoCallout>
-          <InfoCallout tone="warning">
-            <span className="font-semibold">Warning:</span> attention note for a destructive step.
+          <InfoCallout tone="info">
+            A definition or explanation note for operators.
           </InfoCallout>
-          <InfoCallout tone="neutral">Neutral metadata note without semantic tint.</InfoCallout>
+          <InfoCallout tone="warning">
+            <span className="font-semibold">Warning:</span> attention note for a
+            destructive step.
+          </InfoCallout>
+          <InfoCallout tone="neutral">
+            Neutral metadata note without semantic tint.
+          </InfoCallout>
         </div>
       </SectionCard>
 
-      <SectionCard title="Table frame" description="Bordered scrollable table inside a card shell.">
+      <SectionCard
+        title="Table frame"
+        description="Bordered scrollable table inside a card shell."
+      >
         <DataTableShell title="Example table" description="Roster preview.">
           <TableFrame>
             <Table>
@@ -170,7 +220,10 @@ export default function StyleGuidePage() {
         </DataTableShell>
       </SectionCard>
 
-      <SectionCard title="Empty state" description="Icon tile with a next step.">
+      <SectionCard
+        title="Empty state"
+        description="Icon tile with a next step."
+      >
         <EmptyState
           icon="students"
           title="No students yet"
@@ -185,12 +238,14 @@ export default function StyleGuidePage() {
         />
       </SectionCard>
 
-      <div className="flex flex-wrap gap-2 text-sm text-muted-foreground">
+      <div className="text-muted-foreground flex flex-wrap gap-2 text-sm">
         <span className="inline-flex items-center gap-1">
-          <Info className="size-4" aria-hidden="true" /> English-only developer showcase.
+          <Info className="size-4" aria-hidden="true" /> English-only developer
+          showcase.
         </span>
         <span className="inline-flex items-center gap-1">
-          <TriangleAlert className="size-4" aria-hidden="true" /> Status and RAG colours are not branding controls.
+          <TriangleAlert className="size-4" aria-hidden="true" /> Status and RAG
+          colours are not branding controls.
         </span>
       </div>
     </main>
