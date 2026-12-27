@@ -433,41 +433,50 @@ export async function signAgreementViaPortal(input: {
   signedByName: string;
   expectedVersion?: number;
 }): Promise<boolean> {
-  const document = await prisma.agreementDocument.findUnique({
-    where: { id: input.documentId },
-    select: { version: true },
-  });
-  if (!document) {
-    throw new Error("Document not found.");
-  }
-  if (
-    input.expectedVersion !== undefined &&
-    document.version !== input.expectedVersion
-  ) {
-    return false;
-  }
-  await prisma.studentAgreement.upsert({
-    where: {
-      studentId_documentId: {
+  return prisma.$transaction(async (tx) => {
+    // Lock the document row so a concurrent publish (which updates the same
+    // row) either commits first and makes the expected version stale, or waits
+    // until this signature is recorded against the version that was current.
+    await tx.$queryRaw`SELECT id FROM "agreement_documents" WHERE id = ${input.documentId} FOR UPDATE`;
+    const document = await tx.agreementDocument.findUnique({
+      where: { id: input.documentId },
+      select: { version: true, enabled: true },
+    });
+    if (!document) {
+      throw new Error("Document not found.");
+    }
+    if (!document.enabled) {
+      return false;
+    }
+    if (
+      input.expectedVersion !== undefined &&
+      document.version !== input.expectedVersion
+    ) {
+      return false;
+    }
+    await tx.studentAgreement.upsert({
+      where: {
+        studentId_documentId: {
+          studentId: input.studentId,
+          documentId: input.documentId,
+        },
+      },
+      update: {
+        version: document.version,
+        signedAt: new Date(),
+        signedByName: input.signedByName,
+        method: "PORTAL",
+        recordedById: null,
+      },
+      create: {
         studentId: input.studentId,
         documentId: input.documentId,
+        version: document.version,
+        signedAt: new Date(),
+        signedByName: input.signedByName,
+        method: "PORTAL",
       },
-    },
-    update: {
-      version: document.version,
-      signedAt: new Date(),
-      signedByName: input.signedByName,
-      method: "PORTAL",
-      recordedById: null,
-    },
-    create: {
-      studentId: input.studentId,
-      documentId: input.documentId,
-      version: document.version,
-      signedAt: new Date(),
-      signedByName: input.signedByName,
-      method: "PORTAL",
-    },
+    });
+    return true;
   });
-  return true;
 }

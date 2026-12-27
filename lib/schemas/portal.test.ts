@@ -64,6 +64,30 @@ describe("portalAgreementSignSchema", () => {
       }).success,
     ).toBe(false);
   });
+
+  it("rejects a missing, empty or null active version instead of coercing to 0", () => {
+    for (const activeVersion of [undefined, null, "", "   "]) {
+      expect(
+        portalAgreementSignSchema.safeParse({
+          studentId: "student-1",
+          documentId: "doc-1",
+          signedByName: "Portal Guardian",
+          activeVersion,
+        }).success,
+        `activeVersion=${String(activeVersion)}`,
+      ).toBe(false);
+    }
+  });
+
+  it("accepts version 0 explicitly", () => {
+    const parsed = portalAgreementSignSchema.parse({
+      studentId: "student-1",
+      documentId: "doc-1",
+      signedByName: "Portal Guardian",
+      activeVersion: "0",
+    });
+    expect(parsed.activeVersion).toBe(0);
+  });
 });
 
 describe("portalPreferencesSchema", () => {

@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useActionState, useCallback, useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { PenLine } from "lucide-react";
 
@@ -47,6 +47,7 @@ export function PortalAgreementSignSheet({
 }: PortalAgreementSignSheetProps) {
   const translate = useTranslations("Portal.sign");
   const [open, setOpen] = useState(false);
+  const handleSigned = useCallback(() => setOpen(false), []);
 
   return (
     <Sheet open={open} onOpenChange={setOpen}>
@@ -78,7 +79,7 @@ export function PortalAgreementSignSheet({
             title={title}
             activeVersion={activeVersion}
             studentId={studentId}
-            onSigned={() => setOpen(false)}
+            onSigned={handleSigned}
           />
           <p className="text-muted-foreground text-xs">
             {translate("auditNote")}
