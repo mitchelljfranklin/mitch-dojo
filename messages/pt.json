@@ -3016,8 +3016,8 @@
   "Auth": {
     "tagline": "Gerenciamento de dojo",
     "login": {
-      "title": "Entrar",
-      "description": "Faça login em sua conta.",
+      "title": "Staff sign in",
+      "description": "Welcome back. Sign in with your staff account or school identity provider.",
       "denied": "O login foi negado. Se você acredita que isso é um erro, entre em contato com seu administrador.",
       "orEmail": "ou faça login com e-mail",
       "forgot": "Esqueceu sua senha?",
@@ -3030,7 +3030,9 @@
       "invalid": "E-mail ou senha inválidos.",
       "ssoWith": "Faça login com {provider}",
       "resetSuccess": "Senha redefinida. Entre com sua nova senha.",
-      "updatedSuccess": "Conta atualizada. Entre novamente."
+      "updatedSuccess": "Conta atualizada. Entre novamente.",
+      "breakGlassTitle": "Break-glass URL active.",
+      "breakGlassNotice": "Local sign-in is shown for this one-time visit only; the link is consumed after use."
     },
     "forgot": {
       "title": "Esqueceu sua senha",
@@ -3057,17 +3059,18 @@
       "back": "Voltar para fazer login",
       "invalidLink": "Link de redefinição inválido.",
       "invalidPassword": "Use uma senha que atenda aos requisitos.",
-      "expiredToken": "Este link de redefinição é inválido ou expirou."
+      "expiredToken": "Este link de redefinição é inválido ou expirou.",
+      "passwordHint": "At least 12 characters. A mix of letters, numbers and symbols makes it stronger."
     },
     "setup": {
-      "title": "Criar administrador",
-      "description": "Configure a conta inicial de administrador para começar a gerenciar seu dojo.",
+      "title": "Create your admin account",
+      "description": "This screen appears once, when no staff users exist yet. Create the owner Admin account to start managing your dojo.",
       "fullName": "Nome completo",
       "email": "E-mail",
       "password": "Senha",
-      "passwordHint": "Pelo menos 12 caracteres.",
-      "submit": "Criar administrador",
-      "submitting": "Criando…",
+      "passwordHint": "At least 12 characters. A mix of letters, numbers and symbols makes it stronger.",
+      "submit": "Create admin & sign in",
+      "submitting": "Creating account…",
       "alreadyDone": "A configuração já foi concluída.",
       "invalid": "Verifique o nome, e-mail e senha (pelo menos 12 caracteres).",
       "roleError": "Não foi possível inicializar a função Admin. Por favor, tente novamente.",

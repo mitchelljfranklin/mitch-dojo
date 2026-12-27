@@ -3016,8 +3016,8 @@
   "Auth": {
     "tagline": "Dojo-Management",
     "login": {
-      "title": "anmelden",
-      "description": "Melden Sie sich bei Ihrem Konto an.",
+      "title": "Staff sign in",
+      "description": "Welcome back. Sign in with your staff account or school identity provider.",
       "denied": "Die Anmeldung wurde verweigert. Wenn Sie glauben, dass es sich hierbei um einen Fehler handelt, wenden Sie sich an Ihren Administrator.",
       "orEmail": "oder melden Sie sich per E-Mail an",
       "forgot": "Passwort vergessen?",
@@ -3030,7 +3030,9 @@
       "invalid": "Ungültige E-Mail-Adresse oder ungültiges Passwort.",
       "ssoWith": "Melden Sie sich an mit {provider}",
       "resetSuccess": "Passwort zurückgesetzt. Melden Sie sich mit dem neuen Passwort an.",
-      "updatedSuccess": "Konto aktualisiert. Bitte erneut anmelden."
+      "updatedSuccess": "Konto aktualisiert. Bitte erneut anmelden.",
+      "breakGlassTitle": "Break-glass URL active.",
+      "breakGlassNotice": "Local sign-in is shown for this one-time visit only; the link is consumed after use."
     },
     "forgot": {
       "title": "Passwort vergessen",
@@ -3057,17 +3059,18 @@
       "back": "Zurück zur Anmeldung",
       "invalidLink": "Ungültiger Link zum Zurücksetzen.",
       "invalidPassword": "Verwenden Sie ein Passwort, das den Anforderungen entspricht.",
-      "expiredToken": "Dieser Reset-Link ist ungültig oder abgelaufen."
+      "expiredToken": "Dieser Reset-Link ist ungültig oder abgelaufen.",
+      "passwordHint": "At least 12 characters. A mix of letters, numbers and symbols makes it stronger."
     },
     "setup": {
-      "title": "Administrator erstellen",
-      "description": "Richten Sie das anfängliche Administratorkonto ein, um mit der Verwaltung Ihres Dojos zu beginnen.",
+      "title": "Create your admin account",
+      "description": "This screen appears once, when no staff users exist yet. Create the owner Admin account to start managing your dojo.",
       "fullName": "Vollständiger Name",
       "email": "E-Mail",
       "password": "Passwort",
-      "passwordHint": "Mindestens 12 Zeichen.",
-      "submit": "Administrator erstellen",
-      "submitting": "Erstellen…",
+      "passwordHint": "At least 12 characters. A mix of letters, numbers and symbols makes it stronger.",
+      "submit": "Create admin & sign in",
+      "submitting": "Creating account…",
       "alreadyDone": "Die Einrichtung ist bereits abgeschlossen.",
       "invalid": "Überprüfen Sie den Namen, die E-Mail-Adresse und das Passwort (mindestens 12 Zeichen).",
       "roleError": "Die Administratorrolle konnte nicht initialisiert werden. Bitte versuchen Sie es erneut.",

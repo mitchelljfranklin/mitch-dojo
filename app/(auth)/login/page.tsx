@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 
+import { InfoCallout } from "@/components/info-callout";
 import { SectionCard } from "@/components/section-card";
 import { Link } from "@/components/ui/link";
 import { Separator } from "@/components/ui/separator";
@@ -133,25 +134,24 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
     >
       <div className="flex flex-col gap-4">
         {query.error ? (
-          <p className="text-destructive-text text-sm" role="alert">
-            {translate("denied")}
-          </p>
+          <div role="alert">
+            <InfoCallout tone="warning">{translate("denied")}</InfoCallout>
+          </div>
         ) : null}
         {query.reset === "1" ? (
-          <p
-            className="bg-success/10 text-success-text rounded-md p-2 text-sm"
-            role="status"
-          >
-            {translate("resetSuccess")}
-          </p>
+          <div role="status">
+            <InfoCallout tone="info">{translate("resetSuccess")}</InfoCallout>
+          </div>
         ) : null}
         {query.updated === "1" ? (
-          <p
-            className="bg-success/10 text-success-text rounded-md p-2 text-sm"
-            role="status"
-          >
-            {translate("updatedSuccess")}
-          </p>
+          <div role="status">
+            <InfoCallout tone="info">{translate("updatedSuccess")}</InfoCallout>
+          </div>
+        ) : null}
+        {breakGlassValid ? (
+          <InfoCallout tone="warning" title={translate("breakGlassTitle")}>
+            {translate("breakGlassNotice")}
+          </InfoCallout>
         ) : null}
 
         {ssoButtons.length > 0 ? <SsoButtons providers={ssoButtons} /> : null}

@@ -3016,8 +3016,8 @@
   "Auth": {
     "tagline": "도장 관리",
     "login": {
-      "title": "로그인",
-      "description": "귀하의 계정에 로그인하십시오.",
+      "title": "Staff sign in",
+      "description": "Welcome back. Sign in with your staff account or school identity provider.",
       "denied": "로그인이 거부되었습니다. 이것이 실수라고 생각되면 관리자에게 문의하세요.",
       "orEmail": "또는 이메일로 로그인",
       "forgot": "비밀번호를 잊으셨나요?",
@@ -3030,7 +3030,9 @@
       "invalid": "이메일이나 비밀번호가 잘못되었습니다.",
       "ssoWith": "다음으로 로그인 {provider}",
       "resetSuccess": "비밀번호가 재설정되었습니다. 새 비밀번호로 로그인하세요.",
-      "updatedSuccess": "계정이 업데이트되었습니다. 다시 로그인하세요."
+      "updatedSuccess": "계정이 업데이트되었습니다. 다시 로그인하세요.",
+      "breakGlassTitle": "Break-glass URL active.",
+      "breakGlassNotice": "Local sign-in is shown for this one-time visit only; the link is consumed after use."
     },
     "forgot": {
       "title": "비밀번호를 잊으셨나요?",
@@ -3057,17 +3059,18 @@
       "back": "로그인으로 돌아가기",
       "invalidLink": "재설정 링크가 잘못되었습니다.",
       "invalidPassword": "요구 사항을 충족하는 비밀번호를 사용하세요.",
-      "expiredToken": "이 재설정 링크는 유효하지 않거나 만료되었습니다."
+      "expiredToken": "이 재설정 링크는 유효하지 않거나 만료되었습니다.",
+      "passwordHint": "At least 12 characters. A mix of letters, numbers and symbols makes it stronger."
     },
     "setup": {
-      "title": "관리자 만들기",
-      "description": "도장 관리를 시작하려면 초기 관리자 계정을 설정하세요.",
+      "title": "Create your admin account",
+      "description": "This screen appears once, when no staff users exist yet. Create the owner Admin account to start managing your dojo.",
       "fullName": "이름",
       "email": "이메일",
       "password": "비밀번호",
-      "passwordHint": "12자 이상입니다.",
-      "submit": "관리자 만들기",
-      "submitting": "만드는 중…",
+      "passwordHint": "At least 12 characters. A mix of letters, numbers and symbols makes it stronger.",
+      "submit": "Create admin & sign in",
+      "submitting": "Creating account…",
       "alreadyDone": "설정이 이미 완료되었습니다.",
       "invalid": "이름, 이메일, 비밀번호(12자 이상)를 확인하세요.",
       "roleError": "관리자 역할을 초기화할 수 없습니다. 다시 시도해 주세요.",

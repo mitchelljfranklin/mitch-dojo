@@ -33,4 +33,8 @@ When an upgrade adds new permission keys, they are **granted to the system roles
 
 ## First-run setup
 
-The very first visit walks through creating the initial administrator — the setup page only exists while no users are present, then it's gone.
+The very first visit walks through **Create your admin account** — the page explains that it appears once, when no staff users exist yet, and that it creates the owner Admin account. Password rules are shown inline (at least 12 characters, with a mix of letters, numbers and symbols recommended), and a successful setup signs the new administrator in automatically and lands on the dashboard. Once any user exists the setup page redirects to the staff sign-in page.
+
+## Staff sign-in screens
+
+The staff auth screens (`/login`, `/setup`, `/forgot-password`, `/reset-password`) share one centered branded card with the school mark, language switcher and a single page heading. **Staff sign in** greets returning staff ("Welcome back. Sign in with your staff account or school identity provider."); configured SSO providers sit above the local email/password form, followed by **Forgot password?**. Validation, success and error feedback use the shared `InfoCallout` style on every step. When the local form is revealed through a **break-glass URL**, a visible notice explains that the local sign-in is shown for this one-time visit only and that the link is consumed after use. Password hints on setup and reset state the 12-character minimum inline.

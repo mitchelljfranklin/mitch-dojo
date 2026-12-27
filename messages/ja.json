@@ -3016,8 +3016,8 @@
   "Auth": {
     "tagline": "道場運営",
     "login": {
-      "title": "サインイン",
-      "description": "アカウントにサインインします。",
+      "title": "Staff sign in",
+      "description": "Welcome back. Sign in with your staff account or school identity provider.",
       "denied": "サインインが拒否されました。これが間違いであると思われる場合は、管理者に問い合わせてください。",
       "orEmail": "または電子メールでサインインします",
       "forgot": "パスワードをお忘れですか？",
@@ -3030,7 +3030,9 @@
       "invalid": "メールアドレスまたはパスワードが無効です。",
       "ssoWith": "サインインするには {provider}",
       "resetSuccess": "パスワードをリセットしました。新しいパスワードでサインインしてください。",
-      "updatedSuccess": "アカウントを更新しました。もう一度サインインしてください。"
+      "updatedSuccess": "アカウントを更新しました。もう一度サインインしてください。",
+      "breakGlassTitle": "Break-glass URL active.",
+      "breakGlassNotice": "Local sign-in is shown for this one-time visit only; the link is consumed after use."
     },
     "forgot": {
       "title": "パスワードをお忘れですか",
@@ -3057,17 +3059,18 @@
       "back": "サインインに戻る",
       "invalidLink": "無効なリセットリンクです。",
       "invalidPassword": "要件を満たすパスワードを使用してください。",
-      "expiredToken": "このリセット リンクは無効であるか、有効期限が切れています。"
+      "expiredToken": "このリセット リンクは無効であるか、有効期限が切れています。",
+      "passwordHint": "At least 12 characters. A mix of letters, numbers and symbols makes it stronger."
     },
     "setup": {
-      "title": "管理者の作成",
-      "description": "Dojo の管理を開始するには、初期管理者アカウントをセットアップします。",
+      "title": "Create your admin account",
+      "description": "This screen appears once, when no staff users exist yet. Create the owner Admin account to start managing your dojo.",
       "fullName": "フルネーム",
       "email": "電子メール",
       "password": "パスワード",
-      "passwordHint": "少なくとも 12 文字。",
-      "submit": "管理者の作成",
-      "submitting": "作成…",
+      "passwordHint": "At least 12 characters. A mix of letters, numbers and symbols makes it stronger.",
+      "submit": "Create admin & sign in",
+      "submitting": "Creating account…",
       "alreadyDone": "セットアップはすでに完了しています。",
       "invalid": "名前、メールアドレス、パスワード（12文字以上）を確認してください。",
       "roleError": "管理者ロールを初期化できませんでした。もう一度試してください。",

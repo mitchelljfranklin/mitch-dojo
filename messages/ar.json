@@ -3016,8 +3016,8 @@
   "Auth": {
     "tagline": "إدارة دوجو",
     "login": {
-      "title": "تسجيل الدخول",
-      "description": "قم بتسجيل الدخول إلى حسابك.",
+      "title": "Staff sign in",
+      "description": "Welcome back. Sign in with your staff account or school identity provider.",
       "denied": "تم رفض تسجيل الدخول. إذا كنت تعتقد أن هذا خطأ، فاتصل بالمسؤول.",
       "orEmail": "أو قم بتسجيل الدخول باستخدام البريد الإلكتروني",
       "forgot": "هل نسيت كلمة السر؟",
@@ -3030,7 +3030,9 @@
       "invalid": "البريد الإلكتروني أو كلمة المرور غير صالحة.",
       "ssoWith": "تسجيل الدخول مع {provider}",
       "resetSuccess": "تمت إعادة تعيين كلمة المرور. سجّل الدخول بكلمة المرور الجديدة.",
-      "updatedSuccess": "تم تحديث الحساب. سجّل الدخول مرة أخرى."
+      "updatedSuccess": "تم تحديث الحساب. سجّل الدخول مرة أخرى.",
+      "breakGlassTitle": "Break-glass URL active.",
+      "breakGlassNotice": "Local sign-in is shown for this one-time visit only; the link is consumed after use."
     },
     "forgot": {
       "title": "هل نسيت كلمة السر",
@@ -3057,17 +3059,18 @@
       "back": "العودة لتسجيل الدخول",
       "invalidLink": "رابط إعادة التعيين غير صالح.",
       "invalidPassword": "استخدم كلمة مرور تتوافق مع المتطلبات.",
-      "expiredToken": "رابط إعادة التعيين هذا غير صالح أو انتهت صلاحيته."
+      "expiredToken": "رابط إعادة التعيين هذا غير صالح أو انتهت صلاحيته.",
+      "passwordHint": "At least 12 characters. A mix of letters, numbers and symbols makes it stronger."
     },
     "setup": {
-      "title": "إنشاء المشرف",
-      "description": "قم بإعداد حساب المسؤول الأولي لبدء إدارة dojo الخاص بك.",
+      "title": "Create your admin account",
+      "description": "This screen appears once, when no staff users exist yet. Create the owner Admin account to start managing your dojo.",
       "fullName": "الاسم الكامل",
       "email": "بريد إلكتروني",
       "password": "كلمة المرور",
-      "passwordHint": "ما لا يقل عن 12 حرفا.",
-      "submit": "إنشاء المشرف",
-      "submitting": "جارٍ الإنشاء…",
+      "passwordHint": "At least 12 characters. A mix of letters, numbers and symbols makes it stronger.",
+      "submit": "Create admin & sign in",
+      "submitting": "Creating account…",
       "alreadyDone": "تم بالفعل الانتهاء من الإعداد.",
       "invalid": "تحقق من الاسم والبريد الإلكتروني وكلمة المرور (12 حرفًا على الأقل).",
       "roleError": "تعذر تهيئة دور المسؤول. يرجى المحاولة مرة أخرى.",

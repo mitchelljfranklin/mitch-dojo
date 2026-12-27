@@ -3016,8 +3016,8 @@
   "Auth": {
     "tagline": "Управление додзё",
     "login": {
-      "title": "Войти",
-      "description": "Войдите в свою учетную запись.",
+      "title": "Staff sign in",
+      "description": "Welcome back. Sign in with your staff account or school identity provider.",
       "denied": "Во входе было отказано. Если вы считаете, что это ошибка, обратитесь к администратору.",
       "orEmail": "или войдите с помощью электронной почты",
       "forgot": "Забыли пароль?",
@@ -3030,7 +3030,9 @@
       "invalid": "Неверный адрес электронной почты или пароль.",
       "ssoWith": "Войти через {provider}",
       "resetSuccess": "Пароль сброшен. Войдите с новым паролем.",
-      "updatedSuccess": "Аккаунт обновлён. Войдите снова."
+      "updatedSuccess": "Аккаунт обновлён. Войдите снова.",
+      "breakGlassTitle": "Break-glass URL active.",
+      "breakGlassNotice": "Local sign-in is shown for this one-time visit only; the link is consumed after use."
     },
     "forgot": {
       "title": "Забыли пароль",
@@ -3057,17 +3059,18 @@
       "back": "Вернуться для входа в систему",
       "invalidLink": "Неверная ссылка для сброса.",
       "invalidPassword": "Используйте пароль, соответствующий требованиям.",
-      "expiredToken": "Эта ссылка для сброса недействительна или срок ее действия истек."
+      "expiredToken": "Эта ссылка для сброса недействительна или срок ее действия истек.",
+      "passwordHint": "At least 12 characters. A mix of letters, numbers and symbols makes it stronger."
     },
     "setup": {
-      "title": "Создать администратора",
-      "description": "Настройте начальную учетную запись администратора, чтобы начать управлять своим додзё.",
+      "title": "Create your admin account",
+      "description": "This screen appears once, when no staff users exist yet. Create the owner Admin account to start managing your dojo.",
       "fullName": "Полное имя",
       "email": "Электронная почта",
       "password": "Пароль",
-      "passwordHint": "Минимум 12 символов.",
-      "submit": "Создать администратора",
-      "submitting": "Создание…",
+      "passwordHint": "At least 12 characters. A mix of letters, numbers and symbols makes it stronger.",
+      "submit": "Create admin & sign in",
+      "submitting": "Creating account…",
       "alreadyDone": "Настройка уже завершена.",
       "invalid": "Проверьте имя, адрес электронной почты и пароль (не менее 12 символов).",
       "roleError": "Не удалось инициализировать роль администратора. Пожалуйста, попробуйте еще раз.",

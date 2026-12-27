@@ -6,6 +6,7 @@ import { useActionState } from "react";
 import { useTranslations } from "next-intl";
 import { Send } from "lucide-react";
 
+import { InfoCallout } from "@/components/info-callout";
 import { Link } from "@/components/ui/link";
 import { Input } from "@/components/ui/input";
 import { SubmitButton } from "@/components/ui/submit-button";
@@ -27,9 +28,9 @@ export function ForgotPasswordForm() {
   return (
     <ActionForm action={formAction} className="grid gap-4">
       {state?.ok ? (
-        <p className="text-success-text text-sm" role="status">
-          {state.message}
-        </p>
+        <div role="status">
+          <InfoCallout tone="info">{state.message}</InfoCallout>
+        </div>
       ) : (
         <>
           <FormField label={translate("email")} htmlFor="email">
@@ -42,9 +43,9 @@ export function ForgotPasswordForm() {
             />
           </FormField>
           {state?.message ? (
-            <p className="text-destructive-text text-sm" role="alert">
-              {state.message}
-            </p>
+            <div role="alert">
+              <InfoCallout tone="warning">{state.message}</InfoCallout>
+            </div>
           ) : null}
           <SubmitButton
             type="submit"

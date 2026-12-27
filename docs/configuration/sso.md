@@ -48,7 +48,7 @@ Ticking **Disable email/password sign-in (SSO only)** does two things: it hides 
 
   - Valid for **24 hours**, **one use only** (consumed atomically on first render), rate-limited per IP (configurable on the same page).
   - Only a bcrypt hash is stored — the URL is **shown once**, so copy it somewhere safe (password manager, sealed envelope). Generating a new one revokes the old.
-  - Using it restores the local form and mints a short-lived (15-minute) local sign-in grant; the resulting login is a normal credentials sign-in (rate-limited, audited).
+  - Using it restores the local form, shows a visible **Break-glass URL active** notice explaining that local sign-in is available for this one-time visit only (the link is consumed after use), and mints a short-lived (15-minute) local sign-in grant; the resulting login is a normal credentials sign-in (rate-limited, audited).
 
 ## Learner portal SSO
 

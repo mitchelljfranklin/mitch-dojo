@@ -3016,8 +3016,8 @@
   "Auth": {
     "tagline": "डोजो प्रबंधन",
     "login": {
-      "title": "दाखिल करना",
-      "description": "अपने खाते में साइन इन करें.",
+      "title": "Staff sign in",
+      "description": "Welcome back. Sign in with your staff account or school identity provider.",
       "denied": "साइन-इन अस्वीकृत कर दिया गया. यदि आपको लगता है कि यह एक गलती है, तो अपने व्यवस्थापक से संपर्क करें।",
       "orEmail": "या ईमेल से साइन इन करें",
       "forgot": "पासवर्ड भूल गए?",
@@ -3030,7 +3030,9 @@
       "invalid": "अमान्य ईमेल या पासवर्ड.",
       "ssoWith": "के साथ साइन इन करें {provider}",
       "resetSuccess": "पासवर्ड रीसेट हो गया। नए पासवर्ड से साइन इन करें।",
-      "updatedSuccess": "खाता अपडेट हो गया। कृपया फिर से साइन इन करें।"
+      "updatedSuccess": "खाता अपडेट हो गया। कृपया फिर से साइन इन करें।",
+      "breakGlassTitle": "Break-glass URL active.",
+      "breakGlassNotice": "Local sign-in is shown for this one-time visit only; the link is consumed after use."
     },
     "forgot": {
       "title": "पासवर्ड भूल गए",
@@ -3057,17 +3059,18 @@
       "back": "साइन इन करने के लिए वापस जाएँ",
       "invalidLink": "अमान्य रीसेट लिंक.",
       "invalidPassword": "ऐसे पासवर्ड का उपयोग करें जो आवश्यकताओं को पूरा करता हो।",
-      "expiredToken": "यह रीसेट लिंक अमान्य है या समाप्त हो चुका है."
+      "expiredToken": "यह रीसेट लिंक अमान्य है या समाप्त हो चुका है.",
+      "passwordHint": "At least 12 characters. A mix of letters, numbers and symbols makes it stronger."
     },
     "setup": {
-      "title": "व्यवस्थापक बनाएं",
-      "description": "अपने डोजो का प्रबंधन शुरू करने के लिए प्रारंभिक व्यवस्थापक खाता सेट करें।",
+      "title": "Create your admin account",
+      "description": "This screen appears once, when no staff users exist yet. Create the owner Admin account to start managing your dojo.",
       "fullName": "पूरा नाम",
       "email": "ईमेल",
       "password": "पासवर्ड",
-      "passwordHint": "कम से कम 12 अक्षर.",
-      "submit": "व्यवस्थापक बनाएं",
-      "submitting": "बनाया जा रहा है...",
+      "passwordHint": "At least 12 characters. A mix of letters, numbers and symbols makes it stronger.",
+      "submit": "Create admin & sign in",
+      "submitting": "Creating account…",
       "alreadyDone": "सेटअप पहले ही पूरा हो चुका है.",
       "invalid": "नाम, ईमेल और पासवर्ड (कम से कम 12 अक्षर) जांचें।",
       "roleError": "व्यवस्थापक भूमिका प्रारंभ नहीं की जा सकी. कृपया पुन: प्रयास करें।",
