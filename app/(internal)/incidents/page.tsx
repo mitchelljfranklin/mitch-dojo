@@ -1,7 +1,13 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { getFormatter, getTranslations } from "next-intl/server";
-import { ShieldAlert } from "lucide-react";
+import {
+  CheckCircle2,
+  ExternalLink,
+  FolderOpen,
+  List,
+  ShieldAlert,
+} from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -24,8 +30,9 @@ import {
   listIncidents,
 } from "@/lib/db/incidents";
 import { PERMISSIONS, hasPermission } from "@/lib/permissions";
-import { incidentSeverityTintClass } from "@/lib/utils";
+import { cn, incidentSeverityTintClass } from "@/lib/utils";
 
+import { incidentStatusTintClass } from "./incident-tone";
 import { NewIncidentSheet } from "./new-incident-sheet";
 
 export const dynamic = "force-dynamic";
@@ -81,7 +88,11 @@ export default async function IncidentsPage({
               asChild
               variant={statusFilter === "OPEN" ? "default" : "outline"}
             >
-              <Link href="/incidents?status=OPEN">
+              <Link
+                href="/incidents?status=OPEN"
+                aria-current={statusFilter === "OPEN" ? "page" : undefined}
+              >
+                <FolderOpen aria-hidden="true" className="size-4" />
                 {translate("filters.open", { count: openCount })}
               </Link>
             </Button>
@@ -89,12 +100,22 @@ export default async function IncidentsPage({
               asChild
               variant={statusFilter === "CLOSED" ? "default" : "outline"}
             >
-              <Link href="/incidents?status=CLOSED">
+              <Link
+                href="/incidents?status=CLOSED"
+                aria-current={statusFilter === "CLOSED" ? "page" : undefined}
+              >
+                <CheckCircle2 aria-hidden="true" className="size-4" />
                 {translate("filters.closed")}
               </Link>
             </Button>
             <Button asChild variant={statusFilter ? "outline" : "default"}>
-              <Link href="/incidents">{translate("filters.all")}</Link>
+              <Link
+                href="/incidents"
+                aria-current={statusFilter ? undefined : "page"}
+              >
+                <List aria-hidden="true" className="size-4" />
+                {translate("filters.all")}
+              </Link>
             </Button>
             {canManage && options ? (
               <NewIncidentSheet
@@ -121,8 +142,12 @@ export default async function IncidentsPage({
                 <TableRow>
                   <TableHead>{translate("table.date")}</TableHead>
                   <TableHead>{translate("table.title")}</TableHead>
-                  <TableHead>{translate("table.student")}</TableHead>
-                  <TableHead>{translate("table.location")}</TableHead>
+                  <TableHead className="hidden md:table-cell">
+                    {translate("table.student")}
+                  </TableHead>
+                  <TableHead className="hidden lg:table-cell">
+                    {translate("table.location")}
+                  </TableHead>
                   <TableHead>{translate("table.severity")}</TableHead>
                   <TableHead>{translate("table.status")}</TableHead>
                   <TableHead />
@@ -131,25 +156,36 @@ export default async function IncidentsPage({
               <TableBody>
                 {incidents.map((incident) => (
                   <TableRow key={incident.id}>
-                    <TableCell>{formatDate(incident.occurredAt)}</TableCell>
-                    <TableCell className="font-medium">
+                    <TableCell className="tabular-nums">
+                      {formatDate(incident.occurredAt)}
+                    </TableCell>
+                    <TableCell className="font-medium" dir="auto">
                       {incident.title}
                     </TableCell>
-                    <TableCell>{incident.studentName ?? "—"}</TableCell>
-                    <TableCell>{incident.locationName ?? "—"}</TableCell>
+                    <TableCell className="hidden md:table-cell" dir="auto">
+                      {incident.studentName ?? "—"}
+                    </TableCell>
+                    <TableCell className="hidden lg:table-cell">
+                      {incident.locationName ?? "—"}
+                    </TableCell>
                     <TableCell>
                       <Badge
-                        variant="outline"
-                        className={incidentSeverityTintClass(incident.severity)}
+                        variant="secondary"
+                        className={cn(
+                          "text-xs",
+                          incidentSeverityTintClass(incident.severity),
+                        )}
                       >
                         {translate(`severity.${incident.severity}`)}
                       </Badge>
                     </TableCell>
                     <TableCell>
                       <Badge
-                        variant={
-                          incident.status === "OPEN" ? "default" : "outline"
-                        }
+                        variant="secondary"
+                        className={cn(
+                          "text-xs",
+                          incidentStatusTintClass(incident.status),
+                        )}
                       >
                         {translate(`status.${incident.status}`)}
                       </Badge>
@@ -157,6 +193,7 @@ export default async function IncidentsPage({
                     <TableCell className="text-end">
                       <Button asChild variant="ghost" size="sm">
                         <Link href={`/incidents/${incident.id}`}>
+                          <ExternalLink aria-hidden="true" className="size-4" />
                           {translate("table.view")}
                         </Link>
                       </Button>

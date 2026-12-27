@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import { UserRound } from "lucide-react";
+import { BookOpen, CalendarDays, UserRound } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/page-header";
@@ -43,10 +43,14 @@ export default async function TrainersPage() {
         actions={
           <>
             <Button asChild variant="outline">
-              <Link href="/classes">{translate("actions.viewCourses")}</Link>
+              <Link href="/classes">
+                <BookOpen aria-hidden="true" className="size-4" />
+                {translate("actions.viewCourses")}
+              </Link>
             </Button>
             <Button asChild variant="outline">
               <Link href="/classes/schedule">
+                <CalendarDays aria-hidden="true" className="size-4" />
                 {translate("actions.schedule")}
               </Link>
             </Button>

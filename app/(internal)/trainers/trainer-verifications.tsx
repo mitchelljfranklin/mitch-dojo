@@ -3,12 +3,22 @@
 import { useCallback, useEffect, useState } from "react";
 import { useActionState } from "react";
 import { useFormatter, useTranslations } from "next-intl";
+import {
+  CheckCircle2,
+  ClipboardCheck,
+  Pencil,
+  Save,
+  Trash2,
+  X,
+} from "lucide-react";
 
 import { ActionForm } from "@/components/action-form";
+import { ConfirmDialog } from "@/components/confirm-dialog";
+import { EmptyState } from "@/components/empty-state";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import {
   Sheet,
   SheetContent,
@@ -25,6 +35,7 @@ import {
   saveTrainerVerificationAction,
   type VerificationActionState,
 } from "@/lib/actions/verifications";
+import { cn } from "@/lib/utils";
 
 type VerificationRow = {
   typeId: string;
@@ -42,12 +53,12 @@ type VerificationRow = {
   status: "VALID" | "EXPIRING" | "EXPIRED" | "MISSING";
 };
 
-function statusVariant(status: VerificationRow["status"]) {
-  if (status === "EXPIRED") return "destructive" as const;
-  if (status === "EXPIRING") return "secondary" as const;
-  if (status === "VALID") return "secondary" as const;
-  return "outline" as const;
-}
+const VERIFICATION_TONES: Record<VerificationRow["status"], string> = {
+  VALID: "bg-success/10 text-success-text",
+  EXPIRING: "bg-warning/10 text-warning-text",
+  EXPIRED: "bg-destructive/10 text-destructive-text",
+  MISSING: "bg-muted text-muted-foreground",
+};
 
 function RecordSheet({
   trainerId,
@@ -82,6 +93,11 @@ function RecordSheet({
         ref={triggerRef}
         onClick={() => setOpen(true)}
       >
+        {row.recordId ? (
+          <Pencil aria-hidden="true" className="size-4" />
+        ) : (
+          <ClipboardCheck aria-hidden="true" className="size-4" />
+        )}
         {row.recordId ? translate("edit") : translate("record")}
       </Button>
       <Sheet open={open} onOpenChange={onOpenChange}>
@@ -99,47 +115,50 @@ function RecordSheet({
           >
             <input type="hidden" name="trainerId" value={trainerId} />
             <input type="hidden" name="typeId" value={row.typeId} />
-            <div className="grid gap-2">
-              <Label htmlFor={`ref-${row.typeId}`}>
-                {translate("reference")}
-              </Label>
+            <FormField
+              label={translate("reference")}
+              htmlFor={`ref-${row.typeId}`}
+            >
               <Input
                 id={`ref-${row.typeId}`}
                 name="referenceNumber"
                 maxLength={120}
                 defaultValue={row.referenceNumber ?? ""}
               />
-            </div>
+            </FormField>
             <div className="grid gap-4 sm:grid-cols-2">
-              <div className="grid gap-2">
-                <Label htmlFor={`issued-${row.typeId}`}>
-                  {translate("issued")}
-                </Label>
+              <FormField
+                label={translate("issued")}
+                htmlFor={`issued-${row.typeId}`}
+              >
                 <Input
                   id={`issued-${row.typeId}`}
                   name="issuedAt"
                   type="date"
                   defaultValue={row.issuedAt?.slice(0, 10) ?? ""}
                 />
-              </div>
-              <div className="grid gap-2">
-                <Label htmlFor={`expires-${row.typeId}`}>
-                  {row.requiresExpiry
+              </FormField>
+              <FormField
+                label={
+                  row.requiresExpiry
                     ? translate("expires")
-                    : translate("expiresOptional")}
-                </Label>
+                    : translate("expiresOptional")
+                }
+                htmlFor={`expires-${row.typeId}`}
+              >
                 <Input
                   id={`expires-${row.typeId}`}
                   name="expiresAt"
                   type="date"
                   defaultValue={row.expiresAt?.slice(0, 10) ?? ""}
                 />
-              </div>
+              </FormField>
             </div>
-            <div className="grid gap-2">
-              <Label htmlFor={`doc-${row.typeId}`}>
-                {translate("document")}
-              </Label>
+            <FormField
+              label={translate("document")}
+              htmlFor={`doc-${row.typeId}`}
+              helpText={row.documentKey ? translate("documentHint") : undefined}
+            >
               <Input
                 id={`doc-${row.typeId}`}
                 name="document"
@@ -147,23 +166,18 @@ function RecordSheet({
                 accept=".pdf,.png,.jpg,.jpeg"
                 className="cursor-pointer"
               />
-              {row.documentKey ? (
-                <p className="text-muted-foreground text-xs">
-                  {translate("documentHint")}
-                </p>
-              ) : null}
-            </div>
-            <div className="grid gap-2">
-              <Label htmlFor={`notes-${row.typeId}`}>
-                {translate("notes")}
-              </Label>
+            </FormField>
+            <FormField
+              label={translate("notes")}
+              htmlFor={`notes-${row.typeId}`}
+            >
               <Textarea
                 id={`notes-${row.typeId}`}
                 name="notes"
                 rows={2}
                 defaultValue={row.notes ?? ""}
               />
-            </div>
+            </FormField>
             {state && "error" in state ? (
               <p className="text-destructive-text text-sm" role="alert">
                 {state.error}
@@ -174,7 +188,7 @@ function RecordSheet({
                 {state.message}
               </p>
             ) : null}
-            <SheetFooter>
+            <SheetFooter className="px-0">
               {saved ? (
                 <Button
                   type="button"
@@ -182,14 +196,17 @@ function RecordSheet({
                     setOpen(false);
                   }}
                 >
+                  <CheckCircle2 aria-hidden="true" className="size-4" />
                   {translate("done")}
                 </Button>
               ) : (
                 <Button type="submit" disabled={isPending}>
+                  <Save aria-hidden="true" className="size-4" />
                   {isPending ? translate("saving") : translate("save")}
                 </Button>
               )}
               <Button type="button" variant="outline" onClick={close}>
+                <X aria-hidden="true" className="size-4" />
                 {translate("cancel")}
               </Button>
             </SheetFooter>
@@ -208,10 +225,12 @@ function RemoveButton({
   onRemoved: () => void;
 }) {
   const translate = useTranslations("Trainers.verifications");
+  const translateCommon = useTranslations("Common");
   const [state, formAction] = useActionState<VerificationActionState, FormData>(
     deleteTrainerVerificationAction,
     undefined,
   );
+  const formId = `delete-verification-${verificationId}`;
 
   useEffect(() => {
     if (state && "ok" in state && state.ok) {
@@ -220,16 +239,24 @@ function RemoveButton({
   }, [state, onRemoved]);
 
   return (
-    <ActionForm action={formAction}>
+    <ActionForm id={formId} action={formAction}>
       <input type="hidden" name="verificationId" value={verificationId} />
-      <Button
-        type="submit"
-        variant="ghost"
-        size="sm"
-        className="text-destructive-text"
+      <ConfirmDialog
+        title={translateCommon("removeConfirmTitle")}
+        description={translateCommon("removeConfirmDescription")}
+        confirmLabel={translate("remove")}
+        formId={formId}
       >
-        {translate("remove")}
-      </Button>
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          className="text-destructive-text"
+        >
+          <Trash2 aria-hidden="true" className="size-4" />
+          {translate("remove")}
+        </Button>
+      </ConfirmDialog>
     </ActionForm>
   );
 }
@@ -267,7 +294,12 @@ export function TrainerVerifications({ trainerId }: { trainerId: string }) {
 
   if (rows.length === 0) {
     return (
-      <p className="text-muted-foreground text-sm">{translate("empty")}</p>
+      <EmptyState
+        icon="documents"
+        title={translate("empty")}
+        description=""
+        compact
+      />
     );
   }
 
@@ -276,12 +308,15 @@ export function TrainerVerifications({ trainerId }: { trainerId: string }) {
       {rows.map((row) => (
         <div
           key={row.typeId}
-          className="flex flex-wrap items-center justify-between gap-2 rounded-md border p-3 text-sm"
+          className="flex flex-wrap items-center justify-between gap-2 rounded-lg border p-3 text-sm"
         >
           <div className="flex min-w-0 flex-col">
             <span className="flex flex-wrap items-center gap-2 font-medium">
-              {row.typeName}
-              <Badge variant={statusVariant(row.status)}>
+              <span dir="auto">{row.typeName}</span>
+              <Badge
+                variant="secondary"
+                className={cn("text-xs", VERIFICATION_TONES[row.status])}
+              >
                 {translate(`status.${row.status}`)}
               </Badge>
               {row.required ? (

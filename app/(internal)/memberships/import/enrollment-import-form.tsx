@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { useTranslations } from "next-intl";
+import { Upload } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -21,7 +22,7 @@ export function EnrollmentImportForm() {
   useActionFeedback(state);
 
   return (
-    <form action={formAction} className="flex flex-col gap-3">
+    <form action={formAction} className="flex max-w-xl flex-col gap-3">
       <FormField label={translate("csvFile")} htmlFor="enrollment-import-file">
         <Input
           id="enrollment-import-file"
@@ -34,6 +35,7 @@ export function EnrollmentImportForm() {
       </FormField>
       <div>
         <Button type="submit" disabled={isPending}>
+          <Upload aria-hidden="true" className="size-4" />
           {isPending ? translate("importing") : translate("submit")}
         </Button>
       </div>

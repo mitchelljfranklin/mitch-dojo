@@ -3,6 +3,7 @@
 import { ActionForm } from "@/components/action-form";
 import { useActionState } from "react";
 import { useTranslations } from "next-intl";
+import { Save } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -64,7 +65,7 @@ export function IncidentEditForm({
   useActionFeedback(state);
 
   return (
-    <ActionForm action={formAction} className="grid gap-4">
+    <ActionForm action={formAction} className="grid max-w-2xl gap-4">
       <input type="hidden" name="incidentId" value={incidentId} />
       <FormField label={translateForm("title")} htmlFor="title">
         <Input
@@ -188,6 +189,7 @@ export function IncidentEditForm({
       </FormField>
       <div>
         <Button type="submit" disabled={isPending}>
+          <Save aria-hidden="true" className="size-4" />
           {isPending ? translateEdit("saving") : translateEdit("save")}
         </Button>
       </div>

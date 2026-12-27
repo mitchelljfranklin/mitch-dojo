@@ -3,12 +3,17 @@
 import { useEffect, useMemo, useState } from "react";
 import { useActionState } from "react";
 import { useTranslations } from "next-intl";
+import { Pencil, Plus, Save, Trash2, X } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { ActionForm } from "@/components/action-form";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
+import { ConfirmDialog } from "@/components/confirm-dialog";
+import { EmptyState } from "@/components/empty-state";
+import { FilterBar, FilterField } from "@/components/filter-bar";
+import { SectionCard } from "@/components/section-card";
 import { FormField } from "@/components/ui/form-field";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -174,15 +179,17 @@ function NewTrainerForm({
     <ActionForm action={formAction} className="flex flex-1 flex-col gap-4 px-4">
       <TrainerFields linkableUsers={linkableUsers} />
       {state && "error" in state ? (
-        <p className="text-destructive-text px-4 text-sm" role="alert">
+        <p className="text-destructive-text text-sm" role="alert">
           {state.error}
         </p>
       ) : null}
-      <SheetFooter className="px-4">
+      <SheetFooter className="px-0">
         <Button type="submit" disabled={isPending}>
+          <Plus aria-hidden="true" className="size-4" />
           {isPending ? translate("creating") : translate("create")}
         </Button>
         <Button type="button" variant="outline" onClick={onClose}>
+          <X aria-hidden="true" className="size-4" />
           {translate("cancel")}
         </Button>
       </SheetFooter>
@@ -237,24 +244,34 @@ function EditTrainerForm({
         <Label>{translate("danger")}</Label>
         <form id={`delete-trainer-${trainer.id}`} action={deleteTrainerAction}>
           <input type="hidden" name="trainerId" value={trainer.id} />
-          <Button type="submit" size="sm" variant="destructive">
-            {translate("delete")}
-          </Button>
+          <ConfirmDialog
+            title={translate("delete")}
+            description={translate("deleteHint")}
+            confirmLabel={translate("delete")}
+            formId={`delete-trainer-${trainer.id}`}
+          >
+            <Button type="button" size="sm" variant="destructive">
+              <Trash2 aria-hidden="true" className="size-4" />
+              {translate("delete")}
+            </Button>
+          </ConfirmDialog>
         </form>
         <p className="text-muted-foreground text-xs">
           {translate("deleteHint")}
         </p>
       </div>
 
-      <SheetFooter className="px-4">
+      <SheetFooter className="px-0">
         <Button
           type="submit"
           form={`edit-trainer-${trainer.id}`}
           disabled={isPending}
         >
+          <Save aria-hidden="true" className="size-4" />
           {isPending ? translate("saving") : translate("save")}
         </Button>
         <Button type="button" variant="outline" onClick={onClose}>
+          <X aria-hidden="true" className="size-4" />
           {translate("cancel")}
         </Button>
       </SheetFooter>
@@ -270,6 +287,7 @@ export function TrainersManager({
   canEdit: boolean;
 }) {
   const translate = useTranslations("Trainers.manager");
+  const translateCommon = useTranslations("Common");
   const [query, setQuery] = useState("");
   const [editing, setEditing] = useState<EditorTarget | null>(null);
   const [linkableUsers, setLinkableUsers] = useState<LinkableUser[]>([]);
@@ -303,101 +321,120 @@ export function TrainersManager({
 
   return (
     <div className="flex flex-col gap-4">
-      {canEdit ? (
-        <div className="flex flex-wrap items-center justify-between gap-2">
+      <FilterBar
+        trailing={
+          canEdit ? (
+            <Button size="sm" onClick={() => openEditor("new")}>
+              <Plus aria-hidden="true" className="size-4" />
+              {translate("new")}
+            </Button>
+          ) : undefined
+        }
+      >
+        <FilterField
+          label={translate("searchAria")}
+          htmlFor="trainer-search"
+          className="w-full sm:w-64"
+        >
           <Input
-            aria-label={translate("searchAria")}
+            id="trainer-search"
             placeholder={translate("searchPlaceholder")}
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            className="max-w-xs"
           />
-          <Button size="sm" onClick={() => openEditor("new")}>
-            {translate("new")}
-          </Button>
-        </div>
-      ) : null}
+        </FilterField>
+      </FilterBar>
 
       {filtered.length === 0 ? (
-        <p className="text-muted-foreground text-sm">
-          {trainers.length === 0 ? translate("empty") : translate("noMatch")}
-        </p>
+        <SectionCard>
+          <EmptyState
+            icon="trainers"
+            title={
+              trainers.length === 0 ? translate("empty") : translate("noMatch")
+            }
+            description=""
+            compact
+          />
+        </SectionCard>
       ) : (
-        <div className="flex flex-col divide-y rounded-lg border">
-          {filtered.map((trainer) => {
-            const identity = (
-              <>
-                <span className="text-sm font-medium">
-                  {trainer.name}
-                  {trainer.userName ? (
-                    <span className="text-muted-foreground text-xs font-normal">
-                      {" "}
-                      · {trainer.userName}
-                    </span>
-                  ) : null}
-                </span>
-                <span className="text-muted-foreground text-xs">
-                  {trainer.email || translate("noEmail")}
-                </span>
-              </>
-            );
-            return (
-              <div
-                key={trainer.id}
-                className="flex flex-wrap items-center justify-between gap-2 p-3"
-              >
-                {canEdit ? (
-                  <button
-                    type="button"
-                    onClick={() => openEditor(trainer)}
-                    className="flex flex-1 flex-col items-start text-start"
-                  >
-                    {identity}
-                  </button>
-                ) : (
-                  <div className="flex flex-1 flex-col items-start text-start">
-                    {identity}
-                  </div>
-                )}
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <Badge variant="secondary" className="text-xs">
-                    {translate("courseCount", {
-                      count: trainer.courseCount,
-                    })}
-                  </Badge>
-                  {trainer.verifications.expired > 0 ? (
-                    <Badge variant="destructive" className="text-xs">
-                      {translate("expired", {
-                        count: trainer.verifications.expired,
-                      })}
-                    </Badge>
-                  ) : trainer.verifications.expiring > 0 ? (
+        <div className="grid gap-3 lg:grid-cols-2">
+          {filtered.map((trainer) => (
+            <SectionCard key={trainer.id} className="h-full">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div className="flex min-w-0 flex-1 flex-col gap-1">
+                  <span className="text-sm font-medium" dir="auto">
+                    {trainer.name}
+                    {trainer.userName ? (
+                      <span className="text-muted-foreground text-xs font-normal">
+                        {" "}
+                        · {trainer.userName}
+                      </span>
+                    ) : null}
+                  </span>
+                  <span className="text-muted-foreground text-xs">
+                    {trainer.email || translate("noEmail")}
+                  </span>
+                  <div className="flex flex-wrap items-center gap-1.5 pt-1">
                     <Badge variant="secondary" className="text-xs">
-                      {translate("expiring", {
-                        count: trainer.verifications.expiring,
+                      {translate("courseCount", {
+                        count: trainer.courseCount,
                       })}
                     </Badge>
-                  ) : trainer.verifications.missing > 0 ? (
-                    <Badge variant="outline" className="text-xs">
-                      {translate("missing", {
-                        count: trainer.verifications.missing,
-                      })}
-                    </Badge>
-                  ) : null}
-                  {trainer.userId ? (
-                    <Badge variant="outline" className="text-xs">
-                      {translate("hasAccount")}
-                    </Badge>
-                  ) : null}
-                  {trainer.isActive ? null : (
-                    <Badge variant="outline" className="text-xs">
-                      {translate("inactive")}
-                    </Badge>
-                  )}
+                    {trainer.verifications.expired > 0 ? (
+                      <Badge
+                        variant="secondary"
+                        className="bg-destructive/10 text-destructive-text text-xs"
+                      >
+                        {translate("expired", {
+                          count: trainer.verifications.expired,
+                        })}
+                      </Badge>
+                    ) : trainer.verifications.expiring > 0 ? (
+                      <Badge
+                        variant="secondary"
+                        className="bg-warning/10 text-warning-text text-xs"
+                      >
+                        {translate("expiring", {
+                          count: trainer.verifications.expiring,
+                        })}
+                      </Badge>
+                    ) : trainer.verifications.missing > 0 ? (
+                      <Badge variant="outline" className="text-xs">
+                        {translate("missing", {
+                          count: trainer.verifications.missing,
+                        })}
+                      </Badge>
+                    ) : null}
+                    {trainer.userId ? (
+                      <Badge variant="outline" className="text-xs">
+                        {translate("hasAccount")}
+                      </Badge>
+                    ) : null}
+                    {trainer.isActive ? null : (
+                      <Badge
+                        variant="secondary"
+                        className="bg-muted text-muted-foreground text-xs"
+                      >
+                        {translate("inactive")}
+                      </Badge>
+                    )}
+                  </div>
                 </div>
+                {canEdit ? (
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={() => openEditor(trainer)}
+                    aria-label={`${translateCommon("edit")} ${trainer.name}`}
+                  >
+                    <Pencil aria-hidden="true" className="size-4" />
+                    {translateCommon("edit")}
+                  </Button>
+                ) : null}
               </div>
-            );
-          })}
+            </SectionCard>
+          ))}
         </div>
       )}
 

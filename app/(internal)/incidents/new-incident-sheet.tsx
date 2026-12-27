@@ -3,6 +3,7 @@
 import { ActionForm } from "@/components/action-form";
 import { useActionState } from "react";
 import { useTranslations } from "next-intl";
+import { CheckCircle2, Plus, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -63,6 +64,7 @@ export function NewIncidentSheet({
   return (
     <>
       <Button ref={triggerRef} onClick={() => setOpen(true)}>
+        <Plus aria-hidden="true" className="size-4" />
         {translateNew("button")}
       </Button>
       <Sheet open={open} onOpenChange={onOpenChange}>
@@ -213,17 +215,20 @@ export function NewIncidentSheet({
                 {state.message}
               </p>
             ) : null}
-            <SheetFooter>
+            <SheetFooter className="px-0">
               {saved ? (
                 <Button type="button" onClick={close}>
+                  <CheckCircle2 aria-hidden="true" className="size-4" />
                   {translateNew("done")}
                 </Button>
               ) : (
                 <Button type="submit" disabled={isPending}>
+                  <Plus aria-hidden="true" className="size-4" />
                   {isPending ? translateNew("saving") : translateNew("submit")}
                 </Button>
               )}
               <Button type="button" variant="outline" onClick={close}>
+                <X aria-hidden="true" className="size-4" />
                 {translateNew("cancel")}
               </Button>
             </SheetFooter>

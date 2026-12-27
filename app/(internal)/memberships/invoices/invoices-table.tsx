@@ -4,11 +4,13 @@ import { useState } from "react";
 import { useActionState } from "react";
 import Link from "next/link";
 import { useFormatter, useTranslations } from "next-intl";
+import { CheckCircle2, CreditCard, ExternalLink, X } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
+import { Link as UiLink } from "@/components/ui/link";
 import { FormField } from "@/components/ui/form-field";
 import {
   Select,
@@ -39,6 +41,9 @@ import {
   recordBulkPaymentsAction,
 } from "@/lib/actions/memberships";
 import { PAYMENT_METHODS } from "@/lib/schemas/membership";
+import { cn } from "@/lib/utils";
+
+import { invoiceStatusTintClass } from "./invoice-status";
 
 export type InvoiceRowView = {
   id: string;
@@ -53,12 +58,6 @@ export type InvoiceRowView = {
   totalCents: number;
   balanceCents: number;
 };
-
-function statusBadgeVariant(status: string) {
-  if (status === "PAID") return "secondary" as const;
-  if (status === "VOID") return "outline" as const;
-  return "default" as const;
-}
 
 function todayIsoDate(): string {
   const now = new Date();
@@ -126,7 +125,7 @@ export function InvoicesTable({
   return (
     <div className="flex flex-col gap-3">
       {canEdit && selected.size > 0 ? (
-        <div className="bg-muted/50 flex flex-wrap items-center justify-between gap-3 rounded-md border p-3">
+        <div className="bg-muted/50 mx-4 mt-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border p-3">
           <span className="text-sm font-medium">
             {translate("selected", { count: selected.size })}
           </span>
@@ -136,9 +135,11 @@ export function InvoicesTable({
               size="sm"
               onClick={() => setSelected(new Set())}
             >
+              <X aria-hidden="true" className="size-4" />
               {translate("clear")}
             </Button>
             <Button size="sm" onClick={() => setSheetOpen(true)}>
+              <CreditCard aria-hidden="true" className="size-4" />
               {translate("recordPayment")}
             </Button>
           </div>
@@ -160,10 +161,14 @@ export function InvoicesTable({
             ) : null}
             <TableHead className="w-20">{translate("table.number")}</TableHead>
             <TableHead>{translate("table.student")}</TableHead>
-            <TableHead>{translate("table.issued")}</TableHead>
-            <TableHead>{translate("table.due")}</TableHead>
+            <TableHead className="hidden lg:table-cell">
+              {translate("table.issued")}
+            </TableHead>
+            <TableHead className="hidden md:table-cell">
+              {translate("table.due")}
+            </TableHead>
             <TableHead>{translate("table.status")}</TableHead>
-            <TableHead className="text-end">
+            <TableHead className="hidden text-end lg:table-cell">
               {translate("table.total")}
             </TableHead>
             <TableHead className="text-end">
@@ -191,48 +196,49 @@ export function InvoicesTable({
                 </TableCell>
               ) : null}
               <TableCell className="font-mono text-xs">
-                <Link
-                  href={`/memberships/invoices/${row.id}`}
-                  className="hover:underline"
-                >
+                <UiLink href={`/memberships/invoices/${row.id}`}>
                   #{row.number}
-                </Link>
+                </UiLink>
               </TableCell>
               <TableCell>
-                <Link
-                  href={`/students/${row.studentId}`}
-                  className="hover:underline"
-                >
+                <UiLink href={`/students/${row.studentId}`} dir="auto">
                   {row.studentName}
-                </Link>
+                </UiLink>
                 {row.locationName ? (
                   <span className="text-muted-foreground ms-2 text-xs">
                     {row.locationName}
                   </span>
                 ) : null}
               </TableCell>
-              <TableCell>{formatDate(row.issueDate)}</TableCell>
-              <TableCell>{formatDate(row.dueDate)}</TableCell>
-              <TableCell>
-                {row.isOverdue ? (
-                  <Badge variant="destructive">
-                    {translate("status.OVERDUE")}
-                  </Badge>
-                ) : (
-                  <Badge variant={statusBadgeVariant(row.status)}>
-                    {translate(`status.${row.status}`)}
-                  </Badge>
-                )}
+              <TableCell className="hidden tabular-nums lg:table-cell">
+                {formatDate(row.issueDate)}
               </TableCell>
-              <TableCell className="text-end">
+              <TableCell className="hidden tabular-nums md:table-cell">
+                {formatDate(row.dueDate)}
+              </TableCell>
+              <TableCell>
+                <Badge
+                  variant="secondary"
+                  className={cn(
+                    "text-xs",
+                    invoiceStatusTintClass(row.status, row.isOverdue),
+                  )}
+                >
+                  {row.isOverdue
+                    ? translate("status.OVERDUE")
+                    : translate(`status.${row.status}`)}
+                </Badge>
+              </TableCell>
+              <TableCell className="hidden text-end tabular-nums lg:table-cell">
                 {formatMoney(row.totalCents, currency)}
               </TableCell>
-              <TableCell className="text-end">
+              <TableCell className="text-end tabular-nums">
                 {formatMoney(row.balanceCents, currency)}
               </TableCell>
               <TableCell className="text-end">
                 <Button asChild variant="ghost" size="sm">
                   <Link href={`/memberships/invoices/${row.id}`}>
+                    <ExternalLink aria-hidden="true" className="size-4" />
                     {translate("table.open")}
                   </Link>
                 </Button>
@@ -305,7 +311,7 @@ export function InvoicesTable({
                 {state.message}
               </p>
             ) : null}
-            <SheetFooter>
+            <SheetFooter className="px-0">
               {saved ? (
                 <Button
                   type="button"
@@ -314,6 +320,7 @@ export function InvoicesTable({
                     setSheetOpen(false);
                   }}
                 >
+                  <CheckCircle2 aria-hidden="true" className="size-4" />
                   {translate("bulk.done")}
                 </Button>
               ) : (
@@ -321,6 +328,7 @@ export function InvoicesTable({
                   type="submit"
                   disabled={isPending || selected.size === 0}
                 >
+                  <CreditCard aria-hidden="true" className="size-4" />
                   {isPending
                     ? translate("bulk.recording")
                     : translate("bulk.record", { count: selected.size })}
@@ -331,6 +339,7 @@ export function InvoicesTable({
                 variant="outline"
                 onClick={() => setSheetOpen(false)}
               >
+                <X aria-hidden="true" className="size-4" />
                 {translate("bulk.cancel")}
               </Button>
             </SheetFooter>

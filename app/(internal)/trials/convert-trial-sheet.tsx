@@ -4,6 +4,7 @@ import { ActionForm } from "@/components/action-form";
 import { useState } from "react";
 import { useActionState } from "react";
 import { useFormatter, useTranslations } from "next-intl";
+import { UserPlus, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -55,8 +56,9 @@ export function ConvertTrialSheet({
 }: ConvertTrialSheetProps) {
   const translate = useTranslations("Trials.convert");
   const translateMemberships = useTranslations("Memberships");
+  const translateCommon = useTranslations("Common");
   const formatter = useFormatter();
-  const { open, setOpen, onOpenChange, triggerRef } = useActionSheet();
+  const { open, setOpen, close, onOpenChange, triggerRef } = useActionSheet();
   const [planId, setPlanId] = useState("");
   const [state, formAction, isPending] = useActionState<
     ConvertTrialState,
@@ -73,6 +75,7 @@ export function ConvertTrialSheet({
         ref={triggerRef}
         onClick={() => setOpen(true)}
       >
+        <UserPlus aria-hidden="true" className="size-4" />
         {translate("button")}
       </Button>
       <Sheet open={open} onOpenChange={onOpenChange}>
@@ -86,7 +89,10 @@ export function ConvertTrialSheet({
             <SheetTitle>{translate("title", { name: studentName })}</SheetTitle>
             <SheetDescription>{translate("description")}</SheetDescription>
           </SheetHeader>
-          <ActionForm action={formAction} className="flex flex-col gap-5">
+          <ActionForm
+            action={formAction}
+            className="flex flex-1 flex-col gap-5 px-4"
+          >
             <input type="hidden" name="studentId" value={studentId} />
 
             {canBill && plans.length > 0 ? (
@@ -144,9 +150,14 @@ export function ConvertTrialSheet({
               </p>
             ) : null}
 
-            <SheetFooter>
+            <SheetFooter className="px-0">
               <Button type="submit" disabled={isPending}>
+                <UserPlus aria-hidden="true" className="size-4" />
                 {isPending ? translate("converting") : translate("submit")}
+              </Button>
+              <Button type="button" variant="outline" onClick={close}>
+                <X aria-hidden="true" className="size-4" />
+                {translateCommon("cancel")}
               </Button>
             </SheetFooter>
           </ActionForm>

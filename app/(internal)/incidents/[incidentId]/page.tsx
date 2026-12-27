@@ -2,13 +2,22 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { getFormatter, getTranslations } from "next-intl/server";
+import {
+  ArrowLeft,
+  CheckCircle2,
+  RotateCcw,
+  ShieldAlert,
+  Trash2,
+} from "lucide-react";
 
 import { ConfirmDialog } from "@/components/confirm-dialog";
+import { Breadcrumbs } from "@/components/breadcrumbs";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Link as UiLink } from "@/components/ui/link";
 import { PageHeader } from "@/components/page-header";
 import { SectionCard } from "@/components/section-card";
-import { ShieldAlert } from "lucide-react";
+import { SubmitButton } from "@/components/ui/submit-button";
 import { requirePermission } from "@/lib/auth";
 import {
   deleteIncidentAction,
@@ -16,8 +25,9 @@ import {
 } from "@/lib/actions/incidents";
 import { getIncidentDetail, listIncidentFormOptions } from "@/lib/db/incidents";
 import { PERMISSIONS, hasPermission } from "@/lib/permissions";
-import { incidentSeverityTintClass } from "@/lib/utils";
+import { cn, incidentSeverityTintClass } from "@/lib/utils";
 
+import { incidentStatusTintClass } from "../incident-tone";
 import { IncidentEditForm } from "./incident-edit-form";
 
 export const dynamic = "force-dynamic";
@@ -35,7 +45,9 @@ function DetailRow({ label, value }: { label: string; value: string }) {
   return (
     <div className="grid gap-1">
       <span className="text-muted-foreground text-xs">{label}</span>
-      <span className="text-sm whitespace-pre-wrap">{value}</span>
+      <span className="text-sm whitespace-pre-wrap" dir="auto">
+        {value}
+      </span>
     </div>
   );
 }
@@ -67,6 +79,12 @@ export default async function IncidentDetailPage({
 
   return (
     <div className="flex flex-col gap-6">
+      <Breadcrumbs
+        segments={[
+          { label: translateIncidents("title"), href: "/incidents" },
+          { label: incident.title },
+        ]}
+      />
       <PageHeader
         icon={ShieldAlert}
         title={incident.title}
@@ -83,12 +101,21 @@ export default async function IncidentDetailPage({
         meta={
           <>
             <Badge
-              variant="outline"
-              className={incidentSeverityTintClass(incident.severity)}
+              variant="secondary"
+              className={cn(
+                "text-xs",
+                incidentSeverityTintClass(incident.severity),
+              )}
             >
               {translateIncidents(`severity.${incident.severity}`)}
             </Badge>
-            <Badge variant={incident.status === "OPEN" ? "default" : "outline"}>
+            <Badge
+              variant="secondary"
+              className={cn(
+                "text-xs",
+                incidentStatusTintClass(incident.status),
+              )}
+            >
               {translateIncidents(`status.${incident.status}`)}
             </Badge>
           </>
@@ -96,7 +123,13 @@ export default async function IncidentDetailPage({
         actions={
           <>
             <Button asChild variant="outline">
-              <Link href="/incidents">{translate("back")}</Link>
+              <Link href="/incidents">
+                <ArrowLeft
+                  aria-hidden="true"
+                  className="size-4 rtl:rotate-180"
+                />
+                {translate("back")}
+              </Link>
             </Button>
             {canManage ? (
               <form action={setIncidentStatusAction}>
@@ -106,11 +139,21 @@ export default async function IncidentDetailPage({
                   name="status"
                   value={incident.status === "OPEN" ? "CLOSED" : "OPEN"}
                 />
-                <Button type="submit" variant="outline">
+                <SubmitButton
+                  type="submit"
+                  variant="outline"
+                  icon={
+                    incident.status === "OPEN" ? (
+                      <CheckCircle2 aria-hidden="true" className="size-4" />
+                    ) : (
+                      <RotateCcw aria-hidden="true" className="size-4" />
+                    )
+                  }
+                >
                   {incident.status === "OPEN"
                     ? translate("close")
                     : translate("reopen")}
-                </Button>
+                </SubmitButton>
               </form>
             ) : null}
             {canManage ? (
@@ -123,6 +166,7 @@ export default async function IncidentDetailPage({
                   formId="delete-incident-form"
                 >
                   <Button type="button" variant="destructive">
+                    <Trash2 aria-hidden="true" className="size-4" />
                     {translate("delete")}
                   </Button>
                 </ConfirmDialog>
@@ -132,66 +176,145 @@ export default async function IncidentDetailPage({
         }
       />
 
-      {canManage && options ? (
-        <SectionCard
-          title={translate("editTitle")}
-          description={
-            incident.closedAt
-              ? translate("closed", {
-                  date: formatDate(incident.closedAt),
-                })
-              : translate("auditHint")
-          }
-        >
-          <IncidentEditForm
-            incidentId={incident.id}
-            title={incident.title}
-            occurredAt={incident.occurredAt.toISOString().slice(0, 10)}
-            severity={incident.severity}
-            description={incident.description}
-            injuryDescription={incident.injuryDescription ?? ""}
-            treatmentGiven={incident.treatmentGiven ?? ""}
-            medicalAttentionRequired={incident.medicalAttentionRequired}
-            actionsTaken={incident.actionsTaken ?? ""}
-            studentId={incident.studentId ?? ""}
-            locationId={incident.locationId ?? ""}
-            students={options.students}
-            locations={options.locations}
-          />
-        </SectionCard>
-      ) : (
-        <SectionCard title={translate("reportTitle")}>
-          <div className="grid gap-4">
-            <DetailRow label={translate("what")} value={incident.description} />
-            {incident.injuryDescription ? (
-              <DetailRow
-                label={translate("injury")}
-                value={incident.injuryDescription}
+      <div className="grid gap-4 lg:grid-cols-3">
+        <div className="flex min-w-0 flex-col gap-4 lg:col-span-2">
+          {canManage && options ? (
+            <SectionCard title={translate("editTitle")}>
+              <IncidentEditForm
+                incidentId={incident.id}
+                title={incident.title}
+                occurredAt={incident.occurredAt.toISOString().slice(0, 10)}
+                severity={incident.severity}
+                description={incident.description}
+                injuryDescription={incident.injuryDescription ?? ""}
+                treatmentGiven={incident.treatmentGiven ?? ""}
+                medicalAttentionRequired={incident.medicalAttentionRequired}
+                actionsTaken={incident.actionsTaken ?? ""}
+                studentId={incident.studentId ?? ""}
+                locationId={incident.locationId ?? ""}
+                students={options.students}
+                locations={options.locations}
               />
-            ) : null}
-            {incident.treatmentGiven ? (
-              <DetailRow
-                label={translate("treatment")}
-                value={incident.treatmentGiven}
-              />
-            ) : null}
-            <DetailRow
-              label={translate("medical")}
-              value={
-                incident.medicalAttentionRequired
-                  ? translate("yes")
-                  : translate("no")
-              }
-            />
-            {incident.actionsTaken ? (
-              <DetailRow
-                label={translate("actions")}
-                value={incident.actionsTaken}
-              />
-            ) : null}
-          </div>
-        </SectionCard>
-      )}
+            </SectionCard>
+          ) : (
+            <SectionCard title={translate("reportTitle")}>
+              <div className="grid gap-4">
+                <DetailRow
+                  label={translate("what")}
+                  value={incident.description}
+                />
+                {incident.injuryDescription ? (
+                  <DetailRow
+                    label={translate("injury")}
+                    value={incident.injuryDescription}
+                  />
+                ) : null}
+                {incident.treatmentGiven ? (
+                  <DetailRow
+                    label={translate("treatment")}
+                    value={incident.treatmentGiven}
+                  />
+                ) : null}
+                <DetailRow
+                  label={translate("medical")}
+                  value={
+                    incident.medicalAttentionRequired
+                      ? translate("yes")
+                      : translate("no")
+                  }
+                />
+                {incident.actionsTaken ? (
+                  <DetailRow
+                    label={translate("actions")}
+                    value={incident.actionsTaken}
+                  />
+                ) : null}
+              </div>
+            </SectionCard>
+          )}
+        </div>
+
+        <aside className="flex flex-col gap-4">
+          <SectionCard>
+            <dl className="flex flex-col gap-3 text-sm">
+              <div className="flex items-center justify-between gap-3">
+                <dt className="text-muted-foreground">
+                  {translateIncidents("table.date")}
+                </dt>
+                <dd className="tabular-nums">
+                  {formatDate(incident.occurredAt)}
+                </dd>
+              </div>
+              <div className="flex items-center justify-between gap-3">
+                <dt className="text-muted-foreground">
+                  {translateIncidents("table.severity")}
+                </dt>
+                <dd>
+                  <Badge
+                    variant="secondary"
+                    className={cn(
+                      "text-xs",
+                      incidentSeverityTintClass(incident.severity),
+                    )}
+                  >
+                    {translateIncidents(`severity.${incident.severity}`)}
+                  </Badge>
+                </dd>
+              </div>
+              <div className="flex items-center justify-between gap-3">
+                <dt className="text-muted-foreground">
+                  {translateIncidents("table.status")}
+                </dt>
+                <dd>
+                  <Badge
+                    variant="secondary"
+                    className={cn(
+                      "text-xs",
+                      incidentStatusTintClass(incident.status),
+                    )}
+                  >
+                    {translateIncidents(`status.${incident.status}`)}
+                  </Badge>
+                </dd>
+              </div>
+              {incident.studentName ? (
+                <div className="flex flex-col gap-1">
+                  <dt className="text-muted-foreground">
+                    {translateIncidents("table.student")}
+                  </dt>
+                  <dd className="min-w-0" dir="auto">
+                    {incident.studentId ? (
+                      <UiLink
+                        href={`/students/${incident.studentId}`}
+                        className="font-medium"
+                      >
+                        {incident.studentName}
+                      </UiLink>
+                    ) : (
+                      incident.studentName
+                    )}
+                  </dd>
+                </div>
+              ) : null}
+              {incident.locationName ? (
+                <div className="flex flex-col gap-1">
+                  <dt className="text-muted-foreground">
+                    {translateIncidents("table.location")}
+                  </dt>
+                  <dd className="min-w-0" dir="auto">
+                    {incident.locationName}
+                  </dd>
+                </div>
+              ) : null}
+            </dl>
+            <p className="text-muted-foreground border-border/60 mt-4 border-t pt-3 text-xs">
+              {incident.closedAt
+                ? translate("closed", { date: formatDate(incident.closedAt) })
+                : translate("auditHint")}
+            </p>
+          </SectionCard>
+        </aside>
+      </div>
     </div>
   );
 }

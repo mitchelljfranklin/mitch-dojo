@@ -1,9 +1,9 @@
-import Link from "next/link";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import { ShieldCheck } from "lucide-react";
+import { FileText, ShieldCheck, Users } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
+import { Link as UiLink } from "@/components/ui/link";
 import { PageHeader } from "@/components/page-header";
 import { SectionCard } from "@/components/section-card";
 import { EmptyState } from "@/components/empty-state";
@@ -11,6 +11,7 @@ import { StatCard } from "@/components/stat-card";
 import { requirePermission } from "@/lib/auth";
 import { listOutstandingAgreements } from "@/lib/db/agreements";
 import { PERMISSIONS } from "@/lib/permissions";
+import { cn } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
@@ -37,61 +38,77 @@ export default async function CompliancePage() {
         description={translate("subtitle")}
       />
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <StatCard
-          label={translate("stats.students")}
-          value={students.length}
-          tone="accent"
-        />
-        <StatCard
-          label={translate("stats.signatures")}
-          value={outstandingSignatures}
-          tone="warning"
-        />
-      </div>
-
-      <SectionCard
-        title={translate("card.title")}
-        description={translate("card.description")}
-      >
-        {students.length === 0 ? (
-          <EmptyState
-            icon="compliance"
-            title={translate("card.empty")}
-            description=""
-            compact
-          />
-        ) : (
-          <div className="flex flex-col divide-y">
-            {students.map((student) => (
-              <div
-                key={student.studentId}
-                className="flex flex-col gap-2 py-3 sm:flex-row sm:items-start sm:justify-between"
-              >
-                <Link
-                  href={`/students/${student.studentId}`}
-                  className="font-medium hover:underline"
-                >
-                  {student.lastName}, {student.firstName}
-                </Link>
-                <div className="flex flex-wrap gap-2">
-                  {student.outstanding.map((document) => (
-                    <Badge
-                      key={document.documentId}
-                      variant={
-                        document.reSignRequired ? "secondary" : "outline"
-                      }
+      <div className="grid gap-4 lg:grid-cols-3">
+        <div className="order-2 flex min-w-0 flex-col gap-4 lg:order-1 lg:col-span-2">
+          <SectionCard
+            title={translate("card.title")}
+            description={translate("card.description")}
+          >
+            {students.length === 0 ? (
+              <EmptyState
+                icon="compliance"
+                title={translate("card.empty")}
+                description=""
+                compact
+              />
+            ) : (
+              <div className="divide-border/60 flex flex-col divide-y">
+                {students.map((student) => (
+                  <div
+                    key={student.studentId}
+                    className="flex flex-col gap-2 py-3 sm:flex-row sm:items-start sm:justify-between"
+                  >
+                    <UiLink
+                      href={`/students/${student.studentId}`}
+                      className="font-medium"
+                      dir="auto"
                     >
-                      {document.title}
-                      {document.reSignRequired ? translate("card.reSign") : ""}
-                    </Badge>
-                  ))}
-                </div>
+                      {student.lastName}, {student.firstName}
+                    </UiLink>
+                    <div className="flex flex-wrap gap-2">
+                      {student.outstanding.map((document) => (
+                        <Badge
+                          key={document.documentId}
+                          variant={
+                            document.reSignRequired ? "secondary" : "outline"
+                          }
+                          className={cn(
+                            "text-xs",
+                            document.reSignRequired &&
+                              "bg-warning/10 text-warning-text",
+                          )}
+                        >
+                          {document.title}
+                          {document.reSignRequired
+                            ? translate("card.reSign")
+                            : ""}
+                        </Badge>
+                      ))}
+                    </div>
+                  </div>
+                ))}
               </div>
-            ))}
+            )}
+          </SectionCard>
+        </div>
+
+        <aside className="order-1 flex flex-col gap-4 lg:order-2">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
+            <StatCard
+              label={translate("stats.students")}
+              value={students.length}
+              tone="accent"
+              icon={<Users aria-hidden="true" className="size-4" />}
+            />
+            <StatCard
+              label={translate("stats.signatures")}
+              value={outstandingSignatures}
+              tone="warning"
+              icon={<FileText aria-hidden="true" className="size-4" />}
+            />
           </div>
-        )}
-      </SectionCard>
+        </aside>
+      </div>
     </div>
   );
 }

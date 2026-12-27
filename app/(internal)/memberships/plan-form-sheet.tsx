@@ -4,12 +4,12 @@ import { ActionForm } from "@/components/action-form";
 import { useState } from "react";
 import { useActionState } from "react";
 import { useTranslations } from "next-intl";
+import { CheckCircle2, Pencil, Plus, Save, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { FormField } from "@/components/ui/form-field";
-import { Label } from "@/components/ui/label";
 import {
   Select,
   SelectContent,
@@ -75,6 +75,11 @@ export function PlanFormSheet({ mode, currency, plan }: PlanFormSheetProps) {
         ref={triggerRef}
         onClick={() => setOpen(true)}
       >
+        {mode === "create" ? (
+          <Plus aria-hidden="true" className="size-4" />
+        ) : (
+          <Pencil aria-hidden="true" className="size-4" />
+        )}
         {mode === "create" ? translate("plan.new") : translate("plan.edit")}
       </Button>
       <Sheet open={open} onOpenChange={onOpenChange}>
@@ -118,28 +123,31 @@ export function PlanFormSheet({ mode, currency, plan }: PlanFormSheetProps) {
                 placeholder={translate("plan.descriptionPlaceholder")}
               />
             </FormField>
-            <div className="grid gap-2">
-              <Label htmlFor="plan-type">{translate("plan.type")}</Label>
-              <input type="hidden" name="planType" value={planType} />
-              <Select
-                value={planType}
-                onValueChange={(value) => {
-                  setPlanType(value as "RECURRING" | "ITEM");
-                }}
-              >
-                <SelectTrigger id="plan-type">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="RECURRING">
-                    {translate("planType.recurring")}
-                  </SelectItem>
-                  <SelectItem value="ITEM">
-                    {translate("planType.oneOffItem")}
-                  </SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
+            <FormField label={translate("plan.type")} htmlFor="plan-type">
+              {(controlProps) => (
+                <>
+                  <input type="hidden" name="planType" value={planType} />
+                  <Select
+                    value={planType}
+                    onValueChange={(value) => {
+                      setPlanType(value as "RECURRING" | "ITEM");
+                    }}
+                  >
+                    <SelectTrigger {...controlProps}>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="RECURRING">
+                        {translate("planType.recurring")}
+                      </SelectItem>
+                      <SelectItem value="ITEM">
+                        {translate("planType.oneOffItem")}
+                      </SelectItem>
+                    </SelectContent>
+                  </Select>
+                </>
+              )}
+            </FormField>
             {planType === "RECURRING" ? (
               <>
                 <FormField
@@ -203,13 +211,19 @@ export function PlanFormSheet({ mode, currency, plan }: PlanFormSheetProps) {
                 {state.message}
               </p>
             ) : null}
-            <SheetFooter>
+            <SheetFooter className="px-0">
               {saved ? (
                 <Button type="button" onClick={close}>
+                  <CheckCircle2 aria-hidden="true" className="size-4" />
                   {translate("plan.done")}
                 </Button>
               ) : (
                 <Button type="submit" disabled={isPending}>
+                  {mode === "create" ? (
+                    <Plus aria-hidden="true" className="size-4" />
+                  ) : (
+                    <Save aria-hidden="true" className="size-4" />
+                  )}
                   {isPending
                     ? translate("plan.saving")
                     : mode === "create"
@@ -218,6 +232,7 @@ export function PlanFormSheet({ mode, currency, plan }: PlanFormSheetProps) {
                 </Button>
               )}
               <Button type="button" variant="outline" onClick={close}>
+                <X aria-hidden="true" className="size-4" />
                 {translate("plan.cancel")}
               </Button>
             </SheetFooter>

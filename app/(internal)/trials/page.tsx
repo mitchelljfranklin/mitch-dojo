@@ -1,10 +1,17 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { getFormatter, getTranslations } from "next-intl/server";
-import { Target } from "lucide-react";
+import {
+  Activity,
+  CheckCircle2,
+  ExternalLink,
+  Target,
+  TrendingUp,
+} from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Link as UiLink } from "@/components/ui/link";
 import {
   Table,
   TableBody,
@@ -29,6 +36,7 @@ import {
 import { setTrialStageAction } from "@/lib/actions/trials";
 import { listActivePlansForSelection } from "@/lib/db/memberships";
 import { getMembershipsSettings } from "@/lib/settings";
+import { cn } from "@/lib/utils";
 import { ConvertTrialSheet } from "./convert-trial-sheet";
 
 export const dynamic = "force-dynamic";
@@ -47,11 +55,13 @@ const STAGE_ORDER: TrialStageValue[] = [
   "LOST",
 ];
 
-function stageBadgeVariant(stage: TrialStageValue) {
-  if (stage === "CONVERTED") return "secondary" as const;
-  if (stage === "LOST") return "outline" as const;
-  return "default" as const;
-}
+const STAGE_TONES: Record<TrialStageValue, string> = {
+  NEW: "bg-[var(--info)]/10 text-info-text",
+  CONTACTED: "bg-[var(--info)]/10 text-info-text",
+  FIRST_CLASS: "bg-primary/10 text-primary-text",
+  CONVERTED: "bg-success/10 text-success-text",
+  LOST: "bg-muted text-muted-foreground",
+};
 
 type TrialsPageProps = {
   searchParams: Promise<Record<string, string | undefined>>;
@@ -98,174 +108,210 @@ export default async function TrialsPage({ searchParams }: TrialsPageProps) {
         actions={
           <Button asChild variant="outline">
             <Link href="/book" target="_blank">
+              <ExternalLink aria-hidden="true" className="size-4" />
               {translate("actions.openBooking")}
             </Link>
           </Button>
         }
       />
 
-      <div className="grid gap-4 sm:grid-cols-3">
-        <StatCard
-          label={translate("stats.open")}
-          value={openTrials}
-          tone="accent"
-        />
-        <StatCard
-          label={translate("stats.converted")}
-          value={convertedThisMonth}
-          tone="success"
-        />
-        <StatCard
-          label={translate("stats.conversionRate")}
-          value={conversionRate ?? 0}
-          format={conversionRate === null ? "number" : "percent"}
-        />
-      </div>
+      <div className="grid gap-4 lg:grid-cols-3">
+        <div className="order-2 flex min-w-0 flex-col gap-4 lg:order-1 lg:col-span-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <Link
+              href="/trials"
+              aria-current={stageFilter ? undefined : "page"}
+              className="focus-visible:ring-ring rounded-full outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
+            >
+              <Badge variant={stageFilter ? "outline" : "default"}>
+                {translate("filters.all")}
+              </Badge>
+            </Link>
+            {STAGE_ORDER.map((stage) => (
+              <Link
+                key={stage}
+                href={`/trials?stage=${stage}`}
+                aria-current={stageFilter === stage ? "page" : undefined}
+                className="focus-visible:ring-ring rounded-full outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
+              >
+                <Badge variant={stageFilter === stage ? "default" : "outline"}>
+                  {translate(`stages.${stage}`)}
+                </Badge>
+              </Link>
+            ))}
+          </div>
 
-      <div className="flex flex-wrap items-center gap-2">
-        <Link href="/trials">
-          <Badge variant={stageFilter ? "outline" : "default"}>
-            {translate("filters.all")}
-          </Badge>
-        </Link>
-        {STAGE_ORDER.map((stage) => (
-          <Link key={stage} href={`/trials?stage=${stage}`}>
-            <Badge variant={stageFilter === stage ? "default" : "outline"}>
-              {translate(`stages.${stage}`)}
-            </Badge>
-          </Link>
-        ))}
-      </div>
-
-      <SectionCard
-        flush
-        title={translate("pipeline.title")}
-        description={
-          lostCount > 0
-            ? translate("pipeline.lost", { count: lostCount })
-            : translate("pipeline.noLost")
-        }
-      >
-        {visible.length === 0 ? (
-          <EmptyState
-            icon="trials"
-            title={translate("pipeline.empty")}
-            description=""
-            compact
-          />
-        ) : (
-          <TableFrame embedded>
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>{translate("pipeline.lead")}</TableHead>
-                  <TableHead>{translate("pipeline.stage")}</TableHead>
-                  <TableHead>{translate("pipeline.inTrial")}</TableHead>
-                  <TableHead>{translate("pipeline.lastClass")}</TableHead>
-                  <TableHead>{translate("pipeline.contact")}</TableHead>
-                  {canEdit ? (
-                    <TableHead>{translate("pipeline.moveTo")}</TableHead>
-                  ) : null}
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {visible.map((trial) => (
-                  <TableRow key={trial.studentId}>
-                    <TableCell>
-                      <Link
-                        href={`/students/${trial.studentId}`}
-                        className="font-medium hover:underline"
-                      >
-                        {trial.name}
-                      </Link>
-                      <div className="text-muted-foreground text-xs">
-                        {trial.locationNames.join(", ") ||
-                          translate("pipeline.noLocation")}
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      <Badge variant={stageBadgeVariant(trial.stage)}>
-                        {translate(`stages.${trial.stage}`)}
-                      </Badge>
-                    </TableCell>
-                    <TableCell className="tabular-nums">
-                      {translate("pipeline.days", {
-                        count: trial.daysInTrial,
-                      })}
-                    </TableCell>
-                    <TableCell>
-                      {trial.lastAttendedAt
-                        ? formatDate(trial.lastAttendedAt)
-                        : "—"}
-                    </TableCell>
-                    <TableCell className="text-muted-foreground text-xs">
-                      {trial.email ?? trial.phone ?? "—"}
-                    </TableCell>
-                    {canEdit ? (
-                      <TableCell>
-                        {TRIAL_STAGE_TRANSITIONS[trial.stage].length === 0 ? (
-                          <span className="text-muted-foreground text-xs">
-                            —
-                          </span>
-                        ) : (
-                          <div className="flex items-center gap-2">
-                            <form
-                              action={setTrialStageAction}
-                              className="flex items-center gap-2"
-                            >
-                              <input
-                                type="hidden"
-                                name="studentId"
-                                value={trial.studentId}
-                              />
-                              <select
-                                name="stage"
-                                defaultValue=""
-                                required
-                                className="border-input bg-background h-8 rounded-md border px-2 text-xs"
-                              >
-                                <option value="" disabled>
-                                  {translate("pipeline.movePlaceholder")}
-                                </option>
-                                {TRIAL_STAGE_TRANSITIONS[trial.stage].map(
-                                  (stage) => (
-                                    <option key={stage} value={stage}>
-                                      {translate(`stages.${stage}`)}
-                                    </option>
-                                  ),
-                                )}
-                              </select>
-                              <Button
-                                type="submit"
-                                size="sm"
-                                variant="outline"
-                                className="h-8 px-2 text-xs"
-                              >
-                                {translate("pipeline.apply")}
-                              </Button>
-                            </form>
-                            {TRIAL_STAGE_TRANSITIONS[trial.stage].includes(
-                              "CONVERTED",
-                            ) ? (
-                              <ConvertTrialSheet
-                                studentId={trial.studentId}
-                                studentName={trial.name}
-                                plans={plans}
-                                canBill={canBill}
-                                currency={currency}
-                              />
-                            ) : null}
+          <SectionCard
+            flush
+            title={translate("pipeline.title")}
+            description={
+              lostCount > 0
+                ? translate("pipeline.lost", { count: lostCount })
+                : translate("pipeline.noLost")
+            }
+          >
+            {visible.length === 0 ? (
+              <EmptyState
+                icon="trials"
+                title={translate("pipeline.empty")}
+                description=""
+                compact
+              />
+            ) : (
+              <TableFrame embedded>
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>{translate("pipeline.lead")}</TableHead>
+                      <TableHead>{translate("pipeline.stage")}</TableHead>
+                      <TableHead className="hidden md:table-cell">
+                        {translate("pipeline.inTrial")}
+                      </TableHead>
+                      <TableHead className="hidden md:table-cell">
+                        {translate("pipeline.lastClass")}
+                      </TableHead>
+                      <TableHead className="hidden lg:table-cell">
+                        {translate("pipeline.contact")}
+                      </TableHead>
+                      {canEdit ? (
+                        <TableHead>{translate("pipeline.moveTo")}</TableHead>
+                      ) : null}
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {visible.map((trial) => (
+                      <TableRow key={trial.studentId}>
+                        <TableCell>
+                          <UiLink
+                            href={`/students/${trial.studentId}`}
+                            className="font-medium"
+                            dir="auto"
+                          >
+                            {trial.name}
+                          </UiLink>
+                          <div className="text-muted-foreground text-xs">
+                            {trial.locationNames.join(", ") ||
+                              translate("pipeline.noLocation")}
                           </div>
-                        )}
-                      </TableCell>
-                    ) : null}
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </TableFrame>
-        )}
-      </SectionCard>
+                        </TableCell>
+                        <TableCell>
+                          <Badge
+                            variant="secondary"
+                            className={cn("text-xs", STAGE_TONES[trial.stage])}
+                          >
+                            {translate(`stages.${trial.stage}`)}
+                          </Badge>
+                        </TableCell>
+                        <TableCell className="hidden tabular-nums md:table-cell">
+                          {translate("pipeline.days", {
+                            count: trial.daysInTrial,
+                          })}
+                        </TableCell>
+                        <TableCell className="hidden tabular-nums md:table-cell">
+                          {trial.lastAttendedAt
+                            ? formatDate(trial.lastAttendedAt)
+                            : "—"}
+                        </TableCell>
+                        <TableCell className="text-muted-foreground hidden text-xs lg:table-cell">
+                          {trial.email ?? trial.phone ?? "—"}
+                        </TableCell>
+                        {canEdit ? (
+                          <TableCell>
+                            {TRIAL_STAGE_TRANSITIONS[trial.stage].length ===
+                            0 ? (
+                              <span className="text-muted-foreground text-xs">
+                                —
+                              </span>
+                            ) : (
+                              <div className="flex flex-wrap items-center gap-2">
+                                <form
+                                  action={setTrialStageAction}
+                                  className="flex items-center gap-2"
+                                >
+                                  <input
+                                    type="hidden"
+                                    name="studentId"
+                                    value={trial.studentId}
+                                  />
+                                  <select
+                                    name="stage"
+                                    defaultValue=""
+                                    required
+                                    aria-label={translate("pipeline.moveTo")}
+                                    className="border-input bg-background h-8 rounded-md border px-2 text-xs"
+                                  >
+                                    <option value="" disabled>
+                                      {translate("pipeline.movePlaceholder")}
+                                    </option>
+                                    {TRIAL_STAGE_TRANSITIONS[trial.stage].map(
+                                      (stage) => (
+                                        <option key={stage} value={stage}>
+                                          {translate(`stages.${stage}`)}
+                                        </option>
+                                      ),
+                                    )}
+                                  </select>
+                                  <Button
+                                    type="submit"
+                                    size="sm"
+                                    variant="outline"
+                                    className="h-8 px-2 text-xs"
+                                  >
+                                    <CheckCircle2
+                                      aria-hidden="true"
+                                      className="size-4"
+                                    />
+                                    {translate("pipeline.apply")}
+                                  </Button>
+                                </form>
+                                {TRIAL_STAGE_TRANSITIONS[trial.stage].includes(
+                                  "CONVERTED",
+                                ) ? (
+                                  <ConvertTrialSheet
+                                    studentId={trial.studentId}
+                                    studentName={trial.name}
+                                    plans={plans}
+                                    canBill={canBill}
+                                    currency={currency}
+                                  />
+                                ) : null}
+                              </div>
+                            )}
+                          </TableCell>
+                        ) : null}
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </TableFrame>
+            )}
+          </SectionCard>
+        </div>
+
+        <aside className="order-1 flex flex-col gap-4 lg:order-2">
+          <div className="grid gap-4 sm:grid-cols-3 lg:grid-cols-1">
+            <StatCard
+              label={translate("stats.open")}
+              value={openTrials}
+              tone="accent"
+              icon={<Activity aria-hidden="true" className="size-4" />}
+            />
+            <StatCard
+              label={translate("stats.converted")}
+              value={convertedThisMonth}
+              tone="success"
+              icon={<CheckCircle2 aria-hidden="true" className="size-4" />}
+            />
+            <StatCard
+              label={translate("stats.conversionRate")}
+              value={conversionRate}
+              format="percent"
+              tone="info"
+              icon={<TrendingUp aria-hidden="true" className="size-4" />}
+            />
+          </div>
+        </aside>
+      </div>
     </div>
   );
 }
