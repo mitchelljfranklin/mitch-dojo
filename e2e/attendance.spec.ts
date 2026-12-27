@@ -2,6 +2,8 @@ import { readFile } from "node:fs/promises";
 
 import { expect, test } from "@playwright/test";
 
+import { prisma } from "@/lib/prisma";
+
 import { E2E_ADMIN_EMAIL, E2E_ADMIN_PASSWORD } from "./global-setup";
 
 test.describe("attendance", () => {
@@ -46,7 +48,9 @@ test.describe("attendance", () => {
         .getByRole("group", { name: "Attendance for E2E Attend Kid" })
         .getByRole("button", { name: "Late" }),
     ).toHaveAttribute("aria-pressed", "true");
-    // Leave the sheet ABSENT so the public check-in spec starts unchecked.
+    // Verify Absent saves too, then clear the row for the public check-in
+    // spec. The kiosk no longer overwrites a staff mark (ABSENT stays
+    // protected), so the check-in spec must start from no attendance row.
     await page
       .getByRole("group", { name: "Attendance for E2E Attend Kid" })
       .getByRole("button", { name: "Absent" })
@@ -59,6 +63,19 @@ test.describe("attendance", () => {
         .getByRole("group", { name: "Attendance for E2E Attend Kid" })
         .getByRole("button", { name: "Absent" }),
     ).toHaveAttribute("aria-pressed", "true");
+
+    const kid = await prisma.student.findFirst({
+      where: { firstName: "E2E", lastName: "Attend Kid" },
+      select: { id: true },
+    });
+    if (kid) {
+      await prisma.attendance.deleteMany({
+        where: {
+          studentId: kid.id,
+          session: { course: { name: "E2E Attend Course" } },
+        },
+      });
+    }
   });
 
   test("attendance browser lists past sessions and opens their sheet", async ({
@@ -114,6 +131,21 @@ test.describe("attendance", () => {
   }) => {
     const token = (await readFile("e2e/.checkin-token", "utf8")).trim();
 
+    // Ensure this spec starts from no attendance row: staff ABSENT/EXCUSED
+    // marks are protected from kiosk overwrite by design.
+    const kid = await prisma.student.findFirst({
+      where: { firstName: "E2E", lastName: "Attend Kid" },
+      select: { id: true },
+    });
+    if (kid) {
+      await prisma.attendance.deleteMany({
+        where: {
+          studentId: kid.id,
+          session: { course: { name: "E2E Attend Course" } },
+        },
+      });
+    }
+
     await page.goto(`/checkin/${token}`);
 
     await expect(
@@ -121,13 +153,16 @@ test.describe("attendance", () => {
     ).toBeVisible();
     await expect(page.getByText("E2E Attend Course")).toBeVisible();
 
-    // The chip may already be checked-in (green, disabled) if a previous
-    // step of this run checked the kid in — assert the outcome either way.
     const chip = page.getByRole("button", { name: "E2E Attend Kid" });
     await expect(chip).toBeVisible();
-    if (await chip.isEnabled()) {
-      await chip.click();
-    }
+    await chip.click();
+    await expect(
+      page.getByRole("button", { name: "E2E Attend Kid — Checked in" }),
+    ).toBeVisible();
+
+    // A second tap cannot create a duplicate row; reload shows the persisted
+    // checked-in state with a real timestamp.
+    await page.reload();
     await expect(
       page.getByRole("button", { name: "E2E Attend Kid — Checked in" }),
     ).toBeVisible();
@@ -160,4 +195,8 @@ test.describe("attendance", () => {
     await page.waitForURL((url) => !url.searchParams.has("kiosk"));
     await expect(page.getByText("My Dojo", { exact: true })).toBeVisible();
   });
+});
+
+test.afterAll(async () => {
+  await prisma.$disconnect();
 });

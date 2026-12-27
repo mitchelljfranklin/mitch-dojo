@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { prisma } from "@/lib/prisma";
 import { createCourse } from "@/lib/db/courses";
-import { createLocation, deleteLocation } from "@/lib/db/locations";
+import { createLocation } from "@/lib/db/locations";
 import { createStudent, deleteStudent } from "@/lib/db/students";
 import { ensureUpcomingSessions } from "@/lib/db/sessions";
 import { createDiscipline } from "@/lib/db/belts";
@@ -17,6 +17,7 @@ import {
   getCheckinPageData,
   getLocationIdByCheckinToken,
   regenerateCheckinToken,
+  undoCheckinStudent,
 } from "@/lib/db/checkin";
 import type { AttendanceEntryInput } from "@/lib/schemas/attendance";
 
@@ -256,7 +257,17 @@ describe.skipIf(!hasTestDatabase)("attendance data layer", () => {
   });
 
   it("keeps the CHECKIN source when staff later overwrite", async () => {
-    await checkInStudent(locationId, sessionTodayId!, studentBId);
+    // Start from a clean row: the earlier plain-save test left studentB
+    // ABSENT by staff, which the kiosk now refuses to overwrite.
+    await prisma.attendance.deleteMany({
+      where: { sessionId: sessionTodayId!, studentId: studentBId },
+    });
+    const checkedIn = await checkInStudent(
+      locationId,
+      sessionTodayId!,
+      studentBId,
+    );
+    expect(checkedIn.outcome).toBe("ok");
     const first = await prisma.attendance.findFirst({
       where: { sessionId: sessionTodayId!, studentId: studentBId },
     });
@@ -306,17 +317,194 @@ describe.skipIf(!hasTestDatabase)("public check-in", () => {
     // Wrong location
     expect(
       await checkInStudent("other-location", sessionTodayId!, studentAId),
-    ).toBe("not_found");
+    ).toEqual({ outcome: "not_found" });
     // Student not at this location
     expect(
       await checkInStudent(locationId, sessionTodayId!, "missing-student"),
-    ).toBe("not_found");
+    ).toEqual({ outcome: "not_found" });
     // Student at this location but in a different discipline
-    expect(await checkInStudent(locationId, sessionTodayId!, studentDId)).toBe(
-      "not_found",
-    );
+    expect(
+      await checkInStudent(locationId, sessionTodayId!, studentDId),
+    ).toEqual({ outcome: "not_found" });
 
-    const ok = await checkInStudent(locationId, sessionTodayId!, studentAId);
-    expect(ok).toBe("ok");
+    // studentA already has a staff LATE mark: the kiosk reports that actual
+    // row state instead of inventing a fresh timestamp or undo option.
+    const result = await checkInStudent(
+      locationId,
+      sessionTodayId!,
+      studentAId,
+    );
+    expect(result.outcome).toBe("ok");
+    if (result.outcome === "ok") {
+      expect(result.source).toBe("MANUAL");
+      expect(result.canUndo).toBe(false);
+      const row = await prisma.attendance.findUnique({
+        where: {
+          sessionId_studentId: {
+            sessionId: sessionTodayId!,
+            studentId: studentAId,
+          },
+        },
+      });
+      expect(result.markedAt).toBe(row?.markedAt.toISOString());
+    }
+  });
+
+  it("never overwrites existing staff PRESENT/LATE/ABSENT/EXCUSED marks", async () => {
+    for (const status of ["PRESENT", "LATE", "ABSENT", "EXCUSED"] as const) {
+      await setSessionAttendance(
+        sessionTodayId!,
+        [{ studentId: studentBId, status }],
+        null,
+      );
+      const before = await prisma.attendance.findUnique({
+        where: {
+          sessionId_studentId: {
+            sessionId: sessionTodayId!,
+            studentId: studentBId,
+          },
+        },
+      });
+      expect(before?.status).toBe(status);
+
+      const result = await checkInStudent(
+        locationId,
+        sessionTodayId!,
+        studentBId,
+      );
+      const after = await prisma.attendance.findUnique({
+        where: {
+          sessionId_studentId: {
+            sessionId: sessionTodayId!,
+            studentId: studentBId,
+          },
+        },
+      });
+      expect(after?.status).toBe(status);
+      expect(after?.source).toBe("MANUAL");
+      expect(after?.markedAt.toISOString()).toBe(
+        before?.markedAt.toISOString(),
+      );
+
+      if (status === "ABSENT" || status === "EXCUSED") {
+        expect(result).toEqual({ outcome: "manual" });
+      } else {
+        expect(result.outcome).toBe("ok");
+        if (result.outcome === "ok") {
+          expect(result.source).toBe("MANUAL");
+          expect(result.canUndo).toBe(false);
+          expect(result.markedAt).toBe(before?.markedAt.toISOString());
+        }
+      }
+    }
+  });
+
+  it("undoes only a kiosk PRESENT/CHECKIN row inside the undo window", async () => {
+    await prisma.attendance.deleteMany({
+      where: { sessionId: sessionTodayId!, studentId: studentBId },
+    });
+    const checkedIn = await checkInStudent(
+      locationId,
+      sessionTodayId!,
+      studentBId,
+    );
+    expect(checkedIn.outcome).toBe("ok");
+    if (checkedIn.outcome === "ok") {
+      expect(checkedIn.source).toBe("CHECKIN");
+      expect(checkedIn.canUndo).toBe(true);
+    }
+
+    expect(
+      await undoCheckinStudent(
+        locationId,
+        sessionTodayId!,
+        studentBId,
+        new Date(),
+      ),
+    ).toBe("ok");
+    expect(
+      await prisma.attendance.findUnique({
+        where: {
+          sessionId_studentId: {
+            sessionId: sessionTodayId!,
+            studentId: studentBId,
+          },
+        },
+      }),
+    ).toBeNull();
+
+    // Outside the window the row is kept.
+    const second = await checkInStudent(
+      locationId,
+      sessionTodayId!,
+      studentBId,
+    );
+    expect(second.outcome).toBe("ok");
+    const farFuture = new Date(Date.now() + 10 * 60 * 1000);
+    expect(
+      await undoCheckinStudent(
+        locationId,
+        sessionTodayId!,
+        studentBId,
+        farFuture,
+      ),
+    ).toBe("not_allowed");
+    expect(
+      await prisma.attendance.findUnique({
+        where: {
+          sessionId_studentId: {
+            sessionId: sessionTodayId!,
+            studentId: studentBId,
+          },
+        },
+      }),
+    ).not.toBeNull();
+
+    // A staff PRESENT mark is never undoable by the kiosk.
+    await setSessionAttendance(
+      sessionTodayId!,
+      [{ studentId: studentBId, status: "PRESENT" }],
+      null,
+    );
+    expect(
+      await undoCheckinStudent(
+        locationId,
+        sessionTodayId!,
+        studentBId,
+        new Date(),
+      ),
+    ).toBe("not_allowed");
+    expect(
+      (
+        await prisma.attendance.findUnique({
+          where: {
+            sessionId_studentId: {
+              sessionId: sessionTodayId!,
+              studentId: studentBId,
+            },
+          },
+        })
+      )?.source,
+    ).toBe("MANUAL");
+  });
+
+  it("refuses check-in on a cancelled session", async () => {
+    await prisma.attendance.deleteMany({
+      where: { sessionId: sessionTodayId!, studentId: studentBId },
+    });
+    await prisma.classSession.update({
+      where: { id: sessionTodayId! },
+      data: { status: "CANCELLED" },
+    });
+    try {
+      expect(
+        await checkInStudent(locationId, sessionTodayId!, studentBId),
+      ).toEqual({ outcome: "not_found" });
+    } finally {
+      await prisma.classSession.update({
+        where: { id: sessionTodayId! },
+        data: { status: "SCHEDULED" },
+      });
+    }
   });
 });

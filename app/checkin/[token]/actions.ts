@@ -15,7 +15,12 @@ import { rateLimit } from "@/lib/rate-limit";
 const CHECKIN_ATTEMPTS_PER_MIN = 20;
 
 export type CheckinActionResult =
-  | { outcome: "ok"; checkedInAt: string }
+  | {
+      outcome: "ok";
+      checkedInAt: string;
+      source: string;
+      canUndo: boolean;
+    }
   | { outcome: "undone" }
   | {
       outcome: "rate" | "not_found" | "manual" | "not_allowed" | "error";
@@ -42,18 +47,23 @@ export async function checkInAction(
   const locationId = await getLocationIdByCheckinToken(token);
   if (!locationId) return { outcome: "not_found" };
 
-  const outcome = await checkInStudent(locationId, sessionId, studentId);
-  if (outcome === "suspended") {
+  const result = await checkInStudent(locationId, sessionId, studentId);
+  if (result.outcome === "suspended") {
     redirect(`/checkin/${token}?error=suspended${kioskQuery}`);
   }
-  if (outcome === "agreements") {
+  if (result.outcome === "agreements") {
     redirect(`/checkin/${token}?error=agreements${kioskQuery}`);
   }
-  if (outcome === "not_found") return { outcome: "not_found" };
-  if (outcome === "manual") return { outcome: "manual" };
+  if (result.outcome === "not_found") return { outcome: "not_found" };
+  if (result.outcome === "manual") return { outcome: "manual" };
 
   revalidatePath(`/checkin/${token}`);
-  return { outcome: "ok", checkedInAt: new Date().toISOString() };
+  return {
+    outcome: "ok",
+    checkedInAt: result.markedAt,
+    source: result.source,
+    canUndo: result.canUndo,
+  };
 }
 
 // Guarded undo for a kiosk-created check-in (source CHECKIN, PRESENT, inside

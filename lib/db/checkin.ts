@@ -58,6 +58,9 @@ export type CheckinSession = {
     checkedIn: boolean;
     markedAt: string | null;
     canUndo: boolean;
+    // A staff ABSENT/EXCUSED mark: shown as already recorded and not tappable
+    // by the kiosk (the write path refuses it too).
+    blockedByStaff: boolean;
   }[];
 };
 
@@ -143,15 +146,44 @@ export async function getCheckinPageData(
         .map((student) => {
           const row = attendanceByKey.get(`${session.id}|${student.id}`);
           const checkedIn = Boolean(row && isCheckedInStatus(row.status));
+          const blockedByStaff = Boolean(row && !isCheckedInStatus(row.status));
           return {
             studentId: student.id,
             name: `${student.firstName} ${student.lastName}`,
             checkedIn,
             markedAt: checkedIn && row ? row.markedAt.toISOString() : null,
             canUndo: canUndoCheckin(row),
+            blockedByStaff,
           };
         }),
     })),
+  };
+}
+
+type CheckinRow = {
+  status: string;
+  source: string;
+  markedAt: Date;
+};
+
+export type CheckinResult =
+  | {
+      outcome: "ok";
+      markedAt: string;
+      source: string;
+      canUndo: boolean;
+    }
+  | { outcome: "not_found" }
+  | { outcome: "suspended" }
+  | { outcome: "agreements" }
+  | { outcome: "manual" };
+
+function okResult(row: CheckinRow): CheckinResult {
+  return {
+    outcome: "ok",
+    markedAt: row.markedAt.toISOString(),
+    source: row.source,
+    canUndo: canUndoCheckin(row),
   };
 }
 
@@ -160,12 +192,12 @@ export async function getCheckinPageData(
 // the session/student against the location before writing. Existing staff
 // marks (MANUAL/LATE/EXCUSED/ABSENT) are never overwritten: a non-present
 // staff mark blocks the kiosk check-in, and an existing present/late row is
-// left exactly as recorded.
+// left exactly as recorded (returning its real timestamp/source/undo state).
 export async function checkInStudent(
   locationId: string,
   sessionId: string,
   studentId: string,
-): Promise<"ok" | "not_found" | "suspended" | "agreements" | "manual"> {
+): Promise<CheckinResult> {
   const session = await prisma.classSession.findUnique({
     where: { id: sessionId },
     select: {
@@ -175,12 +207,16 @@ export async function checkInStudent(
       course: { select: { disciplineId: true } },
     },
   });
-  if (!session || session.locationId !== locationId) return "not_found";
+  if (!session || session.locationId !== locationId) {
+    return { outcome: "not_found" };
+  }
   // A cancelled session isn't held — refuse a stale form or crafted POST.
-  if (session.status !== "SCHEDULED") return "not_found";
+  if (session.status !== "SCHEDULED") return { outcome: "not_found" };
 
   const today = utcMidnightOf(new Date());
-  if (session.date.getTime() !== today.getTime()) return "not_found";
+  if (session.date.getTime() !== today.getTime()) {
+    return { outcome: "not_found" };
+  }
 
   const student = await prisma.student.findFirst({
     where: {
@@ -192,12 +228,12 @@ export async function checkInStudent(
     },
     select: { id: true },
   });
-  if (!student) return "not_found";
+  if (!student) return { outcome: "not_found" };
 
   // Overdue memberships block self-service check-in (Settings → Memberships
   // sets the threshold; 0 disables). Staff can still mark attendance manually.
   const suspension = await getStudentSuspension(studentId);
-  if (suspension.suspended) return "suspended";
+  if (suspension.suspended) return { outcome: "suspended" };
 
   // Optional agreement gate (Settings → Memberships): when on, an unsigned or
   // stale enabled agreement refuses self-service check-in. Staff marking
@@ -207,7 +243,7 @@ export async function checkInStudent(
     memberships.blockCheckinOnOutstandingAgreements &&
     (await hasOutstandingAgreements(studentId))
   ) {
-    return "agreements";
+    return { outcome: "agreements" };
   }
 
   const existing = await prisma.attendance.findUnique({
@@ -215,31 +251,40 @@ export async function checkInStudent(
     select: { status: true, source: true, markedAt: true },
   });
   if (existing) {
-    // Already present/late (staff or kiosk): keep the original row untouched.
-    if (isCheckedInStatus(existing.status)) return "ok";
+    // Already present/late (staff or kiosk): keep the original row untouched
+    // and report its real state so the UI shows the true time/undo state.
+    if (isCheckedInStatus(existing.status)) return okResult(existing);
     // Excused/absent staff mark: the kiosk must not clobber it.
-    return "manual";
+    return { outcome: "manual" };
   }
 
+  let created: CheckinRow;
   try {
-    await prisma.attendance.create({
+    created = await prisma.attendance.create({
       data: {
         sessionId,
         studentId,
         status: "PRESENT",
         source: "CHECKIN",
       },
+      select: { status: true, source: true, markedAt: true },
     });
   } catch (error: unknown) {
-    // A double tap raced another request to create the row — treat it as ok
-    // and keep the first check-in's timestamp.
+    // A double tap (or a racing staff mark) won the create race — re-read the
+    // winner: a staff ABSENT/EXCUSED row stays protected as "manual", while an
+    // existing present/late row reports its actual state.
     if (
       error &&
       typeof error === "object" &&
       "code" in error &&
       error.code === "P2002"
     ) {
-      return "ok";
+      const racing = await prisma.attendance.findUnique({
+        where: { sessionId_studentId: { sessionId, studentId } },
+        select: { status: true, source: true, markedAt: true },
+      });
+      if (racing && isCheckedInStatus(racing.status)) return okResult(racing);
+      return { outcome: "manual" };
     }
     throw error;
   }
@@ -252,7 +297,7 @@ export async function checkInStudent(
     { studentId, source: "CHECKIN" },
   );
 
-  return "ok";
+  return okResult(created);
 }
 
 // Guarded kiosk undo: removes ONLY a PRESENT row created by CHECKIN within the

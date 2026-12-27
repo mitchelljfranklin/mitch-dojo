@@ -1,11 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import { CheckCircle2, Loader2, RotateCcw, UserRound } from "lucide-react";
 
 import { ProgressBar } from "@/components/progress-bar";
 import { Button } from "@/components/ui/button";
+import { CHECKIN_UNDO_WINDOW_SECONDS } from "@/lib/checkin-rules";
 import { checkInAction, undoCheckinAction } from "./actions";
 
 type RosterStudent = {
@@ -14,6 +15,7 @@ type RosterStudent = {
   checkedIn: boolean;
   markedAt: string | null;
   canUndo: boolean;
+  blockedByStaff: boolean;
 };
 
 type LocalState = Pick<RosterStudent, "checkedIn" | "markedAt" | "canUndo">;
@@ -48,8 +50,12 @@ export function CheckinRoster({
   const [overrides, setOverrides] = useState<Record<string, LocalState>>({});
   const [busyIds, setBusyIds] = useState<string[]>([]);
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [nowMs, setNowMs] = useState<number | null>(null);
+  // A ref lock closes the same-tick double-click window (state updates are
+  // async, so busyIds alone can still be stale within one event loop tick).
+  const busyRef = useRef<Set<string>>(new Set());
 
-  const displayStudents = students.map((student) => ({
+  const displayStudents: RosterStudent[] = students.map((student) => ({
     ...student,
     ...(overrides[student.studentId] ?? {}),
   }));
@@ -57,6 +63,28 @@ export function CheckinRoster({
     (student) => student.checkedIn,
   ).length;
   const totalCount = displayStudents.length;
+  const hasUndoable = displayStudents.some(
+    (student) => student.checkedIn && student.canUndo && student.markedAt,
+  );
+
+  useEffect(() => {
+    if (!hasUndoable) return;
+    const update = () => setNowMs(Date.now());
+    const initialTick = window.setTimeout(update, 0);
+    const timer = window.setInterval(update, 1_000);
+    return () => {
+      window.clearTimeout(initialTick);
+      window.clearInterval(timer);
+    };
+  }, [hasUndoable]);
+
+  function isUndoExpired(student: RosterStudent): boolean {
+    if (!student.markedAt) return true;
+    if (nowMs === null) return false;
+    return (
+      nowMs - Date.parse(student.markedAt) > CHECKIN_UNDO_WINDOW_SECONDS * 1_000
+    );
+  }
 
   function setBusy(studentId: string, busy: boolean) {
     setBusyIds((current) =>
@@ -83,7 +111,8 @@ export function CheckinRoster({
   }
 
   async function handleCheckIn(student: RosterStudent) {
-    if (busyIds.includes(student.studentId) || student.checkedIn) return;
+    if (busyRef.current.has(student.studentId) || student.checkedIn) return;
+    busyRef.current.add(student.studentId);
     setError(student.studentId, null);
     setBusy(student.studentId, true);
     const optimisticAt = new Date().toISOString();
@@ -105,7 +134,7 @@ export function CheckinRoster({
         applyOverride(student.studentId, {
           checkedIn: true,
           markedAt: result.checkedInAt,
-          canUndo: true,
+          canUndo: result.canUndo,
         });
       } else {
         applyOverride(student.studentId, null);
@@ -123,12 +152,14 @@ export function CheckinRoster({
       applyOverride(student.studentId, null);
       setError(student.studentId, translate("failed"));
     } finally {
+      busyRef.current.delete(student.studentId);
       setBusy(student.studentId, false);
     }
   }
 
   async function handleUndo(student: RosterStudent) {
-    if (busyIds.includes(student.studentId)) return;
+    if (busyRef.current.has(student.studentId)) return;
+    busyRef.current.add(student.studentId);
     setError(student.studentId, null);
     setBusy(student.studentId, true);
     const previous = overrides[student.studentId];
@@ -162,6 +193,7 @@ export function CheckinRoster({
       if (previous) applyOverride(student.studentId, previous);
       setError(student.studentId, translate("failed"));
     } finally {
+      busyRef.current.delete(student.studentId);
       setBusy(student.studentId, false);
     }
   }
@@ -191,6 +223,7 @@ export function CheckinRoster({
         {displayStudents.map((student) => {
           const busy = busyIds.includes(student.studentId);
           const error = errors[student.studentId];
+          const blocked = student.blockedByStaff;
           const checkedTime = student.markedAt
             ? formatter.dateTime(new Date(student.markedAt), {
                 hour: "2-digit",
@@ -205,12 +238,14 @@ export function CheckinRoster({
               <div className="flex flex-wrap items-center gap-2">
                 <Button
                   type="button"
-                  disabled={student.checkedIn || busy}
+                  disabled={student.checkedIn || busy || blocked}
                   aria-busy={busy}
                   aria-label={
                     student.checkedIn
                       ? `${student.name} — ${translate("checkedIn")}`
-                      : undefined
+                      : blocked
+                        ? `${student.name} — ${translate("staffMarked")}`
+                        : undefined
                   }
                   variant={student.checkedIn ? "secondary" : "outline"}
                   size={kiosk ? "lg" : "sm"}
@@ -222,7 +257,9 @@ export function CheckinRoster({
                   } ${
                     student.checkedIn
                       ? "bg-success/15 border-success/30 text-success-text disabled:opacity-100"
-                      : "hover:bg-accent hover:border-primary/40"
+                      : blocked
+                        ? "bg-muted/40 text-muted-foreground cursor-not-allowed disabled:opacity-100"
+                        : "hover:bg-accent hover:border-primary/40"
                   }`}
                 >
                   {busy ? (
@@ -242,9 +279,15 @@ export function CheckinRoster({
                         ? translate("checkedInAt", { time: checkedTime })
                         : translate("checkedIn")}
                     </span>
+                  ) : blocked ? (
+                    <span className="text-xs font-normal">
+                      {translate("staffMarked")}
+                    </span>
                   ) : null}
                 </Button>
-                {student.checkedIn && student.canUndo ? (
+                {student.checkedIn &&
+                student.canUndo &&
+                !isUndoExpired(student) ? (
                   <Button
                     type="button"
                     variant="ghost"
