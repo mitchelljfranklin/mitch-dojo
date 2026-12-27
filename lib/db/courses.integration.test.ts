@@ -166,6 +166,10 @@ describe.skipIf(!hasTestDatabase)("courses data layer", () => {
     expect(found).toBeDefined();
     expect(found?.locationName).toContain("Class Main");
     expect(found?.weeklySlotCount).toBe(2);
+    expect(found?.schedule).toHaveLength(2);
+    expect(found?.disciplineName).toBeTruthy();
+    expect(found?.trialBookableSlotCount).toBeGreaterThanOrEqual(0);
+    expect(found?.eligibleRosterCount).toBeGreaterThanOrEqual(0);
   });
 
   it("updates slots wholesale without touching generated sessions", async () => {

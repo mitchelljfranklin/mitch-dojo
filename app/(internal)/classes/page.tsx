@@ -1,9 +1,13 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { getTranslations } from "next-intl/server";
+import { cookies } from "next/headers";
+import { getFormatter, getTranslations } from "next-intl/server";
 import {
   CalendarDays,
+  ClipboardCheck,
+  ExternalLink,
   GraduationCap,
+  Pencil,
   Plus,
   RotateCcw,
   Upload,
@@ -12,6 +16,14 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { AutoSubmitSelect } from "@/components/auto-submit-select";
 import { PageHeader } from "@/components/page-header";
 import { FilterField } from "@/components/filter-bar";
@@ -20,10 +32,20 @@ import { UrlListPager } from "@/components/url-list-pager";
 import { EmptyState } from "@/components/empty-state";
 import { Pagination } from "@/components/pagination";
 import { SectionCard } from "@/components/section-card";
+import { TableFrame } from "@/components/data-table-shell";
+import { ViewToggle } from "@/components/view-toggle";
 import { requirePermission } from "@/lib/auth";
 import { PERMISSIONS, hasPermission } from "@/lib/permissions";
 import { parseIdParam, parsePageParam } from "@/lib/query-params";
-import { listCourses, type CourseSort } from "@/lib/db/courses";
+import {
+  CLASSES_VIEW_COOKIE,
+  parseClassesListView,
+} from "@/lib/view-preference";
+import {
+  listCourses,
+  type CourseListResult,
+  type CourseSort,
+} from "@/lib/db/courses";
 import { listAssignableLocations } from "@/lib/db/locations";
 import { listTrainers } from "@/lib/db/trainers";
 
@@ -44,16 +66,38 @@ type ClassesPageProps = {
   searchParams: Promise<Record<string, string | undefined>>;
 };
 
+type CourseRow = CourseListResult["courses"][number];
+
+function formatTime(
+  value: string,
+  formatter: Awaited<ReturnType<typeof getFormatter>>,
+): string {
+  const [hours, minutes] = value.split(":").map(Number);
+  return formatter.dateTime(
+    new Date(Date.UTC(2000, 0, 1, hours ?? 0, minutes ?? 0)),
+    { hour: "numeric", minute: "2-digit", timeZone: "UTC" },
+  );
+}
+
 export default async function ClassesPage({ searchParams }: ClassesPageProps) {
   const user = await requirePermission(PERMISSIONS.CLASSES_VIEW);
   const translate = await getTranslations("Classes");
+  const formatter = await getFormatter();
   const canEdit = hasPermission(user.permissions, PERMISSIONS.CLASSES_EDIT);
   const canImportAttendance = hasPermission(
     user.permissions,
     PERMISSIONS.ATTENDANCE_MARK,
   );
+  const canMarkAttendance = hasPermission(
+    user.permissions,
+    PERMISSIONS.ATTENDANCE_MARK,
+  );
 
   const query = await searchParams;
+  const cookieStore = await cookies();
+  const view = parseClassesListView(
+    cookieStore.get(CLASSES_VIEW_COOKIE)?.value,
+  );
   const sort: CourseSort =
     query.sort === "location" || query.sort === "newest" ? query.sort : "name";
   const page = parsePageParam(query.page);
@@ -82,6 +126,55 @@ export default async function ClassesPage({ searchParams }: ClassesPageProps) {
   });
   const hasFilters =
     Boolean(query.query) || Boolean(locationId) || Boolean(trainerId);
+
+  const cadenceLabel = (course: CourseRow) => {
+    if (course.schedule.length === 0) {
+      return translate("card.noCadence");
+    }
+    return course.schedule
+      .map(
+        (slot) =>
+          `${translate(`weekdays.${slot.weekday}`)} ${formatTime(slot.startTime, formatter)}`,
+      )
+      .join(" · ");
+  };
+  const nextSessionLabel = (course: CourseRow) => {
+    if (!course.nextSession) return translate("card.noUpcomingSession");
+    const date = formatter.dateTime(course.nextSession.date, {
+      weekday: "short",
+      day: "numeric",
+      month: "short",
+      timeZone: "UTC",
+    });
+    return `${date} · ${formatTime(course.nextSession.startTime, formatter)}`;
+  };
+
+  const quickActions = (course: CourseRow) => (
+    <div className="flex flex-wrap items-center gap-2">
+      <Button asChild size="sm" variant="outline">
+        <Link href={`/classes/${course.id}`}>
+          <ExternalLink aria-hidden="true" className="size-4" />
+          {translate("card.openSessions")}
+        </Link>
+      </Button>
+      {canEdit ? (
+        <Button asChild size="sm" variant="outline">
+          <Link href={`/classes/${course.id}/edit`}>
+            <Pencil aria-hidden="true" className="size-4" />
+            {translate("card.edit")}
+          </Link>
+        </Button>
+      ) : null}
+      {canMarkAttendance ? (
+        <Button asChild size="sm" variant="outline">
+          <Link href={`/attendance?courseId=${course.id}`}>
+            <ClipboardCheck aria-hidden="true" className="size-4" />
+            {translate("card.markAttendance")}
+          </Link>
+        </Button>
+      ) : null}
+    </div>
+  );
 
   return (
     <div className="flex flex-col gap-6">
@@ -192,6 +285,11 @@ export default async function ClassesPage({ searchParams }: ClassesPageProps) {
                   </Link>
                 </Button>
               ) : null}
+              <ViewToggle
+                value={view}
+                cookieName={CLASSES_VIEW_COOKIE}
+                ariaLabel={translate("filters.viewAria")}
+              />
               <UrlListPager
                 page={page}
                 totalPages={Math.max(1, Math.ceil(totalCount / pageSize))}
@@ -228,40 +326,171 @@ export default async function ClassesPage({ searchParams }: ClassesPageProps) {
             }
           />
         )
+      ) : view === "rows" ? (
+        <SectionCard flush>
+          <TableFrame embedded>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>{translate("table.class")}</TableHead>
+                  <TableHead>{translate("table.discipline")}</TableHead>
+                  <TableHead>{translate("table.schedule")}</TableHead>
+                  <TableHead>{translate("table.nextSession")}</TableHead>
+                  <TableHead className="text-end">
+                    {translate("table.roster")}
+                  </TableHead>
+                  <TableHead>
+                    <span className="sr-only">
+                      {translate("table.actions")}
+                    </span>
+                  </TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {courses.map((course) => (
+                  <TableRow key={course.id}>
+                    <TableCell>
+                      <div className="flex min-w-0 flex-col gap-1">
+                        <Link
+                          href={`/classes/${course.id}`}
+                          className="font-medium hover:underline"
+                          dir="auto"
+                        >
+                          {course.name}
+                        </Link>
+                        <span
+                          className="text-muted-foreground text-xs"
+                          dir="auto"
+                        >
+                          {[
+                            course.locationName,
+                            course.trainerName,
+                            course.isActive ? null : translate("card.inactive"),
+                          ]
+                            .filter(Boolean)
+                            .join(" · ")}
+                        </span>
+                        <div className="flex flex-wrap gap-1">
+                          {course.trialBookableSlotCount > 0 ? (
+                            <Badge
+                              variant="secondary"
+                              className="bg-info/10 text-info-text text-xs"
+                            >
+                              {translate("card.trialBookable", {
+                                count: course.trialBookableSlotCount,
+                                total: course.weeklySlotCount,
+                              })}
+                            </Badge>
+                          ) : (
+                            <Badge variant="outline" className="text-xs">
+                              {translate("card.notTrialBookable")}
+                            </Badge>
+                          )}
+                        </div>
+                      </div>
+                    </TableCell>
+                    <TableCell dir="auto">{course.disciplineName}</TableCell>
+                    <TableCell>
+                      <span
+                        className="text-muted-foreground text-xs"
+                        dir="auto"
+                      >
+                        {cadenceLabel(course)}
+                      </span>
+                    </TableCell>
+                    <TableCell className="text-xs tabular-nums">
+                      {nextSessionLabel(course)}
+                    </TableCell>
+                    <TableCell className="text-end tabular-nums">
+                      {translate("card.eligibleRoster", {
+                        count: course.eligibleRosterCount,
+                      })}
+                    </TableCell>
+                    <TableCell>{quickActions(course)}</TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </TableFrame>
+        </SectionCard>
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {courses.map((course) => (
-            <Link
+            <SectionCard
               key={course.id}
-              href={`/classes/${course.id}`}
-              className="focus-visible:ring-ring/50 block h-full rounded-xl focus-visible:ring-2 focus-visible:outline-none"
-            >
-              <SectionCard
-                className="hover:bg-accent/40 h-full transition-colors"
-                title={course.name}
-                description={`${course.locationName}${
-                  course.trainerName ? ` · ${course.trainerName}` : ""
-                }`}
-                actions={
-                  course.isActive ? undefined : (
+              className="flex h-full flex-col"
+              title={course.name}
+              description={`${course.locationName}${
+                course.trainerName ? ` · ${course.trainerName}` : ""
+              }`}
+              actions={
+                <div className="flex flex-wrap items-center gap-1">
+                  {course.isActive ? null : (
                     <Badge variant="outline" className="shrink-0">
                       {translate("card.inactive")}
                     </Badge>
-                  )
-                }
-              >
-                <div className="text-muted-foreground flex flex-col gap-2 text-sm">
-                  {course.description ? (
-                    <p className="line-clamp-2">{course.description}</p>
-                  ) : null}
-                  <span className="text-xs">
-                    {translate("card.weeklySlots", {
-                      count: course.weeklySlotCount,
-                    })}
-                  </span>
+                  )}
+                  {course.trialBookableSlotCount > 0 ? (
+                    <Badge
+                      variant="secondary"
+                      className="bg-info/10 text-info-text shrink-0 text-xs"
+                    >
+                      {translate("card.trialBookable", {
+                        count: course.trialBookableSlotCount,
+                        total: course.weeklySlotCount,
+                      })}
+                    </Badge>
+                  ) : (
+                    <Badge variant="outline" className="shrink-0 text-xs">
+                      {translate("card.notTrialBookable")}
+                    </Badge>
+                  )}
                 </div>
-              </SectionCard>
-            </Link>
+              }
+            >
+              <div className="flex flex-1 flex-col gap-3 text-sm">
+                {course.description ? (
+                  <p className="text-muted-foreground line-clamp-2" dir="auto">
+                    {course.description}
+                  </p>
+                ) : null}
+                <dl className="grid gap-2 text-xs sm:grid-cols-2">
+                  <div className="min-w-0">
+                    <dt className="text-muted-foreground font-subtext tracking-label font-bold uppercase">
+                      {translate("table.discipline")}
+                    </dt>
+                    <dd className="truncate" dir="auto">
+                      {course.disciplineName}
+                    </dd>
+                  </div>
+                  <div className="min-w-0">
+                    <dt className="text-muted-foreground font-subtext tracking-label font-bold uppercase">
+                      {translate("table.roster")}
+                    </dt>
+                    <dd className="tabular-nums">
+                      {translate("card.eligibleRoster", {
+                        count: course.eligibleRosterCount,
+                      })}
+                    </dd>
+                  </div>
+                  <div className="min-w-0">
+                    <dt className="text-muted-foreground font-subtext tracking-label font-bold uppercase">
+                      {translate("table.schedule")}
+                    </dt>
+                    <dd className="truncate" dir="auto">
+                      {cadenceLabel(course)}
+                    </dd>
+                  </div>
+                  <div className="min-w-0">
+                    <dt className="text-muted-foreground font-subtext tracking-label font-bold uppercase">
+                      {translate("table.nextSession")}
+                    </dt>
+                    <dd className="tabular-nums">{nextSessionLabel(course)}</dd>
+                  </div>
+                </dl>
+                <div className="mt-auto pt-1">{quickActions(course)}</div>
+              </div>
+            </SectionCard>
           ))}
         </div>
       )}

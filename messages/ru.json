@@ -723,7 +723,8 @@
       "clear": "Прозрачный",
       "locationAria": "Фильтровать курсы по местоположению",
       "trainerAria": "Фильтровать курсы по тренеру",
-      "sortAria": "Сортировать курсы"
+      "sortAria": "Сортировать курсы",
+      "viewAria": "Classes view"
     },
     "sort": {
       "name": "Имя (А–Я)",
@@ -738,7 +739,15 @@
     },
     "card": {
       "inactive": "Неактивный",
-      "weeklySlots": "{count, plural, one {# еженедельный слот} other {# еженедельные слоты}}"
+      "weeklySlots": "{count, plural, one {# еженедельный слот} other {# еженедельные слоты}}",
+      "noCadence": "No weekly times set",
+      "noUpcomingSession": "No upcoming session",
+      "trialBookable": "{count} of {total, plural, one {# slot} other {# slots}} trial-bookable",
+      "notTrialBookable": "Not trial-bookable",
+      "eligibleRoster": "{count, plural, one {# eligible student} other {# eligible students}}",
+      "openSessions": "Open sessions",
+      "edit": "Edit",
+      "markAttendance": "Mark attendance"
     },
     "weekdays": {
       "0": "Воскресенье",
@@ -863,6 +872,14 @@
       "locationRequired": "Выберите место для этого курса",
       "disciplineRequired": "Выберите дисциплину для этого курса",
       "timesInvalid": "Время начала каждого занятия должно быть раньше времени окончания"
+    },
+    "table": {
+      "class": "Class",
+      "discipline": "Discipline",
+      "schedule": "Schedule",
+      "nextSession": "Next session",
+      "roster": "Eligible roster",
+      "actions": "Actions"
     }
   },
   "Attendance": {

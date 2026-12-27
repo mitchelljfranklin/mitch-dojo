@@ -35,17 +35,37 @@ export type CourseListFilters = {
   pageSize?: number;
 };
 
+export type CourseScheduleSlot = {
+  weekday: number;
+  startTime: string;
+  endTime: string;
+  trialBookable: boolean;
+  capacity: number | null;
+};
+
+export type CourseNextSession = {
+  id: string;
+  date: Date;
+  startTime: string;
+};
+
 export type CourseListResult = {
   courses: {
     id: string;
     name: string;
     description: string | null;
     isActive: boolean;
+    locationId: string;
+    disciplineId: string;
     locationName: string;
     disciplineName: string;
     trainerName: string | null;
     trainerId: string | null;
     weeklySlotCount: number;
+    schedule: CourseScheduleSlot[];
+    trialBookableSlotCount: number;
+    nextSession: CourseNextSession | null;
+    eligibleRosterCount: number;
   }[];
   totalCount: number;
   page: number;
@@ -84,22 +104,103 @@ export async function listCourses(
         location: { select: { name: true } },
         discipline: { select: { name: true } },
         trainer: { select: { name: true } },
-        trainingTimes: { select: { id: true } },
+        trainingTimes: {
+          select: {
+            weekday: true,
+            startTime: true,
+            endTime: true,
+            trialBookable: true,
+            capacity: true,
+          },
+          orderBy: [{ weekday: "asc" }, { startTime: "asc" }],
+        },
       },
     }),
     prisma.course.count({ where }),
   ]);
+
+  const courseIds = rows.map((course) => course.id);
+  const locationIds = [...new Set(rows.map((course) => course.locationId))];
+  const disciplineIds = [...new Set(rows.map((course) => course.disciplineId))];
+  const now = new Date();
+  const today = new Date(
+    Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()),
+  );
+
+  const [upcomingSessions, eligibleStudents] =
+    rows.length > 0
+      ? await Promise.all([
+          prisma.classSession.findMany({
+            where: {
+              courseId: { in: courseIds },
+              status: "SCHEDULED",
+              date: { gte: today },
+            },
+            orderBy: [{ date: "asc" }, { startTime: "asc" }],
+            select: {
+              id: true,
+              courseId: true,
+              date: true,
+              startTime: true,
+            },
+          }),
+          prisma.student.findMany({
+            where: {
+              status: { in: ["ACTIVE", "TRIAL"] },
+              locations: { some: { locationId: { in: locationIds } } },
+              disciplines: { some: { disciplineId: { in: disciplineIds } } },
+            },
+            select: {
+              locations: { select: { locationId: true } },
+              disciplines: { select: { disciplineId: true } },
+            },
+          }),
+        ])
+      : [[], []];
+
+  const nextSessionByCourse = new Map<string, CourseNextSession>();
+  for (const session of upcomingSessions) {
+    if (nextSessionByCourse.has(session.courseId)) continue;
+    nextSessionByCourse.set(session.courseId, {
+      id: session.id,
+      date: session.date,
+      startTime: session.startTime,
+    });
+  }
+
+  const pairKeys = new Set(
+    rows.map((course) => `${course.locationId}|${course.disciplineId}`),
+  );
+  const eligibleCounts = new Map<string, number>();
+  for (const student of eligibleStudents) {
+    for (const location of student.locations) {
+      for (const discipline of student.disciplines) {
+        const key = `${location.locationId}|${discipline.disciplineId}`;
+        if (!pairKeys.has(key)) continue;
+        eligibleCounts.set(key, (eligibleCounts.get(key) ?? 0) + 1);
+      }
+    }
+  }
 
   const courses = rows.map((course) => ({
     id: course.id,
     name: course.name,
     description: course.description,
     isActive: course.isActive,
+    locationId: course.locationId,
+    disciplineId: course.disciplineId,
     locationName: course.location.name,
     disciplineName: course.discipline.name,
     trainerName: course.trainer?.name ?? null,
     trainerId: course.trainerId,
     weeklySlotCount: course.trainingTimes.length,
+    schedule: course.trainingTimes,
+    trialBookableSlotCount: course.trainingTimes.filter(
+      (slot) => slot.trialBookable,
+    ).length,
+    nextSession: nextSessionByCourse.get(course.id) ?? null,
+    eligibleRosterCount:
+      eligibleCounts.get(`${course.locationId}|${course.disciplineId}`) ?? 0,
   }));
 
   return { courses, totalCount, page, pageSize };

@@ -23,6 +23,16 @@ Each course belongs to **exactly one location** and teaches **exactly one discip
 
 A discipline taught at multiple locations means one course per location, each with its own schedule and attendance.
 
+## Classes list
+
+The Classes page supports a **Cards / Table** view toggle (persisted in a
+cookie) with URL-backed search, location/trainer filters, sort and pagination.
+Both views show discipline, weekly cadence, next upcoming scheduled session,
+trial-bookable status, eligible roster count (active/trial students at the
+course's location and discipline) and permission-gated quick actions: Open
+sessions, Edit and Mark attendance. First-run and filtered-empty states stay
+distinct.
+
 ## Sessions
 
 Sessions are auto-generated **14 days ahead** from the weekly times by the scheduler (every 5 minutes) and on viewing the schedule or a course page. Generation is idempotent — the same course/date/time is never duplicated.

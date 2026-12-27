@@ -723,7 +723,8 @@
       "clear": "Claro",
       "locationAria": "Filtrar cursos por localização",
       "trainerAria": "Filtrar cursos por instrutor",
-      "sortAria": "Classificar cursos"
+      "sortAria": "Classificar cursos",
+      "viewAria": "Classes view"
     },
     "sort": {
       "name": "Nome (A – Z)",
@@ -738,7 +739,15 @@
     },
     "card": {
       "inactive": "Inativo",
-      "weeklySlots": "{count, plural, one {# slot semanal} other {# slots semanais}}"
+      "weeklySlots": "{count, plural, one {# slot semanal} other {# slots semanais}}",
+      "noCadence": "No weekly times set",
+      "noUpcomingSession": "No upcoming session",
+      "trialBookable": "{count} of {total, plural, one {# slot} other {# slots}} trial-bookable",
+      "notTrialBookable": "Not trial-bookable",
+      "eligibleRoster": "{count, plural, one {# eligible student} other {# eligible students}}",
+      "openSessions": "Open sessions",
+      "edit": "Edit",
+      "markAttendance": "Mark attendance"
     },
     "weekdays": {
       "0": "Domingo",
@@ -863,6 +872,14 @@
       "locationRequired": "Escolha um local para este curso",
       "disciplineRequired": "Escolha uma disciplina para este curso",
       "timesInvalid": "Cada aula precisa de um horário de início anterior ao término"
+    },
+    "table": {
+      "class": "Class",
+      "discipline": "Discipline",
+      "schedule": "Schedule",
+      "nextSession": "Next session",
+      "roster": "Eligible roster",
+      "actions": "Actions"
     }
   },
   "Attendance": {

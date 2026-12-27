@@ -723,7 +723,8 @@
       "clear": "清除",
       "locationAria": "按地点过滤课程",
       "trainerAria": "按培训师过滤课程",
-      "sortAria": "对课程进行排序"
+      "sortAria": "对课程进行排序",
+      "viewAria": "Classes view"
     },
     "sort": {
       "name": "姓名（A-Z）",
@@ -738,7 +739,15 @@
     },
     "card": {
       "inactive": "不活跃",
-      "weeklySlots": "{count, plural, one {# 每周时段} other {# 每周时段}}"
+      "weeklySlots": "{count, plural, one {# 每周时段} other {# 每周时段}}",
+      "noCadence": "No weekly times set",
+      "noUpcomingSession": "No upcoming session",
+      "trialBookable": "{count} of {total, plural, one {# slot} other {# slots}} trial-bookable",
+      "notTrialBookable": "Not trial-bookable",
+      "eligibleRoster": "{count, plural, one {# eligible student} other {# eligible students}}",
+      "openSessions": "Open sessions",
+      "edit": "Edit",
+      "markAttendance": "Mark attendance"
     },
     "weekdays": {
       "0": "星期日",
@@ -863,6 +872,14 @@
       "locationRequired": "请为此课程选择地点",
       "disciplineRequired": "请为此课程选择项目",
       "timesInvalid": "每节课的开始时间必须早于结束时间"
+    },
+    "table": {
+      "class": "Class",
+      "discipline": "Discipline",
+      "schedule": "Schedule",
+      "nextSession": "Next session",
+      "roster": "Eligible roster",
+      "actions": "Actions"
     }
   },
   "Attendance": {

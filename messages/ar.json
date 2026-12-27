@@ -723,7 +723,8 @@
       "clear": "واضح",
       "locationAria": "تصفية الدورات حسب الموقع",
       "trainerAria": "تصفية الدورات حسب المدرب",
-      "sortAria": "فرز الدورات"
+      "sortAria": "فرز الدورات",
+      "viewAria": "Classes view"
     },
     "sort": {
       "name": "الاسم (أ–ي)",
@@ -738,7 +739,15 @@
     },
     "card": {
       "inactive": "غير نشط",
-      "weeklySlots": "{count, plural, one {# فتحة أسبوعية} other {# فتحات أسبوعية}}"
+      "weeklySlots": "{count, plural, one {# فتحة أسبوعية} other {# فتحات أسبوعية}}",
+      "noCadence": "No weekly times set",
+      "noUpcomingSession": "No upcoming session",
+      "trialBookable": "{count} of {total, plural, one {# slot} other {# slots}} trial-bookable",
+      "notTrialBookable": "Not trial-bookable",
+      "eligibleRoster": "{count, plural, one {# eligible student} other {# eligible students}}",
+      "openSessions": "Open sessions",
+      "edit": "Edit",
+      "markAttendance": "Mark attendance"
     },
     "weekdays": {
       "0": "الأحد",
@@ -863,6 +872,14 @@
       "locationRequired": "اختر موقعًا لهذه الدورة",
       "disciplineRequired": "اختر تخصصًا لهذه الدورة",
       "timesInvalid": "يجب أن يكون وقت بدء كل حصة قبل وقت انتهائها"
+    },
+    "table": {
+      "class": "Class",
+      "discipline": "Discipline",
+      "schedule": "Schedule",
+      "nextSession": "Next session",
+      "roster": "Eligible roster",
+      "actions": "Actions"
     }
   },
   "Attendance": {

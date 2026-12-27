@@ -226,7 +226,9 @@ commits.
   location/trainer/discipline filters, mobile vertical agenda, rich slot cards
   (trial-bookable, capacity, cancelled break reason), today highlight, week
   summary, trainer conflict flags, permission-gated Add class here prefill.
-- [ ] Classes list
+- [x] Classes list - cookie-persisted cards/table toggle, discipline, cadence,
+  next session, trial-bookable, eligible roster count and permission-gated
+  quick actions in both views with URL filters/sort/pagination preserved.
 - [ ] Class detail
 - [ ] Attendance browser
 - [ ] Session attendance workspace

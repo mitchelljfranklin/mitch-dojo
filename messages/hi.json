@@ -723,7 +723,8 @@
       "clear": "स्पष्ट",
       "locationAria": "स्थान के अनुसार पाठ्यक्रम फ़िल्टर करें",
       "trainerAria": "प्रशिक्षक द्वारा पाठ्यक्रम फ़िल्टर करें",
-      "sortAria": "पाठ्यक्रम क्रमबद्ध करें"
+      "sortAria": "पाठ्यक्रम क्रमबद्ध करें",
+      "viewAria": "Classes view"
     },
     "sort": {
       "name": "नाम (ए-जेड)",
@@ -738,7 +739,15 @@
     },
     "card": {
       "inactive": "निष्क्रिय",
-      "weeklySlots": "{count, plural, one {# साप्ताहिक स्लॉट} other {# साप्ताहिक स्लॉट}}"
+      "weeklySlots": "{count, plural, one {# साप्ताहिक स्लॉट} other {# साप्ताहिक स्लॉट}}",
+      "noCadence": "No weekly times set",
+      "noUpcomingSession": "No upcoming session",
+      "trialBookable": "{count} of {total, plural, one {# slot} other {# slots}} trial-bookable",
+      "notTrialBookable": "Not trial-bookable",
+      "eligibleRoster": "{count, plural, one {# eligible student} other {# eligible students}}",
+      "openSessions": "Open sessions",
+      "edit": "Edit",
+      "markAttendance": "Mark attendance"
     },
     "weekdays": {
       "0": "रविवार",
@@ -863,6 +872,14 @@
       "locationRequired": "इस कोर्स के लिए स्थान चुनें",
       "disciplineRequired": "इस कोर्स के लिए अनुशासन चुनें",
       "timesInvalid": "प्रत्येक कक्षा का प्रारंभ समय उसके समाप्ति समय से पहले होना चाहिए"
+    },
+    "table": {
+      "class": "Class",
+      "discipline": "Discipline",
+      "schedule": "Schedule",
+      "nextSession": "Next session",
+      "roster": "Eligible roster",
+      "actions": "Actions"
     }
   },
   "Attendance": {
