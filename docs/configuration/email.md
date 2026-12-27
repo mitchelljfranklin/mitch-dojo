@@ -10,13 +10,15 @@ SMTP delivery configuration. Mitch‑Dojo sends via **Nodemailer over SMTP** —
    | Field | Notes |
    |---|---|
    | **SMTP host** | e.g. `smtp.sendgrid.net` |
-   | **SMTP port** | Typically 587 (TLS) or 465 (SSL); default 587 |
+   | **SMTP port** | 587 for STARTTLS or 465 for implicit TLS (SSL/TLS); default 587 |
    | **SMTP username** | The mailbox messages send from |
    | **Auth-specific secret** | Password, or OAuth2 credentials — encrypted at rest |
    | **From address** | Sender email for all notifications |
    | **From name** | Display name for outgoing mail — set this to your school name; it is separate from the Organization name setting |
 
-3. **Save**, then send a test from **Admin → Templates** (sample-send) to verify delivery end-to-end.
+3. **Save**, then use the **Test delivery** card on the same screen (or a sample-send from **Admin → Templates**) to verify delivery end-to-end. The test card validates the recipient, sends a plain test email through the saved SMTP settings, and records the result in the [Email log](./email-log); the attempt is audit-logged and the outcome is shown inline.
+
+The page header shows whether SMTP is **configured** (a host is saved) or **not configured**, with a warning callout when the host is empty, and links to Email templates, Communication settings, Campaigns and the Email log when the role has the matching permissions. A **What uses email** card lists the messages that depend on these settings (automated reminders, campaigns, portal links, auth emails and test deliveries).
 
 ## OAuth2 (Gmail / Microsoft 365)
 

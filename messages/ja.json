@@ -1899,13 +1899,42 @@
         "fromAddress": "送信元アドレス",
         "fromName": "名前から",
         "saving": "保存中...",
-        "save": "保存"
+        "save": "保存",
+        "hostHint": "Hostname of your SMTP relay, for example smtp.sendgrid.net.",
+        "portHint": "Use 587 for STARTTLS or 465 for implicit TLS (SSL/TLS)."
       },
       "errors": {
         "invalid": "メール設定を確認して、もう一度お試しください。",
         "oauthMissing": "OAuth2 認証には次のものが必要です。 {fields}.",
         "saved": "メール設定が保存されました。"
-      }
+      },
+      "statusConfigured": "SMTP configured",
+      "statusNotConfigured": "Not configured",
+      "missingHostTitle": "SMTP is not configured yet",
+      "missingHostBody": "Outbound email is disabled until an SMTP host is saved. Reminders, campaign sends, portal links and password resets cannot be delivered without it.",
+      "test": {
+        "title": "Test delivery",
+        "description": "Sends a plain test email through the saved SMTP settings. Save any changes first.",
+        "recipient": "Test recipient",
+        "recipientPlaceholder": "you@example.com",
+        "send": "Send test email",
+        "sending": "Sending...",
+        "sent": "Test email sent.",
+        "failed": "Test failed: {detail}",
+        "invalidRecipient": "Enter a valid recipient email address."
+      },
+      "usesTitle": "What uses email",
+      "usesDescription": "Every automated message and campaign depends on these SMTP settings.",
+      "usesReminders": "Automated reminders: class, payment, birthday, trial follow-up, booking confirmation, staff booking alert, agreement and verification reminders",
+      "usesCampaigns": "Bulk campaigns sent to member groups",
+      "usesPortal": "Member portal sign-in links",
+      "usesAuth": "Staff password resets and account emails",
+      "usesTest": "Test deliveries from this page (recorded in the email log)",
+      "usesNote": "When SMTP is not configured, reminder jobs skip sending so dedup keys are never burned.",
+      "linkTemplates": "Email templates",
+      "linkCommunications": "Communication settings",
+      "linkCampaigns": "Campaigns",
+      "linkEmailLog": "Email log"
     },
     "templates": {
       "metaTitle": "[object Object] — テンプレート",

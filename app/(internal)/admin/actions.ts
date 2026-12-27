@@ -1,6 +1,7 @@
 "use server";
 
 import { randomBytes } from "node:crypto";
+import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { getTranslations } from "next-intl/server";
 
@@ -451,6 +452,38 @@ export async function saveEmailSettings(
   if (user)
     await logAudit(user.id, AUDIT_ACTIONS.UPDATE_SETTINGS, "Setting", "email");
   return { ok: true, message: translateErrors("saved") };
+}
+
+export async function sendTestEmailAction(
+  previousState: SettingsActionState,
+  formData: FormData,
+): Promise<SettingsActionState> {
+  void previousState;
+  const user = await requirePermission(PERMISSIONS.SETTINGS_MANAGE);
+  const translate = await getTranslations("Admin.email.test");
+  const recipient = String(formData.get("recipient") ?? "").trim();
+  if (!z.email().safeParse(recipient).success) {
+    return { ok: false, message: translate("invalidRecipient") };
+  }
+
+  const { sendTestEmail } = await import("@/lib/email/mailer");
+  const result = await sendTestEmail(recipient, user.id);
+  await logAudit(
+    user.id,
+    AUDIT_ACTIONS.UPDATE_SETTINGS,
+    "Setting",
+    "email.test",
+    {
+      delivered: result.ok,
+    },
+  );
+  if (result.ok) {
+    return { ok: true, message: translate("sent") };
+  }
+  return {
+    ok: false,
+    message: translate("failed", { detail: result.message }),
+  };
 }
 
 export async function saveMembershipsSettings(
