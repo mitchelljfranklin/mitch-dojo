@@ -27,9 +27,11 @@ Three **system roles** are seeded on first run and cannot be deleted: **Admin** 
 
 Custom roles (`roles:manage`) pick any subset of the 28 permissions:
 
-1. Click **Create role**.
+1. Click **New role**.
 2. Name it, describe it, tick the permissions.
 3. Assign it to users.
+
+Role cards show the role description, user count, a **System** badge for seeded roles, and permission-group coverage chips (full or partial with counts). The role editor sheet keeps the per-group select-all and global **Select all permissions**, and adds a live **Search permissions** filter over permission labels, keys and group names (a group-name match shows the whole group). **Delete** only appears for custom roles with no assigned users — custom roles still in use show an inline "In use — reassign users before deleting" note instead, matching the server guard. **Duplicate** copies a role (including system roles) into a new editable custom role, and system role protections are unchanged (Admin stays read-only).
 
 Role edits are audited; permission changes take effect on the user's next page load.
 

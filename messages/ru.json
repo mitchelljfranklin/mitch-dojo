@@ -2928,7 +2928,9 @@
         "duplicate": "Дублировать",
         "deleteTitle": "Удалить роль?",
         "deleteDescription": "\"{name}Роль будет удалена навсегда. Это возможно только в том случае, если ей не назначены пользователи.",
-        "delete": "Удалить"
+        "delete": "Удалить",
+        "noDescription": "No description",
+        "deleteBlocked": "In use — reassign users before deleting"
       },
       "editor": {
         "createTitle": "Создать роль",
@@ -2941,7 +2943,11 @@
         "saving": "Сохранение...",
         "create": "Создать роль",
         "save": "Сохранить изменения",
-        "cancel": "Отмена"
+        "cancel": "Отмена",
+        "searchPlaceholder": "Search permissions…",
+        "searchAria": "Search permissions",
+        "noMatch": "No permissions match your search.",
+        "clearSearch": "Clear search"
       },
       "errors": {
         "invalid": "Проверьте сведения о роли и повторите попытку.",

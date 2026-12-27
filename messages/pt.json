@@ -2928,7 +2928,9 @@
         "duplicate": "Duplicado",
         "deleteTitle": "Excluir função?",
         "deleteDescription": "O \"{name}\" a função será removida permanentemente. Isso só é possível quando nenhum usuário está atribuído a ela.",
-        "delete": "Excluir"
+        "delete": "Excluir",
+        "noDescription": "No description",
+        "deleteBlocked": "In use — reassign users before deleting"
       },
       "editor": {
         "createTitle": "Criar função",
@@ -2941,7 +2943,11 @@
         "saving": "Salvando...",
         "create": "Criar função",
         "save": "Salvar alterações",
-        "cancel": "Cancelar"
+        "cancel": "Cancelar",
+        "searchPlaceholder": "Search permissions…",
+        "searchAria": "Search permissions",
+        "noMatch": "No permissions match your search.",
+        "clearSearch": "Clear search"
       },
       "errors": {
         "invalid": "Verifique os detalhes da função e tente novamente.",

@@ -2928,7 +2928,9 @@
         "duplicate": "डुप्लिकेट",
         "deleteTitle": "भूमिका हटाएँ?",
         "deleteDescription": "\"{name}\"भूमिका स्थायी रूप से हटा दी जाएगी। यह तभी संभव है जब इसे कोई उपयोगकर्ता नहीं सौंपा गया हो।",
-        "delete": "मिटाना"
+        "delete": "मिटाना",
+        "noDescription": "No description",
+        "deleteBlocked": "In use — reassign users before deleting"
       },
       "editor": {
         "createTitle": "भूमिका बनाएँ",
@@ -2941,7 +2943,11 @@
         "saving": "सहेजा जा रहा है...",
         "create": "भूमिका बनाएँ",
         "save": "परिवर्तनों को सुरक्षित करें",
-        "cancel": "रद्द करना"
+        "cancel": "रद्द करना",
+        "searchPlaceholder": "Search permissions…",
+        "searchAria": "Search permissions",
+        "noMatch": "No permissions match your search.",
+        "clearSearch": "Clear search"
       },
       "errors": {
         "invalid": "भूमिका विवरण जांचें और पुनः प्रयास करें।",

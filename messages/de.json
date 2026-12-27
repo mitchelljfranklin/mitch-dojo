@@ -2928,7 +2928,9 @@
         "duplicate": "Duplikat",
         "deleteTitle": "Rolle löschen?",
         "deleteDescription": "Der \"{name}„Rolle wird dauerhaft entfernt. Dies ist nur möglich, wenn ihr keine Benutzer zugewiesen sind.",
-        "delete": "Löschen"
+        "delete": "Löschen",
+        "noDescription": "No description",
+        "deleteBlocked": "In use — reassign users before deleting"
       },
       "editor": {
         "createTitle": "Rolle erstellen",
@@ -2941,7 +2943,11 @@
         "saving": "Sparen...",
         "create": "Rolle erstellen",
         "save": "Änderungen speichern",
-        "cancel": "Stornieren"
+        "cancel": "Stornieren",
+        "searchPlaceholder": "Search permissions…",
+        "searchAria": "Search permissions",
+        "noMatch": "No permissions match your search.",
+        "clearSearch": "Clear search"
       },
       "errors": {
         "invalid": "Überprüfen Sie die Rollendetails und versuchen Sie es erneut.",

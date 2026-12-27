@@ -2928,7 +2928,9 @@
         "duplicate": "ينسخ",
         "deleteTitle": "هل تريد حذف الدور؟",
         "deleteDescription": "ال \"{name}\" ستتم إزالة الدور نهائيًا. وهذا ممكن فقط في حالة عدم تعيين أي مستخدمين له.",
-        "delete": "يمسح"
+        "delete": "يمسح",
+        "noDescription": "No description",
+        "deleteBlocked": "In use — reassign users before deleting"
       },
       "editor": {
         "createTitle": "إنشاء دور",
@@ -2941,7 +2943,11 @@
         "saving": "توفير...",
         "create": "إنشاء دور",
         "save": "حفظ التغييرات",
-        "cancel": "يلغي"
+        "cancel": "يلغي",
+        "searchPlaceholder": "Search permissions…",
+        "searchAria": "Search permissions",
+        "noMatch": "No permissions match your search.",
+        "clearSearch": "Clear search"
       },
       "errors": {
         "invalid": "تحقق من تفاصيل الدور وحاول مرة أخرى.",

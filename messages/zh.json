@@ -2928,7 +2928,9 @@
         "duplicate": "复制",
         "deleteTitle": "删除角色？",
         "deleteDescription": "这 ”{name}\" 角色将被永久删除。只有在没有向该角色分配用户时才可以执行此操作。",
-        "delete": "删除"
+        "delete": "删除",
+        "noDescription": "No description",
+        "deleteBlocked": "In use — reassign users before deleting"
       },
       "editor": {
         "createTitle": "创建角色",
@@ -2941,7 +2943,11 @@
         "saving": "保存...",
         "create": "创建角色",
         "save": "保存更改",
-        "cancel": "取消"
+        "cancel": "取消",
+        "searchPlaceholder": "Search permissions…",
+        "searchAria": "Search permissions",
+        "noMatch": "No permissions match your search.",
+        "clearSearch": "Clear search"
       },
       "errors": {
         "invalid": "检查角色详细信息并重试。",

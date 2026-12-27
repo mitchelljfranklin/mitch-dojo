@@ -2928,7 +2928,9 @@
         "duplicate": "Duplicar",
         "deleteTitle": "¿Eliminar rol?",
         "deleteDescription": "El rol «{name}» se eliminará de forma permanente. Solo es posible cuando no hay usuarios asignados.",
-        "delete": "Eliminar"
+        "delete": "Eliminar",
+        "noDescription": "No description",
+        "deleteBlocked": "In use — reassign users before deleting"
       },
       "editor": {
         "createTitle": "Crear rol",
@@ -2941,7 +2943,11 @@
         "saving": "Guardando...",
         "create": "Crear rol",
         "save": "Guardar cambios",
-        "cancel": "Cancelar"
+        "cancel": "Cancelar",
+        "searchPlaceholder": "Search permissions…",
+        "searchAria": "Search permissions",
+        "noMatch": "No permissions match your search.",
+        "clearSearch": "Clear search"
       },
       "errors": {
         "invalid": "Revisa los datos del rol e inténtalo de nuevo.",

@@ -2928,7 +2928,9 @@
         "duplicate": "Duplicato",
         "deleteTitle": "Eliminare il ruolo?",
         "deleteDescription": "IL \"{name}\" il ruolo verrà rimosso definitivamente. Ciò è possibile solo quando non gli è assegnato alcun utente.",
-        "delete": "Eliminare"
+        "delete": "Eliminare",
+        "noDescription": "No description",
+        "deleteBlocked": "In use — reassign users before deleting"
       },
       "editor": {
         "createTitle": "Crea ruolo",
@@ -2941,7 +2943,11 @@
         "saving": "Risparmio...",
         "create": "Crea ruolo",
         "save": "Salva modifiche",
-        "cancel": "Cancellare"
+        "cancel": "Cancellare",
+        "searchPlaceholder": "Search permissions…",
+        "searchAria": "Search permissions",
+        "noMatch": "No permissions match your search.",
+        "clearSearch": "Clear search"
       },
       "errors": {
         "invalid": "Controlla i dettagli del ruolo e riprova.",

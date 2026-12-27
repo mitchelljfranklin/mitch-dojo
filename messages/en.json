@@ -2928,7 +2928,9 @@
         "duplicate": "Duplicate",
         "deleteTitle": "Delete role?",
         "deleteDescription": "The \"{name}\" role will be permanently removed. This is only possible when no users are assigned to it.",
-        "delete": "Delete"
+        "delete": "Delete",
+        "noDescription": "No description",
+        "deleteBlocked": "In use — reassign users before deleting"
       },
       "editor": {
         "createTitle": "Create role",
@@ -2941,7 +2943,11 @@
         "saving": "Saving...",
         "create": "Create role",
         "save": "Save changes",
-        "cancel": "Cancel"
+        "cancel": "Cancel",
+        "searchPlaceholder": "Search permissions…",
+        "searchAria": "Search permissions",
+        "noMatch": "No permissions match your search.",
+        "clearSearch": "Clear search"
       },
       "errors": {
         "invalid": "Check the role details and try again.",

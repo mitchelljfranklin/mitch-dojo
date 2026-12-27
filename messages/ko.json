@@ -2928,7 +2928,9 @@
         "duplicate": "복제하다",
         "deleteTitle": "역할을 삭제하시겠습니까?",
         "deleteDescription": "\"{name}\" 역할이 영구적으로 제거됩니다. 이 작업은 할당된 사용자가 없는 경우에만 가능합니다.",
-        "delete": "삭제"
+        "delete": "삭제",
+        "noDescription": "No description",
+        "deleteBlocked": "In use — reassign users before deleting"
       },
       "editor": {
         "createTitle": "역할 만들기",
@@ -2941,7 +2943,11 @@
         "saving": "절약...",
         "create": "역할 만들기",
         "save": "변경사항 저장",
-        "cancel": "취소"
+        "cancel": "취소",
+        "searchPlaceholder": "Search permissions…",
+        "searchAria": "Search permissions",
+        "noMatch": "No permissions match your search.",
+        "clearSearch": "Clear search"
       },
       "errors": {
         "invalid": "역할 세부정보를 확인하고 다시 시도하세요.",

@@ -2928,7 +2928,9 @@
         "duplicate": "重複",
         "deleteTitle": "役割を削除しますか?",
         "deleteDescription": "」{name}\" ロールは完全に削除されます。これは、そのロールに割り当てられているユーザーがいない場合にのみ可能です。",
-        "delete": "消去"
+        "delete": "消去",
+        "noDescription": "No description",
+        "deleteBlocked": "In use — reassign users before deleting"
       },
       "editor": {
         "createTitle": "ロールの作成",
@@ -2941,7 +2943,11 @@
         "saving": "保存中...",
         "create": "ロールの作成",
         "save": "変更を保存する",
-        "cancel": "キャンセル"
+        "cancel": "キャンセル",
+        "searchPlaceholder": "Search permissions…",
+        "searchAria": "Search permissions",
+        "noMatch": "No permissions match your search.",
+        "clearSearch": "Clear search"
       },
       "errors": {
         "invalid": "ロールの詳細を確認して、再試行してください。",
