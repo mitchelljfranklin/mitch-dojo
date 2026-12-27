@@ -1,4 +1,7 @@
-import type { StudentStatus } from "../../prisma/generated/prisma/client";
+import {
+  Prisma,
+  type StudentStatus,
+} from "../../prisma/generated/prisma/client";
 
 import { prisma } from "@/lib/prisma";
 import type {
@@ -162,34 +165,60 @@ export async function createDocumentVersion(input: {
   bodyMarkdown: string;
   createdById: string | null;
 }): Promise<number> {
-  const document = await prisma.agreementDocument.findUnique({
-    where: { id: input.documentId },
-    select: { version: true },
-  });
-  if (!document) {
-    throw new Error("Document not found.");
+  const MAX_ATTEMPTS = 3;
+  for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
+    try {
+      return await prisma.$transaction(async (tx) => {
+        // Lock the document row so concurrent publishes compute distinct
+        // sequential version numbers instead of colliding on version N+1.
+        await tx.$queryRaw`SELECT "id" FROM "agreement_documents" WHERE "id" = ${input.documentId} FOR UPDATE`;
+        const document = await tx.agreementDocument.findUnique({
+          where: { id: input.documentId },
+          select: { version: true },
+        });
+        if (!document) {
+          throw new Error("Document not found.");
+        }
+        const version = document.version + 1;
+        await tx.agreementDocument.update({
+          where: { id: input.documentId },
+          data: {
+            title: input.title,
+            bodyMarkdown: input.bodyMarkdown,
+            version,
+          },
+        });
+        await tx.agreementVersion.create({
+          data: {
+            documentId: input.documentId,
+            version,
+            title: input.title,
+            bodyMarkdown: input.bodyMarkdown,
+            createdById: input.createdById,
+          },
+        });
+        return version;
+      });
+    } catch (error: unknown) {
+      if (error instanceof Error && error.message === "Document not found.") {
+        throw error;
+      }
+      if (
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === "P2002"
+      ) {
+        continue;
+      }
+      if (
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === "P2025"
+      ) {
+        throw new Error("Document not found.");
+      }
+      throw error;
+    }
   }
-  const version = document.version + 1;
-  await prisma.$transaction([
-    prisma.agreementDocument.update({
-      where: { id: input.documentId },
-      data: {
-        title: input.title,
-        bodyMarkdown: input.bodyMarkdown,
-        version,
-      },
-    }),
-    prisma.agreementVersion.create({
-      data: {
-        documentId: input.documentId,
-        version,
-        title: input.title,
-        bodyMarkdown: input.bodyMarkdown,
-        createdById: input.createdById,
-      },
-    }),
-  ]);
-  return version;
+  throw new Error("Could not publish a new document version.");
 }
 
 export type AgreementPdfSource = {
@@ -651,37 +680,53 @@ export async function recordStudentSignature(input: {
   signedByName: string;
   recordedById: string | null;
 }): Promise<void> {
-  const document = await prisma.agreementDocument.findUnique({
-    where: { id: input.documentId },
-    select: { version: true },
-  });
-  if (!document) {
-    throw new Error("Document not found.");
+  try {
+    await prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT "id" FROM "agreement_documents" WHERE "id" = ${input.documentId} FOR UPDATE`;
+      const document = await tx.agreementDocument.findUnique({
+        where: { id: input.documentId },
+        select: { version: true },
+      });
+      if (!document) {
+        throw new Error("Document not found.");
+      }
+      await tx.studentAgreement.upsert({
+        where: {
+          studentId_documentId: {
+            studentId: input.studentId,
+            documentId: input.documentId,
+          },
+        },
+        update: {
+          version: document.version,
+          signedAt: input.signedAt,
+          signedByName: input.signedByName,
+          method: "STAFF",
+          recordedById: input.recordedById,
+        },
+        create: {
+          studentId: input.studentId,
+          documentId: input.documentId,
+          version: document.version,
+          signedAt: input.signedAt,
+          signedByName: input.signedByName,
+          method: "STAFF",
+          recordedById: input.recordedById,
+        },
+      });
+    });
+  } catch (error: unknown) {
+    if (error instanceof Error && error.message === "Document not found.") {
+      throw error;
+    }
+    if (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      (error.code === "P2025" || error.code === "P2003")
+    ) {
+      throw new Error("Document not found.");
+    }
+    throw error;
   }
-  await prisma.studentAgreement.upsert({
-    where: {
-      studentId_documentId: {
-        studentId: input.studentId,
-        documentId: input.documentId,
-      },
-    },
-    update: {
-      version: document.version,
-      signedAt: input.signedAt,
-      signedByName: input.signedByName,
-      method: "STAFF",
-      recordedById: input.recordedById,
-    },
-    create: {
-      studentId: input.studentId,
-      documentId: input.documentId,
-      version: document.version,
-      signedAt: input.signedAt,
-      signedByName: input.signedByName,
-      method: "STAFF",
-      recordedById: input.recordedById,
-    },
-  });
 }
 
 export type PortalSignOutcome = "signed" | "unavailable" | "version_changed";
@@ -697,50 +742,68 @@ export async function signAgreementViaPortal(input: {
   signedByName: string;
   expectedVersion?: number;
 }): Promise<PortalSignOutcome> {
-  return prisma.$transaction(async (tx) => {
-    // Lock the document row so a concurrent publish (which updates the same
-    // row) either commits first and makes the expected version stale, or waits
-    // until this signature is recorded against the version that was current.
-    await tx.$queryRaw`SELECT id FROM "agreement_documents" WHERE id = ${input.documentId} FOR UPDATE`;
-    const document = await tx.agreementDocument.findUnique({
-      where: { id: input.documentId },
-      select: { version: true, enabled: true },
-    });
-    if (!document) {
-      throw new Error("Document not found.");
-    }
-    if (!document.enabled) {
-      return "unavailable";
-    }
-    if (
-      input.expectedVersion !== undefined &&
-      document.version !== input.expectedVersion
-    ) {
-      return "version_changed";
-    }
-    await tx.studentAgreement.upsert({
-      where: {
-        studentId_documentId: {
+  try {
+    return await prisma.$transaction(async (tx) => {
+      // Lock the document row so a concurrent publish (which updates the same
+      // row) either commits first and makes the expected version stale, or
+      // waits until this signature is recorded against the version that was
+      // current.
+      const locked = await tx.$queryRaw<{ id: string }[]>`
+        SELECT "id" FROM "agreement_documents" WHERE "id" = ${input.documentId} FOR UPDATE
+      `;
+      if (locked.length === 0) {
+        return "unavailable";
+      }
+      const document = await tx.agreementDocument.findUnique({
+        where: { id: input.documentId },
+        select: { version: true, enabled: true },
+      });
+      if (!document) {
+        return "unavailable";
+      }
+      if (!document.enabled) {
+        return "unavailable";
+      }
+      if (
+        input.expectedVersion !== undefined &&
+        document.version !== input.expectedVersion
+      ) {
+        return "version_changed";
+      }
+      await tx.studentAgreement.upsert({
+        where: {
+          studentId_documentId: {
+            studentId: input.studentId,
+            documentId: input.documentId,
+          },
+        },
+        update: {
+          version: document.version,
+          signedAt: new Date(),
+          signedByName: input.signedByName,
+          method: "PORTAL",
+          recordedById: null,
+        },
+        create: {
           studentId: input.studentId,
           documentId: input.documentId,
+          version: document.version,
+          signedAt: new Date(),
+          signedByName: input.signedByName,
+          method: "PORTAL",
         },
-      },
-      update: {
-        version: document.version,
-        signedAt: new Date(),
-        signedByName: input.signedByName,
-        method: "PORTAL",
-        recordedById: null,
-      },
-      create: {
-        studentId: input.studentId,
-        documentId: input.documentId,
-        version: document.version,
-        signedAt: new Date(),
-        signedByName: input.signedByName,
-        method: "PORTAL",
-      },
+      });
+      return "signed";
     });
-    return "signed";
-  });
+  } catch (error: unknown) {
+    if (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      (error.code === "P2025" ||
+        error.code === "P2003" ||
+        error.code === "P2002")
+    ) {
+      return "unavailable";
+    }
+    throw error;
+  }
 }

@@ -7,6 +7,9 @@ import { prisma } from "@/lib/prisma";
 //   SENT rows; explicit user action is the rate limit);
 // - scheduler reminders retry failed sends up to a small bounded number of
 //   attempts so a transient SMTP problem recovers without spamming forever.
+// Concurrent sends are serialised by claimReminderSend (lib/email/reminder-claim):
+// a fresh SENDING claim blocks overlapping ticks while a stale claim is
+// retryable.
 export const CRON_REMINDER_MAX_ATTEMPTS = 3;
 
 export type ReminderDedupeState = {

@@ -758,20 +758,27 @@ export async function saveAgreementDocumentAction(
   const createdById = user?.id ?? null;
 
   let version: number;
-  if (documentId) {
-    version = await createDocumentVersion({
-      documentId,
-      title,
-      bodyMarkdown,
-      createdById,
-    });
-  } else {
-    const created = await createDocument({
-      title,
-      bodyMarkdown,
-      createdById,
-    });
-    version = created.version;
+  try {
+    if (documentId) {
+      version = await createDocumentVersion({
+        documentId,
+        title,
+        bodyMarkdown,
+        createdById,
+      });
+    } else {
+      const created = await createDocument({
+        title,
+        bodyMarkdown,
+        createdById,
+      });
+      version = created.version;
+    }
+  } catch (error: unknown) {
+    if (error instanceof Error && error.message === "Document not found.") {
+      return { ok: false, message: translate("notFound") };
+    }
+    throw error;
   }
   if (user) {
     await logAudit(

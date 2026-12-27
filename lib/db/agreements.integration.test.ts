@@ -243,6 +243,66 @@ describe.skipIf(!hasTestDatabase)("agreements", () => {
     }
   });
 
+  it("serialises concurrent document publishes into distinct versions", async () => {
+    const scratch = await createDocument({
+      title: `Concurrent publish ${suffix}`,
+      bodyMarkdown: "Version zero.",
+      createdById: null,
+    });
+    try {
+      const versions = await Promise.all([
+        createDocumentVersion({
+          documentId: scratch.id,
+          title: `Concurrent publish A ${suffix}`,
+          bodyMarkdown: "First concurrent edit.",
+          createdById: null,
+        }),
+        createDocumentVersion({
+          documentId: scratch.id,
+          title: `Concurrent publish B ${suffix}`,
+          bodyMarkdown: "Second concurrent edit.",
+          createdById: null,
+        }),
+      ]);
+      expect(versions.sort((a, b) => a - b)).toEqual([1, 2]);
+      const stored = await prisma.agreementDocument.findUniqueOrThrow({
+        where: { id: scratch.id },
+        select: { version: true, _count: { select: { versions: true } } },
+      });
+      expect(stored.version).toBe(2);
+      expect(stored._count.versions).toBe(3);
+    } finally {
+      await prisma.agreementDocument
+        .delete({ where: { id: scratch.id } })
+        .catch(() => undefined);
+    }
+
+    await expect(
+      createDocumentVersion({
+        documentId: "missing-document",
+        title: "Gone",
+        bodyMarkdown: "Body",
+        createdById: null,
+      }),
+    ).rejects.toThrow("Document not found.");
+  });
+
+  it("returns unavailable instead of throwing for a deleted document signature", async () => {
+    const scratch = await createDocument({
+      title: `Deleted sign ${suffix}`,
+      bodyMarkdown: "Body.",
+      createdById: null,
+    });
+    await prisma.agreementDocument.delete({ where: { id: scratch.id } });
+    const outcome = await signAgreementViaPortal({
+      studentId,
+      documentId: scratch.id,
+      signedByName: "Late Signer",
+      expectedVersion: 0,
+    });
+    expect(outcome).toBe("unavailable");
+  });
+
   it("reports re-sign required when the version moves past a signature", async () => {
     // Use a scratch document — mutating the seeded docs would drift them
     // across runs.

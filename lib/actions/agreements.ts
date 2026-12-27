@@ -12,12 +12,15 @@ import {
 } from "@/lib/db/agreements";
 import { logAudit, AUDIT_ACTIONS } from "@/lib/db/audit";
 import { sendEmail } from "@/lib/email/mailer";
+import { claimReminderSend } from "@/lib/email/reminder-claim";
 import {
   loadReminderDedupeStates,
   shouldAttemptReminder,
 } from "@/lib/reminder-dedupe";
 import { getEmailSettings, getOrganizationSettings } from "@/lib/settings";
 import { complianceReminderSelectionSchema } from "@/lib/schemas/compliance";
+import { localCalendarDateIso } from "@/lib/calendar-date";
+import { isValidIsoDateString } from "@/lib/utils";
 
 export type AgreementSignatureState =
   { ok: boolean; message: string } | undefined;
@@ -36,7 +39,7 @@ export async function recordAgreementSignatureAction(
   const studentId = String(formData.get("studentId") ?? "");
   const documentId = String(formData.get("documentId") ?? "");
   const signedByName = String(formData.get("signedByName") ?? "").trim();
-  const signedAtRaw = String(formData.get("signedAt") ?? "");
+  const signedAtRaw = String(formData.get("signedAt") ?? "").trim();
 
   if (!studentId || !documentId) {
     return { ok: false, message: translate("missing") };
@@ -44,18 +47,36 @@ export async function recordAgreementSignatureAction(
   if (!signedByName) {
     return { ok: false, message: translate("whoRequired") };
   }
+  if (
+    !isValidIsoDateString(signedAtRaw) ||
+    signedAtRaw > localCalendarDateIso()
+  ) {
+    return { ok: false, message: translate("invalidDate") };
+  }
   const signedAt = new Date(`${signedAtRaw}T12:00:00`);
   if (Number.isNaN(signedAt.getTime())) {
     return { ok: false, message: translate("invalidDate") };
   }
 
-  await recordStudentSignature({
-    studentId,
-    documentId,
-    signedAt,
-    signedByName,
-    recordedById: user.id,
-  });
+  try {
+    await recordStudentSignature({
+      studentId,
+      documentId,
+      signedAt,
+      signedByName,
+      recordedById: user.id,
+    });
+  } catch (error: unknown) {
+    if (
+      error instanceof Error &&
+      (error.message === "Document not found." ||
+        error.message.includes("Record to update not found") ||
+        error.message.includes("Foreign key constraint"))
+    ) {
+      return { ok: false, message: translate("missing") };
+    }
+    throw error;
+  }
   await logAudit(
     user.id,
     AUDIT_ACTIONS.RECORD_AGREEMENT,
@@ -163,6 +184,20 @@ export async function sendAgreementRemindersAction(
       continue;
     }
 
+    const claim = await claimReminderSend({
+      dedupKey,
+      resourceKind: "student",
+      resourceId: student.id,
+      emailType: "AGREEMENTREMINDER",
+      recipient,
+      sentById: user.id,
+      mode: "manual",
+    });
+    if (claim.outcome !== "claimed" || !claim.logId) {
+      skippedDuplicate += 1;
+      continue;
+    }
+
     const result = await sendEmail(
       recipient,
       "agreementReminder",
@@ -171,7 +206,7 @@ export async function sendAgreementRemindersAction(
         documentTitle: document.title,
         appName,
       },
-      { assessmentId: dedupKey, sentById: user.id },
+      { assessmentId: dedupKey, sentById: user.id, updateLogId: claim.logId },
     );
     if (result.ok) sent += 1;
     else failed += 1;
