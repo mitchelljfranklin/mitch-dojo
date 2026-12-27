@@ -20,10 +20,11 @@
 
 ## Attendance & QR check-in
 
-- Attendance sheets per session: Present, Late, Excused, Absent — with bulk marking and one-click check-in
-- An **attendance browser** listing every session past and upcoming with marked/trained counts, so history is always reachable
-- Printable branded **attendance PDF** per session
-- No-login QR check-in pages per location, secured by a revocable token
+- Attendance sheets per session: Present, Late, Excused, Absent — with bulk marking, one-click check-in, live roster progress, and optional **session notes** saved on the session and included on the PDF
+- An **attendance browser** listing every session past and upcoming with marked/trained counts, one-tap **Today / This week / Last 4 weeks / Next 7 days** presets, and a **needs marking** banner/filter for recent unmarked sessions
+- Printable branded **attendance PDF** per session (including session notes)
+- No-login QR check-in pages per location, secured by an explicit, audited, revocable token; printable QR sheet per location
+- Kiosk check-in with a guarded **2-minute Undo** for kiosk-created check-ins — the kiosk never overwrites a staff mark (staff-mark protection is enforced server-side)
 - Check-ins feed belt eligibility automatically (Present and Late both count)
 - Students with overdue invoices can be suspended from check-in automatically
 
@@ -32,26 +33,30 @@
 - Per-discipline belt ladders — Karate and Jujitsu students progress independently
 - Cumulative eligibility: every trained session across all courses of a discipline counts toward the next rank
 - Threshold per belt, set once on the ladder; instructors can override for make-up gradings
+- **Grading events** — snapshot eligible candidates, email invitations (with failed-send retry), record promotions/absences in bulk, close only when no candidate is pending, and download the branded candidate-list and promoted-certificate PDFs
 - Full promotion history with denormalised names/colours so records stay readable through ladder reorganisations
 
 ## Historical import
 
 - Per-student "add past attendance" backfill sheet (creates missing past sessions automatically)
+- Shared **3-step import wizard** (Upload → Validation preview → Import result) across four CSV imports — students, attendance history, belt history, and enrollments — with downloaded templates, row-numbered error/duplicate previews, and an import summary
 - Attendance CSV import — idempotent, row-level errors reported, never auto-creating students or courses
 - Belt-history CSV import per discipline, with backdated awards
 
 ## Memberships & payments
 
-- Plan builder with billing periods and pricing per plan
-- Enrollments, auto-generated recurring invoices (optionally tagged to a location for per-location revenue)
-- Manual payment recording — cash, transfer, terminal — with a full payment history per invoice
-- Overdue tracking with configurable due windows, automatic check-in suspension, and payment reminder emails
+- Plan builder with billing periods, pricing, active/inactive toggle, and attendance-gated billing
+- Enrollments (including bulk CSV enrollment import), membership holds with optional auto-resume, and auto-generated recurring invoices (optionally tagged to a location for per-location revenue)
+- Manual payment recording — cash, transfer, terminal — via an accessible segmented method control, with partial payments, bulk payment, single/bulk invoice reminders, and a full payment history per invoice
+- Printable invoice PDF; overdue tracking with configurable due windows, automatic check-in suspension, and payment reminder emails
+- Membership and invoice pages include summary strips (MRR, active members, paused holds, outstanding balance)
 
 ## Communication
 
-- Scheduler-driven reminders: upcoming class, payment due/overdue, birthdays, and trial follow-ups
+- Scheduler-driven reminders: upcoming class, payment due/overdue, birthdays, trial follow-ups, agreement reminders, and trainer-verification expiry reminders
 - Every reminder individually toggleable with its own timing window
 - Editable subject/body templates with tokens, and a sample-send to test your SMTP setup
+- Bulk email campaigns with audience previews, school-branded rendering, saved **drafts** that can be queued later, and per-recipient delivery history
 - Email log with statuses and one-click retry; failed sends surfaced on the dashboard
 
 ## Trials & member portal
@@ -59,14 +64,23 @@
 - Public trial-booking page at `/book` — for yourself or a child (guardian details captured), rate-limited, honeypot-protected and pending-state safe, creates a trial student with a chosen class
 - A lead pipeline (New → Contacted → First class → Converted/Lost) in List or Board view with guarded transitions, quick stage actions and live stage filters; the Convert sheet can enroll into a plan and create the first invoice
 - Follow-up due callout for stale First class leads, automated follow-up emails, booking confirmations, and conversion stats
-- Staff-emailed magic links (hashed tokens, 30-day expiry) to a member portal: progress, belts, upcoming classes, attendance, invoices, and balance — plus digital signing, PDF downloads, self-service contact updates, and email preferences
+- Staff-emailed magic links (hashed tokens, 30-day expiry) to a member portal: **next class**, an actionable **needs attention** checklist, progress/belts, upcoming classes, attendance, invoices, and balance — plus digital signing, PDF downloads, self-service contact updates, email preferences, and a household child switcher that remembers the last child viewed
+
+## Learning portal
+
+- Invite-only learner accounts (password, SSO, magic link) with a separate learner session, linked to a student or household
+- A managed, rank-gated page tree/menu with draft/publish, images, unlisted YouTube videos, per-student grants, and menu-health warnings
+- Staff **Preview** opens a page as a selected student and explains visible/locked/hidden status from real data; **Why visible?** and **Try other states** help authors verify access
+- Learner **Previous / Next** navigation between visible unlocked pages in menu order
+- A derived class schedule page with weekly timetable, upcoming sessions, and `.ics` download
 
 ## Analytics
 
+- **Range presets** (30 days / 90 days / 12 months) and location scope shared by KPI cards, charts, at-risk list, table, and CSV export; each KPI shows a delta against the previous equal-length period
 - Overview counters, weekly attendance trend with location filter, and monthly recorded revenue
 - At-risk retention list surfacing students whose training has lapsed
 - Members-per-location breakdown
-- **Reports** — per-student attendance rate, birthdays & training anniversaries, revenue by plan with an estimated monthly recurring revenue, each exportable to CSV
+- **Reports** with URL-backed **Attendance / Revenue / Celebrations** tabs and counts, window/location filters, print-friendly layout, CSV exports, per-student attendance rates, birthdays & training anniversaries (including birthday wishes), revenue by plan with estimated monthly recurring revenue, and an **Outstanding balance** card
 
 ## Documents & consent
 
@@ -102,8 +116,11 @@
 
 ## Platform
 
+- **Admin home** — a permission-filtered landing page with a searchable settings directory, live status hints, setup checklist, health summary, and recent activity; **Health** adds diagnostics, storage/DB/SMTP/scheduler checks, and copyable support details
+- **Global navigation** — header **Create** menu, `Ctrl/⌘+K` or `?` command palette (pages, admin sections, create actions), and single-key create shortcuts **S / C / P / I**, safely ignored while typing or inside dialogs/sheets
 - **Single sign-on** — Microsoft Entra ID, Google, or any OpenID Connect provider; first sign-ins auto-provision passwordless accounts; SSO-only mode with a single-use break-glass URL for emergencies
-- **RBAC** — three seeded system roles (Admin, Trainer, Viewer) plus custom roles over 24 fine-grained permissions (incl. PHI-gated medical visibility); gated controls are hidden, never greyed out
+- **RBAC** — three seeded system roles (Admin, Trainer, Viewer) plus custom roles over 28 fine-grained permissions (incl. learning portal and PHI-gated medical visibility); gated controls are hidden, never greyed out
+- **Staff profile** — separate **Account** and **Password** cards plus read-only **Role & access** and **Session** cards
 - **Audit log** — every state-changing admin action logged, with retention pruning
 - **Dual-mode database** — PostgreSQL server or embedded PGlite; one schema, one migration set, a single environment variable to switch
-- **Scheduler** — built-in 5-minute job runner (reminders, pruning, orphan-file sweep) or trigger it externally via a secured cron endpoint
+- **Scheduler** — built-in 5-minute job runner (sessions, invoices, holds, campaigns, reminders, pruning, orphan-file sweep) or trigger it externally via a secured cron endpoint

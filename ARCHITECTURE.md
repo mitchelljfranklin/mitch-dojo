@@ -27,12 +27,12 @@ principles:
 | 0 | Scaffold: auth, RBAC, settings, audit, scheduler, storage, email, dual-mode DB, Docker, CI, docs | Done |
 | 1 | **Students & locations**: Location CRUD + student↔location assignment (multi-location, primary/home dojo), student CRUD, search, CSV import/export, photo + attachments | Done |
 | 2 | **Classes & schedule**: Trainer roster (optional User account link), courses (required locationId — one location per class), recurring weekly training times, generated sessions, weekly timetable view | Done |
-| 3 | **Attendance & QR check-in**: session attendance sheets (Present/Late/Excused/Absent), bulk mark-all, public per-location QR check-in pages (no-login, revocable token), student attendance history | Done |
+| 3 | **Attendance & QR check-in**: session attendance sheets (Present/Late/Excused/Absent), bulk mark-all, session notes, public per-location QR check-in pages (no-login, explicit revocable token, kiosk undo + staff-mark protection), attendance browser with presets and needs-marking filter, student attendance history | Done |
 | 4 | **Belts & gradings**: per-discipline belt ladders, student promotion history (denormalised), cumulative attendance-based eligibility with instructor override | Done |
 | 5 | **Historical attendance & belt-history import**: per-student backfill sheet, attendance CSV import (creates missing past sessions, idempotent), belt-history CSV import (belts must exist first) | Done |
 | 5b | **Disciplines & global belt ranks**: Discipline entity, belt ladders per discipline (not per course), student rank global across all locations teaching that discipline, cumulative eligibility counts all courses of the discipline combined | Done |
 | 6 | Memberships & payments: plan builder, enrollments, invoices + manual payments, overdue tracking | Done |
-| 7 | **Communication**: scheduler-driven reminders (class / payment / birthday) with editable templates and toggles in Admin, student→guardian recipient fallback, once-per-period dedup via NotificationLog | Done |
+| 7 | **Communication**: scheduler-driven reminders (class / payment / birthday / trial follow-up / agreement / verification expiry) with editable templates and toggles in Admin, bulk campaigns with saved drafts, student→guardian recipient fallback, once-per-period dedup via NotificationLog | Done |
 | 8 | **Analytics**: dedicated page — overview counters, weekly attendance trend with location filter, monthly recorded-revenue chart, at-risk retention list, members per location. Invoices may carry an optional location for per-location revenue; recurring invoices stay school-wide and count only towards "All locations" | Done |
 | 9 | **Trials & leads**: dedicated trial pipeline (New → Contacted → First class → Converted/Lost) with stage actions and conversion stats; open public `/book` page (rate-limited, honeypot) that creates a TRIAL student with a chosen class; scheduler trial follow-up emails with editable template | Done |
 | 10 | **Member portal**: staff-emailed magic links (hashed tokens, 30-day expiry, student → guardian fallback); read-only `/portal` — progress + belts, upcoming classes, recent attendance, invoices/balance; expired-token cron pruning | Done |
@@ -105,9 +105,9 @@ its own belt ladder and grading criteria.
 | Auth | Auth.js (NextAuth v5) | ^5 | JWT sessions, credentials provider |
 | UI | Tailwind CSS 4 + shadcn/ui | — | Design tokens, accessible primitives |
 | i18n | next-intl | ^4 | Cookie-based locale (12 languages) |
-| Charts | recharts | ^3 | Dashboards (later phase) |
-| Email | Nodemailer + React Email | — | SMTP delivery, templates |
-| PDF | @react-pdf/renderer | ^4 | Reports (later phase) |
+| Charts | recharts | ^3 | Dashboard and analytics charts |
+| Email | Nodemailer + React Email | — | SMTP delivery, templates, campaigns |
+| PDF | @react-pdf/renderer | ^4 | Invoices, report cards, attendance sheets, agreements, grading candidate lists/certificates |
 | Tests | Vitest + Playwright | — | Unit/integration + e2e |
 | Deploy | Docker Compose | — | Self-hosted app (+ DB) |
 
@@ -157,9 +157,20 @@ Trainer (0..1 User link) ──< Course
 Discipline ──< BeltRangeEntry (ladder per discipline)
 Discipline ──< Course (required disciplineId)
 Course ──< TrainingTime (weekly recurring slot)
-Course ──< ClassSession (generated, location denormalised at generation time)
+Course ──< ClassSession (generated; location denormalised at generation time;
+           optional notes; cancelledByBreakId links calendar-break cancellations)
 Location ──< Course ──< ClassSession ──< Attendance >── Student
 Location ──< StudentLocation >── Student
+Location ──< CalendarBreak (optional locationId null = all locations)
+
+Discipline ──< GradingEvent (date, optional time, optional location, notes,
+  OPEN/CLOSED) ──< GradingEventStudent >── Student (outcome PENDING/PROMOTED/ABSENT;
+  targetBeltRangeEntry)
+EmailCampaign (CampaignStatus QUEUED/SENDING/SENT/DRAFT; recipients Json,
+  updated per-recipient status)
+Incident (occurredAt date/time, severity, status OPEN/CLOSED, closingNote,
+  closedAt, optional student/location)
+TrainerVerification (school-defined expiry type, optional documentKey)
 
 Discipline ──< BeltRangeEntry ──< StudentBelt >── Student
   (beltRangeEntryId FK, beltName/colourHex denormalised;
@@ -272,7 +283,10 @@ reorganisations. Disciplines with courses cannot be deleted.
 `(courseId, date, startTime)` unique constraint makes generation idempotent.
 Session `locationId` is a copy taken at generation time so attendance history
 survives a course later moving locations. Cancelling a session flips its
-`SessionStatus` to `CANCELLED` (kept, not deleted).
+`SessionStatus` to `CANCELLED` (kept, not deleted); calendar-break cancellations
+also record `cancelledByBreakId`. An optional `notes` field on `ClassSession`
+holds the session note saved with the attendance sheet (max 1000 characters) and
+is printed on the attendance PDF.
 
 Attendance: one `Attendance` row per (session, student) with status
 `PRESENT/LATE/EXCUSED/ABSENT` and `source` `MANUAL` or `CHECKIN`. Staff saves
@@ -288,31 +302,54 @@ for belt eligibility and later retention analytics.
 
 ### Historical import (Phase 5)
 
-Migrating schools bring history in three ways:
+Migrating schools bring history in five ways: per-student backfill plus four
+CSV imports (students, attendance history, belt history, enrollments), all
+sharing the 3-step Upload → Validation preview → Import result wizard:
 
 1. **Per-student backfill** — "Add past attendance" sheet on the student
    record: course, date, status. Creates missing past sessions automatically.
-2. **Attendance CSV import** — long format (`Date, Course, Email/Names,
-   Status`), creates missing past sessions, idempotent (already-recorded
-   rows skipped), row-level errors for unknown courses/students.
-3. **Belt history CSV import** — per-discipline (ladder must exist first),
+2. **Students CSV import** — creates missing students; duplicates (existing
+   email, or same name at the same location for blank-email rows) are skipped,
+   never updated.
+3. **Attendance CSV import** — long format
+   (`Date,Course,Email,FirstName,LastName,Status`; student matched by email or
+   name, no semicolon splitting), creates missing past sessions, idempotent
+   (already-recorded rows skipped), row-level errors for unknown
+   courses/students.
+4. **Belt history CSV import** — per-discipline (ladder must exist first),
    creates backdated `StudentBelt` rows, same-day duplicates skipped.
+5. **Enrollment CSV import** — matches students and existing plans, blank start
+   dates default to today, invalid non-blank dates are row errors, and active
+   duplicates are skipped.
+
+Each preview reports valid/error/duplicate rows with CSV row numbers, and the
+server re-validates on commit.
 
 ### Communication (Phase 7)
 
-The scheduler sends three reminder types every tick, each individually
-toggleable in Admin → Communication; subject/body templates and the
-sample-send live on Admin → Templates:
+The scheduler sends six reminder types every tick, each individually
+toggleable in Admin → Communication; subject/body templates, the sample-send,
+and bulk campaign management live under Admin → Email/Templates/Campaigns:
 
 - **Class reminders** — to ACTIVE/TRIAL students at the session's location
   who train the course's discipline (the check-in population), inside a
   configurable hours-before window.
 - **Payment reminders** — once per invoice when it enters the due-soon
   window (days before due), and once more after a configurable number of
-  days overdue.
-- **Birthday emails** — on the day (Feb 29 birthdays only in leap years).
+  days overdue; manual reminders use their own `payment-manual:` log keys.
+- **Birthday emails** — on the day (Feb 29 birthdays only in leap years);
+  staff can also send a birthday wish from the Reports celebrations tab.
 - **Trial follow-ups** — one email per open trial once it has sat in the
   pipeline past a configurable number of days without converting (Phase 9).
+- **Agreement reminders** — once per student per unsigned or out-of-date
+  document version; failed scheduler attempts retry up to three attempts.
+- **Verification reminders** — per trainer for expiring/expired required
+  credentials inside the configurable window, repeating weekly until renewed
+  and falling back to configured staff recipients.
+
+Queued email campaigns (`EmailCampaign` statuses `QUEUED`/`SENDING`/`SENT`)
+are drained in batches by the scheduler; **`DRAFT`** campaigns are stored but
+excluded until queued.
 
 Recipients: student email, falling back to the guardian; skipped when
 neither exists. Every send writes a `NotificationLog` row whose dedup key
@@ -323,8 +360,9 @@ unconfigured so dedup keys are never burned by failed configuration.
 Key relationships follow mitch-risk conventions: user deletion preserves
 history via `SetNull` ("Deleted user"); delete cascades are explicit and
 per-model. Deleting a student removes their photo and attachments from
-storage; the orphan sweep collects `students.photoKey`,
-`attachments.storageKey`, and the brand logo as referenced keys.
+storage; the orphan sweep collects the light/dark brand logos,
+`students.photoKey`, `attachments.storageKey`, trainer-verification document
+keys, and learning-asset storage keys as referenced keys.
 
 ## 5.1 Identity & Access
 
@@ -337,11 +375,11 @@ storage; the orphan sweep collects `students.photoKey`,
   `sso.autoProvisionRoleId`, Viewer fallback), allowed-domain restriction
   enforced server-side, single-use break-glass URLs restore local sign-in in
   SSO-only mode (see `lib/break-glass.ts` for the anti-lock-out rules).
-- **RBAC:** permission catalog in `lib/permissions.ts` (students, locations,
-  classes, attendance, belts, memberships, communications, administration,
-  profile), three seeded system roles (**Admin** — all keys, **Trainer** —
-  floor operations, **Viewer** - read-only). Custom roles via Admin →
-  Roles.
+- **RBAC:** 28-permission catalog in `lib/permissions.ts` (groups: students,
+  incidents, locations, classes, attendance, belts, memberships, analytics,
+  communications, learning, administration, profile), three seeded system
+  roles (**Admin** — all 28 keys, **Trainer** — 16 floor/learning-author keys,
+  **Viewer** — 8 read-only keys). Custom roles via Admin → Roles.
 - Every server action/route/page enforces `requirePermission`; the UI hides
   gated controls entirely.
 
@@ -353,7 +391,8 @@ width, booking-page copy), operations (login throttle, session timeout,
 retention, scheduler toggle), files, storage (local/S3/Azure), email (SMTP;
 password AES-256-GCM encrypted at rest), email templates, memberships,
 communications, sso (provider toggles/client IDs; secrets encrypted). Managed
-across the 18-section Admin area. Only deployment
+across the 20-section Admin area in 7 groups (Workspace, Storage, Programs,
+Email, Locations, Access & security, Platform). Only deployment
 bootstrap belongs in env (`DATABASE_URL`/`DIR`, `AUTH_SECRET`,
 `APP_ENCRYPTION_KEY`, `APP_URL`, `CRON_SECRET`, `DATA_STORAGE_PATH`,
 `TRUSTED_PROXY_COUNT`).
@@ -361,11 +400,23 @@ bootstrap belongs in env (`DATABASE_URL`/`DIR`, `AUTH_SECRET`,
 ## 7. Background Jobs
 
 `lib/scheduler.ts` (started by `instrumentation.ts`, Node runtime only, every
-5 minutes) executes `lib/cron/run-jobs.ts`: audit-log pruning, password-reset
-token pruning, email-log pruning, and the orphaned-file sweep. The sweep's
-referenced-key set is the storage-writer contract: any new storage key format
-must be registered there. External trigger: `GET /api/cron/run` with
-`x-cron-secret` (constant-time compare, rate-limited).
+5 minutes) executes `lib/cron/run-jobs.ts`:
+
+- retention/token pruning: audit-log retention, password-reset tokens, expired
+  portal tokens, expired learner invites and used/expired learner sign-in and
+  reset tokens, email-log retention;
+- the orphaned-file sweep (storage-writer contract: any new storage key format
+  must be registered there);
+- session generation two weeks ahead;
+- membership-hold auto-resume and recurring invoice generation (attendance-
+  gated plans skip cycles without trained attendance);
+- reminders: class, payment due/overdue, birthday, trial follow-up, agreement,
+  and verification expiry;
+- queued email campaign drain (batched);
+- `cron.lastRun` timestamp for Admin → Scheduling.
+
+External trigger: `GET /api/cron/run` with `x-cron-secret` (constant-time
+compare, rate-limited).
 
 ## 8. Security Architecture
 

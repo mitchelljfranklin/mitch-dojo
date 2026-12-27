@@ -19,6 +19,7 @@ The tax rate is applied at **invoice creation** and stored on the invoice (`taxC
 ## Settings screen
 
 The admin screen groups these rules into **Billing**, **Tax** and **Front-door gate** cards. A **Sample invoice preview** beside the form updates as you edit: it shows the sample plan price, tax (using the current currency, tax rate and tax label) and the due date derived from invoice due days. Consequence callouts appear when a change would turn auto-generation off or lower/disable the overdue suspension threshold compared with the saved values, and **Reset to saved** discards unsaved edits without persisting anything.
+
 ## Programme summary on the Memberships page
 
 The Memberships page opens with four figures derived from live data (visible to anyone with `memberships:view`):

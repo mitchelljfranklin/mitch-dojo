@@ -106,10 +106,11 @@ Ideal for a Raspberry Pi or a small VPS. Both modes share one schema and one mig
 - Location moves keep attendance history intact
 
 ### Attendance & QR Check-in
-- Session sheets: Present, Late, Excused, Absent — with bulk mark-all
-- Attendance browser listing every session past and upcoming with marked/trained counts
-- Printable branded attendance PDF per session
-- No-login QR check-in pages per location, secured by a revocable token
+- Session sheets: Present, Late, Excused, Absent — with bulk mark-all, live roster progress, optional **session notes** (saved and printed on the attendance PDF), and QR/manual source tags
+- Attendance browser listing every session past and upcoming with marked/trained counts, **Today / This week / Last 4 weeks / Next 7 days** presets, and a **needs marking** banner/filter
+- Printable branded attendance PDF per session (including session notes)
+- No-login QR check-in pages per location, secured by an explicit, audited, revocable token and printable QR sheet (`/print/checkin/<locationId>`)
+- Kiosk mode with guarded **2-minute Undo** for kiosk-created check-ins; the kiosk never overwrites a staff mark
 - Check-ins feed belt eligibility automatically (Present and Late both count)
 - Students with overdue invoices can be suspended from check-in automatically
 
@@ -117,9 +118,13 @@ Ideal for a Raspberry Pi or a small VPS. Both modes share one schema and one mig
 - Per-discipline belt ladders — Karate and Jujitsu students progress independently
 - Cumulative eligibility: every trained session across all courses of a discipline counts toward the next rank
 - Threshold per belt with instructor override for make-up gradings
-- **Grading events** — snapshot the eligible students, run the day, record outcomes and send invites
+- **Grading events** — snapshot the eligible students, email invitations with failed-send retry, record outcomes in bulk, guard closing while candidates are pending, and download candidate-list and promoted-certificate PDFs
 - Full promotion history that stays readable through ladder reorganisations
 - Printable student report card (rank, training summary, balance) for parents
+
+### CSV Imports
+- Shared **3-step import wizard** (Upload → Validation preview → Import result) for students, attendance history, belt history, and enrollments
+- Row-numbered validation previews with valid/error/duplicate counts, downloadable CSV templates, idempotent commit, and a Created/Skipped/Duplicates/Failed summary
 
 ### Memberships & Payments
 - Plan builder with billing periods and pricing
@@ -127,14 +132,17 @@ Ideal for a Raspberry Pi or a small VPS. Both modes share one schema and one mig
 - Configurable **tax / GST** rate on new invoices, captured at issue time
 - Membership **hold** (pause/resume) with an optional auto-resume date
 - Manual payment recording (cash, transfer, terminal) with partial payments and full history
-- **Bulk payment** — select several open invoices and settle them in one pass
-- Bulk **enrollment CSV import** matching students and plans
+- **Bulk payment** — select several open invoices and settle them in one pass; the same selection bar sends **bulk reminders**
+- Single-invoice **Send reminder** action with its own audit/log namespace that never consumes automatic reminder keys
+- Accessible segmented payment-method radios; bank transfers require a reference
+- Bulk **enrollment CSV import** matching students and plans (through the shared 3-step preview wizard)
+- Membership summary strip (Est. MRR, active members, paused holds, outstanding) and next-billing-run card
 - Printable branded invoice PDF; overdue tracking with configurable windows and automatic check-in suspension
 
 ### Communication
-- Scheduler-driven reminders: upcoming class, payment due/overdue, birthdays, trial follow-ups, agreement reminders
+- Scheduler-driven reminders: upcoming class, payment due/overdue, birthdays, trial follow-ups, agreement reminders, and trainer-verification expiry reminders
 - Every reminder individually toggleable with its own timing window
-- **Bulk email campaigns** to an audience (all/location/discipline/course/overdue), queued and drained by the scheduler
+- **Bulk email campaigns** to an audience (all/location/discipline/course/overdue), with recipient-list chips/validation, **saved drafts** (queued later), and scheduler-drained delivery
 - Editable subject/body templates with tokens and a sample-send to test delivery
 - Email log with statuses, failure errors, and one-click retry
 
@@ -148,19 +156,22 @@ Ideal for a Raspberry Pi or a small VPS. Both modes share one schema and one mig
 - Staff-emailed magic links (hashed tokens, 30-day expiry); single-student or whole-household links
 - Invite-only learner accounts with local passwords, SSO, and one-time email sign-in links; guardian household accounts; separate learner sessions
 - Rank-gated curriculum pages with a managed menu; locked and hidden pages; private images
+- Staff page **Preview** as a selected student with **Why visible?** explanations and **Try other states**; learner **Previous / Next** navigation between visible unlocked pages in menu order
 - Optional unlisted YouTube video per page, including embeds placed anywhere in the body (privacy-enhanced; no self-hosted media), per-student access grants, center/text-colour layout directives, menu-health checks, and unused-image cleanup
 - **Class schedule** page with the learner's weekly timetable, upcoming classes, and an `.ics` download, derived from their disciplines and locations
-- Progress and belts, upcoming classes, recent attendance, invoices and balance
+- Portal leads with **Next class** and a **Needs attention** checklist (documents, balance, missing contact details), plus progress and belts, upcoming classes, recent attendance, invoices and balance
+- Household child switcher remembers the **last child viewed** in a cookie (`?child=` always wins)
 - Documents & consent — members read and digitally sign the school's agreements
 - **Self-service**: update their own contact details and email preferences (audit-logged)
 - **Downloads**: their own invoice and agreement PDFs (signed agreements download as the signed copy), plus an `.ics` calendar of upcoming classes
 - Student → guardian recipient fallback for links and all communications
 
 ### Analytics & Reports
+- **Range presets** (30 days / 90 days / 12 months) and location scope driving KPI cards, charts, at-risk list, table, and CSV export; KPI deltas compare the previous equal-length period
 - Overview counters, weekly attendance trend with location filter, monthly recorded revenue
 - At-risk retention list surfacing students whose training has lapsed
 - Members-per-location breakdown
-- **Reports**: per-student attendance rate, birthdays & training anniversaries, revenue by plan with an estimated monthly recurring revenue — each exportable to CSV
+- **Reports**: URL tabs **Attendance / Revenue / Celebrations** with counts, window and location filters, print-friendly output that hides navigation/actions, CSV exports, per-student attendance rate, birthdays & training anniversaries (with birthday wishes), revenue by plan with estimated monthly recurring revenue, and an **Outstanding balance** card
 
 ### Compliance
 - Health & medical section on the student record (medications, conditions, injuries), permission-gated as PHI
@@ -228,7 +239,10 @@ Mitch‑Dojo is designed to run as **your school's platform**, not ours. Brandin
 - Private vulnerability reporting and a documented [security policy](SECURITY.md)
 
 ### Platform
-- Built-in 5-minute scheduler (reminders, invoices, pruning, orphan-file sweep) or external trigger via a secured endpoint
+- **Admin home** (`/admin`): permission-filtered directory with search, live status hints, setup checklist, health summary, and recent activity; **Health** page with diagnostics and copyable support details
+- **Global navigation**: header **Create** menu, `Ctrl/⌘+K` / `?` command palette for pages, admin sections, and create actions, plus single-key shortcuts **S / C / P / I** that are ignored while typing or when a dialog/sheet is open
+- **Staff profile**: split Account and Password cards plus read-only Role & access and Session cards
+- Built-in 5-minute scheduler (session/invoice generation, hold auto-resume, reminders, campaign drain, token/log pruning, orphan-file sweep) or external trigger via a secured endpoint
 - Dual-mode database: PostgreSQL server or embedded PGlite — one schema, one migration set
 - DB-backed settings for everything runtime-configurable; no file edits after deploy
 - Two deployment modes with Docker Compose (app + Postgres, or single embedded container)

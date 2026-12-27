@@ -1,6 +1,6 @@
 # Importing History
 
-Migrating schools bring their history in three ways. All imports are **idempotent** — re-running them never duplicates records — and report row-level errors rather than guessing.
+Migrating schools bring their history through **four CSV imports (students, attendance history, belt history, enrollments) plus the per-student backfill sheet**. All imports are **idempotent** — re-running them never duplicates records — and report row-level errors rather than guessing.
 
 ## Shared 3-step import wizard (students, attendance, belt history, enrollments)
 
@@ -19,16 +19,17 @@ For one-off gaps: on a student's page, use **Add past attendance**. Pick the cou
 Bulk-import past attendance. Long format — one row per student per session:
 
 ```csv
-Date, Course, Email, Status
-2024-02-05, Kids Karate, jane@example.com, PRESENT
-2024-02-05, Kids Karate, "Sam Carter; Alex Kim", LATE
+Date,Course,Email,FirstName,LastName,Status
+2024-02-05,Kids Karate,jane@example.com,Jane,Doe,PRESENT
+2024-02-05,Kids Karate,,Sam,Carter,LATE
 ```
 
 - **Course** must match an existing course name.
-- **Student** by email, or multiple names separated by `;` (matched by name).
-- **Status** is `PRESENT`, `LATE`, `EXCUSED`, or `ABSENT`.
+- **Student** is matched by **Email**, or by **FirstName + LastName** at the course's location when no email is given. Each row is one student; there is no semicolon-separated multi-student syntax, and an ambiguous name is reported as a row error.
+- **Status** is `PRESENT`, `LATE`, `EXCUSED`, or `ABSENT` (blank defaults to `PRESENT`); an invalid status is a row error.
+- Dates must be valid and not in the future.
 - Missing past sessions are created automatically; already-recorded rows are skipped.
-- Unknown courses or students are reported as row errors — nothing is auto-created.
+- Unknown courses or students, ambiguous matches, and students not assigned to the course's location are reported as row errors — nothing is auto-created.
 
 ## 3. Belt history CSV import
 
@@ -38,6 +39,10 @@ Backfill earned belts, per discipline (the ladder must exist first). Columns: `E
 - Same-day duplicates are skipped.
 - Belts that don't exist on the discipline's ladder are row errors — create them first on the ladder page.
 
+## 4. Enrollment CSV import
+
+Bulk-enroll existing students into existing plans (`Memberships → Import`, requires `memberships:edit`). Columns: `Email, FirstName, LastName, Plan, StartDate` — see [Memberships & Payments → Importing enrollments](./memberships#importing-enrollments) for matching and duplicate rules.
+
 ## Order of operations
 
 1. Import/create **students** (CSV or one by one).
@@ -45,6 +50,7 @@ Backfill earned belts, per discipline (the ladder must exist first). Columns: `E
 3. Create **courses** (they must exist for attendance import).
 4. Import **attendance**.
 5. Import **belt history**.
+6. Import **enrollments** once plans exist.
 
 Because eligibility counts all-time attendance, importing attendance before belts means every imported session immediately counts toward promotion thresholds.
 

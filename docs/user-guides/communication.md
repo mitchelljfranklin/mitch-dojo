@@ -10,6 +10,8 @@ Scheduler-driven emails that go out on their own, plus the log that keeps you ho
 | **Payment reminder** | Once when an invoice enters the due-soon window; once more after N days overdue | On, 3 days before due / 7 days overdue |
 | **Birthday email** | On the day (Feb 29 birthdays only in leap years) | On |
 | **Trial follow-up** | One email per open trial after N days in the pipeline without converting | On, after 3 days |
+| **Agreement reminder** | One email per student per unsigned or out-of-date agreement (version-keyed) | On |
+| **Verification reminder** | One email per trainer for an expiring/expired credential, weekly until renewed (fallback staff recipients when the trainer has no email) | On, 60 days before expiry |
 
 Each type is individually toggleable with its own timing window under **Admin → Communication**. Subjects and bodies are editable under **Admin → Templates**, with a sample-send to test delivery — see [Templates](../configuration/templates).
 
@@ -37,4 +39,5 @@ Every send writes a log row whose key enforces **once-per-period** semantics: a 
 | Action | Permission |
 |---|---|
 | View email log | `audit:view` |
-| Retry sends, manage reminder settings | `settings:manage` |
+| Retry email sends | `settings:manage` |
+| Manage reminder settings, templates, and campaigns | `communications:edit` |

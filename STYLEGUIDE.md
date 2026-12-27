@@ -209,9 +209,15 @@ discipline metadata and summary facts in `meta`; put icon-led page actions in
   with row triggers; both return focus), key the inner state on open so a
   successful save reset happens when reopened, and include `SheetTitle` +
   `SheetDescription` (required).
-- Import screens: two-column layout with upload form main card + column/reference
-  guidance side rail (upload first in DOM on mobile); destructive/overwrite
-  notes use `InfoCallout`.
+- Import screens: shared `ImportWizard` with the 3-step **Upload CSV → Check
+  preview → Import result** flow above a two-column upload form + column/reference
+  guidance side rail (upload first in DOM on mobile). Preview headings say
+  **Validation preview** with total/valid/errors/duplicates counts, row numbers
+  matching CSV lines, and valid/error/duplicate status badges; extra fields stay
+  visible but locked while previewing so preview and commit match. Destructive or
+  overwrite notes use `InfoCallout`; **Download template** and cross-links to
+  other permitted imports use outline buttons; Back preserves the selected file
+  and **Import another file** resets the wizard.
 - Never disable/hide existing validation or permission checks for polish.
 
 ### 3.7 Dashboard / workspace
@@ -265,7 +271,29 @@ discipline metadata and summary facts in `meta`; put icon-led page actions in
 - Creation screens reachable from reports (e.g. new invoice) keep the same
   create-form and sheet standards.
 
-### 3.11 Public, auth, portal and learner surfaces
+### 3.11 Global navigation (Create menu, command palette, shortcuts)
+
+- `GlobalCreateMenu` in the staff header renders a permission-filtered Create
+  dropdown from `lib/create-menu-actions.ts` (New student, New trial, New class,
+  Record payment, Log incident, New household), each item icon-led with its
+  single-key shortcut shown as a `<kbd>`. It renders nothing when the role has no
+  permitted create actions. Household requires `students:view` plus
+  `students:create` or `students:edit`.
+- `KeyboardShortcuts` provides the command palette (`Ctrl/⌘+K` or `?`) using a
+  searchable listbox dialog (`aria-label`, `DialogTitle`/`DialogDescription`,
+  combobox input with `aria-activedescendant`, option buttons). Items are
+  permission-filtered from the same action source plus pages and admin
+  sections; typing filters, ↑/↓ moves, Enter opens, Esc closes, Tab moves focus
+  to the list, and empty results show a clear no-results line.
+- Single-key shortcuts **S / C / P / I** and `?` go through
+  `lib/keyboard-shortcuts.ts` (`isShortcutBlocked`, `isEditableEventTarget`,
+  `isRichTextTarget`, `hasOpenModal`): never fire while typing in
+  inputs/textareas/selects/contenteditable/role=textbox/combobox/searchbox,
+  while a dialog or alertdialog is open, or for modified, shifted, repeated or
+  composing key presses. `Ctrl/⌘+K` toggles from ordinary inputs but not from
+  the rich-text editor or an open modal.
+
+### 3.12 Public, auth, portal and learner surfaces
 
 - Public pages (`/book`, `/checkin/[token]`, `/portal`) use the branded shell,
   centered cards/sections, `PageHeader` where signed-in, clear focus and mobile
@@ -314,11 +342,36 @@ card; use an inner bordered panel or embedded table/filter in that case.
 - Native `<select>` is allowed where `e2e` `selectOption` or sentinel empty
   values require it, but wrap in `FormField` and use the shared input classes.
 - `Checkbox`/`RadioGroup` keep labelled wrappers. Inputs use token focus ring.
+- `Combobox`: searchable picker (`components/ui/combobox.tsx`) — a hidden input
+  carrying the selected id, an outline trigger button with `role="combobox"`,
+  and a filtered `Command` list inside a Popover. Use it when a picker has too
+  many options for a native select (student/plan/incident pickers); pass
+  `placeholder`, `emptyText`, and `FormField` render-prop aria props.
+- `PaymentMethodField`: accessible segmented radio group for payment method
+  (Cash, Bank transfer, Terminal, Other), using a `fieldset`/`legend` with
+  `sr-only` native radios styled by `peer-checked`/`peer-focus-visible` tile
+  labels. Used by single and bulk payment sheets; pair with a required
+  reference field for bank transfers.
+- `RecipientListField`: `FormField`-wrapped comma-separated email input that
+  parses recipients into chips (neutral badges for valid, destructive tint for
+  invalid) and surfaces an inline validation error listing invalid addresses.
+  Used for staff booking-alert and verification-fallback recipients.
 - `SubmitButton`: icon + label + spinner when pending; pass `pending={isPending}`
   for `useActionState`/`ActionForm` flows.
 - `ConfirmDialog`: rich description, `confirmLabel`, `formId`/`onConfirm`,
   controlled or triggered; `AlertDialogAction` submits the form. Never mutate
   form state on trigger; use `onConfirm`.
+
+### Import wizard
+`ImportWizard` (`components/import-wizard.tsx`) owns the shared 3-step CSV
+import flow for students, attendance, belt history, and enrollments: an ordered
+step indicator (`aria-label`), upload file field with drop-zone hint plus
+**Download template**, **Validation preview** counts and row table, then
+**Import result** counts and first errors. Pass `previewAction`, `commitAction`,
+the `sampleCsv` from `IMPORT_TEMPLATES`, `otherImports` links, and optional
+`extraFields`. It handles pending states, client-side "choose a file first"
+validation, Back before commit, and Import another file reset; server actions
+stay the authority and re-validate on commit.
 
 ### Sheets, toasts, feedback
 - Sheets: `SheetTitle` + `SheetDescription`, footer `px-0` inside padded form,
@@ -358,7 +411,7 @@ paths; dark variant optional; emails follow school default language.
 | Grading outcome | PENDING / PROMOTED / ABSENT | info / success / warning |
 | Incident severity | MINOR / MODERATE / SERIOUS | RAG green / amber / red |
 | Incident status | OPEN / CLOSED | warning / muted |
-| Campaign | QUEUED / SENDING / SENT | info / warning / success |
+| Campaign | QUEUED / SENDING / SENT / DRAFT | info / warning / success / muted |
 | Belt rank | ladder colour | neutral chip + belt dot + text |
 
 Rules: include text labels; derive overdue/at-risk in one place; use `*-text`
@@ -443,7 +496,7 @@ A screen or batch is complete only when:
 
 ## 9. Reference mock-ups
 
-`mockups/index.html` is the collated audit hub. The four target screens are:
+`mockups/index.html` is the collated audit hub. The four baseline target screens are:
 
 1. `mockups/ui-review-dashboard.html` — full dashboard + restricted role.
 2. `mockups/ui-review-students.html` — student list + two-column student
@@ -452,8 +505,12 @@ A screen or batch is complete only when:
    schedule.
 4. `mockups/ui-review-admin.html` — appearance/branding + users/roles.
 
-Treat them as the layout/polish target, not as permission to hardcode sample
-data: every widget must read real data and respect permissions + i18n.
+Round-two targets live in `mockups/improvements/index.html`, the **72-screen
+review hub** across Operations, People, Management, programs/platform, portals,
+and create/edit flows (including the shared CSV import wizard and global Create
+menu/palette). Treat them as layout/polish targets, not as permission to
+hardcode sample data: every widget must read real data and respect permissions
++ i18n.
 
 ---
 
