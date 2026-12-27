@@ -7,6 +7,8 @@ const SAVED = {
   supportEmail: "hello@sakura.test",
   defaultCountry: "AU",
   defaultLocale: "en",
+  bookingHeadline: "Book a free trial class",
+  bookingDescription: "Try a class.",
 };
 
 describe("isOrganizationFormDirty", () => {
@@ -26,6 +28,18 @@ describe("isOrganizationFormDirty", () => {
     ).toBe(true);
     expect(
       isOrganizationFormDirty(SAVED, { ...SAVED, defaultLocale: "es" }),
+    ).toBe(true);
+    expect(
+      isOrganizationFormDirty(SAVED, {
+        ...SAVED,
+        bookingHeadline: "New headline",
+      }),
+    ).toBe(true);
+    expect(
+      isOrganizationFormDirty(SAVED, {
+        ...SAVED,
+        bookingDescription: "New supporting copy",
+      }),
     ).toBe(true);
   });
 });

@@ -21,6 +21,7 @@ import { SubmitButton } from "@/components/ui/submit-button";
 import { FormField } from "@/components/ui/form-field";
 import { SectionCard } from "@/components/section-card";
 import { SettingsSection } from "@/components/settings-section";
+import { Textarea } from "@/components/ui/textarea";
 
 import { saveOrganizationSettings, type SettingsActionState } from "./actions";
 import { useActionFeedback } from "@/hooks/use-action-feedback";
@@ -75,6 +76,8 @@ function OrganizationFormInner({
     supportEmail,
     defaultCountry,
     defaultLocale,
+    bookingHeadline,
+    bookingDescription,
   };
   const [values, setValues] = useState<OrganizationFormValues>(saved);
   const [state, formAction, isPending] = useActionState(
@@ -96,7 +99,7 @@ function OrganizationFormInner({
       action={formAction}
       className="grid gap-4 lg:grid-cols-3 lg:items-start"
     >
-      <div className="min-w-0 lg:col-span-2">
+      <div className="flex min-w-0 flex-col gap-4 lg:col-span-2">
         <SettingsSection
           icon={Building2}
           title={translate("cardTitle")}
@@ -205,6 +208,48 @@ function OrganizationFormInner({
             ) : null}
           </div>
         </SettingsSection>
+
+        <SettingsSection
+          icon={Palette}
+          title={translate("booking.title")}
+          description={translate("booking.description")}
+        >
+          <div className="grid gap-4">
+            <FormField
+              label={translate("booking.headline")}
+              htmlFor="general-booking-headline"
+              helpText={translate("booking.headlineHint")}
+            >
+              <Input
+                id="general-booking-headline"
+                name="bookingHeadline"
+                dir="auto"
+                maxLength={120}
+                value={values.bookingHeadline}
+                onChange={(event) =>
+                  setField("bookingHeadline", event.target.value)
+                }
+              />
+            </FormField>
+            <FormField
+              label={translate("booking.supportingCopy")}
+              htmlFor="general-booking-description"
+              helpText={translate("booking.supportingCopyHint")}
+            >
+              <Textarea
+                id="general-booking-description"
+                name="bookingDescription"
+                dir="auto"
+                rows={3}
+                maxLength={300}
+                value={values.bookingDescription}
+                onChange={(event) =>
+                  setField("bookingDescription", event.target.value)
+                }
+              />
+            </FormField>
+          </div>
+        </SettingsSection>
       </div>
 
       <aside className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-4">
@@ -220,13 +265,14 @@ function OrganizationFormInner({
               className="mt-2 text-lg font-semibold tracking-tight"
               dir="auto"
             >
-              {bookingHeadline}
+              {values.bookingHeadline.trim() ||
+                translate("booking.defaultHeadline")}
             </h3>
             <p
               className="text-muted-foreground mt-1 text-sm break-words"
               dir="auto"
             >
-              {bookingDescription}
+              {values.bookingDescription}
             </p>
             <span className="bg-primary text-primary-foreground mt-4 inline-flex h-9 items-center rounded-md px-3 text-sm font-medium">
               {translate("preview.cta")}

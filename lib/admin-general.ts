@@ -3,6 +3,8 @@ export type OrganizationFormValues = {
   supportEmail: string;
   defaultCountry: string;
   defaultLocale: string;
+  bookingHeadline: string;
+  bookingDescription: string;
 };
 
 export function isOrganizationFormDirty(
@@ -13,6 +15,8 @@ export function isOrganizationFormDirty(
     saved.name !== current.name ||
     saved.supportEmail !== current.supportEmail ||
     saved.defaultCountry !== current.defaultCountry ||
-    saved.defaultLocale !== current.defaultLocale
+    saved.defaultLocale !== current.defaultLocale ||
+    saved.bookingHeadline !== current.bookingHeadline ||
+    saved.bookingDescription !== current.bookingDescription
   );
 }

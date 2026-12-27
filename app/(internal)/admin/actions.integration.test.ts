@@ -12,11 +12,14 @@ import { prisma } from "@/lib/prisma";
 import { PERMISSIONS } from "@/lib/permissions";
 import {
   getAppearanceSettings,
+  getOrganizationSettings,
   updateAppearanceSettings,
+  updateOrganizationSettings,
 } from "@/lib/settings";
 import {
   appearanceSettingsSchema,
   type AppearanceSettings,
+  type OrganizationSettings,
 } from "@/lib/settings/schema";
 import { storage } from "@/lib/storage";
 
@@ -33,12 +36,14 @@ vi.mock("@/lib/auth", () => ({
   getCurrentUser: async () => ({ id: mocks.userId }),
 }));
 
-const { saveAppearanceSettings } = await import("./actions");
+const { saveAppearanceSettings, saveOrganizationSettings } =
+  await import("./actions");
 
 const hasTestDatabase = Boolean(process.env.TEST_DATABASE_URL);
 const suffix = Date.now().toString(36);
 
 let originalAppearance: AppearanceSettings;
+let originalOrganization: OrganizationSettings;
 let deleteSpy: ReturnType<typeof vi.spyOn>;
 
 async function readStoredAppearance(): Promise<AppearanceSettings> {
@@ -58,9 +63,28 @@ function resetForm(): FormData {
   return form;
 }
 
+function appearanceForm(overrides: Record<string, string> = {}): FormData {
+  const values: Record<string, string> = {
+    primaryHex: "#123456",
+    secondaryHex: "#654321",
+    borderRadius: "6",
+    pageWidth: "wide",
+    emailLogoVariant: "primary",
+    bookingHeadline: "Join us on the mats",
+    bookingDescription: "Free trial classes all week.",
+    ...overrides,
+  };
+  const form = new FormData();
+  for (const [key, value] of Object.entries(values)) {
+    form.append(key, value);
+  }
+  return form;
+}
+
 beforeAll(async () => {
   if (!hasTestDatabase) return;
   originalAppearance = await getAppearanceSettings();
+  originalOrganization = await getOrganizationSettings();
   const role = await prisma.role.create({
     data: {
       name: `Appearance Test ${suffix}`,
@@ -84,6 +108,7 @@ beforeAll(async () => {
 afterEach(async () => {
   if (!hasTestDatabase) return;
   await updateAppearanceSettings(originalAppearance);
+  await updateOrganizationSettings(originalOrganization);
   deleteSpy.mockClear();
 });
 
@@ -91,6 +116,7 @@ afterAll(async () => {
   if (!hasTestDatabase) return;
   vi.restoreAllMocks();
   await updateAppearanceSettings(originalAppearance);
+  await updateOrganizationSettings(originalOrganization);
   await prisma.auditLog.deleteMany({ where: { userId: mocks.userId } });
   await prisma.user
     .deleteMany({ where: { id: mocks.userId } })
@@ -155,3 +181,79 @@ describe.skipIf(!hasTestDatabase)("saveAppearanceSettings reset", () => {
     expect(deleteSpy).not.toHaveBeenCalled();
   });
 });
+
+describe.skipIf(!hasTestDatabase)("saveAppearanceSettings colours", () => {
+  it("round-trips custom primary and secondary colours without wiping them", async () => {
+    const first = await saveAppearanceSettings(undefined, appearanceForm());
+    expect(first).toMatchObject({ ok: true });
+    const stored = await readStoredAppearance();
+    expect(stored.primaryHex).toBe("#123456");
+    expect(stored.secondaryHex).toBe("#654321");
+
+    // A later save with the same colour inputs must keep them intact.
+    const second = await saveAppearanceSettings(
+      undefined,
+      appearanceForm({ borderRadius: "8", primaryHex: "#22c55e" }),
+    );
+    expect(second).toMatchObject({ ok: true });
+    const afterSecond = await readStoredAppearance();
+    expect(afterSecond.primaryHex).toBe("#22c55e");
+    expect(afterSecond.secondaryHex).toBe("#654321");
+    expect(afterSecond.borderRadius).toBe(8);
+  });
+
+  it("stores empty colour inputs as the built-in theme default", async () => {
+    await saveAppearanceSettings(
+      undefined,
+      appearanceForm({ primaryHex: "", secondaryHex: "" }),
+    );
+    const stored = await readStoredAppearance();
+    expect(stored.primaryHex).toBe("");
+    expect(stored.secondaryHex).toBe("");
+  });
+});
+
+describe.skipIf(!hasTestDatabase)(
+  "saveOrganizationSettings booking copy",
+  () => {
+    it("updates appearance booking copy while preserving branding and auditing it", async () => {
+      await updateAppearanceSettings({
+        ...originalAppearance,
+        primaryHex: "#123456",
+        logoKey: `org-logo-${suffix}.png`,
+        bookingHeadline: "Old headline",
+        bookingDescription: "Old description",
+      });
+
+      const form = new FormData();
+      form.append("name", `School ${suffix}`);
+      form.append("supportEmail", `hello-${suffix}@example.test`);
+      form.append("defaultCountry", "AU");
+      form.append("defaultLocale", "en");
+      form.append("bookingHeadline", "New booking headline");
+      form.append("bookingDescription", "New supporting copy");
+
+      const result = await saveOrganizationSettings(undefined, form);
+      expect(result).toMatchObject({ ok: true });
+
+      const organization = await getOrganizationSettings();
+      expect(organization.name).toBe(`School ${suffix}`);
+      const appearance = await readStoredAppearance();
+      expect(appearance.bookingHeadline).toBe("New booking headline");
+      expect(appearance.bookingDescription).toBe("New supporting copy");
+      expect(appearance.primaryHex).toBe("#123456");
+      expect(appearance.logoKey).toBe(`org-logo-${suffix}.png`);
+      expect(deleteSpy).not.toHaveBeenCalled();
+
+      const appearanceAudit = await prisma.auditLog.findFirst({
+        where: {
+          userId: mocks.userId,
+          entityType: "Setting",
+          entityId: "appearance",
+        },
+        orderBy: { createdAt: "desc" },
+      });
+      expect(appearanceAudit).not.toBeNull();
+    });
+  },
+);

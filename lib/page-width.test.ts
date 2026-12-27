@@ -30,14 +30,11 @@ describe("resolvePageWidth", () => {
     expect(resolvePageWidth("constrained", "/students/123")).toBe("wide");
   });
 
-  it("keeps the learner portal constrained", () => {
+  it("locks the learner portal to constrained regardless of the setting", () => {
     expect(resolvePageWidth("constrained", "/learn")).toBe("constrained");
-    expect(resolvePageWidth("constrained", "/learn/schedule")).toBe(
-      "constrained",
-    );
-    expect(resolvePageWidth("constrained", "/learn/some-slug")).toBe(
-      "constrained",
-    );
+    expect(resolvePageWidth("wide", "/learn")).toBe("constrained");
+    expect(resolvePageWidth("full", "/learn/schedule")).toBe("constrained");
+    expect(resolvePageWidth("full", "/learn/some-slug")).toBe("constrained");
   });
 
   it("does not over-widen a non-prefixed admin route", () => {

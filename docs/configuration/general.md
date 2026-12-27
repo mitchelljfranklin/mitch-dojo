@@ -13,13 +13,13 @@ Organization identity — the name everything else picks up.
 
 ## Live booking preview and save state
 
-The General page is a two-column workspace: the organization settings form sits beside a **Booking preview** rail that reflects the current organization name as you type, together with the saved booking headline and description from [Appearance](./appearance) (booking copy stays edited on Appearance). The form tracks dirty state — an **Unsaved changes** badge appears in the section header and a sticky bar at the bottom of the page shows **Reset** (restore the saved values) and **Save**. Inline help text and placeholders show examples for the organization name and support email. Quick links on the rail jump to Appearance (when you have `settings:manage`) and Locations (when you have `locations:edit`).
+The General page is a two-column workspace: the organization settings and **Public booking page** copy sit beside a **Booking preview** rail that updates live as you edit the school name, **Booking headline** (up to 120 characters), and **Supporting copy** (up to 300 characters). The booking copy is backed by the same appearance settings as [Appearance](./appearance); saving here updates those settings and records an appearance audit entry without touching logos, colours, or layout. The form tracks dirty state — an **Unsaved changes** badge appears in the section header and a sticky bar at the bottom of the page shows **Reset** (restore the saved values) and **Save**. Inline help text and placeholders show examples for the organization name, support email, and booking copy limits. Quick links on the rail jump to Appearance (when you have `settings:manage`) and Locations (when you have `locations:edit`).
 
 ## Why the org name matters
 
 Change the organization name here and it propagates everywhere: sidebar, browser titles, the [booking page](../user-guides/trials), the [member portal](../user-guides/member-portal), check-in screens, PDFs, and every email via the `{{appName}}` token. One place, no hunting.
 
-For logos, colours, layout, and booking-page copy, continue to [Appearance & branding](./appearance). The email From name/address is separate — set it under [Email](./email).
+For logos, colours, and layout, continue to [Appearance & branding](./appearance). Booking-page copy can be edited on either General or Appearance; both write the same appearance settings. The email From name/address is separate — set it under [Email](./email).
 
 ## Default language
 

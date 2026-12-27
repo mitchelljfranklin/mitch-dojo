@@ -7,6 +7,7 @@ import {
   useState,
   type CSSProperties,
 } from "react";
+import { flushSync } from "react-dom";
 import { useFormatter, useTranslations } from "next-intl";
 import {
   CalendarDays,
@@ -68,8 +69,17 @@ const PREVIEW_WIDTH_CLASS: Record<PageWidthValue, string> = {
   full: "max-w-full",
 };
 
-function normalizeHex(value: string): string {
-  return /^#[0-9a-fA-F]{6}$/.test(value) ? value : "#0a0a0a";
+// The schema stores "" for "use the built-in theme token". The colour input
+// needs a concrete hex, so previews fall back to the closest neutral default.
+const DEFAULT_PRIMARY_HEX = "#0a0a0a";
+const DEFAULT_SECONDARY_HEX = "#f5f5f5";
+
+function isHexColor(value: string): boolean {
+  return /^#[0-9a-fA-F]{6}$/.test(value);
+}
+
+function normalizeHex(value: string, fallback = DEFAULT_PRIMARY_HEX): string {
+  return isHexColor(value) ? value : fallback;
 }
 
 function ColorField({
@@ -96,13 +106,15 @@ function ColorField({
           <input
             type="color"
             aria-label={label}
-            value={normalizeHex(value)}
+            value={normalizeHex(value, defaultHex)}
             onChange={(event) => onChange(event.target.value)}
             className="border-input bg-background h-9 w-14 cursor-pointer rounded-md border p-1"
           />
           <Input
             {...controlProps}
+            name={name}
             value={value}
+            placeholder={defaultHex}
             onChange={(event) => onChange(event.target.value)}
             className="w-32 font-mono"
           />
@@ -110,7 +122,7 @@ function ColorField({
             type="button"
             variant="secondary"
             size="sm"
-            onClick={() => onChange(defaultHex)}
+            onClick={() => onChange("")}
           >
             <RotateCcw aria-hidden="true" className="size-4" />
             {translate("colors.reset")}
@@ -184,10 +196,10 @@ function AppearanceFormInner({
     emailLogoVariant === "dark" && hasLogoDark ? "dark" : "primary";
 
   const [previewMode, setPreviewMode] = useState<"light" | "dark">("light");
-  const [primaryColor, setPrimaryColor] = useState(primaryHex || "#0a0a0a");
-  const [secondaryColor, setSecondaryColor] = useState(
-    secondaryHex || "#f5f5f5",
-  );
+  // Keep the raw stored override ("" = built-in theme token) so the dirty
+  // check and the Reset button match the schema defaults exactly.
+  const [primaryColor, setPrimaryColor] = useState(primaryHex);
+  const [secondaryColor, setSecondaryColor] = useState(secondaryHex);
   const [radiusValue, setRadiusValue] = useState(String(borderRadius));
   const [widthValue, setWidthValue] = useState<PageWidthValue>(savedWidth);
   const [emailVariantValue, setEmailVariantValue] = useState(savedEmailVariant);
@@ -197,12 +209,13 @@ function AppearanceFormInner({
     useState(bookingDescription);
   const [removeLogo, setRemoveLogo] = useState(false);
   const [removeLogoDark, setRemoveLogoDark] = useState(false);
+  const [resetToDefaults, setResetToDefaults] = useState(false);
   const [newLogoSelected, setNewLogoSelected] = useState(false);
   const [newLogoDarkSelected, setNewLogoDarkSelected] = useState(false);
 
   const dirty =
-    primaryColor !== (primaryHex || "#0a0a0a") ||
-    secondaryColor !== (secondaryHex || "#f5f5f5") ||
+    primaryColor !== primaryHex ||
+    secondaryColor !== secondaryHex ||
     radiusValue !== String(borderRadius) ||
     widthValue !== savedWidth ||
     emailVariantValue !== savedEmailVariant ||
@@ -210,12 +223,28 @@ function AppearanceFormInner({
     bookingDescriptionValue !== bookingDescription ||
     removeLogo ||
     removeLogoDark ||
+    resetToDefaults ||
     newLogoSelected ||
     newLogoDarkSelected;
 
+  // The browser builds FormData before this handler runs, so the removal/reset
+  // flags and file selections are captured in the submitted payload. Clear
+  // them immediately afterwards so a failed save never leaves stale flags
+  // attached to the next attempt.
+  function handleSubmit(formData: FormData) {
+    setRemoveLogo(false);
+    setRemoveLogoDark(false);
+    setResetToDefaults(false);
+    setNewLogoSelected(false);
+    setNewLogoDarkSelected(false);
+    if (logoFileRef.current) logoFileRef.current.value = "";
+    if (logoDarkFileRef.current) logoDarkFileRef.current.value = "";
+    action(formData);
+  }
+
   function resetToSaved() {
-    setPrimaryColor(primaryHex || "#0a0a0a");
-    setSecondaryColor(secondaryHex || "#f5f5f5");
+    setPrimaryColor(primaryHex);
+    setSecondaryColor(secondaryHex);
     setRadiusValue(String(borderRadius));
     setWidthValue(savedWidth);
     setEmailVariantValue(savedEmailVariant);
@@ -223,6 +252,7 @@ function AppearanceFormInner({
     setBookingDescriptionValue(bookingDescription);
     setRemoveLogo(false);
     setRemoveLogoDark(false);
+    setResetToDefaults(false);
     setNewLogoSelected(false);
     setNewLogoDarkSelected(false);
     if (logoFileRef.current) logoFileRef.current.value = "";
@@ -239,10 +269,8 @@ function AppearanceFormInner({
     setRadiusValue(String(Math.min(16, Math.max(0, parsed))));
   }
 
-  const previewPrimary = normalizeHex(primaryColor);
-  const previewSecondary = /^#[0-9a-fA-F]{6}$/.test(secondaryColor)
-    ? secondaryColor
-    : "#f5f5f5";
+  const previewPrimary = normalizeHex(primaryColor, DEFAULT_PRIMARY_HEX);
+  const previewSecondary = normalizeHex(secondaryColor, DEFAULT_SECONDARY_HEX);
   const previewRadius = Math.min(
     16,
     Math.max(0, Number.parseInt(radiusValue, 10) || 0),
@@ -316,25 +344,20 @@ function AppearanceFormInner({
   ];
 
   return (
-    <form id="appearance-form" action={action} className="flex flex-col gap-6">
-      <input
-        id="removeLogoInput"
-        name="removeLogo"
-        type="hidden"
-        defaultValue="false"
-      />
-      <input
-        id="removeLogoDarkInput"
-        name="removeLogoDark"
-        type="hidden"
-        defaultValue="false"
-      />
-      <input
-        id="resetAppearanceInput"
-        name="resetToDefaults"
-        type="hidden"
-        value="false"
-      />
+    <form
+      id="appearance-form"
+      action={handleSubmit}
+      className="flex flex-col gap-6"
+    >
+      {removeLogo ? (
+        <input name="removeLogo" type="hidden" value="true" />
+      ) : null}
+      {removeLogoDark ? (
+        <input name="removeLogoDark" type="hidden" value="true" />
+      ) : null}
+      {resetToDefaults ? (
+        <input name="resetToDefaults" type="hidden" value="true" />
+      ) : null}
 
       <PageHeader
         icon={Palette}
@@ -372,10 +395,7 @@ function AppearanceFormInner({
             confirmLabel={translate("resetConfirm")}
             formId="appearance-form"
             onConfirm={() => {
-              const input = document.getElementById(
-                "resetAppearanceInput",
-              ) as HTMLInputElement | null;
-              if (input) input.value = "true";
+              flushSync(() => setResetToDefaults(true));
             }}
           >
             <Button type="button" variant="outline" size="sm">
@@ -439,11 +459,7 @@ function AppearanceFormInner({
                         confirmLabel={translate("logo.confirmRemove")}
                         formId="appearance-form"
                         onConfirm={() => {
-                          const input = document.getElementById(
-                            "removeLogoInput",
-                          ) as HTMLInputElement | null;
-                          if (input) input.value = "true";
-                          setRemoveLogo(true);
+                          flushSync(() => setRemoveLogo(true));
                         }}
                       >
                         <Button
@@ -501,11 +517,7 @@ function AppearanceFormInner({
                         confirmLabel={translate("logoDark.confirmRemove")}
                         formId="appearance-form"
                         onConfirm={() => {
-                          const input = document.getElementById(
-                            "removeLogoDarkInput",
-                          ) as HTMLInputElement | null;
-                          if (input) input.value = "true";
-                          setRemoveLogoDark(true);
+                          flushSync(() => setRemoveLogoDark(true));
                         }}
                       >
                         <Button

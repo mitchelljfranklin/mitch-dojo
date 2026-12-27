@@ -26,20 +26,20 @@ A custom domain is configured at the **deployment** layer, not here: point the h
 | **Logo (dark backgrounds)** | none | Optional light/white knockout version; shown automatically on dark-mode surfaces |
 | **Email logo** | Primary | Primary logo, or the dark logo on a dark plate; the dark option is available once a dark logo exists |
 | **Corner radius** | 10 (0–16) | UI roundness, from sharp to soft |
-| **Page width** | constrained | `constrained` (72rem), `wide` (96rem), or `full`; chosen from three cards with descriptions and applied to the staff content area (the dashboard and analytics are always full-width; dense lists are at least wide) |
+| **Page width** | constrained | `constrained` (72rem), `wide` (96rem), or `full`; chosen from three cards with descriptions and applied to the staff content area (the dashboard and analytics are always full-width; dense lists are at least wide; the learner portal `/learn` is locked to constrained at `max-w-6xl` by its layout) |
 | **Booking headline** | "Book a free trial class" | Up to 120 characters; shown at the top of `/book` |
 | **Booking description** | "Try a class - no experience needed, all ages welcome." | Up to 300 characters; the organization name sits above it automatically |
 
 ## Colour and theme behaviour
 
-The Appearance page uses a two-column workspace: Branding, Layout, Email logo and Booking copy sections on the left, and a **Live brand preview**, **Booking page preview** (using the current headline/description fields) plus **Page width rules** panel on the right. The preview updates with the selected primary/secondary colours, corner radius and page width (it follows the interface direction), and has a **Light / Dark** toggle so contrast and button styling can be checked in both themes before saving (uploaded logos are not previewed there).
+The Appearance page uses a two-column workspace: Branding, Layout, Email logo and Booking copy sections on the left, and a **Live brand preview**, **Booking page preview** (using the current headline/description fields) plus **Page width rules** panel on the right. The preview updates with the selected primary/secondary colours, corner radius and page width (it follows the interface direction), and has a **Light / Dark** toggle so contrast and button styling can be checked in both themes before saving (uploaded logos are not previewed there). Booking copy is shared with [General](./general) — either page updates the same appearance settings and audit entry. The width rules panel notes that `/learn` is locked constrained by its layout (`max-w-6xl`), not by the global setting.
 
 - **Unsaved changes and sticky actions** — the page tracks edits (colours, radius, width, email logo variant, booking copy, logo uploads/removals) and shows an **Unsaved changes** badge plus a sticky bar with **Reset changes** (restore the last saved values) and **Save appearance**. **Reset to defaults** stays in the page header with its confirmation dialog and restores the shipped defaults, removing uploaded logos.
 - **Contrast check** — button text and accent contrast ratios are computed for the current primary/secondary colours in light and dark preview modes using the real theme helpers; any combination below 4.5:1 is reported as **Below AA** rather than claimed as passing. Secondary uses the fixed dark-theme palette in dark mode.
 - **Radius** — the border-radius control combines a number input and a slider, both constrained to 0–16 px.
 - **Last updated** — when the audit log has a recorded appearance update, the page header shows the last saved time and user (omitted when no audit entry exists).
 
-Primary, secondary and ring colours apply to the **light theme**. In dark mode a custom primary is lightened to a same-hue accent that stays readable on dark surfaces, while secondary and neutral tokens keep the built-in dark palette. Foreground colours are calculated automatically for readable text; use the **Reset** button beside a colour to return to the default.
+Primary, secondary and ring colours apply to the **light theme**. In dark mode a custom primary is lightened to a same-hue accent that stays readable on dark surfaces, while secondary and neutral tokens keep the built-in dark palette. Foreground colours are calculated automatically for readable text; use the **Reset** button beside a colour to clear the override and return to the built-in theme colour (an empty colour field is saved as the theme default).
 
 The organization name is managed separately under [General](./general), because it also feeds browser titles, PDFs, and email tokens. Set the email From name under [Email](./email) — it is independent of the organization name.
 
