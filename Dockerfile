@@ -44,10 +44,12 @@ RUN npm prune --production --legacy-peer-deps
 # database backups land in this volume (see migrate-pglite.mjs).
 RUN mkdir -p /app/.storage/files /app/.data/pglite /app/.data/backups && chown -R node:node /app/.storage /app/.data
 EXPOSE 3000
-USER node
 # Entrypoint: migrate -> seed (once, marker-file guarded) -> serve.
 # A script file instead of an inline sh -c one-liner: no quote-nesting
 # fragility and ASCII-only (non-ASCII in the Dockerfile has died through
 # the git/Actions pipeline before). POSIX sh - keep it dash-compatible.
 COPY --from=build /app/scripts/docker-entrypoint.sh ./docker-entrypoint.sh
+# Normalise CRLF line endings so Windows checkouts still run under /bin/sh.
+RUN sed -i 's/\r$//' ./docker-entrypoint.sh
+USER node
 ENTRYPOINT ["/bin/sh", "./docker-entrypoint.sh"]
