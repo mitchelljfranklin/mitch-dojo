@@ -3424,7 +3424,9 @@
       "overdue": "逾期",
       "void": "作废",
       "pdf": "发票 PDF",
-      "downloadPdfAria": "发票 PDF — #{number}"
+      "downloadPdfAria": "发票 PDF — #{number}",
+      "issuedDue": "Issued {issued} · due {due}",
+      "balanceRemaining": "Balance {amount}"
     },
     "details": {
       "title": "您的详细信息",
@@ -3490,7 +3492,10 @@
       "expired": "您的门户链接已过期 - 请向我们索取新的链接。",
       "invalid": "检查详细信息并重试。",
       "saved": "联系方式已保存。",
-      "emailTaken": "该邮箱已被使用。"
+      "emailTaken": "该邮箱已被使用。",
+      "countryHelpStored": "Stored as ISO code {code} ({name}). Enter a new 2-letter code to change it.",
+      "countryHelpEmpty": "Enter a 2-letter country code, e.g. AU.",
+      "reset": "Reset changes"
     },
     "preferences": {
       "pause": "暂停非必要的电子邮件（课程提醒、生日、协议）",
@@ -3545,6 +3550,27 @@
       "actionAgreements": "Review & sign",
       "actionBalance": "View invoices",
       "actionContact": "Update details"
+    },
+    "sectionNav": {
+      "label": "Portal sections",
+      "nextClass": "Next class",
+      "attention": "Needs attention",
+      "progress": "Progress",
+      "account": "Invoices",
+      "upcoming": "Upcoming",
+      "documents": "Documents",
+      "details": "Details",
+      "attendance": "Attendance"
+    },
+    "record": {
+      "title": "Your record",
+      "description": "Read-only details from the dojo.",
+      "name": "Student",
+      "status": "Status",
+      "disciplines": "Disciplines",
+      "primaryDojo": "Primary dojo",
+      "notSet": "Not set",
+      "note": "Contact the dojo to change identity, discipline or medical details."
     }
   }
 }

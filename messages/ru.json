@@ -3424,7 +3424,9 @@
       "overdue": "Просрочен",
       "void": "Аннулирован",
       "pdf": "PDF счёта",
-      "downloadPdfAria": "PDF счёта — #{number}"
+      "downloadPdfAria": "PDF счёта — #{number}",
+      "issuedDue": "Issued {issued} · due {due}",
+      "balanceRemaining": "Balance {amount}"
     },
     "details": {
       "title": "Ваши данные",
@@ -3490,7 +3492,10 @@
       "expired": "Срок действия вашей ссылки на портал истек — запросите у нас новую.",
       "invalid": "Проверьте детали и повторите попытку.",
       "saved": "Контактные данные сохранены.",
-      "emailTaken": "Этот адрес электронной почты уже используется."
+      "emailTaken": "Этот адрес электронной почты уже используется.",
+      "countryHelpStored": "Stored as ISO code {code} ({name}). Enter a new 2-letter code to change it.",
+      "countryHelpEmpty": "Enter a 2-letter country code, e.g. AU.",
+      "reset": "Reset changes"
     },
     "preferences": {
       "pause": "Приостановите второстепенные электронные письма (напоминания о занятиях, дни рождения, соглашения)",
@@ -3545,6 +3550,27 @@
       "actionAgreements": "Review & sign",
       "actionBalance": "View invoices",
       "actionContact": "Update details"
+    },
+    "sectionNav": {
+      "label": "Portal sections",
+      "nextClass": "Next class",
+      "attention": "Needs attention",
+      "progress": "Progress",
+      "account": "Invoices",
+      "upcoming": "Upcoming",
+      "documents": "Documents",
+      "details": "Details",
+      "attendance": "Attendance"
+    },
+    "record": {
+      "title": "Your record",
+      "description": "Read-only details from the dojo.",
+      "name": "Student",
+      "status": "Status",
+      "disciplines": "Disciplines",
+      "primaryDojo": "Primary dojo",
+      "notSet": "Not set",
+      "note": "Contact the dojo to change identity, discipline or medical details."
     }
   }
 }

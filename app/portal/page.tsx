@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { cookies, headers } from "next/headers";
 import type { Metadata } from "next";
-import { getFormatter, getTranslations } from "next-intl/server";
+import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import {
   BookOpen,
   CalendarDays,
@@ -34,6 +34,7 @@ import {
 import { getStudentBeltProgress } from "@/lib/db/belts";
 import { getPortalAccess } from "@/lib/portal-access";
 import { todayCalendarDateUtc } from "@/lib/calendar-date";
+import { countryName, isValidCountryCode } from "@/lib/countries";
 import { getStudentAgreementStatuses } from "@/lib/db/agreements";
 import {
   buildPortalChecklist,
@@ -84,6 +85,7 @@ export default async function PortalPage({ searchParams }: PortalPageProps) {
   const translateLearner = await getTranslations("Learner.login");
   const translateAccount = await getTranslations("Learner.account");
   const formatter = await getFormatter();
+  const locale = await getLocale();
 
   const requestHeaders = await headers();
   const clientIp = getClientIp(requestHeaders);
@@ -226,6 +228,14 @@ export default async function PortalPage({ searchParams }: PortalPageProps) {
   const signedAgreements = agreementStatuses.filter(
     (status) => status.signed && !status.reSignRequired,
   );
+  const primaryLocation =
+    student.locations.find((link) => link.isPrimary) ??
+    student.locations[0] ??
+    null;
+  const countryLabel =
+    contact?.country && isValidCountryCode(contact.country)
+      ? countryName(contact.country, locale)
+      : null;
 
   return (
     <PortalShell>
@@ -292,7 +302,28 @@ export default async function PortalPage({ searchParams }: PortalPageProps) {
           />
         ) : null}
 
+        <nav
+          aria-label={translate("sectionNav.label")}
+          className="flex flex-wrap gap-1"
+        >
+          {[
+            { href: "#next-class", label: "nextClass" },
+            { href: "#attention", label: "attention" },
+            { href: "#progress", label: "progress" },
+            { href: "#account", label: "account" },
+            { href: "#upcoming", label: "upcoming" },
+            { href: "#documents", label: "documents" },
+            { href: "#details", label: "details" },
+            { href: "#attendance", label: "attendance" },
+          ].map((link) => (
+            <Button key={link.href} asChild variant="ghost" size="xs">
+              <a href={link.href}>{translate(`sectionNav.${link.label}`)}</a>
+            </Button>
+          ))}
+        </nav>
+
         <SectionCard
+          id="next-class"
           title={translate("nextClass.title")}
           description={
             nextClass ? translate("nextClass.description") : undefined
@@ -624,14 +655,26 @@ export default async function PortalPage({ searchParams }: PortalPageProps) {
                         className="flex flex-wrap items-center justify-between gap-2 rounded-md border p-3 text-sm"
                       >
                         <div className="flex flex-col">
-                          <span className="font-mono text-xs">
-                            #{invoice.number}
+                          <span className="text-sm font-medium tabular-nums">
+                            <span className="font-mono text-xs">
+                              #{invoice.number}
+                            </span>{" "}
+                            · {money(invoice.totalCents)}
                           </span>
                           <span className="text-muted-foreground text-xs">
-                            {translate("account.due", {
-                              date: formatDay(invoice.dueDate),
+                            {translate("account.issuedDue", {
+                              issued: formatDay(invoice.issueDate),
+                              due: formatDay(invoice.dueDate),
                             })}
                           </span>
+                          {invoice.status === "OPEN" &&
+                          invoice.paidCents > 0 ? (
+                            <span className="text-muted-foreground text-xs tabular-nums">
+                              {translate("account.balanceRemaining", {
+                                amount: money(balanceCents),
+                              })}
+                            </span>
+                          ) : null}
                         </div>
                         <div className="flex flex-wrap items-center gap-2">
                           <Badge
@@ -640,11 +683,6 @@ export default async function PortalPage({ searchParams }: PortalPageProps) {
                           >
                             {statusLabel}
                           </Badge>
-                          {invoice.status === "OPEN" && balanceCents > 0 ? (
-                            <span className="text-xs font-medium tabular-nums">
-                              {money(balanceCents)}
-                            </span>
-                          ) : null}
                           <Button asChild variant="link" size="xs">
                             <a
                               href={`/portal/invoice/${invoice.id}`}
@@ -879,26 +917,92 @@ export default async function PortalPage({ searchParams }: PortalPageProps) {
           </div>
         </SectionCard>
 
-        {contact ? (
-          <SectionCard
-            id="details"
-            title={translate("details.title")}
-            description={translate("details.description")}
-          >
-            <div className="flex flex-col gap-8">
-              <PortalContactForm contact={contact} />
-              <div className="border-border/60 border-t pt-6">
-                <h3 className="mb-2 text-sm font-medium">
-                  {translate("details.emailPreferences")}
-                </h3>
-                <PortalPreferencesForm
-                  studentId={contact.studentId}
-                  emailOptOut={contact.emailOptOut}
+        <div
+          id="details"
+          className="grid scroll-mt-4 gap-4 lg:grid-cols-3 lg:items-start"
+        >
+          {contact ? (
+            <SectionCard
+              className="lg:col-span-2"
+              title={translate("details.title")}
+              description={translate("details.description")}
+            >
+              <div className="flex flex-col gap-8">
+                <PortalContactForm
+                  contact={contact}
+                  countryLabel={countryLabel}
                 />
+                <div className="border-border/60 border-t pt-6">
+                  <h3 className="mb-2 text-sm font-medium">
+                    {translate("details.emailPreferences")}
+                  </h3>
+                  <PortalPreferencesForm
+                    studentId={contact.studentId}
+                    emailOptOut={contact.emailOptOut}
+                  />
+                </div>
               </div>
-            </div>
+            </SectionCard>
+          ) : null}
+          <SectionCard
+            id="record"
+            title={translate("record.title")}
+            description={translate("record.description")}
+          >
+            <dl className="flex flex-col gap-3 text-sm">
+              <div className="flex flex-col gap-0.5">
+                <dt className="text-muted-foreground tracking-label text-xs font-semibold uppercase">
+                  {translate("record.name")}
+                </dt>
+                <dd className="font-medium" dir="auto">
+                  {fullName}
+                </dd>
+              </div>
+              <div className="flex flex-col gap-0.5">
+                <dt className="text-muted-foreground tracking-label text-xs font-semibold uppercase">
+                  {translate("record.status")}
+                </dt>
+                <dd>
+                  <Badge
+                    variant="secondary"
+                    className={cn(
+                      "text-xs",
+                      STUDENT_STATUS_TONES[student.status] ??
+                        "bg-secondary text-secondary-foreground",
+                    )}
+                  >
+                    {translate(`statuses.student.${student.status}`)}
+                  </Badge>
+                </dd>
+              </div>
+              <div className="flex flex-col gap-0.5">
+                <dt className="text-muted-foreground tracking-label text-xs font-semibold uppercase">
+                  {translate("record.disciplines")}
+                </dt>
+                <dd dir="auto">
+                  {student.disciplines.length > 0
+                    ? student.disciplines
+                        .map((link) => link.discipline.name)
+                        .join(", ")
+                    : translate("record.notSet")}
+                </dd>
+              </div>
+              <div className="flex flex-col gap-0.5">
+                <dt className="text-muted-foreground tracking-label text-xs font-semibold uppercase">
+                  {translate("record.primaryDojo")}
+                </dt>
+                <dd dir="auto">
+                  {primaryLocation
+                    ? primaryLocation.location.name
+                    : translate("record.notSet")}
+                </dd>
+              </div>
+            </dl>
+            <p className="text-muted-foreground mt-4 border-t pt-3 text-xs">
+              {translate("record.note")}
+            </p>
           </SectionCard>
-        ) : null}
+        </div>
 
         <SectionCard
           id="attendance"

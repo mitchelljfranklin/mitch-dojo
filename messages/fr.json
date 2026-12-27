@@ -3424,7 +3424,9 @@
       "overdue": "En retard",
       "void": "Annulée",
       "pdf": "PDF de facture",
-      "downloadPdfAria": "PDF de facture — #{number}"
+      "downloadPdfAria": "PDF de facture — #{number}",
+      "issuedDue": "Issued {issued} · due {due}",
+      "balanceRemaining": "Balance {amount}"
     },
     "details": {
       "title": "Vos coordonnées",
@@ -3490,7 +3492,10 @@
       "expired": "Le lien de votre portail a expiré – demandez-nous en un nouveau.",
       "invalid": "Vérifiez les détails et réessayez.",
       "saved": "Coordonnées enregistrées.",
-      "emailTaken": "Cet e-mail est déjà utilisé."
+      "emailTaken": "Cet e-mail est déjà utilisé.",
+      "countryHelpStored": "Stored as ISO code {code} ({name}). Enter a new 2-letter code to change it.",
+      "countryHelpEmpty": "Enter a 2-letter country code, e.g. AU.",
+      "reset": "Reset changes"
     },
     "preferences": {
       "pause": "Suspendre les e-mails non essentiels (rappels de cours, anniversaires, accords)",
@@ -3545,6 +3550,27 @@
       "actionAgreements": "Review & sign",
       "actionBalance": "View invoices",
       "actionContact": "Update details"
+    },
+    "sectionNav": {
+      "label": "Portal sections",
+      "nextClass": "Next class",
+      "attention": "Needs attention",
+      "progress": "Progress",
+      "account": "Invoices",
+      "upcoming": "Upcoming",
+      "documents": "Documents",
+      "details": "Details",
+      "attendance": "Attendance"
+    },
+    "record": {
+      "title": "Your record",
+      "description": "Read-only details from the dojo.",
+      "name": "Student",
+      "status": "Status",
+      "disciplines": "Disciplines",
+      "primaryDojo": "Primary dojo",
+      "notSet": "Not set",
+      "note": "Contact the dojo to change identity, discipline or medical details."
     }
   }
 }

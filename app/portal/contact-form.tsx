@@ -2,9 +2,10 @@
 
 import { useActionState } from "react";
 import { useTranslations } from "next-intl";
-import { Save } from "lucide-react";
+import { RotateCcw, Save } from "lucide-react";
 
 import { ActionForm } from "@/components/action-form";
+import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { FormField } from "@/components/ui/form-field";
@@ -18,12 +19,30 @@ import {
   updatePortalPreferencesAction,
 } from "./contact-actions";
 
-export function PortalContactForm({ contact }: { contact: PortalContact }) {
-  const fingerprint = JSON.stringify(contact);
-  return <PortalContactFormInner key={fingerprint} contact={contact} />;
+export function PortalContactForm({
+  contact,
+  countryLabel,
+}: {
+  contact: PortalContact;
+  countryLabel: string | null;
+}) {
+  const fingerprint = JSON.stringify([contact, countryLabel]);
+  return (
+    <PortalContactFormInner
+      key={fingerprint}
+      contact={contact}
+      countryLabel={countryLabel}
+    />
+  );
 }
 
-function PortalContactFormInner({ contact }: { contact: PortalContact }) {
+function PortalContactFormInner({
+  contact,
+  countryLabel,
+}: {
+  contact: PortalContact;
+  countryLabel: string | null;
+}) {
   const translate = useTranslations("Portal.contact");
   const [state, formAction, isPending] = useActionState<
     PortalContactState,
@@ -87,11 +106,23 @@ function PortalContactFormInner({ contact }: { contact: PortalContact }) {
           />
         </FormField>
       </div>
-      <FormField label={translate("country")} htmlFor="country">
+      <FormField
+        label={translate("country")}
+        htmlFor="country"
+        helpText={
+          contact.country
+            ? translate("countryHelpStored", {
+                code: contact.country,
+                name: countryLabel ?? contact.country,
+              })
+            : translate("countryHelpEmpty")
+        }
+      >
         <Input
           id="country"
           name="country"
           maxLength={2}
+          autoCapitalize="characters"
           defaultValue={contact.country ?? ""}
           placeholder={translate("countryPlaceholder")}
         />
@@ -160,7 +191,7 @@ function PortalContactFormInner({ contact }: { contact: PortalContact }) {
           />
         </FormField>
       </div>
-      <div>
+      <div className="flex flex-wrap items-center gap-2">
         <SubmitButton
           type="submit"
           pending={isPending}
@@ -168,6 +199,15 @@ function PortalContactFormInner({ contact }: { contact: PortalContact }) {
         >
           {isPending ? translate("saving") : translate("save")}
         </SubmitButton>
+        <Button
+          type="reset"
+          variant="outline"
+          disabled={isPending}
+          className="gap-2"
+        >
+          <RotateCcw className="size-4" aria-hidden="true" />
+          {translate("reset")}
+        </Button>
       </div>
     </ActionForm>
   );

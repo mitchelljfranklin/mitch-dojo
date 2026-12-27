@@ -3424,7 +3424,9 @@
       "overdue": "延滞",
       "void": "無効",
       "pdf": "請求書PDF",
-      "downloadPdfAria": "請求書PDF — #{number}"
+      "downloadPdfAria": "請求書PDF — #{number}",
+      "issuedDue": "Issued {issued} · due {due}",
+      "balanceRemaining": "Balance {amount}"
     },
     "details": {
       "title": "あなたの詳細",
@@ -3490,7 +3492,10 @@
       "expired": "ポータル リンクの有効期限が切れています。新しいリンクをリクエストしてください。",
       "invalid": "詳細を確認して、再試行してください。",
       "saved": "連絡先の詳細が保存されました。",
-      "emailTaken": "そのメールアドレスはすでに使用されています。"
+      "emailTaken": "そのメールアドレスはすでに使用されています。",
+      "countryHelpStored": "Stored as ISO code {code} ({name}). Enter a new 2-letter code to change it.",
+      "countryHelpEmpty": "Enter a 2-letter country code, e.g. AU.",
+      "reset": "Reset changes"
     },
     "preferences": {
       "pause": "重要ではないメール（授業のリマインダー、誕生日、約束事）を一時停止する",
@@ -3545,6 +3550,27 @@
       "actionAgreements": "Review & sign",
       "actionBalance": "View invoices",
       "actionContact": "Update details"
+    },
+    "sectionNav": {
+      "label": "Portal sections",
+      "nextClass": "Next class",
+      "attention": "Needs attention",
+      "progress": "Progress",
+      "account": "Invoices",
+      "upcoming": "Upcoming",
+      "documents": "Documents",
+      "details": "Details",
+      "attendance": "Attendance"
+    },
+    "record": {
+      "title": "Your record",
+      "description": "Read-only details from the dojo.",
+      "name": "Student",
+      "status": "Status",
+      "disciplines": "Disciplines",
+      "primaryDojo": "Primary dojo",
+      "notSet": "Not set",
+      "note": "Contact the dojo to change identity, discipline or medical details."
     }
   }
 }

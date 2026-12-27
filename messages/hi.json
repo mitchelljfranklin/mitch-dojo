@@ -3424,7 +3424,9 @@
       "overdue": "अतिदेय",
       "void": "रद्द",
       "pdf": "चालान PDF",
-      "downloadPdfAria": "चालान PDF — #{number}"
+      "downloadPdfAria": "चालान PDF — #{number}",
+      "issuedDue": "Issued {issued} · due {due}",
+      "balanceRemaining": "Balance {amount}"
     },
     "details": {
       "title": "आपका विवरण",
@@ -3490,7 +3492,10 @@
       "expired": "आपके पोर्टल लिंक की समय सीमा समाप्त हो गई है - हमसे नए लिंक के लिए पूछें।",
       "invalid": "विवरण जांचें और पुनः प्रयास करें।",
       "saved": "संपर्क विवरण सहेजा गया.",
-      "emailTaken": "वह ईमेल पहले से उपयोग में है।"
+      "emailTaken": "वह ईमेल पहले से उपयोग में है।",
+      "countryHelpStored": "Stored as ISO code {code} ({name}). Enter a new 2-letter code to change it.",
+      "countryHelpEmpty": "Enter a 2-letter country code, e.g. AU.",
+      "reset": "Reset changes"
     },
     "preferences": {
       "pause": "गैर-आवश्यक ईमेल रोकें (कक्षा अनुस्मारक, जन्मदिन, समझौते)",
@@ -3545,6 +3550,27 @@
       "actionAgreements": "Review & sign",
       "actionBalance": "View invoices",
       "actionContact": "Update details"
+    },
+    "sectionNav": {
+      "label": "Portal sections",
+      "nextClass": "Next class",
+      "attention": "Needs attention",
+      "progress": "Progress",
+      "account": "Invoices",
+      "upcoming": "Upcoming",
+      "documents": "Documents",
+      "details": "Details",
+      "attendance": "Attendance"
+    },
+    "record": {
+      "title": "Your record",
+      "description": "Read-only details from the dojo.",
+      "name": "Student",
+      "status": "Status",
+      "disciplines": "Disciplines",
+      "primaryDojo": "Primary dojo",
+      "notSet": "Not set",
+      "note": "Contact the dojo to change identity, discipline or medical details."
     }
   }
 }

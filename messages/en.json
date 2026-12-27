@@ -3424,7 +3424,9 @@
       "overdue": "Overdue",
       "void": "Void",
       "pdf": "Invoice PDF",
-      "downloadPdfAria": "Invoice PDF — #{number}"
+      "downloadPdfAria": "Invoice PDF — #{number}",
+      "issuedDue": "Issued {issued} · due {due}",
+      "balanceRemaining": "Balance {amount}"
     },
     "details": {
       "title": "Your details",
@@ -3476,7 +3478,7 @@
       "city": "City / suburb",
       "state": "State / region",
       "postcode": "Postcode",
-      "country": "Country (2-letter code)",
+      "country": "Country",
       "countryPlaceholder": "e.g. AU",
       "emergencyName": "Emergency contact name",
       "emergencyPhone": "Emergency contact phone",
@@ -3490,7 +3492,10 @@
       "expired": "Your portal link has expired — ask us for a fresh one.",
       "invalid": "Check the details and try again.",
       "saved": "Contact details saved.",
-      "emailTaken": "That email is already in use."
+      "emailTaken": "That email is already in use.",
+      "countryHelpStored": "Stored as ISO code {code} ({name}). Enter a new 2-letter code to change it.",
+      "countryHelpEmpty": "Enter a 2-letter country code, e.g. AU.",
+      "reset": "Reset changes"
     },
     "preferences": {
       "pause": "Pause non-essential emails (class reminders, birthdays, agreements)",
@@ -3545,6 +3550,27 @@
       "actionAgreements": "Review & sign",
       "actionBalance": "View invoices",
       "actionContact": "Update details"
+    },
+    "sectionNav": {
+      "label": "Portal sections",
+      "nextClass": "Next class",
+      "attention": "Needs attention",
+      "progress": "Progress",
+      "account": "Invoices",
+      "upcoming": "Upcoming",
+      "documents": "Documents",
+      "details": "Details",
+      "attendance": "Attendance"
+    },
+    "record": {
+      "title": "Your record",
+      "description": "Read-only details from the dojo.",
+      "name": "Student",
+      "status": "Status",
+      "disciplines": "Disciplines",
+      "primaryDojo": "Primary dojo",
+      "notSet": "Not set",
+      "note": "Contact the dojo to change identity, discipline or medical details."
     }
   }
 }
