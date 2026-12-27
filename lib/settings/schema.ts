@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { isValidHexColor } from "@/lib/theme-colors";
+
 import { LOCALES, defaultLocale as fallbackLocale } from "../i18n/config";
 import { isValidCountryCode } from "../countries";
 import { isSupportedUploadExtension } from "./file-settings";
@@ -161,9 +163,17 @@ export const emailTemplateSchema = z.object({
 
 export type EmailTemplateSettings = z.infer<typeof emailTemplateSchema>;
 
+const optionalHexColor = z
+  .string()
+  .trim()
+  .default("")
+  .refine((value) => value === "" || isValidHexColor(value), {
+    message: "Enter a hex colour like #123456",
+  });
+
 export const appearanceSettingsSchema = z.object({
-  primaryHex: z.string().default(""),
-  secondaryHex: z.string().default(""),
+  primaryHex: optionalHexColor,
+  secondaryHex: optionalHexColor,
   // Some older rows stored the key JSON-string-encoded (wrapped in literal
   // double quotes), which made the orphan sweep treat the real logo file as
   // unreferenced and delete it. Normalise on read.

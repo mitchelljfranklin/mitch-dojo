@@ -13,7 +13,6 @@ import {
   deleteBeltRangeEntry,
   deleteDiscipline,
   deletePromotion,
-  getDisciplineWithBelts,
   recordHistoricalPromotion,
   recordPromotion,
   updateBeltRangeEntry,
@@ -315,7 +314,9 @@ export async function recordPromotionAction(
       awardedAt: new Date(parsed.data.awardedAt),
       notes: parsed.data.notes,
       awardedById: user.id,
-      trainingsCredit: parsed.data.trainingsCredit,
+      // The prior-trainings credit is a one-time first-belt assertion; a
+      // later promotion must never carry another credit into the counter.
+      trainingsCredit: creditTowardsGate,
     });
   } catch (error: unknown) {
     if (error instanceof Error && error.message.includes("not found")) {

@@ -17,7 +17,7 @@ import {
   deleteLearnerAccount,
   findLearnerAccountByEmail,
   findLearnerInviteByToken,
-  getHouseholdLearnerAccess,
+  getHouseholdsLearnerAccess,
   getLearnerAccountScope,
   getStudentLearnerAccess,
   listAccessibleStudents,
@@ -184,7 +184,12 @@ describe.skipIf(!hasTestDatabase)("learner accounts", () => {
     );
     expect(await accountCanAccessStudent(account.id, studentBId)).toBe(true);
 
-    const summary = await getHouseholdLearnerAccess(householdId);
+    const summary = (await getHouseholdsLearnerAccess([householdId])).get(
+      householdId,
+    ) ?? {
+      accounts: [],
+      pendingInvite: null,
+    };
     expect(summary.accounts.map((row) => row.email)).toContain(familyEmail);
   });
 

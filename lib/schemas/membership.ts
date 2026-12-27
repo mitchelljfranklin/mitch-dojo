@@ -7,6 +7,12 @@ const isoDate = z
   .trim()
   .refine(isValidIsoDateString, { message: "invalidDate" });
 
+// Postgres INTEGER columns (subtotal/tax/total snapshots) top out at 2^31-1.
+// With tax up to 100%, bounding the subtotal at half that keeps subtotal,
+// tax and total all inside the 32-bit range.
+export const MAX_INVOICE_INT_CENTS = 2_147_483_647;
+export const MAX_INVOICE_SUBTOTAL_CENTS = 1_073_741_823;
+
 export const BILLING_PERIODS = [
   "WEEKLY",
   "MONTHLY",
@@ -105,6 +111,22 @@ export const invoiceSchema = z
       .array(invoiceLineItemSchema)
       .min(1, "Add at least one line item")
       .max(50, "An invoice can have at most 50 line items"),
+  })
+  .superRefine((invoice, context) => {
+    const subtotalCents = invoice.items.reduce(
+      (sum, item) => sum + item.quantity * item.unitPrice,
+      0,
+    );
+    if (
+      !Number.isSafeInteger(subtotalCents) ||
+      subtotalCents > MAX_INVOICE_SUBTOTAL_CENTS
+    ) {
+      context.addIssue({
+        code: "custom",
+        message: "Invoice total is too large",
+        path: ["items"],
+      });
+    }
   })
   .refine((invoice) => invoice.dueDate >= invoice.issueDate, {
     message: "Due date cannot be before the issue date",

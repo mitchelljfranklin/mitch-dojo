@@ -14,12 +14,6 @@ export type WeeklySlot = {
   endTime: string;
 };
 
-function utcMidnightOf(date: Date): Date {
-  return new Date(
-    Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()),
-  );
-}
-
 // Generates ClassSession rows for all active courses covering
 // [today, today + N days]. Idempotent: the (courseId, date, startTime)
 // unique constraint plus skipDuplicates makes repeated calls safe.

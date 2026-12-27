@@ -4,13 +4,24 @@ const mocks = vi.hoisted(() => ({
   requirePermission: vi.fn(),
   getTranslations: vi.fn(async () => (key: string) => key),
   hasPermission: vi.fn(() => true),
+  tx: {
+    $queryRaw: vi.fn(),
+    student: {
+      findUnique: vi.fn(),
+      update: vi.fn(),
+    },
+    membershipPlan: { findUnique: vi.fn() },
+    enrollment: { findFirst: vi.fn(), create: vi.fn() },
+  },
   prisma: {
+    $transaction: vi.fn(),
     student: { findUnique: vi.fn() },
     membershipPlan: { findUnique: vi.fn() },
     enrollment: { findFirst: vi.fn() },
   },
   enrollStudent: vi.fn(),
   createInvoice: vi.fn(),
+  isInvoiceNumberConflict: vi.fn((_error: unknown) => false),
   setTrialStage: vi.fn(),
   logAudit: vi.fn(),
   getMembershipsSettings: vi.fn(),
@@ -38,6 +49,7 @@ vi.mock("@/lib/db/memberships", () => ({
   addDays: vi.fn(),
   createInvoice: mocks.createInvoice,
   enrollStudent: mocks.enrollStudent,
+  isInvoiceNumberConflict: mocks.isInvoiceNumberConflict,
   startOfToday: vi.fn(),
 }));
 vi.mock("@/lib/settings", () => ({
@@ -71,6 +83,17 @@ beforeEach(() => {
   mocks.prisma.student.findUnique.mockResolvedValue({
     trialStage: "FIRST_CLASS",
   });
+  mocks.tx.$queryRaw.mockResolvedValue([{ id: "s1" }]);
+  mocks.tx.student.findUnique.mockResolvedValue({
+    trialStage: "FIRST_CLASS",
+  });
+  mocks.tx.student.update.mockResolvedValue(undefined);
+  mocks.tx.enrollment.findFirst.mockResolvedValue({ id: "e1" });
+  mocks.tx.enrollment.create.mockResolvedValue({ id: "e1" });
+  mocks.tx.membershipPlan.findUnique.mockResolvedValue({ id: "p1" });
+  mocks.prisma.$transaction.mockImplementation(
+    (callback: (tx: typeof mocks.tx) => Promise<unknown>) => callback(mocks.tx),
+  );
   mocks.prisma.membershipPlan.findUnique.mockResolvedValue({
     id: "p1",
     name: "Adult plan",
@@ -85,6 +108,7 @@ beforeEach(() => {
     taxRatePercent: 0,
   });
   mocks.enrollStudent.mockResolvedValue({ outcome: "created" });
+  mocks.isInvoiceNumberConflict.mockReturnValue(false);
   mocks.createInvoice.mockResolvedValue({
     id: "inv1",
     number: 9044,
@@ -122,7 +146,11 @@ describe("convertTrialAction", () => {
     expect(mocks.prisma.membershipPlan.findUnique).not.toHaveBeenCalled();
     expect(mocks.enrollStudent).not.toHaveBeenCalled();
     expect(mocks.createInvoice).not.toHaveBeenCalled();
-    expect(mocks.setTrialStage).toHaveBeenCalledWith("s1", "CONVERTED");
+    expect(mocks.setTrialStage).toHaveBeenCalledWith(
+      "s1",
+      "CONVERTED",
+      mocks.tx,
+    );
   });
 
   it("converts plainly when there are no active plans even with billing permission", async () => {
@@ -148,12 +176,15 @@ describe("convertTrialAction", () => {
         createFirstInvoice: "on",
       }),
     );
-    expect(mocks.enrollStudent).toHaveBeenCalledWith({
-      studentId: "s1",
-      planId: "p1",
-      startDate: new Date("2026-12-27T00:00:00.000Z"),
-      nextInvoiceDate: new Date("2027-01-27T00:00:00.000Z"),
-    });
+    expect(mocks.enrollStudent).toHaveBeenCalledWith(
+      {
+        studentId: "s1",
+        planId: "p1",
+        startDate: new Date("2026-12-27T00:00:00.000Z"),
+        nextInvoiceDate: new Date("2027-01-27T00:00:00.000Z"),
+      },
+      mocks.tx,
+    );
     expect(mocks.createInvoice).toHaveBeenCalledWith(
       expect.objectContaining({
         studentId: "s1",
@@ -162,6 +193,7 @@ describe("convertTrialAction", () => {
         issueDate: new Date("2026-12-27T00:00:00.000Z"),
         dueDate: new Date("2027-01-10T00:00:00.000Z"),
       }),
+      mocks.tx,
     );
     expect(result).toMatchObject({
       ok: true,
@@ -177,5 +209,42 @@ describe("convertTrialAction", () => {
         },
       },
     });
+  });
+
+  it("rolls back the conversion when invoice creation fails", async () => {
+    mocks.createInvoice.mockRejectedValueOnce(new Error("invoice failed"));
+    const result = await convertTrialAction(
+      undefined,
+      form({
+        studentId: "s1",
+        planId: "p1",
+        startDate: "2026-12-27",
+        createFirstInvoice: "on",
+      }),
+    );
+    expect(result).toEqual({ ok: false, message: "conversionFailed" });
+    expect(mocks.setTrialStage).not.toHaveBeenCalled();
+    expect(mocks.logAudit).not.toHaveBeenCalled();
+  });
+
+  it("retries the whole transaction on an invoice number collision", async () => {
+    mocks.createInvoice
+      .mockRejectedValueOnce(new Error("P2002"))
+      .mockResolvedValueOnce({ id: "inv1", number: 9044, status: "OPEN" });
+    mocks.isInvoiceNumberConflict.mockImplementation(
+      (error: unknown) => error instanceof Error && error.message === "P2002",
+    );
+    const result = await convertTrialAction(
+      undefined,
+      form({
+        studentId: "s1",
+        planId: "p1",
+        startDate: "2026-12-27",
+        createFirstInvoice: "on",
+      }),
+    );
+    expect(result).toMatchObject({ ok: true });
+    expect(mocks.prisma.$transaction).toHaveBeenCalledTimes(2);
+    expect(mocks.isInvoiceNumberConflict).toHaveBeenCalledTimes(1);
   });
 });

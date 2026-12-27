@@ -8,6 +8,7 @@ import { PERMISSIONS } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
 import { logAudit, AUDIT_ACTIONS } from "@/lib/db/audit";
 import { sendEmail } from "@/lib/email/mailer";
+import { claimReminderSend } from "@/lib/email/reminder-claim";
 import {
   getCommunicationsSettings,
   getOrganizationSettings,
@@ -73,15 +74,25 @@ export async function sendBirthdayWishAction(
   if (!recipient) return { error: translate("noRecipient") };
 
   const dedupKey = `birthday:${student.id}:${year}`;
-  const previousLogs = await prisma.notificationLog.findMany({
-    where: { assessmentId: dedupKey },
-    orderBy: { sentAt: "desc" },
-    select: { id: true, status: true },
+  const claim = await claimReminderSend({
+    dedupKey,
+    resourceKind: "student",
+    resourceId: student.id,
+    emailType: "BIRTHDAY",
+    recipient,
+    sentById: actor.id,
+    mode: "manual",
+    reuseFailedRow: true,
   });
-  if (previousLogs.some((log) => log.status === "SENT")) {
+  if (claim.outcome === "already_sent" || claim.outcome === "in_flight") {
     return { error: translate("alreadySent") };
   }
-  const failedLog = previousLogs.find((log) => log.status === "FAILED");
+  if (claim.outcome === "missing") {
+    return { error: translate("notFound") };
+  }
+  if (claim.outcome !== "claimed" || !claim.logId) {
+    return { error: translate("sendFailed") };
+  }
 
   const { name: appName } = await getOrganizationSettings();
 
@@ -95,7 +106,7 @@ export async function sendBirthdayWishAction(
     {
       assessmentId: dedupKey,
       sentById: actor.id,
-      updateLogId: failedLog?.id,
+      updateLogId: claim.logId,
     },
   );
   if (!result.ok) return { error: translate("sendFailed") };

@@ -656,7 +656,3 @@ export async function exportStudents(options?: {
     })),
   }));
 }
-
-export async function exportAllStudents(): Promise<StudentExportRow[]> {
-  return exportStudents();
-}

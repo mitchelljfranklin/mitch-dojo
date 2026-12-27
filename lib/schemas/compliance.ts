@@ -26,7 +26,3 @@ export type ComplianceCellState = (typeof COMPLIANCE_CELL_STATES)[number];
 export const complianceReminderSelectionSchema = z.object({
   studentIds: z.array(z.string().trim().min(1).max(64)).min(1).max(200),
 });
-
-export type ComplianceReminderSelection = z.infer<
-  typeof complianceReminderSelectionSchema
->;

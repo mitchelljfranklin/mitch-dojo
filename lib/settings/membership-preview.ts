@@ -1,3 +1,5 @@
+import { localCalendarDateUtcStart } from "@/lib/calendar-date";
+
 export type MembershipPreviewInput = {
   currency: string;
   invoiceDueDays: number;
@@ -33,10 +35,10 @@ export function clampInvoiceDueDays(value: number): number {
 
 // Calendar dates are represented at UTC midnight so adding whole days and
 // formatting with timeZone: "UTC" can never drift a day across time zones.
+// The calendar day itself is the deployment-local day (same helper billing
+// uses), so the preview matches invoices generated in non-UTC timezones.
 export function startOfUtcDay(date: Date): Date {
-  return new Date(
-    Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()),
-  );
+  return localCalendarDateUtcStart(date);
 }
 
 export function computeSampleInvoicePreview(

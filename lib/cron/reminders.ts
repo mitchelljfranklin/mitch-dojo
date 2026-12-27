@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { sendEmail } from "@/lib/email/mailer";
+import { claimReminderSend } from "@/lib/email/reminder-claim";
 import { agreementReminderDedupKey, listDocuments } from "@/lib/db/agreements";
 import {
   buildPaymentReminderTokens,
@@ -164,6 +165,18 @@ export async function sendClassReminders(
       const recipient = resolveRecipient(student);
       if (!recipient) continue;
 
+      const claim = await claimReminderSend({
+        dedupKey,
+        resourceKind: "classSession",
+        resourceId: session.id,
+        emailType: "CLASSREMINDER",
+        recipient,
+        mode: "cron",
+        maxAttempts: 1,
+        now,
+      });
+      if (claim.outcome !== "claimed" || !claim.logId) continue;
+
       handled++;
       const result = await sendEmail(
         recipient,
@@ -174,7 +187,7 @@ export async function sendClassReminders(
           classTime: `${formatDateUtc(session.date, defaultLocale)} ${atLabel} ${session.startTime}`,
           appName,
         },
-        { assessmentId: dedupKey },
+        { assessmentId: dedupKey, updateLogId: claim.logId },
       );
       if (result.ok) sent++;
     }
@@ -227,6 +240,18 @@ export async function sendPaymentReminders(
     const recipient = resolveRecipient(invoice.student);
     if (!recipient) continue;
 
+    const claim = await claimReminderSend({
+      dedupKey,
+      resourceKind: "invoice",
+      resourceId: invoice.id,
+      emailType: "PAYMENTREMINDER",
+      recipient,
+      mode: "cron",
+      maxAttempts: 1,
+      now,
+    });
+    if (claim.outcome !== "claimed" || !claim.logId) continue;
+
     handled++;
     const result = await sendEmail(
       recipient,
@@ -238,7 +263,7 @@ export async function sendPaymentReminders(
         appName,
         locale: defaultLocale,
       }),
-      { assessmentId: dedupKey },
+      { assessmentId: dedupKey, updateLogId: claim.logId },
     );
     if (result.ok) sent++;
   }
@@ -290,6 +315,18 @@ export async function sendBirthdayEmails(
     const recipient = resolveRecipient(student);
     if (!recipient) continue;
 
+    const claim = await claimReminderSend({
+      dedupKey,
+      resourceKind: "student",
+      resourceId: student.id,
+      emailType: "BIRTHDAY",
+      recipient,
+      mode: "cron",
+      maxAttempts: 1,
+      now,
+    });
+    if (claim.outcome !== "claimed" || !claim.logId) continue;
+
     handled++;
     const result = await sendEmail(
       recipient,
@@ -298,7 +335,7 @@ export async function sendBirthdayEmails(
         studentName: `${student.firstName} ${student.lastName}`,
         appName,
       },
-      { assessmentId: dedupKey },
+      { assessmentId: dedupKey, updateLogId: claim.logId },
     );
     if (result.ok) sent++;
   }
@@ -360,6 +397,18 @@ export async function sendTrialFollowUps(
         (today.getTime() - utcMidnightOf(anchor).getTime()) / 86_400_000,
       ),
     );
+    const claim = await claimReminderSend({
+      dedupKey,
+      resourceKind: "student",
+      resourceId: trial.id,
+      emailType: "TRIALFOLLOWUP",
+      recipient,
+      mode: "cron",
+      maxAttempts: 1,
+      now,
+    });
+    if (claim.outcome !== "claimed" || !claim.logId) continue;
+
     handled++;
     const result = await sendEmail(
       recipient,
@@ -369,7 +418,7 @@ export async function sendTrialFollowUps(
         trialDays: String(trialDays),
         appName,
       },
-      { assessmentId: dedupKey },
+      { assessmentId: dedupKey, updateLogId: claim.logId },
     );
     if (result.ok) sent++;
   }
@@ -440,11 +489,23 @@ export async function sendAgreementReminders(): Promise<number> {
 
   let sent = 0;
   let handled = 0;
+  const claimNow = new Date();
   for (const candidate of candidates) {
     if (handled >= MAX_REMINDER_SENDS_PER_TICK) break;
     if (!shouldAttemptReminder(dedupeStates.get(candidate.dedupKey), "cron")) {
       continue;
     }
+
+    const claim = await claimReminderSend({
+      dedupKey: candidate.dedupKey,
+      resourceKind: "student",
+      resourceId: candidate.student.id,
+      emailType: "AGREEMENTREMINDER",
+      recipient: candidate.recipient,
+      mode: "cron",
+      now: claimNow,
+    });
+    if (claim.outcome !== "claimed" || !claim.logId) continue;
 
     handled++;
     const result = await sendEmail(
@@ -455,7 +516,7 @@ export async function sendAgreementReminders(): Promise<number> {
         documentTitle: candidate.document.title,
         appName,
       },
-      { assessmentId: candidate.dedupKey },
+      { assessmentId: candidate.dedupKey, updateLogId: claim.logId },
     );
     if (result.ok) sent++;
   }
@@ -509,6 +570,18 @@ export async function sendVerificationReminders(
       const dedupKey = `verification-reminder:${record.id}:${expiry}:${weekBucket}:${recipient}`;
       if (!(await notYetSent(dedupKey))) continue;
 
+      const claim = await claimReminderSend({
+        dedupKey,
+        resourceKind: "trainerVerification",
+        resourceId: record.id,
+        emailType: "VERIFICATIONREMINDER",
+        recipient,
+        mode: "cron",
+        maxAttempts: 1,
+        now,
+      });
+      if (claim.outcome !== "claimed" || !claim.logId) continue;
+
       handled++;
       const result = await sendEmail(
         recipient,
@@ -519,7 +592,7 @@ export async function sendVerificationReminders(
           expiryDate: formatDateUtc(record.expiresAt, defaultLocale),
           appName,
         },
-        { assessmentId: dedupKey },
+        { assessmentId: dedupKey, updateLogId: claim.logId },
       );
       if (result.ok) sent++;
     }

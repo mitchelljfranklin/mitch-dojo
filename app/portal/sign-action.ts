@@ -72,12 +72,25 @@ export async function signPortalAgreementAction(
     return { ok: false, message: translate("versionChanged") };
   }
 
-  const outcome = await signAgreementViaPortal({
-    studentId,
-    documentId,
-    signedByName,
-    expectedVersion: activeVersion,
-  });
+  let outcome: Awaited<ReturnType<typeof signAgreementViaPortal>>;
+  try {
+    outcome = await signAgreementViaPortal({
+      studentId,
+      documentId,
+      signedByName,
+      expectedVersion: activeVersion,
+    });
+  } catch (error: unknown) {
+    if (
+      error instanceof Error &&
+      (error.message === "Document not found." ||
+        error.message.includes("Record to update not found") ||
+        error.message.includes("Foreign key constraint"))
+    ) {
+      return { ok: false, message: translate("unavailable") };
+    }
+    throw error;
+  }
   if (outcome === "unavailable") {
     return { ok: false, message: translate("unavailable") };
   }

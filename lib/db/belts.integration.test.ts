@@ -290,6 +290,68 @@ describe.skipIf(!hasTestDatabase)("first-belt trainings credit", () => {
     }
   });
 
+  it("ignores a trainings credit supplied on a later promotion", async () => {
+    const laterId = await createStudent({
+      firstName: "Later",
+      lastName: `Kid${suffix}`,
+      email: null,
+      phone: null,
+      dateOfBirth: null,
+      emergencyContactName: null,
+      emergencyContactPhone: null,
+      guardianName: null,
+      guardianEmail: null,
+      guardianPhone: null,
+      guardianRelationship: null,
+      medicalMedications: null,
+      medicalConditions: null,
+      medicalInjuries: null,
+      addressLine: null,
+      city: null,
+      state: null,
+      postcode: null,
+      country: null,
+      status: "ACTIVE",
+      notes: null,
+      locationIds: [],
+      primaryLocationId: "",
+      disciplineIds: [disciplineId!],
+    });
+    try {
+      await recordPromotion({
+        studentId: laterId,
+        beltRangeEntryId: whiteBeltId!,
+        awardedAt: new Date("2026-01-10"),
+        notes: null,
+        awardedById: null,
+        trainingsCredit: 4,
+      });
+      await recordPromotion({
+        studentId: laterId,
+        beltRangeEntryId: yellowBeltId!,
+        awardedAt: new Date("2026-02-10"),
+        notes: null,
+        awardedById: null,
+        trainingsCredit: 50,
+      });
+      const stored = await prisma.studentDiscipline.findUnique({
+        where: {
+          studentId_disciplineId: {
+            studentId: laterId,
+            disciplineId: disciplineId!,
+          },
+        },
+        select: { trainingsCredit: true },
+      });
+      // First-belt credit 4 kept; the later 50 credit is ignored (Yellow
+      // requires 3, already covered).
+      expect(stored?.trainingsCredit).toBe(4);
+    } finally {
+      await prisma.studentBelt.deleteMany({ where: { studentId: laterId } });
+      await deleteStudent(laterId).catch(() => undefined);
+    }
+  });
+
   it("first-belt credit covers the awarded belt's own threshold", async () => {
     // A fresh student promoted straight to Yellow (requires 3 locally, they
     // have 0): the credit entered with the first belt must satisfy the

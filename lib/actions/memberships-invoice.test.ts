@@ -4,6 +4,7 @@ const mocks = vi.hoisted(() => ({
   requirePermission: vi.fn(),
   getTranslations: vi.fn(async () => (key: string) => key),
   createInvoice: vi.fn(),
+  sendManualPaymentReminder: vi.fn(),
   logAudit: vi.fn(),
   prisma: {
     student: { findUnique: vi.fn() },
@@ -47,11 +48,13 @@ vi.mock("@/lib/settings", () => ({
   getMembershipsSettings: vi.fn(),
 }));
 vi.mock("@/lib/email/payment-reminder", () => ({
-  sendManualPaymentReminder: vi.fn(),
+  sendManualPaymentReminder: mocks.sendManualPaymentReminder,
 }));
 vi.mock("@/lib/db/students", () => ({ findStudentForImport: vi.fn() }));
 
-const { createInvoiceAction } = await import("./memberships");
+const { createInvoiceAction, sendInvoiceReminderAction } =
+  await import("./memberships");
+const { resetRateLimitStore } = await import("@/lib/rate-limit");
 
 function form(
   fields: Record<string, string>,
@@ -73,7 +76,31 @@ beforeEach(() => {
   mocks.prisma.student.findUnique.mockResolvedValue({ id: "s1" });
   mocks.prisma.location.findUnique.mockResolvedValue({ id: "loc1" });
   mocks.createInvoice.mockResolvedValue({ id: "inv1", number: 9045 });
+  mocks.sendManualPaymentReminder.mockResolvedValue({ outcome: "sent" });
   mocks.logAudit.mockResolvedValue(undefined);
+  resetRateLimitStore();
+});
+
+describe("sendInvoiceReminderAction", () => {
+  function reminderForm(invoiceId: string): FormData {
+    const data = new FormData();
+    data.set("invoiceId", invoiceId);
+    return data;
+  }
+
+  it("prevents a double-click duplicate with a per-invoice rate limit", async () => {
+    const first = await sendInvoiceReminderAction(
+      undefined,
+      reminderForm("inv-1"),
+    );
+    expect(first).toEqual({ ok: true, message: "sent" });
+    const second = await sendInvoiceReminderAction(
+      undefined,
+      reminderForm("inv-1"),
+    );
+    expect(second).toEqual({ error: "rateLimited" });
+    expect(mocks.sendManualPaymentReminder).toHaveBeenCalledTimes(1);
+  });
 });
 
 describe("createInvoiceAction", () => {
@@ -118,6 +145,36 @@ describe("createInvoiceAction", () => {
     expect(result).toEqual({
       error: "locationMissing",
       fieldErrors: { locationId: "locationMissing" },
+    });
+  });
+
+  it("returns a validation error instead of calling createInvoice for an overflowing total", async () => {
+    const result = await createInvoiceAction(
+      undefined,
+      form(
+        {
+          studentId: "s1",
+          issueDate: "2026-12-27",
+          dueDate: "2027-01-10",
+        },
+        [
+          {
+            description: "Huge fee",
+            quantity: "999",
+            unitPrice: "999999.99",
+          },
+          {
+            description: "Second huge fee",
+            quantity: "999",
+            unitPrice: "999999.99",
+          },
+        ],
+      ),
+    );
+    expect(mocks.createInvoice).not.toHaveBeenCalled();
+    expect(result).toMatchObject({
+      error: "amountTooLarge",
+      fieldErrors: { items: "amountTooLarge" },
     });
   });
 

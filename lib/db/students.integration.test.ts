@@ -1,12 +1,10 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { prisma } from "@/lib/prisma";
 import {
   bulkAssignDisciplines,
   countActiveStudentsJoinedThisMonth,
   createStudent,
   deleteStudent,
-  exportAllStudents,
   exportStudents,
   getStudent,
   getStudentSegmentCounts,
@@ -762,7 +760,7 @@ describe.skipIf(!hasTestDatabase)("students data layer", () => {
     expect(stored?.postcode).toBe("TE5 7ER");
     expect(stored?.country).toBe("AU");
 
-    const exports = await exportAllStudents();
+    const exports = await exportStudents();
     const exported = exports.find((row) => row.id === studentId);
     expect(exported?.addressLine).toBe("12 Dojo Lane");
     expect(exported?.city).toBe("Testville");

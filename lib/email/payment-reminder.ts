@@ -14,7 +14,10 @@ export function resolveEmailRecipient(student: {
 }
 
 // Manual reminders get their own dedup namespace so sending one from the UI
-// never consumes the scheduler's payment-due / payment-overdue keys.
+// never consumes the scheduler's payment-due / payment-overdue keys. Each
+// submit gets a unique nonce (a second reminder later is allowed); duplicate
+// concurrent clicks are prevented by the action's per-invoice rate limit, and
+// a failed send can be retried once that window passes.
 export function manualPaymentReminderDedupKey(
   invoiceId: string,
   sentAt: Date,

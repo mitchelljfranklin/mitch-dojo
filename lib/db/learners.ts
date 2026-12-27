@@ -639,13 +639,6 @@ export async function getHouseholdsLearnerAccess(
   return result;
 }
 
-export async function getHouseholdLearnerAccess(
-  householdId: string,
-): Promise<LearnerAccessSummary> {
-  const map = await getHouseholdsLearnerAccess([householdId]);
-  return map.get(householdId) ?? { accounts: [], pendingInvite: null };
-}
-
 // --------------- one-time tokens ---------------
 
 export async function createLearnerMagicToken(

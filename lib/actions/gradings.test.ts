@@ -1,10 +1,13 @@
-﻿import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
   requirePermission: vi.fn(),
   getTranslations: vi.fn(async () => (key: string) => key),
   listEligibleGradingCandidates: vi.fn(),
   createGradingEvent: vi.fn(),
+  setGradingOutcome: vi.fn(),
+  markGradingStudentsAbsent: vi.fn(),
+  closeGradingEvent: vi.fn(),
   logAudit: vi.fn(),
   redirect: vi.fn(),
 }));
@@ -18,20 +21,26 @@ vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("next-intl/server", () => ({ getTranslations: mocks.getTranslations }));
 vi.mock("@/lib/db/gradings", () => ({
   addStudentToGradingEvent: vi.fn(),
-  closeGradingEvent: vi.fn(),
+  closeGradingEvent: mocks.closeGradingEvent,
   createGradingEvent: mocks.createGradingEvent,
+  getGradingEvent: async () => ({ discipline: { id: "d1" } }),
   listEligibleGradingCandidates: mocks.listEligibleGradingCandidates,
-  markGradingStudentsAbsent: vi.fn(),
+  markGradingStudentsAbsent: mocks.markGradingStudentsAbsent,
   resendGradingInvite: vi.fn(),
   sendGradingInvites: vi.fn(),
-  setGradingOutcome: vi.fn(),
+  setGradingOutcome: mocks.setGradingOutcome,
 }));
 vi.mock("@/lib/db/audit", () => ({
   logAudit: mocks.logAudit,
-  AUDIT_ACTIONS: { CREATE_GRADING_EVENT: "CREATE_GRADING_EVENT" },
+  AUDIT_ACTIONS: {
+    CREATE_GRADING_EVENT: "CREATE_GRADING_EVENT",
+    RECORD_PROMOTION: "RECORD_PROMOTION",
+    UPDATE_GRADING_EVENT: "UPDATE_GRADING_EVENT",
+  },
 }));
 
-const { createGradingEventAction } = await import("./gradings");
+const { createGradingEventAction, recordGradingOutcomeAction } =
+  await import("./gradings");
 
 function form(fields: Record<string, string>): FormData {
   const data = new FormData();
@@ -75,6 +84,46 @@ describe("createGradingEventAction", () => {
     );
     expect(mocks.redirect).toHaveBeenCalledWith(
       "/belts/d1/gradings/e1?created=1",
+    );
+  });
+});
+
+describe("recordGradingOutcomeAction", () => {
+  it("redirects with an error state instead of throwing for known failures", async () => {
+    mocks.setGradingOutcome.mockRejectedValueOnce(
+      new Error("This grading event is closed."),
+    );
+    await recordGradingOutcomeAction(
+      form({ eventId: "e1", studentId: "s1", outcome: "PROMOTED" }),
+    );
+    expect(mocks.redirect).toHaveBeenCalledWith(
+      "/belts/d1/gradings/e1?outcomeError=closed",
+    );
+    expect(mocks.logAudit).not.toHaveBeenCalled();
+
+    mocks.redirect.mockClear();
+    mocks.setGradingOutcome.mockRejectedValueOnce(
+      new Error("A promoted outcome cannot be changed."),
+    );
+    await recordGradingOutcomeAction(
+      form({ eventId: "e1", studentId: "s1", outcome: "ABSENT" }),
+    );
+    expect(mocks.redirect).toHaveBeenCalledWith(
+      "/belts/d1/gradings/e1?outcomeError=promotedLocked",
+    );
+  });
+
+  it("records a promotion and audits it on success", async () => {
+    mocks.setGradingOutcome.mockResolvedValueOnce(undefined);
+    await recordGradingOutcomeAction(
+      form({ eventId: "e1", studentId: "s1", outcome: "PROMOTED" }),
+    );
+    expect(mocks.logAudit).toHaveBeenCalledWith(
+      "staff-1",
+      "RECORD_PROMOTION",
+      "GradingEvent",
+      "e1",
+      { studentId: "s1" },
     );
   });
 });

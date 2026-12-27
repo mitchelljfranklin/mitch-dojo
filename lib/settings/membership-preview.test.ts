@@ -59,21 +59,42 @@ describe("computeSampleInvoicePreview", () => {
     expect(preview.taxCents).toBe(0);
   });
 
-  it("clamps due days and normalizes the issue date to UTC midnight", () => {
+  it("clamps due days and normalizes the local calendar date to UTC midnight", () => {
     expect(clampInvoiceDueDays(-5)).toBe(0);
     expect(clampInvoiceDueDays(365)).toBe(90);
     expect(clampInvoiceDueDays(Number.NaN)).toBe(0);
-    expect(
-      startOfUtcDay(new Date("2026-12-27T23:45:00.000Z")).toISOString(),
-    ).toBe("2026-12-27T00:00:00.000Z");
+    // Local calendar day 2026-12-27 (regardless of the machine timezone)
+    // maps to UTC midnight, matching membership billing.
+    const localDay = new Date(2026, 11, 27, 23, 45);
+    expect(startOfUtcDay(localDay).toISOString()).toBe(
+      "2026-12-27T00:00:00.000Z",
+    );
 
     const preview = computeSampleInvoicePreview(
       { currency: "USD", invoiceDueDays: 400, taxRatePercent: 0, taxLabel: "" },
-      new Date("2026-12-27T23:45:00.000Z"),
+      localDay,
     );
     expect(preview.issuedOn.toISOString()).toBe("2026-12-27T00:00:00.000Z");
-    // 90 days after 2026-12-27 (UTC calendar days)
+    // 90 days after 2026-12-27 (calendar days)
     expect(preview.dueOn.toISOString().slice(0, 10)).toBe("2027-03-27");
+  });
+
+  it("matches the billing calendar day in non-UTC timezones", () => {
+    const original = process.env.TZ;
+    process.env.TZ = "America/New_York";
+    try {
+      const lateEvening = new Date(2026, 11, 27, 23, 30);
+      const earlyMorning = new Date(2026, 11, 27, 0, 30);
+      expect(startOfUtcDay(lateEvening).toISOString()).toBe(
+        "2026-12-27T00:00:00.000Z",
+      );
+      expect(startOfUtcDay(earlyMorning).toISOString()).toBe(
+        "2026-12-27T00:00:00.000Z",
+      );
+    } finally {
+      if (original === undefined) delete process.env.TZ;
+      else process.env.TZ = original;
+    }
   });
 
   it("rounds tax to the nearest cent", () => {

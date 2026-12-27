@@ -28,6 +28,7 @@ import {
 } from "@/lib/db/memberships";
 import { logAudit, AUDIT_ACTIONS } from "@/lib/db/audit";
 import { sendManualPaymentReminder } from "@/lib/email/payment-reminder";
+import { rateLimit } from "@/lib/rate-limit";
 import { getMembershipsSettings } from "@/lib/settings";
 import { prisma } from "@/lib/prisma";
 import { getField, isValidIsoDateString } from "@/lib/utils";
@@ -396,9 +397,11 @@ function invoiceIssueMessage(
     }
     return {
       field: "items",
-      message: issue.message.includes("50")
-        ? translate("tooManyItems")
-        : translate("itemsRequired"),
+      message: issue.message.includes("too large")
+        ? translate("amountTooLarge")
+        : issue.message.includes("50")
+          ? translate("tooManyItems")
+          : translate("itemsRequired"),
     };
   }
   if (first === "studentId") {
@@ -490,20 +493,34 @@ export async function createInvoiceAction(
     }
   }
 
-  const invoice = await createInvoice({
-    studentId: parsed.data.studentId,
-    planId: parsed.data.planId.length > 0 ? parsed.data.planId : null,
-    items: parsed.data.items.map((item) => ({
-      description: item.description,
-      quantity: item.quantity,
-      unitPriceCents: item.unitPrice,
-    })),
-    issueDate: calendarDateUtcStart(parsed.data.issueDate),
-    dueDate: calendarDateUtcStart(parsed.data.dueDate),
-    notes: parsed.data.notes.length > 0 ? parsed.data.notes : null,
-    locationId,
-    createdById: user.id,
-  });
+  let invoice: Awaited<ReturnType<typeof createInvoice>>;
+  try {
+    invoice = await createInvoice({
+      studentId: parsed.data.studentId,
+      planId: parsed.data.planId.length > 0 ? parsed.data.planId : null,
+      items: parsed.data.items.map((item) => ({
+        description: item.description,
+        quantity: item.quantity,
+        unitPriceCents: item.unitPrice,
+      })),
+      issueDate: calendarDateUtcStart(parsed.data.issueDate),
+      dueDate: calendarDateUtcStart(parsed.data.dueDate),
+      notes: parsed.data.notes.length > 0 ? parsed.data.notes : null,
+      locationId,
+      createdById: user.id,
+    });
+  } catch (error: unknown) {
+    if (
+      error instanceof Error &&
+      error.message.includes("exceeds the supported limit")
+    ) {
+      return {
+        error: translate("amountTooLarge"),
+        fieldErrors: { items: translate("amountTooLarge") },
+      };
+    }
+    throw error;
+  }
 
   await logAudit(
     user.id,
@@ -644,7 +661,7 @@ export async function deletePaymentAction(formData: FormData) {
 // admin trigger the same generation the scheduler runs without waiting for
 // the next tick.
 export async function generateInvoicesNowAction(
-  previousState: MembershipActionState,
+  _previousState: MembershipActionState,
   _formData: FormData,
 ): Promise<MembershipActionState> {
   const user = await requirePermission(PERMISSIONS.MEMBERSHIPS_EDIT);
@@ -1086,6 +1103,9 @@ export async function sendInvoiceReminderAction(
   if (!parsed.success) {
     return { error: translate("invalid") };
   }
+  if (!rateLimit("manual-payment-reminder", parsed.data.invoiceId, 1)) {
+    return { error: translate("rateLimited") };
+  }
 
   const result = await sendManualPaymentReminder(parsed.data.invoiceId, {
     sentById: user.id,
@@ -1134,6 +1154,10 @@ export async function sendInvoiceReminderBulkAction(
 
   for (let index = 0; index < uniqueIds.length; index++) {
     const invoiceId = uniqueIds[index];
+    if (!rateLimit("manual-payment-reminder", invoiceId, 1)) {
+      skipped++;
+      continue;
+    }
     const result = await sendManualPaymentReminder(invoiceId, {
       sentById: user.id,
     });

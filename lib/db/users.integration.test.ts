@@ -3,7 +3,6 @@ import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import { prisma } from "@/lib/prisma";
 import {
   changeUserRoleGuarded,
-  countAdminsExcluding,
   deleteUserGuarded,
   getLastStaffLoginAt,
   getStaffProfile,
@@ -150,23 +149,6 @@ afterEach(async () => {
 });
 
 describe.skipIf(!hasGuardTestDatabase)("user admin guards", () => {
-  it("countAdminsExcluding ignores disabled users", async () => {
-    const role = await makeRole("Guard Admin", [adminPermission]);
-    const active = await makeUser(role.id, { label: "Active" });
-    const disabled = await makeUser(role.id, {
-      disabled: true,
-      label: "Disabled",
-    });
-
-    expect(await countAdminsExcluding(active.id, adminPermission)).toBe(0);
-
-    await prisma.user.update({
-      where: { id: disabled.id },
-      data: { disabled: false },
-    });
-    expect(await countAdminsExcluding(active.id, adminPermission)).toBe(1);
-  });
-
   it("refuses self-disable", async () => {
     const role = await makeRole("Guard Admin", [adminPermission]);
     const admin = await makeUser(role.id, { label: "Self" });
@@ -243,6 +225,43 @@ describe.skipIf(!hasGuardTestDatabase)("user admin guards", () => {
       adminPermission,
     });
     expect(allowed).toEqual({ ok: true });
+  });
+
+  it("serialises concurrent demotions so two admins cannot both drop below one", async () => {
+    const adminRole = await makeRole("Guard Admin", [adminPermission]);
+    const viewerRole = await makeRole("Guard Viewer", ["students:view"]);
+    const first = await makeUser(adminRole.id, { label: "First Admin" });
+    const second = await makeUser(adminRole.id, { label: "Second Admin" });
+    const actor = await makeUser(viewerRole.id, { label: "Actor" });
+
+    const results = await Promise.all([
+      setUserDisabledGuarded({
+        userId: first.id,
+        disabled: true,
+        actorId: actor.id,
+        adminPermission,
+      }),
+      setUserDisabledGuarded({
+        userId: second.id,
+        disabled: true,
+        actorId: actor.id,
+        adminPermission,
+      }),
+    ]);
+    const succeeded = results.filter((result) => result.ok).length;
+    const blocked = results.filter(
+      (result) => !result.ok && result.reason === "last_admin",
+    ).length;
+    expect(succeeded).toBe(1);
+    expect(blocked).toBe(1);
+    const remainingAdmins = await prisma.user.count({
+      where: {
+        id: { in: [first.id, second.id] },
+        disabled: false,
+        roleId: adminRole.id,
+      },
+    });
+    expect(remainingAdmins).toBe(1);
   });
 
   it("refuses deleting the last active admin or yourself", async () => {

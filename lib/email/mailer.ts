@@ -154,12 +154,18 @@ async function updateNotificationLogStatus(
   notificationLogId: string,
   status: string,
   errorMessageValue: string | null,
+  details?: { subject?: string; sentTo?: string },
 ): Promise<void> {
   if (!notificationLogId) return;
   await prisma.notificationLog
     .update({
       where: { id: notificationLogId },
-      data: { status, errorMessage: errorMessageValue },
+      data: {
+        status,
+        errorMessage: errorMessageValue,
+        ...(details?.subject !== undefined ? { subject: details.subject } : {}),
+        ...(details?.sentTo !== undefined ? { sentTo: details.sentTo } : {}),
+      },
     })
     .catch((updateError: unknown) => {
       console.warn(
@@ -262,6 +268,7 @@ export async function sendEmail(
       notificationLogId,
       "FAILED",
       translate("smtpNotConfigured"),
+      { subject: resolvedSubject, sentTo: to },
     );
     return { ok: false, subject: resolvedSubject, notificationLogId };
   }
@@ -290,7 +297,10 @@ export async function sendEmail(
       html,
     });
 
-    await updateNotificationLogStatus(notificationLogId, "SENT", null);
+    await updateNotificationLogStatus(notificationLogId, "SENT", null, {
+      subject: resolvedSubject,
+      sentTo: to,
+    });
     return { ok: true, subject: resolvedSubject, notificationLogId };
   } catch (sendError: unknown) {
     const errorMessage =
@@ -302,6 +312,7 @@ export async function sendEmail(
       notificationLogId,
       "FAILED",
       errorMessage,
+      { subject: resolvedSubject, sentTo: to },
     );
     return { ok: false, subject: resolvedSubject, notificationLogId };
   }
@@ -316,7 +327,11 @@ export async function sendSystemEmail(
   type: string,
   subject: string,
   body: string,
-  options?: { assessmentId?: string; sentById?: string },
+  options?: {
+    assessmentId?: string;
+    sentById?: string;
+    updateLogId?: string;
+  },
 ): Promise<SendEmailResult> {
   const [emailSettings, appearance, organization] = await Promise.all([
     getEmailSettings(),
@@ -339,16 +354,18 @@ export async function sendSystemEmail(
 
   const htmlBody = await marked.parse(body);
 
-  const notificationLogId = await createNotificationLog({
-    assessmentId: options?.assessmentId,
-    type,
-    sentTo: to,
-    subject,
-    status: "FAILED",
-    sentBy: options?.sentById
-      ? { connect: { id: options.sentById } }
-      : undefined,
-  });
+  const notificationLogId = options?.updateLogId
+    ? options.updateLogId
+    : await createNotificationLog({
+        assessmentId: options?.assessmentId,
+        type,
+        sentTo: to,
+        subject,
+        status: "FAILED",
+        sentBy: options?.sentById
+          ? { connect: { id: options.sentById } }
+          : undefined,
+      });
 
   const transport = await getTransporter();
   if (!transport) {
@@ -356,6 +373,7 @@ export async function sendSystemEmail(
       notificationLogId,
       "FAILED",
       translate("smtpNotConfigured"),
+      { subject, sentTo: to },
     );
     return { ok: false, subject, notificationLogId };
   }
@@ -383,7 +401,10 @@ export async function sendSystemEmail(
       subject,
       html,
     });
-    await updateNotificationLogStatus(notificationLogId, "SENT", null);
+    await updateNotificationLogStatus(notificationLogId, "SENT", null, {
+      subject,
+      sentTo: to,
+    });
     return { ok: true, subject, notificationLogId };
   } catch (sendError: unknown) {
     const errorMessage =
@@ -395,6 +416,7 @@ export async function sendSystemEmail(
       notificationLogId,
       "FAILED",
       errorMessage,
+      { subject, sentTo: to },
     );
     return { ok: false, subject, notificationLogId };
   }
@@ -404,7 +426,11 @@ export async function sendBulkEmail(
   to: string,
   subject: string,
   body: string,
-  options?: { assessmentId?: string; sentById?: string },
+  options?: {
+    assessmentId?: string;
+    sentById?: string;
+    updateLogId?: string;
+  },
 ): Promise<SendEmailResult> {
   return sendSystemEmail(to, "CAMPAIGN", subject, body, options);
 }

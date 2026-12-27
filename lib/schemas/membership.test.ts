@@ -327,6 +327,28 @@ describe("invoiceSchema", () => {
     }
   });
 
+  it("rejects subtotals that would overflow a 32-bit integer", () => {
+    const tooLarge = invoiceSchema.safeParse({
+      ...base,
+      items: [
+        {
+          description: "Huge fee",
+          quantity: "999",
+          unitPrice: "999999.99",
+        },
+        {
+          description: "Second huge fee",
+          quantity: "999",
+          unitPrice: "999999.99",
+        },
+      ],
+    });
+    expect(tooLarge.success).toBe(false);
+    if (!tooLarge.success) {
+      expect(tooLarge.error.issues[0]?.message).toContain("too large");
+    }
+  });
+
   it("rejects empty items, bad quantities, zero prices and due before issue", () => {
     expect(invoiceSchema.safeParse({ ...base, items: [] }).success).toBe(false);
     expect(

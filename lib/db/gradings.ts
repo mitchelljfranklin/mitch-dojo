@@ -253,50 +253,85 @@ export async function setGradingOutcome(
   outcome: "PENDING" | "PROMOTED" | "ABSENT",
   actorId: string | null,
 ): Promise<void> {
-  const row = await prisma.gradingEventStudent.findUnique({
-    where: { eventId_studentId: { eventId, studentId } },
-    include: { event: { select: { date: true, name: true, status: true } } },
-  });
-  if (!row) throw new Error("That student is not on this grading event.");
-  if (row.event.status !== "OPEN") {
-    throw new Error("This grading event is closed.");
-  }
-  if (row.outcome === "PROMOTED" && outcome !== "PROMOTED") {
-    throw new Error("A promoted outcome cannot be changed.");
-  }
-
-  // Award the belt once, the first time the outcome is set to PROMOTED.
-  if (outcome === "PROMOTED" && row.outcome !== "PROMOTED") {
-    if (!row.targetBeltRangeEntryId) {
-      throw new Error("This student has no target belt on the event.");
-    }
-    await recordPromotion({
-      studentId,
-      beltRangeEntryId: row.targetBeltRangeEntryId,
-      awardedAt: row.event.date,
-      notes: `Grading event: ${row.event.name}`,
-      awardedById: actorId,
+  await prisma.$transaction(async (tx) => {
+    // Lock the event row so outcomes, closing, and bulk-absent operations on
+    // this grading serialise against each other.
+    await tx.$queryRaw`SELECT "id" FROM "grading_events" WHERE "id" = ${eventId} FOR UPDATE`;
+    const event = await tx.gradingEvent.findUnique({
+      where: { id: eventId },
+      select: { date: true, name: true, status: true },
     });
-  }
+    if (!event) throw new Error("Grading event not found.");
+    if (event.status !== "OPEN") {
+      throw new Error("This grading event is closed.");
+    }
+    const row = await tx.gradingEventStudent.findUnique({
+      where: { eventId_studentId: { eventId, studentId } },
+      select: { outcome: true, targetBeltRangeEntryId: true },
+    });
+    if (!row) throw new Error("That student is not on this grading event.");
+    if (row.outcome === "PROMOTED" && outcome !== "PROMOTED") {
+      throw new Error("A promoted outcome cannot be changed.");
+    }
 
-  await prisma.gradingEventStudent.update({
-    where: { eventId_studentId: { eventId, studentId } },
-    data: { outcome },
+    // Atomically claim the promotion before awarding the belt; both happen in
+    // this transaction, so a retry/race cannot double-award or leave the
+    // outcome and belt history out of step.
+    if (outcome === "PROMOTED" && row.outcome !== "PROMOTED") {
+      if (!row.targetBeltRangeEntryId) {
+        throw new Error("This student has no target belt on the event.");
+      }
+      const claimed = await tx.gradingEventStudent.updateMany({
+        where: { eventId, studentId, outcome: { not: "PROMOTED" } },
+        data: { outcome: "PROMOTED" },
+      });
+      if (claimed.count === 0) return;
+      await recordPromotion(
+        {
+          studentId,
+          beltRangeEntryId: row.targetBeltRangeEntryId,
+          awardedAt: event.date,
+          notes: `Grading event: ${event.name}`,
+          awardedById: actorId,
+        },
+        tx,
+      );
+      return;
+    }
+
+    if (row.outcome !== outcome) {
+      await tx.gradingEventStudent.update({
+        where: { eventId_studentId: { eventId, studentId } },
+        data: { outcome },
+      });
+    }
   });
 }
 
 export async function closeGradingEvent(eventId: string): Promise<void> {
-  const pending = await prisma.gradingEventStudent.count({
-    where: { eventId, outcome: "PENDING" },
-  });
-  if (pending > 0) {
-    throw new Error(
-      "Cannot close a grading event while candidates are pending.",
-    );
-  }
-  await prisma.gradingEvent.update({
-    where: { id: eventId },
-    data: { status: "CLOSED" },
+  await prisma.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT "id" FROM "grading_events" WHERE "id" = ${eventId} FOR UPDATE`;
+    const event = await tx.gradingEvent.findUnique({
+      where: { id: eventId },
+      select: { status: true },
+    });
+    if (!event) throw new Error("Grading event not found.");
+    if (event.status !== "OPEN") return;
+    const pending = await tx.gradingEventStudent.count({
+      where: { eventId, outcome: "PENDING" },
+    });
+    if (pending > 0) {
+      throw new Error(
+        "Cannot close a grading event while candidates are pending.",
+      );
+    }
+    const updated = await tx.gradingEvent.updateMany({
+      where: { id: eventId, status: "OPEN" },
+      data: { status: "CLOSED" },
+    });
+    if (updated.count === 0) {
+      throw new Error("This grading event is closed.");
+    }
   });
 }
 
@@ -304,23 +339,26 @@ export async function markGradingStudentsAbsent(
   eventId: string,
   studentIds: string[],
 ): Promise<number> {
-  const event = await prisma.gradingEvent.findUnique({
-    where: { id: eventId },
-    select: { status: true },
+  return prisma.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT "id" FROM "grading_events" WHERE "id" = ${eventId} FOR UPDATE`;
+    const event = await tx.gradingEvent.findUnique({
+      where: { id: eventId },
+      select: { status: true },
+    });
+    if (!event) throw new Error("Grading event not found.");
+    if (event.status !== "OPEN") {
+      throw new Error("This grading event is closed.");
+    }
+    const result = await tx.gradingEventStudent.updateMany({
+      where: {
+        eventId,
+        studentId: { in: studentIds },
+        outcome: "PENDING",
+      },
+      data: { outcome: "ABSENT" },
+    });
+    return result.count;
   });
-  if (!event) throw new Error("Grading event not found.");
-  if (event.status !== "OPEN") {
-    throw new Error("This grading event is closed.");
-  }
-  const result = await prisma.gradingEventStudent.updateMany({
-    where: {
-      eventId,
-      studentId: { in: studentIds },
-      outcome: "PENDING",
-    },
-    data: { outcome: "ABSENT" },
-  });
-  return result.count;
 }
 
 export type GradingInviteLog = {

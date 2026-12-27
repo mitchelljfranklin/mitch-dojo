@@ -466,20 +466,31 @@ export async function getStudentBeltHistory(studentId: string) {
   });
 }
 
-export async function recordPromotion(input: {
+type RecordPromotionInput = {
   studentId: string;
   beltRangeEntryId: string;
   awardedAt: Date;
   notes: string | null;
   awardedById: string | null;
   // Prior trainings asserted with the FIRST belt (transferring students
-  // whose history lives outside the system). Beyond that, the counter is
-  // reconciled on EVERY promotion so it always covers the awarded belt's
-  // requirement — a multi-level grading or an override promotion aligns
-  // the next grading's count with the new rank.
+  // whose history lives outside the system). Ignored once the student
+  // already has any belt in the discipline — the one-time credit belongs to
+  // the first promotion only. The counter is still reconciled on EVERY
+  // promotion so it always covers the awarded belt's requirement — a
+  // multi-level grading or an override promotion aligns the next grading's
+  // count with the new rank.
   trainingsCredit?: number;
-}): Promise<void> {
-  const beltEntry = await prisma.beltRangeEntry.findUnique({
+};
+
+async function recordPromotionInTransaction(
+  tx: Prisma.TransactionClient,
+  input: RecordPromotionInput,
+): Promise<void> {
+  // Serialise promotions for the same student so concurrent retries cannot
+  // create duplicate StudentBelt rows or duplicate backfills.
+  await tx.$queryRaw`SELECT "id" FROM "students" WHERE "id" = ${input.studentId} FOR UPDATE`;
+
+  const beltEntry = await tx.beltRangeEntry.findUnique({
     where: { id: input.beltRangeEntryId },
     select: {
       name: true,
@@ -493,115 +504,127 @@ export async function recordPromotion(input: {
     throw new Error("Belt not found.");
   }
 
-  await prisma.$transaction(async (tx) => {
-    // Missing rungs below the awarded belt (first belt at a higher rank, or
-    // a multi-level grading) are backfilled so the student's history shows
-    // a complete ladder view.
-    const [disciplineBelts, existingHistory] = await Promise.all([
-      tx.beltRangeEntry.findMany({
-        where: { disciplineId: beltEntry.disciplineId },
-        orderBy: { order: "asc" },
-        select: { id: true, name: true, colorHex: true, order: true },
-      }),
-      tx.studentBelt.findMany({
-        where: {
-          studentId: input.studentId,
-          beltRangeEntry: { disciplineId: beltEntry.disciplineId },
-        },
-        select: { beltRangeEntryId: true },
-      }),
-    ]);
-    const recordedEntryIds = new Set(
-      existingHistory.map((row) => row.beltRangeEntryId),
-    );
-    const skippedBelts = disciplineBelts.filter(
-      (belt) => belt.order < beltEntry.order && !recordedEntryIds.has(belt.id),
-    );
-    if (skippedBelts.length > 0) {
-      await tx.studentBelt.createMany({
-        data: skippedBelts.map((belt) => ({
-          studentId: input.studentId,
-          beltRangeEntryId: belt.id,
-          beltName: belt.name,
-          colorHex: belt.colorHex,
-          awardedAt: input.awardedAt,
-          notes: `Backfilled — rank recorded directly at ${beltEntry.name}`,
-        })),
-      });
-    }
-
-    await tx.studentBelt.create({
-      data: {
+  // Missing rungs below the awarded belt (first belt at a higher rank, or
+  // a multi-level grading) are backfilled so the student's history shows
+  // a complete ladder view.
+  const [disciplineBelts, existingHistory] = await Promise.all([
+    tx.beltRangeEntry.findMany({
+      where: { disciplineId: beltEntry.disciplineId },
+      orderBy: { order: "asc" },
+      select: { id: true, name: true, colorHex: true, order: true },
+    }),
+    tx.studentBelt.findMany({
+      where: {
         studentId: input.studentId,
-        beltRangeEntryId: input.beltRangeEntryId,
-        beltName: beltEntry.name,
-        colorHex: beltEntry.colorHex,
-        awardedAt: input.awardedAt,
-        notes: input.notes,
-        awardedById: input.awardedById,
+        beltRangeEntry: { disciplineId: beltEntry.disciplineId },
       },
+      select: { beltRangeEntryId: true },
+    }),
+  ]);
+  const recordedEntryIds = new Set(
+    existingHistory.map((row) => row.beltRangeEntryId),
+  );
+  if (recordedEntryIds.has(input.beltRangeEntryId)) {
+    return;
+  }
+  const skippedBelts = disciplineBelts.filter(
+    (belt) => belt.order < beltEntry.order && !recordedEntryIds.has(belt.id),
+  );
+  if (skippedBelts.length > 0) {
+    await tx.studentBelt.createMany({
+      data: skippedBelts.map((belt) => ({
+        studentId: input.studentId,
+        beltRangeEntryId: belt.id,
+        beltName: belt.name,
+        colorHex: belt.colorHex,
+        awardedAt: input.awardedAt,
+        notes: `Backfilled — rank recorded directly at ${beltEntry.name}`,
+      })),
     });
+  }
 
-    const enteredCredit = input.trainingsCredit ?? 0;
-    const [link, disciplineCourses] = await Promise.all([
-      tx.studentDiscipline.findUnique({
-        where: {
-          studentId_disciplineId: {
-            studentId: input.studentId,
-            disciplineId: beltEntry.disciplineId,
-          },
-        },
-        select: { trainingsCredit: true },
-      }),
-      tx.course.findMany({
-        where: { disciplineId: beltEntry.disciplineId },
-        select: { id: true },
-      }),
-    ]);
-    const existingCredit = link?.trainingsCredit ?? 0;
-    const attendance =
-      disciplineCourses.length > 0
-        ? await tx.attendance.count({
-            where: {
-              studentId: input.studentId,
-              status: {
-                in: TRAINED_STATUSES as unknown as AttendanceStatusValue[],
-              },
-              session: {
-                courseId: { in: disciplineCourses.map((course) => course.id) },
-              },
-            },
-          })
-        : 0;
+  await tx.studentBelt.create({
+    data: {
+      studentId: input.studentId,
+      beltRangeEntryId: input.beltRangeEntryId,
+      beltName: beltEntry.name,
+      colorHex: beltEntry.colorHex,
+      awardedAt: input.awardedAt,
+      notes: input.notes,
+      awardedById: input.awardedById,
+    },
+  });
 
-    // Reconcile: the counter (credit + attendance) must never sit below
-    // the belt just awarded — top the credit up by any shortfall. An
-    // eligible promotion never needs a top-up (shortfall 0), and extra
-    // entered credit is kept as-is.
-    const provisionalCount = existingCredit + enteredCredit + attendance;
-    const shortfall = Math.max(
-      0,
-      beltEntry.requiredTrainings - provisionalCount,
-    );
-    const finalCredit = existingCredit + enteredCredit + shortfall;
-
-    if (finalCredit > 0 && (shortfall > 0 || enteredCredit > 0)) {
-      await tx.studentDiscipline.upsert({
-        where: {
-          studentId_disciplineId: {
-            studentId: input.studentId,
-            disciplineId: beltEntry.disciplineId,
-          },
-        },
-        create: {
+  const enteredCredit =
+    existingHistory.length === 0 ? (input.trainingsCredit ?? 0) : 0;
+  const [link, disciplineCourses] = await Promise.all([
+    tx.studentDiscipline.findUnique({
+      where: {
+        studentId_disciplineId: {
           studentId: input.studentId,
           disciplineId: beltEntry.disciplineId,
-          trainingsCredit: finalCredit,
         },
-        update: { trainingsCredit: finalCredit },
-      });
-    }
-  });
+      },
+      select: { trainingsCredit: true },
+    }),
+    tx.course.findMany({
+      where: { disciplineId: beltEntry.disciplineId },
+      select: { id: true },
+    }),
+  ]);
+  const existingCredit = link?.trainingsCredit ?? 0;
+  const attendance =
+    disciplineCourses.length > 0
+      ? await tx.attendance.count({
+          where: {
+            studentId: input.studentId,
+            status: {
+              in: TRAINED_STATUSES as unknown as AttendanceStatusValue[],
+            },
+            session: {
+              courseId: { in: disciplineCourses.map((course) => course.id) },
+            },
+          },
+        })
+      : 0;
+
+  // Reconcile: the counter (credit + attendance) must never sit below
+  // the belt just awarded — top the credit up by any shortfall. An
+  // eligible promotion never needs a top-up (shortfall 0), and extra
+  // entered credit is kept as-is.
+  const provisionalCount = existingCredit + enteredCredit + attendance;
+  const shortfall = Math.max(0, beltEntry.requiredTrainings - provisionalCount);
+  const finalCredit = existingCredit + enteredCredit + shortfall;
+
+  if (finalCredit > 0 && (shortfall > 0 || enteredCredit > 0)) {
+    await tx.studentDiscipline.upsert({
+      where: {
+        studentId_disciplineId: {
+          studentId: input.studentId,
+          disciplineId: beltEntry.disciplineId,
+        },
+      },
+      create: {
+        studentId: input.studentId,
+        disciplineId: beltEntry.disciplineId,
+        trainingsCredit: finalCredit,
+      },
+      update: { trainingsCredit: finalCredit },
+    });
+  }
+}
+
+export async function recordPromotion(
+  input: RecordPromotionInput,
+  tx?: Prisma.TransactionClient,
+): Promise<void> {
+  if (tx) {
+    await recordPromotionInTransaction(tx, input);
+    return;
+  }
+  await prisma.$transaction((transaction) =>
+    recordPromotionInTransaction(transaction, input),
+  );
 }
 
 export async function deletePromotion(promotionId: string): Promise<void> {

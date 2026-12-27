@@ -2,10 +2,7 @@ import "dotenv/config";
 
 import { existsSync, readFileSync, unlinkSync } from "node:fs";
 
-import {
-  getOperationsSettings,
-  updateOperationsSettings,
-} from "@/lib/settings";
+import { updateOperationsSettings } from "@/lib/settings";
 import { prisma } from "@/lib/prisma";
 
 const RATE_LIMIT_FILE = "e2e/.ratelimit-original";
@@ -17,7 +14,6 @@ export default async function globalTeardown() {
     const originalLimit = Number(original);
     unlinkSync(RATE_LIMIT_FILE);
     if (Number.isFinite(originalLimit) && originalLimit > 0) {
-      const current = await getOperationsSettings();
       await updateOperationsSettings({
         loginRateLimitPerMin: originalLimit,
       });

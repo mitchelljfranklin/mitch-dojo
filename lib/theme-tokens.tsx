@@ -2,6 +2,7 @@ import { getAppearanceSettings } from "@/lib/settings";
 import {
   accentForDarkBackground,
   foregroundFor,
+  isValidHexColor,
   textColorForTint,
 } from "./theme-colors";
 
@@ -26,7 +27,15 @@ export async function ThemeTokens() {
       logoKey: "",
     };
   });
-  const { primaryHex, secondaryHex, borderRadius } = appearance;
+  const { borderRadius } = appearance;
+  // Defense in depth: only strict #RRGGBB values ever reach the injected CSS
+  // string, even if a malformed value somehow reached the settings store.
+  const primaryHex = isValidHexColor(appearance.primaryHex)
+    ? appearance.primaryHex
+    : "";
+  const secondaryHex = isValidHexColor(appearance.secondaryHex)
+    ? appearance.secondaryHex
+    : "";
 
   // Primary/secondary (and their ring/sidebar tokens) are neutral tokens that
   // shadcn inverts between themes — light uses a dark primary, dark uses a light
@@ -65,7 +74,10 @@ export async function ThemeTokens() {
     );
   }
 
-  universalTokens.push(`--radius: ${borderRadius / 16}rem;`);
+  const safeBorderRadius = Number.isFinite(borderRadius)
+    ? Math.min(Math.max(borderRadius, 0), 16)
+    : 10;
+  universalTokens.push(`--radius: ${safeBorderRadius / 16}rem;`);
 
   if (
     lightOnlyTokens.length === 0 &&

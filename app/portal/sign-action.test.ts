@@ -118,6 +118,18 @@ describe("signPortalAgreementAction", () => {
     expect(mocks.logSystemAudit).not.toHaveBeenCalled();
   });
 
+  it("returns a friendly unavailable state when the document was deleted mid-sign", async () => {
+    mocks.signAgreementViaPortal.mockRejectedValueOnce(
+      new Error("Document not found."),
+    );
+    const result = await signPortalAgreementAction(undefined, signForm({}));
+    expect(result).toEqual({
+      ok: false,
+      message: expect.stringContaining("no longer available"),
+    });
+    expect(mocks.logSystemAudit).not.toHaveBeenCalled();
+  });
+
   it("signs and audits the matching version", async () => {
     mocks.signAgreementViaPortal.mockResolvedValue("signed");
     const result = await signPortalAgreementAction(undefined, signForm({}));
