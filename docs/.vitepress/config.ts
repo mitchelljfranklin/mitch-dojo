@@ -56,6 +56,7 @@ const sidebar = [
       { text: "Rate Limits", link: "/configuration/rate-limits" },
       { text: "Audit Log", link: "/configuration/audit" },
       { text: "Scheduling", link: "/configuration/scheduling" },
+      { text: "Health", link: "/configuration/health" },
     ],
   },
   {
