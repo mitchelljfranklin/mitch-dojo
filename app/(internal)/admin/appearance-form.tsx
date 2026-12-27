@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { Input } from "@/components/ui/input";
+import { FormField } from "@/components/ui/form-field";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useActionFeedback } from "@/hooks/use-action-feedback";
@@ -311,24 +312,23 @@ function AppearanceFormInner({
       </div>
 
       <div className="grid gap-4 border-t pt-4">
-        <div className="grid gap-2">
-          <Label htmlFor="bookingHeadline">
-            {translate("booking.headline")}
-          </Label>
+        <FormField
+          label={translate("booking.headline")}
+          htmlFor="bookingHeadline"
+          helpText={translate("booking.headlineHint")}
+        >
           <Input
             id="bookingHeadline"
             name="bookingHeadline"
             maxLength={120}
             defaultValue={bookingHeadline}
           />
-          <p className="text-muted-foreground text-xs">
-            {translate("booking.headlineHint")}
-          </p>
-        </div>
-        <div className="grid gap-2">
-          <Label htmlFor="bookingDescription">
-            {translate("booking.description")}
-          </Label>
+        </FormField>
+        <FormField
+          label={translate("booking.description")}
+          htmlFor="bookingDescription"
+          helpText={translate("booking.descriptionHint")}
+        >
           <Textarea
             id="bookingDescription"
             name="bookingDescription"
@@ -336,10 +336,7 @@ function AppearanceFormInner({
             maxLength={300}
             defaultValue={bookingDescription}
           />
-          <p className="text-muted-foreground text-xs">
-            {translate("booking.descriptionHint")}
-          </p>
-        </div>
+        </FormField>
       </div>
 
       <div className="flex items-center gap-3">

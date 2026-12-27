@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { CopyLink } from "@/components/copy-link";
 import { Input } from "@/components/ui/input";
+import { FormField } from "@/components/ui/form-field";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -92,15 +93,14 @@ function ProviderFields({
         </Label>
       </div>
       <p className="text-muted-foreground text-xs">{description}</p>
-      <div className="grid gap-2">
-        <Label htmlFor={clientName}>{translate("clientId")}</Label>
+      <FormField label={translate("clientId")} htmlFor={clientName}>
         <Input
           id={clientName}
           name={clientName}
           defaultValue={clientId}
           className="w-full"
         />
-      </div>
+      </FormField>
       <div className="grid gap-2">
         <Label htmlFor={`${secretName}-label`}>
           {translate("clientSecret")}
@@ -168,8 +168,7 @@ export function SsoForm(props: SsoFormProps) {
           secretName="oidcClientSecret"
           secretConfigured={props.oidcSecretConfigured}
         >
-          <div className="grid gap-2">
-            <Label htmlFor="oidcName">{translate("displayName")}</Label>
+          <FormField label={translate("displayName")} htmlFor="oidcName">
             <Input
               id="oidcName"
               name="oidcName"
@@ -177,9 +176,8 @@ export function SsoForm(props: SsoFormProps) {
               placeholder="Okta"
               className="w-full"
             />
-          </div>
-          <div className="grid gap-2">
-            <Label htmlFor="oidcIssuer">{translate("issuerUrl")}</Label>
+          </FormField>
+          <FormField label={translate("issuerUrl")} htmlFor="oidcIssuer">
             <Input
               id="oidcIssuer"
               name="oidcIssuer"
@@ -187,7 +185,7 @@ export function SsoForm(props: SsoFormProps) {
               placeholder={translate("issuerPlaceholder")}
               className="w-full"
             />
-          </div>
+          </FormField>
         </ProviderFields>
 
         <div className="grid gap-2">

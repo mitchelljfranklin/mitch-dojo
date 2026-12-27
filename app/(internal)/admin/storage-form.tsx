@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { FormField } from "@/components/ui/form-field";
 import { Label } from "@/components/ui/label";
 import {
   Select,
@@ -73,33 +74,33 @@ function StorageFormInner({ defaults }: StorageFormProps) {
 
         <div className="grid gap-4 sm:max-w-md">
           <h3 className="text-sm font-medium">{translate("s3Heading")}</h3>
-          <div className="grid gap-2">
-            <Label htmlFor="s3-bucket">{translate("bucket")}</Label>
+          <FormField label={translate("bucket")} htmlFor="s3-bucket">
             <Input
               id="s3-bucket"
               name="s3Bucket"
               defaultValue={defaults.s3Bucket}
             />
-          </div>
-          <div className="grid gap-2">
-            <Label htmlFor="s3-region">{translate("region")}</Label>
+          </FormField>
+          <FormField label={translate("region")} htmlFor="s3-region">
             <Input
               id="s3-region"
               name="s3Region"
               defaultValue={defaults.s3Region}
               placeholder={translate("regionPlaceholder")}
             />
-          </div>
-          <div className="grid gap-2">
-            <Label htmlFor="s3-accessKeyId">{translate("accessKeyId")}</Label>
+          </FormField>
+          <FormField label={translate("accessKeyId")} htmlFor="s3-accessKeyId">
             <Input
               id="s3-accessKeyId"
               name="s3AccessKeyId"
               defaultValue={defaults.s3AccessKeyId}
             />
-          </div>
-          <div className="grid gap-2">
-            <Label htmlFor="s3-secretAccessKey">{translate("secretKey")}</Label>
+          </FormField>
+          <FormField
+            label={translate("secretKey")}
+            htmlFor="s3-secretAccessKey"
+            helpText={translate("secretHint")}
+          >
             <Input
               id="s3-secretAccessKey"
               name="s3SecretAccessKey"
@@ -107,30 +108,28 @@ function StorageFormInner({ defaults }: StorageFormProps) {
               defaultValue=""
               placeholder={defaults.s3SecretConfigured ? "········" : ""}
             />
-            <p className="text-muted-foreground text-xs">
-              {translate("secretHint")}
-            </p>
-          </div>
+          </FormField>
         </div>
 
         <Separator />
 
         <div className="grid gap-4 sm:max-w-md">
           <h3 className="text-sm font-medium">{translate("azureHeading")}</h3>
-          <div className="grid gap-2">
-            <Label htmlFor="azure-containerName">
-              {translate("containerName")}
-            </Label>
+          <FormField
+            label={translate("containerName")}
+            htmlFor="azure-containerName"
+          >
             <Input
               id="azure-containerName"
               name="azureContainerName"
               defaultValue={defaults.azureContainerName}
             />
-          </div>
-          <div className="grid gap-2">
-            <Label htmlFor="azure-connectionString">
-              {translate("connectionString")}
-            </Label>
+          </FormField>
+          <FormField
+            label={translate("connectionString")}
+            htmlFor="azure-connectionString"
+            helpText={translate("secretHint")}
+          >
             <Input
               id="azure-connectionString"
               name="azureConnectionString"
@@ -140,10 +139,7 @@ function StorageFormInner({ defaults }: StorageFormProps) {
                 defaults.azureConnectionStringConfigured ? "········" : ""
               }
             />
-            <p className="text-muted-foreground text-xs">
-              {translate("secretHint")}
-            </p>
-          </div>
+          </FormField>
         </div>
 
         <Button type="submit" disabled={isPending} className="w-fit">

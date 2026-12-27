@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import { useActionState } from "react";
 import { useTranslations } from "next-intl";
 
@@ -21,6 +20,7 @@ import {
 } from "@/components/ui/sheet";
 import { Textarea } from "@/components/ui/textarea";
 import { useActionFeedback } from "@/hooks/use-action-feedback";
+import { useActionSheet } from "@/hooks/use-action-sheet";
 import {
   createVerificationTypeAction,
   deleteVerificationTypeAction,
@@ -45,11 +45,14 @@ function TypeSheet({
   trigger,
 }: {
   type?: VerificationTypeView;
-  trigger: (open: () => void) => React.ReactNode;
+  trigger: (
+    open: () => void,
+    triggerRef: React.RefObject<HTMLButtonElement | null>,
+  ) => React.ReactNode;
 }) {
   const translate = useTranslations("Admin.verifications");
   const translateCommon = useTranslations("Common");
-  const [open, setOpen] = useState(false);
+  const { open, setOpen, close, onOpenChange, triggerRef } = useActionSheet();
   const action = type
     ? updateVerificationTypeAction
     : createVerificationTypeAction;
@@ -64,13 +67,8 @@ function TypeSheet({
 
   return (
     <>
-      {trigger(() => setOpen(true))}
-      <Sheet
-        open={open}
-        onOpenChange={(next) => {
-          if (!next) setOpen(false);
-        }}
-      >
+      {trigger(() => setOpen(true), triggerRef)}
+      <Sheet open={open} onOpenChange={onOpenChange}>
         <SheetContent className="w-full overflow-y-auto sm:max-w-md">
           <SheetHeader>
             <SheetTitle>
@@ -160,7 +158,7 @@ function TypeSheet({
             ) : null}
             <SheetFooter>
               {saved ? (
-                <Button type="button" onClick={() => setOpen(false)}>
+                <Button type="button" onClick={close}>
                   {translate("sheet.done")}
                 </Button>
               ) : (
@@ -172,11 +170,7 @@ function TypeSheet({
                       : translate("sheet.create")}
                 </Button>
               )}
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => setOpen(false)}
-              >
+              <Button type="button" variant="outline" onClick={close}>
                 {translateCommon("cancel")}
               </Button>
             </SheetFooter>
@@ -199,8 +193,10 @@ export function VerificationTypesManager({
     <div className="flex flex-col gap-4">
       <div className="flex justify-end">
         <TypeSheet
-          trigger={(open) => (
-            <Button onClick={open}>{translate("newType")}</Button>
+          trigger={(open, ref) => (
+            <Button ref={ref} onClick={open}>
+              {translate("newType")}
+            </Button>
           )}
         />
       </div>
@@ -241,8 +237,13 @@ export function VerificationTypesManager({
               <div className="flex flex-wrap items-center gap-1.5">
                 <TypeSheet
                   type={type}
-                  trigger={(open) => (
-                    <Button variant="outline" size="sm" onClick={open}>
+                  trigger={(open, ref) => (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      ref={ref}
+                      onClick={open}
+                    >
                       {translate("edit")}
                     </Button>
                   )}

@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { Input } from "@/components/ui/input";
+import { FormField } from "@/components/ui/form-field";
 import { Label } from "@/components/ui/label";
 import {
   Select,
@@ -81,16 +82,13 @@ function NewUserForm({
 
   return (
     <form action={formAction} className="flex flex-1 flex-col gap-4 px-4">
-      <div className="grid gap-2">
-        <Label htmlFor="new-name">{translate("name")}</Label>
+      <FormField label={translate("name")} htmlFor="new-name">
         <Input id="new-name" name="name" required />
-      </div>
-      <div className="grid gap-2">
-        <Label htmlFor="new-email">{translate("email")}</Label>
+      </FormField>
+      <FormField label={translate("email")} htmlFor="new-email">
         <Input id="new-email" name="email" type="email" required />
-      </div>
-      <div className="grid gap-2">
-        <Label htmlFor="new-password">{translate("password")}</Label>
+      </FormField>
+      <FormField label={translate("password")} htmlFor="new-password">
         <Input
           id="new-password"
           name="password"
@@ -99,7 +97,7 @@ function NewUserForm({
           minLength={12}
           required
         />
-      </div>
+      </FormField>
       <div className="grid gap-2">
         <Label htmlFor="new-role">{translate("role")}</Label>
         <Select name="roleId" defaultValue={defaultRole?.id}>

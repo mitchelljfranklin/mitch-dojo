@@ -8,6 +8,7 @@ import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
+import { FormField } from "@/components/ui/form-field";
 import { Label } from "@/components/ui/label";
 import {
   Select,
@@ -31,6 +32,7 @@ import {
   type MembershipActionState,
 } from "@/lib/actions/memberships";
 import { useActionFeedback } from "@/hooks/use-action-feedback";
+import { useActionSheet } from "@/hooks/use-action-sheet";
 import { BILLING_PERIODS } from "@/lib/schemas/membership";
 
 type PlanFormValues = {
@@ -50,7 +52,7 @@ type PlanFormSheetProps =
 
 export function PlanFormSheet({ mode, currency, plan }: PlanFormSheetProps) {
   const translate = useTranslations("Memberships");
-  const [open, setOpen] = useState(false);
+  const { open, setOpen, close, onOpenChange, triggerRef } = useActionSheet();
   const [planType, setPlanType] = useState<"RECURRING" | "ITEM">(
     plan?.planType ?? "RECURRING",
   );
@@ -70,16 +72,12 @@ export function PlanFormSheet({ mode, currency, plan }: PlanFormSheetProps) {
         size={mode === "create" ? "default" : "sm"}
         variant={mode === "create" ? "default" : "ghost"}
         className={mode === "edit" ? "h-8 px-2 text-xs" : undefined}
+        ref={triggerRef}
         onClick={() => setOpen(true)}
       >
         {mode === "create" ? translate("plan.new") : translate("plan.edit")}
       </Button>
-      <Sheet
-        open={open}
-        onOpenChange={(next) => {
-          if (!next) setOpen(false);
-        }}
-      >
+      <Sheet open={open} onOpenChange={onOpenChange}>
         <SheetContent className="w-full overflow-y-auto sm:max-w-md">
           <SheetHeader>
             <SheetTitle>
@@ -97,8 +95,7 @@ export function PlanFormSheet({ mode, currency, plan }: PlanFormSheetProps) {
             {plan ? (
               <input type="hidden" name="planId" value={plan.id} />
             ) : null}
-            <div className="grid gap-2">
-              <Label htmlFor="plan-name">{translate("plan.name")}</Label>
+            <FormField label={translate("plan.name")} htmlFor="plan-name">
               <Input
                 id="plan-name"
                 name="name"
@@ -107,11 +104,11 @@ export function PlanFormSheet({ mode, currency, plan }: PlanFormSheetProps) {
                 defaultValue={plan?.name}
                 placeholder={translate("plan.namePlaceholder")}
               />
-            </div>
-            <div className="grid gap-2">
-              <Label htmlFor="plan-description">
-                {translate("plan.descriptionLabel")}
-              </Label>
+            </FormField>
+            <FormField
+              label={translate("plan.descriptionLabel")}
+              htmlFor="plan-description"
+            >
               <Textarea
                 id="plan-description"
                 name="description"
@@ -120,7 +117,7 @@ export function PlanFormSheet({ mode, currency, plan }: PlanFormSheetProps) {
                 defaultValue={plan?.description}
                 placeholder={translate("plan.descriptionPlaceholder")}
               />
-            </div>
+            </FormField>
             <div className="grid gap-2">
               <Label htmlFor="plan-type">{translate("plan.type")}</Label>
               <input type="hidden" name="planType" value={planType} />
@@ -181,10 +178,10 @@ export function PlanFormSheet({ mode, currency, plan }: PlanFormSheetProps) {
                 </label>
               </>
             ) : null}
-            <div className="grid gap-2">
-              <Label htmlFor="plan-price">
-                {translate("plan.price", { currency })}
-              </Label>
+            <FormField
+              label={translate("plan.price", { currency })}
+              htmlFor="plan-price"
+            >
               <Input
                 id="plan-price"
                 name="price"
@@ -193,7 +190,7 @@ export function PlanFormSheet({ mode, currency, plan }: PlanFormSheetProps) {
                 defaultValue={plan?.price}
                 placeholder={translate("plan.pricePlaceholder")}
               />
-            </div>
+            </FormField>
             {state && "error" in state ? (
               <p className="text-destructive text-sm" role="alert">
                 {state.error}
@@ -206,7 +203,7 @@ export function PlanFormSheet({ mode, currency, plan }: PlanFormSheetProps) {
             ) : null}
             <SheetFooter>
               {saved ? (
-                <Button type="button" onClick={() => setOpen(false)}>
+                <Button type="button" onClick={close}>
                   {translate("plan.done")}
                 </Button>
               ) : (
@@ -218,11 +215,7 @@ export function PlanFormSheet({ mode, currency, plan }: PlanFormSheetProps) {
                       : translate("plan.save")}
                 </Button>
               )}
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => setOpen(false)}
-              >
+              <Button type="button" variant="outline" onClick={close}>
                 {translate("plan.cancel")}
               </Button>
             </SheetFooter>

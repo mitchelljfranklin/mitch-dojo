@@ -1,13 +1,12 @@
 "use client";
 
 import { ActionForm } from "@/components/action-form";
-import { useState } from "react";
 import { useActionState } from "react";
 import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { FormField } from "@/components/ui/form-field";
 import {
   Select,
   SelectContent,
@@ -28,6 +27,7 @@ import {
   type MembershipActionState,
 } from "@/lib/actions/memberships";
 import { useActionFeedback } from "@/hooks/use-action-feedback";
+import { useActionSheet } from "@/hooks/use-action-sheet";
 
 type PlanOption = { id: string; name: string; planType: string };
 
@@ -48,7 +48,7 @@ export function EnrollStudentSheet({
   plans,
 }: StudentMembershipsSheetProps) {
   const translate = useTranslations("Students.enroll");
-  const [open, setOpen] = useState(false);
+  const { open, setOpen, close, onOpenChange, triggerRef } = useActionSheet();
   const [state, formAction, isPending] = useActionState<
     MembershipActionState,
     FormData
@@ -59,15 +59,15 @@ export function EnrollStudentSheet({
 
   return (
     <>
-      <Button size="sm" variant="outline" onClick={() => setOpen(true)}>
+      <Button
+        ref={triggerRef}
+        size="sm"
+        variant="outline"
+        onClick={() => setOpen(true)}
+      >
         {translate("button")}
       </Button>
-      <Sheet
-        open={open}
-        onOpenChange={(next) => {
-          if (!next) setOpen(false);
-        }}
-      >
+      <Sheet open={open} onOpenChange={onOpenChange}>
         <SheetContent className="w-full overflow-y-auto sm:max-w-md">
           <SheetHeader>
             <SheetTitle>{translate("title")}</SheetTitle>
@@ -79,8 +79,7 @@ export function EnrollStudentSheet({
             className="flex flex-1 flex-col gap-4 px-4"
           >
             <input type="hidden" name="studentId" value={studentId} />
-            <div className="grid gap-2">
-              <Label htmlFor="enroll-plan">{translate("plan")}</Label>
+            <FormField label={translate("plan")} htmlFor="enroll-plan">
               <Select name="planId" required>
                 <SelectTrigger id="enroll-plan">
                   <SelectValue placeholder={translate("choosePlan")} />
@@ -94,9 +93,12 @@ export function EnrollStudentSheet({
                   ))}
                 </SelectContent>
               </Select>
-            </div>
-            <div className="grid gap-2">
-              <Label htmlFor="enroll-start">{translate("start")}</Label>
+            </FormField>
+            <FormField
+              label={translate("start")}
+              htmlFor="enroll-start"
+              helpText={translate("note")}
+            >
               <Input
                 id="enroll-start"
                 name="startDate"
@@ -104,10 +106,7 @@ export function EnrollStudentSheet({
                 required
                 defaultValue={todayIsoDate()}
               />
-              <p className="text-muted-foreground text-xs">
-                {translate("note")}
-              </p>
-            </div>
+            </FormField>
             {state && "error" in state ? (
               <p className="text-destructive text-sm" role="alert">
                 {state.error}
@@ -120,7 +119,7 @@ export function EnrollStudentSheet({
             ) : null}
             <SheetFooter>
               {saved ? (
-                <Button type="button" onClick={() => setOpen(false)}>
+                <Button type="button" onClick={close}>
                   {translate("done")}
                 </Button>
               ) : (
@@ -128,11 +127,7 @@ export function EnrollStudentSheet({
                   {isPending ? translate("enrolling") : translate("submit")}
                 </Button>
               )}
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => setOpen(false)}
-              >
+              <Button type="button" variant="outline" onClick={close}>
                 {translate("cancel")}
               </Button>
             </SheetFooter>

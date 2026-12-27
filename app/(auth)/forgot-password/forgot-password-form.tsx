@@ -6,7 +6,7 @@ import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { FormField } from "@/components/ui/form-field";
 import {
   type ForgotPasswordState,
   sendResetEmailAction,
@@ -27,8 +27,7 @@ export function ForgotPasswordForm() {
         <p className="text-sm text-[var(--success)]">{state.message}</p>
       ) : (
         <>
-          <div className="grid gap-2">
-            <Label htmlFor="email">{translate("email")}</Label>
+          <FormField label={translate("email")} htmlFor="email">
             <Input
               id="email"
               name="email"
@@ -36,7 +35,7 @@ export function ForgotPasswordForm() {
               autoComplete="email"
               required
             />
-          </div>
+          </FormField>
           {state?.message ? (
             <p className="text-destructive text-sm" role="alert">
               {state.message}

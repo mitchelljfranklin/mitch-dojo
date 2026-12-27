@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { FormField } from "@/components/ui/form-field";
 import { Label } from "@/components/ui/label";
 import {
   importBeltHistoryAction,
@@ -59,8 +60,7 @@ export function BeltImportForm({
           ))}
         </select>
       </div>
-      <div className="grid gap-2">
-        <Label htmlFor="belt-import-file">{translate("csvFile")}</Label>
+      <FormField label={translate("csvFile")} htmlFor="belt-import-file">
         <Input
           ref={fileInputRef}
           id="belt-import-file"
@@ -70,7 +70,7 @@ export function BeltImportForm({
           required
           className="cursor-pointer"
         />
-      </div>
+      </FormField>
       {state && "error" in state ? (
         <p className="text-destructive text-sm" role="alert">
           {state.error}

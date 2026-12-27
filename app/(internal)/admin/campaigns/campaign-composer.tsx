@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { SectionCard } from "@/components/section-card";
 import { Input } from "@/components/ui/input";
+import { FormField } from "@/components/ui/form-field";
 import { Label } from "@/components/ui/label";
 import {
   Select,
@@ -64,8 +65,7 @@ export function CampaignComposer({
     <SectionCard title={translate("composerTitle")}>
       <form action={formAction} className="flex max-w-2xl flex-col gap-4">
         <input type="hidden" name="audienceType" value={audience} />
-        <div className="grid gap-2">
-          <Label htmlFor="campaign-subject">{translate("subject")}</Label>
+        <FormField label={translate("subject")} htmlFor="campaign-subject">
           <Input
             id="campaign-subject"
             name="subject"
@@ -73,7 +73,7 @@ export function CampaignComposer({
             maxLength={150}
             placeholder={translate("subjectPlaceholder")}
           />
-        </div>
+        </FormField>
         <div className="grid gap-2">
           <Label htmlFor="campaign-audience">{translate("audience")}</Label>
           <Select value={audience} onValueChange={setAudience}>
@@ -110,8 +110,11 @@ export function CampaignComposer({
             </select>
           </div>
         ) : null}
-        <div className="grid gap-2">
-          <Label htmlFor="campaign-body">{translate("message")}</Label>
+        <FormField
+          label={translate("message")}
+          htmlFor="campaign-body"
+          helpText={translate("messageHint")}
+        >
           <Textarea
             id="campaign-body"
             name="body"
@@ -120,10 +123,7 @@ export function CampaignComposer({
             maxLength={5000}
             placeholder={translate("messagePlaceholder")}
           />
-          <p className="text-muted-foreground text-xs">
-            {translate("messageHint")}
-          </p>
-        </div>
+        </FormField>
         {state && "error" in state ? (
           <p className="text-destructive text-sm" role="alert">
             {state.error}

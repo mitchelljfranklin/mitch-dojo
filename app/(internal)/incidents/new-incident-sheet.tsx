@@ -1,13 +1,13 @@
 "use client";
 
 import { ActionForm } from "@/components/action-form";
-import { useState } from "react";
 import { useActionState } from "react";
 import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
+import { FormField } from "@/components/ui/form-field";
 import { Label } from "@/components/ui/label";
 import {
   Select,
@@ -26,6 +26,7 @@ import {
 } from "@/components/ui/sheet";
 import { Textarea } from "@/components/ui/textarea";
 import { useActionFeedback } from "@/hooks/use-action-feedback";
+import { useActionSheet } from "@/hooks/use-action-sheet";
 import {
   type IncidentActionState,
   createIncidentAction,
@@ -51,7 +52,7 @@ export function NewIncidentSheet({
   const translate = useTranslations("Incidents");
   const translateForm = useTranslations("Incidents.form");
   const translateNew = useTranslations("Incidents.new");
-  const [open, setOpen] = useState(false);
+  const { open, setOpen, close, onOpenChange, triggerRef } = useActionSheet();
   const [state, formAction, isPending] = useActionState<
     IncidentActionState,
     FormData
@@ -62,13 +63,10 @@ export function NewIncidentSheet({
 
   return (
     <>
-      <Button onClick={() => setOpen(true)}>{translateNew("button")}</Button>
-      <Sheet
-        open={open}
-        onOpenChange={(next) => {
-          if (!next) setOpen(false);
-        }}
-      >
+      <Button ref={triggerRef} onClick={() => setOpen(true)}>
+        {translateNew("button")}
+      </Button>
+      <Sheet open={open} onOpenChange={onOpenChange}>
         <SheetContent className="w-full overflow-y-auto sm:max-w-lg">
           <SheetHeader>
             <SheetTitle>{translateNew("title")}</SheetTitle>
@@ -79,8 +77,7 @@ export function NewIncidentSheet({
             action={formAction}
             className="flex flex-1 flex-col gap-4 px-4"
           >
-            <div className="grid gap-2">
-              <Label htmlFor="incident-title">{translateForm("title")}</Label>
+            <FormField label={translateForm("title")} htmlFor="incident-title">
               <Input
                 id="incident-title"
                 name="title"
@@ -88,12 +85,12 @@ export function NewIncidentSheet({
                 maxLength={120}
                 placeholder={translateForm("titlePlaceholder")}
               />
-            </div>
+            </FormField>
             <div className="grid gap-4 sm:grid-cols-2">
-              <div className="grid gap-2">
-                <Label htmlFor="incident-occurredAt">
-                  {translateForm("date")}
-                </Label>
+              <FormField
+                label={translateForm("date")}
+                htmlFor="incident-occurredAt"
+              >
                 <Input
                   id="incident-occurredAt"
                   name="occurredAt"
@@ -101,7 +98,7 @@ export function NewIncidentSheet({
                   required
                   defaultValue={todayIsoDate()}
                 />
-              </div>
+              </FormField>
               <div className="grid gap-2">
                 <Label htmlFor="incident-severity">
                   {translateForm("severity")}
@@ -162,43 +159,45 @@ export function NewIncidentSheet({
                 </Select>
               </div>
             </div>
-            <div className="grid gap-2">
-              <Label htmlFor="incident-description">
-                {translateForm("what")}
-              </Label>
+            <FormField
+              label={translateForm("what")}
+              htmlFor="incident-description"
+            >
               <Textarea
                 id="incident-description"
                 name="description"
                 rows={4}
                 required
               />
-            </div>
-            <div className="grid gap-2">
-              <Label htmlFor="incident-injury">{translateForm("injury")}</Label>
+            </FormField>
+            <FormField
+              label={translateForm("injury")}
+              htmlFor="incident-injury"
+            >
               <Textarea
                 id="incident-injury"
                 name="injuryDescription"
                 rows={2}
               />
-            </div>
+            </FormField>
             <div className="grid gap-4 sm:grid-cols-2">
-              <div className="grid gap-2">
-                <Label htmlFor="incident-treatment">
-                  {translateForm("treatment")}
-                </Label>
+              <FormField
+                label={translateForm("treatment")}
+                htmlFor="incident-treatment"
+              >
                 <Input id="incident-treatment" name="treatmentGiven" />
-              </div>
+              </FormField>
               <label className="flex w-fit items-center gap-2 self-end text-sm">
                 <Checkbox name="medicalAttentionRequired" />
                 {translateForm("medical")}
               </label>
             </div>
-            <div className="grid gap-2">
-              <Label htmlFor="incident-actions">
-                {translateForm("actions")}
-              </Label>
+            <FormField
+              label={translateForm("actions")}
+              htmlFor="incident-actions"
+            >
               <Textarea id="incident-actions" name="actionsTaken" rows={2} />
-            </div>
+            </FormField>
             {state && "error" in state ? (
               <p className="text-destructive text-sm" role="alert">
                 {state.error}
@@ -211,7 +210,7 @@ export function NewIncidentSheet({
             ) : null}
             <SheetFooter>
               {saved ? (
-                <Button type="button" onClick={() => setOpen(false)}>
+                <Button type="button" onClick={close}>
                   {translateNew("done")}
                 </Button>
               ) : (
@@ -219,11 +218,7 @@ export function NewIncidentSheet({
                   {isPending ? translateNew("saving") : translateNew("submit")}
                 </Button>
               )}
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => setOpen(false)}
-              >
+              <Button type="button" variant="outline" onClick={close}>
                 {translateNew("cancel")}
               </Button>
             </SheetFooter>

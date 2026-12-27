@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { FormField } from "@/components/ui/form-field";
 import { useActionFeedback } from "@/hooks/use-action-feedback";
 import {
   type MembershipActionState,
@@ -22,8 +22,7 @@ export function EnrollmentImportForm() {
 
   return (
     <form action={formAction} className="flex flex-col gap-3">
-      <div className="grid gap-2">
-        <Label htmlFor="enrollment-import-file">{translate("csvFile")}</Label>
+      <FormField label={translate("csvFile")} htmlFor="enrollment-import-file">
         <Input
           id="enrollment-import-file"
           name="file"
@@ -32,7 +31,7 @@ export function EnrollmentImportForm() {
           required
           className="cursor-pointer"
         />
-      </div>
+      </FormField>
       <div>
         <Button type="submit" disabled={isPending}>
           {isPending ? translate("importing") : translate("submit")}

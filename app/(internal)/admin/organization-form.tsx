@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { FormField } from "@/components/ui/form-field";
 import { Label } from "@/components/ui/label";
 
 import { saveOrganizationSettings, type SettingsActionState } from "./actions";
@@ -47,19 +48,17 @@ function OrganizationFormInner({
 
   return (
     <form action={formAction} className="grid max-w-md gap-4">
-      <div className="grid gap-2">
-        <Label htmlFor="org-name">{translate("name")}</Label>
+      <FormField label={translate("name")} htmlFor="org-name">
         <Input id="org-name" name="name" defaultValue={name} required />
-      </div>
-      <div className="grid gap-2">
-        <Label htmlFor="org-support-email">{translate("supportEmail")}</Label>
+      </FormField>
+      <FormField label={translate("supportEmail")} htmlFor="org-support-email">
         <Input
           id="org-support-email"
           name="supportEmail"
           type="email"
           defaultValue={supportEmail}
         />
-      </div>
+      </FormField>
       <div className="grid gap-2">
         <Label htmlFor="org-default-locale">
           {translate("defaultLanguage")}

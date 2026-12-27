@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { FormField } from "@/components/ui/form-field";
 import { Label } from "@/components/ui/label";
 
 import { saveEmailSettings, type SettingsActionState } from "./actions";
@@ -62,12 +63,10 @@ function EmailFormInner({
 
   return (
     <form action={formAction} className="grid max-w-md gap-4">
-      <div className="grid gap-2">
-        <Label htmlFor="smtp-host">{translate("host")}</Label>
+      <FormField label={translate("host")} htmlFor="smtp-host">
         <Input id="smtp-host" name="smtpHost" defaultValue={smtpHost} />
-      </div>
-      <div className="grid gap-2">
-        <Label htmlFor="smtp-port">{translate("port")}</Label>
+      </FormField>
+      <FormField label={translate("port")} htmlFor="smtp-port">
         <Input
           id="smtp-port"
           name="smtpPort"
@@ -76,12 +75,14 @@ function EmailFormInner({
           max={65535}
           defaultValue={smtpPort}
         />
-      </div>
-      <div className="grid gap-2">
-        <Label htmlFor="smtp-user">{translate("user")}</Label>
+      </FormField>
+      <FormField
+        label={translate("user")}
+        htmlFor="smtp-user"
+        helpText={translate("userHint")}
+      >
         <Input id="smtp-user" name="smtpUser" defaultValue={smtpUser} />
-        <p className="text-muted-foreground text-xs">{translate("userHint")}</p>
-      </div>
+      </FormField>
 
       <div className="grid gap-2">
         <Label htmlFor="smtp-auth-type">{translate("auth")}</Label>
@@ -114,20 +115,23 @@ function EmailFormInner({
               <option value="microsoft">{translate("oauthMicrosoft")}</option>
             </select>
           </div>
-          <div className="grid gap-2">
-            <Label htmlFor="smtp-oauth2-client-id">
-              {translate("oauthClientId")}
-            </Label>
+          <FormField
+            label={translate("oauthClientId")}
+            htmlFor="smtp-oauth2-client-id"
+          >
             <Input
               id="smtp-oauth2-client-id"
               name="smtpOAuth2ClientId"
               defaultValue={smtpOAuth2ClientId}
               autoComplete="off"
             />
-          </div>
+          </FormField>
           {isMicrosoft ? (
-            <div className="grid gap-2">
-              <Label htmlFor="smtp-oauth2-tenant">{translate("tenant")}</Label>
+            <FormField
+              label={translate("tenant")}
+              htmlFor="smtp-oauth2-tenant"
+              helpText={translate("tenantHint")}
+            >
               <Input
                 id="smtp-oauth2-tenant"
                 name="smtpOAuth2Tenant"
@@ -135,15 +139,12 @@ function EmailFormInner({
                 placeholder={translate("tenantPlaceholder")}
                 autoComplete="off"
               />
-              <p className="text-muted-foreground text-xs">
-                {translate("tenantHint")}
-              </p>
-            </div>
+            </FormField>
           ) : null}
-          <div className="grid gap-2">
-            <Label htmlFor="smtp-oauth2-client-secret">
-              {translate("clientSecret")}
-            </Label>
+          <FormField
+            label={translate("clientSecret")}
+            htmlFor="smtp-oauth2-client-secret"
+          >
             <Input
               id="smtp-oauth2-client-secret"
               name="smtpOAuth2ClientSecret"
@@ -155,11 +156,16 @@ function EmailFormInner({
                   : translate("clientSecretPlaceholder")
               }
             />
-          </div>
-          <div className="grid gap-2">
-            <Label htmlFor="smtp-oauth2-refresh-token">
-              {translate("refreshToken")}
-            </Label>
+          </FormField>
+          <FormField
+            label={translate("refreshToken")}
+            htmlFor="smtp-oauth2-refresh-token"
+            helpText={`${
+              isMicrosoft
+                ? translate("microsoftTokenHint")
+                : translate("googleTokenHint")
+            } ${translate("tokenStored")}`}
+          >
             <Input
               id="smtp-oauth2-refresh-token"
               name="smtpOAuth2RefreshToken"
@@ -171,13 +177,7 @@ function EmailFormInner({
                   : translate("refreshTokenPlaceholder")
               }
             />
-            <p className="text-muted-foreground text-xs">
-              {isMicrosoft
-                ? translate("microsoftTokenHint")
-                : translate("googleTokenHint")}{" "}
-              {translate("tokenStored")}
-            </p>
-          </div>
+          </FormField>
         </>
       ) : (
         <>
@@ -198,8 +198,11 @@ function EmailFormInner({
             name="smtpOAuth2Tenant"
             value={smtpOAuth2Tenant}
           />
-          <div className="grid gap-2">
-            <Label htmlFor="smtp-password">{translate("password")}</Label>
+          <FormField
+            label={translate("password")}
+            htmlFor="smtp-password"
+            helpText={translate("passwordStored")}
+          >
             <Input
               id="smtp-password"
               name="smtpPassword"
@@ -211,26 +214,21 @@ function EmailFormInner({
                   : translate("passwordPlaceholder")
               }
             />
-            <p className="text-muted-foreground text-xs">
-              {translate("passwordStored")}
-            </p>
-          </div>
+          </FormField>
         </>
       )}
 
-      <div className="grid gap-2">
-        <Label htmlFor="from-address">{translate("fromAddress")}</Label>
+      <FormField label={translate("fromAddress")} htmlFor="from-address">
         <Input
           id="from-address"
           name="fromAddress"
           type="email"
           defaultValue={fromAddress}
         />
-      </div>
-      <div className="grid gap-2">
-        <Label htmlFor="from-name">{translate("fromName")}</Label>
+      </FormField>
+      <FormField label={translate("fromName")} htmlFor="from-name">
         <Input id="from-name" name="fromName" defaultValue={fromName} />
-      </div>
+      </FormField>
       <div className="flex items-center gap-3">
         <Button type="submit" disabled={isPending} size="sm">
           {isPending ? translate("saving") : translate("save")}

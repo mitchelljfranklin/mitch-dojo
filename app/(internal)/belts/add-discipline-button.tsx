@@ -1,12 +1,11 @@
 "use client";
 
-import { useState } from "react";
 import { useActionState } from "react";
 import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { FormField } from "@/components/ui/form-field";
 import {
   Sheet,
   SheetContent,
@@ -17,6 +16,7 @@ import {
 } from "@/components/ui/sheet";
 import { createDisciplineAction } from "@/lib/actions/belts";
 import { useActionFeedback } from "@/hooks/use-action-feedback";
+import { useActionSheet } from "@/hooks/use-action-sheet";
 
 type BeltActionState =
   { error: string } | { ok: true; message: string } | undefined;
@@ -25,7 +25,7 @@ const initialState: BeltActionState = undefined;
 
 export function AddDisciplineButton() {
   const translate = useTranslations("Belts");
-  const [open, setOpen] = useState(false);
+  const { open, setOpen, close, onOpenChange, triggerRef } = useActionSheet();
   const [state, formAction, isPending] = useActionState<
     BeltActionState,
     FormData
@@ -39,15 +39,10 @@ export function AddDisciplineButton() {
 
   return (
     <>
-      <Button size="sm" onClick={() => setOpen(true)}>
+      <Button size="sm" ref={triggerRef} onClick={() => setOpen(true)}>
         {translate("actions.newDiscipline")}
       </Button>
-      <Sheet
-        open={open}
-        onOpenChange={(next) => {
-          if (!next) setOpen(false);
-        }}
-      >
+      <Sheet open={open} onOpenChange={onOpenChange}>
         <SheetContent className="w-full overflow-y-auto sm:max-w-md">
           <SheetHeader>
             <SheetTitle>{translate("sheet.newTitle")}</SheetTitle>
@@ -56,8 +51,10 @@ export function AddDisciplineButton() {
             </SheetDescription>
           </SheetHeader>
           <form action={formAction} className="flex flex-1 flex-col gap-4 px-4">
-            <div className="grid gap-2">
-              <Label htmlFor="discipline-name">{translate("sheet.name")}</Label>
+            <FormField
+              label={translate("sheet.name")}
+              htmlFor="discipline-name"
+            >
               <Input
                 id="discipline-name"
                 name="name"
@@ -65,7 +62,7 @@ export function AddDisciplineButton() {
                 maxLength={80}
                 placeholder={translate("sheet.namePlaceholder")}
               />
-            </div>
+            </FormField>
             {state && "error" in state ? (
               <p className="text-destructive px-4 text-sm" role="alert">
                 {state.error}
@@ -78,7 +75,7 @@ export function AddDisciplineButton() {
             ) : null}
             <SheetFooter className="px-4">
               {saved ? (
-                <Button type="button" onClick={() => setOpen(false)}>
+                <Button type="button" onClick={close}>
                   {translate("sheet.done")}
                 </Button>
               ) : (
@@ -88,11 +85,7 @@ export function AddDisciplineButton() {
                     : translate("sheet.create")}
                 </Button>
               )}
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => setOpen(false)}
-              >
+              <Button type="button" variant="outline" onClick={close}>
                 {translate("sheet.cancel")}
               </Button>
             </SheetFooter>

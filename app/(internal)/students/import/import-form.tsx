@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { FormField } from "@/components/ui/form-field";
 import {
   importStudentsAction,
   type StudentsImportState,
@@ -22,8 +22,7 @@ export function StudentImportForm() {
 
   return (
     <form action={formAction} className="flex flex-col gap-3">
-      <div className="grid gap-2">
-        <Label htmlFor="import-file">{translate("csvFile")}</Label>
+      <FormField label={translate("csvFile")} htmlFor="import-file">
         <Input
           id="import-file"
           name="file"
@@ -32,7 +31,7 @@ export function StudentImportForm() {
           required
           className="cursor-pointer"
         />
-      </div>
+      </FormField>
       {state && "error" in state ? (
         <p className="text-destructive text-sm" role="alert">
           {state.error}

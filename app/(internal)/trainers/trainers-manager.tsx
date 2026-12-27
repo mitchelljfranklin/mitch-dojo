@@ -9,6 +9,7 @@ import { ActionForm } from "@/components/action-form";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
+import { FormField } from "@/components/ui/form-field";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import {
@@ -76,8 +77,7 @@ function TrainerFields({
 
   return (
     <>
-      <div className="grid gap-2">
-        <Label htmlFor="trainer-name">{translate("name")}</Label>
+      <FormField label={translate("name")} htmlFor="trainer-name">
         <Input
           id="trainer-name"
           name="name"
@@ -85,35 +85,32 @@ function TrainerFields({
           required
           maxLength={80}
         />
-      </div>
+      </FormField>
       <div className="grid gap-4 sm:grid-cols-2">
-        <div className="grid gap-2">
-          <Label htmlFor="trainer-email">{translate("email")}</Label>
+        <FormField label={translate("email")} htmlFor="trainer-email">
           <Input
             id="trainer-email"
             name="email"
             type="email"
             defaultValue={trainer?.email ?? ""}
           />
-        </div>
-        <div className="grid gap-2">
-          <Label htmlFor="trainer-phone">{translate("phone")}</Label>
+        </FormField>
+        <FormField label={translate("phone")} htmlFor="trainer-phone">
           <Input
             id="trainer-phone"
             name="phone"
             defaultValue={trainer?.phone ?? ""}
           />
-        </div>
+        </FormField>
       </div>
-      <div className="grid gap-2">
-        <Label htmlFor="trainer-bio">{translate("bio")}</Label>
+      <FormField label={translate("bio")} htmlFor="trainer-bio">
         <Textarea
           id="trainer-bio"
           name="bio"
           rows={3}
           defaultValue={trainer?.bio ?? ""}
         />
-      </div>
+      </FormField>
       <div className="grid gap-2">
         <Label htmlFor="trainer-user">
           {translate("linkedAccount")}{" "}

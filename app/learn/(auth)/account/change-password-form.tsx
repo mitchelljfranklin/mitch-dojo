@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { FormField } from "@/components/ui/form-field";
 import {
   changeLearnerPasswordAction,
   type LearnerAuthState,
@@ -21,10 +21,10 @@ export function ChangePasswordForm({ hasPassword }: { hasPassword: boolean }) {
   return (
     <form action={formAction} className="flex flex-col gap-3">
       {hasPassword ? (
-        <div className="grid gap-2">
-          <Label htmlFor="current-password">
-            {translate("currentPassword")}
-          </Label>
+        <FormField
+          label={translate("currentPassword")}
+          htmlFor="current-password"
+        >
           <Input
             id="current-password"
             name="currentPassword"
@@ -32,14 +32,13 @@ export function ChangePasswordForm({ hasPassword }: { hasPassword: boolean }) {
             autoComplete="current-password"
             required
           />
-        </div>
+        </FormField>
       ) : (
         <p className="text-muted-foreground text-sm">
           {translate("passwordSubtitle")}
         </p>
       )}
-      <div className="grid gap-2">
-        <Label htmlFor="new-password">{translate("newPassword")}</Label>
+      <FormField label={translate("newPassword")} htmlFor="new-password">
         <Input
           id="new-password"
           name="newPassword"
@@ -48,9 +47,11 @@ export function ChangePasswordForm({ hasPassword }: { hasPassword: boolean }) {
           autoComplete="new-password"
           required
         />
-      </div>
-      <div className="grid gap-2">
-        <Label htmlFor="confirm-password">{translate("confirmPassword")}</Label>
+      </FormField>
+      <FormField
+        label={translate("confirmPassword")}
+        htmlFor="confirm-password"
+      >
         <Input
           id="confirm-password"
           name="confirmPassword"
@@ -59,7 +60,7 @@ export function ChangePasswordForm({ hasPassword }: { hasPassword: boolean }) {
           autoComplete="new-password"
           required
         />
-      </div>
+      </FormField>
       <p className="text-muted-foreground text-xs">
         {translate("passwordHint")}
       </p>

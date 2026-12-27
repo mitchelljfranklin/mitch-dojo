@@ -7,6 +7,7 @@ import { useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { FormField } from "@/components/ui/form-field";
 import { Label } from "@/components/ui/label";
 import {
   Sheet,
@@ -62,8 +63,7 @@ function BeltFields({
     <>
       <input type="hidden" name="colorHex" value={color} />
       <div className="grid gap-4 sm:grid-cols-2">
-        <div className="grid gap-2">
-          <Label htmlFor="belt-name">{translate("name")}</Label>
+        <FormField label={translate("name")} htmlFor="belt-name">
           <Input
             id="belt-name"
             name="name"
@@ -71,7 +71,7 @@ function BeltFields({
             required
             maxLength={40}
           />
-        </div>
+        </FormField>
         <div className="grid gap-2">
           <Label htmlFor="belt-color">{translate("colour")}</Label>
           <div className="flex items-center gap-2">
@@ -98,8 +98,7 @@ function BeltFields({
             />
           </div>
         </div>
-        <div className="grid gap-2">
-          <Label htmlFor="belt-order">{translate("orderLabel")}</Label>
+        <FormField label={translate("orderLabel")} htmlFor="belt-order">
           <Input
             id="belt-order"
             name="order"
@@ -110,9 +109,12 @@ function BeltFields({
             required
             className="w-24"
           />
-        </div>
-        <div className="grid gap-2">
-          <Label htmlFor="belt-required">{translate("required")}</Label>
+        </FormField>
+        <FormField
+          label={translate("required")}
+          htmlFor="belt-required"
+          helpText={translate("requiredHint")}
+        >
           <Input
             id="belt-required"
             name="requiredTrainings"
@@ -123,10 +125,7 @@ function BeltFields({
             required
             className="w-24"
           />
-          <p className="text-muted-foreground text-xs">
-            {translate("requiredHint")}
-          </p>
-        </div>
+        </FormField>
       </div>
     </>
   );

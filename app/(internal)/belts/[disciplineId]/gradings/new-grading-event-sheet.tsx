@@ -1,10 +1,11 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState } from "react";
 import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { FormField } from "@/components/ui/form-field";
 import { Label } from "@/components/ui/label";
 import {
   Select,
@@ -23,6 +24,7 @@ import {
 } from "@/components/ui/sheet";
 import { Textarea } from "@/components/ui/textarea";
 import { useActionFeedback } from "@/hooks/use-action-feedback";
+import { useActionSheet } from "@/hooks/use-action-sheet";
 import {
   createGradingEventAction,
   type GradingActionState,
@@ -44,7 +46,7 @@ export function NewGradingEventSheet({
   locations,
 }: NewGradingEventSheetProps) {
   const translate = useTranslations("Belts.gradings");
-  const [open, setOpen] = useState(false);
+  const { open, setOpen, close, onOpenChange, triggerRef } = useActionSheet();
   const [state, formAction, isPending] = useActionState<
     GradingActionState,
     FormData
@@ -53,10 +55,10 @@ export function NewGradingEventSheet({
 
   return (
     <>
-      <Button type="button" onClick={() => setOpen(true)}>
+      <Button type="button" ref={triggerRef} onClick={() => setOpen(true)}>
         {translate("newGrading")}
       </Button>
-      <Sheet open={open} onOpenChange={setOpen}>
+      <Sheet open={open} onOpenChange={onOpenChange}>
         <SheetContent className="w-full overflow-y-auto sm:max-w-md">
           <SheetHeader>
             <SheetTitle>
@@ -72,8 +74,7 @@ export function NewGradingEventSheet({
             className="flex flex-1 flex-col gap-4 px-4"
           >
             <input type="hidden" name="disciplineId" value={disciplineId} />
-            <div className="grid gap-2">
-              <Label htmlFor="grading-name">{translate("sheet.name")}</Label>
+            <FormField label={translate("sheet.name")} htmlFor="grading-name">
               <Input
                 id="grading-name"
                 name="name"
@@ -83,9 +84,8 @@ export function NewGradingEventSheet({
                   name: disciplineName,
                 })}
               />
-            </div>
-            <div className="grid gap-2">
-              <Label htmlFor="grading-date">{translate("sheet.date")}</Label>
+            </FormField>
+            <FormField label={translate("sheet.date")} htmlFor="grading-date">
               <Input
                 id="grading-date"
                 name="date"
@@ -93,7 +93,7 @@ export function NewGradingEventSheet({
                 required
                 defaultValue={todayIso()}
               />
-            </div>
+            </FormField>
             {locations.length > 0 ? (
               <div className="grid gap-2">
                 <Label htmlFor="grading-location">
@@ -113,10 +113,9 @@ export function NewGradingEventSheet({
                 </Select>
               </div>
             ) : null}
-            <div className="grid gap-2">
-              <Label htmlFor="grading-notes">{translate("sheet.notes")}</Label>
+            <FormField label={translate("sheet.notes")} htmlFor="grading-notes">
               <Textarea id="grading-notes" name="notes" rows={2} />
-            </div>
+            </FormField>
             {state && "error" in state ? (
               <p className="text-destructive text-sm" role="alert">
                 {state.error}
@@ -128,11 +127,7 @@ export function NewGradingEventSheet({
                   ? translate("sheet.creating")
                   : translate("sheet.create")}
               </Button>
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => setOpen(false)}
-              >
+              <Button type="button" variant="outline" onClick={close}>
                 {translate("sheet.cancel")}
               </Button>
             </SheetFooter>

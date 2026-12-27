@@ -1,11 +1,11 @@
 "use client";
 
-import { useState } from "react";
 import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { FormField } from "@/components/ui/form-field";
+import { SubmitButton } from "@/components/ui/submit-button";
 import {
   Sheet,
   SheetContent,
@@ -15,6 +15,7 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { pauseEnrollmentAction } from "@/lib/actions/memberships";
+import { useActionSheet } from "@/hooks/use-action-sheet";
 
 type PauseEnrollmentSheetProps = {
   enrollmentId: string;
@@ -30,7 +31,7 @@ export function PauseEnrollmentSheet({
   planName,
 }: PauseEnrollmentSheetProps) {
   const translate = useTranslations("Students.pause");
-  const [open, setOpen] = useState(false);
+  const { open, setOpen, close, onOpenChange, triggerRef } = useActionSheet();
 
   return (
     <>
@@ -38,11 +39,12 @@ export function PauseEnrollmentSheet({
         type="button"
         size="sm"
         variant="ghost"
+        ref={triggerRef}
         onClick={() => setOpen(true)}
       >
         {translate("button")}
       </Button>
-      <Sheet open={open} onOpenChange={setOpen}>
+      <Sheet open={open} onOpenChange={onOpenChange}>
         <SheetContent className="w-full overflow-y-auto sm:max-w-md">
           <SheetHeader>
             <SheetTitle>{translate("title", { plan: planName })}</SheetTitle>
@@ -55,29 +57,24 @@ export function PauseEnrollmentSheet({
           >
             <input type="hidden" name="enrollmentId" value={enrollmentId} />
             <input type="hidden" name="studentId" value={studentId} />
-            <div className="grid gap-2">
-              <Label htmlFor="pause-reason">{translate("reason")}</Label>
+            <FormField label={translate("reason")} htmlFor="pause-reason">
               <Input
                 id="pause-reason"
                 name="pauseReason"
                 maxLength={120}
                 placeholder={translate("reasonPlaceholder")}
               />
-            </div>
-            <div className="grid gap-2">
-              <Label htmlFor="pause-resume">{translate("resume")}</Label>
+            </FormField>
+            <FormField
+              label={translate("resume")}
+              htmlFor="pause-resume"
+              helpText={translate("resumeNote")}
+            >
               <Input id="pause-resume" name="resumeAt" type="date" />
-              <p className="text-muted-foreground text-xs">
-                {translate("resumeNote")}
-              </p>
-            </div>
+            </FormField>
             <SheetFooter className="px-0">
-              <Button type="submit">{translate("submit")}</Button>
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => setOpen(false)}
-              >
+              <SubmitButton>{translate("submit")}</SubmitButton>
+              <Button type="button" variant="outline" onClick={close}>
                 {translate("cancel")}
               </Button>
             </SheetFooter>

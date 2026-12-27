@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { Input } from "@/components/ui/input";
+import { FormField } from "@/components/ui/form-field";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -49,8 +50,7 @@ function LocationFields({ location }: { location?: LocationView }) {
   const translate = useTranslations("Admin.locations.form");
   return (
     <>
-      <div className="grid gap-2">
-        <Label htmlFor="location-name">{translate("name")}</Label>
+      <FormField label={translate("name")} htmlFor="location-name">
         <Input
           id="location-name"
           name="name"
@@ -58,37 +58,33 @@ function LocationFields({ location }: { location?: LocationView }) {
           required
           maxLength={80}
         />
-      </div>
-      <div className="grid gap-2">
-        <Label htmlFor="location-address">{translate("address")}</Label>
+      </FormField>
+      <FormField label={translate("address")} htmlFor="location-address">
         <Input
           id="location-address"
           name="address"
           defaultValue={location?.address ?? ""}
         />
-      </div>
+      </FormField>
       <div className="grid gap-4 sm:grid-cols-2">
-        <div className="grid gap-2">
-          <Label htmlFor="location-phone">{translate("phone")}</Label>
+        <FormField label={translate("phone")} htmlFor="location-phone">
           <Input
             id="location-phone"
             name="phone"
             defaultValue={location?.phone ?? ""}
           />
-        </div>
-        <div className="grid gap-2">
-          <Label htmlFor="location-email">{translate("email")}</Label>
+        </FormField>
+        <FormField label={translate("email")} htmlFor="location-email">
           <Input
             id="location-email"
             name="email"
             type="email"
             defaultValue={location?.email ?? ""}
           />
-        </div>
+        </FormField>
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
-        <div className="grid gap-2">
-          <Label htmlFor="location-sort-order">{translate("sortOrder")}</Label>
+        <FormField label={translate("sortOrder")} htmlFor="location-sort-order">
           <Input
             id="location-sort-order"
             name="sortOrder"
@@ -97,7 +93,7 @@ function LocationFields({ location }: { location?: LocationView }) {
             max={999}
             defaultValue={location?.sortOrder ?? 0}
           />
-        </div>
+        </FormField>
         <label className="flex items-center gap-2 self-end text-sm">
           <Checkbox
             name="isActive"

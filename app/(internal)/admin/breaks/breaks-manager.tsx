@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { Input } from "@/components/ui/input";
+import { FormField } from "@/components/ui/form-field";
 import { Label } from "@/components/ui/label";
 import { SubmitButton } from "@/components/ui/submit-button";
 import {
@@ -54,8 +55,7 @@ function BreakFields({
   const translate = useTranslations("Admin.breaks.form");
   return (
     <>
-      <div className="grid gap-2">
-        <Label htmlFor="break-name">{translate("name")}</Label>
+      <FormField label={translate("name")} htmlFor="break-name">
         <Input
           id="break-name"
           name="name"
@@ -64,7 +64,7 @@ function BreakFields({
           required
           maxLength={80}
         />
-      </div>
+      </FormField>
 
       <div className="grid gap-2">
         <Label htmlFor="break-location">{translate("location")}</Label>
@@ -84,8 +84,7 @@ function BreakFields({
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <div className="grid gap-2">
-          <Label htmlFor="break-start">{translate("startDate")}</Label>
+        <FormField label={translate("startDate")} htmlFor="break-start">
           <Input
             id="break-start"
             name="startDate"
@@ -93,9 +92,8 @@ function BreakFields({
             defaultValue={entry?.startDate}
             required
           />
-        </div>
-        <div className="grid gap-2">
-          <Label htmlFor="break-end">{translate("endDate")}</Label>
+        </FormField>
+        <FormField label={translate("endDate")} htmlFor="break-end">
           <Input
             id="break-end"
             name="endDate"
@@ -103,7 +101,7 @@ function BreakFields({
             defaultValue={entry?.endDate}
             required
           />
-        </div>
+        </FormField>
       </div>
 
       <div className="grid gap-2">

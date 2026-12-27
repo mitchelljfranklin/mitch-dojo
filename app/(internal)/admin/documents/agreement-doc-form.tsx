@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { FormField } from "@/components/ui/form-field";
 import { Label } from "@/components/ui/label";
 import { saveAgreementDocumentAction } from "../actions";
 import { useActionFeedback } from "@/hooks/use-action-feedback";
@@ -94,8 +95,7 @@ export function AddDocumentForm() {
 
   return (
     <form action={formAction} className="flex flex-col gap-4">
-      <div className="grid gap-2">
-        <Label htmlFor="new-document-title">{translate("title")}</Label>
+      <FormField label={translate("title")} htmlFor="new-document-title">
         <Input
           id="new-document-title"
           name="title"
@@ -104,7 +104,7 @@ export function AddDocumentForm() {
           placeholder={translate("newTitlePlaceholder")}
           className="max-w-md"
         />
-      </div>
+      </FormField>
       <MarkdownBodyField
         id="new-document-body"
         name="bodyMarkdown"

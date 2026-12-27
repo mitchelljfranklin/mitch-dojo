@@ -6,7 +6,7 @@ import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { FormField } from "@/components/ui/form-field";
 import {
   type ResetPasswordState,
   resetPasswordAction,
@@ -24,8 +24,7 @@ export function ResetPasswordForm({ token }: { token: string }) {
   return (
     <form action={formAction} className="grid gap-4">
       <input type="hidden" name="token" value={token} />
-      <div className="grid gap-2">
-        <Label htmlFor="password">{translate("newPassword")}</Label>
+      <FormField label={translate("newPassword")} htmlFor="password">
         <Input
           id="password"
           name="password"
@@ -34,9 +33,8 @@ export function ResetPasswordForm({ token }: { token: string }) {
           minLength={12}
           required
         />
-      </div>
-      <div className="grid gap-2">
-        <Label htmlFor="confirmPassword">{translate("confirmPassword")}</Label>
+      </FormField>
+      <FormField label={translate("confirmPassword")} htmlFor="confirmPassword">
         <Input
           id="confirmPassword"
           name="confirmPassword"
@@ -45,7 +43,7 @@ export function ResetPasswordForm({ token }: { token: string }) {
           minLength={12}
           required
         />
-      </div>
+      </FormField>
       {state?.ok ? (
         <p className="text-sm text-[var(--success)]" role="alert">
           {state.message}

@@ -7,6 +7,7 @@ import { useFormatter, useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { FormField } from "@/components/ui/form-field";
 import { Label } from "@/components/ui/label";
 import {
   Table,
@@ -138,10 +139,10 @@ export function EmailLogForm({
             ]}
           />
         </div>
-        <div className="grid gap-2">
-          <Label htmlFor="email-recipient">
-            {translate("filters.recipient")}
-          </Label>
+        <FormField
+          label={translate("filters.recipient")}
+          htmlFor="email-recipient"
+        >
           <Input
             id="email-recipient"
             name="emailRecipient"
@@ -149,9 +150,8 @@ export function EmailLogForm({
             placeholder={translate("filters.recipientPlaceholder")}
             className="w-44"
           />
-        </div>
-        <div className="grid gap-2">
-          <Label htmlFor="email-from">{translate("filters.from")}</Label>
+        </FormField>
+        <FormField label={translate("filters.from")} htmlFor="email-from">
           <Input
             id="email-from"
             name="emailFrom"
@@ -159,9 +159,8 @@ export function EmailLogForm({
             defaultValue={filters.emailFrom}
             className="w-36"
           />
-        </div>
-        <div className="grid gap-2">
-          <Label htmlFor="email-to">{translate("filters.to")}</Label>
+        </FormField>
+        <FormField label={translate("filters.to")} htmlFor="email-to">
           <Input
             id="email-to"
             name="emailTo"
@@ -169,7 +168,7 @@ export function EmailLogForm({
             defaultValue={filters.emailTo}
             className="w-36"
           />
-        </div>
+        </FormField>
         <Button type="submit" size="sm" variant="outline">
           {translate("filters.filter")}
         </Button>

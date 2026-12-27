@@ -6,7 +6,7 @@ import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { FormField } from "@/components/ui/form-field";
 import { Separator } from "@/components/ui/separator";
 import {
   learnerLoginAction,
@@ -70,8 +70,7 @@ export function LearnerLoginForm({
     <div className="flex flex-col gap-5">
       <form action={formAction} className="flex flex-col gap-3">
         <input type="hidden" name="next" value={next} />
-        <div className="grid gap-2">
-          <Label htmlFor="learner-email">{translate("email")}</Label>
+        <FormField label={translate("email")} htmlFor="learner-email">
           <Input
             id="learner-email"
             name="email"
@@ -81,9 +80,8 @@ export function LearnerLoginForm({
             onChange={(event) => setEmail(event.target.value)}
             required
           />
-        </div>
-        <div className="grid gap-2">
-          <Label htmlFor="learner-password">{translate("password")}</Label>
+        </FormField>
+        <FormField label={translate("password")} htmlFor="learner-password">
           <Input
             id="learner-password"
             name="password"
@@ -91,7 +89,7 @@ export function LearnerLoginForm({
             autoComplete="current-password"
             required
           />
-        </div>
+        </FormField>
         {state && "error" in state ? (
           <p className="text-destructive text-sm" role="alert">
             {state.error}
@@ -118,8 +116,7 @@ export function LearnerLoginForm({
           <p className="text-muted-foreground text-xs">
             {translate("magicHint")}
           </p>
-          <div className="grid gap-2">
-            <Label htmlFor="learner-magic-email">{translate("email")}</Label>
+          <FormField label={translate("email")} htmlFor="learner-magic-email">
             <Input
               id="learner-magic-email"
               name="email"
@@ -129,7 +126,7 @@ export function LearnerLoginForm({
               onChange={(event) => setMagicEmail(event.target.value)}
               required
             />
-          </div>
+          </FormField>
           {magicState && "error" in magicState ? (
             <p className="text-destructive text-sm" role="alert">
               {magicState.error}

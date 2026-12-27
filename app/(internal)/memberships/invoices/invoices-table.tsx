@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
+import { FormField } from "@/components/ui/form-field";
 import { Label } from "@/components/ui/label";
 import {
   Select,
@@ -279,8 +280,7 @@ export function InvoicesTable({
                 </SelectContent>
               </Select>
             </div>
-            <div className="grid gap-2">
-              <Label htmlFor="bulk-paidAt">{translate("bulk.date")}</Label>
+            <FormField label={translate("bulk.date")} htmlFor="bulk-paidAt">
               <Input
                 id="bulk-paidAt"
                 name="paidAt"
@@ -288,13 +288,13 @@ export function InvoicesTable({
                 required
                 defaultValue={todayIsoDate()}
               />
-            </div>
-            <div className="grid gap-2">
-              <Label htmlFor="bulk-reference">
-                {translate("bulk.reference")}
-              </Label>
+            </FormField>
+            <FormField
+              label={translate("bulk.reference")}
+              htmlFor="bulk-reference"
+            >
               <Input id="bulk-reference" name="reference" maxLength={120} />
-            </div>
+            </FormField>
             {state && "error" in state ? (
               <p className="text-destructive text-sm" role="alert">
                 {state.error}

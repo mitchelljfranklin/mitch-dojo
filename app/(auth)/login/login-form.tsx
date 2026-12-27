@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { FormField } from "@/components/ui/form-field";
 
 import { authenticate, type LoginState } from "./actions";
 
@@ -20,8 +20,7 @@ export function LoginForm() {
 
   return (
     <form action={formAction} className="grid gap-4">
-      <div className="grid gap-2">
-        <Label htmlFor="email">{translate("email")}</Label>
+      <FormField label={translate("email")} htmlFor="email">
         <Input
           id="email"
           name="email"
@@ -29,9 +28,8 @@ export function LoginForm() {
           autoComplete="email"
           required
         />
-      </div>
-      <div className="grid gap-2">
-        <Label htmlFor="password">{translate("password")}</Label>
+      </FormField>
+      <FormField label={translate("password")} htmlFor="password">
         <Input
           id="password"
           name="password"
@@ -39,7 +37,7 @@ export function LoginForm() {
           autoComplete="current-password"
           required
         />
-      </div>
+      </FormField>
       {state?.error ? (
         <p className="text-destructive text-sm" role="alert">
           {state.error}

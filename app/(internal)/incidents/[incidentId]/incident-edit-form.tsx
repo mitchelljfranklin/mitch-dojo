@@ -7,6 +7,7 @@ import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
+import { FormField } from "@/components/ui/form-field";
 import { Label } from "@/components/ui/label";
 import {
   Select,
@@ -66,8 +67,7 @@ export function IncidentEditForm({
   return (
     <ActionForm action={formAction} className="grid gap-4">
       <input type="hidden" name="incidentId" value={incidentId} />
-      <div className="grid gap-2">
-        <Label htmlFor="title">{translateForm("title")}</Label>
+      <FormField label={translateForm("title")} htmlFor="title">
         <Input
           id="title"
           name="title"
@@ -75,10 +75,9 @@ export function IncidentEditForm({
           required
           maxLength={120}
         />
-      </div>
+      </FormField>
       <div className="grid gap-4 sm:grid-cols-2">
-        <div className="grid gap-2">
-          <Label htmlFor="occurredAt">{translateForm("date")}</Label>
+        <FormField label={translateForm("date")} htmlFor="occurredAt">
           <Input
             id="occurredAt"
             name="occurredAt"
@@ -86,7 +85,7 @@ export function IncidentEditForm({
             defaultValue={occurredAt}
             required
           />
-        </div>
+        </FormField>
         <div className="grid gap-2">
           <Label htmlFor="severity">{translateForm("severity")}</Label>
           <Select name="severity" defaultValue={severity}>
@@ -141,8 +140,7 @@ export function IncidentEditForm({
           </Select>
         </div>
       </div>
-      <div className="grid gap-2">
-        <Label htmlFor="description">{translateForm("what")}</Label>
+      <FormField label={translateForm("what")} htmlFor="description">
         <Textarea
           id="description"
           name="description"
@@ -150,25 +148,23 @@ export function IncidentEditForm({
           defaultValue={description}
           required
         />
-      </div>
-      <div className="grid gap-2">
-        <Label htmlFor="injuryDescription">{translateForm("injury")}</Label>
+      </FormField>
+      <FormField label={translateForm("injury")} htmlFor="injuryDescription">
         <Textarea
           id="injuryDescription"
           name="injuryDescription"
           rows={2}
           defaultValue={injuryDescription}
         />
-      </div>
+      </FormField>
       <div className="grid gap-4 sm:grid-cols-2">
-        <div className="grid gap-2">
-          <Label htmlFor="treatmentGiven">{translateForm("treatment")}</Label>
+        <FormField label={translateForm("treatment")} htmlFor="treatmentGiven">
           <Input
             id="treatmentGiven"
             name="treatmentGiven"
             defaultValue={treatmentGiven}
           />
-        </div>
+        </FormField>
         <label className="flex w-fit items-center gap-2 self-end text-sm">
           <Checkbox
             name="medicalAttentionRequired"
@@ -177,15 +173,14 @@ export function IncidentEditForm({
           {translateForm("medical")}
         </label>
       </div>
-      <div className="grid gap-2">
-        <Label htmlFor="actionsTaken">{translateForm("actions")}</Label>
+      <FormField label={translateForm("actions")} htmlFor="actionsTaken">
         <Textarea
           id="actionsTaken"
           name="actionsTaken"
           rows={2}
           defaultValue={actionsTaken}
         />
-      </div>
+      </FormField>
       <div>
         <Button type="submit" disabled={isPending}>
           {isPending ? translateEdit("saving") : translateEdit("save")}

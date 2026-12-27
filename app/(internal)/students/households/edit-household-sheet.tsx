@@ -1,13 +1,12 @@
 "use client";
 
 import { ActionForm } from "@/components/action-form";
-import { useState } from "react";
 import { useActionState } from "react";
 import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { FormField } from "@/components/ui/form-field";
 import {
   Sheet,
   SheetContent,
@@ -17,6 +16,7 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { useActionFeedback } from "@/hooks/use-action-feedback";
+import { useActionSheet } from "@/hooks/use-action-sheet";
 import {
   updateHouseholdAction,
   type HouseholdActionState,
@@ -34,7 +34,7 @@ export function EditHouseholdSheet({
   };
 }) {
   const translate = useTranslations("Students.households");
-  const [open, setOpen] = useState(false);
+  const { open, setOpen, close, onOpenChange, triggerRef } = useActionSheet();
   const [state, formAction, isPending] = useActionState<
     HouseholdActionState,
     FormData
@@ -45,15 +45,15 @@ export function EditHouseholdSheet({
 
   return (
     <>
-      <Button variant="outline" size="sm" onClick={() => setOpen(true)}>
+      <Button
+        variant="outline"
+        size="sm"
+        ref={triggerRef}
+        onClick={() => setOpen(true)}
+      >
         {translate("editButton")}
       </Button>
-      <Sheet
-        open={open}
-        onOpenChange={(next) => {
-          if (!next) setOpen(false);
-        }}
-      >
+      <Sheet open={open} onOpenChange={onOpenChange}>
         <SheetContent className="w-full overflow-y-auto sm:max-w-md">
           <SheetHeader>
             <SheetTitle>{translate("editTitle")}</SheetTitle>
@@ -65,8 +65,7 @@ export function EditHouseholdSheet({
             className="flex flex-1 flex-col gap-4 px-4"
           >
             <input type="hidden" name="householdId" value={household.id} />
-            <div className="grid gap-2">
-              <Label htmlFor="edit-household-name">{translate("name")}</Label>
+            <FormField label={translate("name")} htmlFor="edit-household-name">
               <Input
                 id="edit-household-name"
                 name="name"
@@ -74,22 +73,22 @@ export function EditHouseholdSheet({
                 maxLength={80}
                 defaultValue={household.name}
               />
-            </div>
-            <div className="grid gap-2">
-              <Label htmlFor="edit-household-contact-name">
-                {translate("contactName")}
-              </Label>
+            </FormField>
+            <FormField
+              label={translate("contactName")}
+              htmlFor="edit-household-contact-name"
+            >
               <Input
                 id="edit-household-contact-name"
                 name="contactName"
                 maxLength={80}
                 defaultValue={household.contactName ?? ""}
               />
-            </div>
-            <div className="grid gap-2">
-              <Label htmlFor="edit-household-contact-email">
-                {translate("contactEmail")}
-              </Label>
+            </FormField>
+            <FormField
+              label={translate("contactEmail")}
+              htmlFor="edit-household-contact-email"
+            >
               <Input
                 id="edit-household-contact-email"
                 name="contactEmail"
@@ -97,11 +96,11 @@ export function EditHouseholdSheet({
                 maxLength={120}
                 defaultValue={household.contactEmail ?? ""}
               />
-            </div>
-            <div className="grid gap-2">
-              <Label htmlFor="edit-household-contact-phone">
-                {translate("contactPhone")}
-              </Label>
+            </FormField>
+            <FormField
+              label={translate("contactPhone")}
+              htmlFor="edit-household-contact-phone"
+            >
               <Input
                 id="edit-household-contact-phone"
                 name="contactPhone"
@@ -109,7 +108,7 @@ export function EditHouseholdSheet({
                 maxLength={40}
                 defaultValue={household.contactPhone ?? ""}
               />
-            </div>
+            </FormField>
             {state && "error" in state ? (
               <p className="text-destructive text-sm" role="alert">
                 {state.error}
@@ -122,7 +121,7 @@ export function EditHouseholdSheet({
             ) : null}
             <SheetFooter>
               {saved ? (
-                <Button type="button" onClick={() => setOpen(false)}>
+                <Button type="button" onClick={close}>
                   {translate("done")}
                 </Button>
               ) : (
@@ -130,11 +129,7 @@ export function EditHouseholdSheet({
                   {isPending ? translate("saving") : translate("save")}
                 </Button>
               )}
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => setOpen(false)}
-              >
+              <Button type="button" variant="outline" onClick={close}>
                 {translate("cancel")}
               </Button>
             </SheetFooter>

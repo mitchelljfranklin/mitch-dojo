@@ -1,12 +1,12 @@
 "use client";
 
 import { ActionForm } from "@/components/action-form";
-import { useState } from "react";
 import { useActionState } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { FormField } from "@/components/ui/form-field";
 import { Label } from "@/components/ui/label";
 import {
   Select,
@@ -29,6 +29,7 @@ import {
 } from "@/lib/actions/memberships";
 import { PAYMENT_METHODS } from "@/lib/schemas/membership";
 import { useActionFeedback } from "@/hooks/use-action-feedback";
+import { useActionSheet } from "@/hooks/use-action-sheet";
 
 type RecordPaymentSheetProps = {
   currency: string;
@@ -53,7 +54,7 @@ export function RecordPaymentSheet({
   const translate = useTranslations("Memberships.invoices.record");
   const translateInvoices = useTranslations("Memberships.invoices");
   const formatter = useFormatter();
-  const [open, setOpen] = useState(false);
+  const { open, setOpen, close, onOpenChange, triggerRef } = useActionSheet();
   const [state, formAction, isPending] = useActionState<
     MembershipActionState,
     FormData
@@ -64,13 +65,10 @@ export function RecordPaymentSheet({
 
   return (
     <>
-      <Button onClick={() => setOpen(true)}>{translate("record")}</Button>
-      <Sheet
-        open={open}
-        onOpenChange={(next) => {
-          if (!next) setOpen(false);
-        }}
-      >
+      <Button ref={triggerRef} onClick={() => setOpen(true)}>
+        {translate("record")}
+      </Button>
+      <Sheet open={open} onOpenChange={onOpenChange}>
         <SheetContent className="w-full overflow-y-auto sm:max-w-md">
           <SheetHeader>
             <SheetTitle>
@@ -91,10 +89,10 @@ export function RecordPaymentSheet({
             className="flex flex-1 flex-col gap-4 px-4"
           >
             <input type="hidden" name="invoiceId" value={invoiceId} />
-            <div className="grid gap-2">
-              <Label htmlFor="payment-amount">
-                {translate("amount", { currency })}
-              </Label>
+            <FormField
+              label={translate("amount", { currency })}
+              htmlFor="payment-amount"
+            >
               <Input
                 id="payment-amount"
                 name="amount"
@@ -102,7 +100,7 @@ export function RecordPaymentSheet({
                 inputMode="decimal"
                 defaultValue={(balanceCents / 100).toFixed(2)}
               />
-            </div>
+            </FormField>
             <div className="grid gap-2">
               <Label htmlFor="payment-method">{translate("method")}</Label>
               <Select name="method" defaultValue="CASH">
@@ -118,8 +116,7 @@ export function RecordPaymentSheet({
                 </SelectContent>
               </Select>
             </div>
-            <div className="grid gap-2">
-              <Label htmlFor="payment-date">{translate("date")}</Label>
+            <FormField label={translate("date")} htmlFor="payment-date">
               <Input
                 id="payment-date"
                 name="paidAt"
@@ -127,18 +124,18 @@ export function RecordPaymentSheet({
                 required
                 defaultValue={todayIsoDate()}
               />
-            </div>
-            <div className="grid gap-2">
-              <Label htmlFor="payment-reference">
-                {translate("reference")}
-              </Label>
+            </FormField>
+            <FormField
+              label={translate("reference")}
+              htmlFor="payment-reference"
+            >
               <Input
                 id="payment-reference"
                 name="reference"
                 maxLength={120}
                 placeholder={translate("referencePlaceholder")}
               />
-            </div>
+            </FormField>
             {state && "error" in state ? (
               <p className="text-destructive text-sm" role="alert">
                 {state.error}
@@ -151,7 +148,7 @@ export function RecordPaymentSheet({
             ) : null}
             <SheetFooter>
               {saved ? (
-                <Button type="button" onClick={() => setOpen(false)}>
+                <Button type="button" onClick={close}>
                   {translate("done")}
                 </Button>
               ) : (
@@ -159,11 +156,7 @@ export function RecordPaymentSheet({
                   {isPending ? translate("recording") : translate("record")}
                 </Button>
               )}
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => setOpen(false)}
-              >
+              <Button type="button" variant="outline" onClick={close}>
                 {translate("cancel")}
               </Button>
             </SheetFooter>

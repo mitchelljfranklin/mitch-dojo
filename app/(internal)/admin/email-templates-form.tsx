@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { FormField } from "@/components/ui/form-field";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { Textarea } from "@/components/ui/textarea";
@@ -62,10 +63,14 @@ function EmailTemplatesFormInner({ templates }: EmailTemplatesFormProps) {
     <div className="flex flex-col gap-8">
       <form action={formAction} className="flex max-w-2xl flex-col gap-6">
         <div className="grid gap-4">
-          <div className="grid gap-2">
-            <Label htmlFor="classReminderSubject">
-              {translate("labels.classReminderSubject")}
-            </Label>
+          <FormField
+            label={translate("labels.classReminderSubject")}
+            htmlFor="classReminderSubject"
+            helpText={translate("placeholders", {
+              fields:
+                "{{studentName}}, {{className}}, {{classTime}}, {{appName}}",
+            })}
+          >
             <Input
               id="classReminderSubject"
               name="classReminderSubject"
@@ -80,17 +85,15 @@ function EmailTemplatesFormInner({ templates }: EmailTemplatesFormProps) {
               rows={4}
               defaultValue={templates.classReminderBody}
             />
-            <p className="text-muted-foreground text-xs">
-              {translate("placeholders", {
-                fields:
-                  "{{studentName}}, {{className}}, {{classTime}}, {{appName}}",
-              })}
-            </p>
-          </div>
-          <div className="grid gap-2">
-            <Label htmlFor="paymentReminderSubject">
-              {translate("labels.paymentReminderSubject")}
-            </Label>
+          </FormField>
+          <FormField
+            label={translate("labels.paymentReminderSubject")}
+            htmlFor="paymentReminderSubject"
+            helpText={translate("placeholders", {
+              fields:
+                "{{studentName}}, {{invoiceNumber}}, {{dueDate}}, {{appName}}",
+            })}
+          >
             <Input
               id="paymentReminderSubject"
               name="paymentReminderSubject"
@@ -105,17 +108,14 @@ function EmailTemplatesFormInner({ templates }: EmailTemplatesFormProps) {
               rows={4}
               defaultValue={templates.paymentReminderBody}
             />
-            <p className="text-muted-foreground text-xs">
-              {translate("placeholders", {
-                fields:
-                  "{{studentName}}, {{invoiceNumber}}, {{dueDate}}, {{appName}}",
-              })}
-            </p>
-          </div>
-          <div className="grid gap-2">
-            <Label htmlFor="birthdaySubject">
-              {translate("labels.birthdaySubject")}
-            </Label>
+          </FormField>
+          <FormField
+            label={translate("labels.birthdaySubject")}
+            htmlFor="birthdaySubject"
+            helpText={translate("placeholders", {
+              fields: "{{studentName}}, {{appName}}",
+            })}
+          >
             <Input
               id="birthdaySubject"
               name="birthdaySubject"
@@ -130,16 +130,15 @@ function EmailTemplatesFormInner({ templates }: EmailTemplatesFormProps) {
               rows={4}
               defaultValue={templates.birthdayBody}
             />
-            <p className="text-muted-foreground text-xs">
-              {translate("placeholders", {
-                fields: "{{studentName}}, {{appName}}",
-              })}
-            </p>
-          </div>
-          <div className="grid gap-2">
-            <Label htmlFor="bookingSubject">
-              {translate("labels.bookingSubject")}
-            </Label>
+          </FormField>
+          <FormField
+            label={translate("labels.bookingSubject")}
+            htmlFor="bookingSubject"
+            helpText={translate("placeholders", {
+              fields:
+                "{{studentName}}, {{className}}, {{classTime}}, {{appName}}",
+            })}
+          >
             <Input
               id="bookingSubject"
               name="bookingSubject"
@@ -154,17 +153,15 @@ function EmailTemplatesFormInner({ templates }: EmailTemplatesFormProps) {
               rows={4}
               defaultValue={templates.bookingBody}
             />
-            <p className="text-muted-foreground text-xs">
-              {translate("placeholders", {
-                fields:
-                  "{{studentName}}, {{className}}, {{classTime}}, {{appName}}",
-              })}
-            </p>
-          </div>
-          <div className="grid gap-2">
-            <Label htmlFor="bookingStaffSubject">
-              {translate("labels.bookingStaffSubject")}
-            </Label>
+          </FormField>
+          <FormField
+            label={translate("labels.bookingStaffSubject")}
+            htmlFor="bookingStaffSubject"
+            helpText={translate("placeholders", {
+              fields:
+                "{{studentName}}, {{bookingFor}}, {{contact}}, {{className}}, {{classTime}}, {{appName}}",
+            })}
+          >
             <Input
               id="bookingStaffSubject"
               name="bookingStaffSubject"
@@ -179,17 +176,15 @@ function EmailTemplatesFormInner({ templates }: EmailTemplatesFormProps) {
               rows={4}
               defaultValue={templates.bookingStaffBody}
             />
-            <p className="text-muted-foreground text-xs">
-              {translate("placeholders", {
-                fields:
-                  "{{studentName}}, {{bookingFor}}, {{contact}}, {{className}}, {{classTime}}, {{appName}}",
-              })}
-            </p>
-          </div>
-          <div className="grid gap-2">
-            <Label htmlFor="gradingInviteSubject">
-              {translate("labels.gradingInviteSubject")}
-            </Label>
+          </FormField>
+          <FormField
+            label={translate("labels.gradingInviteSubject")}
+            htmlFor="gradingInviteSubject"
+            helpText={translate("placeholders", {
+              fields:
+                "{{studentName}}, {{disciplineName}}, {{eventName}}, {{eventDate}}, {{appName}}",
+            })}
+          >
             <Input
               id="gradingInviteSubject"
               name="gradingInviteSubject"
@@ -204,17 +199,14 @@ function EmailTemplatesFormInner({ templates }: EmailTemplatesFormProps) {
               rows={4}
               defaultValue={templates.gradingInviteBody}
             />
-            <p className="text-muted-foreground text-xs">
-              {translate("placeholders", {
-                fields:
-                  "{{studentName}}, {{disciplineName}}, {{eventName}}, {{eventDate}}, {{appName}}",
-              })}
-            </p>
-          </div>
-          <div className="grid gap-2">
-            <Label htmlFor="trialFollowUpSubject">
-              {translate("labels.trialFollowUpSubject")}
-            </Label>
+          </FormField>
+          <FormField
+            label={translate("labels.trialFollowUpSubject")}
+            htmlFor="trialFollowUpSubject"
+            helpText={translate("placeholders", {
+              fields: "{{studentName}}, {{trialDays}}, {{appName}}",
+            })}
+          >
             <Input
               id="trialFollowUpSubject"
               name="trialFollowUpSubject"
@@ -229,16 +221,14 @@ function EmailTemplatesFormInner({ templates }: EmailTemplatesFormProps) {
               rows={4}
               defaultValue={templates.trialFollowUpBody}
             />
-            <p className="text-muted-foreground text-xs">
-              {translate("placeholders", {
-                fields: "{{studentName}}, {{trialDays}}, {{appName}}",
-              })}
-            </p>
-          </div>
-          <div className="grid gap-2">
-            <Label htmlFor="agreementReminderSubject">
-              {translate("labels.agreementReminderSubject")}
-            </Label>
+          </FormField>
+          <FormField
+            label={translate("labels.agreementReminderSubject")}
+            htmlFor="agreementReminderSubject"
+            helpText={translate("placeholders", {
+              fields: "{{studentName}}, {{documentTitle}}, {{appName}}",
+            })}
+          >
             <Input
               id="agreementReminderSubject"
               name="agreementReminderSubject"
@@ -253,16 +243,15 @@ function EmailTemplatesFormInner({ templates }: EmailTemplatesFormProps) {
               rows={4}
               defaultValue={templates.agreementReminderBody}
             />
-            <p className="text-muted-foreground text-xs">
-              {translate("placeholders", {
-                fields: "{{studentName}}, {{documentTitle}}, {{appName}}",
-              })}
-            </p>
-          </div>
-          <div className="grid gap-2">
-            <Label htmlFor="verificationReminderSubject">
-              {translate("labels.verificationReminderSubject")}
-            </Label>
+          </FormField>
+          <FormField
+            label={translate("labels.verificationReminderSubject")}
+            htmlFor="verificationReminderSubject"
+            helpText={translate("placeholders", {
+              fields:
+                "{{trainerName}}, {{verificationName}}, {{expiryDate}}, {{appName}}",
+            })}
+          >
             <Input
               id="verificationReminderSubject"
               name="verificationReminderSubject"
@@ -277,13 +266,7 @@ function EmailTemplatesFormInner({ templates }: EmailTemplatesFormProps) {
               rows={4}
               defaultValue={templates.verificationReminderBody}
             />
-            <p className="text-muted-foreground text-xs">
-              {translate("placeholders", {
-                fields:
-                  "{{trainerName}}, {{verificationName}}, {{expiryDate}}, {{appName}}",
-              })}
-            </p>
-          </div>
+          </FormField>
         </div>
 
         {state && !state.ok ? (

@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { FormField } from "@/components/ui/form-field";
 import {
   acceptLearnerInviteAction,
   type LearnerAuthState,
@@ -33,8 +33,7 @@ export function InviteAcceptForm({
       <input type="hidden" name="token" value={token} />
       {mode === "create" ? (
         <>
-          <div className="grid gap-2">
-            <Label htmlFor="invite-name">{translate("name")}</Label>
+          <FormField label={translate("name")} htmlFor="invite-name">
             <Input
               id="invite-name"
               name="name"
@@ -42,9 +41,8 @@ export function InviteAcceptForm({
               maxLength={120}
               autoComplete="name"
             />
-          </div>
-          <div className="grid gap-2">
-            <Label htmlFor="invite-password">{translate("password")}</Label>
+          </FormField>
+          <FormField label={translate("password")} htmlFor="invite-password">
             <Input
               id="invite-password"
               name="password"
@@ -53,11 +51,11 @@ export function InviteAcceptForm({
               autoComplete="new-password"
               required
             />
-          </div>
-          <div className="grid gap-2">
-            <Label htmlFor="invite-confirm">
-              {translate("confirmPassword")}
-            </Label>
+          </FormField>
+          <FormField
+            label={translate("confirmPassword")}
+            htmlFor="invite-confirm"
+          >
             <Input
               id="invite-confirm"
               name="confirmPassword"
@@ -66,7 +64,7 @@ export function InviteAcceptForm({
               autoComplete="new-password"
               required
             />
-          </div>
+          </FormField>
           <p className="text-muted-foreground text-xs">
             {translate("passwordHint")}
           </p>

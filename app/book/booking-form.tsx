@@ -7,6 +7,7 @@ import { Loader2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { FormField } from "@/components/ui/form-field";
 import { Label } from "@/components/ui/label";
 import {
   Select,
@@ -112,27 +113,29 @@ function BookingFormFields({
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
-          <div className="grid gap-2">
-            <Label htmlFor="firstName">
-              {forChild ? translate("childFirstName") : translate("firstName")}{" "}
-              *
-            </Label>
+          <FormField
+            label={
+              '{forChild ? translate("childFirstName") : translate("firstName")}{" "}\n              *'
+            }
+            htmlFor="firstName"
+          >
             <Input id="firstName" name="firstName" required maxLength={60} />
-          </div>
-          <div className="grid gap-2">
-            <Label htmlFor="lastName">
-              {forChild ? translate("childLastName") : translate("lastName")} *
-            </Label>
+          </FormField>
+          <FormField
+            label={
+              '{forChild ? translate("childLastName") : translate("lastName")} *'
+            }
+            htmlFor="lastName"
+          >
             <Input id="lastName" name="lastName" required maxLength={60} />
-          </div>
+          </FormField>
         </div>
 
         {forChild ? (
           <div className="grid gap-4 sm:grid-cols-2">
-            <div className="grid gap-2">
-              <Label htmlFor="guardianName">{translate("guardianName")}</Label>
+            <FormField label={translate("guardianName")} htmlFor="guardianName">
               <Input id="guardianName" name="guardianName" maxLength={60} />
-            </div>
+            </FormField>
             <div className="grid gap-2">
               <Label htmlFor="guardianRelationship">
                 {translate("guardianRelationship")}
@@ -156,18 +159,18 @@ function BookingFormFields({
           </div>
         ) : null}
 
-        <div className="grid gap-2">
-          <Label htmlFor="booking-email">
-            {forChild ? translate("guardianEmail") : translate("email")}
-          </Label>
+        <FormField
+          label={forChild ? translate("guardianEmail") : translate("email")}
+          htmlFor="booking-email"
+        >
           <Input id="booking-email" name="email" type="email" maxLength={120} />
-        </div>
-        <div className="grid gap-2">
-          <Label htmlFor="booking-phone">
-            {forChild ? translate("guardianPhone") : translate("phone")}
-          </Label>
+        </FormField>
+        <FormField
+          label={forChild ? translate("guardianPhone") : translate("phone")}
+          htmlFor="booking-phone"
+        >
           <Input id="booking-phone" name="phone" type="tel" maxLength={40} />
-        </div>
+        </FormField>
         <p className="text-muted-foreground text-xs">
           {forChild
             ? translate("contactNoteChild")

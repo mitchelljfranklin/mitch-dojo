@@ -13,7 +13,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { FormField } from "@/components/ui/form-field";
 import { type ProfileState, updateProfileAction } from "@/lib/actions/profile";
 import { useActionFeedback } from "@/hooks/use-action-feedback";
 
@@ -46,12 +46,10 @@ function ProfileFormInner({ name, email, hasLocalPassword }: ProfileFormProps) {
           <CardDescription>{translate("account.description")}</CardDescription>
         </CardHeader>
         <CardContent className="grid gap-4 sm:grid-cols-2">
-          <div className="grid gap-2">
-            <Label htmlFor="name">{translate("account.name")}</Label>
+          <FormField label={translate("account.name")} htmlFor="name">
             <Input id="name" name="name" defaultValue={name} required />
-          </div>
-          <div className="grid gap-2">
-            <Label htmlFor="email">{translate("account.email")}</Label>
+          </FormField>
+          <FormField label={translate("account.email")} htmlFor="email">
             <Input
               id="email"
               name="email"
@@ -64,7 +62,7 @@ function ProfileFormInner({ name, email, hasLocalPassword }: ProfileFormProps) {
                 !hasLocalPassword ? "text-muted-foreground" : undefined
               }
             />
-          </div>
+          </FormField>
         </CardContent>
       </Card>
 
@@ -77,10 +75,10 @@ function ProfileFormInner({ name, email, hasLocalPassword }: ProfileFormProps) {
             </CardDescription>
           </CardHeader>
           <CardContent className="grid gap-4">
-            <div className="grid gap-2">
-              <Label htmlFor="currentPassword">
-                {translate("password.current")}
-              </Label>
+            <FormField
+              label={translate("password.current")}
+              htmlFor="currentPassword"
+            >
               <Input
                 id="currentPassword"
                 name="currentPassword"
@@ -88,15 +86,14 @@ function ProfileFormInner({ name, email, hasLocalPassword }: ProfileFormProps) {
                 autoComplete="current-password"
                 required
               />
-            </div>
+            </FormField>
             <div className="grid gap-4 sm:grid-cols-2">
-              <div className="grid gap-2">
-                <Label htmlFor="newPassword">
-                  {translate("password.new")}{" "}
-                  <span className="text-muted-foreground font-normal">
-                    {translate("password.optional")}
-                  </span>
-                </Label>
+              <FormField
+                label={
+                  '{translate("password.new")}{" "}\n                  <span className="text-muted-foreground font-normal">\n                    {translate("password.optional")}\n                  </span>'
+                }
+                htmlFor="newPassword"
+              >
                 <Input
                   id="newPassword"
                   name="newPassword"
@@ -104,11 +101,11 @@ function ProfileFormInner({ name, email, hasLocalPassword }: ProfileFormProps) {
                   autoComplete="new-password"
                   minLength={12}
                 />
-              </div>
-              <div className="grid gap-2">
-                <Label htmlFor="confirmNewPassword">
-                  {translate("password.confirm")}
-                </Label>
+              </FormField>
+              <FormField
+                label={translate("password.confirm")}
+                htmlFor="confirmNewPassword"
+              >
                 <Input
                   id="confirmNewPassword"
                   name="confirmNewPassword"
@@ -116,7 +113,7 @@ function ProfileFormInner({ name, email, hasLocalPassword }: ProfileFormProps) {
                   autoComplete="new-password"
                   minLength={12}
                 />
-              </div>
+              </FormField>
             </div>
           </CardContent>
         </Card>

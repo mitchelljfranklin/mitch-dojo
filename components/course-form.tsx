@@ -7,6 +7,7 @@ import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
+import { FormField } from "@/components/ui/form-field";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import {
@@ -132,8 +133,7 @@ function CourseFormInner({
       ) : null}
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <div className="grid gap-2">
-          <Label htmlFor="course-name">{translate("name")}</Label>
+        <FormField label={translate("name")} htmlFor="course-name">
           <Input
             id="course-name"
             name="name"
@@ -141,7 +141,7 @@ function CourseFormInner({
             required
             maxLength={80}
           />
-        </div>
+        </FormField>
         <div className="grid gap-2">
           <Label htmlFor="course-location">{translate("location")}</Label>
           <Select name="locationId" defaultValue={values?.locationId ?? ""}>
@@ -205,15 +205,14 @@ function CourseFormInner({
         </label>
       </div>
 
-      <div className="grid gap-2">
-        <Label htmlFor="course-description">{translate("description")}</Label>
+      <FormField label={translate("description")} htmlFor="course-description">
         <Textarea
           id="course-description"
           name="description"
           rows={2}
           defaultValue={values?.description ?? ""}
         />
-      </div>
+      </FormField>
 
       <div className="border-t pt-4">
         <div className="mb-2 flex items-center justify-between">

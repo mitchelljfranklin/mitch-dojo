@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
+import { FormField } from "@/components/ui/form-field";
 import { Label } from "@/components/ui/label";
 import { saveMembershipsSettings } from "./actions";
 import { useActionFeedback } from "@/hooks/use-action-feedback";
@@ -45,8 +46,11 @@ function MembershipsFormInner({
 
   return (
     <form action={formAction} className="flex max-w-md flex-col gap-4">
-      <div className="grid gap-2">
-        <Label htmlFor="currency">{translate("currency")}</Label>
+      <FormField
+        label={translate("currency")}
+        htmlFor="currency"
+        helpText={translate("currencyHint")}
+      >
         <Input
           id="currency"
           name="currency"
@@ -54,12 +58,12 @@ function MembershipsFormInner({
           maxLength={3}
           placeholder={translate("currencyPlaceholder")}
         />
-        <p className="text-muted-foreground text-xs">
-          {translate("currencyHint")}
-        </p>
-      </div>
-      <div className="grid gap-2">
-        <Label htmlFor="invoiceDueDays">{translate("invoiceDueDays")}</Label>
+      </FormField>
+      <FormField
+        label={translate("invoiceDueDays")}
+        htmlFor="invoiceDueDays"
+        helpText={translate("invoiceDueDaysHint")}
+      >
         <Input
           id="invoiceDueDays"
           name="invoiceDueDays"
@@ -68,14 +72,12 @@ function MembershipsFormInner({
           max={90}
           defaultValue={invoiceDueDays}
         />
-        <p className="text-muted-foreground text-xs">
-          {translate("invoiceDueDaysHint")}
-        </p>
-      </div>
-      <div className="grid gap-2">
-        <Label htmlFor="suspendAfterOverdueDays">
-          {translate("suspendAfter")}
-        </Label>
+      </FormField>
+      <FormField
+        label={translate("suspendAfter")}
+        htmlFor="suspendAfterOverdueDays"
+        helpText={translate("suspendAfterHint")}
+      >
         <Input
           id="suspendAfterOverdueDays"
           name="suspendAfterOverdueDays"
@@ -84,10 +86,7 @@ function MembershipsFormInner({
           max={365}
           defaultValue={suspendAfterOverdueDays}
         />
-        <p className="text-muted-foreground text-xs">
-          {translate("suspendAfterHint")}
-        </p>
-      </div>
+      </FormField>
       <div className="flex flex-col gap-2">
         <Label>{translate("generationTitle")}</Label>
         <p className="text-muted-foreground text-xs">
@@ -113,8 +112,11 @@ function MembershipsFormInner({
           {translate("blockCheckinHint")}
         </p>
       </div>
-      <div className="grid gap-2">
-        <Label htmlFor="taxRatePercent">{translate("taxRate")}</Label>
+      <FormField
+        label={translate("taxRate")}
+        htmlFor="taxRatePercent"
+        helpText={translate("taxHint")}
+      >
         <Input
           id="taxRatePercent"
           name="taxRatePercent"
@@ -132,8 +134,7 @@ function MembershipsFormInner({
           defaultValue={taxLabel}
           placeholder={translate("taxLabelPlaceholder")}
         />
-        <p className="text-muted-foreground text-xs">{translate("taxHint")}</p>
-      </div>
+      </FormField>
       {state && !state.ok ? (
         <p className="text-destructive text-sm" role="alert">
           {state.message}

@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { FormField } from "@/components/ui/form-field";
 import {
   Sheet,
   SheetContent,
@@ -244,8 +244,7 @@ function RoleEditorSheet({
             <input key={key} type="hidden" name="permissions" value={key} />
           ))}
 
-          <div className="grid gap-2">
-            <Label htmlFor="role-name">{translate("editor.name")}</Label>
+          <FormField label={translate("editor.name")} htmlFor="role-name">
             <Input
               id="role-name"
               name="name"
@@ -254,18 +253,18 @@ function RoleEditorSheet({
               maxLength={50}
               required
             />
-          </div>
-          <div className="grid gap-2">
-            <Label htmlFor="role-description">
-              {translate("editor.descriptionLabel")}
-            </Label>
+          </FormField>
+          <FormField
+            label={translate("editor.descriptionLabel")}
+            htmlFor="role-description"
+          >
             <Input
               id="role-description"
               name="description"
               defaultValue={role?.description ?? ""}
               maxLength={200}
             />
-          </div>
+          </FormField>
 
           <PermissionMatrix
             selected={selected}

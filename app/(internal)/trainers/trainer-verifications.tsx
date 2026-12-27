@@ -19,6 +19,7 @@ import {
 } from "@/components/ui/sheet";
 import { Textarea } from "@/components/ui/textarea";
 import { useActionFeedback } from "@/hooks/use-action-feedback";
+import { useActionSheet } from "@/hooks/use-action-sheet";
 import {
   deleteTrainerVerificationAction,
   saveTrainerVerificationAction,
@@ -58,7 +59,7 @@ function RecordSheet({
   onSaved: () => void;
 }) {
   const translate = useTranslations("Trainers.verifications");
-  const [open, setOpen] = useState(false);
+  const { open, setOpen, close, onOpenChange, triggerRef } = useActionSheet();
   const [state, formAction, isPending] = useActionState<
     VerificationActionState,
     FormData
@@ -75,15 +76,15 @@ function RecordSheet({
 
   return (
     <>
-      <Button variant="outline" size="sm" onClick={() => setOpen(true)}>
+      <Button
+        variant="outline"
+        size="sm"
+        ref={triggerRef}
+        onClick={() => setOpen(true)}
+      >
         {row.recordId ? translate("edit") : translate("record")}
       </Button>
-      <Sheet
-        open={open}
-        onOpenChange={(next) => {
-          if (!next) setOpen(false);
-        }}
-      >
+      <Sheet open={open} onOpenChange={onOpenChange}>
         <SheetContent className="w-full overflow-y-auto sm:max-w-md">
           <SheetHeader>
             <SheetTitle>{row.typeName}</SheetTitle>
@@ -188,11 +189,7 @@ function RecordSheet({
                   {isPending ? translate("saving") : translate("save")}
                 </Button>
               )}
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => setOpen(false)}
-              >
+              <Button type="button" variant="outline" onClick={close}>
                 {translate("cancel")}
               </Button>
             </SheetFooter>

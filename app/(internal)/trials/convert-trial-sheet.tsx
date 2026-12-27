@@ -28,6 +28,7 @@ import {
   type ConvertTrialState,
 } from "@/lib/actions/trials";
 import { useActionFeedback } from "@/hooks/use-action-feedback";
+import { useActionSheet } from "@/hooks/use-action-sheet";
 
 type PlanOption = {
   id: string;
@@ -55,7 +56,7 @@ export function ConvertTrialSheet({
   const translate = useTranslations("Trials.convert");
   const translateMemberships = useTranslations("Memberships");
   const formatter = useFormatter();
-  const [open, setOpen] = useState(false);
+  const { open, setOpen, onOpenChange, triggerRef } = useActionSheet();
   const [planId, setPlanId] = useState("");
   const [state, formAction, isPending] = useActionState<
     ConvertTrialState,
@@ -69,16 +70,12 @@ export function ConvertTrialSheet({
         type="button"
         size="sm"
         variant="secondary"
+        ref={triggerRef}
         onClick={() => setOpen(true)}
       >
         {translate("button")}
       </Button>
-      <Sheet
-        open={open}
-        onOpenChange={(next) => {
-          if (!next) setOpen(false);
-        }}
-      >
+      <Sheet open={open} onOpenChange={onOpenChange}>
         {/* Keyed on open state: reopening picks up fresh data after the
             refresh triggered by useActionFeedback. */}
         <SheetContent

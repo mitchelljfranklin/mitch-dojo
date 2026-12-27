@@ -7,6 +7,7 @@ import { ActionForm } from "@/components/action-form";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
+import { FormField } from "@/components/ui/form-field";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useActionFeedback } from "@/hooks/use-action-feedback";
@@ -166,39 +167,34 @@ function StudentFormInner({
       <input type="hidden" name="removePhoto" value="false" />
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <div className="grid gap-2">
-          <Label htmlFor="firstName">{translate("firstName")}</Label>
+        <FormField label={translate("firstName")} htmlFor="firstName">
           <Input
             id="firstName"
             name="firstName"
             defaultValue={values?.firstName}
             required
           />
-        </div>
-        <div className="grid gap-2">
-          <Label htmlFor="lastName">{translate("lastName")}</Label>
+        </FormField>
+        <FormField label={translate("lastName")} htmlFor="lastName">
           <Input
             id="lastName"
             name="lastName"
             defaultValue={values?.lastName}
             required
           />
-        </div>
-        <div className="grid gap-2">
-          <Label htmlFor="email">{translate("email")}</Label>
+        </FormField>
+        <FormField label={translate("email")} htmlFor="email">
           <Input
             id="email"
             name="email"
             type="email"
             defaultValue={values?.email ?? ""}
           />
-        </div>
-        <div className="grid gap-2">
-          <Label htmlFor="phone">{translate("phone")}</Label>
+        </FormField>
+        <FormField label={translate("phone")} htmlFor="phone">
           <Input id="phone" name="phone" defaultValue={values?.phone ?? ""} />
-        </div>
-        <div className="grid gap-2">
-          <Label htmlFor="dateOfBirth">{translate("dateOfBirth")}</Label>
+        </FormField>
+        <FormField label={translate("dateOfBirth")} htmlFor="dateOfBirth">
           <Input
             id="dateOfBirth"
             name="dateOfBirth"
@@ -206,7 +202,7 @@ function StudentFormInner({
             defaultValue={dateValue}
             max={new Date().toISOString().slice(0, 10)}
           />
-        </div>
+        </FormField>
         <div className="grid gap-2">
           <Label htmlFor="status">{translate("status")}</Label>
           <select
@@ -236,33 +232,30 @@ function StudentFormInner({
               maxLength={200}
             />
           </div>
-          <div className="grid gap-2">
-            <Label htmlFor="city">{translate("city")}</Label>
+          <FormField label={translate("city")} htmlFor="city">
             <Input
               id="city"
               name="city"
               defaultValue={values?.city ?? ""}
               maxLength={80}
             />
-          </div>
-          <div className="grid gap-2">
-            <Label htmlFor="state">{translate("state")}</Label>
+          </FormField>
+          <FormField label={translate("state")} htmlFor="state">
             <Input
               id="state"
               name="state"
               defaultValue={values?.state ?? ""}
               maxLength={80}
             />
-          </div>
-          <div className="grid gap-2">
-            <Label htmlFor="postcode">{translate("postcode")}</Label>
+          </FormField>
+          <FormField label={translate("postcode")} htmlFor="postcode">
             <Input
               id="postcode"
               name="postcode"
               defaultValue={values?.postcode ?? ""}
               maxLength={20}
             />
-          </div>
+          </FormField>
           <div className="grid gap-2 sm:col-span-3">
             <Label htmlFor="country">{translate("country")}</Label>
             <select
@@ -285,31 +278,28 @@ function StudentFormInner({
       <div className="border-t pt-4">
         <h3 className="mb-2 text-sm font-medium">{translate("guardian")}</h3>
         <div className="grid gap-4 sm:grid-cols-3">
-          <div className="grid gap-2">
-            <Label htmlFor="guardianName">{translate("name")}</Label>
+          <FormField label={translate("name")} htmlFor="guardianName">
             <Input
               id="guardianName"
               name="guardianName"
               defaultValue={values?.guardianName ?? ""}
             />
-          </div>
-          <div className="grid gap-2">
-            <Label htmlFor="guardianEmail">{translate("email")}</Label>
+          </FormField>
+          <FormField label={translate("email")} htmlFor="guardianEmail">
             <Input
               id="guardianEmail"
               name="guardianEmail"
               type="email"
               defaultValue={values?.guardianEmail ?? ""}
             />
-          </div>
-          <div className="grid gap-2">
-            <Label htmlFor="guardianPhone">{translate("phone")}</Label>
+          </FormField>
+          <FormField label={translate("phone")} htmlFor="guardianPhone">
             <Input
               id="guardianPhone"
               name="guardianPhone"
               defaultValue={values?.guardianPhone ?? ""}
             />
-          </div>
+          </FormField>
         </div>
         <div className="mt-4 grid gap-4 sm:grid-cols-3">
           <div className="grid gap-2">
@@ -344,37 +334,36 @@ function StudentFormInner({
             </span>
           </h3>
           <div className="grid gap-4">
-            <div className="grid gap-2">
-              <Label htmlFor="medicalMedications">
-                {translate("medications")}
-              </Label>
+            <FormField
+              label={translate("medications")}
+              htmlFor="medicalMedications"
+            >
               <Textarea
                 id="medicalMedications"
                 name="medicalMedications"
                 rows={2}
                 defaultValue={values?.medicalMedications ?? ""}
               />
-            </div>
-            <div className="grid gap-2">
-              <Label htmlFor="medicalConditions">
-                {translate("conditions")}
-              </Label>
+            </FormField>
+            <FormField
+              label={translate("conditions")}
+              htmlFor="medicalConditions"
+            >
               <Textarea
                 id="medicalConditions"
                 name="medicalConditions"
                 rows={2}
                 defaultValue={values?.medicalConditions ?? ""}
               />
-            </div>
-            <div className="grid gap-2">
-              <Label htmlFor="medicalInjuries">{translate("injuries")}</Label>
+            </FormField>
+            <FormField label={translate("injuries")} htmlFor="medicalInjuries">
               <Textarea
                 id="medicalInjuries"
                 name="medicalInjuries"
                 rows={2}
                 defaultValue={values?.medicalInjuries ?? ""}
               />
-            </div>
+            </FormField>
           </div>
         </div>
       ) : null}
@@ -382,22 +371,20 @@ function StudentFormInner({
       <div className="border-t pt-4">
         <h3 className="mb-2 text-sm font-medium">{translate("emergency")}</h3>
         <div className="grid gap-4 sm:grid-cols-2">
-          <div className="grid gap-2">
-            <Label htmlFor="emergencyContactName">{translate("name")}</Label>
+          <FormField label={translate("name")} htmlFor="emergencyContactName">
             <Input
               id="emergencyContactName"
               name="emergencyContactName"
               defaultValue={values?.emergencyContactName ?? ""}
             />
-          </div>
-          <div className="grid gap-2">
-            <Label htmlFor="emergencyContactPhone">{translate("phone")}</Label>
+          </FormField>
+          <FormField label={translate("phone")} htmlFor="emergencyContactPhone">
             <Input
               id="emergencyContactPhone"
               name="emergencyContactPhone"
               defaultValue={values?.emergencyContactPhone ?? ""}
             />
-          </div>
+          </FormField>
         </div>
       </div>
 
@@ -566,15 +553,14 @@ function StudentFormInner({
         </div>
       </div>
 
-      <div className="grid gap-2">
-        <Label htmlFor="notes">{translate("notes")}</Label>
+      <FormField label={translate("notes")} htmlFor="notes">
         <Textarea
           id="notes"
           name="notes"
           rows={3}
           defaultValue={values?.notes ?? ""}
         />
-      </div>
+      </FormField>
 
       {state && "error" in state ? (
         <p className="text-destructive text-sm" role="alert">

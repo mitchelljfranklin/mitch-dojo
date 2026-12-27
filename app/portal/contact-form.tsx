@@ -6,7 +6,7 @@ import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { FormField } from "@/components/ui/form-field";
 import { useActionFeedback } from "@/hooks/use-action-feedback";
 import { type PortalContact } from "@/lib/db/portal";
 
@@ -28,48 +28,41 @@ export function PortalContactForm({ contact }: { contact: PortalContact }) {
     <form action={formAction} className="grid gap-4">
       <input type="hidden" name="studentId" value={contact.studentId} />
       <div className="grid gap-4 sm:grid-cols-2">
-        <div className="grid gap-2">
-          <Label htmlFor="email">{translate("email")}</Label>
+        <FormField label={translate("email")} htmlFor="email">
           <Input
             id="email"
             name="email"
             type="email"
             defaultValue={contact.email ?? ""}
           />
-        </div>
-        <div className="grid gap-2">
-          <Label htmlFor="phone">{translate("phone")}</Label>
+        </FormField>
+        <FormField label={translate("phone")} htmlFor="phone">
           <Input id="phone" name="phone" defaultValue={contact.phone ?? ""} />
-        </div>
+        </FormField>
       </div>
-      <div className="grid gap-2">
-        <Label htmlFor="addressLine">{translate("address")}</Label>
+      <FormField label={translate("address")} htmlFor="addressLine">
         <Input
           id="addressLine"
           name="addressLine"
           defaultValue={contact.addressLine ?? ""}
         />
-      </div>
+      </FormField>
       <div className="grid gap-4 sm:grid-cols-3">
-        <div className="grid gap-2">
-          <Label htmlFor="city">{translate("city")}</Label>
+        <FormField label={translate("city")} htmlFor="city">
           <Input id="city" name="city" defaultValue={contact.city ?? ""} />
-        </div>
-        <div className="grid gap-2">
-          <Label htmlFor="state">{translate("state")}</Label>
+        </FormField>
+        <FormField label={translate("state")} htmlFor="state">
           <Input id="state" name="state" defaultValue={contact.state ?? ""} />
-        </div>
-        <div className="grid gap-2">
-          <Label htmlFor="postcode">{translate("postcode")}</Label>
+        </FormField>
+        <FormField label={translate("postcode")} htmlFor="postcode">
           <Input
             id="postcode"
             name="postcode"
             defaultValue={contact.postcode ?? ""}
           />
-        </div>
+        </FormField>
       </div>
-      <div className="grid gap-2">
-        <Label htmlFor="country">{translate("country")}</Label>
+      <FormField label={translate("country")} htmlFor="country">
         <Input
           id="country"
           name="country"
@@ -77,65 +70,62 @@ export function PortalContactForm({ contact }: { contact: PortalContact }) {
           defaultValue={contact.country ?? ""}
           placeholder={translate("countryPlaceholder")}
         />
-      </div>
-      <div className="grid gap-2">
-        <Label htmlFor="emergencyContactName">
-          {translate("emergencyName")}
-        </Label>
+      </FormField>
+      <FormField
+        label={translate("emergencyName")}
+        htmlFor="emergencyContactName"
+      >
         <Input
           id="emergencyContactName"
           name="emergencyContactName"
           defaultValue={contact.emergencyContactName ?? ""}
         />
-      </div>
-      <div className="grid gap-2">
-        <Label htmlFor="emergencyContactPhone">
-          {translate("emergencyPhone")}
-        </Label>
+      </FormField>
+      <FormField
+        label={translate("emergencyPhone")}
+        htmlFor="emergencyContactPhone"
+      >
         <Input
           id="emergencyContactPhone"
           name="emergencyContactPhone"
           defaultValue={contact.emergencyContactPhone ?? ""}
         />
-      </div>
+      </FormField>
       <div className="grid gap-4 sm:grid-cols-2">
-        <div className="grid gap-2">
-          <Label htmlFor="guardianName">{translate("guardianName")}</Label>
+        <FormField label={translate("guardianName")} htmlFor="guardianName">
           <Input
             id="guardianName"
             name="guardianName"
             defaultValue={contact.guardianName ?? ""}
           />
-        </div>
-        <div className="grid gap-2">
-          <Label htmlFor="guardianRelationship">
-            {translate("guardianRelationship")}
-          </Label>
+        </FormField>
+        <FormField
+          label={translate("guardianRelationship")}
+          htmlFor="guardianRelationship"
+        >
           <Input
             id="guardianRelationship"
             name="guardianRelationship"
             defaultValue={contact.guardianRelationship ?? ""}
           />
-        </div>
+        </FormField>
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
-        <div className="grid gap-2">
-          <Label htmlFor="guardianEmail">{translate("guardianEmail")}</Label>
+        <FormField label={translate("guardianEmail")} htmlFor="guardianEmail">
           <Input
             id="guardianEmail"
             name="guardianEmail"
             type="email"
             defaultValue={contact.guardianEmail ?? ""}
           />
-        </div>
-        <div className="grid gap-2">
-          <Label htmlFor="guardianPhone">{translate("guardianPhone")}</Label>
+        </FormField>
+        <FormField label={translate("guardianPhone")} htmlFor="guardianPhone">
           <Input
             id="guardianPhone"
             name="guardianPhone"
             defaultValue={contact.guardianPhone ?? ""}
           />
-        </div>
+        </FormField>
       </div>
       <div>
         <Button type="submit" disabled={isPending}>

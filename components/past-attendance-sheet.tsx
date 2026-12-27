@@ -1,11 +1,11 @@
 "use client";
 
-import { useState } from "react";
 import { useActionState } from "react";
 import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { FormField } from "@/components/ui/form-field";
 import { Label } from "@/components/ui/label";
 import {
   Sheet,
@@ -21,6 +21,7 @@ import {
 } from "@/lib/actions/attendance";
 import { ATTENDANCE_STATUSES } from "@/lib/schemas/attendance";
 import { useActionFeedback } from "@/hooks/use-action-feedback";
+import { useActionSheet } from "@/hooks/use-action-sheet";
 
 export type BackfillCourse = {
   id: string;
@@ -44,7 +45,7 @@ export function PastAttendanceSheet({
 }) {
   const translate = useTranslations("Attendance.past");
   const translateStatus = useTranslations("Attendance.status");
-  const [open, setOpen] = useState(false);
+  const { open, setOpen, close, onOpenChange, triggerRef } = useActionSheet();
   const [state, formAction, isPending] = useActionState<
     PastAttendanceState,
     FormData
@@ -59,16 +60,12 @@ export function PastAttendanceSheet({
   if (!canMark) return null;
 
   return (
-    <Sheet
-      open={open}
-      onOpenChange={(next) => {
-        if (!next) setOpen(false);
-      }}
-    >
+    <Sheet open={open} onOpenChange={onOpenChange}>
       <Button
         type="button"
         size="sm"
         variant="outline"
+        ref={triggerRef}
         onClick={() => setOpen(true)}
       >
         {translate("button")}
@@ -104,8 +101,7 @@ export function PastAttendanceSheet({
               </p>
             ) : null}
           </div>
-          <div className="grid gap-2">
-            <Label htmlFor="backfill-date">{translate("date")}</Label>
+          <FormField label={translate("date")} htmlFor="backfill-date">
             <Input
               id="backfill-date"
               name="date"
@@ -113,7 +109,7 @@ export function PastAttendanceSheet({
               required
               max={new Date().toISOString().slice(0, 10)}
             />
-          </div>
+          </FormField>
           <div className="grid gap-2">
             <Label htmlFor="backfill-status">{translate("status")}</Label>
             <select
@@ -141,7 +137,7 @@ export function PastAttendanceSheet({
           ) : null}
           <SheetFooter className="px-0">
             {saved ? (
-              <Button type="button" onClick={() => setOpen(false)}>
+              <Button type="button" onClick={close}>
                 {translate("done")}
               </Button>
             ) : (
@@ -149,11 +145,7 @@ export function PastAttendanceSheet({
                 {isPending ? translate("saving") : translate("save")}
               </Button>
             )}
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => setOpen(false)}
-            >
+            <Button type="button" variant="outline" onClick={close}>
               {translate("cancel")}
             </Button>
           </SheetFooter>

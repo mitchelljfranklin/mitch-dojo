@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { SectionCard } from "@/components/section-card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
+import { FormField } from "@/components/ui/form-field";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import {
@@ -356,8 +357,14 @@ function PromotionSheet({
           </p>
         </div>
         {isFirstBelt ? (
-          <div className="grid gap-2">
-            <Label htmlFor="promotion-credit">{translate("credit")}</Label>
+          <FormField
+            label={translate("credit")}
+            htmlFor="promotion-credit"
+            helpText={translate("creditHint", {
+              belt: selectedBelt?.name ?? translate("belt"),
+              count: creditDefault,
+            })}
+          >
             <Input
               id="promotion-credit"
               name="trainingsCredit"
@@ -372,16 +379,9 @@ function PromotionSheet({
                 );
               }}
             />
-            <p className="text-muted-foreground text-xs">
-              {translate("creditHint", {
-                belt: selectedBelt?.name ?? translate("belt"),
-                count: creditDefault,
-              })}
-            </p>
-          </div>
+          </FormField>
         ) : null}
-        <div className="grid gap-2">
-          <Label htmlFor="promotion-date">{translate("date")}</Label>
+        <FormField label={translate("date")} htmlFor="promotion-date">
           <Input
             id="promotion-date"
             name="awardedAt"
@@ -389,16 +389,15 @@ function PromotionSheet({
             defaultValue={new Date().toISOString().slice(0, 10)}
             required
           />
-        </div>
-        <div className="grid gap-2">
-          <Label htmlFor="promotion-notes">{translate("notes")}</Label>
+        </FormField>
+        <FormField label={translate("notes")} htmlFor="promotion-notes">
           <Textarea
             id="promotion-notes"
             name="notes"
             rows={4}
             placeholder={translate("notesPlaceholder")}
           />
-        </div>
+        </FormField>
         {needsOverride ? (
           <label className="border-warning/40 bg-warning/10 flex items-start gap-2 rounded-md border p-3 text-sm">
             <Checkbox
