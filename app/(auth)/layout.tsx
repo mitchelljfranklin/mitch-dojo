@@ -16,7 +16,7 @@ export default async function AuthLayout({
 
   return (
     <div className="relative grid min-h-svh place-items-center p-4">
-      <div className="absolute top-4 right-4 z-10">
+      <div className="absolute end-4 top-4 z-10">
         <LocaleSwitcher />
       </div>
       <div className="absolute inset-0 overflow-hidden">

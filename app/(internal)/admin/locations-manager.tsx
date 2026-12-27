@@ -124,7 +124,7 @@ function NewLocationForm({ onClose }: { onClose: () => void }) {
     <form action={formAction} className="flex flex-1 flex-col gap-4 px-4">
       <LocationFields />
       {state && "error" in state ? (
-        <p className="text-destructive px-4 text-sm" role="alert">
+        <p className="text-destructive-text px-4 text-sm" role="alert">
           {state.error}
         </p>
       ) : null}
@@ -178,7 +178,7 @@ function EditLocationForm({
         <LocationFields location={location} />
       </form>
       {state && "error" in state ? (
-        <p className="text-destructive text-sm" role="alert">
+        <p className="text-destructive-text text-sm" role="alert">
           {state.error}
         </p>
       ) : null}

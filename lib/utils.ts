@@ -167,11 +167,7 @@ export type IncidentSeverity = "MINOR" | "MODERATE" | "SERIOUS";
 // minor green. The base RAG tokens fill the badge tint; the -text tokens keep
 // the label legible.
 export function incidentSeverityTintClass(severity: IncidentSeverity): string {
-  const tone =
-    severity === "SERIOUS"
-      ? "red"
-      : severity === "MODERATE"
-        ? "amber"
-        : "green";
-  return `bg-[var(--rag-${tone})]/10 text-[var(--rag-${tone}-text)]`;
+  const score =
+    severity === "SERIOUS" ? 0.3 : severity === "MODERATE" ? 0.7 : 0.95;
+  return ragTintClass(score);
 }

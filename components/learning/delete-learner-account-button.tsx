@@ -39,7 +39,7 @@ export function DeleteLearnerAccountButton({
           type="button"
           size="sm"
           variant="ghost"
-          className="text-destructive h-7 px-2 text-xs"
+          className="text-destructive-text h-7 px-2 text-xs"
           disabled={isPending}
         >
           {translate("deleteAccount")}

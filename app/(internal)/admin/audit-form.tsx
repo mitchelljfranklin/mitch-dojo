@@ -348,7 +348,7 @@ export function AuditForm({
                         {log.entityId && log.entityType ? (
                           <Link
                             href={entityLink(log.entityType, log.entityId)}
-                            className="text-primary hover:underline"
+                            className="text-primary-text hover:underline"
                           >
                             {entityLabel(log)}
                           </Link>

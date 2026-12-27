@@ -156,7 +156,7 @@ function NewBeltForm({
       <input type="hidden" name="disciplineId" value={disciplineId} />
       <BeltFields defaultOrder={nextOrder} />
       {state && "error" in state ? (
-        <p className="text-destructive px-4 text-sm" role="alert">
+        <p className="text-destructive-text px-4 text-sm" role="alert">
           {state.error}
         </p>
       ) : null}
@@ -205,7 +205,7 @@ function EditBeltForm({
         <BeltFields belt={belt} defaultOrder={belt.order} />
       </form>
       {state && "error" in state ? (
-        <p className="text-destructive text-sm" role="alert">
+        <p className="text-destructive-text text-sm" role="alert">
           {state.error}
         </p>
       ) : null}

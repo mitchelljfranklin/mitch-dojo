@@ -32,12 +32,12 @@ type AttendanceFormProps = {
 function statusClass(status: AttendanceStatusValue | null): string {
   switch (status) {
     case "PRESENT":
-      return "bg-success/15 text-success border-success/30";
+      return "bg-success/15 text-success-text border-success/30";
     case "LATE":
-      return "bg-warning/15 text-warning border-warning/30";
+      return "bg-warning/15 text-warning-text border-warning/30";
     case "EXCUSED":
     case "ABSENT":
-      return "bg-destructive/10 text-destructive border-destructive/30";
+      return "bg-destructive/10 text-destructive-text border-destructive/30";
     default:
       return "";
   }
@@ -120,7 +120,7 @@ export function AttendanceForm({
                 {student.name}
               </span>
               {student.source === "CHECKIN" ? (
-                <Badge variant="secondary" className="text-[10px]">
+                <Badge variant="secondary" className="text-xs">
                   {translate("qr")}
                 </Badge>
               ) : null}
@@ -154,7 +154,7 @@ export function AttendanceForm({
       </div>
 
       {state && !state.ok ? (
-        <p className="text-destructive text-sm" role="alert">
+        <p className="text-destructive-text text-sm" role="alert">
           {state.message}
         </p>
       ) : null}

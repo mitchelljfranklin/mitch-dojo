@@ -47,7 +47,7 @@ export function SchedulingForm({
         <p className="text-muted-foreground text-xs">
           {translate.rich("hint", {
             code: (chunks) => (
-              <code className="bg-muted mx-1 rounded px-1 py-0.5 text-[11px]">
+              <code className="bg-muted mx-1 rounded px-1 py-0.5 text-xs">
                 {chunks}
               </code>
             ),

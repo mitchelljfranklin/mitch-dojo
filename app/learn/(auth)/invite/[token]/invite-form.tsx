@@ -72,7 +72,7 @@ export function InviteAcceptForm({
       ) : null}
 
       {state && "error" in state ? (
-        <p className="text-destructive text-sm" role="alert">
+        <p className="text-destructive-text text-sm" role="alert">
           {state.error}
         </p>
       ) : null}

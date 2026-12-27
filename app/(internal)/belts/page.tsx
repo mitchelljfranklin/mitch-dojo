@@ -103,7 +103,7 @@ export default async function BeltsPage({ searchParams }: BeltsPageProps) {
                 <form
                   id={`delete-discipline-${discipline.id}`}
                   action={deleteDisciplineAction}
-                  className="absolute top-2 right-2"
+                  className="absolute end-2 top-2"
                 >
                   <input
                     type="hidden"
@@ -120,7 +120,7 @@ export default async function BeltsPage({ searchParams }: BeltsPageProps) {
                       type="submit"
                       size="sm"
                       variant="ghost"
-                      className="text-destructive h-7 px-2 text-xs"
+                      className="text-destructive-text h-7 px-2 text-xs"
                     >
                       {translate("delete.confirm")}
                     </Button>

@@ -24,7 +24,7 @@ export function ForgotPasswordForm() {
   return (
     <form action={formAction} className="grid gap-4">
       {state?.ok ? (
-        <p className="text-sm text-[var(--success)]">{state.message}</p>
+        <p className="text-success-text text-sm">{state.message}</p>
       ) : (
         <>
           <FormField label={translate("email")} htmlFor="email">
@@ -37,7 +37,7 @@ export function ForgotPasswordForm() {
             />
           </FormField>
           {state?.message ? (
-            <p className="text-destructive text-sm" role="alert">
+            <p className="text-destructive-text text-sm" role="alert">
               {state.message}
             </p>
           ) : null}

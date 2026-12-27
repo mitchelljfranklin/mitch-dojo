@@ -4,13 +4,6 @@ import { PageHeader } from "@/components/page-header";
 import { SectionCard } from "@/components/section-card";
 import { FileCheck2 } from "lucide-react";
 
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/confirm-dialog";
@@ -51,64 +44,74 @@ export default async function AdminDocumentsPage() {
       {documents.map((document, index) => {
         const versions = versionsPerDocument[index]!;
         return (
-          <Card
+          <SectionCard
             key={document.id}
             className={document.enabled ? "" : "opacity-60"}
-          >
-            <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3">
-              <div className="min-w-0">
-                <CardTitle className="flex flex-wrap items-center gap-2">
-                  <span className="truncate">{document.title}</span>
-                  <Badge variant="secondary">v{document.version}</Badge>
-                  {document.enabled ? null : (
-                    <Badge variant="outline">{translate("disabled")}</Badge>
-                  )}
-                </CardTitle>
-                <CardDescription>
-                  {translate("signedBy", {
-                    count: document.signatureCount,
-                  })}
-                </CardDescription>
-              </div>
-              <div className="flex items-center gap-2">
-                <form action={toggleAgreementDocumentAction}>
-                  <input type="hidden" name="documentId" value={document.id} />
-                  <input
-                    type="hidden"
-                    name="enabled"
-                    value={document.enabled ? "off" : "on"}
-                  />
-                  <Button type="submit" variant="outline" size="sm">
-                    {document.enabled
-                      ? translate("disable")
-                      : translate("enable")}
-                  </Button>
-                </form>
-                <ConfirmDialog
-                  title={translate("deleteTitle")}
-                  description={translate("deleteDescription", {
-                    title: document.title,
-                  })}
-                  formId={`delete-document-${document.id}`}
-                >
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    className="text-destructive"
+            header={
+              <div className="border-border/60 flex flex-row flex-wrap items-center justify-between gap-3 border-b px-6 py-4">
+                <div className="min-w-0">
+                  <h2 className="flex flex-wrap items-center gap-2 text-base font-semibold">
+                    <span className="truncate">{document.title}</span>
+                    <Badge variant="secondary">v{document.version}</Badge>
+                    {document.enabled ? null : (
+                      <Badge variant="outline">{translate("disabled")}</Badge>
+                    )}
+                  </h2>
+                  <p className="text-muted-foreground mt-0.5 text-sm">
+                    {translate("signedBy", {
+                      count: document.signatureCount,
+                    })}
+                  </p>
+                </div>
+                <div className="flex items-center gap-2">
+                  <form action={toggleAgreementDocumentAction}>
+                    <input
+                      type="hidden"
+                      name="documentId"
+                      value={document.id}
+                    />
+                    <input
+                      type="hidden"
+                      name="enabled"
+                      value={document.enabled ? "off" : "on"}
+                    />
+                    <Button type="submit" variant="outline" size="sm">
+                      {document.enabled
+                        ? translate("disable")
+                        : translate("enable")}
+                    </Button>
+                  </form>
+                  <ConfirmDialog
+                    title={translate("deleteTitle")}
+                    description={translate("deleteDescription", {
+                      title: document.title,
+                    })}
+                    formId={`delete-document-${document.id}`}
                   >
-                    {translateCommon("delete")}
-                  </Button>
-                </ConfirmDialog>
-                <form
-                  id={`delete-document-${document.id}`}
-                  action={deleteAgreementDocumentAction}
-                >
-                  <input type="hidden" name="documentId" value={document.id} />
-                </form>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      className="text-destructive-text"
+                    >
+                      {translateCommon("delete")}
+                    </Button>
+                  </ConfirmDialog>
+                  <form
+                    id={`delete-document-${document.id}`}
+                    action={deleteAgreementDocumentAction}
+                  >
+                    <input
+                      type="hidden"
+                      name="documentId"
+                      value={document.id}
+                    />
+                  </form>
+                </div>
               </div>
-            </CardHeader>
-            <CardContent className="flex flex-col gap-4">
+            }
+          >
+            <div className="flex flex-col gap-4">
               <AgreementDocForm
                 documentId={document.id}
                 title={document.title}
@@ -124,8 +127,8 @@ export default async function AdminDocumentsPage() {
                   <Table rows={versions} />
                 </div>
               </details>
-            </CardContent>
-          </Card>
+            </div>
+          </SectionCard>
         );
       })}
 

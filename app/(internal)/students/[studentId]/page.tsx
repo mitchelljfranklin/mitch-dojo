@@ -427,7 +427,7 @@ export default async function StudentDetailPage({
                 ) : null}
                 <Link
                   href="/students/households"
-                  className="text-primary text-xs hover:underline"
+                  className="text-primary-text text-xs hover:underline"
                 >
                   {translateDetail("manageHouseholds")}
                 </Link>
@@ -437,7 +437,7 @@ export default async function StudentDetailPage({
                 {translateDetail("notInHousehold")}{" "}
                 <Link
                   href="/students/households"
-                  className="text-primary hover:underline"
+                  className="text-primary-text hover:underline"
                 >
                   {translateDetail("manageHouseholdsShort")}
                 </Link>
@@ -591,7 +591,7 @@ export default async function StudentDetailPage({
             <>
               {translateDetail("membershipsDescription")}{" "}
               {suspensionState.suspended ? (
-                <span className="text-destructive font-medium">
+                <span className="text-destructive-text font-medium">
                   {translateDetail("suspended", {
                     days: suspensionState.daysOverdue,
                     limit: suspensionState.suspendAfterDays,
@@ -718,7 +718,7 @@ export default async function StudentDetailPage({
                               type="button"
                               size="sm"
                               variant="ghost"
-                              className="text-destructive"
+                              className="text-destructive-text"
                             >
                               {translateDetail("end")}
                             </Button>
@@ -855,7 +855,7 @@ export default async function StudentDetailPage({
                           type="button"
                           size="sm"
                           variant="ghost"
-                          className="text-destructive"
+                          className="text-destructive-text"
                         >
                           {translateDetail("delete")}
                         </Button>

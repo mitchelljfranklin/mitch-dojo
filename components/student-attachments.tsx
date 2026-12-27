@@ -82,7 +82,7 @@ export function StudentAttachments({
                     type="submit"
                     variant="ghost"
                     size="sm"
-                    className="text-destructive"
+                    className="text-destructive-text"
                   >
                     {translate("remove")}
                   </Button>
@@ -122,7 +122,7 @@ export function StudentAttachments({
           </Button>
         </form>
         {state && !state.ok ? (
-          <p className="text-destructive text-sm" role="alert">
+          <p className="text-destructive-text text-sm" role="alert">
             {state.message}
           </p>
         ) : null}

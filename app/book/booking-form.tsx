@@ -114,17 +114,13 @@ function BookingFormFields({
 
         <div className="grid gap-4 sm:grid-cols-2">
           <FormField
-            label={
-              '{forChild ? translate("childFirstName") : translate("firstName")}{" "}\n              *'
-            }
+            label={`${forChild ? translate("childFirstName") : translate("firstName")} *`}
             htmlFor="firstName"
           >
             <Input id="firstName" name="firstName" required maxLength={60} />
           </FormField>
           <FormField
-            label={
-              '{forChild ? translate("childLastName") : translate("lastName")} *'
-            }
+            label={`${forChild ? translate("childLastName") : translate("lastName")} *`}
             htmlFor="lastName"
           >
             <Input id="lastName" name="lastName" required maxLength={60} />
@@ -272,7 +268,7 @@ function BookingFormFields({
           className="bg-background/90 absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 rounded-md p-6 text-center backdrop-blur-sm"
         >
           <Loader2
-            className="text-primary size-8 animate-spin"
+            className="text-primary-text size-8 animate-spin"
             aria-hidden="true"
           />
           <div>

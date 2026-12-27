@@ -293,7 +293,7 @@ export default async function InvoiceDetailPage({
                         type="button"
                         size="sm"
                         variant="ghost"
-                        className="text-destructive"
+                        className="text-destructive-text"
                       >
                         {translate("delete")}
                       </Button>

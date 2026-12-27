@@ -2367,7 +2367,7 @@
         "radius": "Raggio del bordo (px)",
         "radiusHint": "Controlla la modalità di arrotondamento degli angoli nell'app.",
         "width": "Larghezza della pagina",
-        "widthHint": "Limita il contenuto a una larghezza leggibile o utilizza lo schermo intero.",
+        "widthHint": "Limita i contenuti a una larghezza leggibile, allarga gli elenchi densi o usa l'intero schermo.",
         "constrained": "Costretto",
         "full": "Tutta la larghezza",
         "wide": "Ampio"
@@ -3018,7 +3018,8 @@
       "lockedAt": "Disponibile da {belt} ({discipline})",
       "locked": "Bloccata",
       "openMenu": "Menu",
-      "child": "Minore attivo"
+      "child": "Minore attivo",
+      "menuHint": "Scegli una pagina da aprire."
     },
     "page": {
       "metaTitle": "Didattica",

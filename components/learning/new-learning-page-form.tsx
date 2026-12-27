@@ -90,7 +90,7 @@ export function NewLearningPageForm({
         {isPending ? translate("form.creating") : translate("newPage")}
       </Button>
       {state && "error" in state ? (
-        <p className="text-destructive text-sm sm:col-span-4" role="alert">
+        <p className="text-destructive-text text-sm sm:col-span-4" role="alert">
           {state.error}
         </p>
       ) : null}

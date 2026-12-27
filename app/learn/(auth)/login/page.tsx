@@ -73,22 +73,22 @@ export default async function LearnerLoginPage({
         description={translate("subtitle")}
       >
         {query.reset ? (
-          <p className="text-success mb-4 text-sm" role="status">
+          <p className="text-success-text mb-4 text-sm" role="status">
             {translate("resetDone")}
           </p>
         ) : null}
         {query.invited ? (
-          <p className="text-success mb-4 text-sm" role="status">
+          <p className="text-success-text mb-4 text-sm" role="status">
             {translate("inviteDone")}
           </p>
         ) : null}
         {query.error === "magic" ? (
-          <p className="text-destructive mb-4 text-sm" role="alert">
+          <p className="text-destructive-text mb-4 text-sm" role="alert">
             {translate("magicInvalid")}
           </p>
         ) : null}
         {query.error && query.error !== "magic" ? (
-          <p className="text-destructive mb-4 text-sm" role="alert">
+          <p className="text-destructive-text mb-4 text-sm" role="alert">
             {translate("ssoFailed")}
           </p>
         ) : null}

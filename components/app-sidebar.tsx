@@ -371,7 +371,7 @@ function WorkspaceNav({ permissions, pathname, newTrialsCount }: NavProps) {
                           <item.icon />
                           <span>{translate(`items.${item.key}`)}</span>
                           {item.badge ? (
-                            <span className="bg-primary text-primary-foreground ms-auto rounded-full px-2 py-0.5 text-[11px] leading-none font-medium">
+                            <span className="bg-primary text-primary-foreground ms-auto rounded-full px-2 py-0.5 text-xs leading-none font-medium">
                               {item.badge > 99 ? "99+" : item.badge}
                             </span>
                           ) : null}
@@ -404,7 +404,7 @@ function AdminNav({ permissions }: { permissions: string[] }) {
             <SidebarMenuItem>
               <SidebarMenuButton asChild tooltip={translate("backToWorkspace")}>
                 <Link href="/dashboard">
-                  <ArrowLeft />
+                  <ArrowLeft className="rtl:rotate-180" />
                   <span>{translate("backToWorkspace")}</span>
                 </Link>
               </SidebarMenuButton>

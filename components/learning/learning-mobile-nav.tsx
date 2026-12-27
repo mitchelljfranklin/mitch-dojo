@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import {
   Sheet,
   SheetContent,
+  SheetDescription,
   SheetHeader,
   SheetTitle,
   SheetTrigger,
@@ -30,6 +31,7 @@ export function LearningMobileNav({ children }: { children: ReactNode }) {
       <SheetContent side="left" className="w-80 overflow-y-auto">
         <SheetHeader>
           <SheetTitle>{translate("menu")}</SheetTitle>
+          <SheetDescription>{translate("menuHint")}</SheetDescription>
         </SheetHeader>
         <div
           className="mt-4"

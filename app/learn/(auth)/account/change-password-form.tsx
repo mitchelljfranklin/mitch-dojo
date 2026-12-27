@@ -65,12 +65,12 @@ export function ChangePasswordForm({ hasPassword }: { hasPassword: boolean }) {
         {translate("passwordHint")}
       </p>
       {state && "error" in state ? (
-        <p className="text-destructive text-sm" role="alert">
+        <p className="text-destructive-text text-sm" role="alert">
           {state.error}
         </p>
       ) : null}
       {state && "ok" in state ? (
-        <p className="text-success text-sm" role="status">
+        <p className="text-success-text text-sm" role="status">
           {state.message}
         </p>
       ) : null}

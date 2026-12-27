@@ -1012,7 +1012,7 @@ function StepperTrigger({
         "data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
         "data-[state=active]:text-foreground",
         "data-[state=completed]:text-foreground",
-        "data-[state=error]:text-destructive",
+        "data-[state=error]:text-destructive-text",
         orientation === "horizontal" &&
           "w-full flex-col items-center text-center",
         orientation === "vertical" && "justify-start",

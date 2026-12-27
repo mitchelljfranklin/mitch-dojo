@@ -91,7 +91,7 @@ export function LearnerLoginForm({
           />
         </FormField>
         {state && "error" in state ? (
-          <p className="text-destructive text-sm" role="alert">
+          <p className="text-destructive-text text-sm" role="alert">
             {state.error}
           </p>
         ) : null}
@@ -128,12 +128,12 @@ export function LearnerLoginForm({
             />
           </FormField>
           {magicState && "error" in magicState ? (
-            <p className="text-destructive text-sm" role="alert">
+            <p className="text-destructive-text text-sm" role="alert">
               {magicState.error}
             </p>
           ) : null}
           {magicState && "ok" in magicState ? (
-            <p className="text-success text-sm" role="status">
+            <p className="text-success-text text-sm" role="status">
               {magicState.message}
             </p>
           ) : null}

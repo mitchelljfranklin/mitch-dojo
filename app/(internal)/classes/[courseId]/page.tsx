@@ -242,7 +242,7 @@ export default async function CourseDetailPage({
                             className={
                               session.status === "CANCELLED"
                                 ? ""
-                                : "text-destructive"
+                                : "text-destructive-text"
                             }
                           >
                             {session.status === "CANCELLED"

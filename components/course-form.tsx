@@ -308,7 +308,7 @@ function CourseFormInner({
                 type="button"
                 variant="ghost"
                 size="sm"
-                className="text-destructive"
+                className="text-destructive-text"
                 onClick={() => removeSlot(index)}
                 disabled={slots.length === 0}
               >
@@ -325,7 +325,7 @@ function CourseFormInner({
       </div>
 
       {state && "error" in state ? (
-        <p className="text-destructive text-sm" role="alert">
+        <p className="text-destructive-text text-sm" role="alert">
           {state.error}
         </p>
       ) : null}

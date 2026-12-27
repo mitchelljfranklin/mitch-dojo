@@ -526,7 +526,7 @@ function StudentFormInner({
               type="button"
               variant="ghost"
               size="sm"
-              className="text-destructive w-fit"
+              className="text-destructive-text w-fit"
               onClick={() => {
                 const input = document.querySelector(
                   'input[name="removePhoto"]',
@@ -563,7 +563,7 @@ function StudentFormInner({
       </FormField>
 
       {state && "error" in state ? (
-        <p className="text-destructive text-sm" role="alert">
+        <p className="text-destructive-text text-sm" role="alert">
           {state.error}
         </p>
       ) : null}

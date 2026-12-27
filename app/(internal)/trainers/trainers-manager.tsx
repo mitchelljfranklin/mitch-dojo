@@ -168,7 +168,7 @@ function NewTrainerForm({
     <ActionForm action={formAction} className="flex flex-1 flex-col gap-4 px-4">
       <TrainerFields linkableUsers={linkableUsers} />
       {state && "error" in state ? (
-        <p className="text-destructive px-4 text-sm" role="alert">
+        <p className="text-destructive-text px-4 text-sm" role="alert">
           {state.error}
         </p>
       ) : null}
@@ -217,7 +217,7 @@ function EditTrainerForm({
         <TrainerFields trainer={trainer} linkableUsers={linkableUsers} />
       </ActionForm>
       {state && "error" in state ? (
-        <p className="text-destructive text-sm" role="alert">
+        <p className="text-destructive-text text-sm" role="alert">
           {state.error}
         </p>
       ) : null}

@@ -131,7 +131,7 @@ function AppearanceFormInner({
           className="cursor-pointer"
         />
         {state && !state.ok ? (
-          <p className="text-destructive text-xs" role="alert">
+          <p className="text-destructive-text text-xs" role="alert">
             {state.message}
           </p>
         ) : null}
@@ -157,7 +157,7 @@ function AppearanceFormInner({
                 type="button"
                 variant="ghost"
                 size="sm"
-                className="text-destructive w-fit"
+                className="text-destructive-text w-fit"
                 onClick={() => {
                   const input = document.getElementById(
                     "removeLogoInput",
@@ -190,10 +190,7 @@ function AppearanceFormInner({
         </p>
         {hasLogoDark ? (
           <div className="flex flex-col gap-2">
-            <span
-              className="inline-flex w-fit rounded-lg border p-1.5"
-              style={{ backgroundColor: "#18181b", borderColor: "#3f3f46" }}
-            >
+            <span className="inline-flex w-fit rounded-lg border border-neutral-700 bg-neutral-900 p-1.5">
               <img
                 src={`/api/brand/logo?variant=dark&v=${logoDarkKey}`}
                 alt={translate("logoDark.currentAlt")}
@@ -212,7 +209,7 @@ function AppearanceFormInner({
                 type="button"
                 variant="ghost"
                 size="sm"
-                className="text-destructive w-fit"
+                className="text-destructive-text w-fit"
                 onClick={() => {
                   const input = document.getElementById(
                     "removeLogoDarkInput",

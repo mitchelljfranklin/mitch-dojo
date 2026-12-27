@@ -64,12 +64,12 @@ export function AddDisciplineButton() {
               />
             </FormField>
             {state && "error" in state ? (
-              <p className="text-destructive px-4 text-sm" role="alert">
+              <p className="text-destructive-text px-4 text-sm" role="alert">
                 {state.error}
               </p>
             ) : null}
             {saved && state && "message" in state ? (
-              <p className="text-success px-4 text-sm" role="status">
+              <p className="text-success-text px-4 text-sm" role="status">
                 {state.message}
               </p>
             ) : null}

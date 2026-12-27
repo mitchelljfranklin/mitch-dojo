@@ -2367,7 +2367,7 @@
         "radius": "Radio de borde (px)",
         "radiusHint": "Controla el redondeo de las esquinas en la aplicación.",
         "width": "Ancho de página",
-        "widthHint": "Limita el contenido a un ancho legible o usa toda la pantalla.",
+        "widthHint": "Limita el contenido a un ancho legible, amplía las listas densas o usa toda la pantalla.",
         "constrained": "Limitado",
         "full": "Ancho completo",
         "wide": "Ancho"
@@ -3018,7 +3018,8 @@
       "lockedAt": "Disponible en {belt} ({discipline})",
       "locked": "Bloqueada",
       "openMenu": "Menú",
-      "child": "Menor activo"
+      "child": "Menor activo",
+      "menuHint": "Elige una página para abrir."
     },
     "page": {
       "metaTitle": "Aprendizaje",

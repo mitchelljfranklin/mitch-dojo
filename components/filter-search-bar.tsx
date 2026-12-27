@@ -6,11 +6,11 @@ import { FilterBar } from "@/components/filter-bar";
 
 export function FilterSearchBar({
   search,
-  searchPlaceholder,
+  buttonLabel,
   trailing,
 }: {
   search: ReactNode;
-  searchPlaceholder?: string;
+  buttonLabel: string;
   trailing?: ReactNode;
 }) {
   return (
@@ -18,7 +18,7 @@ export function FilterSearchBar({
       {search}
       <Button type="submit" variant="outline" size="sm">
         <SlidersHorizontal className="size-4" aria-hidden="true" />
-        {searchPlaceholder ?? "Filters"}
+        {buttonLabel}
       </Button>
     </FilterBar>
   );

@@ -47,7 +47,7 @@ export function SetupForm() {
         />
       </FormField>
       {state?.error ? (
-        <p className="text-destructive text-sm" role="alert">
+        <p className="text-destructive-text text-sm" role="alert">
           {state.error}
         </p>
       ) : null}

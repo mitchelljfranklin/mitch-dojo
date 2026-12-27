@@ -219,7 +219,7 @@ export default async function MembershipsPage({
                                 type="button"
                                 size="sm"
                                 variant="ghost"
-                                className="text-destructive h-8 px-2 text-xs"
+                                className="text-destructive-text h-8 px-2 text-xs"
                               >
                                 {translate("row.delete")}
                               </Button>

@@ -2367,7 +2367,7 @@
         "radius": "Randradius (px)",
         "radiusHint": "Steuert, wie abgerundete Ecken in der App sind.",
         "width": "Seitenbreite",
-        "widthHint": "Beschränken Sie den Inhalt auf eine lesbare Breite oder nutzen Sie den Vollbildmodus.",
+        "widthHint": "Begrenzen Sie Inhalte auf eine lesbare Breite, erweitern Sie dichte Listen oder nutzen Sie den ganzen Bildschirm.",
         "constrained": "Eingeschränkt",
         "full": "Volle Breite",
         "wide": "Breit"
@@ -3018,7 +3018,8 @@
       "lockedAt": "Verfügbar ab {belt} ({discipline})",
       "locked": "Gesperrt",
       "openMenu": "Menü",
-      "child": "Aktives Kind"
+      "child": "Aktives Kind",
+      "menuHint": "Wählen Sie eine Seite zum Öffnen."
     },
     "page": {
       "metaTitle": "Lernportal",

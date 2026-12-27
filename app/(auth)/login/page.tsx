@@ -135,7 +135,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
     >
       <div className="flex flex-col gap-4">
         {query.error ? (
-          <p className="text-destructive text-sm" role="alert">
+          <p className="text-destructive-text text-sm" role="alert">
             {translate("denied")}
           </p>
         ) : null}

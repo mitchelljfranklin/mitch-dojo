@@ -43,7 +43,7 @@ export function DeleteLearningPageButton({
         </Button>
       </ConfirmDialog>
       {state && "error" in state ? (
-        <p className="text-destructive mt-1 text-xs" role="alert">
+        <p className="text-destructive-text mt-1 text-xs" role="alert">
           {state.error}
         </p>
       ) : null}

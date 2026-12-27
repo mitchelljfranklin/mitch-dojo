@@ -11,10 +11,10 @@ type ControlProps = {
 };
 
 type FormFieldProps = {
-  label: string;
+  label: ReactNode;
   htmlFor?: string;
   error?: string;
-  helpText?: string;
+  helpText?: ReactNode;
   children: ReactNode | ((props: ControlProps) => ReactNode);
 };
 
@@ -31,7 +31,7 @@ export function FormField({
     .filter(Boolean)
     .join(" ");
   const controlProps: ControlProps = {
-    id: htmlFor,
+    ...(htmlFor ? { id: htmlFor } : {}),
     "aria-describedby": describedBy || undefined,
     "aria-invalid": error ? true : undefined,
   };

@@ -328,7 +328,7 @@ export function RolesManager({ roles }: { roles: RoleView[] }) {
               <button
                 type="button"
                 onClick={() => setEditing(role)}
-                className="hover:text-primary flex flex-1 flex-col items-start gap-1 text-start"
+                className="hover:text-primary-text flex flex-1 flex-col items-start gap-1 text-start"
               >
                 <span className="flex items-center gap-2 text-sm font-medium">
                   {roleLabel(role.name)}

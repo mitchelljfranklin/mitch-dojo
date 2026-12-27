@@ -165,12 +165,12 @@ function RecordSheet({
               />
             </div>
             {state && "error" in state ? (
-              <p className="text-destructive text-sm" role="alert">
+              <p className="text-destructive-text text-sm" role="alert">
                 {state.error}
               </p>
             ) : null}
             {saved && state && "message" in state ? (
-              <p className="text-success text-sm" role="status">
+              <p className="text-success-text text-sm" role="status">
                 {state.message}
               </p>
             ) : null}
@@ -226,7 +226,7 @@ function RemoveButton({
         type="submit"
         variant="ghost"
         size="sm"
-        className="text-destructive"
+        className="text-destructive-text"
       >
         {translate("remove")}
       </Button>

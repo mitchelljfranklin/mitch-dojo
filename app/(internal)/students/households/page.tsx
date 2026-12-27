@@ -152,7 +152,7 @@ export default async function HouseholdsPage() {
                                 type="button"
                                 size="sm"
                                 variant="ghost"
-                                className="text-destructive"
+                                className="text-destructive-text"
                               >
                                 {translate("delete")}
                               </Button>

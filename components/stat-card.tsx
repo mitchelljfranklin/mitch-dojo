@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { ArrowDownRight, ArrowUpRight, Minus } from "lucide-react";
 
 import { SparklineSvg } from "@/components/sparkline";
-import { cn } from "@/lib/utils";
+import { cn, ragTextClass, ScoreThresholds } from "@/lib/utils";
 
 type StatTone =
   "neutral" | "accent" | "info" | "warning" | "success" | "danger";
@@ -82,13 +82,15 @@ export function StatCard({
     value === null || value === undefined
       ? "—"
       : (formattedValue ??
-        (format === "percent"
-          ? `${animated}%`
-          : suffix
-            ? `${animated} ${suffix}`
-            : decimals > 0
-              ? animated.toFixed(decimals)
-              : String(animated)));
+        (typeof value === "string"
+          ? value
+          : format === "percent"
+            ? `${animated}%`
+            : suffix
+              ? `${animated} ${suffix}`
+              : decimals > 0
+                ? animated.toFixed(decimals)
+                : String(animated)));
 
   const trendIcon =
     trend === "up" ? (
@@ -100,7 +102,7 @@ export function StatCard({
     ) : null;
 
   const trendColor =
-    trendPolarity === "neutral"
+    !trend || trend === "stable" || trendPolarity === "neutral"
       ? "text-muted-foreground"
       : trendPolarity === "positive-down"
         ? trend === "up"
@@ -139,7 +141,7 @@ export function StatCard({
       {sparklineData && sparklineData.length > 1 ? (
         <SparklineSvg
           data={sparklineData}
-          className="text-primary/40 h-6 w-full"
+          className="text-primary-text/40 h-6 w-full"
         />
       ) : null}
     </>
@@ -174,11 +176,15 @@ export function ScoreStatCard({
   label,
   score,
   note,
-  thresholds = { green: 0.85, amber: 0.6 },
+  thresholds = ScoreThresholds,
 }: ScoreStatCardProps) {
   const percent = score !== null ? Math.round(score * 100) : null;
-  const tone =
-    score === null
+  const usesDefaultThresholds =
+    thresholds.green === ScoreThresholds.green &&
+    thresholds.amber === ScoreThresholds.amber;
+  const tone = usesDefaultThresholds
+    ? ragTextClass(score)
+    : score === null
       ? "text-muted-foreground"
       : score >= thresholds.green
         ? "text-[var(--rag-green-text)]"

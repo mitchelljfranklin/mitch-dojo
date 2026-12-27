@@ -25,7 +25,7 @@ export function AdminNavButton() {
     >
       <Link
         href="/admin"
-        className={isActive ? "border-primary text-primary" : undefined}
+        className={isActive ? "border-primary text-primary-text" : undefined}
       >
         <Settings className="size-4" />
         <span className="sr-only">{translate("items.admin")}</span>

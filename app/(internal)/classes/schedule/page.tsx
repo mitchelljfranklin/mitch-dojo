@@ -129,7 +129,7 @@ export default async function SchedulePage() {
                           {formatTime(slot.endTime, formatter)}
                         </span>
                         {slot.isActive ? null : (
-                          <Badge variant="outline" className="text-[10px]">
+                          <Badge variant="outline" className="text-xs">
                             {translate("inactive")}
                           </Badge>
                         )}

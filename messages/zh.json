@@ -2367,7 +2367,7 @@
         "radius": "边框半径（像素）",
         "radiusHint": "控制应用程序中的圆角程度。",
         "width": "页宽",
-        "widthHint": "将内容限制在可读宽度或使用全屏。",
+        "widthHint": "将内容限制为可读宽度、加宽密集列表，或使用全屏。",
         "constrained": "受约束",
         "full": "全宽",
         "wide": "宽"
@@ -3018,7 +3018,8 @@
       "lockedAt": "达到 {belt}（{discipline}）后可用",
       "locked": "已锁定",
       "openMenu": "菜单",
-      "child": "当前孩子"
+      "child": "当前孩子",
+      "menuHint": "选择要打开的页面。"
     },
     "page": {
       "metaTitle": "学习",

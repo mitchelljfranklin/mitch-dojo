@@ -200,7 +200,7 @@ function CheckinSessionGroup({
               kiosk ? "px-6 py-4 text-xl" : "px-4 py-2 text-sm"
             } ${
               student.checkedIn
-                ? "bg-success/15 border-success/30 text-success cursor-default"
+                ? "bg-success/15 border-success/30 text-success-text cursor-default"
                 : "hover:bg-accent hover:border-primary/40"
             }`}
           >

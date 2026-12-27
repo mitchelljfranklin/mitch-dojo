@@ -144,7 +144,7 @@ function NewBreakForm({
     <form action={formAction} className="flex flex-1 flex-col gap-4 px-4">
       <BreakFields locations={locations} />
       {state && "error" in state ? (
-        <p className="text-destructive text-sm" role="alert">
+        <p className="text-destructive-text text-sm" role="alert">
           {state.error}
         </p>
       ) : null}
@@ -187,7 +187,7 @@ function EditBreakForm({
         <BreakFields entry={entry} locations={locations} />
       </form>
       {state && "error" in state ? (
-        <p className="text-destructive text-sm" role="alert">
+        <p className="text-destructive-text text-sm" role="alert">
           {state.error}
         </p>
       ) : null}

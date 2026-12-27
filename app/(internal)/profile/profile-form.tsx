@@ -5,13 +5,7 @@ import { useActionState } from "react";
 import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { SectionCard } from "@/components/section-card";
 import { Input } from "@/components/ui/input";
 import { FormField } from "@/components/ui/form-field";
 import { type ProfileState, updateProfileAction } from "@/lib/actions/profile";
@@ -40,12 +34,11 @@ function ProfileFormInner({ name, email, hasLocalPassword }: ProfileFormProps) {
 
   return (
     <ActionForm action={formAction} className="flex flex-col gap-6">
-      <Card>
-        <CardHeader>
-          <CardTitle>{translate("account.title")}</CardTitle>
-          <CardDescription>{translate("account.description")}</CardDescription>
-        </CardHeader>
-        <CardContent className="grid gap-4 sm:grid-cols-2">
+      <SectionCard
+        title={translate("account.title")}
+        description={translate("account.description")}
+      >
+        <div className="grid gap-4 sm:grid-cols-2">
           <FormField label={translate("account.name")} htmlFor="name">
             <Input id="name" name="name" defaultValue={name} required />
           </FormField>
@@ -63,18 +56,15 @@ function ProfileFormInner({ name, email, hasLocalPassword }: ProfileFormProps) {
               }
             />
           </FormField>
-        </CardContent>
-      </Card>
+        </div>
+      </SectionCard>
 
       {hasLocalPassword ? (
-        <Card>
-          <CardHeader>
-            <CardTitle>{translate("password.title")}</CardTitle>
-            <CardDescription>
-              {translate("password.description")}
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="grid gap-4">
+        <SectionCard
+          title={translate("password.title")}
+          description={translate("password.description")}
+        >
+          <div className="grid gap-4">
             <FormField
               label={translate("password.current")}
               htmlFor="currentPassword"
@@ -90,7 +80,12 @@ function ProfileFormInner({ name, email, hasLocalPassword }: ProfileFormProps) {
             <div className="grid gap-4 sm:grid-cols-2">
               <FormField
                 label={
-                  '{translate("password.new")}{" "}\n                  <span className="text-muted-foreground font-normal">\n                    {translate("password.optional")}\n                  </span>'
+                  <>
+                    {translate("password.new")}{" "}
+                    <span className="text-muted-foreground font-normal">
+                      {translate("password.optional")}
+                    </span>
+                  </>
                 }
                 htmlFor="newPassword"
               >
@@ -115,8 +110,8 @@ function ProfileFormInner({ name, email, hasLocalPassword }: ProfileFormProps) {
                 />
               </FormField>
             </div>
-          </CardContent>
-        </Card>
+          </div>
+        </SectionCard>
       ) : (
         <p className="text-muted-foreground text-sm">
           {translate("password.noLocal")}
@@ -124,7 +119,7 @@ function ProfileFormInner({ name, email, hasLocalPassword }: ProfileFormProps) {
       )}
 
       {state?.message && !state.ok ? (
-        <p className="text-destructive text-sm" role="alert">
+        <p className="text-destructive-text text-sm" role="alert">
           {state.message}
         </p>
       ) : null}

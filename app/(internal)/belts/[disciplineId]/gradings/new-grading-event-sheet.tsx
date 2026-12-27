@@ -117,7 +117,7 @@ export function NewGradingEventSheet({
               <Textarea id="grading-notes" name="notes" rows={2} />
             </FormField>
             {state && "error" in state ? (
-              <p className="text-destructive text-sm" role="alert">
+              <p className="text-destructive-text text-sm" role="alert">
                 {state.error}
               </p>
             ) : null}

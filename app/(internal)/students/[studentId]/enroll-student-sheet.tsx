@@ -108,12 +108,12 @@ export function EnrollStudentSheet({
               />
             </FormField>
             {state && "error" in state ? (
-              <p className="text-destructive text-sm" role="alert">
+              <p className="text-destructive-text text-sm" role="alert">
                 {state.error}
               </p>
             ) : null}
             {saved && state && "message" in state ? (
-              <p className="text-success text-sm" role="status">
+              <p className="text-success-text text-sm" role="status">
                 {state.message}
               </p>
             ) : null}

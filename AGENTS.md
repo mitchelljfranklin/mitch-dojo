@@ -335,6 +335,10 @@ proxy.ts             # Next.js 16 proxy (CSP nonce + security headers)
   variants for text on tints) for workflow/feedback; neutral `secondary`/`outline`
   badges for metadata. Use logical spacing (`ms-`/`me-`/`ps-`/`pe-`, `text-start`/
   `text-end`) so RTL mirrors cleanly.
+- **Typography & width:** Poppins (`--font-sans`) for UI, Geist (`--font-subtext`)
+  for labels/subtext, Geist Mono (`--font-mono`) for code. Three width modes only
+  (`constrained`/`wide`/`full`, resolved in `lib/page-width.ts`); never add a
+  fourth mode or a per-page width wrapper.
 - **One home per concern.** UI primitives `components/ui/`; composites
   `components/`; cross-cutting logic `lib/`; shared zod schemas
   `lib/schemas/`.

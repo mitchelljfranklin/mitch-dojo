@@ -270,12 +270,12 @@ function EmailTemplatesFormInner({ templates }: EmailTemplatesFormProps) {
         </div>
 
         {state && !state.ok ? (
-          <p className="text-destructive text-sm" role="alert">
+          <p className="text-destructive-text text-sm" role="alert">
             {state.message}
           </p>
         ) : null}
         {state && state.ok ? (
-          <p className="text-success text-sm" role="status">
+          <p className="text-success-text text-sm" role="status">
             {state.message}
           </p>
         ) : null}
@@ -311,12 +311,12 @@ function EmailTemplatesFormInner({ templates }: EmailTemplatesFormProps) {
           </Button>
         </div>
         {testState && !testState.ok ? (
-          <p className="text-destructive text-sm" role="alert">
+          <p className="text-destructive-text text-sm" role="alert">
             {testState.message}
           </p>
         ) : null}
         {testState && testState.ok ? (
-          <p className="text-success text-sm" role="status">
+          <p className="text-success-text text-sm" role="status">
             {testState.message}
           </p>
         ) : null}

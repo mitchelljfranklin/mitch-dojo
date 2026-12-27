@@ -37,7 +37,10 @@ export function LearnerInviteButton({
         {isPending ? translate("sending") : translate("send")}
       </Button>
       {state && "error" in state ? (
-        <p className="text-destructive max-w-xs text-end text-xs" role="alert">
+        <p
+          className="text-destructive-text max-w-xs text-end text-xs"
+          role="alert"
+        >
           {state.error}
         </p>
       ) : null}

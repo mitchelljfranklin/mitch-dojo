@@ -2367,7 +2367,7 @@
         "radius": "Rayon de bordure (px)",
         "radiusHint": "Contrôle l'arrondi des coins dans l'application.",
         "width": "Largeur de page",
-        "widthHint": "Limitez le contenu à une largeur lisible ou utilisez le plein écran.",
+        "widthHint": "Limitez le contenu à une largeur lisible, élargissez les listes denses ou utilisez tout l'écran.",
         "constrained": "Contraint",
         "full": "Pleine largeur",
         "wide": "Large"
@@ -3018,7 +3018,8 @@
       "lockedAt": "Disponible au rang {belt} ({discipline})",
       "locked": "Verrouillée",
       "openMenu": "Menu",
-      "child": "Enfant actif"
+      "child": "Enfant actif",
+      "menuHint": "Choisissez une page à ouvrir."
     },
     "page": {
       "metaTitle": "Apprentissage",

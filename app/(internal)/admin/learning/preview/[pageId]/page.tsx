@@ -5,6 +5,7 @@ import { getTranslations } from "next-intl/server";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { InfoCallout } from "@/components/info-callout";
 import { LockedPage } from "@/components/learning/locked-page";
 import { LearningScheduleView } from "@/components/learning/learning-schedule";
 import { LearningVideo } from "@/components/learning/learning-video";
@@ -117,9 +118,9 @@ export default async function LearningPreviewPage({
       ) : (
         <div className="flex flex-col gap-4">
           {page.status === "PUBLISHED" && access?.state === "HIDDEN" ? (
-            <p className="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-100">
+            <InfoCallout tone="warning">
               {translate("previewHiddenNote")}
-            </p>
+            </InfoCallout>
           ) : null}
           {page.kind === "SCHEDULE" && schedule ? (
             <LearningScheduleView

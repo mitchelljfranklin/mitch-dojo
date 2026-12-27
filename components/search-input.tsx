@@ -7,14 +7,14 @@ import { Input } from "@/components/ui/input";
 import { updateQueryString } from "@/lib/query-string";
 
 type SearchInputProps = {
-  placeholder?: string;
+  placeholder: string;
   paramName?: string;
 };
 
 const DEBOUNCE_MS = 250;
 
 export function SearchInput({
-  placeholder = "Search…",
+  placeholder,
   paramName = "q",
 }: SearchInputProps) {
   const router = useRouter();
@@ -24,12 +24,16 @@ export function SearchInput({
   const currentValue = searchParams.get(paramName) ?? "";
   const [value, setValue] = useState(currentValue);
   const [lastUrlValue, setLastUrlValue] = useState(currentValue);
+  const [lastPushed, setLastPushed] = useState(currentValue);
 
-  // Reflect URL changes (back/forward, clear filters) back into the input
-  // without clobbering in-progress typing.
+  // Reflect external URL changes (back/forward, clear filters) back into the
+  // input. Values we pushed ourselves are ignored so a slow navigation never
+  // overwrites newer typing.
   if (currentValue !== lastUrlValue) {
     setLastUrlValue(currentValue);
-    setValue(currentValue);
+    if (currentValue !== lastPushed) {
+      setValue(currentValue);
+    }
   }
 
   useEffect(() => {
@@ -39,6 +43,7 @@ export function SearchInput({
     if (value === currentValue) return;
 
     const timeout = setTimeout(() => {
+      setLastPushed(value);
       const queryString = updateQueryString(currentQuery, {
         [paramName]: value,
         // A new search always starts from the first page.

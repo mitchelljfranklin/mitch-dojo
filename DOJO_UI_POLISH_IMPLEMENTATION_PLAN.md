@@ -256,3 +256,39 @@ phase re-ran `typecheck`, `lint`, `format:check`, `test` and `build` before comm
   the existing stay-open + Done pattern that the Playwright specs rely on.
 - `FormField` adoption covers Input/Textarea fields; `Select`/`Checkbox` fields
   still render `Label` directly and can be migrated incrementally.
+
+### Full peer review (post-Phase 6)
+
+Split across three review agents (design-system compliance, functional
+regressions, RTL/i18n/docs). Findings resolved in the follow-up commit:
+
+- Fixed two `FormField` label stringification bugs (booking form, profile
+  new-password label) and allowed `FormField` labels/help text to be nodes.
+- Converted base semantic text colours (`text-success`/`warning`/`destructive`/
+  `info`/`primary`) to the AA-safe `*-text` tokens across app/components.
+- `RouteError` now applies `role`/`aria-live`, `fullHeight`, and renders the
+  error digest; `DataTableColumnHeader` puts `aria-sort` on the `TableHead`;
+  `ScoreStatCard` uses `ScoreThresholds`/`ragTextClass`; StatCard handles
+  string values and `trend="stable"`; `incidentSeverityTintClass` reuses
+  `ragTintClass`.
+- Removed hardcoded English defaults from shared components (`ListPager`,
+  `FilterSearchBar`, `SearchInput`, `Combobox`) and gave the mobile learning
+  sheet a description; logical-positioned remaining RTL offsets and mirrored
+  directional icons.
+- Profile page uses `PageHeader` + `SectionCard`; document cards, the learning
+  health panel and the preview warning use shared composites; replaced
+  arbitrary pixel font sizes and the appearance dark-preview hex with tokens/
+  palette classes.
+- Hardened `SearchInput` URL sync against stale debounced navigations and
+  `FormField` against overwriting ids when `htmlFor` is omitted.
+- Updated docs: font stack and RTL notes in `adding-a-language.md`, page-width
+  wording in `appearance.md` + all 12 catalogs, and AGENTS.md typography/width.
+- Expanded `/style-guide` per playbook 0.4 (foundations, typography, width,
+  forms, links/markdown, patterns, breadcrumbs, RTL sample, RAG rules).
+
+Known follow-ups (not defects): `ListPager`/`FilterSearchBar`/
+`DataTableColumnHeader`/`StackedProgressBar`/`ScoreStatCard` are available
+shared composites not yet wired into a production list; the learning markdown
+renderer keeps its pre-existing video title and callout palette by decision;
+Playwright e2e requires a `*test*` database URL and was not run against the
+dev database.
