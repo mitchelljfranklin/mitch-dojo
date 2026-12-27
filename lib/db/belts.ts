@@ -300,7 +300,6 @@ export async function getStudentBeltProgress(
       },
     },
   });
-  if (links.length === 0) return [];
 
   const history = await prisma.studentBelt.findMany({
     where: { studentId },
@@ -312,6 +311,7 @@ export async function getStudentBeltProgress(
       beltRangeEntry: { select: { disciplineId: true } },
     },
   });
+  if (links.length === 0 && history.length === 0) return [];
 
   const latestByDiscipline = new Map<string, (typeof history)[number]>();
   for (const record of history) {
@@ -320,7 +320,38 @@ export async function getStudentBeltProgress(
     latestByDiscipline.set(disciplineId, record);
   }
 
-  const courseIds = links.flatMap((link) =>
+  // Imported/legacy promotion records can exist without a StudentDiscipline
+  // link. Include those disciplines as read-only progress rows so history
+  // never disappears from the record just because the link is missing.
+  const linkedDisciplineIds = new Set(links.map((link) => link.disciplineId));
+  const missingDisciplineIds = [...latestByDiscipline.keys()].filter(
+    (disciplineId) => !linkedDisciplineIds.has(disciplineId),
+  );
+  const fallbackDisciplines =
+    missingDisciplineIds.length > 0
+      ? await prisma.discipline.findMany({
+          where: { id: { in: missingDisciplineIds } },
+          orderBy: { name: "asc" },
+          select: {
+            id: true,
+            name: true,
+            beltRangeEntries: { orderBy: { order: "asc" } },
+            courses: { select: { id: true } },
+          },
+        })
+      : [];
+  const allLinks = [
+    ...links,
+    ...fallbackDisciplines.map((discipline) => ({
+      disciplineId: discipline.id,
+      trainingsCredit: 0,
+      discipline,
+    })),
+  ].sort((first, second) =>
+    first.discipline.name.localeCompare(second.discipline.name),
+  );
+
+  const courseIds = allLinks.flatMap((link) =>
     link.discipline.courses.map((course) => course.id),
   );
   const attendanceByDiscipline = new Map<string, number>();
@@ -347,7 +378,7 @@ export async function getStudentBeltProgress(
   }
 
   const progress: StudentBeltProgress[] = [];
-  for (const link of links) {
+  for (const link of allLinks) {
     const belts = link.discipline.beltRangeEntries;
     const currentRecord = latestByDiscipline.get(link.disciplineId) ?? null;
     const currentBelt = currentRecord
@@ -686,7 +717,7 @@ export async function recordHistoricalPromotion(input: {
 }): Promise<"created" | "skipped"> {
   const beltEntry = await prisma.beltRangeEntry.findUnique({
     where: { id: input.beltRangeEntryId },
-    select: { name: true, colorHex: true },
+    select: { name: true, colorHex: true, disciplineId: true },
   });
   if (!beltEntry) {
     throw new Error("Belt not found.");
@@ -711,16 +742,34 @@ export async function recordHistoricalPromotion(input: {
   });
   if (duplicate) return "skipped";
 
-  await prisma.studentBelt.create({
-    data: {
-      studentId: input.studentId,
-      beltRangeEntryId: input.beltRangeEntryId,
-      beltName: beltEntry.name,
-      colorHex: beltEntry.colorHex,
-      awardedAt: input.awardedAt,
-      notes: input.notes,
-    },
-  });
+  await prisma.$transaction([
+    prisma.studentBelt.create({
+      data: {
+        studentId: input.studentId,
+        beltRangeEntryId: input.beltRangeEntryId,
+        beltName: beltEntry.name,
+        colorHex: beltEntry.colorHex,
+        awardedAt: input.awardedAt,
+        notes: input.notes,
+      },
+    }),
+    // A historical award still links the student to the belt's discipline so
+    // progression/history surfaces include imported records.
+    prisma.studentDiscipline.upsert({
+      where: {
+        studentId_disciplineId: {
+          studentId: input.studentId,
+          disciplineId: beltEntry.disciplineId,
+        },
+      },
+      update: {},
+      create: {
+        studentId: input.studentId,
+        disciplineId: beltEntry.disciplineId,
+        trainingsCredit: 0,
+      },
+    }),
+  ]);
   return "created";
 }
 

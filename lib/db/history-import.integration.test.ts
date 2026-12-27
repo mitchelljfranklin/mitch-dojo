@@ -12,7 +12,10 @@ import {
 import { ensureHistoricalSession } from "@/lib/db/sessions";
 import { recordBackfillAttendance } from "@/lib/db/attendance";
 import { findStudentForImport } from "@/lib/db/students";
-import { recordHistoricalPromotion } from "@/lib/db/belts";
+import {
+  getStudentBeltProgress,
+  recordHistoricalPromotion,
+} from "@/lib/db/belts";
 
 // Integration suite: requires TEST_DATABASE_URL (see vitest.setup.ts).
 const hasTestDatabase = Boolean(process.env.TEST_DATABASE_URL);
@@ -322,6 +325,48 @@ describe.skipIf(!hasTestDatabase)("recordHistoricalPromotion", () => {
       notes: null,
     });
     expect(created).toBe("created");
+
+    await prisma.studentBelt.deleteMany({
+      where: { studentId: studentId!, beltRangeEntryId: noviceBeltId! },
+    });
+  });
+
+  it("links the discipline on import and still surfaces legacy unlinked history in progress", async () => {
+    const imported = await recordHistoricalPromotion({
+      studentId: studentId!,
+      beltRangeEntryId: noviceBeltId!,
+      awardedAt: new Date(2026, 9, 1),
+      notes: null,
+    });
+    expect(imported).toBe("created");
+
+    const link = await prisma.studentDiscipline.findUnique({
+      where: {
+        studentId_disciplineId: {
+          studentId: studentId!,
+          disciplineId: disciplineId!,
+        },
+      },
+      select: { trainingsCredit: true },
+    });
+    expect(link).not.toBeNull();
+    expect(link?.trainingsCredit).toBe(0);
+
+    let progress = await getStudentBeltProgress(studentId!);
+    expect(
+      progress.find((row) => row.disciplineId === disciplineId)
+        ?.currentBeltName,
+    ).toBe("Novice");
+
+    // Simulate an older import row created before the link existed: progress
+    // still includes the discipline from the belt history.
+    await prisma.studentDiscipline.deleteMany({
+      where: { studentId: studentId!, disciplineId: disciplineId! },
+    });
+    progress = await getStudentBeltProgress(studentId!);
+    const fallback = progress.find((row) => row.disciplineId === disciplineId);
+    expect(fallback?.currentBeltName).toBe("Novice");
+    expect(fallback?.trainingsTotal).toBe(0);
 
     await prisma.studentBelt.deleteMany({
       where: { studentId: studentId!, beltRangeEntryId: noviceBeltId! },
