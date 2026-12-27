@@ -24,13 +24,12 @@ async function MenuNode({ node }: { node: LearningMenuNode }) {
         : translate("locked");
       return (
         <li>
-          <span
-            className="text-muted-foreground flex items-center gap-1.5 px-2 py-1 text-sm"
-            title={lockedText}
-          >
-            <Lock className="size-3.5 shrink-0" aria-hidden="true" />
-            <span dir="auto">{node.label}</span>
-            <span className="sr-only"> — {lockedText}</span>
+          <span className="text-muted-foreground flex items-start gap-1.5 px-2 py-1 text-sm">
+            <Lock className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
+            <span className="flex min-w-0 flex-col">
+              <span dir="auto">{node.label}</span>
+              <span className="text-xs leading-tight">{lockedText}</span>
+            </span>
           </span>
         </li>
       );
@@ -55,13 +54,12 @@ async function MenuNode({ node }: { node: LearningMenuNode }) {
       : translate("locked");
     return (
       <li>
-        <span
-          className="text-muted-foreground flex items-center gap-1.5 rounded-md px-2 py-1 text-sm"
-          title={lockedText}
-        >
-          <Lock className="size-3.5 shrink-0" aria-hidden="true" />
-          <span dir="auto">{node.label}</span>
-          <span className="sr-only"> — {lockedText}</span>
+        <span className="text-muted-foreground flex items-start gap-1.5 rounded-md px-2 py-1 text-sm">
+          <Lock className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
+          <span className="flex min-w-0 flex-col">
+            <span dir="auto">{node.label}</span>
+            <span className="text-xs leading-tight">{lockedText}</span>
+          </span>
         </span>
       </li>
     );

@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { orderLearningPageOptions, type LearningPageOption } from "./tree";
+import {
+  findFirstVisibleContent,
+  orderLearningPageOptions,
+  type LearningPageOption,
+  type NavigationNode,
+} from "./tree";
 
 function page(
   id: string,
@@ -39,5 +44,47 @@ describe("orderLearningPageOptions", () => {
     ]);
 
     expect(ordered.map((entry) => entry.id)).toEqual(["root", "orphan"]);
+  });
+});
+
+describe("findFirstVisibleContent", () => {
+  function node(
+    overrides: Partial<NavigationNode> & { id: string },
+  ): NavigationNode {
+    return {
+      kind: "CONTENT",
+      slug: overrides.id,
+      title: overrides.id,
+      summary: null,
+      state: "VISIBLE",
+      children: [],
+      ...overrides,
+    };
+  }
+
+  it("skips locked pages and groups, returning the first unlocked content", () => {
+    const nodes = [
+      node({ id: "locked-first", state: "LOCKED" }),
+      node({ id: "schedule", kind: "SCHEDULE", slug: null }),
+      node({
+        id: "group",
+        kind: "GROUP",
+        slug: null,
+        children: [
+          node({ id: "locked-child", state: "LOCKED" }),
+          node({ id: "open-child" }),
+        ],
+      }),
+    ];
+    expect(findFirstVisibleContent(nodes)?.id).toBe("open-child");
+  });
+
+  it("returns null when nothing is unlocked", () => {
+    expect(
+      findFirstVisibleContent([
+        node({ id: "locked", state: "LOCKED" }),
+        node({ id: "group", kind: "GROUP", slug: null }),
+      ]),
+    ).toBeNull();
   });
 });

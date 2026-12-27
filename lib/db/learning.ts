@@ -526,10 +526,39 @@ export type LearningMenuNode = {
   title: string;
   label: string;
   slug: string | null;
+  summary: string | null;
   state: "VISIBLE" | "LOCKED";
   required: LearningAccess["required"];
   children: LearningMenuNode[];
 };
+
+export type LearnerRankSummary = {
+  disciplineId: string;
+  disciplineName: string;
+  beltName: string | null;
+};
+
+// The learner's current rank per enrolled discipline, in discipline name order.
+export async function getLearnerRankSummaries(
+  studentId: string,
+): Promise<LearnerRankSummary[]> {
+  const [links, ranks] = await Promise.all([
+    prisma.studentDiscipline.findMany({
+      where: { studentId },
+      orderBy: { discipline: { name: "asc" } },
+      select: {
+        disciplineId: true,
+        discipline: { select: { name: true } },
+      },
+    }),
+    getLearnerRanks(studentId),
+  ]);
+  return links.map((link) => ({
+    disciplineId: link.disciplineId,
+    disciplineName: link.discipline.name,
+    beltName: ranks.get(link.disciplineId)?.currentBeltName ?? null,
+  }));
+}
 
 export async function getLearningMenu(
   studentId: string,
@@ -565,6 +594,7 @@ export async function getLearningMenu(
           title: page.title,
           label: page.menuLabel ?? page.title,
           slug: page.slug,
+          summary: page.summary,
           state,
           required: access.required,
           children:

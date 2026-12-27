@@ -137,3 +137,11 @@ Admin → Learning shows structural warnings above the tree: a published page un
 ## Home and empty states
 
 If no home page is set, `/learn` uses the first visible published page. If nothing is published yet, learners see a friendly "no learning content" message.
+
+The home page keeps its editable content and constrained layout, with a learner dashboard strip placed directly under the page header:
+
+- **Greeting and current ranks** — the active student's name and their current belt per enrolled discipline (from the same learner-rank helper that evaluates page rules).
+- **Continue** — the first unlocked content page in visible menu-tree order (the portal does not track per-page progress).
+- **Your schedule** — the next upcoming class and a link to `/learn/schedule`, shown only when the Schedule page is published and unlocked for the active student. It is hidden when no schedule page is visible, and never bypasses the schedule page's rank rules.
+
+Locked menu items show the lock icon plus a visible line naming the rank they need (for example "Available at Red Belt (Karate)"), so the requirement is readable without hovering; the mobile menu uses the same rule.

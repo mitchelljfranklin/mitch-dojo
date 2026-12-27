@@ -5,7 +5,13 @@ import { LearningVideo } from "@/components/learning/learning-video";
 import { PageHeader } from "@/components/page-header";
 import type { LearningPageRow } from "@/lib/db/learning";
 
-export function LearningPageView({ page }: { page: LearningPageRow }) {
+export function LearningPageView({
+  page,
+  beforeContent,
+}: {
+  page: LearningPageRow;
+  beforeContent?: React.ReactNode;
+}) {
   return (
     <article className="flex flex-col gap-5">
       <PageHeader
@@ -13,6 +19,7 @@ export function LearningPageView({ page }: { page: LearningPageRow }) {
         title={page.title}
         description={page.summary ?? undefined}
       />
+      {beforeContent}
       {page.videoId ? (
         <LearningVideo videoId={page.videoId} title={page.title} />
       ) : null}
