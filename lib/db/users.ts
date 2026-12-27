@@ -2,6 +2,7 @@ import bcrypt from "bcryptjs";
 import { type User } from "../../prisma/generated/prisma/client";
 
 import { prisma } from "@/lib/prisma";
+import { AUDIT_ACTIONS } from "@/lib/db/audit";
 import { generateAccessToken, hashToken } from "@/lib/tokens";
 
 const PASSWORD_SALT_ROUNDS = 12;
@@ -122,7 +123,6 @@ export type StaffProfile = {
   roleName: string;
   permissions: string[];
   hasLocalPassword: boolean;
-  createdAt: Date;
 };
 
 export async function getStaffProfile(
@@ -135,7 +135,6 @@ export async function getStaffProfile(
       name: true,
       email: true,
       passwordHash: true,
-      createdAt: true,
       role: { select: { name: true, permissions: true } },
     },
   });
@@ -147,7 +146,6 @@ export async function getStaffProfile(
     roleName: user.role.name,
     permissions: user.role.permissions,
     hasLocalPassword: hasLocalPassword(user.passwordHash),
-    createdAt: user.createdAt,
   };
 }
 
@@ -157,7 +155,7 @@ export async function getLastStaffLoginAt(
   userId: string,
 ): Promise<Date | null> {
   const row = await prisma.auditLog.findFirst({
-    where: { userId, action: "LOGIN" },
+    where: { userId, action: AUDIT_ACTIONS.LOGIN },
     orderBy: { createdAt: "desc" },
     select: { createdAt: true },
   });

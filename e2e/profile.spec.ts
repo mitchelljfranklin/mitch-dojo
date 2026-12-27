@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 
 const suffix = Date.now().toString(36);
 const email = `e2e-profile-${suffix}@example.test`;
+const changedEmail = `e2e-profile-changed-${suffix}@example.test`;
 const originalPassword = "profile-password-1234";
 const newPassword = "profile-password-5678";
 
@@ -91,6 +92,38 @@ test.describe("staff profile", () => {
             : false;
         })
         .toBe(true);
+
+      // Changing the sign-in email requires confirming the current password.
+      await page.getByLabel("Email").fill(changedEmail);
+      const emailPassword = page.getByLabel("Current password to change email");
+      await expect(emailPassword).toBeVisible();
+      await emailPassword.fill("wrong-password");
+      await page.getByRole("button", { name: "Save profile" }).click();
+      await expect(
+        page.getByText("Current password is incorrect."),
+      ).toBeVisible();
+      await expect
+        .poll(async () => {
+          const row = await prisma.user.findUnique({
+            where: { id: user.id },
+            select: { email: true },
+          });
+          return row?.email ?? "";
+        })
+        .toBe(email);
+
+      await emailPassword.fill(newPassword);
+      await page.getByRole("button", { name: "Save profile" }).click();
+      await page.waitForURL("**/login?updated=1");
+      await expect
+        .poll(async () => {
+          const row = await prisma.user.findUnique({
+            where: { id: user.id },
+            select: { email: true },
+          });
+          return row?.email ?? "";
+        })
+        .toBe(changedEmail);
     } finally {
       await prisma.auditLog
         .deleteMany({ where: { userId: user.id } })

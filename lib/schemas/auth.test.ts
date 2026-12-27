@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { profileDetailsSchema, profilePasswordSchema } from "./auth";
+import {
+  profileDetailsSchema,
+  profilePasswordSchema,
+  profileUpdateSchema,
+} from "./auth";
 
 describe("profileDetailsSchema", () => {
   it("accepts a trimmed display name and email", () => {
@@ -21,6 +25,32 @@ describe("profileDetailsSchema", () => {
     expect(
       profileDetailsSchema.safeParse({ name: "Aiko", email: "not-email" })
         .success,
+    ).toBe(false);
+  });
+});
+
+describe("profileUpdateSchema", () => {
+  it("accepts a name/email save without a current password field", () => {
+    const parsed = profileUpdateSchema.parse({
+      name: "Aiko Tanaka",
+      email: "aiko@example.com",
+    });
+    expect(parsed.currentPassword).toBe("");
+  });
+
+  it("keeps a supplied current password and still validates email", () => {
+    const parsed = profileUpdateSchema.parse({
+      name: "Aiko Tanaka",
+      email: "aiko@example.com",
+      currentPassword: "profile-password-1234",
+    });
+    expect(parsed.currentPassword).toBe("profile-password-1234");
+    expect(
+      profileUpdateSchema.safeParse({
+        name: "Aiko Tanaka",
+        email: "not-email",
+        currentPassword: "profile-password-1234",
+      }).success,
     ).toBe(false);
   });
 });

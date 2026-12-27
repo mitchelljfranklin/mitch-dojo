@@ -28,6 +28,13 @@ export const profileDetailsSchema = z.object({
   email: z.email("Enter a valid email address"),
 });
 
+// Profile save including the current password used only when the sign-in
+// email changes (a name-only save never asks for it). The action enforces
+// the password requirement when the email differs from the stored address.
+export const profileUpdateSchema = profileDetailsSchema.extend({
+  currentPassword: z.string().optional().default(""),
+});
+
 export const profilePasswordSchema = z
   .object({
     currentPassword: z.string().min(1, "Current password is required"),

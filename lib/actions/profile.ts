@@ -17,19 +17,20 @@ import {
 import { logAudit, AUDIT_ACTIONS } from "@/lib/db/audit";
 import { prisma } from "@/lib/prisma";
 import {
-  profileDetailsSchema,
   profileNameSchema,
   profilePasswordSchema,
+  profileUpdateSchema,
 } from "@/lib/schemas/auth";
 
 export type ProfileState = { ok: boolean; message: string } | undefined;
 
 const PASSWORD_CHANGES_PER_MIN = 10;
 
-// Display name + email only — no password required for a profile-only save.
-// Local accounts may change their own email (then sign out so the session
-// picks up the new address); SSO-managed emails stay read-only on the form
-// and are never updated here.
+// Display name + email. A name-only save needs no password; changing the
+// local sign-in email requires the current password (then signs out so the
+// session picks up the new address). SSO-managed emails stay read-only on the
+// form and are never updated here. Compare against the stored row rather than
+// the JWT (which stays stale until the next sign-in).
 export async function updateProfileAction(
   _previousState: ProfileState,
   formData: FormData,
@@ -43,7 +44,7 @@ export async function updateProfileAction(
 
   const existing = await prisma.user.findUnique({
     where: { id: user.id },
-    select: { email: true, passwordHash: true },
+    select: { name: true, email: true, passwordHash: true },
   });
   if (!existing) {
     return { ok: false, message: translate("accountNotFound") };
@@ -58,7 +59,9 @@ export async function updateProfileAction(
       return { ok: false, message: translate("invalid") };
     }
     const updates: Prisma.UserUpdateInput = {};
-    if (parsedName.data.name !== user.name) updates.name = parsedName.data.name;
+    if (parsedName.data.name !== existing.name) {
+      updates.name = parsedName.data.name;
+    }
     if (Object.keys(updates).length > 0) {
       await prisma.user.update({ where: { id: user.id }, data: updates });
       await logAudit(user.id, AUDIT_ACTIONS.UPDATE_PROFILE);
@@ -66,21 +69,38 @@ export async function updateProfileAction(
     return { ok: true, message: translate("updated") };
   }
 
-  const parsed = profileDetailsSchema.safeParse({
+  const parsed = profileUpdateSchema.safeParse({
     name: formData.get("name"),
     email: formData.get("email"),
+    currentPassword: formData.get("currentPassword") ?? "",
   });
   if (!parsed.success) {
     return { ok: false, message: translate("invalid") };
   }
 
-  const { name, email } = parsed.data;
+  const { name, email, currentPassword } = parsed.data;
   const updates: Prisma.UserUpdateInput = {};
-  if (name !== user.name) updates.name = name;
+  if (name !== existing.name) updates.name = name;
 
   const nextEmail = email.toLowerCase();
   let emailChanged = false;
   if (nextEmail !== existing.email.toLowerCase()) {
+    if (!currentPassword) {
+      return { ok: false, message: translate("emailPasswordRequired") };
+    }
+    const requestHeaders = await headers();
+    if (
+      !rateLimit(
+        "profile-email-change",
+        getClientIp(requestHeaders),
+        PASSWORD_CHANGES_PER_MIN,
+      )
+    ) {
+      return { ok: false, message: translate("tooMany") };
+    }
+    if (!(await bcrypt.compare(currentPassword, existing.passwordHash))) {
+      return { ok: false, message: translate("currentIncorrect") };
+    }
     const duplicate = await findUserByEmail(nextEmail);
     if (duplicate && duplicate.id !== user.id) {
       return { ok: false, message: translate("emailTaken") };
