@@ -16,6 +16,7 @@ The Users, Roles and Audit log pages share an access-management tab bar (counts 
 - **Disable** a user instead of deleting: disabled users can't log in (SSO included) but keep audit history readable.
 - **Deleting** a user preserves the audit trail — their past actions are attributed to "Deleted user" rather than cascade-deleted. History is never lost.
 - Password resets: users self-serve from the login page (rate-limited; template editable under [Templates](./templates)).
+- **Self-service profile** (`/profile`, requires `profile:view`): staff edit their display name and change their own password in separate cards with independent feedback; local accounts may also change their own email (which signs them out to re-authenticate), while SSO-managed emails stay read-only. A read-only **Role & access** card shows the role badge and permission count or **All features** (with an **Open Roles** link only for `roles:manage` holders), and a **Session** card shows the signed-in identity, last sign-in from the latest `LOGIN` audit entry, and **Sign out**. See [RBAC & Roles](../user-guides/rbac#your-own-profile).
 
 ## Roles
 

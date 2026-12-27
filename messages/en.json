@@ -1757,21 +1757,29 @@
   "Profile": {
     "metaTitle": "Profile",
     "title": "Profile",
-    "subtitle": "Manage your account details.",
+    "subtitle": "Your staff account details and password.",
     "account": {
       "title": "Account details",
-      "description": "Your name and sign-in email.",
-      "name": "Name",
-      "email": "Email"
+      "description": "Your display name and sign-in email.",
+      "name": "Display name",
+      "email": "Email",
+      "emailHelp": "Changing your email signs you out so you can sign in with the new address.",
+      "emailReadOnly": "Contact an admin to change your email.",
+      "save": "Save profile",
+      "saving": "Saving profile..."
     },
     "password": {
       "title": "Password",
-      "description": "You must enter your current password to make any changes.",
+      "description": "Change your password. All other sessions stay signed in unless you sign out everywhere.",
       "current": "Current password",
       "new": "New password",
       "optional": "(optional)",
       "confirm": "Confirm new password",
-      "noLocal": "This account has no local password, so there is nothing to change here."
+      "noLocal": "This account has no local password, so there is nothing to change here.",
+      "hint": "At least 12 characters.",
+      "submit": "Update password",
+      "updating": "Updating...",
+      "updated": "Password updated."
     },
     "saving": "Saving...",
     "save": "Save changes",
@@ -1780,7 +1788,24 @@
     "accountNotFound": "Account not found.",
     "invalid": "Check your details and try again.",
     "currentIncorrect": "Current password is incorrect.",
-    "emailTaken": "This email is already taken."
+    "emailTaken": "This email is already taken.",
+    "roleAccess": {
+      "title": "Role & access",
+      "role": "Role",
+      "permissions": "Permissions",
+      "allFeatures": "All features",
+      "permissionCount": "{count, plural, one {# permission} other {# permissions}}",
+      "note": "Roles and permissions are managed by an administrator under Admin → Roles.",
+      "manageRoles": "Open Roles"
+    },
+    "session": {
+      "title": "Session",
+      "signedInAs": "Signed in as",
+      "lastSignIn": "Last sign-in",
+      "lastSignInUnknown": "Not recorded yet",
+      "signOut": "Sign out"
+    },
+    "tooMany": "Too many attempts — please wait a moment and try again."
   },
   "Admin": {
     "communications": {

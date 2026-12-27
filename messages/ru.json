@@ -1762,7 +1762,11 @@
       "title": "Детали аккаунта",
       "description": "Ваше имя и адрес электронной почты для входа.",
       "name": "Имя",
-      "email": "Электронная почта"
+      "email": "Электронная почта",
+      "emailHelp": "Changing your email signs you out so you can sign in with the new address.",
+      "emailReadOnly": "Contact an admin to change your email.",
+      "save": "Save profile",
+      "saving": "Saving profile..."
     },
     "password": {
       "title": "Пароль",
@@ -1771,7 +1775,11 @@
       "new": "Новый пароль",
       "optional": "(необязательный)",
       "confirm": "Подтвердите новый пароль",
-      "noLocal": "У этой учетной записи нет локального пароля, поэтому здесь нечего менять."
+      "noLocal": "У этой учетной записи нет локального пароля, поэтому здесь нечего менять.",
+      "hint": "At least 12 characters.",
+      "submit": "Update password",
+      "updating": "Updating...",
+      "updated": "Password updated."
     },
     "saving": "Сохранение...",
     "save": "Сохранить изменения",
@@ -1780,7 +1788,24 @@
     "accountNotFound": "Аккаунт не найден.",
     "invalid": "Проверьте свои данные и повторите попытку.",
     "currentIncorrect": "Текущий пароль неверен.",
-    "emailTaken": "Это письмо уже занято."
+    "emailTaken": "Это письмо уже занято.",
+    "roleAccess": {
+      "title": "Role & access",
+      "role": "Role",
+      "permissions": "Permissions",
+      "allFeatures": "All features",
+      "permissionCount": "{count, plural, one {# permission} other {# permissions}}",
+      "note": "Roles and permissions are managed by an administrator under Admin → Roles.",
+      "manageRoles": "Open Roles"
+    },
+    "session": {
+      "title": "Session",
+      "signedInAs": "Signed in as",
+      "lastSignIn": "Last sign-in",
+      "lastSignInUnknown": "Not recorded yet",
+      "signOut": "Sign out"
+    },
+    "tooMany": "Too many attempts — please wait a moment and try again."
   },
   "Admin": {
     "communications": {

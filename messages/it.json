@@ -1762,7 +1762,11 @@
       "title": "Dettagli del conto",
       "description": "Il tuo nome e l'e-mail di accesso.",
       "name": "Nome",
-      "email": "E-mail"
+      "email": "E-mail",
+      "emailHelp": "Changing your email signs you out so you can sign in with the new address.",
+      "emailReadOnly": "Contact an admin to change your email.",
+      "save": "Save profile",
+      "saving": "Saving profile..."
     },
     "password": {
       "title": "Password",
@@ -1771,7 +1775,11 @@
       "new": "Nuova password",
       "optional": "(opzionale)",
       "confirm": "Conferma la nuova password",
-      "noLocal": "Questo account non ha una password locale, quindi non c'è nulla da modificare qui."
+      "noLocal": "Questo account non ha una password locale, quindi non c'è nulla da modificare qui.",
+      "hint": "At least 12 characters.",
+      "submit": "Update password",
+      "updating": "Updating...",
+      "updated": "Password updated."
     },
     "saving": "Risparmio...",
     "save": "Salva modifiche",
@@ -1780,7 +1788,24 @@
     "accountNotFound": "Conto non trovato.",
     "invalid": "Controlla i tuoi dati e riprova.",
     "currentIncorrect": "La password attuale non è corretta.",
-    "emailTaken": "Questa email è già occupata."
+    "emailTaken": "Questa email è già occupata.",
+    "roleAccess": {
+      "title": "Role & access",
+      "role": "Role",
+      "permissions": "Permissions",
+      "allFeatures": "All features",
+      "permissionCount": "{count, plural, one {# permission} other {# permissions}}",
+      "note": "Roles and permissions are managed by an administrator under Admin → Roles.",
+      "manageRoles": "Open Roles"
+    },
+    "session": {
+      "title": "Session",
+      "signedInAs": "Signed in as",
+      "lastSignIn": "Last sign-in",
+      "lastSignInUnknown": "Not recorded yet",
+      "signOut": "Sign out"
+    },
+    "tooMany": "Too many attempts — please wait a moment and try again."
   },
   "Admin": {
     "communications": {

@@ -1762,7 +1762,11 @@
       "title": "Kontodaten",
       "description": "Ihr Name und Ihre Anmelde-E-Mail-Adresse.",
       "name": "Name",
-      "email": "E-Mail"
+      "email": "E-Mail",
+      "emailHelp": "Changing your email signs you out so you can sign in with the new address.",
+      "emailReadOnly": "Contact an admin to change your email.",
+      "save": "Save profile",
+      "saving": "Saving profile..."
     },
     "password": {
       "title": "Passwort",
@@ -1771,7 +1775,11 @@
       "new": "Neues Passwort",
       "optional": "(optional)",
       "confirm": "Neues Passwort bestätigen",
-      "noLocal": "Dieses Konto hat kein lokales Passwort, daher gibt es hier nichts zu ändern."
+      "noLocal": "Dieses Konto hat kein lokales Passwort, daher gibt es hier nichts zu ändern.",
+      "hint": "At least 12 characters.",
+      "submit": "Update password",
+      "updating": "Updating...",
+      "updated": "Password updated."
     },
     "saving": "Sparen...",
     "save": "Änderungen speichern",
@@ -1780,7 +1788,24 @@
     "accountNotFound": "Konto nicht gefunden.",
     "invalid": "Überprüfen Sie Ihre Angaben und versuchen Sie es erneut.",
     "currentIncorrect": "Das aktuelle Passwort ist falsch.",
-    "emailTaken": "Diese E-Mail ist bereits vergeben."
+    "emailTaken": "Diese E-Mail ist bereits vergeben.",
+    "roleAccess": {
+      "title": "Role & access",
+      "role": "Role",
+      "permissions": "Permissions",
+      "allFeatures": "All features",
+      "permissionCount": "{count, plural, one {# permission} other {# permissions}}",
+      "note": "Roles and permissions are managed by an administrator under Admin → Roles.",
+      "manageRoles": "Open Roles"
+    },
+    "session": {
+      "title": "Session",
+      "signedInAs": "Signed in as",
+      "lastSignIn": "Last sign-in",
+      "lastSignInUnknown": "Not recorded yet",
+      "signOut": "Sign out"
+    },
+    "tooMany": "Too many attempts — please wait a moment and try again."
   },
   "Admin": {
     "communications": {

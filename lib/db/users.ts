@@ -115,6 +115,55 @@ export async function getUserAuthInfo(
   return { hasLocalPassword: hasLocalPassword(user.passwordHash) };
 }
 
+export type StaffProfile = {
+  id: string;
+  name: string;
+  email: string;
+  roleName: string;
+  permissions: string[];
+  hasLocalPassword: boolean;
+  createdAt: Date;
+};
+
+export async function getStaffProfile(
+  userId: string,
+): Promise<StaffProfile | null> {
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    select: {
+      id: true,
+      name: true,
+      email: true,
+      passwordHash: true,
+      createdAt: true,
+      role: { select: { name: true, permissions: true } },
+    },
+  });
+  if (!user) return null;
+  return {
+    id: user.id,
+    name: user.name,
+    email: user.email,
+    roleName: user.role.name,
+    permissions: user.role.permissions,
+    hasLocalPassword: hasLocalPassword(user.passwordHash),
+    createdAt: user.createdAt,
+  };
+}
+
+// The latest LOGIN audit row for a staff member; null when no sign-in has
+// been recorded yet (the profile shows a "Not recorded yet" fallback).
+export async function getLastStaffLoginAt(
+  userId: string,
+): Promise<Date | null> {
+  const row = await prisma.auditLog.findFirst({
+    where: { userId, action: "LOGIN" },
+    orderBy: { createdAt: "desc" },
+    select: { createdAt: true },
+  });
+  return row?.createdAt ?? null;
+}
+
 export async function createUser(input: {
   name: string;
   email: string;

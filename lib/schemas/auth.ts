@@ -19,38 +19,27 @@ export const resetPasswordSchema = z
     path: ["confirmPassword"],
   });
 
-export const profileUpdateSchema = z
-  .object({
-    name: z.string().min(1, "Name is required"),
-    email: z.email("Enter a valid email address"),
-    currentPassword: z.string().min(1, "Current password is required"),
-    newPassword: z.string().optional().default(""),
-    confirmNewPassword: z.string().optional().default(""),
-  })
-  .refine(
-    (data) => {
-      if (!data.newPassword || data.newPassword.length === 0) return true;
-      return data.newPassword.length >= 12;
-    },
-    {
-      message: "New password must be at least 12 characters",
-      path: ["newPassword"],
-    },
-  )
-  .refine(
-    (data) => {
-      if (!data.newPassword || data.newPassword.length === 0) return true;
-      return data.newPassword === data.confirmNewPassword;
-    },
-    {
-      message: "Passwords do not match",
-      path: ["confirmNewPassword"],
-    },
-  );
-
 export const profileNameSchema = z.object({
-  name: z.string().min(1, "Name is required"),
+  name: z.string().trim().min(1, "Name is required").max(120),
 });
+
+export const profileDetailsSchema = z.object({
+  name: z.string().trim().min(1, "Name is required").max(120),
+  email: z.email("Enter a valid email address"),
+});
+
+export const profilePasswordSchema = z
+  .object({
+    currentPassword: z.string().min(1, "Current password is required"),
+    newPassword: z
+      .string()
+      .min(12, "New password must be at least 12 characters"),
+    confirmNewPassword: z.string(),
+  })
+  .refine((data) => data.newPassword === data.confirmNewPassword, {
+    message: "Passwords do not match",
+    path: ["confirmNewPassword"],
+  });
 
 export const userCreateSchema = z.object({
   name: z.string().min(1, "Name is required"),

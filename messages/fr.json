@@ -1762,7 +1762,11 @@
       "title": "Détails du compte",
       "description": "Votre nom et votre adresse e-mail de connexion.",
       "name": "Nom",
-      "email": "E-mail"
+      "email": "E-mail",
+      "emailHelp": "Changing your email signs you out so you can sign in with the new address.",
+      "emailReadOnly": "Contact an admin to change your email.",
+      "save": "Save profile",
+      "saving": "Saving profile..."
     },
     "password": {
       "title": "Mot de passe",
@@ -1771,7 +1775,11 @@
       "new": "Nouveau mot de passe",
       "optional": "(facultatif)",
       "confirm": "Confirmer le nouveau mot de passe",
-      "noLocal": "Ce compte n'a pas de mot de passe local, il n'y a donc rien à changer ici."
+      "noLocal": "Ce compte n'a pas de mot de passe local, il n'y a donc rien à changer ici.",
+      "hint": "At least 12 characters.",
+      "submit": "Update password",
+      "updating": "Updating...",
+      "updated": "Password updated."
     },
     "saving": "Économie...",
     "save": "Enregistrer les modifications",
@@ -1780,7 +1788,24 @@
     "accountNotFound": "Compte introuvable.",
     "invalid": "Vérifiez vos coordonnées et réessayez.",
     "currentIncorrect": "Le mot de passe actuel est incorrect.",
-    "emailTaken": "Cet email est déjà pris."
+    "emailTaken": "Cet email est déjà pris.",
+    "roleAccess": {
+      "title": "Role & access",
+      "role": "Role",
+      "permissions": "Permissions",
+      "allFeatures": "All features",
+      "permissionCount": "{count, plural, one {# permission} other {# permissions}}",
+      "note": "Roles and permissions are managed by an administrator under Admin → Roles.",
+      "manageRoles": "Open Roles"
+    },
+    "session": {
+      "title": "Session",
+      "signedInAs": "Signed in as",
+      "lastSignIn": "Last sign-in",
+      "lastSignInUnknown": "Not recorded yet",
+      "signOut": "Sign out"
+    },
+    "tooMany": "Too many attempts — please wait a moment and try again."
   },
   "Admin": {
     "communications": {

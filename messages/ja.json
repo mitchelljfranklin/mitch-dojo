@@ -1762,7 +1762,11 @@
       "title": "アカウントの詳細",
       "description": "あなたの名前とサインインメールアドレス。",
       "name": "名前",
-      "email": "電子メール"
+      "email": "電子メール",
+      "emailHelp": "Changing your email signs you out so you can sign in with the new address.",
+      "emailReadOnly": "Contact an admin to change your email.",
+      "save": "Save profile",
+      "saving": "Saving profile..."
     },
     "password": {
       "title": "パスワード",
@@ -1771,7 +1775,11 @@
       "new": "新しいパスワード",
       "optional": "(オプション)",
       "confirm": "新しいパスワードを確認します",
-      "noLocal": "このアカウントにはローカル パスワードがないため、ここでは何も変更する必要はありません。"
+      "noLocal": "このアカウントにはローカル パスワードがないため、ここでは何も変更する必要はありません。",
+      "hint": "At least 12 characters.",
+      "submit": "Update password",
+      "updating": "Updating...",
+      "updated": "Password updated."
     },
     "saving": "保存中...",
     "save": "変更を保存する",
@@ -1780,7 +1788,24 @@
     "accountNotFound": "アカウントが見つかりません。",
     "invalid": "詳細を確認して、もう一度お試しください。",
     "currentIncorrect": "現在のパスワードが間違っています。",
-    "emailTaken": "このメールはすでに受信されています。"
+    "emailTaken": "このメールはすでに受信されています。",
+    "roleAccess": {
+      "title": "Role & access",
+      "role": "Role",
+      "permissions": "Permissions",
+      "allFeatures": "All features",
+      "permissionCount": "{count, plural, one {# permission} other {# permissions}}",
+      "note": "Roles and permissions are managed by an administrator under Admin → Roles.",
+      "manageRoles": "Open Roles"
+    },
+    "session": {
+      "title": "Session",
+      "signedInAs": "Signed in as",
+      "lastSignIn": "Last sign-in",
+      "lastSignInUnknown": "Not recorded yet",
+      "signOut": "Sign out"
+    },
+    "tooMany": "Too many attempts — please wait a moment and try again."
   },
   "Admin": {
     "communications": {

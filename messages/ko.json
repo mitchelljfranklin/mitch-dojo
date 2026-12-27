@@ -1762,7 +1762,11 @@
       "title": "계정 세부정보",
       "description": "귀하의 이름과 로그인 이메일입니다.",
       "name": "이름",
-      "email": "이메일"
+      "email": "이메일",
+      "emailHelp": "Changing your email signs you out so you can sign in with the new address.",
+      "emailReadOnly": "Contact an admin to change your email.",
+      "save": "Save profile",
+      "saving": "Saving profile..."
     },
     "password": {
       "title": "비밀번호",
@@ -1771,7 +1775,11 @@
       "new": "새 비밀번호",
       "optional": "(선택 과목)",
       "confirm": "새 비밀번호 확인",
-      "noLocal": "이 계정에는 로컬 비밀번호가 없으므로 여기서 변경할 사항이 없습니다."
+      "noLocal": "이 계정에는 로컬 비밀번호가 없으므로 여기서 변경할 사항이 없습니다.",
+      "hint": "At least 12 characters.",
+      "submit": "Update password",
+      "updating": "Updating...",
+      "updated": "Password updated."
     },
     "saving": "절약...",
     "save": "변경사항 저장",
@@ -1780,7 +1788,24 @@
     "accountNotFound": "계정을 찾을 수 없습니다.",
     "invalid": "세부정보를 확인하고 다시 시도하세요.",
     "currentIncorrect": "현재 비밀번호가 올바르지 않습니다.",
-    "emailTaken": "이 이메일은 이미 사용되었습니다."
+    "emailTaken": "이 이메일은 이미 사용되었습니다.",
+    "roleAccess": {
+      "title": "Role & access",
+      "role": "Role",
+      "permissions": "Permissions",
+      "allFeatures": "All features",
+      "permissionCount": "{count, plural, one {# permission} other {# permissions}}",
+      "note": "Roles and permissions are managed by an administrator under Admin → Roles.",
+      "manageRoles": "Open Roles"
+    },
+    "session": {
+      "title": "Session",
+      "signedInAs": "Signed in as",
+      "lastSignIn": "Last sign-in",
+      "lastSignInUnknown": "Not recorded yet",
+      "signOut": "Sign out"
+    },
+    "tooMany": "Too many attempts — please wait a moment and try again."
   },
   "Admin": {
     "communications": {

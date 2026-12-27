@@ -1762,7 +1762,11 @@
       "title": "账户详情",
       "description": "您的姓名和登录电子邮件。",
       "name": "姓名",
-      "email": "电子邮件"
+      "email": "电子邮件",
+      "emailHelp": "Changing your email signs you out so you can sign in with the new address.",
+      "emailReadOnly": "Contact an admin to change your email.",
+      "save": "Save profile",
+      "saving": "Saving profile..."
     },
     "password": {
       "title": "密码",
@@ -1771,7 +1775,11 @@
       "new": "新密码",
       "optional": "（选修的）",
       "confirm": "确认新密码",
-      "noLocal": "该帐户没有本地密码，因此此处无需更改。"
+      "noLocal": "该帐户没有本地密码，因此此处无需更改。",
+      "hint": "At least 12 characters.",
+      "submit": "Update password",
+      "updating": "Updating...",
+      "updated": "Password updated."
     },
     "saving": "保存...",
     "save": "保存更改",
@@ -1780,7 +1788,24 @@
     "accountNotFound": "未找到帐户。",
     "invalid": "检查您的详细信息，然后重试。",
     "currentIncorrect": "当前密码不正确。",
-    "emailTaken": "该电子邮件已被占用。"
+    "emailTaken": "该电子邮件已被占用。",
+    "roleAccess": {
+      "title": "Role & access",
+      "role": "Role",
+      "permissions": "Permissions",
+      "allFeatures": "All features",
+      "permissionCount": "{count, plural, one {# permission} other {# permissions}}",
+      "note": "Roles and permissions are managed by an administrator under Admin → Roles.",
+      "manageRoles": "Open Roles"
+    },
+    "session": {
+      "title": "Session",
+      "signedInAs": "Signed in as",
+      "lastSignIn": "Last sign-in",
+      "lastSignInUnknown": "Not recorded yet",
+      "signOut": "Sign out"
+    },
+    "tooMany": "Too many attempts — please wait a moment and try again."
   },
   "Admin": {
     "communications": {
