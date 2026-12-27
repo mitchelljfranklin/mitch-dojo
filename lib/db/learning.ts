@@ -8,6 +8,12 @@ import {
 } from "@/lib/learning/health";
 import { orderLearningPageOptions } from "@/lib/learning/tree";
 import {
+  assessRulesForRanks,
+  findBlockingAncestor,
+  type BlockingAncestor,
+  type PreviewRuleAssessment,
+} from "@/lib/learning/explain";
+import {
   HIDDEN,
   VISIBLE,
   evaluateLearningRules,
@@ -268,12 +274,35 @@ export async function listDisciplinesWithBelts() {
 
 // Single-dojo scale: these pickers return every active/trial student (names
 // and ids only) and filter in the browser, so nobody silently falls off a cap.
-export async function listPreviewStudents() {
-  return prisma.student.findMany({
-    where: { status: { in: ["ACTIVE", "TRIAL"] } },
-    orderBy: [{ lastName: "asc" }, { firstName: "asc" }],
-    select: { id: true, firstName: true, lastName: true },
-  });
+export async function listPreviewStudents(): Promise<PreviewStudent[]> {
+  const [students, disciplines] = await Promise.all([
+    prisma.student.findMany({
+      where: { status: { in: ["ACTIVE", "TRIAL"] } },
+      orderBy: [{ lastName: "asc" }, { firstName: "asc" }],
+      select: { id: true, firstName: true, lastName: true },
+    }),
+    prisma.discipline.findMany({
+      select: { id: true, name: true },
+      orderBy: { name: "asc" },
+    }),
+  ]);
+  const disciplineNames = new Map(
+    disciplines.map((discipline) => [discipline.id, discipline.name]),
+  );
+  return Promise.all(
+    students.map(async (student) => {
+      const rankMap = await getLearnerRanks(student.id);
+      const ranks: PreviewStudentRank[] = [...rankMap.values()]
+        .filter((rank) => rank.enrolled)
+        .map((rank) => ({
+          disciplineName:
+            disciplineNames.get(rank.disciplineId) ?? rank.disciplineId,
+          beltName: rank.currentBeltName,
+        }))
+        .sort((a, b) => a.disciplineName.localeCompare(b.disciplineName));
+      return { ...student, ranks };
+    }),
+  );
 }
 
 export async function listLearningGrantStudents() {
@@ -372,6 +401,8 @@ export type LearningPageRow = LearningPageSummaryRow & {
 type AccessSnapshot = {
   pages: AccessPageRow[];
   effective: Map<string, LearningAccess>;
+  ranks: Map<string, LearnerRank>;
+  grantedPageIds: Set<string>;
 };
 
 export const getLearningAccessSnapshot = cache(
@@ -432,7 +463,7 @@ export const getLearningAccessSnapshot = cache(
       effective.set(page.id, resolveEffectiveAccess(page.id, pageMap, own));
     }
 
-    return { pages, effective };
+    return { pages, effective, ranks, grantedPageIds };
   },
 );
 
@@ -519,6 +550,55 @@ export async function getLearningPageAccess(
   const snapshot = await getLearningAccessSnapshot(studentId);
   return snapshot.effective.get(pageId) ?? HIDDEN;
 }
+
+export type LearningAccessExplanation = {
+  state: LearningAccess["state"];
+  required: LearningAccess["required"];
+  isDraft: boolean;
+  granted: boolean;
+  rules: PreviewRuleAssessment[];
+  blockingAncestor: BlockingAncestor | null;
+};
+
+export async function getLearningAccessExplanation(
+  studentId: string,
+  pageId: string,
+): Promise<LearningAccessExplanation | null> {
+  const snapshot = await getLearningAccessSnapshot(studentId);
+  const page = snapshot.pages.find((candidate) => candidate.id === pageId);
+  if (!page) return null;
+  const effective = snapshot.effective.get(pageId) ?? HIDDEN;
+  const pageMap = new Map(
+    snapshot.pages.map((candidate) => [
+      candidate.id,
+      {
+        id: candidate.id,
+        parentId: candidate.parentId,
+        title: candidate.title,
+      },
+    ]),
+  );
+  return {
+    state: effective.state,
+    required: effective.required,
+    isDraft: page.status === "DRAFT",
+    granted: snapshot.grantedPageIds.has(pageId),
+    rules: assessRulesForRanks(mapRules(page.rules), snapshot.ranks),
+    blockingAncestor: findBlockingAncestor(pageId, pageMap, snapshot.effective),
+  };
+}
+
+export type PreviewStudentRank = {
+  disciplineName: string;
+  beltName: string | null;
+};
+
+export type PreviewStudent = {
+  id: string;
+  firstName: string;
+  lastName: string;
+  ranks: PreviewStudentRank[];
+};
 
 export type LearningMenuNode = {
   id: string;
