@@ -19,9 +19,8 @@ export async function GET(
   if (!event) {
     return new Response("Grading event not found", { status: 404 });
   }
-  const studentIds = event.students.map((row) => row.student.id);
   const [readiness, brand, labels] = await Promise.all([
-    getGradingEventReadiness(event.disciplineId, studentIds),
+    getGradingEventReadiness(event.id),
     resolvePdfBrand(),
     getGradingPdfLabels(),
   ]);

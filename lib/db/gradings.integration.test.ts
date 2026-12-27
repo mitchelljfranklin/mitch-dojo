@@ -8,6 +8,7 @@ import {
   closeGradingEvent,
   createGradingEvent,
   getGradingEvent,
+  getGradingEventReadiness,
   listGradingEvents,
   listUpcomingGradingEvents,
   markGradingStudentsAbsent,
@@ -121,6 +122,87 @@ describe.skipIf(!hasTestDatabase)("grading events", () => {
     // Re-setting PROMOTED must not create a second award.
     await setGradingOutcome(eventId, studentId, "PROMOTED", null);
     expect(await prisma.studentBelt.count({ where: { studentId } })).toBe(1);
+  });
+
+  it("computes readiness against the event target belt after a promotion", async () => {
+    const readiness = await getGradingEventReadiness(eventId);
+    const row = readiness.get(studentId);
+    expect(row).toBeDefined();
+    // The event target snapshot is White (required 0), not the student's
+    // current next belt Yellow (required 5).
+    expect(row!.nextBeltName).toBe("White");
+    expect(row!.requiredTrainings).toBe(0);
+    expect(row!.isEligible).toBe(true);
+  });
+
+  it("keeps absent candidates on the event target belt", async () => {
+    const whiteBelt = await prisma.beltRangeEntry.findFirstOrThrow({
+      where: { disciplineId, name: "White" },
+      select: { id: true },
+    });
+    const tempEvent = await prisma.gradingEvent.create({
+      data: {
+        disciplineId,
+        name: `Absent readiness ${suffix}`,
+        date: new Date("2026-10-21"),
+        students: {
+          create: [
+            {
+              studentId,
+              targetBeltRangeEntryId: whiteBelt.id,
+              outcome: "ABSENT",
+            },
+          ],
+        },
+      },
+      select: { id: true },
+    });
+    const readiness = await getGradingEventReadiness(tempEvent.id);
+    const row = readiness.get(studentId);
+    expect(row?.nextBeltName).toBe("White");
+    expect(row?.requiredTrainings).toBe(0);
+    expect(row?.isEligible).toBe(true);
+    await prisma.gradingEvent.delete({ where: { id: tempEvent.id } });
+  });
+
+  it("follows the event target belt's requirement change", async () => {
+    const whiteBelt = await prisma.beltRangeEntry.findFirstOrThrow({
+      where: { disciplineId, name: "White" },
+      select: { id: true },
+    });
+    const tempEvent = await prisma.gradingEvent.create({
+      data: {
+        disciplineId,
+        name: `Requirement change ${suffix}`,
+        date: new Date("2026-10-22"),
+        students: {
+          create: [
+            {
+              studentId,
+              targetBeltRangeEntryId: whiteBelt.id,
+              outcome: "PENDING",
+            },
+          ],
+        },
+      },
+      select: { id: true },
+    });
+    try {
+      await prisma.beltRangeEntry.update({
+        where: { id: whiteBelt.id },
+        data: { requiredTrainings: 3 },
+      });
+      const readiness = await getGradingEventReadiness(tempEvent.id);
+      const row = readiness.get(studentId);
+      expect(row?.nextBeltName).toBe("White");
+      expect(row?.requiredTrainings).toBe(3);
+    } finally {
+      await prisma.beltRangeEntry.update({
+        where: { id: whiteBelt.id },
+        data: { requiredTrainings: 0 },
+      });
+      await prisma.gradingEvent.delete({ where: { id: tempEvent.id } });
+    }
   });
 
   it("lists upcoming open grading events", async () => {

@@ -76,9 +76,8 @@ export default async function GradingEventPage({
   if (!event) {
     notFound();
   }
-  const studentIds = event.students.map((row) => row.student.id);
   const [readiness, invites] = await Promise.all([
-    getGradingEventReadiness(event.disciplineId, studentIds),
+    getGradingEventReadiness(event.id),
     getGradingEventInvites(event.id),
   ]);
   const inviteByStudent = new Map(
@@ -350,7 +349,7 @@ export default async function GradingEventPage({
                               })}
                             </span>
                           </div>
-                          {readinessRow ? (
+                          {readinessRow && row.outcome === "PENDING" ? (
                             <div className="flex max-w-xs flex-col gap-1">
                               <ProgressBar
                                 value={progressPercent}

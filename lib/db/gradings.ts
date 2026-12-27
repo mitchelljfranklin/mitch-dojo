@@ -332,16 +332,56 @@ export type GradingCandidateReadiness = {
   trainingsCredit: number;
 };
 
+export type GradingEventTarget = {
+  name: string | null;
+  requiredTrainings: number | null;
+};
+
 export async function getGradingEventReadiness(
-  disciplineId: string,
-  studentIds: string[],
+  disciplineIdOrEventId: string,
+  studentIds?: string[],
+  eventTargets?: Map<string, GradingEventTarget>,
 ): Promise<Map<string, GradingCandidateReadiness>> {
+  let disciplineId = disciplineIdOrEventId;
+  let ids = studentIds;
+  let targets = eventTargets;
+
+  if (!ids) {
+    const event = await prisma.gradingEvent.findUnique({
+      where: { id: disciplineIdOrEventId },
+      select: {
+        disciplineId: true,
+        students: {
+          select: {
+            studentId: true,
+            targetBeltRangeEntry: {
+              select: { name: true, requiredTrainings: true },
+            },
+          },
+        },
+      },
+    });
+    if (!event) return new Map();
+    disciplineId = event.disciplineId;
+    ids = event.students.map((row) => row.studentId);
+    targets = new Map(
+      event.students.map((row) => [
+        row.studentId,
+        {
+          name: row.targetBeltRangeEntry?.name ?? null,
+          requiredTrainings:
+            row.targetBeltRangeEntry?.requiredTrainings ?? null,
+        },
+      ]),
+    );
+  }
+
   const [{ rows }, credits] = await Promise.all([
     getDisciplineProgress(disciplineId),
     prisma.studentDiscipline.findMany({
       where: {
         disciplineId,
-        studentId: { in: studentIds },
+        studentId: { in: ids },
       },
       select: { studentId: true, trainingsCredit: true },
     }),
@@ -351,14 +391,19 @@ export async function getGradingEventReadiness(
   );
   const result = new Map<string, GradingCandidateReadiness>();
   for (const row of rows) {
-    if (!studentIds.includes(row.studentId)) continue;
+    if (!ids.includes(row.studentId)) continue;
+    const target = targets?.get(row.studentId);
+    const requiredTrainings = target
+      ? target.requiredTrainings
+      : row.requiredTrainings;
     result.set(row.studentId, {
       currentBeltName: row.currentBeltName,
       currentBeltColor: row.currentBeltColor,
       trainingsTotal: row.trainingsTotal,
-      requiredTrainings: row.requiredTrainings,
-      nextBeltName: row.nextBeltName,
-      isEligible: row.isEligible,
+      requiredTrainings,
+      nextBeltName: target?.name ?? row.nextBeltName,
+      isEligible:
+        requiredTrainings !== null && row.trainingsTotal >= requiredTrainings,
       trainingsCredit: creditByStudent.get(row.studentId) ?? 0,
     });
   }
