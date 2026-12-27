@@ -330,16 +330,19 @@ export async function setIncidentStatus(
   incidentId: string,
   status: IncidentStatus,
   closingNote?: string | null,
-): Promise<void> {
+): Promise<boolean> {
   const note = closingNote?.trim() || null;
-  await prisma.incident.update({
-    where: { id: incidentId },
+  const expectedStatus: IncidentStatus =
+    status === "CLOSED" ? "OPEN" : "CLOSED";
+  const result = await prisma.incident.updateMany({
+    where: { id: incidentId, status: expectedStatus },
     data: {
       status,
       closedAt: status === "CLOSED" ? new Date() : null,
       closingNote: status === "CLOSED" ? note : null,
     },
   });
+  return result.count === 1;
 }
 
 export async function deleteIncident(incidentId: string): Promise<void> {

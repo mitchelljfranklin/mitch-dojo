@@ -3,21 +3,84 @@ import { expect, test } from "@playwright/test";
 import { prisma } from "@/lib/prisma";
 import { E2E_ADMIN_EMAIL, E2E_ADMIN_PASSWORD } from "./global-setup";
 
+const BOOKER_EMAIL_PREFIXES = [
+  "web-booker-",
+  "sheet-booker-",
+  "quick-booker-",
+  "child-booker-",
+  "pending-booker-",
+] as const;
+
 test.describe("trials", () => {
   test.afterAll(async () => {
-    await prisma.notificationLog
-      .deleteMany({ where: { sentTo: { startsWith: "quick-booker-" } } })
-      .catch(() => undefined);
-    await prisma.student
-      .deleteMany({
+    try {
+      const students = await prisma.student.findMany({
         where: {
           OR: [
-            { email: { startsWith: "quick-booker-" } },
+            ...BOOKER_EMAIL_PREFIXES.map((prefix) => ({
+              email: { startsWith: prefix },
+            })),
+            { guardianEmail: { startsWith: "child-booker-" } },
+            { firstName: "Web", lastName: "Booker" },
+            { firstName: "Sheet", lastName: "Booker" },
             { firstName: "Quick", lastName: "Booker" },
+            { firstName: "Pending", lastName: "Booker" },
+            { firstName: "Kiddo", lastName: { startsWith: "Booker" } },
           ],
         },
-      })
-      .catch(() => undefined);
+        select: { id: true, invoices: { select: { id: true } } },
+      });
+      const studentIds = students.map((student) => student.id);
+      const invoiceIds = students.flatMap((student) =>
+        student.invoices.map((invoice) => invoice.id),
+      );
+
+      await prisma.notificationLog.deleteMany({
+        where: {
+          OR: [
+            ...BOOKER_EMAIL_PREFIXES.map((prefix) => ({
+              sentTo: { startsWith: prefix },
+            })),
+            ...(studentIds.length > 0
+              ? [
+                  {
+                    assessmentId: {
+                      in: studentIds.flatMap((id) => [
+                        `booking:${id}`,
+                        `booking-staff:${id}`,
+                      ]),
+                    },
+                  },
+                ]
+              : []),
+          ],
+        },
+      });
+
+      if (studentIds.length > 0) {
+        await prisma.auditLog.deleteMany({
+          where: {
+            OR: [
+              { entityType: "Student", entityId: { in: studentIds } },
+              { entityType: "Enrollment", entityId: { in: studentIds } },
+              ...(invoiceIds.length > 0
+                ? [
+                    {
+                      entityType: "Invoice",
+                      entityId: { in: invoiceIds },
+                    },
+                  ]
+                : []),
+            ],
+          },
+        });
+        await prisma.student.deleteMany({
+          where: { id: { in: studentIds } },
+        });
+      }
+    } catch {
+      // Best-effort cleanup; never fail teardown.
+    }
     await prisma.$disconnect();
   });
 

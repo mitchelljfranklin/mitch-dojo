@@ -25,6 +25,7 @@ import {
   getHouseholdPortalLinkStates,
   listHouseholdStudentOptions,
   listHouseholds,
+  type HouseholdPortalLinkState,
 } from "@/lib/db/households";
 import {
   getHouseholdsLearnerAccess,
@@ -125,7 +126,9 @@ export default async function HouseholdsPage({
     canViewMemberships
       ? getHouseholdOutstandingBalances(householdIds)
       : Promise.resolve(new Map<string, number>()),
-    getHouseholdPortalLinkStates(householdIds, now),
+    canViewLearnerAccess
+      ? getHouseholdPortalLinkStates(householdIds, now)
+      : Promise.resolve(new Map<string, HouseholdPortalLinkState>()),
     canViewMemberships ? getMembershipsSettings() : Promise.resolve(null),
     canEdit ? listHouseholdStudentOptions() : Promise.resolve([]),
   ]);
@@ -174,7 +177,8 @@ export default async function HouseholdsPage({
     }
     return true;
   });
-  const hasFilters = searchTerm.length > 0 || portalState !== "all";
+  const hasFilters =
+    searchTerm.length > 0 || (canViewLearnerAccess && portalState !== "all");
 
   return (
     <div className="flex flex-col gap-6">
@@ -512,17 +516,19 @@ export default async function HouseholdsPage({
                         })}
                       </span>
                     ) : null}
-                    <span>
-                      {translate("portalLinkLabel")}:{" "}
-                      {portalLink
-                        ? translate(
-                            portalLink.active
-                              ? "portalLinkActive"
-                              : "portalLinkExpired",
-                            { date: formatDay(portalLink.expiresAt) },
-                          )
-                        : translate("portalLinkNever")}
-                    </span>
+                    {canViewLearnerAccess ? (
+                      <span>
+                        {translate("portalLinkLabel")}:{" "}
+                        {portalLink
+                          ? translate(
+                              portalLink.active
+                                ? "portalLinkActive"
+                                : "portalLinkExpired",
+                              { date: formatDay(portalLink.expiresAt) },
+                            )
+                          : translate("portalLinkNever")}
+                      </span>
+                    ) : null}
                   </div>
 
                   {access &&

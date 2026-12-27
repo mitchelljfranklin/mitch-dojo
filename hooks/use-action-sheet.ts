@@ -2,6 +2,18 @@
 
 import { useCallback, useRef, useState } from "react";
 
+function focusMainFallback() {
+  const fallback =
+    document.getElementById("main-content") ??
+    document.querySelector<HTMLElement>("main");
+  if (fallback) {
+    if (!fallback.hasAttribute("tabindex")) {
+      fallback.setAttribute("tabindex", "-1");
+    }
+    fallback.focus({ preventScroll: true });
+  }
+}
+
 function focusElementOrMain(trigger: HTMLButtonElement | null) {
   if (typeof window === "undefined") return;
   window.setTimeout(() => {
@@ -9,16 +21,13 @@ function focusElementOrMain(trigger: HTMLButtonElement | null) {
       trigger.focus();
       if (document.activeElement === trigger) return;
     }
-    const fallback =
-      document.getElementById("main-content") ??
-      document.querySelector<HTMLElement>("main");
-    if (fallback) {
-      if (!fallback.hasAttribute("tabindex")) {
-        fallback.setAttribute("tabindex", "-1");
-      }
-      fallback.focus({ preventScroll: true });
-    }
+    focusMainFallback();
   }, 0);
+}
+
+export function focusMainContent() {
+  if (typeof window === "undefined") return;
+  window.setTimeout(focusMainFallback, 0);
 }
 
 // For manager/list sheets that derive their open state from a selected row

@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect } from "react";
+import { useActionState, useCallback, useEffect } from "react";
 import { useTranslations } from "next-intl";
 import { CheckCircle2, X } from "lucide-react";
 
@@ -22,14 +22,16 @@ import {
   type IncidentCloseState,
 } from "@/lib/actions/incidents";
 import { useActionFeedback } from "@/hooks/use-action-feedback";
-import { useActionSheet } from "@/hooks/use-action-sheet";
+import { focusMainContent, useActionSheet } from "@/hooks/use-action-sheet";
 
 function CloseIncidentForm({
   incidentId,
   onClose,
+  onSaved,
 }: {
   incidentId: string;
   onClose: () => void;
+  onSaved: () => void;
 }) {
   const translate = useTranslations("Incidents.detail.closeSheet");
   const translateCommon = useTranslations("Common");
@@ -41,10 +43,11 @@ function CloseIncidentForm({
   const saved = state?.ok === true;
 
   // The server refresh swaps this sheet's trigger for the Reopen form once
-  // the incident closes; close explicitly so focus returns predictably.
+  // the incident closes; close explicitly and focus main so focus is not lost
+  // when the trigger unmounts.
   useEffect(() => {
-    if (saved) onClose();
-  }, [saved, onClose]);
+    if (saved) onSaved();
+  }, [saved, onSaved]);
 
   return (
     <ActionForm action={formAction} className="flex flex-col gap-4 px-4">
@@ -76,7 +79,7 @@ function CloseIncidentForm({
       ) : null}
       <SheetFooter className="px-0">
         {saved ? (
-          <Button type="button" onClick={onClose}>
+          <Button type="button" onClick={onSaved}>
             <CheckCircle2 aria-hidden="true" className="size-4" />
             {translateCommon("done")}
           </Button>
@@ -109,6 +112,10 @@ export function CloseIncidentSheet({
   const translate = useTranslations("Incidents.detail.closeSheet");
   const translateDetail = useTranslations("Incidents.detail");
   const { open, setOpen, close, onOpenChange, triggerRef } = useActionSheet();
+  const closeAfterSave = useCallback(() => {
+    setOpen(false);
+    focusMainContent();
+  }, [setOpen]);
 
   return (
     <>
@@ -128,6 +135,7 @@ export function CloseIncidentSheet({
             key={open ? "open" : "closed"}
             incidentId={incidentId}
             onClose={close}
+            onSaved={closeAfterSave}
           />
         </SheetContent>
       </Sheet>

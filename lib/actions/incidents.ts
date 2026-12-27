@@ -126,13 +126,16 @@ export async function setIncidentStatusAction(
   // as a defensive fallback that validates the note and only transitions from
   // the expected state so a crafted/repeated POST is a safe no-op.
   if (status === "CLOSED") {
-    const existing = await getIncidentDetail(incidentId);
-    if (!existing || existing.status === "CLOSED") return;
     const parsed = incidentCloseSchema.safeParse({
       closingNote: getField(formData, "closingNote"),
     });
     if (!parsed.success) return;
-    await setIncidentStatus(incidentId, "CLOSED", parsed.data.closingNote);
+    const applied = await setIncidentStatus(
+      incidentId,
+      "CLOSED",
+      parsed.data.closingNote,
+    );
+    if (!applied) return;
     const user = await getCurrentUser();
     if (user) {
       await logAudit(
@@ -144,9 +147,8 @@ export async function setIncidentStatusAction(
       );
     }
   } else {
-    const existing = await getIncidentDetail(incidentId);
-    if (!existing || existing.status !== "CLOSED") return;
-    await setIncidentStatus(incidentId, "OPEN");
+    const applied = await setIncidentStatus(incidentId, "OPEN");
+    if (!applied) return;
     const user = await getCurrentUser();
     if (user) {
       await logAudit(
@@ -189,7 +191,14 @@ export async function closeIncidentAction(
     return { ok: false, message: translate("noteRequired") };
   }
 
-  await setIncidentStatus(incidentId, "CLOSED", parsed.data.closingNote);
+  const applied = await setIncidentStatus(
+    incidentId,
+    "CLOSED",
+    parsed.data.closingNote,
+  );
+  if (!applied) {
+    return { ok: false, message: translate("alreadyClosed") };
+  }
   await logAudit(
     actor.id,
     AUDIT_ACTIONS.CLOSE_INCIDENT,

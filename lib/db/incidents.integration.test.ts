@@ -178,7 +178,12 @@ describe.skipIf(!hasTestDatabase)("incidents", () => {
   });
 
   it("closes with a closing note, reopens, counts, and filters", async () => {
-    await setIncidentStatus(incidentId, "CLOSED", "Follow-up complete");
+    expect(
+      await setIncidentStatus(incidentId, "CLOSED", "Follow-up complete"),
+    ).toBe(true);
+    expect(
+      await setIncidentStatus(incidentId, "CLOSED", "Should not overwrite"),
+    ).toBe(false);
     let detail = await getIncidentDetail(incidentId);
     expect(detail?.status).toBe("CLOSED");
     expect(detail?.closedAt).not.toBeNull();
@@ -194,7 +199,8 @@ describe.skipIf(!hasTestDatabase)("incidents", () => {
     expect(open.some((row) => row.id === incidentId)).toBe(false);
 
     const openCountBefore = await countOpenIncidents();
-    await setIncidentStatus(incidentId, "OPEN");
+    expect(await setIncidentStatus(incidentId, "OPEN")).toBe(true);
+    expect(await setIncidentStatus(incidentId, "OPEN")).toBe(false);
     detail = await getIncidentDetail(incidentId);
     expect(detail?.status).toBe("OPEN");
     expect(detail?.closedAt).toBeNull();

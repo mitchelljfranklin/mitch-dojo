@@ -11,7 +11,7 @@ Under **Admin → Verifications** (`settings:manage`) add a **type** for each cr
 | **Name** | What it's called in your jurisdiction, e.g. "Working with Children Check" |
 | **Description** | Optional helper text |
 | **Default validity (months)** | Optional; quick reference when recording |
-| **Required for all trainers** | Counts towards "missing" for every trainer |
+| **Required for all trainers** | Counts towards "missing" for every active trainer when the type is active (inactive trainers and disabled types are excluded from readiness) |
 | **Records should carry an expiry date** | Reminder hint |
 | **Active** | Inactive types are hidden from trainer records |
 | **Sort order** | Lower numbers appear first in the types table and trainer forms (new types are appended automatically) |

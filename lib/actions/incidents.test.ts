@@ -60,7 +60,7 @@ beforeEach(() => {
   mocks.requirePermission.mockResolvedValue({ id: "staff-1" });
   mocks.getCurrentUser.mockResolvedValue({ id: "staff-1" });
   mocks.logAudit.mockResolvedValue(undefined);
-  mocks.setIncidentStatus.mockResolvedValue(undefined);
+  mocks.setIncidentStatus.mockResolvedValue(true);
 });
 
 describe("setIncidentStatusAction", () => {
@@ -83,21 +83,20 @@ describe("setIncidentStatusAction", () => {
     expect(mocks.logAudit).not.toHaveBeenCalled();
   });
 
-  it("does not close a missing or already-closed incident", async () => {
-    mocks.getIncidentDetail.mockResolvedValueOnce(null);
+  it("does not log when the conditional close does not apply", async () => {
+    mocks.setIncidentStatus.mockResolvedValueOnce(false);
     await setIncidentStatusAction(
       form({ incidentId: "inc-1", status: "CLOSED", closingNote: "Done" }),
     );
-    mocks.getIncidentDetail.mockResolvedValueOnce(closedIncident);
-    await setIncidentStatusAction(
-      form({ incidentId: "inc-1", status: "CLOSED", closingNote: "Done" }),
+    expect(mocks.setIncidentStatus).toHaveBeenCalledWith(
+      "inc-1",
+      "CLOSED",
+      "Done",
     );
-    expect(mocks.setIncidentStatus).not.toHaveBeenCalled();
     expect(mocks.logAudit).not.toHaveBeenCalled();
   });
 
   it("validates and closes an open incident defensively", async () => {
-    mocks.getIncidentDetail.mockResolvedValue(openIncident);
     await setIncidentStatusAction(
       form({ incidentId: "inc-1", status: "CLOSED", closingNote: "Done" }),
     );
@@ -115,18 +114,18 @@ describe("setIncidentStatusAction", () => {
     );
   });
 
-  it("reopens only a closed incident and logs the transition", async () => {
-    mocks.getIncidentDetail.mockResolvedValueOnce(openIncident);
-    await setIncidentStatusAction(
-      form({ incidentId: "inc-1", status: "OPEN" }),
-    );
-    expect(mocks.setIncidentStatus).not.toHaveBeenCalled();
-
-    mocks.getIncidentDetail.mockResolvedValueOnce(closedIncident);
+  it("reopens only when the conditional reopen applies and logs the transition", async () => {
+    mocks.setIncidentStatus.mockResolvedValueOnce(false);
     await setIncidentStatusAction(
       form({ incidentId: "inc-1", status: "OPEN" }),
     );
     expect(mocks.setIncidentStatus).toHaveBeenCalledWith("inc-1", "OPEN");
+    expect(mocks.logAudit).not.toHaveBeenCalled();
+
+    mocks.setIncidentStatus.mockResolvedValueOnce(true);
+    await setIncidentStatusAction(
+      form({ incidentId: "inc-1", status: "OPEN" }),
+    );
     expect(mocks.logAudit).toHaveBeenCalledWith(
       "staff-1",
       "REOPEN_INCIDENT",
@@ -182,5 +181,35 @@ describe("closeIncidentAction", () => {
       "inc-1",
       { status: "CLOSED", closingNote: "Follow-up done" },
     );
+  });
+
+  it("does not duplicate the audit entry when a concurrent close wins", async () => {
+    mocks.getIncidentDetail.mockResolvedValue(openIncident);
+    mocks.setIncidentStatus.mockResolvedValueOnce(false);
+    const result = await closeIncidentAction(
+      undefined,
+      form({ incidentId: "inc-1", closingNote: "Second note" }),
+    );
+    expect(result).toEqual({ ok: false, message: "alreadyClosed" });
+    expect(mocks.logAudit).not.toHaveBeenCalled();
+  });
+
+  it("returns alreadyClosed on a repeat close after the first succeeds", async () => {
+    mocks.getIncidentDetail.mockResolvedValueOnce(openIncident);
+    const first = await closeIncidentAction(
+      undefined,
+      form({ incidentId: "inc-1", closingNote: "Done" }),
+    );
+    expect(first).toEqual({ ok: true, message: "closed" });
+    expect(mocks.logAudit).toHaveBeenCalledTimes(1);
+
+    mocks.getIncidentDetail.mockResolvedValueOnce(closedIncident);
+    const repeat = await closeIncidentAction(
+      undefined,
+      form({ incidentId: "inc-1", closingNote: "Overwrite" }),
+    );
+    expect(repeat).toEqual({ ok: false, message: "alreadyClosed" });
+    expect(mocks.setIncidentStatus).toHaveBeenCalledTimes(1);
+    expect(mocks.logAudit).toHaveBeenCalledTimes(1);
   });
 });
