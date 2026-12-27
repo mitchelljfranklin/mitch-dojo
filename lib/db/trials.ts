@@ -1,3 +1,5 @@
+import type { Prisma } from "../../prisma/generated/prisma/client";
+
 import { prisma } from "@/lib/prisma";
 import {
   TRAINED_STATUSES,
@@ -181,8 +183,10 @@ export function getFollowUpDueTrials(
 export async function setTrialStage(
   studentId: string,
   stage: TrialStageValue,
+  tx?: Prisma.TransactionClient,
 ): Promise<void> {
-  const student = await prisma.student.findUnique({
+  const db = tx ?? prisma;
+  const student = await db.student.findUnique({
     where: { id: studentId },
     select: { status: true, trialStage: true, firstName: true },
   });
@@ -196,7 +200,7 @@ export async function setTrialStage(
   }
 
   if (stage === "CONVERTED") {
-    await prisma.student.update({
+    await db.student.update({
       where: { id: studentId },
       data: {
         status: "ACTIVE",
@@ -208,14 +212,14 @@ export async function setTrialStage(
   }
 
   if (stage === "LOST") {
-    await prisma.student.update({
+    await db.student.update({
       where: { id: studentId },
       data: { status: "INACTIVE", trialStage: "LOST" },
     });
     return;
   }
 
-  await prisma.student.update({
+  await db.student.update({
     where: { id: studentId },
     data: { status: "TRIAL", trialStage: stage, convertedAt: null },
   });

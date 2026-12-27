@@ -2,11 +2,13 @@ import { Prisma } from "../../prisma/generated/prisma/client";
 
 import { prisma } from "@/lib/prisma";
 import { addBillingDays, advanceBillingCycle } from "@/lib/billing-schedule";
+import { localCalendarDateUtcStart } from "@/lib/calendar-date";
 import { getMembershipsSettings } from "@/lib/settings";
 import {
   TRAINED_STATUSES,
   type AttendanceStatusValue,
 } from "@/lib/schemas/attendance";
+import { MAX_INVOICE_INT_CENTS } from "@/lib/schemas/membership";
 import {
   countOverdueDays,
   daysUntilDate,
@@ -19,14 +21,8 @@ type PaymentMethodValue = "CASH" | "BANK_TRANSFER" | "CARD_TERMINAL" | "OTHER";
 
 // ---- date helpers -------------------------------------------------------
 
-function utcMidnightOf(date: Date): Date {
-  return new Date(
-    Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()),
-  );
-}
-
 export function startOfToday(now: Date = new Date()): Date {
-  return utcMidnightOf(now);
+  return localCalendarDateUtcStart(now);
 }
 
 export function addDays(date: Date, days: number): Date {
@@ -330,20 +326,24 @@ export async function deleteMembershipPlan(planId: string): Promise<void> {
 
 // ---- enrollments --------------------------------------------------------
 
-export async function enrollStudent(input: {
-  studentId: string;
-  planId: string;
-  startDate: Date;
-  nextInvoiceDate?: Date | null;
-}): Promise<{ outcome: "created" | "already_enrolled" }> {
-  const plan = await prisma.membershipPlan.findUnique({
+export async function enrollStudent(
+  input: {
+    studentId: string;
+    planId: string;
+    startDate: Date;
+    nextInvoiceDate?: Date | null;
+  },
+  tx?: Prisma.TransactionClient,
+): Promise<{ outcome: "created" | "already_enrolled" }> {
+  const db = tx ?? prisma;
+  const plan = await db.membershipPlan.findUnique({
     where: { id: input.planId },
   });
   if (!plan || !plan.isActive) {
     throw new Error("That plan no longer exists or is inactive.");
   }
 
-  const existing = await prisma.enrollment.findFirst({
+  const existing = await db.enrollment.findFirst({
     where: { studentId: input.studentId, planId: plan.id, status: "ACTIVE" },
     select: { id: true },
   });
@@ -351,7 +351,7 @@ export async function enrollStudent(input: {
     return { outcome: "already_enrolled" };
   }
 
-  await prisma.enrollment.create({
+  await db.enrollment.create({
     data: {
       studentId: input.studentId,
       planId: plan.id,
@@ -454,8 +454,10 @@ function isUniqueConstraintError(error: unknown): boolean {
   );
 }
 
-async function nextInvoiceNumber(): Promise<number> {
-  const aggregate = await prisma.invoice.aggregate({
+async function nextInvoiceNumber(
+  client: Prisma.TransactionClient | typeof prisma = prisma,
+): Promise<number> {
+  const aggregate = await client.invoice.aggregate({
     _max: { number: true },
   });
   return (aggregate._max.number ?? 0) + 1;
@@ -465,7 +467,7 @@ async function nextInvoiceNumber(): Promise<number> {
 // number when the collision is on the `number` unique index; any other unique
 // conflict (e.g. enrollmentId+issueDate) propagates so callers can treat it as
 // "already invoiced".
-function isInvoiceNumberConflict(error: unknown): boolean {
+export function isInvoiceNumberConflict(error: unknown): boolean {
   if (!(error instanceof Prisma.PrismaClientKnownRequestError)) return false;
   if (error.code !== "P2002") return false;
   const target = error.meta?.target;
@@ -479,7 +481,13 @@ function isInvoiceNumberConflict(error: unknown): boolean {
 
 async function createInvoiceWithNumberRetry<T>(
   build: (number: number) => Promise<T>,
+  tx?: Prisma.TransactionClient,
 ): Promise<T> {
+  if (tx) {
+    // Inside an outer transaction a unique violation aborts the transaction,
+    // so the caller retries the whole transaction with a fresh number.
+    return build(await nextInvoiceNumber(tx));
+  }
   const MAX_ATTEMPTS = 5;
   for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
     const number = await nextInvoiceNumber();
@@ -534,13 +542,17 @@ export type CreateInvoiceInput = {
   createdById?: string | null;
 };
 
-export async function createInvoice(input: CreateInvoiceInput) {
+export async function createInvoice(
+  input: CreateInvoiceInput,
+  tx?: Prisma.TransactionClient,
+) {
+  const db = tx ?? prisma;
   let lineItems = input.items?.filter((item) => item.quantity > 0) ?? [];
   if (lineItems.length === 0) {
     if (!input.planId) {
       throw new Error("Add at least one line item.");
     }
-    const plan = await prisma.membershipPlan.findUnique({
+    const plan = await db.membershipPlan.findUnique({
       where: { id: input.planId },
     });
     if (!plan) {
@@ -561,30 +573,41 @@ export async function createInvoice(input: CreateInvoiceInput) {
     0,
   );
   const taxCents = Math.round(subtotalCents * (taxRatePercent / 100));
+  if (
+    !Number.isSafeInteger(subtotalCents) ||
+    !Number.isSafeInteger(taxCents) ||
+    subtotalCents + taxCents > MAX_INVOICE_INT_CENTS ||
+    subtotalCents > MAX_INVOICE_INT_CENTS ||
+    taxCents > MAX_INVOICE_INT_CENTS
+  ) {
+    throw new Error("Invoice amount exceeds the supported limit.");
+  }
 
-  return createInvoiceWithNumberRetry((number) =>
-    prisma.invoice.create({
-      data: {
-        number,
-        studentId: input.studentId,
-        enrollmentId: input.enrollmentId ?? null,
-        locationId: input.locationId ?? null,
-        status: "OPEN",
-        issueDate: input.issueDate,
-        dueDate: input.dueDate,
-        taxCents,
-        taxLabel: taxCents > 0 ? label : null,
-        notes: input.notes,
-        createdById: input.createdById ?? null,
-        items: {
-          create: lineItems.map((item) => ({
-            description: item.description,
-            quantity: item.quantity,
-            unitPriceCents: item.unitPriceCents,
-          })),
+  return createInvoiceWithNumberRetry(
+    (number) =>
+      db.invoice.create({
+        data: {
+          number,
+          studentId: input.studentId,
+          enrollmentId: input.enrollmentId ?? null,
+          locationId: input.locationId ?? null,
+          status: "OPEN",
+          issueDate: input.issueDate,
+          dueDate: input.dueDate,
+          taxCents,
+          taxLabel: taxCents > 0 ? label : null,
+          notes: input.notes,
+          createdById: input.createdById ?? null,
+          items: {
+            create: lineItems.map((item) => ({
+              description: item.description,
+              quantity: item.quantity,
+              unitPriceCents: item.unitPriceCents,
+            })),
+          },
         },
-      },
-    }),
+      }),
+    tx,
   );
 }
 
@@ -902,7 +925,9 @@ export async function recordBulkPayments(input: {
   skipped: number;
   recordedInvoiceIds: string[];
 }> {
-  const uniqueInvoiceIds = [...new Set(input.invoiceIds)];
+  // Deterministic lock order (sorted ids) prevents deadlocks when two bulk
+  // payments contain the same invoices in a different order.
+  const uniqueInvoiceIds = [...new Set(input.invoiceIds)].sort();
   return prisma.$transaction(async (tx) => {
     const recordedInvoiceIds: string[] = [];
     for (const invoiceId of uniqueInvoiceIds) {

@@ -11,7 +11,11 @@ import {
   setTrialStage,
   type TrialStageValue,
 } from "@/lib/db/trials";
-import { createInvoice, enrollStudent } from "@/lib/db/memberships";
+import {
+  createInvoice,
+  enrollStudent,
+  isInvoiceNumberConflict,
+} from "@/lib/db/memberships";
 import { getMembershipsSettings } from "@/lib/settings";
 import { logAudit, AUDIT_ACTIONS } from "@/lib/db/audit";
 import { getField } from "@/lib/utils";
@@ -128,98 +132,157 @@ export async function convertTrialAction(
     return { ok: false, message: translate("invalidDate") };
   }
 
-  let result: ConvertTrialResult = {
-    studentId,
-    studentStatus: "ACTIVE",
-    trialStage: "CONVERTED",
-    enrollment: null,
-    invoice: null,
-  };
+  type ConversionOutcome =
+    | { kind: "invalid" }
+    | {
+        kind: "converted";
+        fromStage: string;
+        enrollmentName: string | null;
+        enrollmentCreated: boolean;
+        invoice: {
+          id: string;
+          number: number;
+          totalCents: number;
+          status: string;
+        } | null;
+      };
 
-  if (usePlan && plan && startDate) {
-    try {
-      const settings = await getMembershipsSettings();
-      const period = plan.billingPeriod ?? "MONTHLY";
-      const nextCycleDate =
-        plan.planType === "RECURRING"
-          ? advanceBillingCycle(startDate, period)
-          : null;
-      const enrollments = await enrollStudent({
-        studentId,
-        planId,
-        startDate,
-        nextInvoiceDate: createInvoiceNow ? nextCycleDate : undefined,
+  const runConversion = (): Promise<ConversionOutcome> =>
+    prisma.$transaction(async (tx): Promise<ConversionOutcome> => {
+      // Serialise concurrent conversion submits for the same student.
+      await tx.$queryRaw`SELECT "id" FROM "students" WHERE "id" = ${studentId} FOR UPDATE`;
+      const lockedStudent = await tx.student.findUnique({
+        where: { id: studentId },
+        select: { trialStage: true },
       });
-      if (enrollments.outcome === "created") {
-        await logAudit(
-          user.id,
-          AUDIT_ACTIONS.CREATE_ENROLLMENT,
-          "Enrollment",
-          studentId,
-        );
+      if (
+        !lockedStudent?.trialStage ||
+        !canTransition(lockedStudent.trialStage, "CONVERTED")
+      ) {
+        return { kind: "invalid" };
       }
-      result = {
-        ...result,
-        enrollment: { planName: plan.name, status: "ACTIVE" },
-      };
-      if (createInvoiceNow && enrollments.outcome === "created") {
-        const enrollment = await prisma.enrollment.findFirst({
-          where: { studentId, planId, status: "ACTIVE" },
-          select: { id: true },
-          orderBy: { startDate: "desc" },
-        });
-        const invoice = await createInvoice({
-          studentId,
-          planId,
-          enrollmentId: enrollment?.id,
-          issueDate: startDate,
-          dueDate: addBillingDays(startDate, settings.invoiceDueDays),
-          notes: "First invoice — created on trial conversion.",
-          createdById: user.id,
-        });
-        await logAudit(
-          user.id,
-          AUDIT_ACTIONS.CREATE_INVOICE,
-          "Invoice",
-          invoice.id,
-        );
-        const taxCents = Math.round(
-          plan.priceCents * (settings.taxRatePercent / 100),
-        );
-        result = {
-          ...result,
-          invoice: {
-            id: invoice.id,
-            number: invoice.number,
-            totalCents: plan.priceCents + taxCents,
-            status: invoice.status,
+
+      let enrollmentName: string | null = null;
+      let enrollmentCreated = false;
+      let invoice: {
+        id: string;
+        number: number;
+        totalCents: number;
+        status: string;
+      } | null = null;
+
+      if (usePlan && plan && startDate) {
+        const settings = await getMembershipsSettings();
+        const period = plan.billingPeriod ?? "MONTHLY";
+        const nextCycleDate =
+          plan.planType === "RECURRING"
+            ? advanceBillingCycle(startDate, period)
+            : null;
+        const enrollments = await enrollStudent(
+          {
+            studentId,
+            planId,
+            startDate,
+            nextInvoiceDate: createInvoiceNow ? nextCycleDate : undefined,
           },
-        };
+          tx,
+        );
+        enrollmentName = plan.name;
+        enrollmentCreated = enrollments.outcome === "created";
+        if (createInvoiceNow && enrollments.outcome === "created") {
+          const enrollment = await tx.enrollment.findFirst({
+            where: { studentId, planId, status: "ACTIVE" },
+            select: { id: true },
+            orderBy: { startDate: "desc" },
+          });
+          const createdInvoice = await createInvoice(
+            {
+              studentId,
+              planId,
+              enrollmentId: enrollment?.id,
+              issueDate: startDate,
+              dueDate: addBillingDays(startDate, settings.invoiceDueDays),
+              notes: "First invoice — created on trial conversion.",
+              createdById: user.id,
+            },
+            tx,
+          );
+          const taxCents = Math.round(
+            plan.priceCents * (settings.taxRatePercent / 100),
+          );
+          invoice = {
+            id: createdInvoice.id,
+            number: createdInvoice.number,
+            totalCents: plan.priceCents + taxCents,
+            status: createdInvoice.status,
+          };
+        }
       }
-    } catch {
-      await setTrialStage(studentId, "CONVERTED");
-      await logAudit(
-        user.id,
-        AUDIT_ACTIONS.UPDATE_TRIAL_STAGE,
-        "Student",
-        studentId,
-        { from: current.trialStage, to: "CONVERTED" },
-      );
+
+      await setTrialStage(studentId, "CONVERTED", tx);
       return {
-        ok: false,
-        message: translate("partial"),
+        kind: "converted",
+        fromStage: lockedStudent.trialStage,
+        enrollmentName,
+        enrollmentCreated,
+        invoice,
       };
+    });
+
+  let outcome: ConversionOutcome | null = null;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      outcome = await runConversion();
+      break;
+    } catch (error: unknown) {
+      // Enrollment + invoice + stage flip are one transaction: a unique
+      // invoice-number collision retries the whole transaction, and any
+      // other failure rolls everything back instead of leaving a partial
+      // conversion behind.
+      if (isInvoiceNumberConflict(error)) continue;
+      return { ok: false, message: translate("conversionFailed") };
     }
   }
+  if (!outcome) {
+    return { ok: false, message: translate("conversionFailed") };
+  }
+  if (outcome.kind === "invalid") {
+    return { ok: false, message: translate("invalid") };
+  }
 
-  await setTrialStage(studentId, "CONVERTED");
+  if (outcome.enrollmentCreated && outcome.enrollmentName) {
+    await logAudit(
+      user.id,
+      AUDIT_ACTIONS.CREATE_ENROLLMENT,
+      "Enrollment",
+      studentId,
+    );
+  }
+  if (outcome.invoice) {
+    await logAudit(
+      user.id,
+      AUDIT_ACTIONS.CREATE_INVOICE,
+      "Invoice",
+      outcome.invoice.id,
+    );
+  }
   await logAudit(
     user.id,
     AUDIT_ACTIONS.UPDATE_TRIAL_STAGE,
     "Student",
     studentId,
-    { from: current.trialStage, to: "CONVERTED" },
+    { from: outcome.fromStage, to: "CONVERTED" },
   );
+
+  const result: ConvertTrialResult = {
+    studentId,
+    studentStatus: "ACTIVE",
+    trialStage: "CONVERTED",
+    enrollment: outcome.enrollmentName
+      ? { planName: outcome.enrollmentName, status: "ACTIVE" }
+      : null,
+    invoice: outcome.invoice,
+  };
 
   return {
     ok: true,
