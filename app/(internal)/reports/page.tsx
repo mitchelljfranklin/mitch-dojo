@@ -1,15 +1,9 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { getFormatter, getTranslations } from "next-intl/server";
+import { FileBarChart } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import {
   Table,
   TableBody,
@@ -18,6 +12,10 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { PageHeader } from "@/components/page-header";
+import { SectionCard } from "@/components/section-card";
+import { TableFrame } from "@/components/data-table-shell";
+import { EmptyState } from "@/components/empty-state";
 import { requirePermission } from "@/lib/auth";
 import { PERMISSIONS } from "@/lib/permissions";
 import { getMembershipsSettings } from "@/lib/settings";
@@ -57,40 +55,43 @@ export default async function ReportsPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">
-          {translate("title")}
-        </h1>
-        <p className="text-muted-foreground text-sm">{translate("subtitle")}</p>
-      </div>
+      <PageHeader
+        icon={FileBarChart}
+        title={translate("title")}
+        description={translate("subtitle")}
+      />
 
-      <Card>
-        <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
-          <div>
-            <CardTitle>{translate("attendance.title")}</CardTitle>
-            <CardDescription>
-              {translate("attendance.description", {
-                days: ATTENDANCE_WINDOW_DAYS,
-              })}{" "}
-              {attendance.averageRatePercent !== null
-                ? translate("attendance.average", {
-                    percent: formatPercent(attendance.averageRatePercent / 100),
-                  })
-                : ""}
-            </CardDescription>
-          </div>
+      <SectionCard
+        title={translate("attendance.title")}
+        description={
+          <>
+            {translate("attendance.description", {
+              days: ATTENDANCE_WINDOW_DAYS,
+            })}{" "}
+            {attendance.averageRatePercent !== null
+              ? translate("attendance.average", {
+                  percent: formatPercent(attendance.averageRatePercent / 100),
+                })
+              : ""}
+          </>
+        }
+        actions={
           <Button asChild variant="outline" size="sm">
             <a href="/api/reports/attendance-rates" download>
               {translate("exportCsv")}
             </a>
           </Button>
-        </CardHeader>
-        <CardContent>
-          {attendance.rows.length === 0 ? (
-            <p className="text-muted-foreground text-sm">
-              {translate("attendance.empty")}
-            </p>
-          ) : (
+        }
+      >
+        {attendance.rows.length === 0 ? (
+          <EmptyState
+            icon="reports"
+            title={translate("attendance.empty")}
+            description=""
+            compact
+          />
+        ) : (
+          <TableFrame>
             <Table>
               <TableHeader>
                 <TableRow>
@@ -128,61 +129,55 @@ export default async function ReportsPage() {
                 ))}
               </TableBody>
             </Table>
-          )}
-        </CardContent>
-      </Card>
+          </TableFrame>
+        )}
+      </SectionCard>
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <Card>
-          <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
-            <div>
-              <CardTitle>{translate("birthdays.title")}</CardTitle>
-              <CardDescription>
-                {translate("birthdays.description")}
-              </CardDescription>
-            </div>
+        <SectionCard
+          title={translate("birthdays.title")}
+          description={translate("birthdays.description")}
+          actions={
             <Button asChild variant="outline" size="sm">
               <a href="/api/reports/celebrations?variant=birthdays" download>
                 {translate("exportCsv")}
               </a>
             </Button>
-          </CardHeader>
-          <CardContent>
-            {celebrations.birthdays.length === 0 ? (
-              <p className="text-muted-foreground text-sm">
-                {translate("birthdays.empty")}
-              </p>
-            ) : (
-              <ul className="flex flex-col gap-2 text-sm">
-                {celebrations.birthdays.map((row) => (
-                  <li key={row.studentId} className="flex justify-between">
-                    <Link
-                      href={`/students/${row.studentId}`}
-                      className="hover:underline"
-                    >
-                      {row.name}
-                    </Link>
-                    <span className="text-muted-foreground">
-                      {translate("birthdays.day", {
-                        day: row.day,
-                        years: row.years,
-                      })}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </CardContent>
-        </Card>
+          }
+        >
+          {celebrations.birthdays.length === 0 ? (
+            <EmptyState
+              icon="reports"
+              title={translate("birthdays.empty")}
+              description=""
+              compact
+            />
+          ) : (
+            <ul className="flex flex-col gap-2 text-sm">
+              {celebrations.birthdays.map((row) => (
+                <li key={row.studentId} className="flex justify-between">
+                  <Link
+                    href={`/students/${row.studentId}`}
+                    className="hover:underline"
+                  >
+                    {row.name}
+                  </Link>
+                  <span className="text-muted-foreground">
+                    {translate("birthdays.day", {
+                      day: row.day,
+                      years: row.years,
+                    })}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </SectionCard>
 
-        <Card>
-          <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
-            <div>
-              <CardTitle>{translate("anniversaries.title")}</CardTitle>
-              <CardDescription>
-                {translate("anniversaries.description")}
-              </CardDescription>
-            </div>
+        <SectionCard
+          title={translate("anniversaries.title")}
+          description={translate("anniversaries.description")}
+          actions={
             <Button asChild variant="outline" size="sm">
               <a
                 href="/api/reports/celebrations?variant=anniversaries"
@@ -191,54 +186,53 @@ export default async function ReportsPage() {
                 {translate("exportCsv")}
               </a>
             </Button>
-          </CardHeader>
-          <CardContent>
-            {celebrations.anniversaries.length === 0 ? (
-              <p className="text-muted-foreground text-sm">
-                {translate("anniversaries.empty")}
-              </p>
-            ) : (
-              <ul className="flex flex-col gap-2 text-sm">
-                {celebrations.anniversaries.map((row) => (
-                  <li key={row.studentId} className="flex justify-between">
-                    <Link
-                      href={`/students/${row.studentId}`}
-                      className="hover:underline"
-                    >
-                      {row.name}
-                    </Link>
-                    <span className="text-muted-foreground">
-                      {translate("anniversaries.day", {
-                        day: row.day,
-                        years: row.years,
-                      })}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </CardContent>
-        </Card>
+          }
+        >
+          {celebrations.anniversaries.length === 0 ? (
+            <EmptyState
+              icon="reports"
+              title={translate("anniversaries.empty")}
+              description=""
+              compact
+            />
+          ) : (
+            <ul className="flex flex-col gap-2 text-sm">
+              {celebrations.anniversaries.map((row) => (
+                <li key={row.studentId} className="flex justify-between">
+                  <Link
+                    href={`/students/${row.studentId}`}
+                    className="hover:underline"
+                  >
+                    {row.name}
+                  </Link>
+                  <span className="text-muted-foreground">
+                    {translate("anniversaries.day", {
+                      day: row.day,
+                      years: row.years,
+                    })}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </SectionCard>
       </div>
 
-      <Card>
-        <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
-          <div>
-            <CardTitle>{translate("revenue.title")}</CardTitle>
-            <CardDescription>
-              {translate("revenue.description", {
-                months: REVENUE_WINDOW_MONTHS,
-                total: formatMoney(revenue.totalCollectedCents),
-              })}
-            </CardDescription>
-          </div>
+      <SectionCard
+        title={translate("revenue.title")}
+        description={translate("revenue.description", {
+          months: REVENUE_WINDOW_MONTHS,
+          total: formatMoney(revenue.totalCollectedCents),
+        })}
+        actions={
           <Button asChild variant="outline" size="sm">
             <a href="/api/reports/revenue" download>
               {translate("exportCsv")}
             </a>
           </Button>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-6">
+        }
+      >
+        <div className="flex flex-col gap-6">
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="rounded-md border p-4">
               <p className="text-muted-foreground text-xs">
@@ -274,32 +268,34 @@ export default async function ReportsPage() {
                 {translate("revenue.noPayments")}
               </p>
             ) : (
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>{translate("revenue.plan")}</TableHead>
-                    <TableHead className="text-right">
-                      {translate("revenue.payments")}
-                    </TableHead>
-                    <TableHead className="text-right">
-                      {translate("revenue.collected")}
-                    </TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {revenue.byPlan.map((row) => (
-                    <TableRow key={row.planId ?? "other"}>
-                      <TableCell>{row.planName}</TableCell>
-                      <TableCell className="text-right">
-                        {row.payments}
-                      </TableCell>
-                      <TableCell className="text-right">
-                        {formatMoney(row.collectedCents)}
-                      </TableCell>
+              <TableFrame>
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>{translate("revenue.plan")}</TableHead>
+                      <TableHead className="text-right">
+                        {translate("revenue.payments")}
+                      </TableHead>
+                      <TableHead className="text-right">
+                        {translate("revenue.collected")}
+                      </TableHead>
                     </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
+                  </TableHeader>
+                  <TableBody>
+                    {revenue.byPlan.map((row) => (
+                      <TableRow key={row.planId ?? "other"}>
+                        <TableCell>{row.planName}</TableCell>
+                        <TableCell className="text-right">
+                          {row.payments}
+                        </TableCell>
+                        <TableCell className="text-right">
+                          {formatMoney(row.collectedCents)}
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </TableFrame>
             )}
           </div>
 
@@ -308,44 +304,46 @@ export default async function ReportsPage() {
               <h3 className="mb-2 text-sm font-medium">
                 {translate("revenue.recurringByPlan")}
               </h3>
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>{translate("revenue.plan")}</TableHead>
-                    <TableHead>{translate("revenue.billing")}</TableHead>
-                    <TableHead className="text-right">
-                      {translate("revenue.enrollments")}
-                    </TableHead>
-                    <TableHead className="text-right">
-                      {translate("revenue.monthly")}
-                    </TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {revenue.recurring.byPlan.map((row) => (
-                    <TableRow key={row.planId}>
-                      <TableCell>{row.planName}</TableCell>
-                      <TableCell>
-                        {row.billingPeriod
-                          ? translateMemberships(
-                              `billingPeriod.${row.billingPeriod}`,
-                            )
-                          : "—"}
-                      </TableCell>
-                      <TableCell className="text-right">
-                        {row.activeEnrollments}
-                      </TableCell>
-                      <TableCell className="text-right">
-                        {formatMoney(row.monthlyCents)}
-                      </TableCell>
+              <TableFrame>
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>{translate("revenue.plan")}</TableHead>
+                      <TableHead>{translate("revenue.billing")}</TableHead>
+                      <TableHead className="text-right">
+                        {translate("revenue.enrollments")}
+                      </TableHead>
+                      <TableHead className="text-right">
+                        {translate("revenue.monthly")}
+                      </TableHead>
                     </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
+                  </TableHeader>
+                  <TableBody>
+                    {revenue.recurring.byPlan.map((row) => (
+                      <TableRow key={row.planId}>
+                        <TableCell>{row.planName}</TableCell>
+                        <TableCell>
+                          {row.billingPeriod
+                            ? translateMemberships(
+                                `billingPeriod.${row.billingPeriod}`,
+                              )
+                            : "—"}
+                        </TableCell>
+                        <TableCell className="text-right">
+                          {row.activeEnrollments}
+                        </TableCell>
+                        <TableCell className="text-right">
+                          {formatMoney(row.monthlyCents)}
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </TableFrame>
             </div>
           ) : null}
-        </CardContent>
-      </Card>
+        </div>
+      </SectionCard>
     </div>
   );
 }
