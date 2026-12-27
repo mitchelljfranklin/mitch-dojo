@@ -882,7 +882,7 @@ These are the recurring defects found across the reference app; check them in ev
 - `components/page-skeleton.tsx` is the old subset; add `Breadcrumbs`, `Header`, `FormCard`, `FieldGrid`, `Content`, `aria-hidden` wrapper.
 - `components/search-input.tsx`, `breadcrumbs.tsx`, `view-toggle.tsx`, `action-group.tsx`, `auto-submit-select.tsx` exist but need alignment with reference behavior (query preservation, `dir="auto"`, focus/ARIA details).
 - `hooks/` currently has `use-action-feedback`, `use-form-toast`, `use-mobile`; add `use-error-toast`, `use-action-sheet` and `use-server-table` only when adopting those patterns.
-- `/style-guide` is still a `Card`-based showcase; rebuild it after the composites and tokens are ported (Phase 0.4).
+- ~~`/style-guide` is still a `Card`-based showcase; rebuild it after the composites and tokens are ported (Phase 0.4).~~ Resolved: `/style-guide` was rebuilt to parity with the reference guide (foundations, icon-led buttons, status vocabulary, scores/rings/trend chart, forms, tables, overlays, empty states, patterns, accessibility/RTL, content rules).
 - `app/(internal)/layout.tsx` uses physical `mr-2`; use `me-2` for RTL. Confirm the shared `Toaster` and `ThemeTokens` are mounted in the root/layout (dojo already mounts `Toaster` in the internal layout).
 - The dojo keeps **light and dark logos**; both must be handled, and the brand logo is public by design while student photos/attachments are not.
 - Dojo's translator is `translate`; preserve it and keep all locale catalogs key-identical.
@@ -909,7 +909,7 @@ A page or batch is done only when the checklist passes:
 - [ ] Loading skeletons use `PageSkeleton`; errors use `RouteError`; empty states distinguish first-run vs filtered.
 - [ ] All new production strings translated (if localized); key parity holds; ICU plurals/date formatting used.
 - [ ] `typecheck`, `lint`, formatter and build pass; relevant unit/integration/Playwright tests pass.
-- [ ] Style guide (`STYLEGUIDE.md` + live `/style-guide` + relevant tests) updated if a token, component or pattern changed.
+- [ ] Live `/style-guide` (and its relevant tests) updated if a token, component or pattern changed (dojo keeps no separate `STYLEGUIDE.md`).
 - [ ] Old markup removed; no dead code, commented-out blocks or TODOs.
 
 ---

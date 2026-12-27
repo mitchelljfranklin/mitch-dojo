@@ -1,0 +1,764 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Mock-up — Session attendance &amp; weekly schedule</title>
+    <link rel="stylesheet" href="ui-review.css" />
+  </head>
+  <body>
+    <svg style="display: none" aria-hidden="true">
+      <symbol
+        id="i-qr"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <rect x="3" y="3" width="7" height="7" rx="1" />
+        <rect x="14" y="3" width="7" height="7" rx="1" />
+        <rect x="3" y="14" width="7" height="7" rx="1" />
+        <path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3" />
+      </symbol>
+      <symbol
+        id="i-calendar"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <rect x="3" y="4" width="18" height="18" rx="2" />
+        <path d="M16 2v4M8 2v4M3 10h18" />
+      </symbol>
+      <symbol
+        id="i-download"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+        <path d="m7 10 5 5 5-5M12 15V3" />
+      </symbol>
+      <symbol
+        id="i-users"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+        <circle cx="9" cy="7" r="4" />
+        <path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" />
+      </symbol>
+      <symbol
+        id="i-check"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M20 6 9 17l-5-5" />
+      </symbol>
+      <symbol
+        id="i-save"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path
+          d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"
+        />
+        <path d="M17 21v-8H7v8M7 3v5h8" />
+      </symbol>
+      <symbol
+        id="i-arrow-left"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="m12 19-7-7 7-7M19 12H5" />
+      </symbol>
+      <symbol
+        id="i-chevron"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="m9 18 6-6-6-6" />
+      </symbol>
+      <symbol
+        id="i-plus"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M12 5v14M5 12h14" />
+      </symbol>
+      <symbol
+        id="i-clock"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <circle cx="12" cy="12" r="10" />
+        <path d="M12 6v6l4 2" />
+      </symbol>
+      <symbol
+        id="i-map"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+        <circle cx="12" cy="10" r="3" />
+      </symbol>
+      <symbol
+        id="i-gauge"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="m12 14 4-4" />
+        <path d="M3.34 19a10 10 0 1 1 17.32 0" />
+      </symbol>
+      <symbol
+        id="i-alert"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path
+          d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"
+        />
+        <path d="M12 9v4M12 17h.01" />
+      </symbol>
+      <symbol
+        id="i-list"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" />
+      </symbol>
+      <symbol
+        id="i-grid"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <rect x="3" y="3" width="7" height="7" rx="1" />
+        <rect x="14" y="3" width="7" height="7" rx="1" />
+        <rect x="3" y="14" width="7" height="7" rx="1" />
+        <rect x="14" y="14" width="7" height="7" rx="1" />
+      </symbol>
+    </svg>
+
+    <div class="mockup-bar">
+      <span
+        ><strong>UI review mock-up</strong> — Session attendance &amp; weekly
+        schedule</span
+      >
+      <span
+        >Roster workspace + two-column session context · new style guide</span
+      >
+    </div>
+    <div class="mockup-tabs" role="tablist" aria-label="Mock-up views">
+      <button
+        class="mockup-tab"
+        role="tab"
+        aria-selected="true"
+        data-tab-target="session"
+      >
+        Session attendance
+      </button>
+      <button
+        class="mockup-tab"
+        role="tab"
+        aria-selected="false"
+        data-tab-target="schedule"
+      >
+        Weekly schedule
+      </button>
+    </div>
+
+    <section class="mockup-panel" data-tab-panel="session">
+      <div class="app-shell">
+        <aside class="sidebar dojo-brand">
+          <div class="brand"><span class="brand-mark">m</span> mitch-dojo</div>
+          <div class="nav-label">Programs</div>
+          <div class="nav-item"><span class="nav-dot"></span> Classes</div>
+          <div class="nav-item"><span class="nav-dot"></span> Schedule</div>
+          <div class="nav-item active">
+            <span class="nav-dot"></span> Attendance
+          </div>
+          <div class="nav-item"><span class="nav-dot"></span> Belts</div>
+          <div class="nav-label">People</div>
+          <div class="nav-item"><span class="nav-dot"></span> Students</div>
+          <div class="nav-item"><span class="nav-dot"></span> Trials</div>
+          <div class="sidebar-note">
+            Recommendation: roster takes the main column (≥ 2fr), session
+            summary, save action and attendance rate sit in a sticky right rail.
+            Status buttons carry labels and semantic tones, never colour alone.
+          </div>
+        </aside>
+        <main class="main">
+          <div class="page">
+            <div class="breadcrumbs">
+              Home / <a href="#">Attendance</a> /
+              <a href="#">Tuesday Karate — Juniors</a> /
+              <strong>27 Dec 2026</strong>
+            </div>
+            <div class="page-header">
+              <div class="header-identity">
+                <div class="header-icon">
+                  <svg class="icon"><use href="#i-qr" /></svg>
+                </div>
+                <div>
+                  <h1 class="page-title">Tuesday Karate — Juniors</h1>
+                  <div class="meta-row">
+                    <span class="badge outline">Rosewood Dojo</span>
+                    <span class="badge neutral">Karate</span>
+                    <span class="mono small muted">18:00–19:00</span>
+                    <span class="badge info">Scheduled</span>
+                    <span class="hint">Coach: Sensei Morgan</span>
+                  </div>
+                </div>
+              </div>
+              <div class="header-actions">
+                <a class="btn sm" href="#">
+                  <svg class="icon" aria-hidden="true">
+                    <use href="#i-users" />
+                  </svg>
+                  Show everyone
+                </a>
+                <a class="btn sm" href="#">
+                  <svg class="icon" aria-hidden="true">
+                    <use href="#i-download" />
+                  </svg>
+                  Download PDF
+                </a>
+                <a class="btn sm" href="#">
+                  <svg class="icon" aria-hidden="true">
+                    <use href="#i-arrow-left" />
+                  </svg>
+                  Back to course
+                </a>
+              </div>
+            </div>
+
+            <div class="grid-2-wide">
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <h2 class="card-title">Attendance roster</h2>
+                    <p class="card-subtitle">
+                      14 students training Karate at Rosewood Dojo · mark each
+                      student
+                    </p>
+                  </div>
+                  <div class="row">
+                    <span class="badge success">Present 12</span>
+                    <span class="badge warning">Late 1</span>
+                    <span class="badge neutral">Excused 1</span>
+                    <span class="badge danger">Absent 0</span>
+                  </div>
+                </div>
+                <div class="card-body stack-sm">
+                  <div class="attendance-row">
+                    <div class="list-row-main">
+                      <span class="photo"></span>
+                      <div>
+                        <div class="list-row-title">Ava Patel</div>
+                        <div class="list-row-sub">Purple belt · Karate</div>
+                      </div>
+                    </div>
+                    <div
+                      class="attendance-actions"
+                      role="group"
+                      aria-label="Attendance status for Ava Patel"
+                    >
+                      <button class="status-btn active present">
+                        <svg
+                          class="icon"
+                          aria-hidden="true"
+                          style="width: 11px; height: 11px; display: inline"
+                        >
+                          <use href="#i-check" />
+                        </svg>
+                        Present
+                      </button>
+                      <button class="status-btn">Late</button>
+                      <button class="status-btn">Excused</button>
+                      <button class="status-btn">Absent</button>
+                    </div>
+                  </div>
+                  <div class="attendance-row">
+                    <div class="list-row-main">
+                      <span class="photo"></span>
+                      <div>
+                        <div class="list-row-title">Arjun Patel</div>
+                        <div class="list-row-sub">Orange belt · Karate</div>
+                      </div>
+                    </div>
+                    <div
+                      class="attendance-actions"
+                      role="group"
+                      aria-label="Attendance status for Arjun Patel"
+                    >
+                      <button class="status-btn active present">
+                        <svg
+                          class="icon"
+                          aria-hidden="true"
+                          style="width: 11px; height: 11px; display: inline"
+                        >
+                          <use href="#i-check" />
+                        </svg>
+                        Present
+                      </button>
+                      <button class="status-btn">Late</button>
+                      <button class="status-btn">Excused</button>
+                      <button class="status-btn">Absent</button>
+                    </div>
+                  </div>
+                  <div class="attendance-row">
+                    <div class="list-row-main">
+                      <span class="photo"></span>
+                      <div>
+                        <div class="list-row-title">Liam Chen</div>
+                        <div class="list-row-sub">
+                          White belt · Karate · trial student
+                        </div>
+                      </div>
+                    </div>
+                    <div
+                      class="attendance-actions"
+                      role="group"
+                      aria-label="Attendance status for Liam Chen"
+                    >
+                      <button class="status-btn active present">
+                        <svg
+                          class="icon"
+                          aria-hidden="true"
+                          style="width: 11px; height: 11px; display: inline"
+                        >
+                          <use href="#i-check" />
+                        </svg>
+                        Present
+                      </button>
+                      <button class="status-btn">Late</button>
+                      <button class="status-btn">Excused</button>
+                      <button class="status-btn">Absent</button>
+                    </div>
+                  </div>
+                  <div class="attendance-row">
+                    <div class="list-row-main">
+                      <span class="photo"></span>
+                      <div>
+                        <div class="list-row-title">Maya Singh</div>
+                        <div class="list-row-sub">Yellow belt · Karate</div>
+                      </div>
+                    </div>
+                    <div
+                      class="attendance-actions"
+                      role="group"
+                      aria-label="Attendance status for Maya Singh"
+                    >
+                      <button class="status-btn">Present</button>
+                      <button class="status-btn active late">Late</button>
+                      <button class="status-btn">Excused</button>
+                      <button class="status-btn">Absent</button>
+                    </div>
+                  </div>
+                  <div class="attendance-row">
+                    <div class="list-row-main">
+                      <span class="photo"></span>
+                      <div>
+                        <div class="list-row-title">Ethan Brooks</div>
+                        <div class="list-row-sub">Blue belt · Karate</div>
+                      </div>
+                    </div>
+                    <div
+                      class="attendance-actions"
+                      role="group"
+                      aria-label="Attendance status for Ethan Brooks"
+                    >
+                      <button class="status-btn">Present</button>
+                      <button class="status-btn">Late</button>
+                      <button class="status-btn active excused">Excused</button>
+                      <button class="status-btn">Absent</button>
+                    </div>
+                  </div>
+                  <div class="attendance-row">
+                    <div class="list-row-main">
+                      <span class="photo"></span>
+                      <div>
+                        <div class="list-row-title">Sofia Alvarez</div>
+                        <div class="list-row-sub">White belt · Karate</div>
+                      </div>
+                    </div>
+                    <div
+                      class="attendance-actions"
+                      role="group"
+                      aria-label="Attendance status for Sofia Alvarez"
+                    >
+                      <button class="status-btn">Present</button>
+                      <button class="status-btn">Late</button>
+                      <button class="status-btn">Excused</button>
+                      <button class="status-btn">Absent</button>
+                    </div>
+                  </div>
+                </div>
+                <div
+                  class="card-body tight"
+                  style="border-top: 1px solid var(--border)"
+                >
+                  <div class="row between">
+                    <span class="hint"
+                      >6 of 14 shown · marked statuses save as a batch</span
+                    >
+                    <button class="btn sm secondary">
+                      <svg class="icon" aria-hidden="true">
+                        <use href="#i-save" />
+                      </svg>
+                      Save attendance
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="stack">
+                <div class="card">
+                  <div class="card-header">
+                    <div>
+                      <h2 class="card-title">Session summary</h2>
+                      <p class="card-subtitle">Live marks for this session</p>
+                    </div>
+                  </div>
+                  <div class="card-body stack-sm">
+                    <div class="row between">
+                      <span class="small muted">Trained</span>
+                      <strong class="small tabular">13 / 14</strong>
+                    </div>
+                    <div class="progress">
+                      <div
+                        class="progress-fill success"
+                        style="width: 93%"
+                      ></div>
+                    </div>
+                    <div class="row">
+                      <span class="badge success">Present 12</span>
+                      <span class="badge warning">Late 1</span>
+                      <span class="badge neutral">Excused 1</span>
+                    </div>
+                    <div class="divider"></div>
+                    <div class="row between">
+                      <span class="small muted">Session status</span>
+                      <span class="badge info">Scheduled</span>
+                    </div>
+                    <button class="btn sm" style="width: 100%">
+                      <svg class="icon" aria-hidden="true">
+                        <use href="#i-save" />
+                      </svg>
+                      Save attendance
+                    </button>
+                    <button class="btn sm" style="width: 100%">
+                      <svg class="icon" aria-hidden="true">
+                        <use href="#i-alert" />
+                      </svg>
+                      Cancel session
+                    </button>
+                  </div>
+                </div>
+
+                <div class="card">
+                  <div class="card-header">
+                    <div>
+                      <h2 class="card-title">Attendance health</h2>
+                      <p class="card-subtitle">Student 90-day rate</p>
+                    </div>
+                  </div>
+                  <div class="card-body stack-sm">
+                    <div class="row" style="gap: 12px">
+                      <div class="score-ring green">92%</div>
+                      <div class="stack-sm">
+                        <div class="small"><strong>Ava Patel</strong></div>
+                        <div class="hint">23 of 25 classes attended</div>
+                        <div class="progress">
+                          <div
+                            class="progress-fill green"
+                            style="width: 92%"
+                          ></div>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="hint">
+                      Pair the score ring with the percentage and the session
+                      count. RAG green ≥ 85%, amber ≥ 60%.
+                    </div>
+                  </div>
+                </div>
+
+                <div class="card">
+                  <div class="card-header">
+                    <div>
+                      <h2 class="card-title">Session notes</h2>
+                      <p class="card-subtitle">Optional coaching notes</p>
+                    </div>
+                  </div>
+                  <div class="card-body stack-sm">
+                    <div class="textarea">
+                      Focus on kihon combinations and sparring footwork.
+                    </div>
+                    <div class="row between">
+                      <span class="hint">Visible to staff only.</span>
+                      <button class="btn sm">
+                        <svg class="icon" aria-hidden="true">
+                          <use href="#i-save" />
+                        </svg>
+                        Save note
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </main>
+      </div>
+    </section>
+
+    <section class="mockup-panel" data-tab-panel="schedule" hidden>
+      <div class="app-shell">
+        <aside class="sidebar dojo-brand">
+          <div class="brand"><span class="brand-mark">m</span> mitch-dojo</div>
+          <div class="nav-label">Programs</div>
+          <div class="nav-item"><span class="nav-dot"></span> Classes</div>
+          <div class="nav-item active">
+            <span class="nav-dot"></span> Schedule
+          </div>
+          <div class="nav-item"><span class="nav-dot"></span> Attendance</div>
+          <div class="nav-item"><span class="nav-dot"></span> Belts</div>
+          <div class="sidebar-note">
+            Recommendation: weekly schedule uses 4 responsive day columns on
+            desktop, 2 on tablet, 1 on mobile. Each slot is a clear link with
+            time, class, location and coach.
+          </div>
+        </aside>
+        <main class="main">
+          <div class="page">
+            <div class="breadcrumbs">
+              Home / <a href="#">Classes</a> / <strong>Schedule</strong>
+            </div>
+            <div class="page-header">
+              <div class="header-identity">
+                <div class="header-icon">
+                  <svg class="icon"><use href="#i-calendar" /></svg>
+                </div>
+                <div>
+                  <h1 class="page-title">Weekly schedule</h1>
+                  <p class="page-subtitle">
+                    Weekly recurring class times across all active locations
+                  </p>
+                </div>
+              </div>
+              <div class="header-actions">
+                <a class="btn sm" href="#">
+                  <svg class="icon" aria-hidden="true">
+                    <use href="#i-list" />
+                  </svg>
+                  View courses
+                </a>
+                <a class="btn sm secondary" href="#">
+                  <svg class="icon" aria-hidden="true">
+                    <use href="#i-plus" />
+                  </svg>
+                  New class
+                </a>
+              </div>
+            </div>
+
+            <div class="schedule-grid">
+              <div class="schedule-day">
+                <div class="schedule-day-head">
+                  <h3>Monday</h3>
+                  <p>3 classes</p>
+                </div>
+                <a class="schedule-slot" href="#">
+                  <div class="time">17:00–17:45</div>
+                  <div class="name">Little Dragons Karate</div>
+                  <div class="meta">Rosewood Dojo · Sensei Morgan</div>
+                </a>
+                <a class="schedule-slot" href="#">
+                  <div class="time">18:00–19:00</div>
+                  <div class="name">Karate — Juniors</div>
+                  <div class="meta">Rosewood Dojo · Sensei Morgan</div>
+                </a>
+                <a class="schedule-slot" href="#">
+                  <div class="time">19:30–21:00</div>
+                  <div class="name">Adult BJJ — Fundamentals</div>
+                  <div class="meta">Downtown Dojo · Coach Rivera</div>
+                </a>
+              </div>
+              <div class="schedule-day">
+                <div class="schedule-day-head">
+                  <h3>Tuesday</h3>
+                  <p>4 classes</p>
+                </div>
+                <a class="schedule-slot" href="#">
+                  <div class="time">10:00–11:00</div>
+                  <div class="name">Senior Fitness</div>
+                  <div class="meta">Rosewood Dojo · Coach Lin</div>
+                </a>
+                <a class="schedule-slot" href="#">
+                  <div class="time">18:00–19:00</div>
+                  <div class="name">Karate — Juniors</div>
+                  <div class="meta">Rosewood Dojo · Sensei Morgan</div>
+                </a>
+                <a class="schedule-slot" href="#">
+                  <div class="time">19:00–20:00</div>
+                  <div class="name">Adult BJJ — Fundamentals</div>
+                  <div class="meta">Downtown Dojo · Coach Rivera</div>
+                </a>
+                <a class="schedule-slot" href="#">
+                  <div class="time">19:30–20:30</div>
+                  <div class="name">Kickboxing — All levels</div>
+                  <div class="meta">Rosewood Dojo · Coach Lin</div>
+                </a>
+              </div>
+              <div class="schedule-day">
+                <div class="schedule-day-head">
+                  <h3>Wednesday</h3>
+                  <p>2 classes</p>
+                </div>
+                <a class="schedule-slot" href="#">
+                  <div class="time">17:00–17:45</div>
+                  <div class="name">Little Dragons Karate</div>
+                  <div class="meta">Rosewood Dojo · Sensei Morgan</div>
+                </a>
+                <a class="schedule-slot" href="#">
+                  <div class="time">19:30–21:00</div>
+                  <div class="name">Adult BJJ — Advanced</div>
+                  <div class="meta">Downtown Dojo · Coach Rivera</div>
+                </a>
+              </div>
+              <div class="schedule-day">
+                <div class="schedule-day-head">
+                  <h3>Thursday</h3>
+                  <p>3 classes</p>
+                </div>
+                <a class="schedule-slot" href="#">
+                  <div class="time">18:00–19:00</div>
+                  <div class="name">Karate — Juniors</div>
+                  <div class="meta">Rosewood Dojo · Sensei Morgan</div>
+                </a>
+                <a class="schedule-slot" href="#">
+                  <div class="time">19:00–20:00</div>
+                  <div class="name">Adult BJJ — Fundamentals</div>
+                  <div class="meta">Downtown Dojo · Coach Rivera</div>
+                </a>
+                <div class="schedule-slot" style="opacity: 0.65">
+                  <div class="row between">
+                    <div class="time">19:30–20:30</div>
+                    <span class="badge neutral">Inactive</span>
+                  </div>
+                  <div class="name">Kickboxing — All levels</div>
+                  <div class="meta">Rosewood Dojo · Coach Lin</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Schedule actions</h2>
+                  <p class="card-subtitle">Common tasks for weekly planning</p>
+                </div>
+              </div>
+              <div class="card-body row">
+                <a class="btn sm" href="#">
+                  <svg class="icon" aria-hidden="true">
+                    <use href="#i-plus" />
+                  </svg>
+                  New class
+                </a>
+                <a class="btn sm" href="#">
+                  <svg class="icon" aria-hidden="true">
+                    <use href="#i-users" />
+                  </svg>
+                  View roster
+                </a>
+                <a class="btn sm" href="#">
+                  <svg class="icon" aria-hidden="true">
+                    <use href="#i-download" />
+                  </svg>
+                  Export schedule
+                </a>
+                <span class="hint" style="margin-inline-start: auto">
+                  Session changes appear here after saving in Classes.
+                </span>
+              </div>
+            </div>
+          </div>
+        </main>
+      </div>
+    </section>
+
+    <script>
+      document.querySelectorAll("[data-tab-target]").forEach((button) => {
+        button.addEventListener("click", () => {
+          const target = button.getAttribute("data-tab-target");
+          document.querySelectorAll("[data-tab-target]").forEach((item) => {
+            item.setAttribute(
+              "aria-selected",
+              item === button ? "true" : "false",
+            );
+          });
+          document.querySelectorAll("[data-tab-panel]").forEach((panel) => {
+            panel.hidden = panel.getAttribute("data-tab-panel") !== target;
+          });
+        });
+      });
+    </script>
+  </body>
+</html>

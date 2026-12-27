@@ -1,0 +1,593 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Mitch-Dojo UI review mock-ups &amp; screen audit</title>
+    <link rel="stylesheet" href="ui-review.css" />
+  </head>
+  <body>
+    <div class="mockup-bar">
+      <span
+        ><strong>UI review hub</strong> — Mitch-Dojo mock-ups &amp; collated
+        screen audit</span
+      >
+      <span>New style guide · 27 Dec 2026</span>
+    </div>
+
+    <main class="mockup-home">
+      <div class="page-header" style="background: var(--card)">
+        <div class="header-identity">
+          <div class="header-icon">
+            <svg
+              class="icon"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M12 2 2 7l10 5 10-5-10-5Z" />
+              <path d="m2 17 10 5 10-5M2 12l10 5 10-5" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="page-title">Mitch-Dojo UI review</h1>
+            <p class="page-subtitle">
+              Four screen mock-ups built from the rebuilt live style guide (<a
+                class="card-link"
+                href="../app/style-guide/page.tsx"
+                >/style-guide</a
+              >) and a collated audit of every screen, child screen and flow.
+            </p>
+          </div>
+        </div>
+        <div class="header-actions">
+          <a class="btn sm" href="ui-review-dashboard.html">Dashboard</a>
+          <a class="btn sm" href="ui-review-students.html">Students</a>
+          <a class="btn sm" href="ui-review-attendance.html">Attendance</a>
+          <a class="btn sm" href="ui-review-admin.html">Admin</a>
+        </div>
+      </div>
+
+      <section>
+        <div class="section-heading-row">
+          <div>
+            <h2>Four mock-ups</h2>
+            <p>
+              Open each mock-up for interactive tabs showing the primary screen
+              and a second state/variant.
+            </p>
+          </div>
+        </div>
+        <div class="mockup-cards">
+          <article class="mockup-card">
+            <div class="row">
+              <span class="avatar sm">1</span>
+              <h2>Dashboard &amp; daily operations</h2>
+            </div>
+            <p>
+              Icon-led PageHeader, five-card stat grid, two-column workspace
+              with today’s classes, attention queue and trials on the left and
+              quick actions, attendance health and recent activity on the right.
+              Includes a restricted-role variant with hidden billing/admin.
+            </p>
+            <a class="btn sm secondary" href="ui-review-dashboard.html">
+              Open dashboard mock-up →
+            </a>
+          </article>
+
+          <article class="mockup-card">
+            <div class="row">
+              <span class="avatar sm">2</span>
+              <h2>Students list &amp; student detail</h2>
+            </div>
+            <p>
+              List view demonstrates URL filter bar, compact row actions with
+              icons and semantic student statuses. Detail view demonstrates the
+              missing PageHeader conversion plus a two-column workspace:
+              profile, attendance, agreements and incidents beside membership,
+              belt progress, household and learning access.
+            </p>
+            <a class="btn sm secondary" href="ui-review-students.html">
+              Open students mock-up →
+            </a>
+          </article>
+
+          <article class="mockup-card">
+            <div class="row">
+              <span class="avatar sm">3</span>
+              <h2>Session attendance &amp; weekly schedule</h2>
+            </div>
+            <p>
+              Attendance workspace with a roster in the main column and session
+              summary, attendance health and notes in a side rail. Weekly
+              schedule uses four responsive day columns with clear time, class,
+              location and coach metadata and a separate inactive state.
+            </p>
+            <a class="btn sm secondary" href="ui-review-attendance.html">
+              Open attendance mock-up →
+            </a>
+          </article>
+
+          <article class="mockup-card">
+            <div class="row">
+              <span class="avatar sm">4</span>
+              <h2>Admin workspace, appearance &amp; roles</h2>
+            </div>
+            <p>
+              Appearance settings in a two-column layout with SettingsSection
+              heads, logo actions, colour/radius controls, the three page-width
+              options (with Wide selected) and a live brand preview. Second tab
+              shows the staff users table and destructive break-glass section.
+            </p>
+            <a class="btn sm secondary" href="ui-review-admin.html">
+              Open admin mock-up →
+            </a>
+          </article>
+        </div>
+      </section>
+
+      <section>
+        <div class="section-heading-row">
+          <div>
+            <h2>Collated screen, child screen &amp; flow audit</h2>
+            <p>
+              Every route group in the app, what it currently does, and the
+              layout / polish recommendation to apply consistently.
+            </p>
+          </div>
+          <span class="badge primary">74 routes reviewed</span>
+        </div>
+
+        <div class="card" style="margin-top: 12px">
+          <div class="card-body flush">
+            <div class="table-wrap">
+              <table class="audit-table table">
+                <thead>
+                  <tr>
+                    <th style="width: 20%">Surface / flow</th>
+                    <th style="width: 26%">Current pattern</th>
+                    <th style="width: 32%">Recommended polish</th>
+                    <th>Mock-up / status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Dashboard</strong></td>
+                    <td>
+                      PageHeader + icon stat grid; responsive 3-column main
+                      (overdue list) + side panel (getting started); loading
+                      skeleton and score icon added.
+                    </td>
+                    <td>
+                      Two-column main (today’s classes, attention queue, trial
+                      follow-ups) + side rail (quick actions, attendance health,
+                      recent activity) as in the mock-up; keep full width.
+                    </td>
+                    <td>Mock-up 1 · aligned</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Students — list</strong></td>
+                    <td>
+                      FilterSearchBar + URL pager; sortable table; status badge
+                      uses generic secondary.
+                    </td>
+                    <td>
+                      Header actions with icons; URL-driven filters, semantic
+                      status badges (Trial info, Active success, Inactive muted,
+                      Alumni neutral); compact icon row actions.
+                    </td>
+                    <td>Mock-up 2 list</td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <strong
+                        >Students — detail / edit / new / import /
+                        households</strong
+                      >
+                    </td>
+                    <td>
+                      Detail has raw title row and a pair of two-column rows,
+                      with later sections full width; actions have no icons.
+                    </td>
+                    <td>
+                      Adopt PageHeader with icon/meta/actions; two-column
+                      workspace (main profile/attendance/agreements vs side rail
+                      membership/belt/household/learning); consistent FormField
+                      errors on edit; import guidance side panel.
+                    </td>
+                    <td>Mock-up 2 detail</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Classes — list / new / edit</strong></td>
+                    <td>
+                      PageHeader, card grid, filter bar; actions lack icons.
+                    </td>
+                    <td>
+                      Icon-led header actions; course cards keep active/inactive
+                      neutral status; forms capped inside cards.
+                    </td>
+                    <td>Mock-up 3 schedule</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Classes — detail</strong></td>
+                    <td>
+                      PageHeader + two-column weekly/upcoming cards; session
+                      buttons lack icons.
+                    </td>
+                    <td>
+                      Icon actions (edit, delete, attendance, cancel/restore);
+                      consistent scheduled info / cancelled muted status.
+                    </td>
+                    <td>Mock-up 3 schedule</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Classes — weekly schedule</strong></td>
+                    <td>Four-column day cards with class slots.</td>
+                    <td>
+                      Retain 4/2/1 responsive day columns; ensure inactive slots
+                      use neutral badge and each slot reads time, class,
+                      location, coach.
+                    </td>
+                    <td>Mock-up 3 schedule tab</td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <strong
+                        >Attendance — browser / import / session sheet</strong
+                      >
+                    </td>
+                    <td>
+                      Session page header + single full-width roster card;
+                      actions lack icons.
+                    </td>
+                    <td>
+                      Two-column session workspace with roster main column and
+                      sticky summary/save rail; semantic attendance statuses
+                      with labels; icon-led PDF/scope/back actions.
+                    </td>
+                    <td>Mock-up 3 session tab</td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <strong
+                        >Belts — disciplines / ladder / progress / gradings /
+                        event / import</strong
+                      >
+                    </td>
+                    <td>
+                      PageHeader and domain managers; mixed action icon
+                      coverage.
+                    </td>
+                    <td>
+                      Icon-led actions (add discipline, import, new grading,
+                      record outcome); belt rank neutral chip with belt dot;
+                      grading outcomes Pending info / Promoted success / Absent
+                      warning.
+                    </td>
+                    <td>Style guide status set</td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <strong
+                        >Memberships &amp; invoices — plans / enrollment /
+                        import / detail / payment</strong
+                      >
+                    </td>
+                    <td>
+                      Lists and invoice detail; detail uses a two-column
+                      billed-to/summary row then full-width items/payments.
+                    </td>
+                    <td>
+                      Icon actions (record payment, PDF, void, delete payment);
+                      invoice status tones (Open info, Paid success, Void muted,
+                      Overdue derived destructive); consider invoice summary in
+                      the side rail with line items in main on wide screens.
+                    </td>
+                    <td>Admin workspace mock-up 4</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Trials — pipeline / convert</strong></td>
+                    <td>Three-up stat strip + pipeline/list; convert sheet.</td>
+                    <td>
+                      Semantic stage badges (New/Contacted info, First class
+                      accent, Converted success, Lost muted) and icon-led
+                      convert/log-contact actions.
+                    </td>
+                    <td>Mock-up 1 trials panel</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Trainers — roster / verifications</strong></td>
+                    <td>
+                      Two-column manager cards; verification document flows.
+                    </td>
+                    <td>
+                      Icon actions for add/edit/upload/verify; neutral metadata
+                      badges; responsive two-column roster on wide screens.
+                    </td>
+                    <td>Style guide patterns</td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <strong>Incidents — list / new / detail / edit</strong>
+                    </td>
+                    <td>Accident book list and report detail.</td>
+                    <td>
+                      Severity uses fixed RAG (Minor green, Moderate amber,
+                      Serious red); status Open warning / Closed muted; icon
+                      actions for report/download/close; detail two-column
+                      summary + narrative/actions.
+                    </td>
+                    <td>Style guide RAG set</td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <strong>Compliance — outstanding agreements</strong>
+                    </td>
+                    <td>Outstanding agreements overview.</td>
+                    <td>
+                      Empty/success state with icon and clear next step;
+                      semantic status badges; icon-led print/record actions.
+                    </td>
+                    <td>Style guide empty states</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Analytics &amp; Reports</strong></td>
+                    <td>
+                      Full-width charts/stat grids; reports use stacked bar +
+                      score card.
+                    </td>
+                    <td>
+                      Keep full width; two-column chart cards on xl; accessible
+                      chart labels and value text; ScoreStatCard with gauge
+                      icon; export/print buttons with icons.
+                    </td>
+                    <td>Style guide progress/scores</td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <strong
+                        >Admin — general, appearance, locations, users, roles,
+                        scheduling, memberships, communication, email,
+                        templates, campaigns, documents, verifications, storage,
+                        sign-in/SSO, breaks, health, email log, audit,
+                        learning</strong
+                      >
+                    </td>
+                    <td>
+                      PageHeader + mixed settings sections; many forms use label
+                      + input stacks; some actions bare.
+                    </td>
+                    <td>
+                      Two-column settings/logos/colour/page-width grids with
+                      icon-led Save/Reset/Test/Upload/Delete, semantic filter
+                      bars, embedded tables, `FormField` wiring and `dir="auto"`
+                      content. Appearance logo removal uses `onConfirm` so
+                      cancelling never deletes a logo; page width
+                      (constrained/wide/full) persists correctly. Learning
+                      editor directives remain untouched.
+                    </td>
+                    <td>Mock-up 4 both tabs · aligned</td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <strong
+                        >Profile, auth, public booking, QR check-in, member
+                        portal, learner portal</strong
+                      >
+                    </td>
+                    <td>
+                      Constrained layouts; profile uses PageHeader; public/auth
+                      screens are branded standalone pages.
+                    </td>
+                    <td>
+                      Icon-led sign-in/save/download actions; profile account +
+                      password in two-column cards; booking form + info panel on
+                      desktop; keep /learn constrained and learning renderer
+                      untouched.
+                    </td>
+                    <td>Style guide components</td>
+                  </tr>
+                  <tr>
+                    <td><strong>/style-guide</strong></td>
+                    <td>
+                      Rebuilt in parity with Mitch-Risk reference: foundations,
+                      icon-led buttons, status vocabulary, progress/scores,
+                      forms, tables, overlays, callouts, empty states, patterns,
+                      accessibility/RTL, content rules.
+                    </td>
+                    <td>
+                      Keep as living reference; update whenever a token or
+                      composite changes. No STYLEGUIDE.md per locked decision.
+                    </td>
+                    <td>
+                      <a class="card-link" href="../app/style-guide/page.tsx"
+                        >Live page source</a
+                      >
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <div class="section-heading-row">
+          <div>
+            <h2>Key end-to-end flows</h2>
+            <p>
+              Child screens and transitions checked alongside the page audit so
+              the polish holds from one step to the next.
+            </p>
+          </div>
+        </div>
+        <div class="grid-2-side" style="margin-top: 12px">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Onboarding, trials &amp; billing</h2>
+                <p class="card-subtitle">
+                  Public booking → trial → student → membership → invoice
+                </p>
+              </div>
+            </div>
+            <div class="card-body stack-sm">
+              <ol
+                class="small"
+                style="
+                  margin: 0;
+                  padding-inline-start: 18px;
+                  display: flex;
+                  flex-direction: column;
+                  gap: 7px;
+                "
+              >
+                <li>
+                  <strong>Public trial booking</strong> — two-column form +
+                  class info panel on desktop; required-field errors inline;
+                  Confirmation uses the shared branded shell and clear next
+                  step.
+                </li>
+                <li>
+                  <strong>Trials pipeline</strong> — stage badges use semantic
+                  tones; convert/log-contact actions carry icons; conversion
+                  sheet keeps labels, help text and completion feedback.
+                </li>
+                <li>
+                  <strong>Student create/edit</strong> — field-level errors and
+                  first-invalid focus; Save/Cancel icons; related household and
+                  location fields grouped in two columns where space allows.
+                </li>
+                <li>
+                  <strong>Enrollment &amp; invoice</strong> — plan cards with
+                  neutral metadata, record-payment sheet with icon-led Save,
+                  invoice detail summary beside billed-to information and line
+                  items/payments below on wide screens.
+                </li>
+              </ol>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">
+                  Classes, attendance, belts &amp; safety
+                </h2>
+                <p class="card-subtitle">
+                  Schedule → session → check-in → grading → incident/agreement
+                </p>
+              </div>
+            </div>
+            <div class="card-body stack-sm">
+              <ol
+                class="small"
+                style="
+                  margin: 0;
+                  padding-inline-start: 18px;
+                  display: flex;
+                  flex-direction: column;
+                  gap: 7px;
+                "
+              >
+                <li>
+                  <strong>Weekly schedule &amp; courses</strong> — clear time/
+                  course/location/coach metadata, responsive day columns,
+                  neutral inactive state; cancel/restore actions carry icons.
+                </li>
+                <li>
+                  <strong>Attendance &amp; QR check-in</strong> — roster main
+                  column with semantic status buttons and labels; save rail
+                  shows live trained count; public check-in stays focused and
+                  accessible.
+                </li>
+                <li>
+                  <strong>Belt grading event</strong> — neutral belt chips with
+                  colour dot; outcomes use Pending info, Promoted success,
+                  Absent warning; record-promotion actions carry icons and
+                  confirmations.
+                </li>
+                <li>
+                  <strong>Incidents &amp; agreements</strong> — severity uses
+                  the fixed RAG palette, status uses warning/muted; agreement
+                  signing sheet keeps description, focus return and print/record
+                  icons.
+                </li>
+                <li>
+                  <strong>Admin &amp; profile</strong> — two-column settings
+                  sections, live brand preview, destructive sections clearly
+                  separated; every primary Save/Reset/Test action carries an
+                  icon.
+                </li>
+              </ol>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <div class="section-heading-row">
+          <div>
+            <h2>Cross-cutting recommendations</h2>
+            <p>Applied by the screen agents and reflected in the mock-ups.</p>
+          </div>
+        </div>
+        <div class="callout-grid" style="margin-top: 12px">
+          <div class="info-callout">
+            <span class="callout-icon">i</span>
+            <div>
+              <strong>Two-column workspaces</strong>
+              <p>
+                Detail pages, session attendance, appearance settings and
+                dashboard use a 2-column main + side rail on lg/wide screens and
+                stack cleanly on mobile. Lists and charts stay full/wide.
+              </p>
+            </div>
+          </div>
+          <div class="info-callout">
+            <span class="callout-icon">i</span>
+            <div>
+              <strong>Icons on actions</strong>
+              <p>
+                Every labeled action button carries a leading Lucide icon;
+                icon-only buttons have an accessible name. Destructive actions
+                keep confirmation dialogs and use the destructive token.
+              </p>
+            </div>
+          </div>
+          <div class="info-callout">
+            <span class="callout-icon">i</span>
+            <div>
+              <strong>Status semantics</strong>
+              <p>
+                Workflow/attendance/enrollment badges use semantic tones only;
+                incident severity and scores use RAG; metadata and belt ranks
+                stay neutral with labels. Tinted text uses *-text tokens.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <footer
+        class="hint"
+        style="border-top: 1px solid var(--border); padding-top: 14px"
+      >
+        Source of truth:
+        <a class="card-link" href="../DOJO_UI_POLISH_PLAYBOOK.md"
+          >DOJO_UI_POLISH_PLAYBOOK.md</a
+        >
+        ·
+        <a class="card-link" href="../app/style-guide/page.tsx"
+          >app/style-guide/page.tsx</a
+        >
+        · rules: <a class="card-link" href="../AGENTS.md">AGENTS.md</a>. Mock-up
+        CSS is shared through <code>ui-review.css</code>.
+      </footer>
+    </main>
+  </body>
+</html>

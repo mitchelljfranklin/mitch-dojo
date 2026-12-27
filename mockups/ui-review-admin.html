@@ -1,0 +1,962 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Mock-up — Admin workspace &amp; appearance</title>
+    <link rel="stylesheet" href="ui-review.css" />
+  </head>
+  <body>
+    <svg style="display: none" aria-hidden="true">
+      <symbol
+        id="i-settings"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <circle cx="12" cy="12" r="3" />
+        <path
+          d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"
+        />
+      </symbol>
+      <symbol
+        id="i-palette"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <circle cx="13.5" cy="6.5" r=".5" fill="currentColor" />
+        <circle cx="17.5" cy="10.5" r=".5" fill="currentColor" />
+        <circle cx="8.5" cy="7.5" r=".5" fill="currentColor" />
+        <circle cx="6.5" cy="12.5" r=".5" fill="currentColor" />
+        <path
+          d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2Z"
+        />
+      </symbol>
+      <symbol
+        id="i-users"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+        <circle cx="9" cy="7" r="4" />
+        <path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" />
+      </symbol>
+      <symbol
+        id="i-upload"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+        <path d="m17 8-5-5-5 5M12 3v12" />
+      </symbol>
+      <symbol
+        id="i-save"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path
+          d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"
+        />
+        <path d="M17 21v-8H7v8M7 3v5h8" />
+      </symbol>
+      <symbol
+        id="i-rotate"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+        <path d="M3 3v5h5" />
+      </symbol>
+      <symbol
+        id="i-plus"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M12 5v14M5 12h14" />
+      </symbol>
+      <symbol
+        id="i-pencil"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M12 20h9" />
+        <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" />
+      </symbol>
+      <symbol
+        id="i-send"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="m22 2-7 20-4-9-9-4Z" />
+        <path d="M22 2 11 13" />
+      </symbol>
+      <symbol
+        id="i-mail"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <rect x="2" y="4" width="20" height="16" rx="2" />
+        <path d="m22 7-10 6L2 7" />
+      </symbol>
+      <symbol
+        id="i-shield"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z" />
+        <path d="m9 12 2 2 4-4" />
+      </symbol>
+      <symbol
+        id="i-calendar"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <rect x="3" y="4" width="18" height="18" rx="2" />
+        <path d="M16 2v4M8 2v4M3 10h18" />
+      </symbol>
+      <symbol
+        id="i-map"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+        <circle cx="12" cy="10" r="3" />
+      </symbol>
+      <symbol
+        id="i-storage"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <ellipse cx="12" cy="5" rx="9" ry="3" />
+        <path
+          d="M3 5v14c0 1.66 4.03 3 9 3s9-1.34 9-3V5M3 12c0 1.66 4.03 3 9 3s9-1.34 9-3"
+        />
+      </symbol>
+      <symbol
+        id="i-file"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" />
+        <path d="M14 2v4a2 2 0 0 0 2 2h4M10 9H8M16 13H8M16 17H8" />
+      </symbol>
+      <symbol
+        id="i-check"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M20 6 9 17l-5-5" />
+      </symbol>
+      <symbol
+        id="i-trash"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path
+          d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6"
+        />
+      </symbol>
+      <symbol
+        id="i-more"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <circle cx="12" cy="12" r="1" />
+        <circle cx="19" cy="12" r="1" />
+        <circle cx="5" cy="12" r="1" />
+      </symbol>
+      <symbol
+        id="i-key"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <circle cx="7.5" cy="15.5" r="5.5" />
+        <path d="m21 2-9.6 9.6M15.5 7.5l3 3L22 7l-3-3" />
+      </symbol>
+    </svg>
+
+    <div class="mockup-bar">
+      <span
+        ><strong>UI review mock-up</strong> — Admin workspace &amp;
+        appearance</span
+      >
+      <span>Settings sections + two-column layout · new style guide</span>
+    </div>
+    <div class="mockup-tabs" role="tablist" aria-label="Mock-up views">
+      <button
+        class="mockup-tab"
+        role="tab"
+        aria-selected="true"
+        data-tab-target="appearance"
+      >
+        Appearance &amp; branding
+      </button>
+      <button
+        class="mockup-tab"
+        role="tab"
+        aria-selected="false"
+        data-tab-target="roles"
+      >
+        Users &amp; roles
+      </button>
+    </div>
+
+    <section class="mockup-panel" data-tab-panel="appearance">
+      <div class="app-shell">
+        <aside class="sidebar dojo-brand">
+          <div class="brand"><span class="brand-mark">m</span> mitch-dojo</div>
+          <div class="nav-label">Admin</div>
+          <div class="nav-item"><span class="nav-dot"></span> General</div>
+          <div class="nav-item active">
+            <span class="nav-dot"></span> Appearance
+          </div>
+          <div class="nav-item"><span class="nav-dot"></span> Locations</div>
+          <div class="nav-item"><span class="nav-dot"></span> Users</div>
+          <div class="nav-item"><span class="nav-dot"></span> Roles</div>
+          <div class="nav-item"><span class="nav-dot"></span> Scheduling</div>
+          <div class="nav-item"><span class="nav-dot"></span> Memberships</div>
+          <div class="nav-item">
+            <span class="nav-dot"></span> Communication
+          </div>
+          <div class="nav-item"><span class="nav-dot"></span> Documents</div>
+          <div class="nav-item"><span class="nav-dot"></span> Storage</div>
+          <div class="nav-item">
+            <span class="nav-dot"></span> Sign-in &amp; SSO
+          </div>
+          <div class="nav-item"><span class="nav-dot"></span> Health</div>
+          <div class="sidebar-note">
+            Recommendation: keep PageHeader at the top, use SettingsSection
+            groups in two columns at xl, put live brand preview alongside the
+            form controls, and show the saved page-width mode clearly.
+          </div>
+        </aside>
+        <main class="main">
+          <div class="page">
+            <div class="page-header">
+              <div class="header-identity">
+                <div class="header-icon">
+                  <svg class="icon"><use href="#i-palette" /></svg>
+                </div>
+                <div>
+                  <h1 class="page-title">Appearance</h1>
+                  <p class="page-subtitle">
+                    Brand colours, logo, border radius and page width for all
+                    staff screens
+                  </p>
+                </div>
+              </div>
+              <div class="header-actions">
+                <button class="btn sm">
+                  <svg class="icon" aria-hidden="true">
+                    <use href="#i-rotate" />
+                  </svg>
+                  Reset to defaults
+                </button>
+                <button class="btn sm secondary">
+                  <svg class="icon" aria-hidden="true">
+                    <use href="#i-save" />
+                  </svg>
+                  Save changes
+                </button>
+              </div>
+            </div>
+
+            <div class="grid-2-wide">
+              <div class="stack">
+                <section class="card">
+                  <div class="card-header">
+                    <div class="row" style="gap: 10px">
+                      <span class="avatar sm"
+                        ><svg class="icon"><use href="#i-palette" /></svg
+                      ></span>
+                      <div>
+                        <h2 class="card-title">Branding</h2>
+                        <p class="card-subtitle">
+                          Logo for light and dark themes, plus brand colours
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="card-body stack">
+                    <div class="grid-2">
+                      <div class="provider-panel">
+                        <div class="label" style="margin-bottom: 6px">
+                          Light logo
+                        </div>
+                        <div class="row between">
+                          <div class="row">
+                            <span class="avatar">m</span>
+                            <div>
+                              <div class="small">
+                                <strong>mitch-dojo.svg</strong>
+                              </div>
+                              <div class="hint">Shown in header and emails</div>
+                            </div>
+                          </div>
+                          <div class="row">
+                            <button class="btn sm">
+                              <svg class="icon" aria-hidden="true">
+                                <use href="#i-upload" />
+                              </svg>
+                              Replace
+                            </button>
+                            <button
+                              class="btn sm ghost"
+                              aria-label="Remove light logo"
+                            >
+                              <svg class="icon" aria-hidden="true">
+                                <use href="#i-trash" />
+                              </svg>
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="provider-panel">
+                        <div class="label" style="margin-bottom: 6px">
+                          Dark logo
+                        </div>
+                        <div class="row between">
+                          <div class="row">
+                            <span class="avatar neutral">m</span>
+                            <div>
+                              <div class="small">
+                                <strong>mitch-dojo-dark.svg</strong>
+                              </div>
+                              <div class="hint">Falls back to primary logo</div>
+                            </div>
+                          </div>
+                          <button class="btn sm">
+                            <svg class="icon" aria-hidden="true">
+                              <use href="#i-upload" />
+                            </svg>
+                            Upload
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="two-col-form">
+                      <div class="field">
+                        <label>Primary colour</label>
+                        <div class="input">
+                          <span class="row" style="gap: 6px">
+                            <span
+                              style="
+                                width: 16px;
+                                height: 16px;
+                                border-radius: 5px;
+                                background: #4338ca;
+                                display: inline-block;
+                              "
+                            ></span>
+                            <span class="mono">#4338ca</span>
+                          </span>
+                          <span class="hint">Contrast passes</span>
+                        </div>
+                      </div>
+                      <div class="field">
+                        <label>Secondary colour</label>
+                        <div class="input">
+                          <span class="row" style="gap: 6px">
+                            <span
+                              style="
+                                width: 16px;
+                                height: 16px;
+                                border-radius: 5px;
+                                background: #0f766e;
+                                display: inline-block;
+                              "
+                            ></span>
+                            <span class="mono">#0f766e</span>
+                          </span>
+                          <span class="hint">Contrast passes</span>
+                        </div>
+                      </div>
+                      <div class="field">
+                        <label>Border radius (px)</label>
+                        <div class="input">
+                          10 <span class="hint">0–16 · default 10</span>
+                        </div>
+                      </div>
+                      <div class="field">
+                        <label>Theme preview</label>
+                        <div
+                          class="segmented"
+                          role="group"
+                          aria-label="Theme preview"
+                        >
+                          <span class="active">Light</span>
+                          <span>Dark</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </section>
+
+                <section class="card">
+                  <div class="card-header">
+                    <div class="row" style="gap: 10px">
+                      <span class="avatar sm"
+                        ><svg class="icon"><use href="#i-calendar" /></svg
+                      ></span>
+                      <div>
+                        <h2 class="card-title">Layout width</h2>
+                        <p class="card-subtitle">
+                          Choose how wide staff pages render on large screens
+                        </p>
+                      </div>
+                    </div>
+                    <span class="badge success">Saved</span>
+                  </div>
+                  <div class="card-body stack">
+                    <div class="grid-3">
+                      <div
+                        class="provider-panel"
+                        style="border-color: var(--border-strong)"
+                      >
+                        <div class="row between">
+                          <strong class="small">Constrained</strong>
+                          <span class="badge neutral">72rem</span>
+                        </div>
+                        <p class="hint" style="margin: 5px 0 0">
+                          Reading and form pages
+                        </p>
+                      </div>
+                      <div
+                        class="provider-panel"
+                        style="
+                          border-color: var(--primary);
+                          background: var(--primary-soft);
+                        "
+                      >
+                        <div class="row between">
+                          <strong
+                            class="small"
+                            style="color: var(--primary-text)"
+                            >Wide</strong
+                          >
+                          <span class="badge primary">
+                            <svg
+                              class="icon"
+                              aria-hidden="true"
+                              style="width: 11px; height: 11px; display: inline"
+                            >
+                              <use href="#i-check" />
+                            </svg>
+                            Selected
+                          </span>
+                        </div>
+                        <p class="hint" style="margin: 5px 0 0">
+                          96rem for lists and detail workspaces
+                        </p>
+                      </div>
+                      <div class="provider-panel">
+                        <div class="row between">
+                          <strong class="small">Full</strong>
+                          <span class="badge neutral">Fluid</span>
+                        </div>
+                        <p class="hint" style="margin: 5px 0 0">
+                          Dashboard and analytics always use full
+                        </p>
+                      </div>
+                    </div>
+                    <div class="row between">
+                      <span class="hint">
+                        Why it seemed stuck: the save action must accept all
+                        three modes (constrained, wide, full).
+                      </span>
+                      <button class="btn sm secondary">
+                        <svg class="icon" aria-hidden="true">
+                          <use href="#i-save" />
+                        </svg>
+                        Save appearance
+                      </button>
+                    </div>
+                  </div>
+                </section>
+
+                <section class="card">
+                  <div class="card-header">
+                    <div class="row" style="gap: 10px">
+                      <span class="avatar sm"
+                        ><svg class="icon"><use href="#i-mail" /></svg
+                      ></span>
+                      <div>
+                        <h2 class="card-title">Email logo</h2>
+                        <p class="card-subtitle">
+                          Variant shown in outbound emails
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="card-body row between">
+                    <div
+                      class="segmented"
+                      role="group"
+                      aria-label="Email logo variant"
+                    >
+                      <span class="active">Primary on white</span>
+                      <span>Dark on dark</span>
+                    </div>
+                    <button class="btn sm">
+                      <svg class="icon" aria-hidden="true">
+                        <use href="#i-send" />
+                      </svg>
+                      Send test email
+                    </button>
+                  </div>
+                </section>
+              </div>
+
+              <div class="stack">
+                <section class="card">
+                  <div class="card-header">
+                    <div>
+                      <h2 class="card-title">Live brand preview</h2>
+                      <p class="card-subtitle">
+                        Uses the real tokens, not hardcoded colours
+                      </p>
+                    </div>
+                  </div>
+                  <div class="card-body stack-sm">
+                    <div class="provider-panel stack-sm">
+                      <div class="row">
+                        <span class="avatar">m</span>
+                        <strong>Mitch Dojo</strong>
+                      </div>
+                      <p class="hint" style="margin: 0">
+                        Welcome to your dojo dashboard. Manage students,
+                        classes, attendance and billing from one place.
+                      </p>
+                      <div class="row">
+                        <button class="btn sm secondary">Primary button</button>
+                        <button class="btn sm">Secondary</button>
+                      </div>
+                      <div class="row">
+                        <span class="badge success">Active</span>
+                        <span class="badge info">Trial</span>
+                        <span class="badge warning">Paused</span>
+                        <span class="badge neutral">Karate</span>
+                      </div>
+                      <div class="row">
+                        <span class="score-pill green">92%</span>
+                        <span class="score-pill amber">74%</span>
+                        <span class="score-pill red">42%</span>
+                      </div>
+                    </div>
+                    <p class="hint">
+                      Check contrast in both light and dark modes. RAG, success,
+                      warning, info and neutral tokens are fixed — only primary
+                      and secondary are configurable here.
+                    </p>
+                  </div>
+                </section>
+
+                <section class="card">
+                  <div class="card-header">
+                    <div>
+                      <h2 class="card-title">Page width rules</h2>
+                      <p class="card-subtitle">
+                        How the global setting resolves per route
+                      </p>
+                    </div>
+                  </div>
+                  <div class="card-body stack-sm">
+                    <div class="row between small">
+                      <span>Dashboard &amp; Analytics</span>
+                      <span class="badge neutral">Always full</span>
+                    </div>
+                    <div class="row between small">
+                      <span>Students, Classes, Attendance, Belts…</span>
+                      <span class="badge neutral">Wide minimum</span>
+                    </div>
+                    <div class="row between small">
+                      <span>Forms, Profile, Learning portal</span>
+                      <span class="badge neutral">Uses setting</span>
+                    </div>
+                    <div class="divider"></div>
+                    <a class="btn sm" href="index.html">
+                      <svg class="icon" aria-hidden="true">
+                        <use href="#i-file" />
+                      </svg>
+                      Open UI review hub
+                    </a>
+                  </div>
+                </section>
+              </div>
+            </div>
+          </div>
+        </main>
+      </div>
+    </section>
+
+    <section class="mockup-panel" data-tab-panel="roles" hidden>
+      <div class="app-shell">
+        <aside class="sidebar dojo-brand">
+          <div class="brand"><span class="brand-mark">m</span> mitch-dojo</div>
+          <div class="nav-label">Admin</div>
+          <div class="nav-item"><span class="nav-dot"></span> General</div>
+          <div class="nav-item"><span class="nav-dot"></span> Appearance</div>
+          <div class="nav-item"><span class="nav-dot"></span> Locations</div>
+          <div class="nav-item active"><span class="nav-dot"></span> Users</div>
+          <div class="nav-item"><span class="nav-dot"></span> Roles</div>
+          <div class="nav-item"><span class="nav-dot"></span> Scheduling</div>
+          <div class="nav-item"><span class="nav-dot"></span> Memberships</div>
+          <div class="nav-item">
+            <span class="nav-dot"></span> Communication
+          </div>
+          <div class="nav-item"><span class="nav-dot"></span> Documents</div>
+          <div class="nav-item"><span class="nav-dot"></span> Storage</div>
+          <div class="nav-item">
+            <span class="nav-dot"></span> Sign-in &amp; SSO
+          </div>
+          <div class="nav-item"><span class="nav-dot"></span> Health</div>
+          <div class="sidebar-note">
+            Recommendation: tabbed admin workspace keeps sections focused;
+            destructive actions live in a destructive SettingsSection with
+            confirmation, never inline without an icon.
+          </div>
+        </aside>
+        <main class="main">
+          <div class="page">
+            <div class="page-header">
+              <div class="header-identity">
+                <div class="header-icon">
+                  <svg class="icon"><use href="#i-users" /></svg>
+                </div>
+                <div>
+                  <h1 class="page-title">Users &amp; roles</h1>
+                  <p class="page-subtitle">
+                    Staff accounts, role assignments and access review
+                  </p>
+                </div>
+              </div>
+              <div class="header-actions">
+                <a class="btn sm" href="#">
+                  <svg class="icon" aria-hidden="true">
+                    <use href="#i-shield" />
+                  </svg>
+                  Roles &amp; permissions
+                </a>
+                <button class="btn sm secondary">
+                  <svg class="icon" aria-hidden="true">
+                    <use href="#i-plus" />
+                  </svg>
+                  Invite user
+                </button>
+              </div>
+            </div>
+
+            <div class="tabs" role="tablist" aria-label="Admin views">
+              <button class="tab" aria-selected="true">
+                Staff users <span class="count">8</span>
+              </button>
+              <button class="tab" aria-selected="false">
+                Roles <span class="count">5</span>
+              </button>
+              <button class="tab" aria-selected="false">Audit log</button>
+            </div>
+
+            <div class="filter-bar">
+              <div class="field grow">
+                <label>Search</label>
+                <div class="input">
+                  <span class="muted">Name or email…</span>
+                </div>
+              </div>
+              <div class="field">
+                <label>Role</label>
+                <div class="select-like">All roles <span>▾</span></div>
+              </div>
+              <div class="trailing">
+                <button class="btn sm">
+                  <svg class="icon" aria-hidden="true">
+                    <use href="#i-calendar" />
+                  </svg>
+                  Last active
+                </button>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Staff users</h2>
+                  <p class="card-subtitle">
+                    8 accounts · 2 invited, awaiting first sign-in
+                  </p>
+                </div>
+              </div>
+              <div class="card-body flush">
+                <div class="table-wrap">
+                  <table class="table">
+                    <thead>
+                      <tr>
+                        <th>User</th>
+                        <th>Role</th>
+                        <th>Status</th>
+                        <th>Last active</th>
+                        <th style="text-align: right">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>
+                          <div class="row" style="gap: 9px">
+                            <span class="avatar sm">MF</span>
+                            <div>
+                              <div class="list-row-title">Morgan Franklin</div>
+                              <div class="list-row-sub">
+                                morgan@mitchdojo.example
+                              </div>
+                            </div>
+                          </div>
+                        </td>
+                        <td><span class="badge primary">Owner</span></td>
+                        <td><span class="badge success">Active</span></td>
+                        <td class="muted">2 minutes ago</td>
+                        <td style="text-align: right">
+                          <button
+                            class="btn sm"
+                            aria-label="Edit Morgan Franklin"
+                          >
+                            <svg class="icon" aria-hidden="true">
+                              <use href="#i-pencil" />
+                            </svg>
+                          </button>
+                          <button
+                            class="btn sm icon"
+                            aria-label="More actions for Morgan Franklin"
+                          >
+                            <svg class="icon" aria-hidden="true">
+                              <use href="#i-more" />
+                            </svg>
+                          </button>
+                        </td>
+                      </tr>
+                      <tr>
+                        <td>
+                          <div class="row" style="gap: 9px">
+                            <span
+                              class="avatar sm info"
+                              style="
+                                background: var(--info-soft);
+                                color: var(--info-text);
+                              "
+                              >JL</span
+                            >
+                            <div>
+                              <div class="list-row-title">Jordan Lin</div>
+                              <div class="list-row-sub">
+                                jordan@mitchdojo.example
+                              </div>
+                            </div>
+                          </div>
+                        </td>
+                        <td><span class="badge neutral">Instructor</span></td>
+                        <td><span class="badge success">Active</span></td>
+                        <td class="muted">1 hour ago</td>
+                        <td style="text-align: right">
+                          <button class="btn sm" aria-label="Edit Jordan Lin">
+                            <svg class="icon" aria-hidden="true">
+                              <use href="#i-pencil" />
+                            </svg>
+                          </button>
+                          <button
+                            class="btn sm icon"
+                            aria-label="More actions for Jordan Lin"
+                          >
+                            <svg class="icon" aria-hidden="true">
+                              <use href="#i-more" />
+                            </svg>
+                          </button>
+                        </td>
+                      </tr>
+                      <tr>
+                        <td>
+                          <div class="row" style="gap: 9px">
+                            <span class="avatar sm warning">RS</span>
+                            <div>
+                              <div class="list-row-title">Riley Santos</div>
+                              <div class="list-row-sub">
+                                riley@mitchdojo.example
+                              </div>
+                            </div>
+                          </div>
+                        </td>
+                        <td><span class="badge neutral">Front desk</span></td>
+                        <td><span class="badge warning">Invited</span></td>
+                        <td class="muted">—</td>
+                        <td style="text-align: right">
+                          <button class="btn sm">
+                            <svg class="icon" aria-hidden="true">
+                              <use href="#i-send" />
+                            </svg>
+                            Resend
+                          </button>
+                          <button
+                            class="btn sm icon"
+                            aria-label="More actions for Riley Santos"
+                          >
+                            <svg class="icon" aria-hidden="true">
+                              <use href="#i-more" />
+                            </svg>
+                          </button>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <section
+              class="card"
+              style="
+                border-color: color-mix(
+                  in srgb,
+                  var(--danger) 25%,
+                  var(--border)
+                );
+              "
+            >
+              <div class="card-header" style="background: var(--danger-soft)">
+                <div class="row" style="gap: 10px">
+                  <span class="avatar sm danger"
+                    ><svg class="icon"><use href="#i-key" /></svg
+                  ></span>
+                  <div>
+                    <h2 class="card-title">Break-glass access</h2>
+                    <p class="card-subtitle">
+                      Emergency sign-in URL and security controls for tenant
+                      admins
+                    </p>
+                  </div>
+                </div>
+                <span class="badge danger">Sensitive</span>
+              </div>
+              <div class="card-body stack-sm">
+                <div class="info-callout warning">
+                  <span class="callout-icon">!</span>
+                  <div>
+                    <strong>Break-glass link</strong>
+                    <p>
+                      The break-glass URL bypasses SSO when configured. Rotating
+                      it invalidates any previously shared link.
+                    </p>
+                  </div>
+                </div>
+                <div class="row">
+                  <button class="btn sm">
+                    <svg class="icon" aria-hidden="true">
+                      <use href="#i-rotate" />
+                    </svg>
+                    Rotate break-glass URL
+                  </button>
+                  <button class="btn sm">
+                    <svg class="icon" aria-hidden="true">
+                      <use href="#i-shield" />
+                    </svg>
+                    View audit log
+                  </button>
+                </div>
+              </div>
+            </section>
+          </div>
+        </main>
+      </div>
+    </section>
+
+    <script>
+      document.querySelectorAll("[data-tab-target]").forEach((button) => {
+        button.addEventListener("click", () => {
+          const target = button.getAttribute("data-tab-target");
+          document.querySelectorAll("[data-tab-target]").forEach((item) => {
+            item.setAttribute(
+              "aria-selected",
+              item === button ? "true" : "false",
+            );
+          });
+          document.querySelectorAll("[data-tab-panel]").forEach((panel) => {
+            panel.hidden = panel.getAttribute("data-tab-panel") !== target;
+          });
+        });
+      });
+    </script>
+  </body>
+</html>

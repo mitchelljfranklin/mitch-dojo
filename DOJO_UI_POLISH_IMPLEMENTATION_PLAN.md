@@ -247,15 +247,14 @@ phase re-ran `typecheck`, `lint`, `format:check`, `test` and `build` before comm
 
 - `/learn` tree stays **Constrained**; the learning markdown renderer and editor
   directives were not restyled (renderer untouched by decision).
-- No new dashboard metric queries were added in Phase 3 — the dashboard has no
-  stat grid because the data/translation keys for the playbook metrics do not
-  exist yet; adding them is a feature change for sign-off.
-- Per-page `max-w-3xl` wrappers on form pages were retained (pre-existing) rather
-  than widening headers beyond their forms without visual verification.
+- The dashboard stat grid was added in the follow-up resolution below (Phase 3
+  originally deferred it because the metric keys did not exist yet).
+- Per-page `max-w-3xl` wrappers on form pages were removed in the follow-up; form
+  fields are capped inside their cards instead.
 - `useActionSheet` deliberately does **not** auto-close on success: sheets keep
   the existing stay-open + Done pattern that the Playwright specs rely on.
-- `FormField` adoption covers Input/Textarea fields; `Select`/`Checkbox` fields
-  still render `Label` directly and can be migrated incrementally.
+- `FormField` adoption covers Input/Textarea/Select fields; native selects that
+  need e2e `selectOption` compatibility stay wrapped with visible labels.
 
 ### Full peer review (post-Phase 6)
 
@@ -323,3 +322,53 @@ dev database.
   updated for SectionCard/`data-slot` and heading level; rbac-viewer sidebar
   link matched exactly. The suite expects a fresh test database (repeat runs
   accumulate scratch students, pushing the Students list fixtures off page 1).
+
+### Post-review style-guide parity & screen polish (2026-12-27)
+
+- **Appearance width save bug fixed** (`2d5873d`): `saveAppearanceSettings`
+  coerced `wide` back to `constrained`; it now uses shared `parsePageWidth()`
+  with tests covering all three modes.
+- **Live `/style-guide` rebuilt to parity with the Mitch-Risk reference**
+  (`0c979f9`): foundations (colour/text tokens, typography, radius, spacing,
+  width modes), icon-led action buttons, semantic dojo status vocabulary
+  (students, attendance, trials, incidents), progress/score bars, stacked
+  progress, `ScoreBadge`/`ScoreRing`/`ScoreTrendChart` with tests, forms,
+  tables, overlays/toasts, callouts, empty states, stat/KPI patterns, filters,
+  pagination, breadcrumbs, loading/error states and RTL. Added generic score
+  components + `scoreRingDashOffset` tests, custom RAG thresholds and
+  `ScoreStatCard` icon/tone support.
+- **Five screen/section agents reviewed and polished every domain**, each
+  followed by an independent read-only peer review and a completeness/fix pass:
+  - Dashboard, Students (list/detail/new/edit/import/households), Analytics,
+    Reports.
+  - Classes, Schedule, Sessions/Attendance, Attendance import, Belts/Gradings.
+  - Memberships/Invoices, Trials, Trainers/Verifications, Incidents, Compliance.
+  - Admin settings (general, appearance, locations, users, roles, scheduling,
+    memberships, communication, email, templates, campaigns, documents,
+    verifications, storage, sign-in/SSO, breaks, health, email log, audit).
+  - Public booking, QR check-in, member portal, staff auth, profile, learner
+    portal/auth.
+  Common fixes: icon-led action buttons across pages/sheets/forms; two-column
+  detail/settings workspaces; semantic status tones (`*-text` tokens);
+  PageHeader/one `h1`; shared composites; `dir="auto"`/logical spacing;
+  route-level `PageLoading`/`RouteError` boundaries; select/form
+  `aria-invalid`/error wiring; destructive confirmations (attachments, learner
+  invite revoke, trainer verification removal); permission-gated grading action;
+  reusable sheet state reset on reopen; pending spinners for transition-backed
+  forms; shared pending prop on `SubmitButton`, className on `FormField` and
+  `DataTableColumnHeader`, optional `EmptyState.description`, `titleClassName`
+  on `SectionCard`, `dir="auto"` on shared headings, and Embedded
+  `LearnerAccessCard` for household rows. Added `Common.removeConfirm*` keys in
+  all 12 catalogs and tests for the new invoice/incident status helpers.
+- **Four mock-ups + collated audit** live in `mockups/` with shared
+  `ui-review.css`: `ui-review-dashboard.html`, `ui-review-students.html`,
+  `ui-review-attendance.html`, `ui-review-admin.html`, plus `index.html` (hub
+  with the route/flow audit) and `README.md`. Mock-up tabs and 390px overflow
+  were verified with Playwright.
+- **Verification:** `npm run precheck` (typecheck, lint 0 errors / 36
+  pre-existing warnings, format:check), `npm run test` (340 passed, 223
+  skipped integration/DB suites without a test DB), `npm run build`, and
+  `npm run test:e2e` against a freshly migrated/seeded `mitch_dojo_test`
+  database: **59 passed, 0 failed**. Two e2e selector/confirmation updates
+  (`belts.spec.ts`, `learning-auth.spec.ts`) match the new semantic select
+  options and revoke confirmation dialog.

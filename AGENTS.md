@@ -128,6 +128,7 @@ scripts/             # migrate-pglite.mjs, pglite-guard|safety|probe.mjs,
                      #   bump-version.mjs, docs-sweep-admin.mjs
 e2e/                 # Playwright specs (chromium suite + sso-serial project)
 docs/                # VitePress user documentation site
+mockups/             # UI review mock-ups (4 HTML views) + collated screen audit
 proxy.ts             # Next.js 16 proxy (CSP nonce + security headers)
 ```
 
