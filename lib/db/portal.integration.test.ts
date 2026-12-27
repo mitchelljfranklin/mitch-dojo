@@ -10,6 +10,7 @@ import {
   getPortalAttendance,
   getPortalContact,
   getPortalInvoices,
+  getPortalNextGradingEvent,
   getPortalStudent,
   getPortalUpcomingSessions,
   portalHasStudent,
@@ -406,6 +407,84 @@ describe.skipIf(!hasTestDatabase)("portal self-service", () => {
         data: { householdId: null },
       });
       await deleteHousehold(householdId).catch(() => undefined);
+    }
+  });
+});
+
+describe.skipIf(!hasTestDatabase)("portal next grading", () => {
+  it("returns only the student's nearest open future grading event", async () => {
+    const now = new Date();
+    const futureNear = new Date(
+      Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 10),
+    );
+    const futureFar = new Date(
+      Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 20),
+    );
+    const past = new Date(
+      Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() - 2),
+    );
+
+    const [near, far, closed, old] = await Promise.all([
+      prisma.gradingEvent.create({
+        data: {
+          disciplineId,
+          name: `Near Grading ${suffix}`,
+          date: futureNear,
+          status: "OPEN",
+        },
+      }),
+      prisma.gradingEvent.create({
+        data: {
+          disciplineId,
+          name: `Far Grading ${suffix}`,
+          date: futureFar,
+          status: "OPEN",
+        },
+      }),
+      prisma.gradingEvent.create({
+        data: {
+          disciplineId,
+          name: `Closed Grading ${suffix}`,
+          date: futureNear,
+          status: "CLOSED",
+        },
+      }),
+      prisma.gradingEvent.create({
+        data: {
+          disciplineId,
+          name: `Past Grading ${suffix}`,
+          date: past,
+          status: "OPEN",
+        },
+      }),
+    ]);
+
+    try {
+      const next = await getPortalNextGradingEvent(studentId);
+      expect(next?.id).toBe(near.id);
+      expect(next?.name).toBe(`Near Grading ${suffix}`);
+      expect(await getPortalNextGradingEvent("missing-student")).toBeNull();
+
+      // A student with no disciplines has no grading event.
+      const noDiscipline = await prisma.student.create({
+        data: {
+          firstName: "No",
+          lastName: `Discipline${suffix}`,
+          status: "ACTIVE",
+        },
+        select: { id: true },
+      });
+      try {
+        expect(await getPortalNextGradingEvent(noDiscipline.id)).toBeNull();
+      } finally {
+        await prisma.student
+          .delete({ where: { id: noDiscipline.id } })
+          .catch(() => undefined);
+      }
+    } finally {
+      await prisma.gradingEvent.deleteMany({
+        where: { id: { in: [near.id, far.id, closed.id, old.id] } },
+      });
     }
   });
 });

@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 
+import { buildBookingReceiptPath } from "@/lib/booking-receipt";
 import { getClientIp } from "@/lib/client-ip";
 import { rateLimit } from "@/lib/rate-limit";
 import { createTrialBooking } from "@/lib/db/trials";
@@ -146,6 +147,7 @@ export async function submitBookingAction(formData: FormData): Promise<void> {
     getCommunicationsSettings(),
     getOrganizationSettings(),
   ]);
+  let confirmationEmailSent = false;
   if (communications.bookingConfirmationsEnabled && parsed.data.email) {
     const translate = await getTranslations({
       locale: organization.defaultLocale,
@@ -164,7 +166,7 @@ export async function submitBookingAction(formData: FormData): Promise<void> {
         organization.defaultLocale,
       ) ?? translate("booking.chosenClass");
     try {
-      await sendEmail(
+      const sent = await sendEmail(
         parsed.data.email,
         "booking",
         {
@@ -176,6 +178,7 @@ export async function submitBookingAction(formData: FormData): Promise<void> {
         },
         { assessmentId: `booking:${result.studentId}` },
       );
+      confirmationEmailSent = sent.ok;
     } catch {
       // The email log holds the failure for staff; the booking stands.
     }
@@ -199,5 +202,15 @@ export async function submitBookingAction(formData: FormData): Promise<void> {
     sessionStartTime: sessionStartTime || null,
   });
 
-  redirect("/book?booked=1");
+  // Redirect with only non-personal receipt details: the public session id
+  // (re-validated against the live class list on the page) and whether the
+  // confirmation email was actually sent. No names, emails or phone numbers
+  // ever travel in the URL.
+  redirect(
+    buildBookingReceiptPath({
+      sessionId,
+      sessionCourseName,
+      confirmationEmailSent,
+    }),
+  );
 }

@@ -2096,7 +2096,13 @@
       "title": "アカウントの詳細",
       "description": "あなたの名前とサインインメールアドレス。",
       "name": "名前",
-      "email": "電子メール"
+      "email": "電子メール",
+      "emailHelp": "Changing your email requires your current password and signs you out so you can sign in with the new address.",
+      "emailReadOnly": "Contact an admin to change your email.",
+      "currentPassword": "Current password to change email",
+      "currentPasswordHelp": "Confirm your current password to change the sign-in email.",
+      "save": "Save profile",
+      "saving": "Saving profile..."
     },
     "password": {
       "title": "パスワード",
@@ -2105,7 +2111,11 @@
       "new": "新しいパスワード",
       "optional": "(オプション)",
       "confirm": "新しいパスワードを確認します",
-      "noLocal": "このアカウントにはローカル パスワードがないため、ここでは何も変更する必要はありません。"
+      "noLocal": "このアカウントにはローカル パスワードがないため、ここでは何も変更する必要はありません。",
+      "hint": "At least 12 characters.",
+      "submit": "Update password",
+      "updating": "Updating...",
+      "updated": "Password updated."
     },
     "saving": "保存中...",
     "save": "変更を保存する",
@@ -2114,7 +2124,25 @@
     "accountNotFound": "アカウントが見つかりません。",
     "invalid": "詳細を確認して、もう一度お試しください。",
     "currentIncorrect": "現在のパスワードが間違っています。",
-    "emailTaken": "このメールはすでに受信されています。"
+    "emailTaken": "このメールはすでに受信されています。",
+    "roleAccess": {
+      "title": "Role & access",
+      "role": "Role",
+      "permissions": "Permissions",
+      "allFeatures": "All features",
+      "permissionCount": "{count, plural, one {# permission} other {# permissions}}",
+      "note": "Roles and permissions are managed by an administrator under Admin → Roles.",
+      "manageRoles": "Open Roles"
+    },
+    "session": {
+      "title": "Session",
+      "signedInAs": "Signed in as",
+      "lastSignIn": "Last sign-in",
+      "lastSignInUnknown": "Not recorded yet",
+      "signOut": "Sign out"
+    },
+    "tooMany": "Too many attempts — please wait a moment and try again.",
+    "emailPasswordRequired": "Enter your current password to change your email."
   },
   "Admin": {
     "communications": {
@@ -3637,14 +3665,51 @@
         "legalGuardian": "法定後見人",
         "carer": "介護者",
         "other": "他の"
-      }
-    }
+      },
+      "stepLabel": "Booking steps",
+      "stepClass": "Choose class",
+      "stepDetails": "Your details",
+      "stepReview": "Review & confirm",
+      "stepClassTitle": "Choose a class",
+      "stepDetailsTitle": "Your details",
+      "stepReviewTitle": "Review & confirm",
+      "classSectionTitle": "Upcoming classes",
+      "classSectionHint": "Pick a date that suits you, or leave it to the dojo.",
+      "chooseOptionsFirst": "Choose a location and martial art to see upcoming classes and trial spots.",
+      "noMatchingSessions": "No trial classes match this location and martial art in the next two weeks. Try another option or contact the dojo.",
+      "spotsLeft": "{count, plural, one {# trial spot left} other {# trial spots left}}",
+      "spotsAvailable": "Trial spots available",
+      "fullLabel": "Fully booked",
+      "selectedLabel": "Selected",
+      "selectLabel": "Select",
+      "fullExplain": "Full classes can't take more trial bookings right now — choose another highlighted class, or contact the dojo.",
+      "allFull": "Every matching class is fully booked right now. Try another location or martial art, or contact the dojo.",
+      "coachTbd": "Coach to be confirmed",
+      "noPreferenceTitle": "No preference yet",
+      "noPreferenceHint": "We'll contact you to arrange a class time.",
+      "nextDetails": "Continue to your details",
+      "nextReview": "Review booking",
+      "back": "Back",
+      "detailsRequired": "Please enter the participant's first and last name.",
+      "detailsError": "Please leave an email address or a phone number so we can confirm your spot.",
+      "reviewClass": "Class",
+      "reviewWho": "Who",
+      "reviewContact": "Contact",
+      "reviewNoClass": "No preference — the dojo will contact you to arrange a class time.",
+      "reviewChild": "Child",
+      "reviewAdult": "Adult"
+    },
+    "addToCalendar": "Add to calendar",
+    "bookedNoClass": "Thank you — the dojo will contact you to confirm a class time.",
+    "confirmationEmailSent": "We've emailed a confirmation to the address you gave us.",
+    "portalNote": "Already a member? Open the member portal to see your classes, invoices and details.",
+    "portalLink": "Open the member portal"
   },
   "Auth": {
     "tagline": "道場運営",
     "login": {
-      "title": "サインイン",
-      "description": "アカウントにサインインします。",
+      "title": "Staff sign in",
+      "description": "Welcome back. Sign in with your staff account or school identity provider.",
       "denied": "サインインが拒否されました。これが間違いであると思われる場合は、管理者に問い合わせてください。",
       "orEmail": "または電子メールでサインインします",
       "forgot": "パスワードをお忘れですか？",
@@ -3657,7 +3722,9 @@
       "invalid": "メールアドレスまたはパスワードが無効です。",
       "ssoWith": "サインインするには {provider}",
       "resetSuccess": "パスワードをリセットしました。新しいパスワードでサインインしてください。",
-      "updatedSuccess": "アカウントを更新しました。もう一度サインインしてください。"
+      "updatedSuccess": "アカウントを更新しました。もう一度サインインしてください。",
+      "breakGlassTitle": "Break-glass URL active.",
+      "breakGlassNotice": "Local sign-in is shown for this one-time visit only; the link is consumed after use."
     },
     "forgot": {
       "title": "パスワードをお忘れですか",
@@ -3684,17 +3751,18 @@
       "back": "サインインに戻る",
       "invalidLink": "無効なリセットリンクです。",
       "invalidPassword": "要件を満たすパスワードを使用してください。",
-      "expiredToken": "このリセット リンクは無効であるか、有効期限が切れています。"
+      "expiredToken": "このリセット リンクは無効であるか、有効期限が切れています。",
+      "passwordHint": "At least 12 characters. A mix of letters, numbers and symbols makes it stronger."
     },
     "setup": {
-      "title": "管理者の作成",
-      "description": "Dojo の管理を開始するには、初期管理者アカウントをセットアップします。",
+      "title": "Create your admin account",
+      "description": "This screen appears once, when no staff users exist yet. Create the owner Admin account to start managing your dojo.",
       "fullName": "フルネーム",
       "email": "電子メール",
       "password": "パスワード",
-      "passwordHint": "少なくとも 12 文字。",
-      "submit": "管理者の作成",
-      "submitting": "作成…",
+      "passwordHint": "At least 12 characters. A mix of letters, numbers and symbols makes it stronger.",
+      "submit": "Create admin & sign in",
+      "submitting": "Creating account…",
       "alreadyDone": "セットアップはすでに完了しています。",
       "invalid": "名前、メールアドレス、パスワード（12文字以上）を確認してください。",
       "roleError": "管理者ロールを初期化できませんでした。もう一度試してください。",
@@ -3717,7 +3785,17 @@
     "noStudents": "割り当てられた生徒はいません。",
     "kioskEnter": "キオスクモード",
     "kioskExit": "キオスクを出る",
-    "checkedIn": "チェックイン済み"
+    "checkedIn": "チェックイン済み",
+    "checkedInCount": "{checked} of {total} checked in",
+    "checkedInAt": "Checked in at {time}",
+    "undo": "Undo",
+    "undoAria": "Undo check-in for {name}",
+    "undoLocked": "This check-in can no longer be undone — please see staff at the front desk.",
+    "manualMarked": "{name} already has attendance recorded by staff for this class — please see the front desk.",
+    "rateLimited": "Too many attempts — please wait a moment and try again.",
+    "failed": "Could not check in — please try again or see the front desk.",
+    "notOnList": "Not on this list? Check in at the front desk — this roster shows active and trial students at {location} who train {discipline}.",
+    "staffMarked": "Already recorded by staff"
   },
   "AdminLearning": {
     "metaTitle": "管理 - 学習",
@@ -3927,7 +4005,25 @@
       "lockedGeneric": "このページは現在の階級では利用できません。",
       "back": "学習に戻る",
       "emptyTitle": "学習ページはまだありません",
-      "emptyBody": "道場はまだ学習コンテンツを公開していません。"
+      "emptyBody": "道場はまだ学習コンテンツを公開していません。",
+      "readTime": "{minutes} min read",
+      "allLevels": "All levels",
+      "ruleBadge": "{belt} · {discipline}",
+      "ruleRequirement": "{belt} in {discipline}",
+      "ruleRequirementNoBelt": "{discipline}",
+      "accessContextTitle": "Who this is for",
+      "accessContext": "This material is for {requirements}. Selected students may be granted early access by an instructor.",
+      "yourRank": "Your rank: {rank}",
+      "rankEntry": "{discipline} · {belt}",
+      "rankEntryNoBelt": "{discipline} · no rank yet",
+      "videoCaption": "Video: {title} — captions can be turned on in the player.",
+      "pageNav": "Page navigation",
+      "previous": "Previous",
+      "next": "Next",
+      "lockedCurrentRank": "Your current rank: {rank}",
+      "lockedCurrentRankNone": "Your current rank: not ranked yet",
+      "lockedAskInstructor": "Ask your instructor what you need for your next grading to unlock this page.",
+      "lockedUnlockedTitle": "Available now"
     },
     "schedule": {
       "weeklyTitle": "週間タイムテーブル",
@@ -3947,13 +4043,32 @@
         "4": "木曜日",
         "5": "金曜日",
         "6": "土曜日"
-      }
+      },
+      "contextLine": "{name} · {disciplines} at {locations}",
+      "contextNameOnly": "{name}",
+      "statusScheduled": "Scheduled",
+      "statusCancelled": "Cancelled",
+      "notLinkedTitle": "Timetable not linked yet",
+      "notLinkedGuidance": "Ask the dojo to link at least one discipline and one location to this student record so their classes can appear here."
+    },
+    "home": {
+      "greeting": "Hi {name}",
+      "noRanks": "No ranks recorded yet.",
+      "noRank": "No rank yet",
+      "continueTitle": "Continue",
+      "continueDescription": "Next unlocked page in your learning menu.",
+      "openPage": "Open page",
+      "scheduleTitle": "Your schedule",
+      "scheduleDescription": "Next class for this student.",
+      "nextClass": "Next class: {course}",
+      "noUpcoming": "No classes scheduled in the next two weeks.",
+      "viewTimetable": "View timetable"
     }
   },
   "Learner": {
     "login": {
       "title": "学習ポータル",
-      "subtitle": "学習ポータルにサインインします。",
+      "subtitle": "Use the email address your dojo invited. Staff accounts sign in at the main login.",
       "email": "メールアドレス",
       "password": "パスワード",
       "signIn": "サインイン",
@@ -3975,7 +4090,13 @@
       "ssoFailed": "サインインを完了できませんでした。道場に招待を依頼するか、メールアドレスとパスワードをご利用ください。",
       "signedInAs": "{email} でサインインしています。",
       "signOut": "サインアウト",
-      "continue": "続行"
+      "continue": "続行",
+      "modeLabel": "Sign-in method",
+      "modePassword": "Password",
+      "modeMagic": "Email me a sign-in link instead",
+      "magicPurpose": "No password needed — we'll email you a single-use sign-in link to the address your dojo invited.",
+      "magicNote": "The link expires in 15 minutes. If it hasn't arrived, check your spam or junk folder.",
+      "inviteNote": "New learner? Open the invite link from your dojo email to create your password."
     },
     "invite": {
       "title": "学習ポータルに参加",
@@ -4059,7 +4180,17 @@
       "invalidPassword": "12文字以上のパスワードを設定してください。",
       "wrongPassword": "現在のパスワードが正しくありません。",
       "passwordSaved": "パスワードを更新しました。",
-      "tooMany": "試行回数が多すぎます。しばらく待ってからもう一度お試しください。"
+      "tooMany": "試行回数が多すぎます。しばらく待ってからもう一度お試しください。",
+      "passwordStatus": "Password",
+      "passwordSet": "Password set",
+      "passwordLinkOnly": "Sign-in link only",
+      "passwordNotSet": "No password is set yet. Set one below to sign in with email and password.",
+      "lastSignIn": "Last sign-in",
+      "lastSignInNever": "Not recorded yet",
+      "membersHouseholdContext": "Linked through household: {households}.",
+      "membersDirectContext": "These students are linked directly to your account.",
+      "relationshipSelf": "Student",
+      "relationshipGuardian": "Guardian"
     }
   },
   "LearningInvite": {
@@ -4113,12 +4244,20 @@
       "title": "あなたの進歩",
       "classes": "{count, plural, one {# クラス} other {# クラス}} 合計で訓練されました。",
       "none": "まだ採点はありません - 最初のベルトがあなたを待っています!",
-      "since": "以来 {date}"
+      "since": "以来 {date}",
+      "nextBelt": "{current} → {next}",
+      "unranked": "Unranked",
+      "trainings": "{done} of {required} trainings",
+      "percent": "{percent}%",
+      "eligible": "Eligible for {belt}",
+      "maxRank": "Highest rank reached",
+      "nextGrading": "Next grading: {name} · {date}"
     },
     "upcoming": {
       "title": "今後のクラス",
       "description": "次の 14 日間は各拠点で実施されます。",
-      "none": "今後 2 週間以内に予定されているクラスはありません。"
+      "none": "今後 2 週間以内に予定されているクラスはありません。",
+      "noneMore": "No more classes in the next two weeks."
     },
     "attendance": {
       "title": "最近の出席状況",
@@ -4137,7 +4276,9 @@
       "overdue": "延滞",
       "void": "無効",
       "pdf": "請求書PDF",
-      "downloadPdfAria": "請求書PDF — #{number}"
+      "downloadPdfAria": "請求書PDF — #{number}",
+      "issuedDue": "Issued {issued} · due {due}",
+      "balanceRemaining": "Balance {amount}"
     },
     "details": {
       "title": "あなたの詳細",
@@ -4153,7 +4294,20 @@
       "needed": "署名が必要です",
       "signedBy": "署名済み {name} の上 {date}.",
       "download": "PDFをダウンロード",
-      "downloadAria": "PDFをダウンロード — {title}"
+      "downloadAria": "PDFをダウンロード — {title}",
+      "actionNeeded": "Action needed",
+      "allSigned": "All agreements are signed and up to date.",
+      "version": "Version v{version}",
+      "reSignContext": "You signed v{signedVersion}; the current version is v{activeVersion}. Please review and sign the new version.",
+      "unsignedContext": "You have not signed this version yet.",
+      "replacesPrevious": "Your latest signature replaces your previous signature on record.",
+      "downloadSignedCopy": "Download signed copy",
+      "signedCurrent": "Signed current",
+      "signedCurrentDescription": "Signed documents remain downloadable.",
+      "signedNone": "No signed documents yet.",
+      "signedVersionMeta": "Version v{version} · signed {date} by {name}",
+      "current": "Current",
+      "pdf": "PDF"
     },
     "statuses": {
       "student": {
@@ -4190,7 +4344,10 @@
       "expired": "ポータル リンクの有効期限が切れています。新しいリンクをリクエストしてください。",
       "invalid": "詳細を確認して、再試行してください。",
       "saved": "連絡先の詳細が保存されました。",
-      "emailTaken": "そのメールアドレスはすでに使用されています。"
+      "emailTaken": "そのメールアドレスはすでに使用されています。",
+      "countryHelpStored": "Stored as ISO code {code} ({name}). Enter a new 2-letter code to change it.",
+      "countryHelpEmpty": "Enter a 2-letter country code, e.g. AU.",
+      "reset": "Reset changes"
     },
     "preferences": {
       "pause": "重要ではないメール（授業のリマインダー、誕生日、約束事）を一時停止する",
@@ -4210,8 +4367,62 @@
       "expired": "ポータル リンクの有効期限が切れています。新しいリンクをリクエストしてください。",
       "incomplete": "確認にチェックを入れ、この文書に署名する名前を入力します。",
       "unavailable": "その文書はもう入手できません。",
-      "signed": "署名済み — ありがとう、 {name}."
+      "signed": "署名済み — ありがとう、 {name}.",
+      "open": "Sign now",
+      "sheetTitle": "Sign: {document}",
+      "sheetDescription": "Version v{version} · {student}",
+      "nameHelp": "This name is recorded on the signed version.",
+      "cancel": "Cancel",
+      "submitAgreement": "Sign agreement",
+      "versionChanged": "This document changed while you were reviewing it. Close this window, review the latest version and sign again.",
+      "auditNote": "Signing records the exact version text you see and the name you type. Staff can also record a paper signature from the student compliance screen."
     },
-    "openLearning": "学習ポータル"
+    "openLearning": "学習ポータル",
+    "greeting": "Hi {name} · Member since {date}",
+    "childSwitcher": {
+      "label": "Switch child"
+    },
+    "nextClass": {
+      "title": "Next class",
+      "description": "Your next scheduled class at your dojo.",
+      "none": "No classes scheduled in the next two weeks."
+    },
+    "attention": {
+      "title": "Needs attention",
+      "description": "Things that need your signature, payment or details.",
+      "allClear": "You're all caught up — nothing needs signing or paying.",
+      "agreementNeeded": "{count, plural, one {# agreement needs your signature} other {# agreements need your signature}}",
+      "agreementUpdated": "{count, plural, one {# agreement was updated — please sign the new version} other {# agreements were updated — please sign the new version}}",
+      "agreementUpdatedNote": "{count, plural, one {# updated agreement} other {# updated agreements}} also {count, plural, one {needs} other {need}} a new signature.",
+      "balanceDue": "{amount} outstanding balance",
+      "balanceOverdue": "{amount} outstanding — {count, plural, one {# invoice is overdue} other {# invoices are overdue}}",
+      "contactMissingEmail": "Add your email address so we can reach you",
+      "contactMissingPhone": "Add your phone number so we can reach you",
+      "contactMissingBoth": "Add your contact details so we can reach you",
+      "actionAgreements": "Review & sign",
+      "actionBalance": "View invoices",
+      "actionContact": "Update details"
+    },
+    "sectionNav": {
+      "label": "Portal sections",
+      "nextClass": "Next class",
+      "attention": "Needs attention",
+      "progress": "Progress",
+      "account": "Invoices",
+      "upcoming": "Upcoming",
+      "documents": "Documents",
+      "details": "Details",
+      "attendance": "Attendance"
+    },
+    "record": {
+      "title": "Your record",
+      "description": "Read-only details from the dojo.",
+      "name": "Student",
+      "status": "Status",
+      "disciplines": "Disciplines",
+      "primaryDojo": "Primary dojo",
+      "notSet": "Not set",
+      "note": "Contact the dojo to change identity, discipline or medical details."
+    }
   }
 }

@@ -2096,7 +2096,13 @@
       "title": "账户详情",
       "description": "您的姓名和登录电子邮件。",
       "name": "姓名",
-      "email": "电子邮件"
+      "email": "电子邮件",
+      "emailHelp": "Changing your email requires your current password and signs you out so you can sign in with the new address.",
+      "emailReadOnly": "Contact an admin to change your email.",
+      "currentPassword": "Current password to change email",
+      "currentPasswordHelp": "Confirm your current password to change the sign-in email.",
+      "save": "Save profile",
+      "saving": "Saving profile..."
     },
     "password": {
       "title": "密码",
@@ -2105,7 +2111,11 @@
       "new": "新密码",
       "optional": "（选修的）",
       "confirm": "确认新密码",
-      "noLocal": "该帐户没有本地密码，因此此处无需更改。"
+      "noLocal": "该帐户没有本地密码，因此此处无需更改。",
+      "hint": "At least 12 characters.",
+      "submit": "Update password",
+      "updating": "Updating...",
+      "updated": "Password updated."
     },
     "saving": "保存...",
     "save": "保存更改",
@@ -2114,7 +2124,25 @@
     "accountNotFound": "未找到帐户。",
     "invalid": "检查您的详细信息，然后重试。",
     "currentIncorrect": "当前密码不正确。",
-    "emailTaken": "该电子邮件已被占用。"
+    "emailTaken": "该电子邮件已被占用。",
+    "roleAccess": {
+      "title": "Role & access",
+      "role": "Role",
+      "permissions": "Permissions",
+      "allFeatures": "All features",
+      "permissionCount": "{count, plural, one {# permission} other {# permissions}}",
+      "note": "Roles and permissions are managed by an administrator under Admin → Roles.",
+      "manageRoles": "Open Roles"
+    },
+    "session": {
+      "title": "Session",
+      "signedInAs": "Signed in as",
+      "lastSignIn": "Last sign-in",
+      "lastSignInUnknown": "Not recorded yet",
+      "signOut": "Sign out"
+    },
+    "tooMany": "Too many attempts — please wait a moment and try again.",
+    "emailPasswordRequired": "Enter your current password to change your email."
   },
   "Admin": {
     "communications": {
@@ -3637,14 +3665,51 @@
         "legalGuardian": "法定监护人",
         "carer": "照顾者",
         "other": "其他"
-      }
-    }
+      },
+      "stepLabel": "Booking steps",
+      "stepClass": "Choose class",
+      "stepDetails": "Your details",
+      "stepReview": "Review & confirm",
+      "stepClassTitle": "Choose a class",
+      "stepDetailsTitle": "Your details",
+      "stepReviewTitle": "Review & confirm",
+      "classSectionTitle": "Upcoming classes",
+      "classSectionHint": "Pick a date that suits you, or leave it to the dojo.",
+      "chooseOptionsFirst": "Choose a location and martial art to see upcoming classes and trial spots.",
+      "noMatchingSessions": "No trial classes match this location and martial art in the next two weeks. Try another option or contact the dojo.",
+      "spotsLeft": "{count, plural, one {# trial spot left} other {# trial spots left}}",
+      "spotsAvailable": "Trial spots available",
+      "fullLabel": "Fully booked",
+      "selectedLabel": "Selected",
+      "selectLabel": "Select",
+      "fullExplain": "Full classes can't take more trial bookings right now — choose another highlighted class, or contact the dojo.",
+      "allFull": "Every matching class is fully booked right now. Try another location or martial art, or contact the dojo.",
+      "coachTbd": "Coach to be confirmed",
+      "noPreferenceTitle": "No preference yet",
+      "noPreferenceHint": "We'll contact you to arrange a class time.",
+      "nextDetails": "Continue to your details",
+      "nextReview": "Review booking",
+      "back": "Back",
+      "detailsRequired": "Please enter the participant's first and last name.",
+      "detailsError": "Please leave an email address or a phone number so we can confirm your spot.",
+      "reviewClass": "Class",
+      "reviewWho": "Who",
+      "reviewContact": "Contact",
+      "reviewNoClass": "No preference — the dojo will contact you to arrange a class time.",
+      "reviewChild": "Child",
+      "reviewAdult": "Adult"
+    },
+    "addToCalendar": "Add to calendar",
+    "bookedNoClass": "Thank you — the dojo will contact you to confirm a class time.",
+    "confirmationEmailSent": "We've emailed a confirmation to the address you gave us.",
+    "portalNote": "Already a member? Open the member portal to see your classes, invoices and details.",
+    "portalLink": "Open the member portal"
   },
   "Auth": {
     "tagline": "道场管理",
     "login": {
-      "title": "登入",
-      "description": "登录您的帐户。",
+      "title": "Staff sign in",
+      "description": "Welcome back. Sign in with your staff account or school identity provider.",
       "denied": "登录被拒绝。如果您认为这是一个错误，请联系您的管理员。",
       "orEmail": "或使用电子邮件登录",
       "forgot": "忘记密码？",
@@ -3657,7 +3722,9 @@
       "invalid": "电子邮件或密码无效。",
       "ssoWith": "登录方式 {provider}",
       "resetSuccess": "密码已重置。请使用新密码登录。",
-      "updatedSuccess": "账户已更新。请重新登录。"
+      "updatedSuccess": "账户已更新。请重新登录。",
+      "breakGlassTitle": "Break-glass URL active.",
+      "breakGlassNotice": "Local sign-in is shown for this one-time visit only; the link is consumed after use."
     },
     "forgot": {
       "title": "忘记密码",
@@ -3684,17 +3751,18 @@
       "back": "返回登录",
       "invalidLink": "重置链接无效。",
       "invalidPassword": "使用符合要求的密码。",
-      "expiredToken": "此重置链接无效或已过期。"
+      "expiredToken": "此重置链接无效或已过期。",
+      "passwordHint": "At least 12 characters. A mix of letters, numbers and symbols makes it stronger."
     },
     "setup": {
-      "title": "创建管理员",
-      "description": "设置初始管理员帐户以开始管理您的道场。",
+      "title": "Create your admin account",
+      "description": "This screen appears once, when no staff users exist yet. Create the owner Admin account to start managing your dojo.",
       "fullName": "姓名",
       "email": "电子邮件",
       "password": "密码",
-      "passwordHint": "至少 12 个字符。",
-      "submit": "创建管理员",
-      "submitting": "创造……",
+      "passwordHint": "At least 12 characters. A mix of letters, numbers and symbols makes it stronger.",
+      "submit": "Create admin & sign in",
+      "submitting": "Creating account…",
       "alreadyDone": "设置已经完成。",
       "invalid": "检查姓名、电子邮件和密码（至少 12 个字符）。",
       "roleError": "无法初始化管理员角色。请再试一次。",
@@ -3717,7 +3785,17 @@
     "noStudents": "没有分配学生。",
     "kioskEnter": "信息亭模式",
     "kioskExit": "退出亭",
-    "checkedIn": "已签到"
+    "checkedIn": "已签到",
+    "checkedInCount": "{checked} of {total} checked in",
+    "checkedInAt": "Checked in at {time}",
+    "undo": "Undo",
+    "undoAria": "Undo check-in for {name}",
+    "undoLocked": "This check-in can no longer be undone — please see staff at the front desk.",
+    "manualMarked": "{name} already has attendance recorded by staff for this class — please see the front desk.",
+    "rateLimited": "Too many attempts — please wait a moment and try again.",
+    "failed": "Could not check in — please try again or see the front desk.",
+    "notOnList": "Not on this list? Check in at the front desk — this roster shows active and trial students at {location} who train {discipline}.",
+    "staffMarked": "Already recorded by staff"
   },
   "AdminLearning": {
     "metaTitle": "管理 - 学习",
@@ -3927,7 +4005,25 @@
       "lockedGeneric": "此页面在您当前级别不可用。",
       "back": "返回学习",
       "emptyTitle": "还没有学习页面",
-      "emptyBody": "您的道场尚未发布学习内容。"
+      "emptyBody": "您的道场尚未发布学习内容。",
+      "readTime": "{minutes} min read",
+      "allLevels": "All levels",
+      "ruleBadge": "{belt} · {discipline}",
+      "ruleRequirement": "{belt} in {discipline}",
+      "ruleRequirementNoBelt": "{discipline}",
+      "accessContextTitle": "Who this is for",
+      "accessContext": "This material is for {requirements}. Selected students may be granted early access by an instructor.",
+      "yourRank": "Your rank: {rank}",
+      "rankEntry": "{discipline} · {belt}",
+      "rankEntryNoBelt": "{discipline} · no rank yet",
+      "videoCaption": "Video: {title} — captions can be turned on in the player.",
+      "pageNav": "Page navigation",
+      "previous": "Previous",
+      "next": "Next",
+      "lockedCurrentRank": "Your current rank: {rank}",
+      "lockedCurrentRankNone": "Your current rank: not ranked yet",
+      "lockedAskInstructor": "Ask your instructor what you need for your next grading to unlock this page.",
+      "lockedUnlockedTitle": "Available now"
     },
     "schedule": {
       "weeklyTitle": "每周时间表",
@@ -3947,13 +4043,32 @@
         "4": "星期四",
         "5": "星期五",
         "6": "星期六"
-      }
+      },
+      "contextLine": "{name} · {disciplines} at {locations}",
+      "contextNameOnly": "{name}",
+      "statusScheduled": "Scheduled",
+      "statusCancelled": "Cancelled",
+      "notLinkedTitle": "Timetable not linked yet",
+      "notLinkedGuidance": "Ask the dojo to link at least one discipline and one location to this student record so their classes can appear here."
+    },
+    "home": {
+      "greeting": "Hi {name}",
+      "noRanks": "No ranks recorded yet.",
+      "noRank": "No rank yet",
+      "continueTitle": "Continue",
+      "continueDescription": "Next unlocked page in your learning menu.",
+      "openPage": "Open page",
+      "scheduleTitle": "Your schedule",
+      "scheduleDescription": "Next class for this student.",
+      "nextClass": "Next class: {course}",
+      "noUpcoming": "No classes scheduled in the next two weeks.",
+      "viewTimetable": "View timetable"
     }
   },
   "Learner": {
     "login": {
       "title": "学习门户",
-      "subtitle": "登录您的学习门户。",
+      "subtitle": "Use the email address your dojo invited. Staff accounts sign in at the main login.",
       "email": "电子邮件",
       "password": "密码",
       "signIn": "登录",
@@ -3975,7 +4090,13 @@
       "ssoFailed": "无法完成该登录。请向您的道场索取邀请，或使用电子邮件和密码登录。",
       "signedInAs": "已以 {email} 登录。",
       "signOut": "退出登录",
-      "continue": "继续"
+      "continue": "继续",
+      "modeLabel": "Sign-in method",
+      "modePassword": "Password",
+      "modeMagic": "Email me a sign-in link instead",
+      "magicPurpose": "No password needed — we'll email you a single-use sign-in link to the address your dojo invited.",
+      "magicNote": "The link expires in 15 minutes. If it hasn't arrived, check your spam or junk folder.",
+      "inviteNote": "New learner? Open the invite link from your dojo email to create your password."
     },
     "invite": {
       "title": "加入学习门户",
@@ -4059,7 +4180,17 @@
       "invalidPassword": "密码至少需要 12 个字符。",
       "wrongPassword": "当前密码不正确。",
       "passwordSaved": "密码已更新。",
-      "tooMany": "尝试次数过多。请稍候再试。"
+      "tooMany": "尝试次数过多。请稍候再试。",
+      "passwordStatus": "Password",
+      "passwordSet": "Password set",
+      "passwordLinkOnly": "Sign-in link only",
+      "passwordNotSet": "No password is set yet. Set one below to sign in with email and password.",
+      "lastSignIn": "Last sign-in",
+      "lastSignInNever": "Not recorded yet",
+      "membersHouseholdContext": "Linked through household: {households}.",
+      "membersDirectContext": "These students are linked directly to your account.",
+      "relationshipSelf": "Student",
+      "relationshipGuardian": "Guardian"
     }
   },
   "LearningInvite": {
@@ -4113,12 +4244,20 @@
       "title": "你的进步",
       "classes": "{count, plural, one {# 班级} other {# 类}} 总共受训了。",
       "none": "尚未评分——您的第一条腰带正等着您！",
-      "since": "自从 {date}"
+      "since": "自从 {date}",
+      "nextBelt": "{current} → {next}",
+      "unranked": "Unranked",
+      "trainings": "{done} of {required} trainings",
+      "percent": "{percent}%",
+      "eligible": "Eligible for {belt}",
+      "maxRank": "Highest rank reached",
+      "nextGrading": "Next grading: {name} · {date}"
     },
     "upcoming": {
       "title": "即将上课",
       "description": "接下来 14 天在您所在的地点。",
-      "none": "未来两周没有安排课程。"
+      "none": "未来两周没有安排课程。",
+      "noneMore": "No more classes in the next two weeks."
     },
     "attendance": {
       "title": "最近出席情况",
@@ -4137,7 +4276,9 @@
       "overdue": "逾期",
       "void": "作废",
       "pdf": "发票 PDF",
-      "downloadPdfAria": "发票 PDF — #{number}"
+      "downloadPdfAria": "发票 PDF — #{number}",
+      "issuedDue": "Issued {issued} · due {due}",
+      "balanceRemaining": "Balance {amount}"
     },
     "details": {
       "title": "您的详细信息",
@@ -4153,7 +4294,20 @@
       "needed": "需要签名",
       "signedBy": "签署人 {name} 在 {date}.",
       "download": "下载PDF",
-      "downloadAria": "下载PDF — {title}"
+      "downloadAria": "下载PDF — {title}",
+      "actionNeeded": "Action needed",
+      "allSigned": "All agreements are signed and up to date.",
+      "version": "Version v{version}",
+      "reSignContext": "You signed v{signedVersion}; the current version is v{activeVersion}. Please review and sign the new version.",
+      "unsignedContext": "You have not signed this version yet.",
+      "replacesPrevious": "Your latest signature replaces your previous signature on record.",
+      "downloadSignedCopy": "Download signed copy",
+      "signedCurrent": "Signed current",
+      "signedCurrentDescription": "Signed documents remain downloadable.",
+      "signedNone": "No signed documents yet.",
+      "signedVersionMeta": "Version v{version} · signed {date} by {name}",
+      "current": "Current",
+      "pdf": "PDF"
     },
     "statuses": {
       "student": {
@@ -4190,7 +4344,10 @@
       "expired": "您的门户链接已过期 - 请向我们索取新的链接。",
       "invalid": "检查详细信息并重试。",
       "saved": "联系方式已保存。",
-      "emailTaken": "该邮箱已被使用。"
+      "emailTaken": "该邮箱已被使用。",
+      "countryHelpStored": "Stored as ISO code {code} ({name}). Enter a new 2-letter code to change it.",
+      "countryHelpEmpty": "Enter a 2-letter country code, e.g. AU.",
+      "reset": "Reset changes"
     },
     "preferences": {
       "pause": "暂停非必要的电子邮件（课程提醒、生日、协议）",
@@ -4210,8 +4367,62 @@
       "expired": "您的门户链接已过期 - 请向我们索取新的链接。",
       "incomplete": "勾选确认并输入您的姓名以签署此文档。",
       "unavailable": "该文档不再可用。",
-      "signed": "签名——谢谢， {name}."
+      "signed": "签名——谢谢， {name}.",
+      "open": "Sign now",
+      "sheetTitle": "Sign: {document}",
+      "sheetDescription": "Version v{version} · {student}",
+      "nameHelp": "This name is recorded on the signed version.",
+      "cancel": "Cancel",
+      "submitAgreement": "Sign agreement",
+      "versionChanged": "This document changed while you were reviewing it. Close this window, review the latest version and sign again.",
+      "auditNote": "Signing records the exact version text you see and the name you type. Staff can also record a paper signature from the student compliance screen."
     },
-    "openLearning": "学习门户"
+    "openLearning": "学习门户",
+    "greeting": "Hi {name} · Member since {date}",
+    "childSwitcher": {
+      "label": "Switch child"
+    },
+    "nextClass": {
+      "title": "Next class",
+      "description": "Your next scheduled class at your dojo.",
+      "none": "No classes scheduled in the next two weeks."
+    },
+    "attention": {
+      "title": "Needs attention",
+      "description": "Things that need your signature, payment or details.",
+      "allClear": "You're all caught up — nothing needs signing or paying.",
+      "agreementNeeded": "{count, plural, one {# agreement needs your signature} other {# agreements need your signature}}",
+      "agreementUpdated": "{count, plural, one {# agreement was updated — please sign the new version} other {# agreements were updated — please sign the new version}}",
+      "agreementUpdatedNote": "{count, plural, one {# updated agreement} other {# updated agreements}} also {count, plural, one {needs} other {need}} a new signature.",
+      "balanceDue": "{amount} outstanding balance",
+      "balanceOverdue": "{amount} outstanding — {count, plural, one {# invoice is overdue} other {# invoices are overdue}}",
+      "contactMissingEmail": "Add your email address so we can reach you",
+      "contactMissingPhone": "Add your phone number so we can reach you",
+      "contactMissingBoth": "Add your contact details so we can reach you",
+      "actionAgreements": "Review & sign",
+      "actionBalance": "View invoices",
+      "actionContact": "Update details"
+    },
+    "sectionNav": {
+      "label": "Portal sections",
+      "nextClass": "Next class",
+      "attention": "Needs attention",
+      "progress": "Progress",
+      "account": "Invoices",
+      "upcoming": "Upcoming",
+      "documents": "Documents",
+      "details": "Details",
+      "attendance": "Attendance"
+    },
+    "record": {
+      "title": "Your record",
+      "description": "Read-only details from the dojo.",
+      "name": "Student",
+      "status": "Status",
+      "disciplines": "Disciplines",
+      "primaryDojo": "Primary dojo",
+      "notSet": "Not set",
+      "note": "Contact the dojo to change identity, discipline or medical details."
+    }
   }
 }

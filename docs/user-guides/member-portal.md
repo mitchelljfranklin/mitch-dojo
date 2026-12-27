@@ -23,18 +23,32 @@ Anyone with the link can see that student's data. Tokens are scoped to one stude
 
 ## What students see
 
+The portal opens on what matters first — what's next, what needs signing, and what is owed — before any history. On phones the cards stack cleanly in the same order; for a guardian household the child switcher sits at the top and the portal remembers the child you last viewed (a `?child=` link always takes precedence).
+
 | Section | Contents |
 |---|---|
-| **Progress** | Current belt per discipline, promotion history, next-belt eligibility |
-| **Upcoming classes** | Their courses' next sessions, plus an **Add classes to calendar** `.ics` download |
-| **Attendance** | Recent attendance history |
+| **Next class** | The member's next scheduled class (date, time, location, coach) per child, with the **Add classes to calendar** `.ics` download for all upcoming classes |
+| **Needs attention** | An actionable checklist: agreements awaiting a signature (new or updated versions), any outstanding balance with overdue invoice count, and missing contact details (email or phone). Each row links to the matching section below |
+| **Progress** | Current belt per discipline with the next belt, a trainings progress bar (`trained` of `required` trainings, using the same progression rule as the staff Belts table), eligibility once met, and a **Next grading** badge only when a real open grading event exists for the member's disciplines |
 | **Invoices & balance** | Their invoices and current balance |
-| **Documents & consent** | Read and digitally sign the school's agreements ([Compliance](./compliance)) |
+| **Upcoming classes** | The remaining sessions in the next two weeks beyond the next class |
+| **Documents & consent** | Outstanding agreements first, then signed current documents ([Compliance](./compliance)) — see below |
 | **Your details** | Update their own contact details and email preferences (see below) |
+| **Attendance** | Recent attendance history |
 
-The portal lets the member edit only their **own contact details** — email, phone, address, emergency contact, and guardian details — plus their **email preference**. Identity fields (name, date of birth, status, photo, medical) and everything else (progress, invoices) stay staff-managed. Contact edits and preference changes are **audit-logged** and rate-limited; portal access (account or link) is re-checked server-side on every write.
+A compact section bar under the header jumps between the portal sections (Next class, Needs attention, Progress, Invoices, Upcoming, Documents, Details, Attendance) using in-page anchors, so the portal stays one page and existing `#details` / `#documents` style links keep working.
 
-Saving contact details or email preferences shows a confirmation toast (or an inline validation error) and refreshes the saved values in the form. Invoice rows show a semantic status badge (Open, Overdue, Paid, or Void) alongside the balance, with due dates shown as calendar dates. Members can also **download PDFs** of their own invoices and agreements from the portal. Downloads are access-authorized: an account or link can only fetch documents belonging to a student it grants. A signed agreement downloads as the signed copy — the exact version the member signed, with their name and signing date — not a blank fresh form.
+The portal lets the member edit only their **own contact details** — email, phone, address, emergency contact, and guardian details — plus their **email preference**. Identity fields (name, date of birth, status, photo, medical) and everything else (progress, invoices) stay staff-managed and appear in a read-only **Your record** card beside the contact form (name, status, disciplines, primary dojo, with a note to contact the dojo for changes). **Emergency contact details stay member-editable** by decision: the member (or guardian) is best placed to keep them current, they are already shown in the portal, and staff can still correct them on the student record. Contact edits and preference changes are **audit-logged** and rate-limited; portal access (account or link) is re-checked server-side on every write.
+
+Saving contact details or email preferences shows a confirmation toast (or an inline validation error) and refreshes the saved values in the form; **Reset changes** restores the form to the last saved values. The country field is stored as an ISO 3166-1 alpha-2 code, shows the matching country name under the field (for example "Stored as ISO code AU (Australia)"), and accepts a new two-letter code. Invoice rows show the invoice number and total, **Issued … · due …** dates, a semantic status badge (Open, Overdue, Paid, or Void), any remaining balance after a partial payment, and the PDF download. Members can also **download PDFs** of their own invoices and agreements from the portal. Downloads are access-authorized: an account or link can only fetch documents belonging to a student it grants. A signed agreement downloads as the signed copy — the exact version the member signed, with their name and signing date — not a blank fresh form.
+
+## Agreements and signing
+
+Documents that still need a signature (new or updated) appear first under **Action needed**, each showing its current version and whether it is unsigned or needs re-signing. When a document moved to a newer version, the card explains which version the member signed and which version is current, and that the latest signature replaces the previous one on record (the portal keeps one signature row per member and document; earlier signed copies are not retained as separate history).
+
+**Sign now** opens a focused signing sheet with the full current document text, its version, the typed-name field and the confirmation checkbox. The signature is pinned to the version the member reviewed: if staff publish a new version while the sheet is open, the signature is refused with a "document changed" message and the member reviews the new version instead. A signature records the version text shown and the typed name; staff can still record a paper signature from the compliance screen. The confirmation checkbox is the accessible attestation gate (there is no scroll-to-end requirement).
+
+Signed current documents are listed separately under **Signed current** with their signed version, date, signer name and a PDF download. Every card also links to its PDF: an unsigned document downloads the current version, a signed current document downloads the exact signed version, and a document awaiting re-sign offers the previously signed copy.
 
 ## Email preferences
 

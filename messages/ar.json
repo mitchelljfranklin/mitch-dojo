@@ -2096,7 +2096,13 @@
       "title": "تفاصيل الحساب",
       "description": "اسمك والبريد الإلكتروني لتسجيل الدخول.",
       "name": "اسم",
-      "email": "بريد إلكتروني"
+      "email": "بريد إلكتروني",
+      "emailHelp": "Changing your email requires your current password and signs you out so you can sign in with the new address.",
+      "emailReadOnly": "Contact an admin to change your email.",
+      "currentPassword": "Current password to change email",
+      "currentPasswordHelp": "Confirm your current password to change the sign-in email.",
+      "save": "Save profile",
+      "saving": "Saving profile..."
     },
     "password": {
       "title": "كلمة المرور",
@@ -2105,7 +2111,11 @@
       "new": "كلمة المرور الجديدة",
       "optional": "(خياري)",
       "confirm": "تأكيد كلمة المرور الجديدة",
-      "noLocal": "لا يحتوي هذا الحساب على كلمة مرور محلية، لذا لا يوجد شيء لتغييره هنا."
+      "noLocal": "لا يحتوي هذا الحساب على كلمة مرور محلية، لذا لا يوجد شيء لتغييره هنا.",
+      "hint": "At least 12 characters.",
+      "submit": "Update password",
+      "updating": "Updating...",
+      "updated": "Password updated."
     },
     "saving": "توفير...",
     "save": "حفظ التغييرات",
@@ -2114,7 +2124,25 @@
     "accountNotFound": "لم يتم العثور على الحساب.",
     "invalid": "تحقق من التفاصيل الخاصة بك وحاول مرة أخرى.",
     "currentIncorrect": "كلمة المرور الحالية غير صحيحة.",
-    "emailTaken": "هذا البريد الإلكتروني مأخوذ بالفعل."
+    "emailTaken": "هذا البريد الإلكتروني مأخوذ بالفعل.",
+    "roleAccess": {
+      "title": "Role & access",
+      "role": "Role",
+      "permissions": "Permissions",
+      "allFeatures": "All features",
+      "permissionCount": "{count, plural, one {# permission} other {# permissions}}",
+      "note": "Roles and permissions are managed by an administrator under Admin → Roles.",
+      "manageRoles": "Open Roles"
+    },
+    "session": {
+      "title": "Session",
+      "signedInAs": "Signed in as",
+      "lastSignIn": "Last sign-in",
+      "lastSignInUnknown": "Not recorded yet",
+      "signOut": "Sign out"
+    },
+    "tooMany": "Too many attempts — please wait a moment and try again.",
+    "emailPasswordRequired": "Enter your current password to change your email."
   },
   "Admin": {
     "communications": {
@@ -3637,14 +3665,51 @@
         "legalGuardian": "الوصي القانوني",
         "carer": "مقدم الرعاية",
         "other": "آخر"
-      }
-    }
+      },
+      "stepLabel": "Booking steps",
+      "stepClass": "Choose class",
+      "stepDetails": "Your details",
+      "stepReview": "Review & confirm",
+      "stepClassTitle": "Choose a class",
+      "stepDetailsTitle": "Your details",
+      "stepReviewTitle": "Review & confirm",
+      "classSectionTitle": "Upcoming classes",
+      "classSectionHint": "Pick a date that suits you, or leave it to the dojo.",
+      "chooseOptionsFirst": "Choose a location and martial art to see upcoming classes and trial spots.",
+      "noMatchingSessions": "No trial classes match this location and martial art in the next two weeks. Try another option or contact the dojo.",
+      "spotsLeft": "{count, plural, one {# trial spot left} other {# trial spots left}}",
+      "spotsAvailable": "Trial spots available",
+      "fullLabel": "Fully booked",
+      "selectedLabel": "Selected",
+      "selectLabel": "Select",
+      "fullExplain": "Full classes can't take more trial bookings right now — choose another highlighted class, or contact the dojo.",
+      "allFull": "Every matching class is fully booked right now. Try another location or martial art, or contact the dojo.",
+      "coachTbd": "Coach to be confirmed",
+      "noPreferenceTitle": "No preference yet",
+      "noPreferenceHint": "We'll contact you to arrange a class time.",
+      "nextDetails": "Continue to your details",
+      "nextReview": "Review booking",
+      "back": "Back",
+      "detailsRequired": "Please enter the participant's first and last name.",
+      "detailsError": "Please leave an email address or a phone number so we can confirm your spot.",
+      "reviewClass": "Class",
+      "reviewWho": "Who",
+      "reviewContact": "Contact",
+      "reviewNoClass": "No preference — the dojo will contact you to arrange a class time.",
+      "reviewChild": "Child",
+      "reviewAdult": "Adult"
+    },
+    "addToCalendar": "Add to calendar",
+    "bookedNoClass": "Thank you — the dojo will contact you to confirm a class time.",
+    "confirmationEmailSent": "We've emailed a confirmation to the address you gave us.",
+    "portalNote": "Already a member? Open the member portal to see your classes, invoices and details.",
+    "portalLink": "Open the member portal"
   },
   "Auth": {
     "tagline": "إدارة دوجو",
     "login": {
-      "title": "تسجيل الدخول",
-      "description": "قم بتسجيل الدخول إلى حسابك.",
+      "title": "Staff sign in",
+      "description": "Welcome back. Sign in with your staff account or school identity provider.",
       "denied": "تم رفض تسجيل الدخول. إذا كنت تعتقد أن هذا خطأ، فاتصل بالمسؤول.",
       "orEmail": "أو قم بتسجيل الدخول باستخدام البريد الإلكتروني",
       "forgot": "هل نسيت كلمة السر؟",
@@ -3657,7 +3722,9 @@
       "invalid": "البريد الإلكتروني أو كلمة المرور غير صالحة.",
       "ssoWith": "تسجيل الدخول مع {provider}",
       "resetSuccess": "تمت إعادة تعيين كلمة المرور. سجّل الدخول بكلمة المرور الجديدة.",
-      "updatedSuccess": "تم تحديث الحساب. سجّل الدخول مرة أخرى."
+      "updatedSuccess": "تم تحديث الحساب. سجّل الدخول مرة أخرى.",
+      "breakGlassTitle": "Break-glass URL active.",
+      "breakGlassNotice": "Local sign-in is shown for this one-time visit only; the link is consumed after use."
     },
     "forgot": {
       "title": "هل نسيت كلمة السر",
@@ -3684,17 +3751,18 @@
       "back": "العودة لتسجيل الدخول",
       "invalidLink": "رابط إعادة التعيين غير صالح.",
       "invalidPassword": "استخدم كلمة مرور تتوافق مع المتطلبات.",
-      "expiredToken": "رابط إعادة التعيين هذا غير صالح أو انتهت صلاحيته."
+      "expiredToken": "رابط إعادة التعيين هذا غير صالح أو انتهت صلاحيته.",
+      "passwordHint": "At least 12 characters. A mix of letters, numbers and symbols makes it stronger."
     },
     "setup": {
-      "title": "إنشاء المشرف",
-      "description": "قم بإعداد حساب المسؤول الأولي لبدء إدارة dojo الخاص بك.",
+      "title": "Create your admin account",
+      "description": "This screen appears once, when no staff users exist yet. Create the owner Admin account to start managing your dojo.",
       "fullName": "الاسم الكامل",
       "email": "بريد إلكتروني",
       "password": "كلمة المرور",
-      "passwordHint": "ما لا يقل عن 12 حرفا.",
-      "submit": "إنشاء المشرف",
-      "submitting": "جارٍ الإنشاء…",
+      "passwordHint": "At least 12 characters. A mix of letters, numbers and symbols makes it stronger.",
+      "submit": "Create admin & sign in",
+      "submitting": "Creating account…",
       "alreadyDone": "تم بالفعل الانتهاء من الإعداد.",
       "invalid": "تحقق من الاسم والبريد الإلكتروني وكلمة المرور (12 حرفًا على الأقل).",
       "roleError": "تعذر تهيئة دور المسؤول. يرجى المحاولة مرة أخرى.",
@@ -3717,7 +3785,17 @@
     "noStudents": "لم يتم تعيين أي طلاب.",
     "kioskEnter": "وضع الكشك",
     "kioskExit": "الخروج من الكشك",
-    "checkedIn": "تم تسجيل الحضور"
+    "checkedIn": "تم تسجيل الحضور",
+    "checkedInCount": "{checked} of {total} checked in",
+    "checkedInAt": "Checked in at {time}",
+    "undo": "Undo",
+    "undoAria": "Undo check-in for {name}",
+    "undoLocked": "This check-in can no longer be undone — please see staff at the front desk.",
+    "manualMarked": "{name} already has attendance recorded by staff for this class — please see the front desk.",
+    "rateLimited": "Too many attempts — please wait a moment and try again.",
+    "failed": "Could not check in — please try again or see the front desk.",
+    "notOnList": "Not on this list? Check in at the front desk — this roster shows active and trial students at {location} who train {discipline}.",
+    "staffMarked": "Already recorded by staff"
   },
   "AdminLearning": {
     "metaTitle": "الإدارة - التعلّم",
@@ -3927,7 +4005,25 @@
       "lockedGeneric": "هذه الصفحة غير متاحة في رتبتك الحالية.",
       "back": "العودة إلى التعلّم",
       "emptyTitle": "لا توجد صفحات تعلّم بعد",
-      "emptyBody": "لم ينشر دوجو محتوى تعليميًا بعد."
+      "emptyBody": "لم ينشر دوجو محتوى تعليميًا بعد.",
+      "readTime": "{minutes} min read",
+      "allLevels": "All levels",
+      "ruleBadge": "{belt} · {discipline}",
+      "ruleRequirement": "{belt} in {discipline}",
+      "ruleRequirementNoBelt": "{discipline}",
+      "accessContextTitle": "Who this is for",
+      "accessContext": "This material is for {requirements}. Selected students may be granted early access by an instructor.",
+      "yourRank": "Your rank: {rank}",
+      "rankEntry": "{discipline} · {belt}",
+      "rankEntryNoBelt": "{discipline} · no rank yet",
+      "videoCaption": "Video: {title} — captions can be turned on in the player.",
+      "pageNav": "Page navigation",
+      "previous": "Previous",
+      "next": "Next",
+      "lockedCurrentRank": "Your current rank: {rank}",
+      "lockedCurrentRankNone": "Your current rank: not ranked yet",
+      "lockedAskInstructor": "Ask your instructor what you need for your next grading to unlock this page.",
+      "lockedUnlockedTitle": "Available now"
     },
     "schedule": {
       "weeklyTitle": "الجدول الأسبوعي",
@@ -3947,13 +4043,32 @@
         "4": "الخميس",
         "5": "الجمعة",
         "6": "السبت"
-      }
+      },
+      "contextLine": "{name} · {disciplines} at {locations}",
+      "contextNameOnly": "{name}",
+      "statusScheduled": "Scheduled",
+      "statusCancelled": "Cancelled",
+      "notLinkedTitle": "Timetable not linked yet",
+      "notLinkedGuidance": "Ask the dojo to link at least one discipline and one location to this student record so their classes can appear here."
+    },
+    "home": {
+      "greeting": "Hi {name}",
+      "noRanks": "No ranks recorded yet.",
+      "noRank": "No rank yet",
+      "continueTitle": "Continue",
+      "continueDescription": "Next unlocked page in your learning menu.",
+      "openPage": "Open page",
+      "scheduleTitle": "Your schedule",
+      "scheduleDescription": "Next class for this student.",
+      "nextClass": "Next class: {course}",
+      "noUpcoming": "No classes scheduled in the next two weeks.",
+      "viewTimetable": "View timetable"
     }
   },
   "Learner": {
     "login": {
       "title": "بوابة التعلّم",
-      "subtitle": "سجّل الدخول إلى بوابة التعلّم.",
+      "subtitle": "Use the email address your dojo invited. Staff accounts sign in at the main login.",
       "email": "البريد الإلكتروني",
       "password": "كلمة المرور",
       "signIn": "تسجيل الدخول",
@@ -3975,7 +4090,13 @@
       "ssoFailed": "تعذّر إكمال تسجيل الدخول. اطلب دعوة من دوجو، أو استخدم بريدك الإلكتروني وكلمة المرور.",
       "signedInAs": "مسجّل الدخول باسم {email}.",
       "signOut": "تسجيل الخروج",
-      "continue": "متابعة"
+      "continue": "متابعة",
+      "modeLabel": "Sign-in method",
+      "modePassword": "Password",
+      "modeMagic": "Email me a sign-in link instead",
+      "magicPurpose": "No password needed — we'll email you a single-use sign-in link to the address your dojo invited.",
+      "magicNote": "The link expires in 15 minutes. If it hasn't arrived, check your spam or junk folder.",
+      "inviteNote": "New learner? Open the invite link from your dojo email to create your password."
     },
     "invite": {
       "title": "الانضمام إلى بوابة التعلّم",
@@ -4059,7 +4180,17 @@
       "invalidPassword": "استخدم كلمة مرور من 12 حرفًا على الأقل.",
       "wrongPassword": "كلمة المرور الحالية غير صحيحة.",
       "passwordSaved": "تم تحديث كلمة المرور.",
-      "tooMany": "محاولات كثيرة جدًا. يُرجى الانتظار لحظة والمحاولة مرة أخرى."
+      "tooMany": "محاولات كثيرة جدًا. يُرجى الانتظار لحظة والمحاولة مرة أخرى.",
+      "passwordStatus": "Password",
+      "passwordSet": "Password set",
+      "passwordLinkOnly": "Sign-in link only",
+      "passwordNotSet": "No password is set yet. Set one below to sign in with email and password.",
+      "lastSignIn": "Last sign-in",
+      "lastSignInNever": "Not recorded yet",
+      "membersHouseholdContext": "Linked through household: {households}.",
+      "membersDirectContext": "These students are linked directly to your account.",
+      "relationshipSelf": "Student",
+      "relationshipGuardian": "Guardian"
     }
   },
   "LearningInvite": {
@@ -4113,12 +4244,20 @@
       "title": "التقدم المحرز الخاص بك",
       "classes": "{count, plural, one {# فصل} other {# الطبقات}} تدربت في المجموع.",
       "none": "لا توجد درجات بعد - حزامك الأول في انتظارك!",
-      "since": "منذ {date}"
+      "since": "منذ {date}",
+      "nextBelt": "{current} → {next}",
+      "unranked": "Unranked",
+      "trainings": "{done} of {required} trainings",
+      "percent": "{percent}%",
+      "eligible": "Eligible for {belt}",
+      "maxRank": "Highest rank reached",
+      "nextGrading": "Next grading: {name} · {date}"
     },
     "upcoming": {
       "title": "الفصول القادمة",
       "description": "الـ 14 يومًا القادمة في مواقعك.",
-      "none": "لا توجد دروس مجدولة في الأسبوعين المقبلين."
+      "none": "لا توجد دروس مجدولة في الأسبوعين المقبلين.",
+      "noneMore": "No more classes in the next two weeks."
     },
     "attendance": {
       "title": "الحضور الأخير",
@@ -4137,7 +4276,9 @@
       "overdue": "متأخرة",
       "void": "ملغاة",
       "pdf": "فاتورة PDF",
-      "downloadPdfAria": "فاتورة PDF — #{number}"
+      "downloadPdfAria": "فاتورة PDF — #{number}",
+      "issuedDue": "Issued {issued} · due {due}",
+      "balanceRemaining": "Balance {amount}"
     },
     "details": {
       "title": "التفاصيل الخاصة بك",
@@ -4153,7 +4294,20 @@
       "needed": "التوقيع مطلوب",
       "signedBy": "تم التوقيع بواسطة {name} على {date}.",
       "download": "تحميل قوات الدفاع الشعبي",
-      "downloadAria": "تحميل قوات الدفاع الشعبي — {title}"
+      "downloadAria": "تحميل قوات الدفاع الشعبي — {title}",
+      "actionNeeded": "Action needed",
+      "allSigned": "All agreements are signed and up to date.",
+      "version": "Version v{version}",
+      "reSignContext": "You signed v{signedVersion}; the current version is v{activeVersion}. Please review and sign the new version.",
+      "unsignedContext": "You have not signed this version yet.",
+      "replacesPrevious": "Your latest signature replaces your previous signature on record.",
+      "downloadSignedCopy": "Download signed copy",
+      "signedCurrent": "Signed current",
+      "signedCurrentDescription": "Signed documents remain downloadable.",
+      "signedNone": "No signed documents yet.",
+      "signedVersionMeta": "Version v{version} · signed {date} by {name}",
+      "current": "Current",
+      "pdf": "PDF"
     },
     "statuses": {
       "student": {
@@ -4190,7 +4344,10 @@
       "expired": "لقد انتهت صلاحية رابط البوابة الخاصة بك - اطلب منا رابطًا جديدًا.",
       "invalid": "تحقق من التفاصيل وحاول مرة أخرى.",
       "saved": "تم حفظ تفاصيل الاتصال.",
-      "emailTaken": "هذا البريد الإلكتروني مستخدم بالفعل."
+      "emailTaken": "هذا البريد الإلكتروني مستخدم بالفعل.",
+      "countryHelpStored": "Stored as ISO code {code} ({name}). Enter a new 2-letter code to change it.",
+      "countryHelpEmpty": "Enter a 2-letter country code, e.g. AU.",
+      "reset": "Reset changes"
     },
     "preferences": {
       "pause": "إيقاف رسائل البريد الإلكتروني غير الضرورية مؤقتًا (تذكيرات الفصل وأعياد الميلاد والاتفاقيات)",
@@ -4210,8 +4367,62 @@
       "expired": "لقد انتهت صلاحية رابط البوابة الخاصة بك - اطلب منا رابطًا جديدًا.",
       "incomplete": "ضع علامة على التأكيد واكتب اسمك لتوقيع هذه الوثيقة.",
       "unavailable": "هذه الوثيقة لم تعد متوفرة.",
-      "signed": "التوقيع - شكرا لك {name}."
+      "signed": "التوقيع - شكرا لك {name}.",
+      "open": "Sign now",
+      "sheetTitle": "Sign: {document}",
+      "sheetDescription": "Version v{version} · {student}",
+      "nameHelp": "This name is recorded on the signed version.",
+      "cancel": "Cancel",
+      "submitAgreement": "Sign agreement",
+      "versionChanged": "This document changed while you were reviewing it. Close this window, review the latest version and sign again.",
+      "auditNote": "Signing records the exact version text you see and the name you type. Staff can also record a paper signature from the student compliance screen."
     },
-    "openLearning": "بوابة التعلّم"
+    "openLearning": "بوابة التعلّم",
+    "greeting": "Hi {name} · Member since {date}",
+    "childSwitcher": {
+      "label": "Switch child"
+    },
+    "nextClass": {
+      "title": "Next class",
+      "description": "Your next scheduled class at your dojo.",
+      "none": "No classes scheduled in the next two weeks."
+    },
+    "attention": {
+      "title": "Needs attention",
+      "description": "Things that need your signature, payment or details.",
+      "allClear": "You're all caught up — nothing needs signing or paying.",
+      "agreementNeeded": "{count, plural, one {# agreement needs your signature} other {# agreements need your signature}}",
+      "agreementUpdated": "{count, plural, one {# agreement was updated — please sign the new version} other {# agreements were updated — please sign the new version}}",
+      "agreementUpdatedNote": "{count, plural, one {# updated agreement} other {# updated agreements}} also {count, plural, one {needs} other {need}} a new signature.",
+      "balanceDue": "{amount} outstanding balance",
+      "balanceOverdue": "{amount} outstanding — {count, plural, one {# invoice is overdue} other {# invoices are overdue}}",
+      "contactMissingEmail": "Add your email address so we can reach you",
+      "contactMissingPhone": "Add your phone number so we can reach you",
+      "contactMissingBoth": "Add your contact details so we can reach you",
+      "actionAgreements": "Review & sign",
+      "actionBalance": "View invoices",
+      "actionContact": "Update details"
+    },
+    "sectionNav": {
+      "label": "Portal sections",
+      "nextClass": "Next class",
+      "attention": "Needs attention",
+      "progress": "Progress",
+      "account": "Invoices",
+      "upcoming": "Upcoming",
+      "documents": "Documents",
+      "details": "Details",
+      "attendance": "Attendance"
+    },
+    "record": {
+      "title": "Your record",
+      "description": "Read-only details from the dojo.",
+      "name": "Student",
+      "status": "Status",
+      "disciplines": "Disciplines",
+      "primaryDojo": "Primary dojo",
+      "notSet": "Not set",
+      "note": "Contact the dojo to change identity, discipline or medical details."
+    }
   }
 }

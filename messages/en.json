@@ -2091,21 +2091,31 @@
   "Profile": {
     "metaTitle": "Profile",
     "title": "Profile",
-    "subtitle": "Manage your account details.",
+    "subtitle": "Your staff account details and password.",
     "account": {
       "title": "Account details",
-      "description": "Your name and sign-in email.",
-      "name": "Name",
-      "email": "Email"
+      "description": "Your display name and sign-in email.",
+      "name": "Display name",
+      "email": "Email",
+      "emailHelp": "Changing your email requires your current password and signs you out so you can sign in with the new address.",
+      "emailReadOnly": "Contact an admin to change your email.",
+      "currentPassword": "Current password to change email",
+      "currentPasswordHelp": "Confirm your current password to change the sign-in email.",
+      "save": "Save profile",
+      "saving": "Saving profile..."
     },
     "password": {
       "title": "Password",
-      "description": "You must enter your current password to make any changes.",
+      "description": "Change your password. All other sessions stay signed in unless you sign out everywhere.",
       "current": "Current password",
       "new": "New password",
       "optional": "(optional)",
       "confirm": "Confirm new password",
-      "noLocal": "This account has no local password, so there is nothing to change here."
+      "noLocal": "This account has no local password, so there is nothing to change here.",
+      "hint": "At least 12 characters.",
+      "submit": "Update password",
+      "updating": "Updating...",
+      "updated": "Password updated."
     },
     "saving": "Saving...",
     "save": "Save changes",
@@ -2114,7 +2124,25 @@
     "accountNotFound": "Account not found.",
     "invalid": "Check your details and try again.",
     "currentIncorrect": "Current password is incorrect.",
-    "emailTaken": "This email is already taken."
+    "emailTaken": "This email is already taken.",
+    "roleAccess": {
+      "title": "Role & access",
+      "role": "Role",
+      "permissions": "Permissions",
+      "allFeatures": "All features",
+      "permissionCount": "{count, plural, one {# permission} other {# permissions}}",
+      "note": "Roles and permissions are managed by an administrator under Admin → Roles.",
+      "manageRoles": "Open Roles"
+    },
+    "session": {
+      "title": "Session",
+      "signedInAs": "Signed in as",
+      "lastSignIn": "Last sign-in",
+      "lastSignInUnknown": "Not recorded yet",
+      "signOut": "Sign out"
+    },
+    "tooMany": "Too many attempts — please wait a moment and try again.",
+    "emailPasswordRequired": "Enter your current password to change your email."
   },
   "Admin": {
     "communications": {
@@ -3637,14 +3665,51 @@
         "legalGuardian": "Legal guardian",
         "carer": "Carer",
         "other": "Other"
-      }
-    }
+      },
+      "stepLabel": "Booking steps",
+      "stepClass": "Choose class",
+      "stepDetails": "Your details",
+      "stepReview": "Review & confirm",
+      "stepClassTitle": "Choose a class",
+      "stepDetailsTitle": "Your details",
+      "stepReviewTitle": "Review & confirm",
+      "classSectionTitle": "Upcoming classes",
+      "classSectionHint": "Pick a date that suits you, or leave it to the dojo.",
+      "chooseOptionsFirst": "Choose a location and martial art to see upcoming classes and trial spots.",
+      "noMatchingSessions": "No trial classes match this location and martial art in the next two weeks. Try another option or contact the dojo.",
+      "spotsLeft": "{count, plural, one {# trial spot left} other {# trial spots left}}",
+      "spotsAvailable": "Trial spots available",
+      "fullLabel": "Fully booked",
+      "selectedLabel": "Selected",
+      "selectLabel": "Select",
+      "fullExplain": "Full classes can't take more trial bookings right now — choose another highlighted class, or contact the dojo.",
+      "allFull": "Every matching class is fully booked right now. Try another location or martial art, or contact the dojo.",
+      "coachTbd": "Coach to be confirmed",
+      "noPreferenceTitle": "No preference yet",
+      "noPreferenceHint": "We'll contact you to arrange a class time.",
+      "nextDetails": "Continue to your details",
+      "nextReview": "Review booking",
+      "back": "Back",
+      "detailsRequired": "Please enter the participant's first and last name.",
+      "detailsError": "Please leave an email address or a phone number so we can confirm your spot.",
+      "reviewClass": "Class",
+      "reviewWho": "Who",
+      "reviewContact": "Contact",
+      "reviewNoClass": "No preference — the dojo will contact you to arrange a class time.",
+      "reviewChild": "Child",
+      "reviewAdult": "Adult"
+    },
+    "addToCalendar": "Add to calendar",
+    "bookedNoClass": "Thank you — the dojo will contact you to confirm a class time.",
+    "confirmationEmailSent": "We've emailed a confirmation to the address you gave us.",
+    "portalNote": "Already a member? Open the member portal to see your classes, invoices and details.",
+    "portalLink": "Open the member portal"
   },
   "Auth": {
     "tagline": "Dojo management",
     "login": {
-      "title": "Sign in",
-      "description": "Sign in to your account.",
+      "title": "Staff sign in",
+      "description": "Welcome back. Sign in with your staff account or school identity provider.",
       "denied": "Sign-in was denied. If you believe this is a mistake, contact your administrator.",
       "orEmail": "or sign in with email",
       "forgot": "Forgot password?",
@@ -3657,7 +3722,9 @@
       "invalid": "Invalid email or password.",
       "ssoWith": "Sign in with {provider}",
       "resetSuccess": "Password reset. Sign in with your new password.",
-      "updatedSuccess": "Account updated. Sign in again."
+      "updatedSuccess": "Account updated. Sign in again.",
+      "breakGlassTitle": "Break-glass URL active.",
+      "breakGlassNotice": "Local sign-in is shown for this one-time visit only; the link is consumed after use."
     },
     "forgot": {
       "title": "Forgot password",
@@ -3684,17 +3751,18 @@
       "back": "Back to sign in",
       "invalidLink": "Invalid reset link.",
       "invalidPassword": "Use a password that meets the requirements.",
-      "expiredToken": "This reset link is invalid or has expired."
+      "expiredToken": "This reset link is invalid or has expired.",
+      "passwordHint": "At least 12 characters. A mix of letters, numbers and symbols makes it stronger."
     },
     "setup": {
-      "title": "Create admin",
-      "description": "Set up the initial administrator account to start managing your dojo.",
+      "title": "Create your admin account",
+      "description": "This screen appears once, when no staff users exist yet. Create the owner Admin account to start managing your dojo.",
       "fullName": "Full name",
       "email": "Email",
       "password": "Password",
-      "passwordHint": "At least 12 characters.",
-      "submit": "Create admin",
-      "submitting": "Creating…",
+      "passwordHint": "At least 12 characters. A mix of letters, numbers and symbols makes it stronger.",
+      "submit": "Create admin & sign in",
+      "submitting": "Creating account…",
       "alreadyDone": "Setup has already been completed.",
       "invalid": "Check the name, email, and password (at least 12 characters).",
       "roleError": "Could not initialize the Admin role. Please try again.",
@@ -3717,7 +3785,17 @@
     "noStudents": "No students assigned.",
     "kioskEnter": "Kiosk mode",
     "kioskExit": "Exit kiosk",
-    "checkedIn": "Checked in"
+    "checkedIn": "Checked in",
+    "checkedInCount": "{checked} of {total} checked in",
+    "checkedInAt": "Checked in at {time}",
+    "undo": "Undo",
+    "undoAria": "Undo check-in for {name}",
+    "undoLocked": "This check-in can no longer be undone — please see staff at the front desk.",
+    "manualMarked": "{name} already has attendance recorded by staff for this class — please see the front desk.",
+    "rateLimited": "Too many attempts — please wait a moment and try again.",
+    "failed": "Could not check in — please try again or see the front desk.",
+    "notOnList": "Not on this list? Check in at the front desk — this roster shows active and trial students at {location} who train {discipline}.",
+    "staffMarked": "Already recorded by staff"
   },
   "AdminLearning": {
     "metaTitle": "Admin - Learning",
@@ -3927,7 +4005,25 @@
       "lockedGeneric": "This page is not available at your current rank.",
       "back": "Back to learning",
       "emptyTitle": "No learning pages yet",
-      "emptyBody": "Your dojo has not published learning content yet."
+      "emptyBody": "Your dojo has not published learning content yet.",
+      "readTime": "{minutes} min read",
+      "allLevels": "All levels",
+      "ruleBadge": "{belt} · {discipline}",
+      "ruleRequirement": "{belt} in {discipline}",
+      "ruleRequirementNoBelt": "{discipline}",
+      "accessContextTitle": "Who this is for",
+      "accessContext": "This material is for {requirements}. Selected students may be granted early access by an instructor.",
+      "yourRank": "Your rank: {rank}",
+      "rankEntry": "{discipline} · {belt}",
+      "rankEntryNoBelt": "{discipline} · no rank yet",
+      "videoCaption": "Video: {title} — captions can be turned on in the player.",
+      "pageNav": "Page navigation",
+      "previous": "Previous",
+      "next": "Next",
+      "lockedCurrentRank": "Your current rank: {rank}",
+      "lockedCurrentRankNone": "Your current rank: not ranked yet",
+      "lockedAskInstructor": "Ask your instructor what you need for your next grading to unlock this page.",
+      "lockedUnlockedTitle": "Available now"
     },
     "schedule": {
       "weeklyTitle": "Weekly timetable",
@@ -3947,13 +4043,32 @@
         "4": "Thursday",
         "5": "Friday",
         "6": "Saturday"
-      }
+      },
+      "contextLine": "{name} · {disciplines} at {locations}",
+      "contextNameOnly": "{name}",
+      "statusScheduled": "Scheduled",
+      "statusCancelled": "Cancelled",
+      "notLinkedTitle": "Timetable not linked yet",
+      "notLinkedGuidance": "Ask the dojo to link at least one discipline and one location to this student record so their classes can appear here."
+    },
+    "home": {
+      "greeting": "Hi {name}",
+      "noRanks": "No ranks recorded yet.",
+      "noRank": "No rank yet",
+      "continueTitle": "Continue",
+      "continueDescription": "Next unlocked page in your learning menu.",
+      "openPage": "Open page",
+      "scheduleTitle": "Your schedule",
+      "scheduleDescription": "Next class for this student.",
+      "nextClass": "Next class: {course}",
+      "noUpcoming": "No classes scheduled in the next two weeks.",
+      "viewTimetable": "View timetable"
     }
   },
   "Learner": {
     "login": {
       "title": "Learning portal",
-      "subtitle": "Sign in to your learning portal.",
+      "subtitle": "Use the email address your dojo invited. Staff accounts sign in at the main login.",
       "email": "Email",
       "password": "Password",
       "signIn": "Sign in",
@@ -3975,7 +4090,13 @@
       "ssoFailed": "That sign-in could not be completed. Ask your dojo for an invitation, or use your email and password.",
       "signedInAs": "Signed in as {email}.",
       "signOut": "Sign out",
-      "continue": "Continue"
+      "continue": "Continue",
+      "modeLabel": "Sign-in method",
+      "modePassword": "Password",
+      "modeMagic": "Email me a sign-in link instead",
+      "magicPurpose": "No password needed — we'll email you a single-use sign-in link to the address your dojo invited.",
+      "magicNote": "The link expires in 15 minutes. If it hasn't arrived, check your spam or junk folder.",
+      "inviteNote": "New learner? Open the invite link from your dojo email to create your password."
     },
     "invite": {
       "title": "Join the learning portal",
@@ -4059,7 +4180,17 @@
       "invalidPassword": "Use a password with at least 12 characters.",
       "wrongPassword": "The current password is incorrect.",
       "passwordSaved": "Password updated.",
-      "tooMany": "Too many attempts. Please wait a moment and try again."
+      "tooMany": "Too many attempts. Please wait a moment and try again.",
+      "passwordStatus": "Password",
+      "passwordSet": "Password set",
+      "passwordLinkOnly": "Sign-in link only",
+      "passwordNotSet": "No password is set yet. Set one below to sign in with email and password.",
+      "lastSignIn": "Last sign-in",
+      "lastSignInNever": "Not recorded yet",
+      "membersHouseholdContext": "Linked through household: {households}.",
+      "membersDirectContext": "These students are linked directly to your account.",
+      "relationshipSelf": "Student",
+      "relationshipGuardian": "Guardian"
     }
   },
   "LearningInvite": {
@@ -4113,12 +4244,20 @@
       "title": "Your progress",
       "classes": "{count, plural, one {# class} other {# classes}} trained in total.",
       "none": "No gradings yet — your first belt is waiting for you!",
-      "since": "since {date}"
+      "since": "since {date}",
+      "nextBelt": "{current} → {next}",
+      "unranked": "Unranked",
+      "trainings": "{done} of {required} trainings",
+      "percent": "{percent}%",
+      "eligible": "Eligible for {belt}",
+      "maxRank": "Highest rank reached",
+      "nextGrading": "Next grading: {name} · {date}"
     },
     "upcoming": {
       "title": "Upcoming classes",
       "description": "Next 14 days at your locations.",
-      "none": "No scheduled classes in the next two weeks."
+      "none": "No scheduled classes in the next two weeks.",
+      "noneMore": "No more classes in the next two weeks."
     },
     "attendance": {
       "title": "Recent attendance",
@@ -4137,7 +4276,9 @@
       "overdue": "Overdue",
       "void": "Void",
       "pdf": "Invoice PDF",
-      "downloadPdfAria": "Invoice PDF — #{number}"
+      "downloadPdfAria": "Invoice PDF — #{number}",
+      "issuedDue": "Issued {issued} · due {due}",
+      "balanceRemaining": "Balance {amount}"
     },
     "details": {
       "title": "Your details",
@@ -4153,7 +4294,20 @@
       "needed": "Signature needed",
       "signedBy": "Signed by {name} on {date}.",
       "download": "Download PDF",
-      "downloadAria": "Download PDF — {title}"
+      "downloadAria": "Download PDF — {title}",
+      "actionNeeded": "Action needed",
+      "allSigned": "All agreements are signed and up to date.",
+      "version": "Version v{version}",
+      "reSignContext": "You signed v{signedVersion}; the current version is v{activeVersion}. Please review and sign the new version.",
+      "unsignedContext": "You have not signed this version yet.",
+      "replacesPrevious": "Your latest signature replaces your previous signature on record.",
+      "downloadSignedCopy": "Download signed copy",
+      "signedCurrent": "Signed current",
+      "signedCurrentDescription": "Signed documents remain downloadable.",
+      "signedNone": "No signed documents yet.",
+      "signedVersionMeta": "Version v{version} · signed {date} by {name}",
+      "current": "Current",
+      "pdf": "PDF"
     },
     "statuses": {
       "student": {
@@ -4176,7 +4330,7 @@
       "city": "City / suburb",
       "state": "State / region",
       "postcode": "Postcode",
-      "country": "Country (2-letter code)",
+      "country": "Country",
       "countryPlaceholder": "e.g. AU",
       "emergencyName": "Emergency contact name",
       "emergencyPhone": "Emergency contact phone",
@@ -4190,7 +4344,10 @@
       "expired": "Your portal link has expired — ask us for a fresh one.",
       "invalid": "Check the details and try again.",
       "saved": "Contact details saved.",
-      "emailTaken": "That email is already in use."
+      "emailTaken": "That email is already in use.",
+      "countryHelpStored": "Stored as ISO code {code} ({name}). Enter a new 2-letter code to change it.",
+      "countryHelpEmpty": "Enter a 2-letter country code, e.g. AU.",
+      "reset": "Reset changes"
     },
     "preferences": {
       "pause": "Pause non-essential emails (class reminders, birthdays, agreements)",
@@ -4210,8 +4367,62 @@
       "expired": "Your portal link has expired — ask us for a fresh one.",
       "incomplete": "Tick the confirmation and type your name to sign this document.",
       "unavailable": "That document is no longer available.",
-      "signed": "Signed — thank you, {name}."
+      "signed": "Signed — thank you, {name}.",
+      "open": "Sign now",
+      "sheetTitle": "Sign: {document}",
+      "sheetDescription": "Version v{version} · {student}",
+      "nameHelp": "This name is recorded on the signed version.",
+      "cancel": "Cancel",
+      "submitAgreement": "Sign agreement",
+      "versionChanged": "This document changed while you were reviewing it. Close this window, review the latest version and sign again.",
+      "auditNote": "Signing records the exact version text you see and the name you type. Staff can also record a paper signature from the student compliance screen."
     },
-    "openLearning": "Learning portal"
+    "openLearning": "Learning portal",
+    "greeting": "Hi {name} · Member since {date}",
+    "childSwitcher": {
+      "label": "Switch child"
+    },
+    "nextClass": {
+      "title": "Next class",
+      "description": "Your next scheduled class at your dojo.",
+      "none": "No classes scheduled in the next two weeks."
+    },
+    "attention": {
+      "title": "Needs attention",
+      "description": "Things that need your signature, payment or details.",
+      "allClear": "You're all caught up — nothing needs signing or paying.",
+      "agreementNeeded": "{count, plural, one {# agreement needs your signature} other {# agreements need your signature}}",
+      "agreementUpdated": "{count, plural, one {# agreement was updated — please sign the new version} other {# agreements were updated — please sign the new version}}",
+      "agreementUpdatedNote": "{count, plural, one {# updated agreement} other {# updated agreements}} also {count, plural, one {needs} other {need}} a new signature.",
+      "balanceDue": "{amount} outstanding balance",
+      "balanceOverdue": "{amount} outstanding — {count, plural, one {# invoice is overdue} other {# invoices are overdue}}",
+      "contactMissingEmail": "Add your email address so we can reach you",
+      "contactMissingPhone": "Add your phone number so we can reach you",
+      "contactMissingBoth": "Add your contact details so we can reach you",
+      "actionAgreements": "Review & sign",
+      "actionBalance": "View invoices",
+      "actionContact": "Update details"
+    },
+    "sectionNav": {
+      "label": "Portal sections",
+      "nextClass": "Next class",
+      "attention": "Needs attention",
+      "progress": "Progress",
+      "account": "Invoices",
+      "upcoming": "Upcoming",
+      "documents": "Documents",
+      "details": "Details",
+      "attendance": "Attendance"
+    },
+    "record": {
+      "title": "Your record",
+      "description": "Read-only details from the dojo.",
+      "name": "Student",
+      "status": "Status",
+      "disciplines": "Disciplines",
+      "primaryDojo": "Primary dojo",
+      "notSet": "Not set",
+      "note": "Contact the dojo to change identity, discipline or medical details."
+    }
   }
 }

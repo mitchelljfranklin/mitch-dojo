@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { getLearnerUpcomingSessions } from "@/lib/db/schedule";
+import { todayCalendarDateUtc } from "@/lib/calendar-date";
 import { expiryFromNow, generateAccessToken, hashToken } from "@/lib/tokens";
 import {
   TRAINED_STATUSES,
@@ -286,6 +287,36 @@ export async function getPortalStudent(studentId: string) {
         },
       },
     },
+  });
+}
+
+export type PortalNextGradingEvent = {
+  id: string;
+  name: string;
+  date: Date;
+};
+
+// The student's next real OPEN grading event (one of their disciplines, today
+// or later). The portal only shows a "next grading" badge when this exists.
+export async function getPortalNextGradingEvent(
+  studentId: string,
+): Promise<PortalNextGradingEvent | null> {
+  const student = await prisma.student.findUnique({
+    where: { id: studentId },
+    select: { disciplines: { select: { disciplineId: true } } },
+  });
+  const disciplineIds =
+    student?.disciplines.map((link) => link.disciplineId) ?? [];
+  if (disciplineIds.length === 0) return null;
+
+  return prisma.gradingEvent.findFirst({
+    where: {
+      status: "OPEN",
+      date: { gte: todayCalendarDateUtc() },
+      disciplineId: { in: disciplineIds },
+    },
+    orderBy: [{ date: "asc" }, { createdAt: "asc" }],
+    select: { id: true, name: true, date: true },
   });
 }
 

@@ -11,13 +11,16 @@ import {
 } from "@/lib/db/agreements";
 import { getPortalAccess, portalAccessHasStudent } from "@/lib/portal-access";
 import { logSystemAudit, AUDIT_ACTIONS } from "@/lib/db/audit";
+import { portalAgreementSignSchema } from "@/lib/schemas/portal";
 
 export type PortalSignState = { ok: boolean; message: string } | undefined;
 
 const PORTAL_SIGNS_PER_MIN = 10;
 
 // Portal digital signing. The portal token (cookie, set by the portal page)
-// authorises the write — no staff user involved. Rate-limited per IP.
+// authorises the write — no staff user involved. Rate-limited per IP. The
+// submitted activeVersion pins the signature to the text the member read; if
+// the document moved on since the sheet opened, signing is refused.
 export async function signPortalAgreementAction(
   _previousState: PortalSignState,
   formData: FormData,
@@ -33,18 +36,28 @@ export async function signPortalAgreementAction(
   }
 
   const access = await getPortalAccess();
-  const studentId = String(formData.get("studentId") ?? "");
-  if (!access || !studentId || !portalAccessHasStudent(access, studentId)) {
+  const parsed = portalAgreementSignSchema.safeParse({
+    studentId: formData.get("studentId"),
+    documentId: formData.get("documentId"),
+    signedByName: formData.get("signedByName"),
+    activeVersion: formData.get("activeVersion"),
+  });
+  if (!access || !parsed.success) {
+    return {
+      ok: false,
+      message: translate("incomplete"),
+    };
+  }
+  const { studentId, documentId, signedByName, activeVersion } = parsed.data;
+  if (!portalAccessHasStudent(access, studentId)) {
     return {
       ok: false,
       message: translate("expired"),
     };
   }
 
-  const documentId = String(formData.get("documentId") ?? "");
-  const signedByName = String(formData.get("signedByName") ?? "").trim();
   const confirmed = formData.get("confirmed") === "on";
-  if (!documentId || !signedByName || !confirmed) {
+  if (!confirmed) {
     return {
       ok: false,
       message: translate("incomplete"),
@@ -55,12 +68,27 @@ export async function signPortalAgreementAction(
   if (!document || !document.enabled) {
     return { ok: false, message: translate("unavailable") };
   }
+  if (document.version !== activeVersion) {
+    return { ok: false, message: translate("versionChanged") };
+  }
 
-  await signAgreementViaPortal({ studentId, documentId, signedByName });
+  const outcome = await signAgreementViaPortal({
+    studentId,
+    documentId,
+    signedByName,
+    expectedVersion: activeVersion,
+  });
+  if (outcome === "unavailable") {
+    return { ok: false, message: translate("unavailable") };
+  }
+  if (outcome !== "signed") {
+    return { ok: false, message: translate("versionChanged") };
+  }
   await logSystemAudit(AUDIT_ACTIONS.RECORD_AGREEMENT, "Student", studentId, {
     documentId,
     method: "PORTAL",
     documentTitle: document.title,
+    version: activeVersion,
   });
 
   return { ok: true, message: translate("signed", { name: signedByName }) };

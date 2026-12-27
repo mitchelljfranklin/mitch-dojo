@@ -23,7 +23,10 @@ import {
   getLearningPreviewRoster,
   type LearningAccessExplanation,
 } from "@/lib/db/learning";
-import { getLearnerSchedule } from "@/lib/db/schedule";
+import {
+  getLearnerSchedule,
+  getLearnerScheduleContext,
+} from "@/lib/db/schedule";
 
 import { PreviewStudentForm } from "./preview-student-form";
 
@@ -68,13 +71,16 @@ export default async function LearningPreviewPage({
     students.find((student) => student.id === query.studentId) ??
     students[0] ??
     null;
-  const [explanation, menu, schedule] = await Promise.all([
+  const [explanation, menu, schedule, scheduleContext] = await Promise.all([
     selected
       ? getLearningAccessExplanation(selected.id, page.id)
       : Promise.resolve(null),
     selected ? getLearningMenu(selected.id) : Promise.resolve([]),
     page.kind === "SCHEDULE" && selected
-      ? getLearnerSchedule(selected.id)
+      ? getLearnerSchedule(selected.id, { includeCancelled: true })
+      : Promise.resolve(null),
+    page.kind === "SCHEDULE" && selected
+      ? getLearnerScheduleContext(selected.id)
       : Promise.resolve(null),
   ]);
   const access = selected ? (accessByStudentId.get(selected.id) ?? null) : null;
@@ -179,6 +185,7 @@ export default async function LearningPreviewPage({
                     title={page.title}
                     summary={page.summary}
                     schedule={schedule}
+                    context={scheduleContext}
                     showDownload={false}
                   />
                 ) : (

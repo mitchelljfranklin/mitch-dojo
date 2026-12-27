@@ -2096,7 +2096,13 @@
       "title": "खाता विवरण",
       "description": "आपका नाम और साइन-इन ईमेल.",
       "name": "नाम",
-      "email": "ईमेल"
+      "email": "ईमेल",
+      "emailHelp": "Changing your email requires your current password and signs you out so you can sign in with the new address.",
+      "emailReadOnly": "Contact an admin to change your email.",
+      "currentPassword": "Current password to change email",
+      "currentPasswordHelp": "Confirm your current password to change the sign-in email.",
+      "save": "Save profile",
+      "saving": "Saving profile..."
     },
     "password": {
       "title": "पासवर्ड",
@@ -2105,7 +2111,11 @@
       "new": "नया पासवर्ड",
       "optional": "(वैकल्पिक)",
       "confirm": "नए पासवर्ड की पुष्टि करें",
-      "noLocal": "इस खाते का कोई स्थानीय पासवर्ड नहीं है, इसलिए यहां बदलने के लिए कुछ भी नहीं है।"
+      "noLocal": "इस खाते का कोई स्थानीय पासवर्ड नहीं है, इसलिए यहां बदलने के लिए कुछ भी नहीं है।",
+      "hint": "At least 12 characters.",
+      "submit": "Update password",
+      "updating": "Updating...",
+      "updated": "Password updated."
     },
     "saving": "सहेजा जा रहा है...",
     "save": "परिवर्तनों को सुरक्षित करें",
@@ -2114,7 +2124,25 @@
     "accountNotFound": "खाता नहीं मिला।",
     "invalid": "अपना विवरण जांचें और पुनः प्रयास करें।",
     "currentIncorrect": "मौजूदा पासवर्ड गलत है।",
-    "emailTaken": "इस ई - मेल को पहले से ही लिया गया है।"
+    "emailTaken": "इस ई - मेल को पहले से ही लिया गया है।",
+    "roleAccess": {
+      "title": "Role & access",
+      "role": "Role",
+      "permissions": "Permissions",
+      "allFeatures": "All features",
+      "permissionCount": "{count, plural, one {# permission} other {# permissions}}",
+      "note": "Roles and permissions are managed by an administrator under Admin → Roles.",
+      "manageRoles": "Open Roles"
+    },
+    "session": {
+      "title": "Session",
+      "signedInAs": "Signed in as",
+      "lastSignIn": "Last sign-in",
+      "lastSignInUnknown": "Not recorded yet",
+      "signOut": "Sign out"
+    },
+    "tooMany": "Too many attempts — please wait a moment and try again.",
+    "emailPasswordRequired": "Enter your current password to change your email."
   },
   "Admin": {
     "communications": {
@@ -3637,14 +3665,51 @@
         "legalGuardian": "कानूनी अभिभावक",
         "carer": "देखभालकर्ता",
         "other": "अन्य"
-      }
-    }
+      },
+      "stepLabel": "Booking steps",
+      "stepClass": "Choose class",
+      "stepDetails": "Your details",
+      "stepReview": "Review & confirm",
+      "stepClassTitle": "Choose a class",
+      "stepDetailsTitle": "Your details",
+      "stepReviewTitle": "Review & confirm",
+      "classSectionTitle": "Upcoming classes",
+      "classSectionHint": "Pick a date that suits you, or leave it to the dojo.",
+      "chooseOptionsFirst": "Choose a location and martial art to see upcoming classes and trial spots.",
+      "noMatchingSessions": "No trial classes match this location and martial art in the next two weeks. Try another option or contact the dojo.",
+      "spotsLeft": "{count, plural, one {# trial spot left} other {# trial spots left}}",
+      "spotsAvailable": "Trial spots available",
+      "fullLabel": "Fully booked",
+      "selectedLabel": "Selected",
+      "selectLabel": "Select",
+      "fullExplain": "Full classes can't take more trial bookings right now — choose another highlighted class, or contact the dojo.",
+      "allFull": "Every matching class is fully booked right now. Try another location or martial art, or contact the dojo.",
+      "coachTbd": "Coach to be confirmed",
+      "noPreferenceTitle": "No preference yet",
+      "noPreferenceHint": "We'll contact you to arrange a class time.",
+      "nextDetails": "Continue to your details",
+      "nextReview": "Review booking",
+      "back": "Back",
+      "detailsRequired": "Please enter the participant's first and last name.",
+      "detailsError": "Please leave an email address or a phone number so we can confirm your spot.",
+      "reviewClass": "Class",
+      "reviewWho": "Who",
+      "reviewContact": "Contact",
+      "reviewNoClass": "No preference — the dojo will contact you to arrange a class time.",
+      "reviewChild": "Child",
+      "reviewAdult": "Adult"
+    },
+    "addToCalendar": "Add to calendar",
+    "bookedNoClass": "Thank you — the dojo will contact you to confirm a class time.",
+    "confirmationEmailSent": "We've emailed a confirmation to the address you gave us.",
+    "portalNote": "Already a member? Open the member portal to see your classes, invoices and details.",
+    "portalLink": "Open the member portal"
   },
   "Auth": {
     "tagline": "डोजो प्रबंधन",
     "login": {
-      "title": "दाखिल करना",
-      "description": "अपने खाते में साइन इन करें.",
+      "title": "Staff sign in",
+      "description": "Welcome back. Sign in with your staff account or school identity provider.",
       "denied": "साइन-इन अस्वीकृत कर दिया गया. यदि आपको लगता है कि यह एक गलती है, तो अपने व्यवस्थापक से संपर्क करें।",
       "orEmail": "या ईमेल से साइन इन करें",
       "forgot": "पासवर्ड भूल गए?",
@@ -3657,7 +3722,9 @@
       "invalid": "अमान्य ईमेल या पासवर्ड.",
       "ssoWith": "के साथ साइन इन करें {provider}",
       "resetSuccess": "पासवर्ड रीसेट हो गया। नए पासवर्ड से साइन इन करें।",
-      "updatedSuccess": "खाता अपडेट हो गया। कृपया फिर से साइन इन करें।"
+      "updatedSuccess": "खाता अपडेट हो गया। कृपया फिर से साइन इन करें।",
+      "breakGlassTitle": "Break-glass URL active.",
+      "breakGlassNotice": "Local sign-in is shown for this one-time visit only; the link is consumed after use."
     },
     "forgot": {
       "title": "पासवर्ड भूल गए",
@@ -3684,17 +3751,18 @@
       "back": "साइन इन करने के लिए वापस जाएँ",
       "invalidLink": "अमान्य रीसेट लिंक.",
       "invalidPassword": "ऐसे पासवर्ड का उपयोग करें जो आवश्यकताओं को पूरा करता हो।",
-      "expiredToken": "यह रीसेट लिंक अमान्य है या समाप्त हो चुका है."
+      "expiredToken": "यह रीसेट लिंक अमान्य है या समाप्त हो चुका है.",
+      "passwordHint": "At least 12 characters. A mix of letters, numbers and symbols makes it stronger."
     },
     "setup": {
-      "title": "व्यवस्थापक बनाएं",
-      "description": "अपने डोजो का प्रबंधन शुरू करने के लिए प्रारंभिक व्यवस्थापक खाता सेट करें।",
+      "title": "Create your admin account",
+      "description": "This screen appears once, when no staff users exist yet. Create the owner Admin account to start managing your dojo.",
       "fullName": "पूरा नाम",
       "email": "ईमेल",
       "password": "पासवर्ड",
-      "passwordHint": "कम से कम 12 अक्षर.",
-      "submit": "व्यवस्थापक बनाएं",
-      "submitting": "बनाया जा रहा है...",
+      "passwordHint": "At least 12 characters. A mix of letters, numbers and symbols makes it stronger.",
+      "submit": "Create admin & sign in",
+      "submitting": "Creating account…",
       "alreadyDone": "सेटअप पहले ही पूरा हो चुका है.",
       "invalid": "नाम, ईमेल और पासवर्ड (कम से कम 12 अक्षर) जांचें।",
       "roleError": "व्यवस्थापक भूमिका प्रारंभ नहीं की जा सकी. कृपया पुन: प्रयास करें।",
@@ -3717,7 +3785,17 @@
     "noStudents": "कोई छात्र नियुक्त नहीं किया गया.",
     "kioskEnter": "कियॉस्क मोड",
     "kioskExit": "कियोस्क से बाहर निकलें",
-    "checkedIn": "चेक-इन हो गया"
+    "checkedIn": "चेक-इन हो गया",
+    "checkedInCount": "{checked} of {total} checked in",
+    "checkedInAt": "Checked in at {time}",
+    "undo": "Undo",
+    "undoAria": "Undo check-in for {name}",
+    "undoLocked": "This check-in can no longer be undone — please see staff at the front desk.",
+    "manualMarked": "{name} already has attendance recorded by staff for this class — please see the front desk.",
+    "rateLimited": "Too many attempts — please wait a moment and try again.",
+    "failed": "Could not check in — please try again or see the front desk.",
+    "notOnList": "Not on this list? Check in at the front desk — this roster shows active and trial students at {location} who train {discipline}.",
+    "staffMarked": "Already recorded by staff"
   },
   "AdminLearning": {
     "metaTitle": "व्यवस्थापक - लर्निंग",
@@ -3927,7 +4005,25 @@
       "lockedGeneric": "यह पेज आपके वर्तमान रैंक पर उपलब्ध नहीं है।",
       "back": "लर्निंग पर वापस जाएँ",
       "emptyTitle": "अभी कोई लर्निंग पेज नहीं है",
-      "emptyBody": "आपके डोजो ने अभी तक लर्निंग सामग्री प्रकाशित नहीं की है।"
+      "emptyBody": "आपके डोजो ने अभी तक लर्निंग सामग्री प्रकाशित नहीं की है।",
+      "readTime": "{minutes} min read",
+      "allLevels": "All levels",
+      "ruleBadge": "{belt} · {discipline}",
+      "ruleRequirement": "{belt} in {discipline}",
+      "ruleRequirementNoBelt": "{discipline}",
+      "accessContextTitle": "Who this is for",
+      "accessContext": "This material is for {requirements}. Selected students may be granted early access by an instructor.",
+      "yourRank": "Your rank: {rank}",
+      "rankEntry": "{discipline} · {belt}",
+      "rankEntryNoBelt": "{discipline} · no rank yet",
+      "videoCaption": "Video: {title} — captions can be turned on in the player.",
+      "pageNav": "Page navigation",
+      "previous": "Previous",
+      "next": "Next",
+      "lockedCurrentRank": "Your current rank: {rank}",
+      "lockedCurrentRankNone": "Your current rank: not ranked yet",
+      "lockedAskInstructor": "Ask your instructor what you need for your next grading to unlock this page.",
+      "lockedUnlockedTitle": "Available now"
     },
     "schedule": {
       "weeklyTitle": "साप्ताहिक समय-सारणी",
@@ -3947,13 +4043,32 @@
         "4": "गुरुवार",
         "5": "शुक्रवार",
         "6": "शनिवार"
-      }
+      },
+      "contextLine": "{name} · {disciplines} at {locations}",
+      "contextNameOnly": "{name}",
+      "statusScheduled": "Scheduled",
+      "statusCancelled": "Cancelled",
+      "notLinkedTitle": "Timetable not linked yet",
+      "notLinkedGuidance": "Ask the dojo to link at least one discipline and one location to this student record so their classes can appear here."
+    },
+    "home": {
+      "greeting": "Hi {name}",
+      "noRanks": "No ranks recorded yet.",
+      "noRank": "No rank yet",
+      "continueTitle": "Continue",
+      "continueDescription": "Next unlocked page in your learning menu.",
+      "openPage": "Open page",
+      "scheduleTitle": "Your schedule",
+      "scheduleDescription": "Next class for this student.",
+      "nextClass": "Next class: {course}",
+      "noUpcoming": "No classes scheduled in the next two weeks.",
+      "viewTimetable": "View timetable"
     }
   },
   "Learner": {
     "login": {
       "title": "लर्निंग पोर्टल",
-      "subtitle": "अपने लर्निंग पोर्टल में साइन इन करें।",
+      "subtitle": "Use the email address your dojo invited. Staff accounts sign in at the main login.",
       "email": "ईमेल",
       "password": "पासवर्ड",
       "signIn": "साइन इन",
@@ -3975,7 +4090,13 @@
       "ssoFailed": "वह साइन-इन पूरा नहीं हो सका। अपने डोजो से आमंत्रण माँगें, या अपने ईमेल और पासवर्ड का उपयोग करें।",
       "signedInAs": "{email} के रूप में साइन इन हैं।",
       "signOut": "साइन आउट",
-      "continue": "जारी रखें"
+      "continue": "जारी रखें",
+      "modeLabel": "Sign-in method",
+      "modePassword": "Password",
+      "modeMagic": "Email me a sign-in link instead",
+      "magicPurpose": "No password needed — we'll email you a single-use sign-in link to the address your dojo invited.",
+      "magicNote": "The link expires in 15 minutes. If it hasn't arrived, check your spam or junk folder.",
+      "inviteNote": "New learner? Open the invite link from your dojo email to create your password."
     },
     "invite": {
       "title": "लर्निंग पोर्टल से जुड़ें",
@@ -4059,7 +4180,17 @@
       "invalidPassword": "कम से कम 12 अक्षरों वाला पासवर्ड उपयोग करें।",
       "wrongPassword": "वर्तमान पासवर्ड गलत है।",
       "passwordSaved": "पासवर्ड अपडेट हो गया।",
-      "tooMany": "बहुत अधिक प्रयास। कृपया थोड़ी देर रुककर फिर से प्रयास करें।"
+      "tooMany": "बहुत अधिक प्रयास। कृपया थोड़ी देर रुककर फिर से प्रयास करें।",
+      "passwordStatus": "Password",
+      "passwordSet": "Password set",
+      "passwordLinkOnly": "Sign-in link only",
+      "passwordNotSet": "No password is set yet. Set one below to sign in with email and password.",
+      "lastSignIn": "Last sign-in",
+      "lastSignInNever": "Not recorded yet",
+      "membersHouseholdContext": "Linked through household: {households}.",
+      "membersDirectContext": "These students are linked directly to your account.",
+      "relationshipSelf": "Student",
+      "relationshipGuardian": "Guardian"
     }
   },
   "LearningInvite": {
@@ -4113,12 +4244,20 @@
       "title": "आपकी प्रगति",
       "classes": "{count, plural, one {# कक्षा} other {# कक्षाओं}} कुल मिलाकर प्रशिक्षित किया गया।",
       "none": "अभी तक कोई ग्रेडिंग नहीं - आपकी पहली बेल्ट आपका इंतज़ार कर रही है!",
-      "since": "तब से {date}"
+      "since": "तब से {date}",
+      "nextBelt": "{current} → {next}",
+      "unranked": "Unranked",
+      "trainings": "{done} of {required} trainings",
+      "percent": "{percent}%",
+      "eligible": "Eligible for {belt}",
+      "maxRank": "Highest rank reached",
+      "nextGrading": "Next grading: {name} · {date}"
     },
     "upcoming": {
       "title": "आगामी कक्षाएँ",
       "description": "अगले 14 दिन आपके स्थानों पर।",
-      "none": "अगले दो सप्ताह में कोई निर्धारित कक्षा नहीं।"
+      "none": "अगले दो सप्ताह में कोई निर्धारित कक्षा नहीं।",
+      "noneMore": "No more classes in the next two weeks."
     },
     "attendance": {
       "title": "हाल की उपस्थिति",
@@ -4137,7 +4276,9 @@
       "overdue": "अतिदेय",
       "void": "रद्द",
       "pdf": "चालान PDF",
-      "downloadPdfAria": "चालान PDF — #{number}"
+      "downloadPdfAria": "चालान PDF — #{number}",
+      "issuedDue": "Issued {issued} · due {due}",
+      "balanceRemaining": "Balance {amount}"
     },
     "details": {
       "title": "आपका विवरण",
@@ -4153,7 +4294,20 @@
       "needed": "हस्ताक्षर आवश्यक",
       "signedBy": "द्वारा हस्ताक्षर किए {name} पर {date}.",
       "download": "पीडीएफ डाउनलोड करें",
-      "downloadAria": "पीडीएफ डाउनलोड करें — {title}"
+      "downloadAria": "पीडीएफ डाउनलोड करें — {title}",
+      "actionNeeded": "Action needed",
+      "allSigned": "All agreements are signed and up to date.",
+      "version": "Version v{version}",
+      "reSignContext": "You signed v{signedVersion}; the current version is v{activeVersion}. Please review and sign the new version.",
+      "unsignedContext": "You have not signed this version yet.",
+      "replacesPrevious": "Your latest signature replaces your previous signature on record.",
+      "downloadSignedCopy": "Download signed copy",
+      "signedCurrent": "Signed current",
+      "signedCurrentDescription": "Signed documents remain downloadable.",
+      "signedNone": "No signed documents yet.",
+      "signedVersionMeta": "Version v{version} · signed {date} by {name}",
+      "current": "Current",
+      "pdf": "PDF"
     },
     "statuses": {
       "student": {
@@ -4190,7 +4344,10 @@
       "expired": "आपके पोर्टल लिंक की समय सीमा समाप्त हो गई है - हमसे नए लिंक के लिए पूछें।",
       "invalid": "विवरण जांचें और पुनः प्रयास करें।",
       "saved": "संपर्क विवरण सहेजा गया.",
-      "emailTaken": "वह ईमेल पहले से उपयोग में है।"
+      "emailTaken": "वह ईमेल पहले से उपयोग में है।",
+      "countryHelpStored": "Stored as ISO code {code} ({name}). Enter a new 2-letter code to change it.",
+      "countryHelpEmpty": "Enter a 2-letter country code, e.g. AU.",
+      "reset": "Reset changes"
     },
     "preferences": {
       "pause": "गैर-आवश्यक ईमेल रोकें (कक्षा अनुस्मारक, जन्मदिन, समझौते)",
@@ -4210,8 +4367,62 @@
       "expired": "आपके पोर्टल लिंक की समय सीमा समाप्त हो गई है - हमसे नए लिंक के लिए पूछें।",
       "incomplete": "पुष्टिकरण पर टिक करें और इस दस्तावेज़ पर हस्ताक्षर करने के लिए अपना नाम टाइप करें।",
       "unavailable": "वह दस्तावेज़ अब उपलब्ध नहीं है.",
-      "signed": "हस्ताक्षरित - धन्यवाद, {name}."
+      "signed": "हस्ताक्षरित - धन्यवाद, {name}.",
+      "open": "Sign now",
+      "sheetTitle": "Sign: {document}",
+      "sheetDescription": "Version v{version} · {student}",
+      "nameHelp": "This name is recorded on the signed version.",
+      "cancel": "Cancel",
+      "submitAgreement": "Sign agreement",
+      "versionChanged": "This document changed while you were reviewing it. Close this window, review the latest version and sign again.",
+      "auditNote": "Signing records the exact version text you see and the name you type. Staff can also record a paper signature from the student compliance screen."
     },
-    "openLearning": "लर्निंग पोर्टल"
+    "openLearning": "लर्निंग पोर्टल",
+    "greeting": "Hi {name} · Member since {date}",
+    "childSwitcher": {
+      "label": "Switch child"
+    },
+    "nextClass": {
+      "title": "Next class",
+      "description": "Your next scheduled class at your dojo.",
+      "none": "No classes scheduled in the next two weeks."
+    },
+    "attention": {
+      "title": "Needs attention",
+      "description": "Things that need your signature, payment or details.",
+      "allClear": "You're all caught up — nothing needs signing or paying.",
+      "agreementNeeded": "{count, plural, one {# agreement needs your signature} other {# agreements need your signature}}",
+      "agreementUpdated": "{count, plural, one {# agreement was updated — please sign the new version} other {# agreements were updated — please sign the new version}}",
+      "agreementUpdatedNote": "{count, plural, one {# updated agreement} other {# updated agreements}} also {count, plural, one {needs} other {need}} a new signature.",
+      "balanceDue": "{amount} outstanding balance",
+      "balanceOverdue": "{amount} outstanding — {count, plural, one {# invoice is overdue} other {# invoices are overdue}}",
+      "contactMissingEmail": "Add your email address so we can reach you",
+      "contactMissingPhone": "Add your phone number so we can reach you",
+      "contactMissingBoth": "Add your contact details so we can reach you",
+      "actionAgreements": "Review & sign",
+      "actionBalance": "View invoices",
+      "actionContact": "Update details"
+    },
+    "sectionNav": {
+      "label": "Portal sections",
+      "nextClass": "Next class",
+      "attention": "Needs attention",
+      "progress": "Progress",
+      "account": "Invoices",
+      "upcoming": "Upcoming",
+      "documents": "Documents",
+      "details": "Details",
+      "attendance": "Attendance"
+    },
+    "record": {
+      "title": "Your record",
+      "description": "Read-only details from the dojo.",
+      "name": "Student",
+      "status": "Status",
+      "disciplines": "Disciplines",
+      "primaryDojo": "Primary dojo",
+      "notSet": "Not set",
+      "note": "Contact the dojo to change identity, discipline or medical details."
+    }
   }
 }

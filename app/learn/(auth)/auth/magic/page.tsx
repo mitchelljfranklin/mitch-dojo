@@ -3,6 +3,7 @@ import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { LogIn } from "lucide-react";
 
+import { InfoCallout } from "@/components/info-callout";
 import { Button } from "@/components/ui/button";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { learnerMagicSignInAction } from "@/lib/actions/learner-auth";
@@ -37,9 +38,9 @@ export default async function LearnerMagicLinkPage({
     >
       {!token ? (
         <div className="flex flex-col gap-3">
-          <p className="text-muted-foreground text-sm">
-            {translate("invalid")}
-          </p>
+          <div role="alert">
+            <InfoCallout tone="warning">{translate("invalid")}</InfoCallout>
+          </div>
           <Button asChild size="sm" variant="outline" className="w-fit">
             <Link href="/learn/login">
               <LogIn className="size-4" aria-hidden="true" />
@@ -51,7 +52,7 @@ export default async function LearnerMagicLinkPage({
         <form action={learnerMagicSignInAction} className="flex flex-col gap-3">
           <input type="hidden" name="token" value={token} />
           <input type="hidden" name="next" value={query.next ?? "/learn"} />
-          <p className="text-muted-foreground text-sm">{translate("hint")}</p>
+          <InfoCallout tone="info">{translate("hint")}</InfoCallout>
           <SubmitButton
             className="w-fit"
             icon={<LogIn className="size-4" aria-hidden="true" />}

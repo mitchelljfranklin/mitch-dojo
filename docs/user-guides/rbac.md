@@ -81,7 +81,7 @@ Mitch‑Dojo uses **permission-based** access control, not "is authenticated" ga
 
 | Permission Key | Description |
 |---------------|-------------|
-| `profile:view` | View and edit own profile, password, and preferences |
+| `profile:view` | View and edit own display name, email (local accounts), password, and see own role & access |
 
 ## Default System Roles
 
@@ -139,3 +139,12 @@ Access control is enforced at every layer:
 | View audit & email logs | Yes | No | No |
 | Manage users/roles/settings | Yes | No | No |
 | View/edit own profile | Yes | Yes | Yes |
+
+## Your own profile
+
+Every signed-in staff member can open **Profile** (from the user menu) to manage their own account:
+
+- **Account details** — display name and (for local accounts) sign-in email, saved with **Save profile**. A name-only save does **not** ask for the current password. Local accounts may edit their own email, but changing it requires confirming the current password (the form shows a current-password field when the email differs) and then signs you out so the next sign-in uses the new address. SSO-managed accounts see their email read-only with a note to contact an admin. Audited as `UPDATE_PROFILE`.
+- **Change password** — independent card requiring the current password and a new 12+ character password entered twice. On success the three password fields clear and a **Password updated.** status stays visible; errors (such as an incorrect current password) keep what you typed so nothing is lost. Rate-limited and audit-logged. SSO-only accounts have no local password to change.
+- **Role & access** (read-only) — your role badge and either **All features** or the number of granted permissions, with a note that roles are managed under **Admin → Roles** (the **Open Roles** link appears only when you hold `roles:manage`).
+- **Session** — who you are signed in as, your **Last sign-in** (the latest `LOGIN` audit entry, or "Not recorded yet" when none exists) and a **Sign out** button.

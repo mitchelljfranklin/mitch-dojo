@@ -83,4 +83,11 @@ describe("buildIcs", () => {
     expect(ics).not.toContain("LOCATION:");
     expect(ics).not.toContain("DESCRIPTION:");
   });
+
+  it("marks cancelled events with STATUS:CANCELLED", () => {
+    const active = buildIcs([{ ...event, status: "SCHEDULED" }]);
+    expect(active).not.toContain("STATUS:CANCELLED");
+    const cancelled = buildIcs([{ ...event, status: "CANCELLED" }]);
+    expect(cancelled).toContain("STATUS:CANCELLED");
+  });
 });

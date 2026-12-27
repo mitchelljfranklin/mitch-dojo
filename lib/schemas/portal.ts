@@ -54,3 +54,26 @@ export const portalPreferencesSchema = z.object({
 });
 
 export type PortalPreferencesInput = z.infer<typeof portalPreferencesSchema>;
+
+const activeVersionSchema = z.preprocess((value) => {
+  if (typeof value === "number") {
+    return Number.isFinite(value) ? value : undefined;
+  }
+  if (typeof value === "string") {
+    return value.trim() === "" ? undefined : value;
+  }
+  return undefined;
+}, z.coerce.number().int().min(0));
+
+export const portalAgreementSignSchema = z.object({
+  studentId: z.string().trim().min(1),
+  documentId: z.string().trim().min(1),
+  signedByName: z.string().trim().min(1).max(60),
+  // Reject a missing/empty version before coercion — z.coerce would otherwise
+  // turn "" or null into version 0 and silently sign the wrong version.
+  activeVersion: activeVersionSchema,
+});
+
+export type PortalAgreementSignInput = z.infer<
+  typeof portalAgreementSignSchema
+>;

@@ -2096,7 +2096,13 @@
       "title": "계정 세부정보",
       "description": "귀하의 이름과 로그인 이메일입니다.",
       "name": "이름",
-      "email": "이메일"
+      "email": "이메일",
+      "emailHelp": "Changing your email requires your current password and signs you out so you can sign in with the new address.",
+      "emailReadOnly": "Contact an admin to change your email.",
+      "currentPassword": "Current password to change email",
+      "currentPasswordHelp": "Confirm your current password to change the sign-in email.",
+      "save": "Save profile",
+      "saving": "Saving profile..."
     },
     "password": {
       "title": "비밀번호",
@@ -2105,7 +2111,11 @@
       "new": "새 비밀번호",
       "optional": "(선택 과목)",
       "confirm": "새 비밀번호 확인",
-      "noLocal": "이 계정에는 로컬 비밀번호가 없으므로 여기서 변경할 사항이 없습니다."
+      "noLocal": "이 계정에는 로컬 비밀번호가 없으므로 여기서 변경할 사항이 없습니다.",
+      "hint": "At least 12 characters.",
+      "submit": "Update password",
+      "updating": "Updating...",
+      "updated": "Password updated."
     },
     "saving": "절약...",
     "save": "변경사항 저장",
@@ -2114,7 +2124,25 @@
     "accountNotFound": "계정을 찾을 수 없습니다.",
     "invalid": "세부정보를 확인하고 다시 시도하세요.",
     "currentIncorrect": "현재 비밀번호가 올바르지 않습니다.",
-    "emailTaken": "이 이메일은 이미 사용되었습니다."
+    "emailTaken": "이 이메일은 이미 사용되었습니다.",
+    "roleAccess": {
+      "title": "Role & access",
+      "role": "Role",
+      "permissions": "Permissions",
+      "allFeatures": "All features",
+      "permissionCount": "{count, plural, one {# permission} other {# permissions}}",
+      "note": "Roles and permissions are managed by an administrator under Admin → Roles.",
+      "manageRoles": "Open Roles"
+    },
+    "session": {
+      "title": "Session",
+      "signedInAs": "Signed in as",
+      "lastSignIn": "Last sign-in",
+      "lastSignInUnknown": "Not recorded yet",
+      "signOut": "Sign out"
+    },
+    "tooMany": "Too many attempts — please wait a moment and try again.",
+    "emailPasswordRequired": "Enter your current password to change your email."
   },
   "Admin": {
     "communications": {
@@ -3637,14 +3665,51 @@
         "legalGuardian": "법적 보호자",
         "carer": "간병인",
         "other": "다른"
-      }
-    }
+      },
+      "stepLabel": "Booking steps",
+      "stepClass": "Choose class",
+      "stepDetails": "Your details",
+      "stepReview": "Review & confirm",
+      "stepClassTitle": "Choose a class",
+      "stepDetailsTitle": "Your details",
+      "stepReviewTitle": "Review & confirm",
+      "classSectionTitle": "Upcoming classes",
+      "classSectionHint": "Pick a date that suits you, or leave it to the dojo.",
+      "chooseOptionsFirst": "Choose a location and martial art to see upcoming classes and trial spots.",
+      "noMatchingSessions": "No trial classes match this location and martial art in the next two weeks. Try another option or contact the dojo.",
+      "spotsLeft": "{count, plural, one {# trial spot left} other {# trial spots left}}",
+      "spotsAvailable": "Trial spots available",
+      "fullLabel": "Fully booked",
+      "selectedLabel": "Selected",
+      "selectLabel": "Select",
+      "fullExplain": "Full classes can't take more trial bookings right now — choose another highlighted class, or contact the dojo.",
+      "allFull": "Every matching class is fully booked right now. Try another location or martial art, or contact the dojo.",
+      "coachTbd": "Coach to be confirmed",
+      "noPreferenceTitle": "No preference yet",
+      "noPreferenceHint": "We'll contact you to arrange a class time.",
+      "nextDetails": "Continue to your details",
+      "nextReview": "Review booking",
+      "back": "Back",
+      "detailsRequired": "Please enter the participant's first and last name.",
+      "detailsError": "Please leave an email address or a phone number so we can confirm your spot.",
+      "reviewClass": "Class",
+      "reviewWho": "Who",
+      "reviewContact": "Contact",
+      "reviewNoClass": "No preference — the dojo will contact you to arrange a class time.",
+      "reviewChild": "Child",
+      "reviewAdult": "Adult"
+    },
+    "addToCalendar": "Add to calendar",
+    "bookedNoClass": "Thank you — the dojo will contact you to confirm a class time.",
+    "confirmationEmailSent": "We've emailed a confirmation to the address you gave us.",
+    "portalNote": "Already a member? Open the member portal to see your classes, invoices and details.",
+    "portalLink": "Open the member portal"
   },
   "Auth": {
     "tagline": "도장 관리",
     "login": {
-      "title": "로그인",
-      "description": "귀하의 계정에 로그인하십시오.",
+      "title": "Staff sign in",
+      "description": "Welcome back. Sign in with your staff account or school identity provider.",
       "denied": "로그인이 거부되었습니다. 이것이 실수라고 생각되면 관리자에게 문의하세요.",
       "orEmail": "또는 이메일로 로그인",
       "forgot": "비밀번호를 잊으셨나요?",
@@ -3657,7 +3722,9 @@
       "invalid": "이메일이나 비밀번호가 잘못되었습니다.",
       "ssoWith": "다음으로 로그인 {provider}",
       "resetSuccess": "비밀번호가 재설정되었습니다. 새 비밀번호로 로그인하세요.",
-      "updatedSuccess": "계정이 업데이트되었습니다. 다시 로그인하세요."
+      "updatedSuccess": "계정이 업데이트되었습니다. 다시 로그인하세요.",
+      "breakGlassTitle": "Break-glass URL active.",
+      "breakGlassNotice": "Local sign-in is shown for this one-time visit only; the link is consumed after use."
     },
     "forgot": {
       "title": "비밀번호를 잊으셨나요?",
@@ -3684,17 +3751,18 @@
       "back": "로그인으로 돌아가기",
       "invalidLink": "재설정 링크가 잘못되었습니다.",
       "invalidPassword": "요구 사항을 충족하는 비밀번호를 사용하세요.",
-      "expiredToken": "이 재설정 링크는 유효하지 않거나 만료되었습니다."
+      "expiredToken": "이 재설정 링크는 유효하지 않거나 만료되었습니다.",
+      "passwordHint": "At least 12 characters. A mix of letters, numbers and symbols makes it stronger."
     },
     "setup": {
-      "title": "관리자 만들기",
-      "description": "도장 관리를 시작하려면 초기 관리자 계정을 설정하세요.",
+      "title": "Create your admin account",
+      "description": "This screen appears once, when no staff users exist yet. Create the owner Admin account to start managing your dojo.",
       "fullName": "이름",
       "email": "이메일",
       "password": "비밀번호",
-      "passwordHint": "12자 이상입니다.",
-      "submit": "관리자 만들기",
-      "submitting": "만드는 중…",
+      "passwordHint": "At least 12 characters. A mix of letters, numbers and symbols makes it stronger.",
+      "submit": "Create admin & sign in",
+      "submitting": "Creating account…",
       "alreadyDone": "설정이 이미 완료되었습니다.",
       "invalid": "이름, 이메일, 비밀번호(12자 이상)를 확인하세요.",
       "roleError": "관리자 역할을 초기화할 수 없습니다. 다시 시도해 주세요.",
@@ -3717,7 +3785,17 @@
     "noStudents": "할당된 학생이 없습니다.",
     "kioskEnter": "키오스크 모드",
     "kioskExit": "키오스크 출구",
-    "checkedIn": "체크인됨"
+    "checkedIn": "체크인됨",
+    "checkedInCount": "{checked} of {total} checked in",
+    "checkedInAt": "Checked in at {time}",
+    "undo": "Undo",
+    "undoAria": "Undo check-in for {name}",
+    "undoLocked": "This check-in can no longer be undone — please see staff at the front desk.",
+    "manualMarked": "{name} already has attendance recorded by staff for this class — please see the front desk.",
+    "rateLimited": "Too many attempts — please wait a moment and try again.",
+    "failed": "Could not check in — please try again or see the front desk.",
+    "notOnList": "Not on this list? Check in at the front desk — this roster shows active and trial students at {location} who train {discipline}.",
+    "staffMarked": "Already recorded by staff"
   },
   "AdminLearning": {
     "metaTitle": "관리 - 학습",
@@ -3927,7 +4005,25 @@
       "lockedGeneric": "이 페이지는 현재 단(급)에서 이용할 수 없습니다.",
       "back": "학습으로 돌아가기",
       "emptyTitle": "아직 학습 페이지가 없습니다",
-      "emptyBody": "도장에서 아직 학습 콘텐츠를 게시하지 않았습니다."
+      "emptyBody": "도장에서 아직 학습 콘텐츠를 게시하지 않았습니다.",
+      "readTime": "{minutes} min read",
+      "allLevels": "All levels",
+      "ruleBadge": "{belt} · {discipline}",
+      "ruleRequirement": "{belt} in {discipline}",
+      "ruleRequirementNoBelt": "{discipline}",
+      "accessContextTitle": "Who this is for",
+      "accessContext": "This material is for {requirements}. Selected students may be granted early access by an instructor.",
+      "yourRank": "Your rank: {rank}",
+      "rankEntry": "{discipline} · {belt}",
+      "rankEntryNoBelt": "{discipline} · no rank yet",
+      "videoCaption": "Video: {title} — captions can be turned on in the player.",
+      "pageNav": "Page navigation",
+      "previous": "Previous",
+      "next": "Next",
+      "lockedCurrentRank": "Your current rank: {rank}",
+      "lockedCurrentRankNone": "Your current rank: not ranked yet",
+      "lockedAskInstructor": "Ask your instructor what you need for your next grading to unlock this page.",
+      "lockedUnlockedTitle": "Available now"
     },
     "schedule": {
       "weeklyTitle": "주간 시간표",
@@ -3947,13 +4043,32 @@
         "4": "목요일",
         "5": "금요일",
         "6": "토요일"
-      }
+      },
+      "contextLine": "{name} · {disciplines} at {locations}",
+      "contextNameOnly": "{name}",
+      "statusScheduled": "Scheduled",
+      "statusCancelled": "Cancelled",
+      "notLinkedTitle": "Timetable not linked yet",
+      "notLinkedGuidance": "Ask the dojo to link at least one discipline and one location to this student record so their classes can appear here."
+    },
+    "home": {
+      "greeting": "Hi {name}",
+      "noRanks": "No ranks recorded yet.",
+      "noRank": "No rank yet",
+      "continueTitle": "Continue",
+      "continueDescription": "Next unlocked page in your learning menu.",
+      "openPage": "Open page",
+      "scheduleTitle": "Your schedule",
+      "scheduleDescription": "Next class for this student.",
+      "nextClass": "Next class: {course}",
+      "noUpcoming": "No classes scheduled in the next two weeks.",
+      "viewTimetable": "View timetable"
     }
   },
   "Learner": {
     "login": {
       "title": "학습 포털",
-      "subtitle": "학습 포털에 로그인합니다.",
+      "subtitle": "Use the email address your dojo invited. Staff accounts sign in at the main login.",
       "email": "이메일",
       "password": "비밀번호",
       "signIn": "로그인",
@@ -3975,7 +4090,13 @@
       "ssoFailed": "로그인을 완료할 수 없습니다. 도장에 초대를 요청하거나 이메일과 비밀번호를 사용하세요.",
       "signedInAs": "{email} 계정으로 로그인되었습니다.",
       "signOut": "로그아웃",
-      "continue": "계속"
+      "continue": "계속",
+      "modeLabel": "Sign-in method",
+      "modePassword": "Password",
+      "modeMagic": "Email me a sign-in link instead",
+      "magicPurpose": "No password needed — we'll email you a single-use sign-in link to the address your dojo invited.",
+      "magicNote": "The link expires in 15 minutes. If it hasn't arrived, check your spam or junk folder.",
+      "inviteNote": "New learner? Open the invite link from your dojo email to create your password."
     },
     "invite": {
       "title": "학습 포털 가입",
@@ -4059,7 +4180,17 @@
       "invalidPassword": "비밀번호는 12자 이상이어야 합니다.",
       "wrongPassword": "현재 비밀번호가 올바르지 않습니다.",
       "passwordSaved": "비밀번호를 변경했습니다.",
-      "tooMany": "시도 횟수가 너무 많습니다. 잠시 후 다시 시도하세요."
+      "tooMany": "시도 횟수가 너무 많습니다. 잠시 후 다시 시도하세요.",
+      "passwordStatus": "Password",
+      "passwordSet": "Password set",
+      "passwordLinkOnly": "Sign-in link only",
+      "passwordNotSet": "No password is set yet. Set one below to sign in with email and password.",
+      "lastSignIn": "Last sign-in",
+      "lastSignInNever": "Not recorded yet",
+      "membersHouseholdContext": "Linked through household: {households}.",
+      "membersDirectContext": "These students are linked directly to your account.",
+      "relationshipSelf": "Student",
+      "relationshipGuardian": "Guardian"
     }
   },
   "LearningInvite": {
@@ -4113,12 +4244,20 @@
       "title": "귀하의 진행 상황",
       "classes": "{count, plural, one {# 수업} other {# 수업}} 종합적으로 훈련받았습니다.",
       "none": "아직 등급이 없습니다. 첫 번째 벨트가 여러분을 기다리고 있습니다!",
-      "since": "~부터 {date}"
+      "since": "~부터 {date}",
+      "nextBelt": "{current} → {next}",
+      "unranked": "Unranked",
+      "trainings": "{done} of {required} trainings",
+      "percent": "{percent}%",
+      "eligible": "Eligible for {belt}",
+      "maxRank": "Highest rank reached",
+      "nextGrading": "Next grading: {name} · {date}"
     },
     "upcoming": {
       "title": "다가오는 수업",
       "description": "다음 14일 동안 귀하의 위치에서.",
-      "none": "앞으로 2주 동안 예정된 수업이 없습니다."
+      "none": "앞으로 2주 동안 예정된 수업이 없습니다.",
+      "noneMore": "No more classes in the next two weeks."
     },
     "attendance": {
       "title": "최근 출석",
@@ -4137,7 +4276,9 @@
       "overdue": "연체",
       "void": "무효",
       "pdf": "청구서 PDF",
-      "downloadPdfAria": "청구서 PDF — #{number}"
+      "downloadPdfAria": "청구서 PDF — #{number}",
+      "issuedDue": "Issued {issued} · due {due}",
+      "balanceRemaining": "Balance {amount}"
     },
     "details": {
       "title": "귀하의 세부 정보",
@@ -4153,7 +4294,20 @@
       "needed": "서명 필요",
       "signedBy": "서명자 {name} ~에 {date}.",
       "download": "PDF 다운로드",
-      "downloadAria": "PDF 다운로드 — {title}"
+      "downloadAria": "PDF 다운로드 — {title}",
+      "actionNeeded": "Action needed",
+      "allSigned": "All agreements are signed and up to date.",
+      "version": "Version v{version}",
+      "reSignContext": "You signed v{signedVersion}; the current version is v{activeVersion}. Please review and sign the new version.",
+      "unsignedContext": "You have not signed this version yet.",
+      "replacesPrevious": "Your latest signature replaces your previous signature on record.",
+      "downloadSignedCopy": "Download signed copy",
+      "signedCurrent": "Signed current",
+      "signedCurrentDescription": "Signed documents remain downloadable.",
+      "signedNone": "No signed documents yet.",
+      "signedVersionMeta": "Version v{version} · signed {date} by {name}",
+      "current": "Current",
+      "pdf": "PDF"
     },
     "statuses": {
       "student": {
@@ -4190,7 +4344,10 @@
       "expired": "귀하의 포털 링크가 만료되었습니다. 새로운 링크를 요청하세요.",
       "invalid": "세부정보를 확인하고 다시 시도하세요.",
       "saved": "연락처 정보가 저장되었습니다.",
-      "emailTaken": "이미 사용 중인 이메일입니다."
+      "emailTaken": "이미 사용 중인 이메일입니다.",
+      "countryHelpStored": "Stored as ISO code {code} ({name}). Enter a new 2-letter code to change it.",
+      "countryHelpEmpty": "Enter a 2-letter country code, e.g. AU.",
+      "reset": "Reset changes"
     },
     "preferences": {
       "pause": "필수적이지 않은 이메일(수업 알림, 생일, 동의서)을 일시중지하세요.",
@@ -4210,8 +4367,62 @@
       "expired": "귀하의 포털 링크가 만료되었습니다. 새로운 링크를 요청하세요.",
       "incomplete": "확인을 선택하고 이름을 입력하여 이 문서에 서명하세요.",
       "unavailable": "해당 문서는 더 이상 사용할 수 없습니다.",
-      "signed": "서명됨 — 감사합니다. {name}."
+      "signed": "서명됨 — 감사합니다. {name}.",
+      "open": "Sign now",
+      "sheetTitle": "Sign: {document}",
+      "sheetDescription": "Version v{version} · {student}",
+      "nameHelp": "This name is recorded on the signed version.",
+      "cancel": "Cancel",
+      "submitAgreement": "Sign agreement",
+      "versionChanged": "This document changed while you were reviewing it. Close this window, review the latest version and sign again.",
+      "auditNote": "Signing records the exact version text you see and the name you type. Staff can also record a paper signature from the student compliance screen."
     },
-    "openLearning": "학습 포털"
+    "openLearning": "학습 포털",
+    "greeting": "Hi {name} · Member since {date}",
+    "childSwitcher": {
+      "label": "Switch child"
+    },
+    "nextClass": {
+      "title": "Next class",
+      "description": "Your next scheduled class at your dojo.",
+      "none": "No classes scheduled in the next two weeks."
+    },
+    "attention": {
+      "title": "Needs attention",
+      "description": "Things that need your signature, payment or details.",
+      "allClear": "You're all caught up — nothing needs signing or paying.",
+      "agreementNeeded": "{count, plural, one {# agreement needs your signature} other {# agreements need your signature}}",
+      "agreementUpdated": "{count, plural, one {# agreement was updated — please sign the new version} other {# agreements were updated — please sign the new version}}",
+      "agreementUpdatedNote": "{count, plural, one {# updated agreement} other {# updated agreements}} also {count, plural, one {needs} other {need}} a new signature.",
+      "balanceDue": "{amount} outstanding balance",
+      "balanceOverdue": "{amount} outstanding — {count, plural, one {# invoice is overdue} other {# invoices are overdue}}",
+      "contactMissingEmail": "Add your email address so we can reach you",
+      "contactMissingPhone": "Add your phone number so we can reach you",
+      "contactMissingBoth": "Add your contact details so we can reach you",
+      "actionAgreements": "Review & sign",
+      "actionBalance": "View invoices",
+      "actionContact": "Update details"
+    },
+    "sectionNav": {
+      "label": "Portal sections",
+      "nextClass": "Next class",
+      "attention": "Needs attention",
+      "progress": "Progress",
+      "account": "Invoices",
+      "upcoming": "Upcoming",
+      "documents": "Documents",
+      "details": "Details",
+      "attendance": "Attendance"
+    },
+    "record": {
+      "title": "Your record",
+      "description": "Read-only details from the dojo.",
+      "name": "Student",
+      "status": "Status",
+      "disciplines": "Disciplines",
+      "primaryDojo": "Primary dojo",
+      "notSet": "Not set",
+      "note": "Contact the dojo to change identity, discipline or medical details."
+    }
   }
 }

@@ -6,6 +6,7 @@ import { useActionState, useEffect, useRef } from "react";
 import { useTranslations } from "next-intl";
 import { Save } from "lucide-react";
 
+import { InfoCallout } from "@/components/info-callout";
 import { Input } from "@/components/ui/input";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { FormField } from "@/components/ui/form-field";
@@ -46,7 +47,7 @@ export function ChangePasswordForm({ hasPassword }: { hasPassword: boolean }) {
         </FormField>
       ) : (
         <p className="text-muted-foreground text-sm">
-          {translate("passwordSubtitle")}
+          {translate("passwordNotSet")}
         </p>
       )}
       <FormField label={translate("newPassword")} htmlFor="new-password">
@@ -76,14 +77,14 @@ export function ChangePasswordForm({ hasPassword }: { hasPassword: boolean }) {
         {translate("passwordHint")}
       </p>
       {state && "error" in state ? (
-        <p className="text-destructive-text text-sm" role="alert">
-          {state.error}
-        </p>
+        <div role="alert">
+          <InfoCallout tone="warning">{state.error}</InfoCallout>
+        </div>
       ) : null}
       {state && "ok" in state ? (
-        <p className="text-success-text text-sm" role="status">
-          {state.message}
-        </p>
+        <div role="status">
+          <InfoCallout tone="info">{state.message}</InfoCallout>
+        </div>
       ) : null}
       <div>
         <SubmitButton

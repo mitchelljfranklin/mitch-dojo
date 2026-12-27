@@ -16,6 +16,7 @@ The Users, Roles and Audit log pages share an access-management tab bar (counts 
 - **Disable** a user instead of deleting: disabled users can't log in (SSO included) but keep audit history readable.
 - **Deleting** a user preserves the audit trail — their past actions are attributed to "Deleted user" rather than cascade-deleted. History is never lost.
 - Password resets: users self-serve from the login page (rate-limited; template editable under [Templates](./templates)).
+- **Self-service profile** (`/profile`, requires `profile:view`): staff edit their display name and change their own password in separate cards with independent feedback; local accounts may also change their own email by confirming their current password (which then signs them out to re-authenticate), while SSO-managed emails stay read-only. A read-only **Role & access** card shows the role badge and permission count or **All features** (with an **Open Roles** link only for `roles:manage` holders), and a **Session** card shows the signed-in identity, last sign-in from the latest `LOGIN` audit entry, and **Sign out**. See [RBAC & Roles](../user-guides/rbac#your-own-profile).
 
 ## Roles
 
@@ -33,4 +34,8 @@ When an upgrade adds new permission keys, they are **granted to the system roles
 
 ## First-run setup
 
-The very first visit walks through creating the initial administrator — the setup page only exists while no users are present, then it's gone.
+The very first visit walks through **Create your admin account** — the page explains that it appears once, when no staff users exist yet, and that it creates the owner Admin account. Password rules are shown inline (at least 12 characters, with a mix of letters, numbers and symbols recommended), and a successful setup signs the new administrator in automatically and lands on the dashboard. Once any user exists the setup page redirects to the staff sign-in page.
+
+## Staff sign-in screens
+
+The staff auth screens (`/login`, `/setup`, `/forgot-password`, `/reset-password`) share one centered branded card with the school mark, language switcher and a single page heading. **Staff sign in** greets returning staff ("Welcome back. Sign in with your staff account or school identity provider."); configured SSO providers sit above the local email/password form, followed by **Forgot password?**. Validation, success and error feedback use the shared `InfoCallout` style on every step. When the local form is revealed through a **break-glass URL**, a visible notice explains that the local sign-in is shown for this one-time visit only and that the link is consumed after use. Password hints on setup and reset state the 12-character minimum inline.

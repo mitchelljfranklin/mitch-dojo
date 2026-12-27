@@ -28,15 +28,28 @@ export async function GET(request: Request) {
     return new Response("Not found", { status: 404 });
   }
 
-  const sessions = await getLearnerUpcomingSessions(active.id);
-  const events: IcsEvent[] = sessions.map((session) => ({
-    uid: `${session.id}@mitch-dojo`,
-    start: combineDateAndTime(session.date, session.startTime),
-    end: combineDateAndTime(session.date, session.endTime),
-    summary: session.courseName,
-    location: session.locationName,
-    description: session.trainerName ? `Trainer: ${session.trainerName}` : null,
-  }));
+  const sessions = await getLearnerUpcomingSessions(active.id, {
+    includeCancelled: true,
+  });
+  const events: IcsEvent[] = sessions.map((session) => {
+    const cancelled = session.status === "CANCELLED";
+    const descriptionParts = [
+      session.trainerName ? `Trainer: ${session.trainerName}` : null,
+      cancelled ? "This class has been cancelled." : null,
+    ].filter((part): part is string => Boolean(part));
+    return {
+      uid: `${session.id}@mitch-dojo`,
+      start: combineDateAndTime(session.date, session.startTime),
+      end: combineDateAndTime(session.date, session.endTime),
+      summary: cancelled
+        ? `Cancelled: ${session.courseName}`
+        : session.courseName,
+      location: session.locationName,
+      description:
+        descriptionParts.length > 0 ? descriptionParts.join("\n") : null,
+      status: session.status,
+    };
+  });
 
   const ics = buildIcs(
     events.sort((a, b) => a.start.getTime() - b.start.getTime()),

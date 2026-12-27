@@ -7,13 +7,15 @@ Turn website visitors and walk-ins into trials, then manage them to conversion.
 Your school gets a public trial-booking page at `/book`:
 
 - **No login** — prospects pick a class, enter their details, and submit.
-- **For yourself or a child** — a dropdown at the top. In **child mode** the contact fields relabel as *Guardian email/phone* (with an optional guardian name and **relationship to child**), and the entered contact is stored on the child's **guardian fields** — so reminders and portal links reach the family, and staff see the guardian (and their relationship) on the record. One guardian email can book **several children**; only booking the same child twice is flagged as a duplicate.
+- **Three guided steps** — a visible progress stepper walks through **Choose class → Your details → Review & confirm**. Earlier steps stay editable by going **Back** (or clicking a completed step), and the final **Review & confirm** step summarises the class, who it is for and the contact details before **Book my free trial** submits.
+- **Class cards show real availability** — after choosing a location and martial art, matching sessions appear as cards with the course, date, start–end time, coach and either the number of **trial spots left** (from the weekly slot's capacity) or "Trial spots available" for unlimited slots. Selecting a card marks it **Selected**; a **No preference yet** card lets the prospect leave the class to the dojo. Fully booked classes are shown muted as **Fully booked** with an explanation to pick another highlighted class (and a notice if every matching class is full), while the server still re-checks capacity when the booking is submitted.
+- **For yourself or a child** — a dropdown on the details step. In **child mode** the contact fields relabel as *Guardian email/phone* (with an optional guardian name and **relationship to child**), and the entered contact is stored on the child's **guardian fields** — so reminders and portal links reach the family, and staff see the guardian (and their relationship) on the record. One guardian email can book **several children**; only booking the same child twice is flagged as a duplicate.
 - **Branded** — your organization name, logo, colours, and editable headline/description ([Appearance & branding](../configuration/appearance)).
 - **Multilingual** — the booking page and form ship in twelve languages (English, Spanish, Portuguese, French, German, Italian, Japanese, Korean, Chinese, Arabic, Hindi, and Russian); visitors switch language from the selector in the header, and the choice is remembered in a cookie. The initial language is the school's **Default language** ([General settings](../configuration/general)). Switching keeps anything already typed or selected in the form. The dojo-written headline and description stay exactly as entered.
 - **Protected** — rate-limited per IP with a honeypot field against bots.
 - **Safe to submit once** — pressing **Book my free trial** locks the form and shows a blocking progress state until the request completes, so a slow or cold container cannot produce duplicate bookings from repeated clicks.
 - **Only trial-bookable classes appear** — each weekly training slot on a course has a **Trial bookable** checkbox (on by default). Untick it for classes that shouldn't take new starters (senior-only sessions, for example) and they disappear from the booking page immediately.
-- **Capacity per slot** — a weekly slot can optionally cap how many trials may book onto it. Once full, the class shows as **(full)** and can't be selected; converting or rejecting a trial frees the spot. Leave the capacity blank for unlimited.
+- **Capacity per slot** — a weekly slot can optionally cap how many trials may book onto it. Once full, the class shows as **Fully booked** (muted) and can't be selected; converting or rejecting a trial frees the spot. Leave the capacity blank for unlimited.
 - **Upcoming classes only** — the booking page lists sessions for the next two weeks and drops any of today's classes that have already started.
 - Booking creates a `TRIAL` student with the chosen class and lands in the pipeline.
 
@@ -43,6 +45,14 @@ Conversion happens at the **First class** stage (guarded transitions keep the pi
 - **Convert sheet** — the **Convert** button on a First-class row opens a richer flow: optionally enroll the new member into a plan and create their **first invoice** in the same step (standard due window). Requires `memberships:edit`; without it the sheet converts plainly.
 
 Conversion makes the student active — their attendance, belts, and invoices flow into everything else (eligibility, reminders, portal).
+
+## After booking
+
+The success card (**Booking received!**) shows the booked class safely: the receipt URL carries only the public class id (re-checked against the live class list) and whether a confirmation email was actually sent — never names, emails or phone numbers. The confirmation-email note is display-only (a hand-edited `confirmEmail` query flag can only change what that receipt note shows; it never changes data or sends mail).
+
+- **Add to calendar** downloads a single-class `.ics` from `/api/book/calendar?session=…`; the route only exports sessions that are on the public booking list and is rate-limited.
+- **Confirmation note** — "We've emailed a confirmation…" appears only when the confirmation email is enabled and the send actually succeeded; when email is off or the prospect left only a phone number, no email promise is shown.
+- **Member portal link** — a short note and **Open the member portal** button for people who already train with the school.
 
 ## Booking confirmations
 

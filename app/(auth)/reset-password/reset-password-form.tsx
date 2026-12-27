@@ -6,6 +6,7 @@ import { useActionState } from "react";
 import { useTranslations } from "next-intl";
 import { KeyRound } from "lucide-react";
 
+import { InfoCallout } from "@/components/info-callout";
 import { Link } from "@/components/ui/link";
 import { Input } from "@/components/ui/input";
 import { SubmitButton } from "@/components/ui/submit-button";
@@ -27,7 +28,11 @@ export function ResetPasswordForm({ token }: { token: string }) {
   return (
     <ActionForm action={formAction} className="grid gap-4">
       <input type="hidden" name="token" value={token} />
-      <FormField label={translate("newPassword")} htmlFor="password">
+      <FormField
+        label={translate("newPassword")}
+        htmlFor="password"
+        helpText={translate("passwordHint")}
+      >
         <Input
           id="password"
           name="password"
@@ -48,14 +53,14 @@ export function ResetPasswordForm({ token }: { token: string }) {
         />
       </FormField>
       {state?.ok ? (
-        <p className="text-success-text text-sm" role="status">
-          {state.message}
-        </p>
+        <div role="status">
+          <InfoCallout tone="info">{state.message}</InfoCallout>
+        </div>
       ) : null}
       {!state?.ok && state?.message ? (
-        <p className="text-destructive-text text-sm" role="alert">
-          {state.message}
-        </p>
+        <div role="alert">
+          <InfoCallout tone="warning">{state.message}</InfoCallout>
+        </div>
       ) : null}
       {!state?.ok ? (
         <>

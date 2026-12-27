@@ -387,8 +387,13 @@ export type BookableSession = {
   courseName: string;
   date: string;
   startTime: string;
+  endTime: string;
   locationId: string;
+  locationName: string;
   disciplineId: string;
+  trainerName: string | null;
+  // Null when the weekly slot has no trial capacity limit.
+  remainingSpots: number | null;
   // True when the weekly slot is at capacity for trial bookings.
   full: boolean;
 };
@@ -425,7 +430,14 @@ export async function listBookableSessions(
         course: { isActive: true },
       },
       include: {
-        course: { select: { name: true, disciplineId: true } },
+        course: {
+          select: {
+            name: true,
+            disciplineId: true,
+            trainer: { select: { name: true } },
+          },
+        },
+        location: { select: { name: true } },
       },
       orderBy: [{ date: "asc" }, { startTime: "asc" }],
       take: 200,
@@ -455,18 +467,23 @@ export async function listBookableSessions(
     if (!slot) continue;
     // Don't offer classes that have already started today.
     if (sessionStartsAt(session.date, session.startTime) <= now) continue;
-    const full =
-      slot.capacity !== null &&
-      (bookedBySlot.get(slot.id) ?? 0) >= slot.capacity;
+    const remainingSpots =
+      slot.capacity === null
+        ? null
+        : Math.max(0, slot.capacity - (bookedBySlot.get(slot.id) ?? 0));
     result.push({
       id: session.id,
       trainingTimeId: slot.id,
       courseName: session.course.name,
       date: session.date.toISOString().slice(0, 10),
       startTime: session.startTime,
+      endTime: session.endTime,
       locationId: session.locationId,
+      locationName: session.location.name,
       disciplineId: session.course.disciplineId,
-      full,
+      trainerName: session.course.trainer?.name ?? null,
+      remainingSpots,
+      full: remainingSpots !== null && remainingSpots <= 0,
     });
   }
   return result;

@@ -6,6 +6,7 @@ import { useActionState } from "react";
 import { useTranslations } from "next-intl";
 import { Send } from "lucide-react";
 
+import { InfoCallout } from "@/components/info-callout";
 import { Input } from "@/components/ui/input";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { FormField } from "@/components/ui/form-field";
@@ -33,14 +34,14 @@ export function ForgotPasswordForm() {
         />
       </FormField>
       {state && "error" in state ? (
-        <p className="text-destructive-text text-sm" role="alert">
-          {state.error}
-        </p>
+        <div role="alert">
+          <InfoCallout tone="warning">{state.error}</InfoCallout>
+        </div>
       ) : null}
       {state && "ok" in state ? (
-        <p className="text-success-text text-sm" role="status">
-          {state.message}
-        </p>
+        <div role="status">
+          <InfoCallout tone="info">{state.message}</InfoCallout>
+        </div>
       ) : null}
       <SubmitButton
         type="submit"

@@ -455,41 +455,63 @@ export async function recordStudentSignature(input: {
   });
 }
 
+export type PortalSignOutcome = "signed" | "unavailable" | "version_changed";
+
 // Portal signing — same upsert, method PORTAL (the portal token identity
-// authorises the write; no staff user involved).
+// authorises the write; no staff user involved). When expectedVersion is
+// supplied the signature is only recorded if the document is still on that
+// version, so a member never signs text that changed after they read it.
+// Signing replaces the member's previous signature row for the document.
 export async function signAgreementViaPortal(input: {
   studentId: string;
   documentId: string;
   signedByName: string;
-}): Promise<void> {
-  const document = await prisma.agreementDocument.findUnique({
-    where: { id: input.documentId },
-    select: { version: true },
-  });
-  if (!document) {
-    throw new Error("Document not found.");
-  }
-  await prisma.studentAgreement.upsert({
-    where: {
-      studentId_documentId: {
+  expectedVersion?: number;
+}): Promise<PortalSignOutcome> {
+  return prisma.$transaction(async (tx) => {
+    // Lock the document row so a concurrent publish (which updates the same
+    // row) either commits first and makes the expected version stale, or waits
+    // until this signature is recorded against the version that was current.
+    await tx.$queryRaw`SELECT id FROM "agreement_documents" WHERE id = ${input.documentId} FOR UPDATE`;
+    const document = await tx.agreementDocument.findUnique({
+      where: { id: input.documentId },
+      select: { version: true, enabled: true },
+    });
+    if (!document) {
+      throw new Error("Document not found.");
+    }
+    if (!document.enabled) {
+      return "unavailable";
+    }
+    if (
+      input.expectedVersion !== undefined &&
+      document.version !== input.expectedVersion
+    ) {
+      return "version_changed";
+    }
+    await tx.studentAgreement.upsert({
+      where: {
+        studentId_documentId: {
+          studentId: input.studentId,
+          documentId: input.documentId,
+        },
+      },
+      update: {
+        version: document.version,
+        signedAt: new Date(),
+        signedByName: input.signedByName,
+        method: "PORTAL",
+        recordedById: null,
+      },
+      create: {
         studentId: input.studentId,
         documentId: input.documentId,
+        version: document.version,
+        signedAt: new Date(),
+        signedByName: input.signedByName,
+        method: "PORTAL",
       },
-    },
-    update: {
-      version: document.version,
-      signedAt: new Date(),
-      signedByName: input.signedByName,
-      method: "PORTAL",
-      recordedById: null,
-    },
-    create: {
-      studentId: input.studentId,
-      documentId: input.documentId,
-      version: document.version,
-      signedAt: new Date(),
-      signedByName: input.signedByName,
-      method: "PORTAL",
-    },
+    });
+    return "signed";
   });
 }

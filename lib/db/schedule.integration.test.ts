@@ -6,6 +6,7 @@ import { createLocation, deleteLocation } from "@/lib/db/locations";
 import { createStudent, deleteStudent } from "@/lib/db/students";
 import {
   getLearnerSchedule,
+  getLearnerScheduleContext,
   getLearnerUpcomingSessions,
   getLearnerWeeklySchedule,
 } from "@/lib/db/schedule";
@@ -199,8 +200,31 @@ describe.skipIf(!hasTestDatabase)("learner schedule derivation", () => {
     expect(sessions).toHaveLength(1);
     expect(sessions[0]?.date.toISOString()).toBe("2026-01-06T00:00:00.000Z");
     expect(sessions[0]?.startTime).toBe("18:00");
+    expect(sessions[0]?.status).toBe("SCHEDULED");
     expect(sessions[0]?.courseName).toBe(`Schedule Course ${suffix}`);
     expect(sessions[0]?.trainerName).toBe(`Schedule Sensei ${suffix}`);
+  });
+
+  it("includes cancelled sessions with their status when asked", async () => {
+    const sessions = await getLearnerUpcomingSessions(studentId, {
+      now: NOW,
+      includeCancelled: true,
+    });
+
+    expect(sessions).toHaveLength(2);
+    expect(sessions.map((session) => session.status)).toEqual([
+      "SCHEDULED",
+      "CANCELLED",
+    ]);
+  });
+
+  it("returns the active student's name, disciplines and locations as schedule context", async () => {
+    expect(await getLearnerScheduleContext(studentId)).toEqual({
+      studentName: `Schedule Member${suffix}`,
+      disciplineNames: [`Schedule Karate ${suffix}`],
+      locationNames: [`Schedule Dojo ${suffix}`],
+    });
+    expect(await getLearnerScheduleContext("missing-student")).toBeNull();
   });
 
   it("returns an empty schedule for a learner with no disciplines", async () => {

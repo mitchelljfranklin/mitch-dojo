@@ -9,6 +9,7 @@ export type IcsEvent = {
   summary: string;
   location?: string | null;
   description?: string | null;
+  status?: "SCHEDULED" | "CANCELLED";
 };
 
 function pad(value: number): string {
@@ -92,6 +93,9 @@ export function buildIcs(events: IcsEvent[], now: Date = new Date()): string {
     lines.push(`DTSTART:${formatIcsDateTime(event.start)}`);
     lines.push(`DTEND:${formatIcsDateTime(event.end)}`);
     lines.push(`SUMMARY:${escapeText(event.summary)}`);
+    if (event.status === "CANCELLED") {
+      lines.push("STATUS:CANCELLED");
+    }
     if (event.location) {
       lines.push(`LOCATION:${escapeText(event.location)}`);
     }

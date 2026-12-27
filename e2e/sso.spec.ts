@@ -56,7 +56,7 @@ test.describe("sso login page", () => {
 
     await page.goto("/login");
     await expect(
-      page.getByRole("heading", { name: "Sign in", level: 1 }),
+      page.getByRole("heading", { name: "Staff sign in", level: 1 }),
     ).toBeVisible();
     await expect(page.getByText("My Dojo", { exact: true })).toBeVisible();
     const ssoButton = page.getByRole("button", { name: "Sign in with Google" });
@@ -111,6 +111,7 @@ test.describe("sso login page", () => {
 
     await page.goto(`/login?breakGlass=${token}`);
     await expect(page.getByLabel("Password")).toBeVisible();
+    await expect(page.getByText("Break-glass URL active.")).toBeVisible();
 
     // The break-glass grant also unlocks the credentials callback — SSO-only
     // mode would otherwise reject this local sign-in.

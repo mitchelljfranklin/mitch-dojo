@@ -47,3 +47,34 @@ export function orderLearningPageOptions(
   }
   return ordered;
 }
+
+export type NavigationNode = {
+  id: string;
+  kind: string;
+  slug: string | null;
+  title: string;
+  summary: string | null;
+  state: "VISIBLE" | "LOCKED";
+  children: NavigationNode[];
+};
+
+// The first unlocked content page in visible menu-tree order — used by the
+// learning home as the "Continue" shortcut (no per-page progress is tracked).
+export function findFirstVisibleContent(
+  nodes: readonly NavigationNode[],
+): NavigationNode | null {
+  return flattenVisibleContent(nodes)[0] ?? null;
+}
+
+// Every unlocked content page in visible menu-tree order.
+export function flattenVisibleContent(
+  nodes: readonly NavigationNode[],
+): NavigationNode[] {
+  const result: NavigationNode[] = [];
+  for (const node of nodes) {
+    if (node.state === "LOCKED") continue;
+    if (node.kind === "CONTENT" && node.slug) result.push(node);
+    result.push(...flattenVisibleContent(node.children));
+  }
+  return result;
+}

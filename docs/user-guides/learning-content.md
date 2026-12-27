@@ -23,6 +23,10 @@ Staff build the learning portal from **Admin → Learning**. The page tree is th
 
 Add a **Schedule page** once (Type: *Schedule page*). It takes the fixed route `/learn/schedule` and needs no URL slug or body. Learners see their weekly timetable and the classes coming up over the next two weeks, with a **Download calendar** button for an `.ics` file.
 
+- **Context label** — above the timetable the page names the active child and their linked disciplines and dojos (for example "Maya Patel · Karate, Jujitsu at Main Dojo, Northside Dojo"). Switching child in the header reloads that child's timetable; the staff preview shows the previewed student's context too.
+- **Cancelled classes** — upcoming classes include cancelled sessions, muted with a **Cancelled** label and strikethrough (scheduled sessions carry a **Scheduled** label). The `.ics` download includes the same two weeks of sessions, marking cancelled ones with `STATUS:CANCELLED` and a "Cancelled:" summary prefix so calendar apps show the cancellation instead of silently dropping it. Portal upcoming classes and the "next class" shortcut still ignore cancelled sessions.
+- **Not linked yet** — a learner with no linked discipline or location (or only one of the two) sees an actionable explanation asking the dojo to link at least one discipline and location to the student record, instead of an empty grid.
+
 The timetable is derived from the learner's record, not from a separate enrollment: every active course in the **disciplines** they train at the **locations** they attend appears. To add a learner to a class, assign the discipline and location on the student record. Adding a discipline or location is how a learner "joins" a class; a future per-course enrollment feature can tighten this.
 
 - Only one schedule page can exist; the form refuses a second one.
@@ -137,3 +141,20 @@ Admin → Learning shows structural warnings above the tree: a published page un
 ## Home and empty states
 
 If no home page is set, `/learn` uses the first visible published page. If nothing is published yet, learners see a friendly "no learning content" message.
+
+The home page keeps its editable content and constrained layout, with a learner dashboard strip placed directly under the page header:
+
+- **Greeting and current ranks** — the active student's name and their current belt per enrolled discipline (from the same learner-rank helper that evaluates page rules).
+- **Continue** — the first unlocked content page in visible menu-tree order (the portal does not track per-page progress).
+- **Your schedule** — the next upcoming class and a link to `/learn/schedule`, shown only when the Schedule page is published and unlocked for the active student. It is hidden when no schedule page is visible, and never bypasses the schedule page's rank rules.
+
+Locked menu items show the lock icon plus a visible line naming the rank they need (for example "Available at Red Belt (Karate)"), so the requirement is readable without hovering; the mobile menu uses the same rule.
+
+## Learner content pages
+
+Each `/learn/<slug>` page keeps the calm reading layout (the Markdown renderer and editor directives are unchanged) with a few context additions:
+
+- **Header context** — the page header shows an estimated read time (about 200 words per minute) and badges for the page's access state: *All levels* for open pages, or the required belt/discipline for each rule. Pages with rules also show a **Who this is for** callout naming the requirements, the "selected students may be granted early access" note, and the learner's current rank.
+- **Video** — an optional top video sits in a figure with a caption noting that captions can be turned on in the YouTube player; its iframe title carries the page title.
+- **Previous / Next** - a bottom navigation moves between the current page's visible, unlocked content pages in rendered menu order (skipping unlisted pages with **Show in menu** off, and following children promoted out of the home page) so learners can progress without returning to the menu.
+- **Locked page** — when a page is locked the gate states the required rank and discipline, the learner's current rank, guidance to ask an instructor what they need for the next grading, and quick links to unlocked pages that are available now, plus the link back to learning.

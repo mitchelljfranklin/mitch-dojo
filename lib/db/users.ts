@@ -2,6 +2,7 @@ import bcrypt from "bcryptjs";
 import { type User } from "../../prisma/generated/prisma/client";
 
 import { prisma } from "@/lib/prisma";
+import { AUDIT_ACTIONS } from "@/lib/db/audit";
 import { generateAccessToken, hashToken } from "@/lib/tokens";
 
 const PASSWORD_SALT_ROUNDS = 12;
@@ -113,6 +114,52 @@ export async function getUserAuthInfo(
     return null;
   }
   return { hasLocalPassword: hasLocalPassword(user.passwordHash) };
+}
+
+export type StaffProfile = {
+  id: string;
+  name: string;
+  email: string;
+  roleName: string;
+  permissions: string[];
+  hasLocalPassword: boolean;
+};
+
+export async function getStaffProfile(
+  userId: string,
+): Promise<StaffProfile | null> {
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    select: {
+      id: true,
+      name: true,
+      email: true,
+      passwordHash: true,
+      role: { select: { name: true, permissions: true } },
+    },
+  });
+  if (!user) return null;
+  return {
+    id: user.id,
+    name: user.name,
+    email: user.email,
+    roleName: user.role.name,
+    permissions: user.role.permissions,
+    hasLocalPassword: hasLocalPassword(user.passwordHash),
+  };
+}
+
+// The latest LOGIN audit row for a staff member; null when no sign-in has
+// been recorded yet (the profile shows a "Not recorded yet" fallback).
+export async function getLastStaffLoginAt(
+  userId: string,
+): Promise<Date | null> {
+  const row = await prisma.auditLog.findFirst({
+    where: { userId, action: AUDIT_ACTIONS.LOGIN },
+    orderBy: { createdAt: "desc" },
+    select: { createdAt: true },
+  });
+  return row?.createdAt ?? null;
 }
 
 export async function createUser(input: {
