@@ -1319,7 +1319,9 @@
         "recorded": "Recorded {recorded, plural, one {# payment} other {# payments}}{skipped, plural, =0 {} other {; # skipped}}.",
         "recordedPayment": "Payment recorded.",
         "sendReminder": "Send reminder",
-        "sending": "Sending…"
+        "sending": "Sending…",
+        "referenceTooLong": "Keep the reference to 120 characters or fewer.",
+        "invalidSelection": "Choose between 1 and 200 valid invoices."
       },
       "new": {
         "button": "New invoice",
@@ -1429,7 +1431,9 @@
       "exportCsv": "Export CSV",
       "overdue": {
         "title": "Overdue",
-        "summary": "{amount} overdue across {count, plural, one {# member} other {# members}} · oldest {days, plural, one {# day} other {# days}} overdue."
+        "summary": "{amount} overdue across {count, plural, one {# member} other {# members}} · oldest {days, plural, one {# day} other {# days}} overdue.",
+        "topLabel": "Most overdue:",
+        "item": "{student} (#{number}, {days, plural, one {# day} other {# days}} overdue, {amount})"
       },
       "tabs": {
         "aria": "Filter invoices by status",
@@ -1446,7 +1450,8 @@
         "failed": "The reminder could not be sent. Check the email log for details.",
         "selectOne": "Select at least one open invoice.",
         "bulkNone": "No reminders sent — {count, plural, one {# invoice is} other {# invoices are}} not eligible.",
-        "bulkSent": "Sent {sent, plural, one {# reminder} other {# reminders}}{skipped, plural, =0 {} other {; # skipped}}{failed, plural, =0 {} other {; # failed}}."
+        "bulkSent": "Sent {sent, plural, one {# reminder} other {# reminders}}{skipped, plural, =0 {} other {; # skipped}}{failed, plural, =0 {} other {; # failed}}.",
+        "invalidBulk": "Choose between 1 and 200 valid invoices."
       }
     },
     "import": {
@@ -2065,7 +2070,8 @@
         "queued": "Queued to {count, plural, one {# recipient} other {# recipients}} — sending within a few minutes.",
         "queuedNone": "Queued — but no reachable recipients matched that audience.",
         "draftSaved": "Draft saved — queue it from Recent campaigns when ready.",
-        "queueDraftFailed": "This draft could not be queued."
+        "queueDraftFailed": "This draft could not be queued.",
+        "invalidIntent": "Choose whether to queue the campaign or save it as a draft."
       },
       "links": {
         "templates": "Templates",
@@ -2150,7 +2156,11 @@
           "FAILED": "Failed",
           "PENDING": "Pending"
         },
-        "unknownSender": "System"
+        "unknownSender": "System",
+        "rawTokensNote": "Shows the saved message with tokens as written. Student, app and location tokens are filled in per recipient when the campaign is sent.",
+        "recipientsList": "Recipients",
+        "draftRecipients": "These recipients will be emailed once the draft is queued. Delivery status appears after sending starts.",
+        "noRecipients": "No reachable recipients match this audience."
       }
     },
     "emailLog": {
@@ -2257,6 +2267,10 @@
         "reset": "Reset links are single-use — ask the user to request a new reset.",
         "booking": "Booking details only exist in the booking — contact the prospect directly.",
         "unsupported": "This email type cannot be rebuilt automatically."
+      },
+      "retryPolicy": {
+        "title": "Retry policy",
+        "body": "Supported types: portal links, class reminders, payment reminders, birthdays, trial follow-ups and test emails. Password-reset and booking-confirmation emails are single-use and cannot be retried; campaigns and invites are not retryable here."
       }
     },
     "memberships": {
@@ -2566,7 +2580,9 @@
         "UPDATE_VERIFICATION_TYPE": "Updated verification type",
         "DELETE_VERIFICATION_TYPE": "Deleted verification type",
         "RECORD_VERIFICATION": "Recorded trainer verification",
-        "DELETE_VERIFICATION": "Deleted trainer verification"
+        "DELETE_VERIFICATION": "Deleted trainer verification",
+        "SEND_PAYMENT_REMINDER": "Sent payment reminder",
+        "QUEUE_CAMPAIGN": "Queued campaign draft"
       },
       "errors": {
         "retentionSaved": "Audit retention saved."
@@ -2679,7 +2695,7 @@
       "supportEmailPlaceholder": "e.g. hello@yourdojo.com",
       "preview": {
         "title": "Booking preview",
-        "note": "Preview updates as you edit the school name and uses the saved booking copy from Appearance.",
+        "note": "Preview updates as you edit the school name and booking copy; saving also updates Appearance.",
         "cta": "Choose a class"
       },
       "quickLinks": {
@@ -2688,6 +2704,15 @@
         "appearanceHint": "Brand colours, logos, width and booking copy",
         "locations": "Locations",
         "locationsHint": "Manage dojo sites and check-in links"
+      },
+      "booking": {
+        "title": "Public booking page",
+        "description": "Copy shown on the public booking page (/book).",
+        "headline": "Booking headline",
+        "headlineHint": "Up to 120 characters; shown as the booking page title.",
+        "supportingCopy": "Supporting copy",
+        "supportingCopyHint": "Up to 300 characters; appears under the headline.",
+        "defaultHeadline": "Book a free trial class"
       }
     },
     "appearance": {
@@ -2721,9 +2746,9 @@
       },
       "colors": {
         "primaryLabel": "Primary colour",
-        "primaryHint": "Used for main buttons, links, and active states.",
+        "primaryHint": "Used for main buttons, links, and active states. Leave blank to use the built-in theme colour.",
         "secondaryLabel": "Secondary colour",
-        "secondaryHint": "Used for tags, pills, badges, and secondary elements.",
+        "secondaryHint": "Used for tags, pills, badges, and secondary elements. Leave blank to use the built-in theme colour.",
         "reset": "Reset"
       },
       "layout": {
@@ -2736,7 +2761,7 @@
         "constrained": "Constrained",
         "full": "Full width",
         "wide": "Wide",
-        "constrainedHint": "Reading and form pages",
+        "constrainedHint": "Reading and form pages; /learn is locked at 72rem",
         "wideHint": "96rem for lists and detail workspaces",
         "fullHint": "Dashboard and analytics always use full",
         "selected": "Selected",
@@ -2786,8 +2811,10 @@
         "fullValue": "Always full",
         "wide": "Students, Classes, Attendance, Belts...",
         "wideValue": "Wide minimum",
-        "setting": "Forms, Profile, Learning portal",
-        "settingValue": "Uses setting"
+        "setting": "Forms, Profile",
+        "settingValue": "Uses setting",
+        "learning": "Learning portal (/learn)",
+        "learningValue": "Locked constrained"
       },
       "openStyleGuide": "Open live style guide",
       "unsaved": "Unsaved changes",
@@ -2882,7 +2909,18 @@
         "roleMissing": "Selected role does not exist.",
         "emailExists": "A user with this email already exists.",
         "createFailed": "Could not create the user. Please try again.",
-        "created": "User created."
+        "created": "User created.",
+        "userMissing": "That user no longer exists.",
+        "selfAction": "You cannot disable or delete your own account.",
+        "lastAdmin": "At least one active user with settings access is required.",
+        "disabled": "User disabled.",
+        "enabled": "User enabled.",
+        "roleChanged": "Role updated.",
+        "deleted": "User deleted.",
+        "passwordTooShort": "Password must be at least 12 characters.",
+        "ssoNoPassword": "SSO accounts have no local password to reset.",
+        "updateFailed": "Could not update the user. Please try again.",
+        "passwordReset": "Password reset."
       },
       "table": {
         "staff": "Staff member",
@@ -2930,7 +2968,9 @@
         "deleteDescription": "The \"{name}\" role will be permanently removed. This is only possible when no users are assigned to it.",
         "delete": "Delete",
         "noDescription": "No description",
-        "deleteBlocked": "In use — reassign users before deleting"
+        "deleteBlocked": "In use — reassign users before deleting",
+        "seededTitle": "Seeded system roles",
+        "seededBody": "Admin, Trainer and Viewer are seeded on first run. Admin always keeps every permission and cannot be edited; Trainer and Viewer start with the shipped defaults and can be customised (new permission keys are added back automatically at boot). Duplicate any role to create a custom copy."
       },
       "editor": {
         "createTitle": "Create role",
@@ -3058,7 +3098,11 @@
         "alt": "Check-in QR for {name}",
         "notGenerated": "QR not generated yet — it appears the first time this image loads.",
         "regenerate": "Regenerate QR",
-        "regenerateHint": "Regenerating invalidates any previously printed QR."
+        "regenerateHint": "Regenerating invalidates any previously printed QR.",
+        "inactive": "Check-in is disabled while this location is inactive. Reactivate the location to use its check-in link and QR.",
+        "noToken": "No check-in token yet. Generate one to create the public check-in link and QR code.",
+        "noTokenShort": "No check-in link yet — generate one from Edit.",
+        "generate": "Generate QR token"
       },
       "danger": {
         "title": "Danger zone",
@@ -3071,7 +3115,10 @@
         "duplicate": "A location with this name already exists.",
         "created": "Location created.",
         "updated": "Location updated.",
-        "hasStudents": "This location still has students — deactivate it instead."
+        "hasStudents": "This location still has students — deactivate it instead.",
+        "hasCourses": "This location still has courses assigned — deactivate it instead.",
+        "notFound": "That location no longer exists.",
+        "inactive": "Reactivate the location before generating a check-in token."
       },
       "closures": {
         "title": "Upcoming closures",
@@ -3086,7 +3133,11 @@
         "heading": "Check-in QR",
         "scanHint": "Scan to check in",
         "urlLabel": "Check-in link",
-        "back": "Back to locations"
+        "back": "Back to locations",
+        "inactiveTitle": "Location is inactive",
+        "inactiveDescription": "Check-in QR codes are disabled for inactive locations. Reactivate this location in Admin → Locations to print its QR.",
+        "noTokenTitle": "No check-in token yet",
+        "noTokenDescription": "Generate a check-in token from Admin → Locations before printing this QR."
       }
     },
     "breaks": {
@@ -3135,7 +3186,8 @@
         "endBeforeStart": "The end date must be on or after the start date.",
         "unknownLocation": "That location no longer exists.",
         "created": "Break created.",
-        "updated": "Break updated."
+        "updated": "Break updated.",
+        "notFound": "That break no longer exists."
       },
       "impact": {
         "title": "Impact preview",

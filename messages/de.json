@@ -1319,7 +1319,9 @@
         "recorded": "Aufgezeichnet {recorded, plural, one {# Zahlung} other {# Zahlungen}}{skipped, plural, =0 {} other {; # übersprungen}}.",
         "recordedPayment": "Zahlung vermerkt.",
         "sendReminder": "Send reminder",
-        "sending": "Sending…"
+        "sending": "Sending…",
+        "referenceTooLong": "Die Referenz darf höchstens 120 Zeichen lang sein.",
+        "invalidSelection": "Wählen Sie zwischen 1 und 200 gültigen Rechnungen."
       },
       "new": {
         "button": "Neue Rechnung",
@@ -1429,7 +1431,9 @@
       "exportCsv": "Export CSV",
       "overdue": {
         "title": "Overdue",
-        "summary": "{amount} overdue across {count, plural, one {# member} other {# members}} · oldest {days, plural, one {# day} other {# days}} overdue."
+        "summary": "{amount} overdue across {count, plural, one {# member} other {# members}} · oldest {days, plural, one {# day} other {# days}} overdue.",
+        "topLabel": "Am längsten überfällig:",
+        "item": "{student} (#{number}, {days, plural, one {# Tag} other {# Tage}} überfällig, {amount})"
       },
       "tabs": {
         "aria": "Filter invoices by status",
@@ -1446,7 +1450,8 @@
         "failed": "The reminder could not be sent. Check the email log for details.",
         "selectOne": "Select at least one open invoice.",
         "bulkNone": "No reminders sent — {count, plural, one {# invoice is} other {# invoices are}} not eligible.",
-        "bulkSent": "Sent {sent, plural, one {# reminder} other {# reminders}}{skipped, plural, =0 {} other {; # skipped}}{failed, plural, =0 {} other {; # failed}}."
+        "bulkSent": "Sent {sent, plural, one {# reminder} other {# reminders}}{skipped, plural, =0 {} other {; # skipped}}{failed, plural, =0 {} other {; # failed}}.",
+        "invalidBulk": "Wählen Sie zwischen 1 und 200 gültigen Rechnungen."
       }
     },
     "import": {
@@ -2065,7 +2070,8 @@
         "queued": "In der Warteschlange {count, plural, one {# Empfänger} other {# Empfänger}} — Versand innerhalb weniger Minuten.",
         "queuedNone": "In der Warteschlange – aber keine erreichbaren Empfänger entsprachen dieser Zielgruppe.",
         "draftSaved": "Draft saved — queue it from Recent campaigns when ready.",
-        "queueDraftFailed": "This draft could not be queued."
+        "queueDraftFailed": "This draft could not be queued.",
+        "invalidIntent": "Wählen Sie, ob die Kampagne eingereiht oder als Entwurf gespeichert werden soll."
       },
       "links": {
         "templates": "Templates",
@@ -2150,7 +2156,11 @@
           "FAILED": "Failed",
           "PENDING": "Pending"
         },
-        "unknownSender": "System"
+        "unknownSender": "System",
+        "rawTokensNote": "Zeigt die gespeicherte Nachricht mit den Platzhaltern wie geschrieben. Schüler-, App- und Orts-Platzhalter werden beim Versand pro Empfänger gefüllt.",
+        "recipientsList": "Empfänger",
+        "draftRecipients": "Diese Empfänger erhalten eine E-Mail, sobald der Entwurf eingereiht wird. Der Zustellstatus erscheint nach Beginn des Versands.",
+        "noRecipients": "Keine erreichbaren Empfänger passen zu dieser Zielgruppe."
       }
     },
     "emailLog": {
@@ -2257,6 +2267,10 @@
         "reset": "Reset links are single-use — ask the user to request a new reset.",
         "booking": "Booking details only exist in the booking — contact the prospect directly.",
         "unsupported": "This email type cannot be rebuilt automatically."
+      },
+      "retryPolicy": {
+        "title": "Wiederholungsregel",
+        "body": "Unterstützte Typen: Portal-Links, Kurserinnerungen, Zahlungserinnerungen, Geburtstage, Testnachfassaktionen und Test-E-Mails. Passwort-Reset- und Buchungsbestätigungs-E-Mails sind einmalig und können nicht erneut gesendet werden; Kampagnen und Einladungen sind hier nicht wiederholbar."
       }
     },
     "memberships": {
@@ -2566,7 +2580,9 @@
         "UPDATE_VERIFICATION_TYPE": "Aktualisierter Verifizierungstyp",
         "DELETE_VERIFICATION_TYPE": "Verifizierungstyp gelöscht",
         "RECORD_VERIFICATION": "Aufgezeichnete Trainerüberprüfung",
-        "DELETE_VERIFICATION": "Trainerverifizierung gelöscht"
+        "DELETE_VERIFICATION": "Trainerverifizierung gelöscht",
+        "SEND_PAYMENT_REMINDER": "Zahlungserinnerung gesendet",
+        "QUEUE_CAMPAIGN": "Kampagnenentwurf eingereiht"
       },
       "errors": {
         "retentionSaved": "Audit-Aufbewahrung gespeichert."
@@ -2679,7 +2695,7 @@
       "supportEmailPlaceholder": "e.g. hello@yourdojo.com",
       "preview": {
         "title": "Booking preview",
-        "note": "Preview updates as you edit the school name and uses the saved booking copy from Appearance.",
+        "note": "Die Vorschau aktualisiert sich beim Bearbeiten von Schulname und Buchungstext; Speichern aktualisiert auch Erscheinungsbild.",
         "cta": "Choose a class"
       },
       "quickLinks": {
@@ -2688,6 +2704,15 @@
         "appearanceHint": "Brand colours, logos, width and booking copy",
         "locations": "Locations",
         "locationsHint": "Manage dojo sites and check-in links"
+      },
+      "booking": {
+        "title": "Öffentliche Buchungsseite",
+        "description": "Text auf der öffentlichen Buchungsseite (/book).",
+        "headline": "Buchungsüberschrift",
+        "headlineHint": "Bis zu 120 Zeichen; wird als Titel der Buchungsseite angezeigt.",
+        "supportingCopy": "Begleittext",
+        "supportingCopyHint": "Bis zu 300 Zeichen; erscheint unter der Überschrift.",
+        "defaultHeadline": "Buchen Sie eine kostenlose Probestunde"
       }
     },
     "appearance": {
@@ -2721,9 +2746,9 @@
       },
       "colors": {
         "primaryLabel": "Primärfarbe",
-        "primaryHint": "Wird für Hauptschaltflächen, Links und aktive Zustände verwendet.",
+        "primaryHint": "Wird für Hauptschaltflächen, Links und aktive Zustände verwendet. Leer lassen, um die integrierte Themenfarbe zu verwenden.",
         "secondaryLabel": "Sekundärfarbe",
-        "secondaryHint": "Wird für Anhänger, Pillen, Abzeichen und sekundäre Elemente verwendet.",
+        "secondaryHint": "Wird für Tags, Pillen, Abzeichen und sekundäre Elemente verwendet. Leer lassen, um die integrierte Themenfarbe zu verwenden.",
         "reset": "Zurücksetzen"
       },
       "layout": {
@@ -2736,7 +2761,7 @@
         "constrained": "Eingeschränkt",
         "full": "Volle Breite",
         "wide": "Breit",
-        "constrainedHint": "Leseseiten und Formulare",
+        "constrainedHint": "Lese- und Formularseiten; /learn ist auf 72rem begrenzt",
         "wideHint": "96rem für Listen und Detailbereiche",
         "fullHint": "Dashboard und Analysen nutzen immer volle Breite",
         "selected": "Ausgewählt",
@@ -2786,8 +2811,10 @@
         "fullValue": "Immer voll",
         "wide": "Schüler, Kurse, Anwesenheit, Gürtel...",
         "wideValue": "Mindestens breit",
-        "setting": "Formulare, Profil, Lernportal",
-        "settingValue": "Nutzt Einstellung"
+        "setting": "Formulare, Profil",
+        "settingValue": "Folgt der Einstellung",
+        "learning": "Lernportal (/learn)",
+        "learningValue": "Fest begrenzt"
       },
       "openStyleGuide": "Live-Styleguide öffnen",
       "unsaved": "Unsaved changes",
@@ -2882,7 +2909,18 @@
         "roleMissing": "Die ausgewählte Rolle existiert nicht.",
         "emailExists": "Ein Benutzer mit dieser E-Mail-Adresse existiert bereits.",
         "createFailed": "Der Benutzer konnte nicht erstellt werden. Bitte versuchen Sie es erneut.",
-        "created": "Benutzer erstellt."
+        "created": "Benutzer erstellt.",
+        "userMissing": "Dieser Benutzer existiert nicht mehr.",
+        "selfAction": "Sie können Ihr eigenes Konto nicht deaktivieren oder löschen.",
+        "lastAdmin": "Mindestens ein aktiver Benutzer mit Einstellungszugriff ist erforderlich.",
+        "disabled": "Benutzer deaktiviert.",
+        "enabled": "Benutzer aktiviert.",
+        "roleChanged": "Rolle aktualisiert.",
+        "deleted": "Benutzer gelöscht.",
+        "passwordTooShort": "Das Passwort muss mindestens 12 Zeichen lang sein.",
+        "ssoNoPassword": "SSO-Konten haben kein lokales Passwort zum Zurücksetzen.",
+        "updateFailed": "Der Benutzer konnte nicht aktualisiert werden. Bitte erneut versuchen.",
+        "passwordReset": "Passwort zurückgesetzt."
       },
       "table": {
         "staff": "Mitarbeiter",
@@ -2930,7 +2968,9 @@
         "deleteDescription": "Der \"{name}„Rolle wird dauerhaft entfernt. Dies ist nur möglich, wenn ihr keine Benutzer zugewiesen sind.",
         "delete": "Löschen",
         "noDescription": "No description",
-        "deleteBlocked": "In use — reassign users before deleting"
+        "deleteBlocked": "In use — reassign users before deleting",
+        "seededTitle": "Vorinstallierte Systemrollen",
+        "seededBody": "Admin, Trainer und Viewer werden beim ersten Start angelegt. Admin behält immer alle Berechtigungen und kann nicht bearbeitet werden; Trainer und Viewer starten mit den Standardwerten und können angepasst werden (neue Berechtigungsschlüssel werden beim Start automatisch wieder ergänzt). Duplizieren Sie eine Rolle, um eine eigene Kopie zu erstellen."
       },
       "editor": {
         "createTitle": "Rolle erstellen",
@@ -3058,7 +3098,11 @@
         "alt": "Check-in-QR für {name}",
         "notGenerated": "QR noch nicht generiert – es erscheint, wenn dieses Bild zum ersten Mal geladen wird.",
         "regenerate": "QR neu generieren",
-        "regenerateHint": "Durch die Neugenerierung werden alle zuvor gedruckten QR-Codes ungültig."
+        "regenerateHint": "Durch die Neugenerierung werden alle zuvor gedruckten QR-Codes ungültig.",
+        "inactive": "Check-in ist deaktiviert, solange dieser Standort inaktiv ist. Reaktivieren Sie den Standort, um Check-in-Link und QR zu nutzen.",
+        "noToken": "Noch kein Check-in-Token. Erzeugen Sie eines, um den öffentlichen Link und QR-Code zu erstellen.",
+        "noTokenShort": "Noch kein Check-in-Link — in Bearbeiten erzeugen.",
+        "generate": "QR-Token erzeugen"
       },
       "danger": {
         "title": "Gefahrenzone",
@@ -3071,7 +3115,10 @@
         "duplicate": "Ein Standort mit diesem Namen existiert bereits.",
         "created": "Standort erstellt.",
         "updated": "Standort aktualisiert.",
-        "hasStudents": "Dieser Standort hat noch Studenten – deaktivieren Sie ihn stattdessen."
+        "hasStudents": "Dieser Standort hat noch Studenten – deaktivieren Sie ihn stattdessen.",
+        "hasCourses": "Diesem Standort sind noch Kurse zugeordnet — deaktivieren Sie ihn stattdessen.",
+        "notFound": "Dieser Standort existiert nicht mehr.",
+        "inactive": "Reaktivieren Sie den Standort, bevor Sie ein Check-in-Token erzeugen."
       },
       "closures": {
         "title": "Upcoming closures",
@@ -3086,7 +3133,11 @@
         "heading": "Check-in QR",
         "scanHint": "Scan to check in",
         "urlLabel": "Check-in link",
-        "back": "Back to locations"
+        "back": "Back to locations",
+        "inactiveTitle": "Standort ist inaktiv",
+        "inactiveDescription": "Check-in-QR-Codes sind für inaktive Standorte deaktiviert. Reaktivieren Sie diesen Standort unter Admin → Standorte, um den QR zu drucken.",
+        "noTokenTitle": "Noch kein Check-in-Token",
+        "noTokenDescription": "Erzeugen Sie unter Admin → Standorte ein Check-in-Token, bevor Sie diesen QR drucken."
       }
     },
     "breaks": {
@@ -3135,7 +3186,8 @@
         "endBeforeStart": "Das Enddatum muss am oder nach dem Startdatum liegen.",
         "unknownLocation": "Dieser Standort existiert nicht mehr.",
         "created": "Pause erstellt.",
-        "updated": "Pause aktualisiert."
+        "updated": "Pause aktualisiert.",
+        "notFound": "Diese Sperrzeit existiert nicht mehr."
       },
       "impact": {
         "title": "Impact preview",

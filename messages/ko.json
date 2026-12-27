@@ -1319,7 +1319,9 @@
         "recorded": "녹음됨 {recorded, plural, one {# 지불} other {# 지불}}{skipped, plural, =0 {} other {; # 건너뛰었습니다}}.",
         "recordedPayment": "결제가 기록되었습니다.",
         "sendReminder": "Send reminder",
-        "sending": "Sending…"
+        "sending": "Sending…",
+        "referenceTooLong": "참조는 120자 이하로 유지하세요.",
+        "invalidSelection": "1~200개의 유효한 청구서를 선택하세요."
       },
       "new": {
         "button": "새 송장",
@@ -1429,7 +1431,9 @@
       "exportCsv": "Export CSV",
       "overdue": {
         "title": "Overdue",
-        "summary": "{amount} overdue across {count, plural, one {# member} other {# members}} · oldest {days, plural, one {# day} other {# days}} overdue."
+        "summary": "{amount} overdue across {count, plural, one {# member} other {# members}} · oldest {days, plural, one {# day} other {# days}} overdue.",
+        "topLabel": "연체가 긴 순서:",
+        "item": "{student} (#{number}, {days, plural, one {#일} other {#일}} 연체, {amount})"
       },
       "tabs": {
         "aria": "Filter invoices by status",
@@ -1446,7 +1450,8 @@
         "failed": "The reminder could not be sent. Check the email log for details.",
         "selectOne": "Select at least one open invoice.",
         "bulkNone": "No reminders sent — {count, plural, one {# invoice is} other {# invoices are}} not eligible.",
-        "bulkSent": "Sent {sent, plural, one {# reminder} other {# reminders}}{skipped, plural, =0 {} other {; # skipped}}{failed, plural, =0 {} other {; # failed}}."
+        "bulkSent": "Sent {sent, plural, one {# reminder} other {# reminders}}{skipped, plural, =0 {} other {; # skipped}}{failed, plural, =0 {} other {; # failed}}.",
+        "invalidBulk": "1~200개의 유효한 청구서를 선택하세요."
       }
     },
     "import": {
@@ -2065,7 +2070,8 @@
         "queued": "대기 중 {count, plural, one {# 받는 사람} other {# 수신자}} — 몇 분 내에 전송됩니다.",
         "queuedNone": "대기 중이지만 해당 대상과 일치하는 연결 가능한 수신자가 없습니다.",
         "draftSaved": "Draft saved — queue it from Recent campaigns when ready.",
-        "queueDraftFailed": "This draft could not be queued."
+        "queueDraftFailed": "This draft could not be queued.",
+        "invalidIntent": "캠페인을 대기열에 넣을지 임시저장할지 선택하세요."
       },
       "links": {
         "templates": "Templates",
@@ -2150,7 +2156,11 @@
           "FAILED": "Failed",
           "PENDING": "Pending"
         },
-        "unknownSender": "System"
+        "unknownSender": "System",
+        "rawTokensNote": "저장된 메시지를 토큰이 쓰인 그대로 보여줍니다. 학생, 앱, 위치 토큰은 발송 시 수신자별로 채워집니다.",
+        "recipientsList": "수신자",
+        "draftRecipients": "임시저장을 대기열에 넣으면 이 수신자들에게 이메일이 발송됩니다. 발송이 시작되면 전달 상태가 표시됩니다.",
+        "noRecipients": "이 대상과 일치하는 발송 가능한 수신자가 없습니다."
       }
     },
     "emailLog": {
@@ -2257,6 +2267,10 @@
         "reset": "Reset links are single-use — ask the user to request a new reset.",
         "booking": "Booking details only exist in the booking — contact the prospect directly.",
         "unsupported": "This email type cannot be rebuilt automatically."
+      },
+      "retryPolicy": {
+        "title": "재시도 정책",
+        "body": "지원 유형: 포털 링크, 수업 알림, 결제 알림, 생일, 체험 팔로우업, 테스트 이메일. 비밀번호 재설정 및 예약 확인 이메일은 일회용이라 재시도할 수 없으며, 캠페인과 초대 이메일은 여기서 재시도할 수 없습니다."
       }
     },
     "memberships": {
@@ -2566,7 +2580,9 @@
         "UPDATE_VERIFICATION_TYPE": "업데이트된 인증 유형",
         "DELETE_VERIFICATION_TYPE": "삭제된 인증 유형",
         "RECORD_VERIFICATION": "녹화된 트레이너 확인",
-        "DELETE_VERIFICATION": "삭제된 트레이너 인증"
+        "DELETE_VERIFICATION": "삭제된 트레이너 인증",
+        "SEND_PAYMENT_REMINDER": "결제 알림 발송",
+        "QUEUE_CAMPAIGN": "캠페인 임시저장 대기열 등록"
       },
       "errors": {
         "retentionSaved": "감사 보존이 저장되었습니다."
@@ -2679,7 +2695,7 @@
       "supportEmailPlaceholder": "e.g. hello@yourdojo.com",
       "preview": {
         "title": "Booking preview",
-        "note": "Preview updates as you edit the school name and uses the saved booking copy from Appearance.",
+        "note": "학교 이름과 예약 문구를 편집하면 미리보기가 업데이트됩니다. 저장하면 모양 설정도 업데이트됩니다.",
         "cta": "Choose a class"
       },
       "quickLinks": {
@@ -2688,6 +2704,15 @@
         "appearanceHint": "Brand colours, logos, width and booking copy",
         "locations": "Locations",
         "locationsHint": "Manage dojo sites and check-in links"
+      },
+      "booking": {
+        "title": "공개 예약 페이지",
+        "description": "공개 예약 페이지 (/book)에 표시되는 문구입니다.",
+        "headline": "예약 페이지 제목",
+        "headlineHint": "최대 120자; 예약 페이지 제목으로 표시됩니다.",
+        "supportingCopy": "보조 문구",
+        "supportingCopyHint": "최대 300자; 제목 아래에 표시됩니다.",
+        "defaultHeadline": "무료 체험 수업 예약하기"
       }
     },
     "appearance": {
@@ -2721,9 +2746,9 @@
       },
       "colors": {
         "primaryLabel": "기본 색상",
-        "primaryHint": "기본 버튼, 링크 및 활성 상태에 사용됩니다.",
+        "primaryHint": "주요 버튼, 링크, 활성 상태에 사용됩니다. 기본 테마 색상을 사용하려면 비워 두세요.",
         "secondaryLabel": "보조 색상",
-        "secondaryHint": "태그, 알약, 배지 및 보조 요소에 사용됩니다.",
+        "secondaryHint": "태그, 알약, 배지 및 보조 요소에 사용됩니다. 기본 테마 색상을 사용하려면 비워 두세요.",
         "reset": "다시 놓기"
       },
       "layout": {
@@ -2736,7 +2761,7 @@
         "constrained": "제약됨",
         "full": "전폭",
         "wide": "넓게",
-        "constrainedHint": "읽기 및 양식 페이지",
+        "constrainedHint": "읽기 및 양식 페이지; /learn은 72rem으로 고정",
         "wideHint": "목록과 상세 작업 영역용 96rem",
         "fullHint": "대시보드와 분석은 항상 전체 너비",
         "selected": "선택됨",
@@ -2786,8 +2811,10 @@
         "fullValue": "항상 전체",
         "wide": "학생, 수업, 출석, 띠...",
         "wideValue": "최소 넓게",
-        "setting": "양식, 프로필, 학습 포털",
-        "settingValue": "설정 사용"
+        "setting": "양식, 프로필",
+        "settingValue": "설정 사용",
+        "learning": "학습 포털 (/learn)",
+        "learningValue": "제한 폭 고정"
       },
       "openStyleGuide": "실시간 스타일 가이드 열기",
       "unsaved": "Unsaved changes",
@@ -2882,7 +2909,18 @@
         "roleMissing": "선택한 역할이 존재하지 않습니다.",
         "emailExists": "이 이메일을 사용하는 사용자가 이미 존재합니다.",
         "createFailed": "사용자를 생성할 수 없습니다. 다시 시도해 주세요.",
-        "created": "사용자가 생성되었습니다."
+        "created": "사용자가 생성되었습니다.",
+        "userMissing": "해당 사용자가 더 이상 존재하지 않습니다.",
+        "selfAction": "자신의 계정은 비활성화하거나 삭제할 수 없습니다.",
+        "lastAdmin": "설정 접근 권한이 있는 활성 사용자가 최소 한 명 필요합니다.",
+        "disabled": "사용자를 비활성화했습니다.",
+        "enabled": "사용자를 활성화했습니다.",
+        "roleChanged": "역할을 업데이트했습니다.",
+        "deleted": "사용자를 삭제했습니다.",
+        "passwordTooShort": "비밀번호는 12자 이상이어야 합니다.",
+        "ssoNoPassword": "SSO 계정에는 재설정할 로컬 비밀번호가 없습니다.",
+        "updateFailed": "사용자를 업데이트할 수 없습니다. 다시 시도하세요.",
+        "passwordReset": "비밀번호를 재설정했습니다."
       },
       "table": {
         "staff": "직원",
@@ -2930,7 +2968,9 @@
         "deleteDescription": "\"{name}\" 역할이 영구적으로 제거됩니다. 이 작업은 할당된 사용자가 없는 경우에만 가능합니다.",
         "delete": "삭제",
         "noDescription": "No description",
-        "deleteBlocked": "In use — reassign users before deleting"
+        "deleteBlocked": "In use — reassign users before deleting",
+        "seededTitle": "초기 시스템 역할",
+        "seededBody": "Admin, Trainer, Viewer는 첫 실행 시 생성됩니다. Admin은 항상 모든 권한을 가지며 편집할 수 없습니다. Trainer와 Viewer는 기본값으로 시작하며 사용자 지정할 수 있습니다(새 권한 키는 시작 시 자동으로 다시 추가됨). 역할을 복제하여 사용자 지정 복사본을 만들 수 있습니다."
       },
       "editor": {
         "createTitle": "역할 만들기",
@@ -3058,7 +3098,11 @@
         "alt": "체크인 QR {name}",
         "notGenerated": "QR은 아직 생성되지 않았습니다. 이 이미지가 처음 로드될 때 나타납니다.",
         "regenerate": "QR 재생성",
-        "regenerateHint": "다시 생성하면 이전에 인쇄된 QR이 무효화됩니다."
+        "regenerateHint": "다시 생성하면 이전에 인쇄된 QR이 무효화됩니다.",
+        "inactive": "이 지점이 비활성인 동안 체크인이 비활성화됩니다. 체크인 링크와 QR을 사용하려면 지점을 다시 활성화하세요.",
+        "noToken": "체크인 토큰이 아직 없습니다. 공개 체크인 링크와 QR 코드를 만들려면 토큰을 생성하세요.",
+        "noTokenShort": "체크인 링크가 아직 없음 — 편집에서 생성하세요.",
+        "generate": "QR 토큰 생성"
       },
       "danger": {
         "title": "위험지대",
@@ -3071,7 +3115,10 @@
         "duplicate": "이 이름을 가진 위치가 이미 존재합니다.",
         "created": "위치가 생성되었습니다.",
         "updated": "위치가 업데이트되었습니다.",
-        "hasStudents": "이 위치에는 아직 학생이 있습니다. 대신 비활성화하세요."
+        "hasStudents": "이 위치에는 아직 학생이 있습니다. 대신 비활성화하세요.",
+        "hasCourses": "이 지점에 아직 수업이 배정되어 있습니다 — 대신 비활성화하세요.",
+        "notFound": "해당 지점이 더 이상 존재하지 않습니다.",
+        "inactive": "체크인 토큰을 생성하기 전에 지점을 다시 활성화하세요."
       },
       "closures": {
         "title": "Upcoming closures",
@@ -3086,7 +3133,11 @@
         "heading": "Check-in QR",
         "scanHint": "Scan to check in",
         "urlLabel": "Check-in link",
-        "back": "Back to locations"
+        "back": "Back to locations",
+        "inactiveTitle": "지점이 비활성 상태입니다",
+        "inactiveDescription": "비활성 지점에서는 체크인 QR 코드가 비활성화됩니다. QR을 인쇄하려면 Admin → 지점에서 이 지점을 다시 활성화하세요.",
+        "noTokenTitle": "체크인 토큰 없음",
+        "noTokenDescription": "이 QR을 인쇄하기 전에 Admin → 지점에서 체크인 토큰을 생성하세요."
       }
     },
     "breaks": {
@@ -3135,7 +3186,8 @@
         "endBeforeStart": "종료일은 시작일과 같거나 이후여야 합니다.",
         "unknownLocation": "해당 지점이 더 이상 없습니다.",
         "created": "휴무가 생성되었습니다.",
-        "updated": "휴무가 업데이트되었습니다."
+        "updated": "휴무가 업데이트되었습니다.",
+        "notFound": "해당 휴무 기간이 더 이상 존재하지 않습니다."
       },
       "impact": {
         "title": "Impact preview",

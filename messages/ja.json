@@ -1319,7 +1319,9 @@
         "recorded": "録音済み {recorded, plural, one {# 支払い} other {# 支払い}}{skipped, plural, =0 {} other {; # スキップしました}}.",
         "recordedPayment": "支払いが記録されました。",
         "sendReminder": "Send reminder",
-        "sending": "Sending…"
+        "sending": "Sending…",
+        "referenceTooLong": "参照は120文字以内にしてください。",
+        "invalidSelection": "1〜200件の有効な請求書を選択してください。"
       },
       "new": {
         "button": "新しい請求書",
@@ -1429,7 +1431,9 @@
       "exportCsv": "Export CSV",
       "overdue": {
         "title": "Overdue",
-        "summary": "{amount} overdue across {count, plural, one {# member} other {# members}} · oldest {days, plural, one {# day} other {# days}} overdue."
+        "summary": "{amount} overdue across {count, plural, one {# member} other {# members}} · oldest {days, plural, one {# day} other {# days}} overdue.",
+        "topLabel": "延滞が長い順：",
+        "item": "{student} (#{number}、{days, plural, one {#日} other {#日}}延滞、{amount})"
       },
       "tabs": {
         "aria": "Filter invoices by status",
@@ -1446,7 +1450,8 @@
         "failed": "The reminder could not be sent. Check the email log for details.",
         "selectOne": "Select at least one open invoice.",
         "bulkNone": "No reminders sent — {count, plural, one {# invoice is} other {# invoices are}} not eligible.",
-        "bulkSent": "Sent {sent, plural, one {# reminder} other {# reminders}}{skipped, plural, =0 {} other {; # skipped}}{failed, plural, =0 {} other {; # failed}}."
+        "bulkSent": "Sent {sent, plural, one {# reminder} other {# reminders}}{skipped, plural, =0 {} other {; # skipped}}{failed, plural, =0 {} other {; # failed}}.",
+        "invalidBulk": "1〜200件の有効な請求書を選択してください。"
       }
     },
     "import": {
@@ -2065,7 +2070,8 @@
         "queued": "キューに入れられました {count, plural, one {# 受信者} other {# 受信者}} — 数分以内に送信します。",
         "queuedNone": "キューに登録されていますが、その対象者に一致する到達可能な受信者がありませんでした。",
         "draftSaved": "Draft saved — queue it from Recent campaigns when ready.",
-        "queueDraftFailed": "This draft could not be queued."
+        "queueDraftFailed": "This draft could not be queued.",
+        "invalidIntent": "キャンペーンをキューに入れるか下書きとして保存するかを選択してください。"
       },
       "links": {
         "templates": "Templates",
@@ -2150,7 +2156,11 @@
           "FAILED": "Failed",
           "PENDING": "Pending"
         },
-        "unknownSender": "System"
+        "unknownSender": "System",
+        "rawTokensNote": "保存されたメッセージをトークンそのままの形で表示します。生徒・アプリ・場所のトークンは送信時に受信者ごとに置き換えられます。",
+        "recipientsList": "受信者",
+        "draftRecipients": "下書きをキューに入れると、これらの受信者にメールが送信されます。送信開始後に配信状態が表示されます。",
+        "noRecipients": "この対象者に一致する送信可能な受信者はいません。"
       }
     },
     "emailLog": {
@@ -2257,6 +2267,10 @@
         "reset": "Reset links are single-use — ask the user to request a new reset.",
         "booking": "Booking details only exist in the booking — contact the prospect directly.",
         "unsupported": "This email type cannot be rebuilt automatically."
+      },
+      "retryPolicy": {
+        "title": "再試行ポリシー",
+        "body": "対応タイプ：ポータルリンク、クラスリマインダー、支払いリマインダー、誕生日、体験フォローアップ、テストメール。パスワードリセットと予約確認メールは使い切りで再試行できません。キャンペーンと招待メールはここでは再試行できません。"
       }
     },
     "memberships": {
@@ -2566,7 +2580,9 @@
         "UPDATE_VERIFICATION_TYPE": "更新された検証タイプ",
         "DELETE_VERIFICATION_TYPE": "削除された検証タイプ",
         "RECORD_VERIFICATION": "記録されたトレーナーの検証",
-        "DELETE_VERIFICATION": "トレーナー認証を削除しました"
+        "DELETE_VERIFICATION": "トレーナー認証を削除しました",
+        "SEND_PAYMENT_REMINDER": "支払いリマインダーを送信",
+        "QUEUE_CAMPAIGN": "キャンペーン下書きをキューに追加"
       },
       "errors": {
         "retentionSaved": "監査の保持が保存されました。"
@@ -2679,7 +2695,7 @@
       "supportEmailPlaceholder": "e.g. hello@yourdojo.com",
       "preview": {
         "title": "Booking preview",
-        "note": "Preview updates as you edit the school name and uses the saved booking copy from Appearance.",
+        "note": "学校名と予約ページの文言を編集するとプレビューが更新されます。保存すると外観設定も更新されます。",
         "cta": "Choose a class"
       },
       "quickLinks": {
@@ -2688,6 +2704,15 @@
         "appearanceHint": "Brand colours, logos, width and booking copy",
         "locations": "Locations",
         "locationsHint": "Manage dojo sites and check-in links"
+      },
+      "booking": {
+        "title": "公開予約ページ",
+        "description": "公開予約ページ (/book) に表示される文言。",
+        "headline": "予約ページの見出し",
+        "headlineHint": "最大120文字。予約ページのタイトルとして表示されます。",
+        "supportingCopy": "補足文",
+        "supportingCopyHint": "最大300文字。見出しの下に表示されます。",
+        "defaultHeadline": "無料体験レッスンを予約する"
       }
     },
     "appearance": {
@@ -2721,9 +2746,9 @@
       },
       "colors": {
         "primaryLabel": "原色",
-        "primaryHint": "メインボタン、リンク、アクティブ状態に使用されます。",
+        "primaryHint": "メインボタン、リンク、アクティブ状態に使用します。組み込みテーマの色を使うには空欄にします。",
         "secondaryLabel": "二次色",
-        "secondaryHint": "タグ、錠剤、バッジ、および二次要素に使用されます。",
+        "secondaryHint": "タグ、ピル、バッジ、二次要素に使用します。組み込みテーマの色を使うには空欄にします。",
         "reset": "リセット"
       },
       "layout": {
@@ -2736,7 +2761,7 @@
         "constrained": "制約された",
         "full": "全幅",
         "wide": "ワイド",
-        "constrainedHint": "閲覧・フォームページ",
+        "constrainedHint": "閲覧・フォームページ向け。/learn は 72rem に固定",
         "wideHint": "リストと詳細ワークスペース用の96rem",
         "fullHint": "ダッシュボードと分析は常に全幅",
         "selected": "選択中",
@@ -2786,8 +2811,10 @@
         "fullValue": "常に全幅",
         "wide": "生徒、クラス、出席、帯...",
         "wideValue": "最小ワイド",
-        "setting": "フォーム、プロフィール、学習ポータル",
-        "settingValue": "設定に従う"
+        "setting": "フォーム、プロフィール",
+        "settingValue": "設定に従う",
+        "learning": "学習ポータル (/learn)",
+        "learningValue": "制限幅に固定"
       },
       "openStyleGuide": "ライブスタイルガイドを開く",
       "unsaved": "Unsaved changes",
@@ -2882,7 +2909,18 @@
         "roleMissing": "選択された役割は存在しません。",
         "emailExists": "このメールアドレスを持つユーザーはすでに存在します。",
         "createFailed": "ユーザーを作成できませんでした。もう一度試してください。",
-        "created": "ユーザーが作成されました。"
+        "created": "ユーザーが作成されました。",
+        "userMissing": "そのユーザーは存在しません。",
+        "selfAction": "自分のアカウントは無効化または削除できません。",
+        "lastAdmin": "設定へのアクセス権を持つ有効なユーザーが少なくとも1人必要です。",
+        "disabled": "ユーザーを無効化しました。",
+        "enabled": "ユーザーを有効化しました。",
+        "roleChanged": "ロールを更新しました。",
+        "deleted": "ユーザーを削除しました。",
+        "passwordTooShort": "パスワードは12文字以上にしてください。",
+        "ssoNoPassword": "SSOアカウントにはリセットできるローカルパスワードがありません。",
+        "updateFailed": "ユーザーを更新できませんでした。もう一度お試しください。",
+        "passwordReset": "パスワードをリセットしました。"
       },
       "table": {
         "staff": "スタッフ",
@@ -2930,7 +2968,9 @@
         "deleteDescription": "」{name}\" ロールは完全に削除されます。これは、そのロールに割り当てられているユーザーがいない場合にのみ可能です。",
         "delete": "消去",
         "noDescription": "No description",
-        "deleteBlocked": "In use — reassign users before deleting"
+        "deleteBlocked": "In use — reassign users before deleting",
+        "seededTitle": "初期登録されるシステムロール",
+        "seededBody": "Admin、Trainer、Viewer は初回起動時に作成されます。Admin は常にすべての権限を持ち編集できません。Trainer と Viewer は既定値から始まりカスタマイズできます（新しい権限キーは起動時に自動で戻されます）。ロールを複製してカスタムコピーを作成できます。"
       },
       "editor": {
         "createTitle": "ロールの作成",
@@ -3058,7 +3098,11 @@
         "alt": "チェックインQR {name}",
         "notGenerated": "QR はまだ生成されていません。この画像が初めて読み込まれるときに表示されます。",
         "regenerate": "QRを再生成する",
-        "regenerateHint": "再生成すると、以前に印刷された QR は無効になります。"
+        "regenerateHint": "再生成すると、以前に印刷された QR は無効になります。",
+        "inactive": "この拠点が無効の間はチェックインが無効です。チェックインリンクとQRを使うには拠点を再有効化してください。",
+        "noToken": "チェックイントークンがまだありません。生成すると公開リンクとQRコードが作成されます。",
+        "noTokenShort": "チェックインリンクがまだありません — 編集から生成してください。",
+        "generate": "QRトークンを生成"
       },
       "danger": {
         "title": "危険地帯",
@@ -3071,7 +3115,10 @@
         "duplicate": "この名前の場所はすでに存在します。",
         "created": "場所が作成されました。",
         "updated": "位置情報が更新されました。",
-        "hasStudents": "この場所にはまだ学生がいます。代わりに非アクティブ化してください。"
+        "hasStudents": "この場所にはまだ学生がいます。代わりに非アクティブ化してください。",
+        "hasCourses": "この拠点にはまだクラスが割り当てられています — 代わりに無効化してください。",
+        "notFound": "その拠点は存在しません。",
+        "inactive": "チェックイントークンを生成する前に拠点を再有効化してください。"
       },
       "closures": {
         "title": "Upcoming closures",
@@ -3086,7 +3133,11 @@
         "heading": "Check-in QR",
         "scanHint": "Scan to check in",
         "urlLabel": "Check-in link",
-        "back": "Back to locations"
+        "back": "Back to locations",
+        "inactiveTitle": "拠点が無効です",
+        "inactiveDescription": "無効な拠点ではチェックインQRコードが無効です。QRを印刷するには Admin → 拠点 でこの拠点を再有効化してください。",
+        "noTokenTitle": "チェックイントークンがありません",
+        "noTokenDescription": "このQRを印刷する前に Admin → 拠点 でチェックイントークンを生成してください。"
       }
     },
     "breaks": {
@@ -3135,7 +3186,8 @@
         "endBeforeStart": "終了日は開始日以降にしてください。",
         "unknownLocation": "その拠点は存在しません。",
         "created": "休業を作成しました。",
-        "updated": "休業を更新しました。"
+        "updated": "休業を更新しました。",
+        "notFound": "その休業期間は存在しません。"
       },
       "impact": {
         "title": "Impact preview",

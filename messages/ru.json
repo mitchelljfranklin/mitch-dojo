@@ -1319,7 +1319,9 @@
         "recorded": "Записано {recorded, plural, one {# оплата} other {# платежи}}{skipped, plural, =0 {} other {; # пропущен}}.",
         "recordedPayment": "Оплата зафиксирована.",
         "sendReminder": "Send reminder",
-        "sending": "Sending…"
+        "sending": "Sending…",
+        "referenceTooLong": "Сократите примечание до 120 символов или меньше.",
+        "invalidSelection": "Выберите от 1 до 200 действительных счетов."
       },
       "new": {
         "button": "Новый счет",
@@ -1429,7 +1431,9 @@
       "exportCsv": "Export CSV",
       "overdue": {
         "title": "Overdue",
-        "summary": "{amount} overdue across {count, plural, one {# member} other {# members}} · oldest {days, plural, one {# day} other {# days}} overdue."
+        "summary": "{amount} overdue across {count, plural, one {# member} other {# members}} · oldest {days, plural, one {# day} other {# days}} overdue.",
+        "topLabel": "Наиболее просроченные:",
+        "item": "{student} (#{number}, просрочен на {days, plural, one {# день} other {# дней}}, {amount})"
       },
       "tabs": {
         "aria": "Filter invoices by status",
@@ -1446,7 +1450,8 @@
         "failed": "The reminder could not be sent. Check the email log for details.",
         "selectOne": "Select at least one open invoice.",
         "bulkNone": "No reminders sent — {count, plural, one {# invoice is} other {# invoices are}} not eligible.",
-        "bulkSent": "Sent {sent, plural, one {# reminder} other {# reminders}}{skipped, plural, =0 {} other {; # skipped}}{failed, plural, =0 {} other {; # failed}}."
+        "bulkSent": "Sent {sent, plural, one {# reminder} other {# reminders}}{skipped, plural, =0 {} other {; # skipped}}{failed, plural, =0 {} other {; # failed}}.",
+        "invalidBulk": "Выберите от 1 до 200 действительных счетов."
       }
     },
     "import": {
@@ -2065,7 +2070,8 @@
         "queued": "В очереди на {count, plural, one {# получатель} other {# получатели}} — отправка в течение нескольких минут.",
         "queuedNone": "В очереди, но ни один доступный получатель не соответствует этой аудитории.",
         "draftSaved": "Draft saved — queue it from Recent campaigns when ready.",
-        "queueDraftFailed": "This draft could not be queued."
+        "queueDraftFailed": "This draft could not be queued.",
+        "invalidIntent": "Выберите, поставить кампанию в очередь или сохранить как черновик."
       },
       "links": {
         "templates": "Templates",
@@ -2150,7 +2156,11 @@
           "FAILED": "Failed",
           "PENDING": "Pending"
         },
-        "unknownSender": "System"
+        "unknownSender": "System",
+        "rawTokensNote": "Показывает сохранённое сообщение с токенами как написано. Токены ученика, приложения и локации подставляются для каждого получателя при отправке.",
+        "recipientsList": "Получатели",
+        "draftRecipients": "Эти получатели получат письмо после постановки черновика в очередь. Статус доставки появится после начала отправки.",
+        "noRecipients": "Нет доступных получателей, подходящих под эту аудиторию."
       }
     },
     "emailLog": {
@@ -2257,6 +2267,10 @@
         "reset": "Reset links are single-use — ask the user to request a new reset.",
         "booking": "Booking details only exist in the booking — contact the prospect directly.",
         "unsupported": "This email type cannot be rebuilt automatically."
+      },
+      "retryPolicy": {
+        "title": "Политика повторов",
+        "body": "Поддерживаемые типы: ссылки на портал, напоминания о занятиях, напоминания об оплате, дни рождения, напоминания о пробных занятиях и тестовые письма. Письма для сброса пароля и подтверждения записи одноразовые и не повторяются; кампании и приглашения здесь не отправляются повторно."
       }
     },
     "memberships": {
@@ -2566,7 +2580,9 @@
         "UPDATE_VERIFICATION_TYPE": "Обновлен тип проверки.",
         "DELETE_VERIFICATION_TYPE": "Удален тип подтверждения.",
         "RECORD_VERIFICATION": "Записанная проверка тренера",
-        "DELETE_VERIFICATION": "Удалена проверка тренера"
+        "DELETE_VERIFICATION": "Удалена проверка тренера",
+        "SEND_PAYMENT_REMINDER": "Отправлено напоминание об оплате",
+        "QUEUE_CAMPAIGN": "Черновик кампании поставлен в очередь"
       },
       "errors": {
         "retentionSaved": "Срок хранения аудита сохранен."
@@ -2679,7 +2695,7 @@
       "supportEmailPlaceholder": "e.g. hello@yourdojo.com",
       "preview": {
         "title": "Booking preview",
-        "note": "Preview updates as you edit the school name and uses the saved booking copy from Appearance.",
+        "note": "Предпросмотр обновляется при редактировании названия школы и текста записи; сохранение также обновляет Оформление.",
         "cta": "Choose a class"
       },
       "quickLinks": {
@@ -2688,6 +2704,15 @@
         "appearanceHint": "Brand colours, logos, width and booking copy",
         "locations": "Locations",
         "locationsHint": "Manage dojo sites and check-in links"
+      },
+      "booking": {
+        "title": "Публичная страница записи",
+        "description": "Текст на публичной странице записи (/book).",
+        "headline": "Заголовок страницы записи",
+        "headlineHint": "До 120 символов; отображается как заголовок страницы записи.",
+        "supportingCopy": "Сопроводительный текст",
+        "supportingCopyHint": "До 300 символов; отображается под заголовком.",
+        "defaultHeadline": "Запишитесь на бесплатное пробное занятие"
       }
     },
     "appearance": {
@@ -2721,9 +2746,9 @@
       },
       "colors": {
         "primaryLabel": "Основной цвет",
-        "primaryHint": "Используется для основных кнопок, ссылок и активных состояний.",
+        "primaryHint": "Используется для основных кнопок, ссылок и активных состояний. Оставьте пустым, чтобы использовать встроенный цвет темы.",
         "secondaryLabel": "Вторичный цвет",
-        "secondaryHint": "Используется для тегов, таблеток, значков и второстепенных элементов.",
+        "secondaryHint": "Используется для тегов, пилюль, значков и второстепенных элементов. Оставьте пустым, чтобы использовать встроенный цвет темы.",
         "reset": "Перезагрузить"
       },
       "layout": {
@@ -2736,7 +2761,7 @@
         "constrained": "Ограниченный",
         "full": "Полная ширина",
         "wide": "Широкий",
-        "constrainedHint": "Страницы чтения и формы",
+        "constrainedHint": "Страницы чтения и форм; /learn зафиксирован на 72rem",
         "wideHint": "96rem для списков и рабочих областей",
         "fullHint": "Панель и аналитика всегда на всю ширину",
         "selected": "Выбрано",
@@ -2786,8 +2811,10 @@
         "fullValue": "Всегда полностью",
         "wide": "Ученики, занятия, посещаемость, пояса...",
         "wideValue": "Минимум широкий",
-        "setting": "Формы, профиль, учебный портал",
-        "settingValue": "По настройке"
+        "setting": "Формы, Профиль",
+        "settingValue": "По настройке",
+        "learning": "Учебный портал (/learn)",
+        "learningValue": "Зафиксировано узким"
       },
       "openStyleGuide": "Открыть живой стайлгайд",
       "unsaved": "Unsaved changes",
@@ -2882,7 +2909,18 @@
         "roleMissing": "Выбранная роль не существует.",
         "emailExists": "Пользователь с таким адресом электронной почты уже существует.",
         "createFailed": "Не удалось создать пользователя. Пожалуйста, попробуйте еще раз.",
-        "created": "Пользователь создан."
+        "created": "Пользователь создан.",
+        "userMissing": "Этот пользователь больше не существует.",
+        "selfAction": "Нельзя отключить или удалить собственную учётную запись.",
+        "lastAdmin": "Требуется хотя бы один активный пользователь с доступом к настройкам.",
+        "disabled": "Пользователь отключён.",
+        "enabled": "Пользователь включён.",
+        "roleChanged": "Роль обновлена.",
+        "deleted": "Пользователь удалён.",
+        "passwordTooShort": "Пароль должен быть не короче 12 символов.",
+        "ssoNoPassword": "У SSO-аккаунтов нет локального пароля для сброса.",
+        "updateFailed": "Не удалось обновить пользователя. Попробуйте снова.",
+        "passwordReset": "Пароль сброшен."
       },
       "table": {
         "staff": "Сотрудник",
@@ -2930,7 +2968,9 @@
         "deleteDescription": "\"{name}Роль будет удалена навсегда. Это возможно только в том случае, если ей не назначены пользователи.",
         "delete": "Удалить",
         "noDescription": "No description",
-        "deleteBlocked": "In use — reassign users before deleting"
+        "deleteBlocked": "In use — reassign users before deleting",
+        "seededTitle": "Базовые системные роли",
+        "seededBody": "Admin, Trainer и Viewer создаются при первом запуске. Admin всегда имеет все права и не редактируется; Trainer и Viewer начинают со стандартных прав и могут настраиваться (новые ключи прав автоматически возвращаются при запуске). Продублируйте роль, чтобы создать пользовательскую копию."
       },
       "editor": {
         "createTitle": "Создать роль",
@@ -3058,7 +3098,11 @@
         "alt": "Зарегистрируйтесь QR для {name}",
         "notGenerated": "QR-код еще не создан — он появляется при первой загрузке изображения.",
         "regenerate": "Восстановить QR-код",
-        "regenerateHint": "Повторное создание делает недействительным любой ранее напечатанный QR-код."
+        "regenerateHint": "Повторное создание делает недействительным любой ранее напечатанный QR-код.",
+        "inactive": "Отметка посещения отключена, пока локация неактивна. Активируйте локацию, чтобы использовать ссылку и QR.",
+        "noToken": "Токена отметки ещё нет. Создайте его, чтобы получить публичную ссылку и QR-код.",
+        "noTokenShort": "Ссылки отметки ещё нет — создайте её в разделе Изменить.",
+        "generate": "Создать QR-токен"
       },
       "danger": {
         "title": "Опасная зона",
@@ -3071,7 +3115,10 @@
         "duplicate": "Местоположение с таким названием уже существует.",
         "created": "Местоположение создано.",
         "updated": "Местоположение обновлено.",
-        "hasStudents": "В этом месте все еще есть студенты — вместо этого деактивируйте его."
+        "hasStudents": "В этом месте все еще есть студенты — вместо этого деактивируйте его.",
+        "hasCourses": "К этой локации ещё привязаны курсы — вместо удаления деактивируйте её.",
+        "notFound": "Эта локация больше не существует.",
+        "inactive": "Активируйте локацию перед созданием токена отметки."
       },
       "closures": {
         "title": "Upcoming closures",
@@ -3086,7 +3133,11 @@
         "heading": "Check-in QR",
         "scanHint": "Scan to check in",
         "urlLabel": "Check-in link",
-        "back": "Back to locations"
+        "back": "Back to locations",
+        "inactiveTitle": "Локация неактивна",
+        "inactiveDescription": "QR-коды отметки отключены для неактивных локаций. Активируйте локацию в Admin → Локации, чтобы распечатать QR.",
+        "noTokenTitle": "Токена отметки ещё нет",
+        "noTokenDescription": "Создайте токен отметки в Admin → Локации перед печатью этого QR."
       }
     },
     "breaks": {
@@ -3135,7 +3186,8 @@
         "endBeforeStart": "Дата окончания должна быть не раньше даты начала.",
         "unknownLocation": "Эта площадка больше не существует.",
         "created": "Перерыв создан.",
-        "updated": "Перерыв обновлён."
+        "updated": "Перерыв обновлён.",
+        "notFound": "Этот период закрытия больше не существует."
       },
       "impact": {
         "title": "Impact preview",

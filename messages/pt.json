@@ -1319,7 +1319,9 @@
         "recorded": "Gravado {recorded, plural, one {# pagamento} other {# pagamentos}}{skipped, plural, =0 {} other {; # ignorado}}.",
         "recordedPayment": "Pagamento registrado.",
         "sendReminder": "Send reminder",
-        "sending": "Sending…"
+        "sending": "Sending…",
+        "referenceTooLong": "Mantenha a referência com 120 caracteres ou menos.",
+        "invalidSelection": "Escolha entre 1 e 200 faturas válidas."
       },
       "new": {
         "button": "Nova fatura",
@@ -1429,7 +1431,9 @@
       "exportCsv": "Export CSV",
       "overdue": {
         "title": "Overdue",
-        "summary": "{amount} overdue across {count, plural, one {# member} other {# members}} · oldest {days, plural, one {# day} other {# days}} overdue."
+        "summary": "{amount} overdue across {count, plural, one {# member} other {# members}} · oldest {days, plural, one {# day} other {# days}} overdue.",
+        "topLabel": "Mais atrasadas:",
+        "item": "{student} (#{number}, {days, plural, one {# dia} other {# dias}} em atraso, {amount})"
       },
       "tabs": {
         "aria": "Filter invoices by status",
@@ -1446,7 +1450,8 @@
         "failed": "The reminder could not be sent. Check the email log for details.",
         "selectOne": "Select at least one open invoice.",
         "bulkNone": "No reminders sent — {count, plural, one {# invoice is} other {# invoices are}} not eligible.",
-        "bulkSent": "Sent {sent, plural, one {# reminder} other {# reminders}}{skipped, plural, =0 {} other {; # skipped}}{failed, plural, =0 {} other {; # failed}}."
+        "bulkSent": "Sent {sent, plural, one {# reminder} other {# reminders}}{skipped, plural, =0 {} other {; # skipped}}{failed, plural, =0 {} other {; # failed}}.",
+        "invalidBulk": "Escolha entre 1 e 200 faturas válidas."
       }
     },
     "import": {
@@ -2065,7 +2070,8 @@
         "queued": "Na fila para {count, plural, one {# destinatário} other {# destinatários}} - envio em alguns minutos.",
         "queuedNone": "Na fila – mas nenhum destinatário acessível corresponde a esse público.",
         "draftSaved": "Draft saved — queue it from Recent campaigns when ready.",
-        "queueDraftFailed": "This draft could not be queued."
+        "queueDraftFailed": "This draft could not be queued.",
+        "invalidIntent": "Escolha se deseja enfileirar a campanha ou salvá-la como rascunho."
       },
       "links": {
         "templates": "Templates",
@@ -2150,7 +2156,11 @@
           "FAILED": "Failed",
           "PENDING": "Pending"
         },
-        "unknownSender": "System"
+        "unknownSender": "System",
+        "rawTokensNote": "Mostra a mensagem salva com os tokens como foram escritos. Os tokens de aluno, aplicativo e local são preenchidos por destinatário quando a campanha é enviada.",
+        "recipientsList": "Destinatários",
+        "draftRecipients": "Estes destinatários receberão o e-mail quando o rascunho for enfileirado. O status de entrega aparece quando o envio começa.",
+        "noRecipients": "Nenhum destinatário alcançável corresponde a este público."
       }
     },
     "emailLog": {
@@ -2257,6 +2267,10 @@
         "reset": "Reset links are single-use — ask the user to request a new reset.",
         "booking": "Booking details only exist in the booking — contact the prospect directly.",
         "unsupported": "This email type cannot be rebuilt automatically."
+      },
+      "retryPolicy": {
+        "title": "Política de novas tentativas",
+        "body": "Tipos compatíveis: links do portal, lembretes de aula, lembretes de pagamento, aniversários, acompanhamento de testes e e-mails de teste. E-mails de redefinição de senha e confirmação de reserva são de uso único e não podem ser reenviados; campanhas e convites não são reenviáveis aqui."
       }
     },
     "memberships": {
@@ -2566,7 +2580,9 @@
         "UPDATE_VERIFICATION_TYPE": "Tipo de verificação atualizado",
         "DELETE_VERIFICATION_TYPE": "Tipo de verificação excluído",
         "RECORD_VERIFICATION": "Verificação gravada do treinador",
-        "DELETE_VERIFICATION": "Verificação de treinador excluída"
+        "DELETE_VERIFICATION": "Verificação de treinador excluída",
+        "SEND_PAYMENT_REMINDER": "Lembrete de pagamento enviado",
+        "QUEUE_CAMPAIGN": "Rascunho de campanha enfileirado"
       },
       "errors": {
         "retentionSaved": "Retenção de auditoria salva."
@@ -2679,7 +2695,7 @@
       "supportEmailPlaceholder": "e.g. hello@yourdojo.com",
       "preview": {
         "title": "Booking preview",
-        "note": "Preview updates as you edit the school name and uses the saved booking copy from Appearance.",
+        "note": "A pré-visualização atualiza ao editar o nome da escola e o texto de reserva; salvar também atualiza Aparência.",
         "cta": "Choose a class"
       },
       "quickLinks": {
@@ -2688,6 +2704,15 @@
         "appearanceHint": "Brand colours, logos, width and booking copy",
         "locations": "Locations",
         "locationsHint": "Manage dojo sites and check-in links"
+      },
+      "booking": {
+        "title": "Página pública de reservas",
+        "description": "Texto exibido na página pública de reservas (/book).",
+        "headline": "Título de reservas",
+        "headlineHint": "Até 120 caracteres; exibido como título da página de reservas.",
+        "supportingCopy": "Texto de apoio",
+        "supportingCopyHint": "Até 300 caracteres; aparece abaixo do título.",
+        "defaultHeadline": "Reserve uma aula experimental gratuita"
       }
     },
     "appearance": {
@@ -2721,9 +2746,9 @@
       },
       "colors": {
         "primaryLabel": "Cor primária",
-        "primaryHint": "Usado para botões principais, links e estados ativos.",
+        "primaryHint": "Usada em botões principais, links e estados ativos. Deixe em branco para usar a cor do tema integrado.",
         "secondaryLabel": "Cor secundária",
-        "secondaryHint": "Usado para tags, comprimidos, emblemas e elementos secundários.",
+        "secondaryHint": "Usada em tags, pílulas, selos e elementos secundários. Deixe em branco para usar a cor do tema integrado.",
         "reset": "Reiniciar"
       },
       "layout": {
@@ -2736,7 +2761,7 @@
         "constrained": "Restrito",
         "full": "Largura total",
         "wide": "Largo",
-        "constrainedHint": "Páginas de leitura e formulários",
+        "constrainedHint": "Páginas de leitura e formulários; /learn é fixado em 72rem",
         "wideHint": "96rem para listas e áreas de detalhe",
         "fullHint": "Painel e análises usam sempre largura total",
         "selected": "Selecionado",
@@ -2786,8 +2811,10 @@
         "fullValue": "Sempre total",
         "wide": "Alunos, aulas, presenças, faixas...",
         "wideValue": "Largura mínima",
-        "setting": "Formulários, perfil, portal de aprendizagem",
-        "settingValue": "Usa a configuração"
+        "setting": "Formulários, Perfil",
+        "settingValue": "Usa a configuração",
+        "learning": "Portal de aprendizagem (/learn)",
+        "learningValue": "Fixo em restrito"
       },
       "openStyleGuide": "Abrir guia de estilo ao vivo",
       "unsaved": "Unsaved changes",
@@ -2882,7 +2909,18 @@
         "roleMissing": "A função selecionada não existe.",
         "emailExists": "Já existe um usuário com este e-mail.",
         "createFailed": "Não foi possível criar o usuário. Por favor, tente novamente.",
-        "created": "Usuário criado."
+        "created": "Usuário criado.",
+        "userMissing": "Esse usuário não existe mais.",
+        "selfAction": "Você não pode desativar nem excluir sua própria conta.",
+        "lastAdmin": "É necessário pelo menos um usuário ativo com acesso às configurações.",
+        "disabled": "Usuário desativado.",
+        "enabled": "Usuário ativado.",
+        "roleChanged": "Função atualizada.",
+        "deleted": "Usuário excluído.",
+        "passwordTooShort": "A senha deve ter pelo menos 12 caracteres.",
+        "ssoNoPassword": "Contas SSO não têm senha local para redefinir.",
+        "updateFailed": "Não foi possível atualizar o usuário. Tente novamente.",
+        "passwordReset": "Senha redefinida."
       },
       "table": {
         "staff": "Membro da equipe",
@@ -2930,7 +2968,9 @@
         "deleteDescription": "O \"{name}\" a função será removida permanentemente. Isso só é possível quando nenhum usuário está atribuído a ela.",
         "delete": "Excluir",
         "noDescription": "No description",
-        "deleteBlocked": "In use — reassign users before deleting"
+        "deleteBlocked": "In use — reassign users before deleting",
+        "seededTitle": "Funções do sistema pré-carregadas",
+        "seededBody": "Admin, Trainer e Viewer são criadas na primeira execução. Admin sempre mantém todas as permissões e não pode ser editada; Trainer e Viewer começam com os padrões e podem ser personalizadas (novas permissões são adicionadas novamente automaticamente ao iniciar). Duplique qualquer função para criar uma cópia personalizada."
       },
       "editor": {
         "createTitle": "Criar função",
@@ -3058,7 +3098,11 @@
         "alt": "QR de check-in para {name}",
         "notGenerated": "QR ainda não gerado — aparece na primeira vez que esta imagem é carregada.",
         "regenerate": "Regenerar QR",
-        "regenerateHint": "A regeneração invalida qualquer QR impresso anteriormente."
+        "regenerateHint": "A regeneração invalida qualquer QR impresso anteriormente.",
+        "inactive": "O check-in fica desativado enquanto este local estiver inativo. Reative o local para usar seu link e QR de check-in.",
+        "noToken": "Ainda não há token de check-in. Gere um para criar o link público e o código QR.",
+        "noTokenShort": "Ainda não há link de check-in — gere um em Editar.",
+        "generate": "Gerar token QR"
       },
       "danger": {
         "title": "Zona de perigo",
@@ -3071,7 +3115,10 @@
         "duplicate": "Já existe um local com este nome.",
         "created": "Local criado.",
         "updated": "Localização atualizada.",
-        "hasStudents": "Este local ainda tem alunos. Em vez disso, desative-o."
+        "hasStudents": "Este local ainda tem alunos. Em vez disso, desative-o.",
+        "hasCourses": "Este local ainda tem cursos atribuídos — desative-o em vez disso.",
+        "notFound": "Esse local não existe mais.",
+        "inactive": "Reative o local antes de gerar um token de check-in."
       },
       "closures": {
         "title": "Upcoming closures",
@@ -3086,7 +3133,11 @@
         "heading": "Check-in QR",
         "scanHint": "Scan to check in",
         "urlLabel": "Check-in link",
-        "back": "Back to locations"
+        "back": "Back to locations",
+        "inactiveTitle": "O local está inativo",
+        "inactiveDescription": "Os códigos QR de check-in ficam desativados em locais inativos. Reative este local em Admin → Locais para imprimir o QR.",
+        "noTokenTitle": "Ainda não há token de check-in",
+        "noTokenDescription": "Gere um token de check-in em Admin → Locais antes de imprimir este QR."
       }
     },
     "breaks": {
@@ -3135,7 +3186,8 @@
         "endBeforeStart": "A data de fim deve ser igual ou posterior à de início.",
         "unknownLocation": "Essa unidade já não existe.",
         "created": "Pausa criada.",
-        "updated": "Pausa atualizada."
+        "updated": "Pausa atualizada.",
+        "notFound": "Esse fechamento não existe mais."
       },
       "impact": {
         "title": "Impact preview",

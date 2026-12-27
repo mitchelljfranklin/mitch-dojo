@@ -1319,7 +1319,9 @@
         "recorded": "已录制 {recorded, plural, one {# 支付} other {# 付款}}{skipped, plural, =0 {} other {; # 跳过}}.",
         "recordedPayment": "已记录付款。",
         "sendReminder": "Send reminder",
-        "sending": "Sending…"
+        "sending": "Sending…",
+        "referenceTooLong": "参考信息不得超过 120 个字符。",
+        "invalidSelection": "请选择 1 到 200 张有效发票。"
       },
       "new": {
         "button": "新发票",
@@ -1429,7 +1431,9 @@
       "exportCsv": "Export CSV",
       "overdue": {
         "title": "Overdue",
-        "summary": "{amount} overdue across {count, plural, one {# member} other {# members}} · oldest {days, plural, one {# day} other {# days}} overdue."
+        "summary": "{amount} overdue across {count, plural, one {# member} other {# members}} · oldest {days, plural, one {# day} other {# days}} overdue.",
+        "topLabel": "逾期最久：",
+        "item": "{student}（#{number}，逾期 {days, plural, one {# 天} other {# 天}}，{amount}）"
       },
       "tabs": {
         "aria": "Filter invoices by status",
@@ -1446,7 +1450,8 @@
         "failed": "The reminder could not be sent. Check the email log for details.",
         "selectOne": "Select at least one open invoice.",
         "bulkNone": "No reminders sent — {count, plural, one {# invoice is} other {# invoices are}} not eligible.",
-        "bulkSent": "Sent {sent, plural, one {# reminder} other {# reminders}}{skipped, plural, =0 {} other {; # skipped}}{failed, plural, =0 {} other {; # failed}}."
+        "bulkSent": "Sent {sent, plural, one {# reminder} other {# reminders}}{skipped, plural, =0 {} other {; # skipped}}{failed, plural, =0 {} other {; # failed}}.",
+        "invalidBulk": "请选择 1 到 200 张有效发票。"
       }
     },
     "import": {
@@ -2065,7 +2070,8 @@
         "queued": "排队到 {count, plural, one {# 接受者} other {# 收件人}} — 几分钟内发送。",
         "queuedNone": "已排队 — 但没有可到达的收件人与该受众相匹配。",
         "draftSaved": "Draft saved — queue it from Recent campaigns when ready.",
-        "queueDraftFailed": "This draft could not be queued."
+        "queueDraftFailed": "This draft could not be queued.",
+        "invalidIntent": "请选择是排队发送活动还是保存为草稿。"
       },
       "links": {
         "templates": "Templates",
@@ -2150,7 +2156,11 @@
           "FAILED": "Failed",
           "PENDING": "Pending"
         },
-        "unknownSender": "System"
+        "unknownSender": "System",
+        "rawTokensNote": "显示已保存的消息及原样标记。发送活动时，学员、应用和地点标记会按收件人填充。",
+        "recipientsList": "收件人",
+        "draftRecipients": "草稿排队后，这些收件人将收到邮件。发送开始后会显示投递状态。",
+        "noRecipients": "没有可达的收件人符合此受众。"
       }
     },
     "emailLog": {
@@ -2257,6 +2267,10 @@
         "reset": "Reset links are single-use — ask the user to request a new reset.",
         "booking": "Booking details only exist in the booking — contact the prospect directly.",
         "unsupported": "This email type cannot be rebuilt automatically."
+      },
+      "retryPolicy": {
+        "title": "重试策略",
+        "body": "支持的类型：门户链接、课程提醒、付款提醒、生日、体验跟进和测试邮件。密码重置和预约确认邮件为一次性，无法重试；活动和邀请邮件不在此处重试。"
       }
     },
     "memberships": {
@@ -2566,7 +2580,9 @@
         "UPDATE_VERIFICATION_TYPE": "更新了验证类型",
         "DELETE_VERIFICATION_TYPE": "删除的验证类型",
         "RECORD_VERIFICATION": "记录的培训师验证",
-        "DELETE_VERIFICATION": "删除了教练验证"
+        "DELETE_VERIFICATION": "删除了教练验证",
+        "SEND_PAYMENT_REMINDER": "已发送付款提醒",
+        "QUEUE_CAMPAIGN": "已将活动草稿排队"
       },
       "errors": {
         "retentionSaved": "审计保留已保存。"
@@ -2679,7 +2695,7 @@
       "supportEmailPlaceholder": "e.g. hello@yourdojo.com",
       "preview": {
         "title": "Booking preview",
-        "note": "Preview updates as you edit the school name and uses the saved booking copy from Appearance.",
+        "note": "编辑学校名称和预约文案时预览会更新；保存也会更新外观设置。",
         "cta": "Choose a class"
       },
       "quickLinks": {
@@ -2688,6 +2704,15 @@
         "appearanceHint": "Brand colours, logos, width and booking copy",
         "locations": "Locations",
         "locationsHint": "Manage dojo sites and check-in links"
+      },
+      "booking": {
+        "title": "公开预约页面",
+        "description": "显示在公开预约页面 (/book) 上的文案。",
+        "headline": "预约标题",
+        "headlineHint": "最多 120 个字符；显示为预约页面标题。",
+        "supportingCopy": "补充文案",
+        "supportingCopyHint": "最多 300 个字符；显示在标题下方。",
+        "defaultHeadline": "预约免费体验课"
       }
     },
     "appearance": {
@@ -2721,9 +2746,9 @@
       },
       "colors": {
         "primaryLabel": "原色",
-        "primaryHint": "用于主按钮、链接和活动状态。",
+        "primaryHint": "用于主要按钮、链接和活动状态。留空以使用内置主题颜色。",
         "secondaryLabel": "次要颜色",
-        "secondaryHint": "用于标签、药丸、徽章和次要元素。",
+        "secondaryHint": "用于标签、胶囊、徽章和次要元素。留空以使用内置主题颜色。",
         "reset": "重置"
       },
       "layout": {
@@ -2736,7 +2761,7 @@
         "constrained": "受约束",
         "full": "全宽",
         "wide": "宽",
-        "constrainedHint": "阅读和表单页面",
+        "constrainedHint": "阅读和表单页面；/learn 固定为 72rem",
         "wideHint": "列表和详情工作区使用 96rem",
         "fullHint": "仪表板和分析始终使用全宽",
         "selected": "已选择",
@@ -2786,8 +2811,10 @@
         "fullValue": "始终全宽",
         "wide": "学员、课程、出勤、腰带...",
         "wideValue": "最小宽屏",
-        "setting": "表单、个人资料、学习门户",
-        "settingValue": "使用设置"
+        "setting": "表单、个人资料",
+        "settingValue": "使用设置",
+        "learning": "学习门户 (/learn)",
+        "learningValue": "锁定为受限宽度"
       },
       "openStyleGuide": "打开实时样式指南",
       "unsaved": "Unsaved changes",
@@ -2882,7 +2909,18 @@
         "roleMissing": "所选角色不存在。",
         "emailExists": "使用此电子邮件的用户已存在。",
         "createFailed": "无法创建用户。请再试一次。",
-        "created": "用户已创建。"
+        "created": "用户已创建。",
+        "userMissing": "该用户已不存在。",
+        "selfAction": "不能停用或删除自己的账户。",
+        "lastAdmin": "至少需要一名拥有设置访问权限的活跃用户。",
+        "disabled": "用户已停用。",
+        "enabled": "用户已启用。",
+        "roleChanged": "角色已更新。",
+        "deleted": "用户已删除。",
+        "passwordTooShort": "密码至少需要 12 个字符。",
+        "ssoNoPassword": "SSO 账户没有可重置的本地密码。",
+        "updateFailed": "无法更新用户。请重试。",
+        "passwordReset": "密码已重置。"
       },
       "table": {
         "staff": "员工",
@@ -2930,7 +2968,9 @@
         "deleteDescription": "这 ”{name}\" 角色将被永久删除。只有在没有向该角色分配用户时才可以执行此操作。",
         "delete": "删除",
         "noDescription": "No description",
-        "deleteBlocked": "In use — reassign users before deleting"
+        "deleteBlocked": "In use — reassign users before deleting",
+        "seededTitle": "预置系统角色",
+        "seededBody": "Admin、Trainer 和 Viewer 在首次运行时创建。Admin 始终拥有全部权限且不可编辑；Trainer 和 Viewer 以默认值开始并可自定义（启动时会自动补回新的权限键）。复制任意角色即可创建自定义副本。"
       },
       "editor": {
         "createTitle": "创建角色",
@@ -3058,7 +3098,11 @@
         "alt": "签到二维码 {name}",
         "notGenerated": "尚未生成 QR——该图像第一次加载时会出现。",
         "regenerate": "重新生成二维码",
-        "regenerateHint": "重新生成会使之前打印的任何 QR 失效。"
+        "regenerateHint": "重新生成会使之前打印的任何 QR 失效。",
+        "inactive": "此地点停用期间签到已禁用。重新启用该地点后即可使用签到链接和二维码。",
+        "noToken": "尚无签到令牌。生成一个令牌以创建公开签到链接和二维码。",
+        "noTokenShort": "尚无签到链接 — 请在编辑中生成。",
+        "generate": "生成二维码令牌"
       },
       "danger": {
         "title": "危险区域",
@@ -3071,7 +3115,10 @@
         "duplicate": "同名的位置已存在。",
         "created": "位置已创建。",
         "updated": "位置已更新。",
-        "hasStudents": "该位置仍然有学生 - 请停用它。"
+        "hasStudents": "该位置仍然有学生 - 请停用它。",
+        "hasCourses": "此地点仍分配有课程 — 请改为停用。",
+        "notFound": "该地点已不存在。",
+        "inactive": "请先重新启用该地点，再生成签到令牌。"
       },
       "closures": {
         "title": "Upcoming closures",
@@ -3086,7 +3133,11 @@
         "heading": "Check-in QR",
         "scanHint": "Scan to check in",
         "urlLabel": "Check-in link",
-        "back": "Back to locations"
+        "back": "Back to locations",
+        "inactiveTitle": "地点已停用",
+        "inactiveDescription": "停用的地点无法使用签到二维码。请在 Admin → 地点 中重新启用此地点以打印二维码。",
+        "noTokenTitle": "尚无签到令牌",
+        "noTokenDescription": "打印此二维码前，请在 Admin → 地点 中生成签到令牌。"
       }
     },
     "breaks": {
@@ -3135,7 +3186,8 @@
         "endBeforeStart": "结束日期必须不早于开始日期。",
         "unknownLocation": "该校区已不存在。",
         "created": "停课已创建。",
-        "updated": "停课已更新。"
+        "updated": "停课已更新。",
+        "notFound": "该休整期已不存在。"
       },
       "impact": {
         "title": "Impact preview",

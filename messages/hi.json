@@ -1319,7 +1319,9 @@
         "recorded": "रिकॉर्डेड {recorded, plural, one {# भुगतान} other {# भुगतान}}{skipped, plural, =0 {} other {; # को छोड़ दिया}}.",
         "recordedPayment": "भुगतान दर्ज किया गया.",
         "sendReminder": "Send reminder",
-        "sending": "Sending…"
+        "sending": "Sending…",
+        "referenceTooLong": "संदर्भ को 120 अक्षरों या कम रखें।",
+        "invalidSelection": "1 से 200 वैध चालान चुनें।"
       },
       "new": {
         "button": "नया चालान",
@@ -1429,7 +1431,9 @@
       "exportCsv": "Export CSV",
       "overdue": {
         "title": "Overdue",
-        "summary": "{amount} overdue across {count, plural, one {# member} other {# members}} · oldest {days, plural, one {# day} other {# days}} overdue."
+        "summary": "{amount} overdue across {count, plural, one {# member} other {# members}} · oldest {days, plural, one {# day} other {# days}} overdue.",
+        "topLabel": "सबसे अधिक बकाया:",
+        "item": "{student} (#{number}, {days, plural, one {# दिन} other {# दिन}} बकाया, {amount})"
       },
       "tabs": {
         "aria": "Filter invoices by status",
@@ -1446,7 +1450,8 @@
         "failed": "The reminder could not be sent. Check the email log for details.",
         "selectOne": "Select at least one open invoice.",
         "bulkNone": "No reminders sent — {count, plural, one {# invoice is} other {# invoices are}} not eligible.",
-        "bulkSent": "Sent {sent, plural, one {# reminder} other {# reminders}}{skipped, plural, =0 {} other {; # skipped}}{failed, plural, =0 {} other {; # failed}}."
+        "bulkSent": "Sent {sent, plural, one {# reminder} other {# reminders}}{skipped, plural, =0 {} other {; # skipped}}{failed, plural, =0 {} other {; # failed}}.",
+        "invalidBulk": "1 से 200 वैध चालान चुनें।"
       }
     },
     "import": {
@@ -2065,7 +2070,8 @@
         "queued": "को कतारबद्ध किया गया {count, plural, one {# प्राप्तकर्ता} other {# प्राप्तकर्ता}} - कुछ ही मिनटों में भेजा जा रहा है।",
         "queuedNone": "कतारबद्ध - लेकिन कोई भी पहुंच योग्य प्राप्तकर्ता उस श्रोता से मेल नहीं खाता।",
         "draftSaved": "Draft saved — queue it from Recent campaigns when ready.",
-        "queueDraftFailed": "This draft could not be queued."
+        "queueDraftFailed": "This draft could not be queued.",
+        "invalidIntent": "चुनें कि अभियान को कतार में भेजना है या ड्राफ़्ट के रूप में सहेजना है।"
       },
       "links": {
         "templates": "Templates",
@@ -2150,7 +2156,11 @@
           "FAILED": "Failed",
           "PENDING": "Pending"
         },
-        "unknownSender": "System"
+        "unknownSender": "System",
+        "rawTokensNote": "सहेजे गए संदेश को टोकन जैसे लिखे गए थे वैसे ही दिखाता है। भेजते समय छात्र, ऐप और स्थान टोकन प्रति प्राप्तकर्ता भरे जाते हैं।",
+        "recipientsList": "प्राप्तकर्ता",
+        "draftRecipients": "ड्राफ़्ट कतार में आने पर इन प्राप्तकर्ताओं को ईमेल जाएगा। भेजना शुरू होने पर डिलीवरी स्थिति दिखती है।",
+        "noRecipients": "इस दर्शक वर्ग से मेल खाता कोई पहुँचने योग्य प्राप्तकर्ता नहीं है।"
       }
     },
     "emailLog": {
@@ -2257,6 +2267,10 @@
         "reset": "Reset links are single-use — ask the user to request a new reset.",
         "booking": "Booking details only exist in the booking — contact the prospect directly.",
         "unsupported": "This email type cannot be rebuilt automatically."
+      },
+      "retryPolicy": {
+        "title": "पुनः प्रयास नीति",
+        "body": "समर्थित प्रकार: पोर्टल लिंक, क्लास रिमाइंडर, भुगतान रिमाइंडर, जन्मदिन, ट्रायल फ़ॉलो-अप और परीक्षण ईमेल। पासवर्ड रीसेट और बुकिंग पुष्टि ईमेल एक बार के हैं और पुनः भेजे नहीं जा सकते; अभियान और निमंत्रण यहाँ पुनः भेजे नहीं जा सकते।"
       }
     },
     "memberships": {
@@ -2566,7 +2580,9 @@
         "UPDATE_VERIFICATION_TYPE": "अद्यतन सत्यापन प्रकार",
         "DELETE_VERIFICATION_TYPE": "सत्यापन प्रकार हटाया गया",
         "RECORD_VERIFICATION": "रिकॉर्ड किया गया प्रशिक्षक सत्यापन",
-        "DELETE_VERIFICATION": "प्रशिक्षक सत्यापन हटा दिया गया"
+        "DELETE_VERIFICATION": "प्रशिक्षक सत्यापन हटा दिया गया",
+        "SEND_PAYMENT_REMINDER": "भुगतान रिमाइंडर भेजा गया",
+        "QUEUE_CAMPAIGN": "अभियान ड्राफ़्ट कतार में"
       },
       "errors": {
         "retentionSaved": "ऑडिट प्रतिधारण सहेजा गया."
@@ -2679,7 +2695,7 @@
       "supportEmailPlaceholder": "e.g. hello@yourdojo.com",
       "preview": {
         "title": "Booking preview",
-        "note": "Preview updates as you edit the school name and uses the saved booking copy from Appearance.",
+        "note": "स्कूल नाम और बुकिंग कॉपी संपादित करते ही पूर्वावलोकन अपडेट होता है; सहेजने पर दिखावट भी अपडेट होती है।",
         "cta": "Choose a class"
       },
       "quickLinks": {
@@ -2688,6 +2704,15 @@
         "appearanceHint": "Brand colours, logos, width and booking copy",
         "locations": "Locations",
         "locationsHint": "Manage dojo sites and check-in links"
+      },
+      "booking": {
+        "title": "सार्वजनिक बुकिंग पेज",
+        "description": "सार्वजनिक बुकिंग पेज (/book) पर दिखने वाला टेक्स्ट।",
+        "headline": "बुकिंग शीर्षक",
+        "headlineHint": "120 अक्षरों तक; बुकिंग पेज शीर्षक के रूप में दिखता है।",
+        "supportingCopy": "सहायक टेक्स्ट",
+        "supportingCopyHint": "300 अक्षरों तक; शीर्षक के नीचे दिखता है।",
+        "defaultHeadline": "मुफ़्त ट्रायल क्लास बुक करें"
       }
     },
     "appearance": {
@@ -2721,9 +2746,9 @@
       },
       "colors": {
         "primaryLabel": "प्राथमिक रंग",
-        "primaryHint": "मुख्य बटन, लिंक और सक्रिय स्थितियों के लिए उपयोग किया जाता है।",
+        "primaryHint": "मुख्य बटन, लिंक और सक्रिय स्थितियों के लिए उपयोग किया जाता है। अंतर्निहित थीम रंग के लिए खाली छोड़ें।",
         "secondaryLabel": "द्वितीयक रंग",
-        "secondaryHint": "टैग, पिल्स, बैज और द्वितीयक तत्वों के लिए उपयोग किया जाता है।",
+        "secondaryHint": "टैग, पिल, बैज और द्वितीयक तत्वों के लिए उपयोग किया जाता है। अंतर्निहित थीम रंग के लिए खाली छोड़ें।",
         "reset": "रीसेट करें"
       },
       "layout": {
@@ -2736,7 +2761,7 @@
         "constrained": "विवश",
         "full": "पूरी चौड़ाई",
         "wide": "चौड़ा",
-        "constrainedHint": "पठन और फ़ॉर्म पृष्ठ",
+        "constrainedHint": "पढ़ने और फ़ॉर्म पेज; /learn 72rem पर लॉक है",
         "wideHint": "सूचियों और विवरण कार्यक्षेत्र के लिए 96rem",
         "fullHint": "डैशबोर्ड और विश्लेषण हमेशा पूर्ण चौड़ाई",
         "selected": "चयनित",
@@ -2786,8 +2811,10 @@
         "fullValue": "हमेशा पूर्ण",
         "wide": "छात्र, कक्षाएँ, उपस्थिति, बेल्ट...",
         "wideValue": "न्यूनतम चौड़ा",
-        "setting": "फ़ॉर्म, प्रोफ़ाइल, लर्निंग पोर्टल",
-        "settingValue": "सेटिंग का उपयोग"
+        "setting": "फ़ॉर्म, प्रोफ़ाइल",
+        "settingValue": "सेटिंग का उपयोग करता है",
+        "learning": "लर्निंग पोर्टल (/learn)",
+        "learningValue": "प्रतिबंधित पर लॉक"
       },
       "openStyleGuide": "लाइव स्टाइल गाइड खोलें",
       "unsaved": "Unsaved changes",
@@ -2882,7 +2909,18 @@
         "roleMissing": "चयनित भूमिका मौजूद नहीं है.",
         "emailExists": "इस ईमेल वाला एक उपयोगकर्ता पहले से मौजूद है।",
         "createFailed": "उपयोगकर्ता नहीं बनाया जा सका. कृपया पुन: प्रयास करें।",
-        "created": "उपयोगकर्ता बनाया गया."
+        "created": "उपयोगकर्ता बनाया गया.",
+        "userMissing": "वह उपयोगकर्ता अब मौजूद नहीं है।",
+        "selfAction": "आप अपना स्वयं का खाता अक्षम या हटा नहीं सकते।",
+        "lastAdmin": "सेटिंग्स पहुँच वाला कम से कम एक सक्रिय उपयोगकर्ता आवश्यक है।",
+        "disabled": "उपयोगकर्ता अक्षम किया गया।",
+        "enabled": "उपयोगकर्ता सक्षम किया गया।",
+        "roleChanged": "भूमिका अपडेट हुई।",
+        "deleted": "उपयोगकर्ता हटाया गया।",
+        "passwordTooShort": "पासवर्ड कम से कम 12 अक्षरों का होना चाहिए।",
+        "ssoNoPassword": "SSO खातों में रीसेट करने के लिए कोई स्थानीय पासवर्ड नहीं है।",
+        "updateFailed": "उपयोगकर्ता अपडेट नहीं हो सका। कृपया पुनः प्रयास करें।",
+        "passwordReset": "पासवर्ड रीसेट हुआ।"
       },
       "table": {
         "staff": "स्टाफ़ सदस्य",
@@ -2930,7 +2968,9 @@
         "deleteDescription": "\"{name}\"भूमिका स्थायी रूप से हटा दी जाएगी। यह तभी संभव है जब इसे कोई उपयोगकर्ता नहीं सौंपा गया हो।",
         "delete": "मिटाना",
         "noDescription": "No description",
-        "deleteBlocked": "In use — reassign users before deleting"
+        "deleteBlocked": "In use — reassign users before deleting",
+        "seededTitle": "प्रारंभिक सिस्टम भूमिकाएँ",
+        "seededBody": "Admin, Trainer और Viewer पहले रन पर बनाई जाती हैं। Admin के पास हमेशा सभी अनुमतियाँ रहती हैं और उसे संपादित नहीं किया जा सकता; Trainer और Viewer डिफ़ॉल्ट से शुरू होती हैं और अनुकूलन योग्य हैं (नई अनुमति कुंजियाँ बूट पर स्वतः जुड़ जाती हैं)। अनुकूलित प्रति बनाने के लिए कोई भी भूमिका डुप्लिकेट करें।"
       },
       "editor": {
         "createTitle": "भूमिका बनाएँ",
@@ -3058,7 +3098,11 @@
         "alt": "के लिए चेक-इन क्यूआर {name}",
         "notGenerated": "क्यूआर अभी तक उत्पन्न नहीं हुआ है - यह पहली बार यह छवि लोड होने पर दिखाई देता है।",
         "regenerate": "QR पुन: उत्पन्न करें",
-        "regenerateHint": "पुन: जनरेट करने से पहले से मुद्रित कोई भी क्यूआर अमान्य हो जाता है।"
+        "regenerateHint": "पुन: जनरेट करने से पहले से मुद्रित कोई भी क्यूआर अमान्य हो जाता है।",
+        "inactive": "यह स्थान निष्क्रिय रहते चेक-इन अक्षम है। चेक-इन लिंक और QR उपयोग करने के लिए स्थान सक्रिय करें।",
+        "noToken": "अभी कोई चेक-इन टोकन नहीं है। सार्वजनिक चेक-इन लिंक और QR कोड बनाने के लिए एक जनरेट करें।",
+        "noTokenShort": "अभी कोई चेक-इन लिंक नहीं — संपादित करें से जनरेट करें।",
+        "generate": "QR टोकन जनरेट करें"
       },
       "danger": {
         "title": "खतरा क्षेत्र",
@@ -3071,7 +3115,10 @@
         "duplicate": "इस नाम का एक स्थान पहले से मौजूद है.",
         "created": "स्थान बनाया गया.",
         "updated": "स्थान अपडेट किया गया.",
-        "hasStudents": "इस स्थान पर अभी भी छात्र हैं - इसके बजाय इसे निष्क्रिय करें।"
+        "hasStudents": "इस स्थान पर अभी भी छात्र हैं - इसके बजाय इसे निष्क्रिय करें।",
+        "hasCourses": "इस स्थान पर अभी कोर्स असाइन हैं — इसके बजाय इसे निष्क्रिय करें।",
+        "notFound": "वह स्थान अब मौजूद नहीं है।",
+        "inactive": "चेक-इन टोकन जनरेट करने से पहले स्थान सक्रिय करें।"
       },
       "closures": {
         "title": "Upcoming closures",
@@ -3086,7 +3133,11 @@
         "heading": "Check-in QR",
         "scanHint": "Scan to check in",
         "urlLabel": "Check-in link",
-        "back": "Back to locations"
+        "back": "Back to locations",
+        "inactiveTitle": "स्थान निष्क्रिय है",
+        "inactiveDescription": "निष्क्रिय स्थानों के लिए चेक-इन QR कोड अक्षम हैं। QR प्रिंट करने के लिए Admin → स्थान में इस स्थान को सक्रिय करें।",
+        "noTokenTitle": "कोई चेक-इन टोकन नहीं",
+        "noTokenDescription": "यह QR प्रिंट करने से पहले Admin → स्थान में चेक-इन टोकन जनरेट करें।"
       }
     },
     "breaks": {
@@ -3135,7 +3186,8 @@
         "endBeforeStart": "समाप्ति तिथि प्रारंभ तिथि के बराबर या बाद की होनी चाहिए।",
         "unknownLocation": "वह स्थान अब मौजूद नहीं है।",
         "created": "अवकाश बनाया गया।",
-        "updated": "अवकाश अपडेट हुआ।"
+        "updated": "अवकाश अपडेट हुआ।",
+        "notFound": "वह अवकाश अब मौजूद नहीं है।"
       },
       "impact": {
         "title": "Impact preview",

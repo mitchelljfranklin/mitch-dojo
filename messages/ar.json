@@ -1319,7 +1319,9 @@
         "recorded": "مسجلة {recorded, plural, one {# قسط} other {# المدفوعات}}{skipped, plural, =0 {} other {; # تم تخطيه}}.",
         "recordedPayment": "تم تسجيل الدفع.",
         "sendReminder": "Send reminder",
-        "sending": "Sending…"
+        "sending": "Sending…",
+        "referenceTooLong": "اجعل المرجع 120 حرفًا أو أقل.",
+        "invalidSelection": "اختر من 1 إلى 200 فاتورة صالحة."
       },
       "new": {
         "button": "فاتورة جديدة",
@@ -1429,7 +1431,9 @@
       "exportCsv": "Export CSV",
       "overdue": {
         "title": "Overdue",
-        "summary": "{amount} overdue across {count, plural, one {# member} other {# members}} · oldest {days, plural, one {# day} other {# days}} overdue."
+        "summary": "{amount} overdue across {count, plural, one {# member} other {# members}} · oldest {days, plural, one {# day} other {# days}} overdue.",
+        "topLabel": "الأكثر تأخرًا:",
+        "item": "{student} (#{number}، متأخرة {days, plural, one {# يوم} other {# أيام}}، {amount})"
       },
       "tabs": {
         "aria": "Filter invoices by status",
@@ -1446,7 +1450,8 @@
         "failed": "The reminder could not be sent. Check the email log for details.",
         "selectOne": "Select at least one open invoice.",
         "bulkNone": "No reminders sent — {count, plural, one {# invoice is} other {# invoices are}} not eligible.",
-        "bulkSent": "Sent {sent, plural, one {# reminder} other {# reminders}}{skipped, plural, =0 {} other {; # skipped}}{failed, plural, =0 {} other {; # failed}}."
+        "bulkSent": "Sent {sent, plural, one {# reminder} other {# reminders}}{skipped, plural, =0 {} other {; # skipped}}{failed, plural, =0 {} other {; # failed}}.",
+        "invalidBulk": "اختر من 1 إلى 200 فاتورة صالحة."
       }
     },
     "import": {
@@ -2065,7 +2070,8 @@
         "queued": "في قائمة الانتظار ل {count, plural, one {# متلقي} other {# المستلمين}} - إرسال في غضون بضع دقائق.",
         "queuedNone": "في قائمة الانتظار - ولكن لا يوجد مستلمون يمكن الوصول إليهم يطابقون هذا الجمهور.",
         "draftSaved": "Draft saved — queue it from Recent campaigns when ready.",
-        "queueDraftFailed": "This draft could not be queued."
+        "queueDraftFailed": "This draft could not be queued.",
+        "invalidIntent": "اختر ما إذا كنت تريد إضافة الحملة إلى قائمة الانتظار أو حفظها كمسودة."
       },
       "links": {
         "templates": "Templates",
@@ -2150,7 +2156,11 @@
           "FAILED": "Failed",
           "PENDING": "Pending"
         },
-        "unknownSender": "System"
+        "unknownSender": "System",
+        "rawTokensNote": "يعرض الرسالة المحفوظة مع الرموز كما كُتبت. تُملأ رموز الطالب والتطبيق والموقع لكل مستلم عند إرسال الحملة.",
+        "recipientsList": "المستلمون",
+        "draftRecipients": "سيتم إرسال البريد إلى هؤلاء المستلمين بعد إضافة المسودة إلى قائمة الانتظار. تظهر حالة التسليم بعد بدء الإرسال.",
+        "noRecipients": "لا يوجد مستلمون متاحون يطابقون هذه الفئة."
       }
     },
     "emailLog": {
@@ -2257,6 +2267,10 @@
         "reset": "Reset links are single-use — ask the user to request a new reset.",
         "booking": "Booking details only exist in the booking — contact the prospect directly.",
         "unsupported": "This email type cannot be rebuilt automatically."
+      },
+      "retryPolicy": {
+        "title": "سياسة إعادة المحاولة",
+        "body": "الأنواع المدعومة: روابط البوابة، تذكيرات الحصص، تذكيرات الدفع، أعياد الميلاد، متابعات التجربة ورسائل الاختبار. رسائل إعادة تعيين كلمة المرور وتأكيد الحجز للاستخدام مرة واحدة ولا يمكن إعادة إرسالها؛ الحملات والدعوات لا يمكن إعادة إرسالها هنا."
       }
     },
     "memberships": {
@@ -2566,7 +2580,9 @@
         "UPDATE_VERIFICATION_TYPE": "تم تحديث نوع التحقق",
         "DELETE_VERIFICATION_TYPE": "نوع التحقق المحذوف",
         "RECORD_VERIFICATION": "التحقق من المدرب المسجل",
-        "DELETE_VERIFICATION": "تم حذف التحقق من المدرب"
+        "DELETE_VERIFICATION": "تم حذف التحقق من المدرب",
+        "SEND_PAYMENT_REMINDER": "تم إرسال تذكير دفع",
+        "QUEUE_CAMPAIGN": "تمت إضافة مسودة حملة للانتظار"
       },
       "errors": {
         "retentionSaved": "تم حفظ الاحتفاظ بالتدقيق."
@@ -2679,7 +2695,7 @@
       "supportEmailPlaceholder": "e.g. hello@yourdojo.com",
       "preview": {
         "title": "Booking preview",
-        "note": "Preview updates as you edit the school name and uses the saved booking copy from Appearance.",
+        "note": "تتحدث المعاينة أثناء تعديل اسم المدرسة ونص الحجز؛ الحفظ يحدّث المظهر أيضًا.",
         "cta": "Choose a class"
       },
       "quickLinks": {
@@ -2688,6 +2704,15 @@
         "appearanceHint": "Brand colours, logos, width and booking copy",
         "locations": "Locations",
         "locationsHint": "Manage dojo sites and check-in links"
+      },
+      "booking": {
+        "title": "صفحة الحجز العامة",
+        "description": "النص المعروض في صفحة الحجز العامة (/book).",
+        "headline": "عنوان صفحة الحجز",
+        "headlineHint": "حتى 120 حرفًا؛ يظهر كعنوان لصفحة الحجز.",
+        "supportingCopy": "نص مساند",
+        "supportingCopyHint": "حتى 300 حرف؛ يظهر أسفل العنوان.",
+        "defaultHeadline": "احجز حصة تجريبية مجانية"
       }
     },
     "appearance": {
@@ -2721,9 +2746,9 @@
       },
       "colors": {
         "primaryLabel": "اللون الأساسي",
-        "primaryHint": "يستخدم للأزرار الرئيسية والروابط والحالات النشطة.",
+        "primaryHint": "يُستخدم للأزرار الرئيسية والروابط والحالات النشطة. اتركه فارغًا لاستخدام لون السمة المدمج.",
         "secondaryLabel": "اللون الثانوي",
-        "secondaryHint": "تستخدم للعلامات والحبوب والشارات والعناصر الثانوية.",
+        "secondaryHint": "يُستخدم للعلامات والحبوب والشارات والعناصر الثانوية. اتركه فارغًا لاستخدام لون السمة المدمج.",
         "reset": "إعادة ضبط"
       },
       "layout": {
@@ -2736,7 +2761,7 @@
         "constrained": "مقيدة",
         "full": "العرض الكامل",
         "wide": "عريض",
-        "constrainedHint": "صفحات القراءة والنماذج",
+        "constrainedHint": "صفحات القراءة والنماذج؛ /learn ثابت عند 72rem",
         "wideHint": "96rem للقوائم ومساحات التفاصيل",
         "fullHint": "لوحة التحكم والتحليلات تستخدم العرض الكامل دائماً",
         "selected": "محدد",
@@ -2786,8 +2811,10 @@
         "fullValue": "كامل دائماً",
         "wide": "الطلاب والحصص والحضور والأحزمة...",
         "wideValue": "عرض واسع كحد أدنى",
-        "setting": "النماذج والملف الشخصي وبوابة التعلم",
-        "settingValue": "يستخدم الإعداد"
+        "setting": "النماذج، الملف الشخصي",
+        "settingValue": "يتبع الإعداد",
+        "learning": "بوابة التعلم (/learn)",
+        "learningValue": "مقيد وثابت"
       },
       "openStyleGuide": "فتح دليل الأنماط الحي",
       "unsaved": "Unsaved changes",
@@ -2882,7 +2909,18 @@
         "roleMissing": "الدور المحدد غير موجود.",
         "emailExists": "يوجد مستخدم لديه هذا البريد الإلكتروني بالفعل.",
         "createFailed": "لا يمكن إنشاء المستخدم. يرجى المحاولة مرة أخرى.",
-        "created": "تم إنشاء المستخدم."
+        "created": "تم إنشاء المستخدم.",
+        "userMissing": "هذا المستخدم لم يعد موجودًا.",
+        "selfAction": "لا يمكنك تعطيل أو حذف حسابك.",
+        "lastAdmin": "يلزم وجود مستخدم نشط واحد على الأقل لديه صلاحية الإعدادات.",
+        "disabled": "تم تعطيل المستخدم.",
+        "enabled": "تم تمكين المستخدم.",
+        "roleChanged": "تم تحديث الدور.",
+        "deleted": "تم حذف المستخدم.",
+        "passwordTooShort": "يجب أن تتكون كلمة المرور من 12 حرفًا على الأقل.",
+        "ssoNoPassword": "حسابات SSO ليس لديها كلمة مرور محلية لإعادة تعيينها.",
+        "updateFailed": "تعذر تحديث المستخدم. حاول مرة أخرى.",
+        "passwordReset": "تمت إعادة تعيين كلمة المرور."
       },
       "table": {
         "staff": "عضو الطاقم",
@@ -2930,7 +2968,9 @@
         "deleteDescription": "ال \"{name}\" ستتم إزالة الدور نهائيًا. وهذا ممكن فقط في حالة عدم تعيين أي مستخدمين له.",
         "delete": "يمسح",
         "noDescription": "No description",
-        "deleteBlocked": "In use — reassign users before deleting"
+        "deleteBlocked": "In use — reassign users before deleting",
+        "seededTitle": "أدوار النظام المبدئية",
+        "seededBody": "تُنشأ أدوار Admin وTrainer وViewer عند أول تشغيل. يحتفظ Admin دائمًا بكل الصلاحيات ولا يمكن تعديله؛ يبدأ Trainer وViewer بالإعدادات الافتراضية ويمكن تخصيصهما (تُضاف مفاتيح الصلاحيات الجديدة تلقائيًا عند التشغيل). انسخ أي دور لإنشاء نسخة مخصصة."
       },
       "editor": {
         "createTitle": "إنشاء دور",
@@ -3058,7 +3098,11 @@
         "alt": "تسجيل الوصول QR لـ {name}",
         "notGenerated": "لم يتم إنشاء QR بعد - يظهر عند تحميل هذه الصورة لأول مرة.",
         "regenerate": "إعادة إنشاء QR",
-        "regenerateHint": "يؤدي التجديد إلى إبطال أي QR مطبوع مسبقًا."
+        "regenerateHint": "يؤدي التجديد إلى إبطال أي QR مطبوع مسبقًا.",
+        "inactive": "تسجيل الحضور معطل أثناء عدم تفعيل هذا الموقع. أعد تفعيل الموقع لاستخدام رابط ورمز QR.",
+        "noToken": "لا يوجد رمز تسجيل حضور بعد. أنشئ رمزًا لإنشاء الرابط العام ورمز QR.",
+        "noTokenShort": "لا يوجد رابط تسجيل حضور بعد — أنشئه من تعديل.",
+        "generate": "إنشاء رمز QR"
       },
       "danger": {
         "title": "منطقة الخطر",
@@ -3071,7 +3115,10 @@
         "duplicate": "يوجد موقع بهذا الاسم بالفعل.",
         "created": "تم إنشاء الموقع.",
         "updated": "تم تحديث الموقع.",
-        "hasStudents": "لا يزال هذا الموقع به طلاب — قم بإلغاء تنشيطه بدلاً من ذلك."
+        "hasStudents": "لا يزال هذا الموقع به طلاب — قم بإلغاء تنشيطه بدلاً من ذلك.",
+        "hasCourses": "لا يزال هذا الموقع يضم دورات معينة — عطّله بدلاً من ذلك.",
+        "notFound": "هذا الموقع لم يعد موجودًا.",
+        "inactive": "أعد تفعيل الموقع قبل إنشاء رمز تسجيل الحضور."
       },
       "closures": {
         "title": "Upcoming closures",
@@ -3086,7 +3133,11 @@
         "heading": "Check-in QR",
         "scanHint": "Scan to check in",
         "urlLabel": "Check-in link",
-        "back": "Back to locations"
+        "back": "Back to locations",
+        "inactiveTitle": "الموقع غير مفعّل",
+        "inactiveDescription": "رموز QR لتسجيل الحضور معطلة للمواقع غير المفعّلة. أعد تفعيل هذا الموقع من Admin → المواقع لطباعة رمزه.",
+        "noTokenTitle": "لا يوجد رمز تسجيل حضور",
+        "noTokenDescription": "أنشئ رمز تسجيل حضور من Admin → المواقع قبل طباعة رمز QR هذا."
       }
     },
     "breaks": {
@@ -3135,7 +3186,8 @@
         "endBeforeStart": "يجب أن يكون تاريخ الانتهاء في تاريخ البدء أو بعده.",
         "unknownLocation": "هذا الموقع لم يعد موجودًا.",
         "created": "تم إنشاء العطلة.",
-        "updated": "تم تحديث العطلة."
+        "updated": "تم تحديث العطلة.",
+        "notFound": "هذه الفترة لم تعد موجودة."
       },
       "impact": {
         "title": "Impact preview",
