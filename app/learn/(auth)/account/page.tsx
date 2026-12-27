@@ -4,13 +4,9 @@ import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { PageHeader } from "@/components/page-header";
+import { SectionCard } from "@/components/section-card";
+import { UserRound } from "lucide-react";
 import { learnerSignOutAction } from "@/lib/actions/learner-auth";
 import { getLearnerSession } from "@/lib/learner-auth";
 import {
@@ -47,18 +43,14 @@ export default async function LearnerAccountPage() {
 
   return (
     <div className="mx-auto flex max-w-xl flex-col gap-6">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">
-          {translate("title")}
-        </h1>
-        <p className="text-muted-foreground text-sm">{translate("subtitle")}</p>
-      </div>
+      <PageHeader
+        icon={UserRound}
+        title={translate("title")}
+        description={translate("subtitle")}
+      />
 
-      <Card>
-        <CardHeader>
-          <CardTitle>{translate("profileTitle")}</CardTitle>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-2 text-sm">
+      <SectionCard title={translate("profileTitle")}>
+        <div className="flex flex-col gap-2 text-sm">
           <div className="flex justify-between gap-4">
             <span className="text-muted-foreground">{translate("email")}</span>
             <span>{account.email}</span>
@@ -79,40 +71,34 @@ export default async function LearnerAccountPage() {
               </Button>
             </form>
           </div>
-        </CardContent>
-      </Card>
+        </div>
+      </SectionCard>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>{translate("membersTitle")}</CardTitle>
-          <CardDescription>{translate("membersSubtitle")}</CardDescription>
-        </CardHeader>
-        <CardContent>
-          {students.length === 0 ? (
-            <p className="text-muted-foreground text-sm">
-              {translate("noMembers")}
-            </p>
-          ) : (
-            <ul className="flex flex-col gap-2 text-sm">
-              {students.map((student) => (
-                <li key={student.id}>
-                  {student.firstName} {student.lastName}
-                </li>
-              ))}
-            </ul>
-          )}
-        </CardContent>
-      </Card>
+      <SectionCard
+        title={translate("membersTitle")}
+        description={translate("membersSubtitle")}
+      >
+        {students.length === 0 ? (
+          <p className="text-muted-foreground text-sm">
+            {translate("noMembers")}
+          </p>
+        ) : (
+          <ul className="flex flex-col gap-2 text-sm">
+            {students.map((student) => (
+              <li key={student.id}>
+                {student.firstName} {student.lastName}
+              </li>
+            ))}
+          </ul>
+        )}
+      </SectionCard>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>{translate("passwordTitle")}</CardTitle>
-          <CardDescription>{translate("passwordSubtitle")}</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <ChangePasswordForm hasPassword={Boolean(account.passwordHash)} />
-        </CardContent>
-      </Card>
+      <SectionCard
+        title={translate("passwordTitle")}
+        description={translate("passwordSubtitle")}
+      >
+        <ChangePasswordForm hasPassword={Boolean(account.passwordHash)} />
+      </SectionCard>
     </div>
   );
 }

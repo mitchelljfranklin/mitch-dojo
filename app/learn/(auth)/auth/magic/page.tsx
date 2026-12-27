@@ -3,13 +3,7 @@ import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { SectionCard } from "@/components/section-card";
 import { learnerMagicSignInAction } from "@/lib/actions/learner-auth";
 
 export const dynamic = "force-dynamic";
@@ -35,36 +29,31 @@ export default async function LearnerMagicLinkPage({
 
   return (
     <div className="mx-auto max-w-md">
-      <Card>
-        <CardHeader>
-          <CardTitle>{translate("title")}</CardTitle>
-          <CardDescription>{translate("subtitle")}</CardDescription>
-        </CardHeader>
-        <CardContent>
-          {!token ? (
-            <div className="flex flex-col gap-3">
-              <p className="text-muted-foreground text-sm">
-                {translate("invalid")}
-              </p>
-              <Button asChild size="sm" variant="outline">
-                <Link href="/learn/login">{translate("back")}</Link>
-              </Button>
-            </div>
-          ) : (
-            <form
-              action={learnerMagicSignInAction}
-              className="flex flex-col gap-3"
-            >
-              <input type="hidden" name="token" value={token} />
-              <input type="hidden" name="next" value={query.next ?? "/learn"} />
-              <p className="text-muted-foreground text-sm">
-                {translate("hint")}
-              </p>
-              <Button type="submit">{translate("continue")}</Button>
-            </form>
-          )}
-        </CardContent>
-      </Card>
+      <SectionCard
+        title={translate("title")}
+        description={translate("subtitle")}
+      >
+        {!token ? (
+          <div className="flex flex-col gap-3">
+            <p className="text-muted-foreground text-sm">
+              {translate("invalid")}
+            </p>
+            <Button asChild size="sm" variant="outline">
+              <Link href="/learn/login">{translate("back")}</Link>
+            </Button>
+          </div>
+        ) : (
+          <form
+            action={learnerMagicSignInAction}
+            className="flex flex-col gap-3"
+          >
+            <input type="hidden" name="token" value={token} />
+            <input type="hidden" name="next" value={query.next ?? "/learn"} />
+            <p className="text-muted-foreground text-sm">{translate("hint")}</p>
+            <Button type="submit">{translate("continue")}</Button>
+          </form>
+        )}
+      </SectionCard>
     </div>
   );
 }

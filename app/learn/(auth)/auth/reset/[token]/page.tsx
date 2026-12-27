@@ -2,13 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { SectionCard } from "@/components/section-card";
 
 import { ResetPasswordForm } from "./reset-form";
 
@@ -34,12 +28,11 @@ export default async function LearnerResetPasswordPage({
 
   return (
     <div className="mx-auto max-w-md">
-      <Card>
-        <CardHeader>
-          <CardTitle>{translate("title")}</CardTitle>
-          <CardDescription>{translate("subtitle")}</CardDescription>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-4">
+      <SectionCard
+        title={translate("title")}
+        description={translate("subtitle")}
+      >
+        <div className="flex flex-col gap-4">
           <ResetPasswordForm token={token} />
           <Link
             href="/learn/login"
@@ -47,8 +40,8 @@ export default async function LearnerResetPasswordPage({
           >
             {translate("back")}
           </Link>
-        </CardContent>
-      </Card>
+        </div>
+      </SectionCard>
     </div>
   );
 }

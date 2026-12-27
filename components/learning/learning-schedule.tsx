@@ -1,7 +1,10 @@
-import { Download } from "lucide-react";
+import { CalendarDays, Download } from "lucide-react";
 import { getFormatter, getTranslations } from "next-intl/server";
 
 import { Button } from "@/components/ui/button";
+import { PageHeader } from "@/components/page-header";
+import { SectionCard } from "@/components/section-card";
+import { EmptyState } from "@/components/empty-state";
 import type { LearnerSchedule } from "@/lib/db/schedule";
 import { groupSlotsByWeekday } from "@/lib/learning/schedule";
 
@@ -30,36 +33,34 @@ export async function LearningScheduleView({
     : translate("notLinked");
 
   return (
-    <article className="flex flex-col gap-8">
-      <header className="flex flex-wrap items-start justify-between gap-3">
-        <div className="flex flex-col gap-1">
-          <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
-          {summary ? (
-            <p className="text-muted-foreground text-sm">{summary}</p>
-          ) : null}
-        </div>
-        {showDownload ? (
-          <Button asChild size="sm" variant="outline">
-            <a href={calendarHref} download>
-              <Download className="size-4" aria-hidden />
-              {translate("download")}
-            </a>
-          </Button>
-        ) : null}
-      </header>
+    <article className="flex flex-col gap-6">
+      <PageHeader
+        icon={CalendarDays}
+        title={title}
+        description={summary ?? undefined}
+        actions={
+          showDownload ? (
+            <Button asChild size="sm" variant="outline">
+              <a href={calendarHref} download>
+                <Download className="size-4" aria-hidden />
+                {translate("download")}
+              </a>
+            </Button>
+          ) : undefined
+        }
+      />
 
-      <section className="flex flex-col gap-3">
-        <div>
-          <h2 className="text-lg font-semibold tracking-tight">
-            {translate("weeklyTitle")}
-          </h2>
-          <p className="text-muted-foreground text-sm">
-            {translate("weeklyHint")}
-          </p>
-        </div>
-
+      <SectionCard
+        title={translate("weeklyTitle")}
+        description={translate("weeklyHint")}
+      >
         {days.length === 0 ? (
-          <p className="rounded-md border p-6 text-sm">{emptyReason}</p>
+          <EmptyState
+            icon="classes"
+            title={emptyReason}
+            description=""
+            compact
+          />
         ) : (
           <ul className="flex flex-col gap-4">
             {days.map((day) => (
@@ -97,22 +98,19 @@ export async function LearningScheduleView({
             ))}
           </ul>
         )}
-      </section>
+      </SectionCard>
 
-      <section className="flex flex-col gap-3">
-        <div>
-          <h2 className="text-lg font-semibold tracking-tight">
-            {translate("upcomingTitle")}
-          </h2>
-          <p className="text-muted-foreground text-sm">
-            {translate("upcomingHint")}
-          </p>
-        </div>
-
+      <SectionCard
+        title={translate("upcomingTitle")}
+        description={translate("upcomingHint")}
+      >
         {schedule.upcoming.length === 0 ? (
-          <p className="rounded-md border p-6 text-sm">
-            {translate("emptyUpcoming")}
-          </p>
+          <EmptyState
+            icon="sessions"
+            title={translate("emptyUpcoming")}
+            description=""
+            compact
+          />
         ) : (
           <ul className="divide-y rounded-md border">
             {schedule.upcoming.map((session) => (
@@ -146,7 +144,7 @@ export async function LearningScheduleView({
             ))}
           </ul>
         )}
-      </section>
+      </SectionCard>
     </article>
   );
 }

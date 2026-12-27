@@ -2,13 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { SectionCard } from "@/components/section-card";
 import { Button } from "@/components/ui/button";
 import { getLearnerSession } from "@/lib/learner-auth";
 import { learnerSignOutAction } from "@/lib/actions/learner-auth";
@@ -135,15 +129,9 @@ function InviteCard({
 }) {
   return (
     <div className="mx-auto max-w-md">
-      <Card>
-        <CardHeader>
-          <CardTitle>{title}</CardTitle>
-          {description ? (
-            <CardDescription>{description}</CardDescription>
-          ) : null}
-        </CardHeader>
-        <CardContent>{children}</CardContent>
-      </Card>
+      <SectionCard title={title} description={description}>
+        {children}
+      </SectionCard>
     </div>
   );
 }

@@ -1,8 +1,10 @@
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
+import { BookOpen } from "lucide-react";
 
 import { LearningPageView } from "@/components/learning/learning-page-view";
 import { LockedPage } from "@/components/learning/locked-page";
+import { PageHeader } from "@/components/page-header";
 import { getHomeLearningPage } from "@/lib/db/learning";
 import { getLearningContext } from "@/lib/learning/context";
 
@@ -17,14 +19,11 @@ export default async function LearningHomePage() {
   if (!page) {
     const translate = await getTranslations("LearningUI.page");
     return (
-      <div className="rounded-md border p-6">
-        <h1 className="text-xl font-semibold tracking-tight">
-          {translate("emptyTitle")}
-        </h1>
-        <p className="text-muted-foreground mt-1 text-sm">
-          {translate("emptyBody")}
-        </p>
-      </div>
+      <PageHeader
+        icon={BookOpen}
+        title={translate("emptyTitle")}
+        description={translate("emptyBody")}
+      />
     );
   }
 

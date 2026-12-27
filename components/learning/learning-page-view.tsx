@@ -1,16 +1,18 @@
+import { BookOpen } from "lucide-react";
+
 import { MarkdownContent } from "@/components/learning/markdown-content";
 import { LearningVideo } from "@/components/learning/learning-video";
+import { PageHeader } from "@/components/page-header";
 import type { LearningPageRow } from "@/lib/db/learning";
 
 export function LearningPageView({ page }: { page: LearningPageRow }) {
   return (
     <article className="flex flex-col gap-5">
-      <header className="flex flex-col gap-1">
-        <h1 className="text-2xl font-semibold tracking-tight">{page.title}</h1>
-        {page.summary ? (
-          <p className="text-muted-foreground text-sm">{page.summary}</p>
-        ) : null}
-      </header>
+      <PageHeader
+        icon={BookOpen}
+        title={page.title}
+        description={page.summary ?? undefined}
+      />
       {page.videoId ? (
         <LearningVideo videoId={page.videoId} title={page.title} />
       ) : null}
