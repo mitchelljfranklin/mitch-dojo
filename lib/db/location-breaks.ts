@@ -254,13 +254,13 @@ export async function updateCalendarBreak(
   });
 }
 
-export async function deleteCalendarBreak(id: string): Promise<void> {
-  await prisma.$transaction(async (tx) => {
+export async function deleteCalendarBreak(id: string): Promise<boolean> {
+  return prisma.$transaction(async (tx) => {
     const existing = await tx.calendarBreak.findUnique({
       where: { id },
       select: { id: true },
     });
-    if (!existing) return;
+    if (!existing) return false;
 
     const otherWindows = await tx.calendarBreak.findMany({
       where: { id: { not: id } },
@@ -269,5 +269,6 @@ export async function deleteCalendarBreak(id: string): Promise<void> {
     await reconcileCancelledSessions(tx, id, otherWindows);
 
     await tx.calendarBreak.delete({ where: { id } });
+    return true;
   });
 }

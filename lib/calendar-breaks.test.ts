@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 
 import {
-  breakAppliesToLocation,
   filterUpcomingCalendarBreaks,
   isUpcomingCalendarBreak,
   utcMidnightFromLocalDate,
@@ -29,14 +28,6 @@ describe("calendar break helpers", () => {
     ];
     expect(filterUpcomingCalendarBreaks(entries, now).map((e) => e.id)).toEqual(
       ["upcoming", "later"],
-    );
-  });
-
-  it("matches school-wide and location-specific breaks", () => {
-    expect(breakAppliesToLocation({ locationId: null }, "loc-1")).toBe(true);
-    expect(breakAppliesToLocation({ locationId: "loc-1" }, "loc-1")).toBe(true);
-    expect(breakAppliesToLocation({ locationId: "loc-2" }, "loc-1")).toBe(
-      false,
     );
   });
 });

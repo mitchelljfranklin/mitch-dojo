@@ -15,10 +15,3 @@ export function filterUpcomingCalendarBreaks<T extends { endDate: Date }>(
 ): T[] {
   return entries.filter((entry) => isUpcomingCalendarBreak(entry, now));
 }
-
-export function breakAppliesToLocation(
-  entry: { locationId: string | null },
-  locationId: string,
-): boolean {
-  return entry.locationId === null || entry.locationId === locationId;
-}

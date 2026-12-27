@@ -2,14 +2,13 @@ import type { Metadata } from "next";
 import NextLink from "next/link";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, TriangleAlert } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { PrintButton } from "@/components/print-button";
 import { requirePermission } from "@/lib/auth";
 import { PERMISSIONS } from "@/lib/permissions";
 import { getLocation } from "@/lib/db/locations";
-import { regenerateCheckinToken } from "@/lib/db/checkin";
 import { env } from "@/lib/env";
 
 export const dynamic = "force-dynamic";
@@ -35,9 +34,10 @@ export default async function PrintCheckinQrPage({
     notFound();
   }
 
-  const token =
-    location.checkinToken ?? (await regenerateCheckinToken(location.id));
-  const checkinUrl = `${env.APP_URL.replace(/\/$/, "")}/checkin/${token}`;
+  const token = location.isActive ? location.checkinToken : null;
+  const checkinUrl = token
+    ? `${env.APP_URL.replace(/\/$/, "")}/checkin/${token}`
+    : null;
 
   return (
     <main className="bg-white p-8 text-neutral-900 print:p-0">
@@ -49,32 +49,51 @@ export default async function PrintCheckinQrPage({
               {translate("back")}
             </NextLink>
           </Button>
-          <PrintButton />
+          {checkinUrl ? <PrintButton /> : null}
         </div>
 
-        <div className="flex flex-col items-center gap-4 text-center">
-          <p
-            className="text-sm font-medium tracking-wide text-neutral-500 uppercase"
-            dir="auto"
-          >
-            {location.name}
-          </p>
-          <h1 className="text-2xl font-semibold" dir="auto">
-            {translate("heading")}
-          </h1>
-          <img
-            src={`/api/locations/${location.id}/checkin-qr?v=${token}`}
-            alt={translate("heading")}
-            width={288}
-            height={288}
-            className="size-72 border border-neutral-300 p-2"
-          />
-          <p className="text-lg font-medium">{translate("scanHint")}</p>
-          <p className="text-xs text-neutral-500">{translate("urlLabel")}</p>
-          <p className="font-mono text-xs break-all" dir="ltr">
-            {checkinUrl}
-          </p>
-        </div>
+        {checkinUrl ? (
+          <div className="flex flex-col items-center gap-4 text-center">
+            <p
+              className="text-sm font-medium tracking-wide text-neutral-500 uppercase"
+              dir="auto"
+            >
+              {location.name}
+            </p>
+            <h1 className="text-2xl font-semibold" dir="auto">
+              {translate("heading")}
+            </h1>
+            <img
+              src={`/api/locations/${location.id}/checkin-qr?v=${token}`}
+              alt={translate("heading")}
+              width={288}
+              height={288}
+              className="size-72 border border-neutral-300 p-2"
+            />
+            <p className="text-lg font-medium">{translate("scanHint")}</p>
+            <p className="text-xs text-neutral-500">{translate("urlLabel")}</p>
+            <p className="font-mono text-xs break-all" dir="ltr">
+              {checkinUrl}
+            </p>
+          </div>
+        ) : (
+          <div className="flex flex-col items-center gap-3 rounded-xl border border-amber-300 bg-amber-50 p-6 text-center">
+            <TriangleAlert
+              aria-hidden="true"
+              className="size-6 text-amber-700"
+            />
+            <h1 className="text-lg font-semibold text-amber-950">
+              {translate(location.isActive ? "noTokenTitle" : "inactiveTitle")}
+            </h1>
+            <p className="text-sm text-amber-900">
+              {translate(
+                location.isActive
+                  ? "noTokenDescription"
+                  : "inactiveDescription",
+              )}
+            </p>
+          </div>
+        )}
       </div>
     </main>
   );

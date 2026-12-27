@@ -14,6 +14,7 @@ import {
   type CalendarBreakImpact,
 } from "@/lib/db/location-breaks";
 import {
+  calendarBreakIdSchema,
   calendarBreakImpactSchema,
   calendarBreakSchema,
 } from "@/lib/schemas/location-break";
@@ -37,6 +38,13 @@ function isUnknownLocation(error: unknown): boolean {
   return (
     error instanceof Prisma.PrismaClientKnownRequestError &&
     error.code === "P2003"
+  );
+}
+
+function isNotFound(error: unknown): boolean {
+  return (
+    error instanceof Prisma.PrismaClientKnownRequestError &&
+    error.code === "P2025"
   );
 }
 
@@ -116,7 +124,13 @@ export async function updateCalendarBreakAction(
 ): Promise<CalendarBreakActionState> {
   await requirePermission(PERMISSIONS.LOCATIONS_EDIT);
   const translate = await getTranslations("Admin.breaks.errors");
-  const breakId = getField(formData, "breakId");
+  const idParsed = calendarBreakIdSchema.safeParse({
+    breakId: getField(formData, "breakId"),
+  });
+  if (!idParsed.success) {
+    return { error: translate("invalid") };
+  }
+  const breakId = idParsed.data.breakId;
 
   const parsed = parseBreakInput(formData);
   if (!parsed.success) {
@@ -133,6 +147,9 @@ export async function updateCalendarBreakAction(
   } catch (error: unknown) {
     if (isUnknownLocation(error))
       return { error: translate("unknownLocation") };
+    if (isNotFound(error)) {
+      return { error: translate("notFound") };
+    }
     throw error;
   }
 
@@ -156,9 +173,14 @@ export async function updateCalendarBreakAction(
 
 export async function deleteCalendarBreakAction(formData: FormData) {
   await requirePermission(PERMISSIONS.LOCATIONS_EDIT);
-  const breakId = getField(formData, "breakId");
+  const idParsed = calendarBreakIdSchema.safeParse({
+    breakId: getField(formData, "breakId"),
+  });
+  if (!idParsed.success) return;
+  const breakId = idParsed.data.breakId;
 
-  await deleteCalendarBreak(breakId);
+  const deleted = await deleteCalendarBreak(breakId);
+  if (!deleted) return;
 
   const user = await getCurrentUser();
   if (user) {

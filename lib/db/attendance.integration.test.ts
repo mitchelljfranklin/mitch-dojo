@@ -319,4 +319,26 @@ describe.skipIf(!hasTestDatabase)("public check-in", () => {
     const ok = await checkInStudent(locationId, sessionTodayId!, studentAId);
     expect(ok).toBe("ok");
   });
+
+  it("rejects tokens, page data and check-ins for a deactivated location", async () => {
+    const token = await regenerateCheckinToken(locationId);
+    await prisma.location.update({
+      where: { id: locationId },
+      data: { isActive: false },
+    });
+    try {
+      expect(await getLocationIdByCheckinToken(token)).toBeNull();
+      const data = await getCheckinPageData(locationId);
+      expect(data.locationName).toBeNull();
+      expect(data.sessions).toHaveLength(0);
+      expect(
+        await checkInStudent(locationId, sessionTodayId!, studentAId),
+      ).toBe("not_found");
+    } finally {
+      await prisma.location.update({
+        where: { id: locationId },
+        data: { isActive: true },
+      });
+    }
+  });
 });

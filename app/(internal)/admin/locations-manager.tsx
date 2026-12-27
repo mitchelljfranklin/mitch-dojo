@@ -188,7 +188,7 @@ function EditLocationForm({
   }, [state, onClose]);
 
   const checkinUrl =
-    location.checkinToken && typeof window !== "undefined"
+    location.isActive && location.checkinToken && typeof window !== "undefined"
       ? `${window.location.origin}/checkin/${location.checkinToken}`
       : null;
 
@@ -211,43 +211,77 @@ function EditLocationForm({
       <div className="border-border/60 grid gap-2 border-t pt-4">
         <h3 className="text-sm font-medium">{translate("qr.title")}</h3>
         <p className="text-muted-foreground text-xs">{translate("qr.hint")}</p>
-        <div className="flex flex-wrap items-start gap-4">
-          <img
-            key={location.checkinToken ?? "none"}
-            src={`/api/locations/${location.id}/checkin-qr?v=${location.checkinToken ?? ""}`}
-            alt={translate("qr.alt", { name: location.name })}
-            className="border-border/60 size-32 rounded-md border bg-white p-1"
-          />
-          <div className="flex min-w-0 flex-1 flex-col gap-2">
-            {checkinUrl ? (
-              <CopyLink value={checkinUrl} />
-            ) : (
-              <p className="text-muted-foreground text-xs">
-                {translate("qr.notGenerated")}
-              </p>
-            )}
-            <form
-              id={`regenerate-qr-${location.id}`}
-              action={regenerateCheckinTokenAction}
-            >
-              <input type="hidden" name="locationId" value={location.id} />
-              <ConfirmDialog
-                title={translate("qr.regenerate")}
-                description={translate("qr.regenerateHint")}
-                confirmLabel={translate("qr.regenerate")}
-                formId={`regenerate-qr-${location.id}`}
-              >
-                <Button type="button" variant="secondary" size="sm">
-                  <RefreshCw aria-hidden="true" className="size-4" />
-                  {translate("qr.regenerate")}
-                </Button>
-              </ConfirmDialog>
-            </form>
-            <p className="text-muted-foreground text-xs">
-              {translate("qr.regenerateHint")}
-            </p>
+        {!location.isActive ? (
+          <p className="bg-muted/40 text-muted-foreground rounded-lg border p-3 text-xs">
+            {translate("qr.inactive")}
+          </p>
+        ) : (
+          <div className="flex flex-wrap items-start gap-4">
+            {location.checkinToken ? (
+              <img
+                key={location.checkinToken}
+                src={`/api/locations/${location.id}/checkin-qr?v=${location.checkinToken}`}
+                alt={translate("qr.alt", { name: location.name })}
+                className="border-border/60 size-32 rounded-md border bg-white p-1"
+              />
+            ) : null}
+            <div className="flex min-w-0 flex-1 flex-col gap-2">
+              {checkinUrl ? (
+                <>
+                  <CopyLink value={checkinUrl} />
+                  <form
+                    id={`regenerate-qr-${location.id}`}
+                    action={regenerateCheckinTokenAction}
+                  >
+                    <input
+                      type="hidden"
+                      name="locationId"
+                      value={location.id}
+                    />
+                    <ConfirmDialog
+                      title={translate("qr.regenerate")}
+                      description={translate("qr.regenerateHint")}
+                      confirmLabel={translate("qr.regenerate")}
+                      formId={`regenerate-qr-${location.id}`}
+                    >
+                      <Button type="button" variant="secondary" size="sm">
+                        <RefreshCw aria-hidden="true" className="size-4" />
+                        {translate("qr.regenerate")}
+                      </Button>
+                    </ConfirmDialog>
+                  </form>
+                  <p className="text-muted-foreground text-xs">
+                    {translate("qr.regenerateHint")}
+                  </p>
+                </>
+              ) : (
+                <>
+                  <p className="text-muted-foreground text-xs">
+                    {translate("qr.noToken")}
+                  </p>
+                  <form
+                    id={`generate-qr-${location.id}`}
+                    action={regenerateCheckinTokenAction}
+                  >
+                    <input
+                      type="hidden"
+                      name="locationId"
+                      value={location.id}
+                    />
+                    <SubmitButton
+                      type="submit"
+                      variant="secondary"
+                      size="sm"
+                      icon={<RefreshCw aria-hidden="true" className="size-4" />}
+                    >
+                      {translate("qr.generate")}
+                    </SubmitButton>
+                  </form>
+                </>
+              )}
+            </div>
           </div>
-        </div>
+        )}
       </div>
 
       <div className="border-border/60 mt-auto grid gap-2 border-t pt-4">
@@ -490,49 +524,82 @@ export function LocationsManager({ locations }: { locations: LocationView[] }) {
                           </>
                         ) : (
                           <span className="max-w-48 truncate">
-                            {translate("qr.regenerateHint")}
+                            {translate("qr.noTokenShort")}
                           </span>
                         )}
                       </span>
                     </div>
                     <div className="mt-2 flex flex-wrap items-center gap-2">
                       {fullCheckinUrl ? (
-                        <CopyLink value={fullCheckinUrl} compact />
-                      ) : null}
-                      <Button asChild size="sm" variant="outline">
-                        <a
-                          href={`/print/checkin/${location.id}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                        >
-                          <Printer aria-hidden="true" className="size-4" />
-                          {translate("printQr")}
-                        </a>
-                      </Button>
-                      <form
-                        id={`regenerate-inline-${location.id}`}
-                        action={regenerateCheckinTokenAction}
-                      >
-                        <input
-                          type="hidden"
-                          name="locationId"
-                          value={location.id}
-                        />
-                        <ConfirmDialog
-                          title={translate("qr.regenerate")}
-                          description={translate("qr.regenerateHint")}
-                          confirmLabel={translate("qr.regenerate")}
-                          formId={`regenerate-inline-${location.id}`}
-                        >
-                          <Button type="button" variant="outline" size="sm">
-                            <RefreshCw aria-hidden="true" className="size-4" />
-                            {translate("qr.regenerate")}
+                        <>
+                          <CopyLink value={fullCheckinUrl} compact />
+                          <Button asChild size="sm" variant="outline">
+                            <a
+                              href={`/print/checkin/${location.id}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                            >
+                              <Printer aria-hidden="true" className="size-4" />
+                              {translate("printQr")}
+                            </a>
                           </Button>
-                        </ConfirmDialog>
-                      </form>
+                          <form
+                            id={`regenerate-inline-${location.id}`}
+                            action={regenerateCheckinTokenAction}
+                          >
+                            <input
+                              type="hidden"
+                              name="locationId"
+                              value={location.id}
+                            />
+                            <ConfirmDialog
+                              title={translate("qr.regenerate")}
+                              description={translate("qr.regenerateHint")}
+                              confirmLabel={translate("qr.regenerate")}
+                              formId={`regenerate-inline-${location.id}`}
+                            >
+                              <Button type="button" variant="outline" size="sm">
+                                <RefreshCw
+                                  aria-hidden="true"
+                                  className="size-4"
+                                />
+                                {translate("qr.regenerate")}
+                              </Button>
+                            </ConfirmDialog>
+                          </form>
+                        </>
+                      ) : (
+                        <form
+                          id={`generate-inline-${location.id}`}
+                          action={regenerateCheckinTokenAction}
+                        >
+                          <input
+                            type="hidden"
+                            name="locationId"
+                            value={location.id}
+                          />
+                          <SubmitButton
+                            type="submit"
+                            variant="outline"
+                            size="sm"
+                            icon={
+                              <RefreshCw
+                                aria-hidden="true"
+                                className="size-4"
+                              />
+                            }
+                          >
+                            {translate("qr.generate")}
+                          </SubmitButton>
+                        </form>
+                      )}
                     </div>
                   </div>
-                ) : null}
+                ) : (
+                  <p className="bg-muted/30 text-muted-foreground rounded-lg border p-3 text-xs">
+                    {translate("qr.inactive")}
+                  </p>
+                )}
 
                 <div className="mt-auto flex flex-wrap items-center gap-2">
                   <Button
