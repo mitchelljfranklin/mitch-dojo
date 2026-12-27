@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  incidentSeverityTintClass,
   ragIndicatorClass,
   ragProgressClass,
   ragTextClass,
@@ -33,5 +34,17 @@ describe("RAG score helpers", () => {
   it("exposes the dojo thresholds", () => {
     expect(ScoreThresholds.green).toBe(0.85);
     expect(ScoreThresholds.amber).toBe(0.6);
+  });
+
+  it("maps incident severity to the RAG tint palette (higher is worse)", () => {
+    expect(incidentSeverityTintClass("SERIOUS")).toBe(
+      "bg-[var(--rag-red)]/10 text-[var(--rag-red-text)]",
+    );
+    expect(incidentSeverityTintClass("MODERATE")).toBe(
+      "bg-[var(--rag-amber)]/10 text-[var(--rag-amber-text)]",
+    );
+    expect(incidentSeverityTintClass("MINOR")).toBe(
+      "bg-[var(--rag-green)]/10 text-[var(--rag-green-text)]",
+    );
   });
 });

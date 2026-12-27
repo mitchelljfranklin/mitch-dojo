@@ -1,10 +1,10 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { getFormatter, getTranslations } from "next-intl/server";
+import { ShieldAlert } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Table,
   TableBody,
@@ -13,6 +13,10 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { PageHeader } from "@/components/page-header";
+import { SectionCard } from "@/components/section-card";
+import { TableFrame } from "@/components/data-table-shell";
+import { EmptyState } from "@/components/empty-state";
 import { requirePermission } from "@/lib/auth";
 import {
   countOpenIncidents,
@@ -20,6 +24,7 @@ import {
   listIncidents,
 } from "@/lib/db/incidents";
 import { PERMISSIONS, hasPermission } from "@/lib/permissions";
+import { incidentSeverityTintClass } from "@/lib/utils";
 
 import { NewIncidentSheet } from "./new-incident-sheet";
 
@@ -66,54 +71,51 @@ export default async function IncidentsPage({
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">
-            {translate("title")}
-          </h1>
-          <p className="text-muted-foreground text-sm">
-            {translate("subtitle")}
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <Button
-            asChild
-            variant={statusFilter === "OPEN" ? "default" : "outline"}
-          >
-            <Link href="/incidents?status=OPEN">
-              {translate("filters.open", { count: openCount })}
-            </Link>
-          </Button>
-          <Button
-            asChild
-            variant={statusFilter === "CLOSED" ? "default" : "outline"}
-          >
-            <Link href="/incidents?status=CLOSED">
-              {translate("filters.closed")}
-            </Link>
-          </Button>
-          <Button asChild variant={statusFilter ? "outline" : "default"}>
-            <Link href="/incidents">{translate("filters.all")}</Link>
-          </Button>
-          {canManage && options ? (
-            <NewIncidentSheet
-              students={options.students}
-              locations={options.locations}
-            />
-          ) : null}
-        </div>
-      </div>
+      <PageHeader
+        icon={ShieldAlert}
+        title={translate("title")}
+        description={translate("subtitle")}
+        actions={
+          <>
+            <Button
+              asChild
+              variant={statusFilter === "OPEN" ? "default" : "outline"}
+            >
+              <Link href="/incidents?status=OPEN">
+                {translate("filters.open", { count: openCount })}
+              </Link>
+            </Button>
+            <Button
+              asChild
+              variant={statusFilter === "CLOSED" ? "default" : "outline"}
+            >
+              <Link href="/incidents?status=CLOSED">
+                {translate("filters.closed")}
+              </Link>
+            </Button>
+            <Button asChild variant={statusFilter ? "outline" : "default"}>
+              <Link href="/incidents">{translate("filters.all")}</Link>
+            </Button>
+            {canManage && options ? (
+              <NewIncidentSheet
+                students={options.students}
+                locations={options.locations}
+              />
+            ) : null}
+          </>
+        }
+      />
 
-      <Card>
-        <CardHeader>
-          <CardTitle>{translate("bookTitle")}</CardTitle>
-        </CardHeader>
-        <CardContent>
-          {incidents.length === 0 ? (
-            <p className="text-muted-foreground text-sm">
-              {translate("empty")}
-            </p>
-          ) : (
+      <SectionCard title={translate("bookTitle")} flush>
+        {incidents.length === 0 ? (
+          <EmptyState
+            icon="incidents"
+            title={translate("empty")}
+            description=""
+            compact
+          />
+        ) : (
+          <TableFrame embedded>
             <Table>
               <TableHeader>
                 <TableRow>
@@ -137,13 +139,8 @@ export default async function IncidentsPage({
                     <TableCell>{incident.locationName ?? "—"}</TableCell>
                     <TableCell>
                       <Badge
-                        variant={
-                          incident.severity === "SERIOUS"
-                            ? "destructive"
-                            : incident.severity === "MODERATE"
-                              ? "secondary"
-                              : "outline"
-                        }
+                        variant="outline"
+                        className={incidentSeverityTintClass(incident.severity)}
                       >
                         {translate(`severity.${incident.severity}`)}
                       </Badge>
@@ -168,9 +165,9 @@ export default async function IncidentsPage({
                 ))}
               </TableBody>
             </Table>
-          )}
-        </CardContent>
-      </Card>
+          </TableFrame>
+        )}
+      </SectionCard>
     </div>
   );
 }

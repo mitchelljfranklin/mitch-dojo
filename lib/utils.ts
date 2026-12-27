@@ -160,3 +160,18 @@ export function ragProgressClass(score: number | null | undefined): string {
 export function ragIndicatorClass(score: number | null | undefined): string {
   return ragProgressClass(score);
 }
+
+export type IncidentSeverity = "MINOR" | "MODERATE" | "SERIOUS";
+
+// Incident severity is RAG data (higher is worse): serious red, moderate amber,
+// minor green. The base RAG tokens fill the badge tint; the -text tokens keep
+// the label legible.
+export function incidentSeverityTintClass(severity: IncidentSeverity): string {
+  const tone =
+    severity === "SERIOUS"
+      ? "red"
+      : severity === "MODERATE"
+        ? "amber"
+        : "green";
+  return `bg-[var(--rag-${tone})]/10 text-[var(--rag-${tone}-text)]`;
+}
