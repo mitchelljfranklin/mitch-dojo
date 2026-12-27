@@ -25,4 +25,15 @@ describe("estimateReadMinutes", () => {
     ].join("\n");
     expect(estimateReadMinutes(markdown)).toBe(1);
   });
+
+  it("does not count a long code block toward reading time", () => {
+    const codeWords = Array.from({ length: 250 }, () => "identifier").join(" ");
+    const markdown = [
+      "Read the introduction carefully.",
+      "```ts",
+      codeWords,
+      "```",
+    ].join("\n");
+    expect(estimateReadMinutes(markdown)).toBe(1);
+  });
 });

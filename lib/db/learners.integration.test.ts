@@ -18,6 +18,7 @@ import {
   findLearnerAccountByEmail,
   findLearnerInviteByToken,
   getHouseholdLearnerAccess,
+  getLearnerAccountScope,
   getStudentLearnerAccess,
   listAccessibleStudents,
   resolveSsoLearner,
@@ -185,6 +186,62 @@ describe.skipIf(!hasTestDatabase)("learner accounts", () => {
 
     const summary = await getHouseholdLearnerAccess(householdId);
     expect(summary.accounts.map((row) => row.email)).toContain(familyEmail);
+  });
+
+  it("summarises the learner account scope with household names and relationships", async () => {
+    const directAccount = await findLearnerAccountByEmail(studentAEmail);
+    const householdAccount = await findLearnerAccountByEmail(familyEmail);
+    expect(directAccount).not.toBeNull();
+    expect(householdAccount).not.toBeNull();
+
+    const directScope = await getLearnerAccountScope(directAccount!.id);
+    expect(directScope.householdNames).toEqual([]);
+    expect(directScope.students).toEqual([
+      expect.objectContaining({
+        id: studentAId,
+        firstName: "Alice",
+        relationship: "SELF",
+        viaHousehold: false,
+      }),
+    ]);
+
+    const householdScope = await getLearnerAccountScope(householdAccount!.id);
+    expect(householdScope.householdNames).toEqual([`Learner Family ${suffix}`]);
+    expect(householdScope.students).toHaveLength(2);
+    expect(
+      householdScope.students.map((student) => ({
+        id: student.id,
+        relationship: student.relationship,
+        viaHousehold: student.viaHousehold,
+      })),
+    ).toEqual(
+      expect.arrayContaining([
+        { id: studentAId, relationship: "GUARDIAN", viaHousehold: true },
+        { id: studentBId, relationship: "GUARDIAN", viaHousehold: true },
+      ]),
+    );
+
+    // Linking the direct account to the household too must not duplicate the
+    // student; the direct relationship is preserved and viaHousehold is true.
+    await prisma.learnerAccountHousehold.create({
+      data: { accountId: directAccount!.id, householdId },
+    });
+    try {
+      const combined = await getLearnerAccountScope(directAccount!.id);
+      expect(combined.students.filter((s) => s.id === studentAId)).toHaveLength(
+        1,
+      );
+      const alice = combined.students.find((s) => s.id === studentAId);
+      expect(alice).toMatchObject({
+        relationship: "SELF",
+        viaHousehold: true,
+      });
+      expect(combined.students.some((s) => s.id === studentBId)).toBe(true);
+    } finally {
+      await prisma.learnerAccountHousehold.deleteMany({
+        where: { accountId: directAccount!.id, householdId },
+      });
+    }
   });
 
   it("consumes magic-link and reset tokens exactly once", async () => {

@@ -6,6 +6,7 @@ import { createLocation, deleteLocation } from "@/lib/db/locations";
 import { createStudent, deleteStudent } from "@/lib/db/students";
 import {
   getLearnerSchedule,
+  getLearnerScheduleContext,
   getLearnerUpcomingSessions,
   getLearnerWeeklySchedule,
 } from "@/lib/db/schedule";
@@ -215,6 +216,15 @@ describe.skipIf(!hasTestDatabase)("learner schedule derivation", () => {
       "SCHEDULED",
       "CANCELLED",
     ]);
+  });
+
+  it("returns the active student's name, disciplines and locations as schedule context", async () => {
+    expect(await getLearnerScheduleContext(studentId)).toEqual({
+      studentName: `Schedule Member${suffix}`,
+      disciplineNames: [`Schedule Karate ${suffix}`],
+      locationNames: [`Schedule Dojo ${suffix}`],
+    });
+    expect(await getLearnerScheduleContext("missing-student")).toBeNull();
   });
 
   it("returns an empty schedule for a learner with no disciplines", async () => {

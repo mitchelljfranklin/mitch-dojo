@@ -1,7 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { prisma } from "@/lib/prisma";
-import { createLocation, deleteLocation } from "@/lib/db/locations";
 import { createStudent, deleteStudent } from "@/lib/db/students";
 import { createDiscipline, deleteDiscipline } from "@/lib/db/belts";
 import { setSessionAttendance } from "@/lib/db/attendance";
@@ -11,6 +10,7 @@ import {
   deleteBeltRangeEntry,
   deletePromotion,
   getDisciplineProgress,
+  getStudentBeltProgress,
   recordPromotion,
   updateBeltRangeEntry,
 } from "@/lib/db/belts";
@@ -661,6 +661,85 @@ describe.skipIf(!hasTestDatabase)("first-belt trainings credit", () => {
         .delete({ where: { id: purple.id } })
         .catch(() => undefined);
       await deleteStudent(studentId).catch(() => undefined);
+    }
+  });
+});
+
+describe.skipIf(!hasTestDatabase)("student belt progress", () => {
+  it("reports current and next belt progress per enrolled discipline", async () => {
+    const progressDiscipline = await createDiscipline(
+      `Progress Karate ${suffix}`,
+    );
+    const progressWhite = await createBeltRangeEntry(progressDiscipline.id, {
+      name: "White",
+      colorHex: "#FFFFFF",
+      order: 0,
+      requiredTrainings: 0,
+    });
+    await createBeltRangeEntry(progressDiscipline.id, {
+      name: "Yellow",
+      colorHex: "#FFD700",
+      order: 1,
+      requiredTrainings: 4,
+    });
+    const progressStudentId = await createStudent({
+      firstName: "Progress",
+      lastName: `Kid${suffix}`,
+      email: null,
+      phone: null,
+      dateOfBirth: null,
+      emergencyContactName: null,
+      emergencyContactPhone: null,
+      guardianName: null,
+      guardianEmail: null,
+      guardianPhone: null,
+      guardianRelationship: null,
+      medicalMedications: null,
+      medicalConditions: null,
+      medicalInjuries: null,
+      addressLine: null,
+      city: null,
+      state: null,
+      postcode: null,
+      country: null,
+      status: "ACTIVE",
+      notes: null,
+      locationIds: [],
+      primaryLocationId: "",
+      disciplineIds: [progressDiscipline.id],
+    });
+
+    try {
+      await recordPromotion({
+        studentId: progressStudentId,
+        beltRangeEntryId: progressWhite.id,
+        awardedAt: new Date("2026-01-15"),
+        notes: null,
+        awardedById: null,
+      });
+
+      const rows = await getStudentBeltProgress(progressStudentId);
+      const row = rows.find(
+        (entry) => entry.disciplineId === progressDiscipline.id,
+      );
+      expect(row).toBeDefined();
+      expect(row?.disciplineName).toBe(`Progress Karate ${suffix}`);
+      expect(row?.currentBeltName).toBe("White");
+      expect(row?.nextBeltName).toBe("Yellow");
+      expect(row?.requiredTrainings).toBe(4);
+      expect(row?.trainingsTotal).toBe(0);
+      expect(row?.isEligible).toBe(false);
+
+      expect(await getStudentBeltProgress("missing-student")).toEqual([]);
+    } finally {
+      await prisma.studentBelt.deleteMany({
+        where: { studentId: progressStudentId },
+      });
+      await deleteStudent(progressStudentId).catch(() => undefined);
+      await prisma.beltRangeEntry
+        .deleteMany({ where: { disciplineId: progressDiscipline.id } })
+        .catch(() => undefined);
+      await deleteDiscipline(progressDiscipline.id).catch(() => undefined);
     }
   });
 });
