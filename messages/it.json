@@ -292,7 +292,7 @@
     },
     "filters": {
       "search": "Ricerca",
-      "searchPlaceholder": "Nome o e-mail...",
+      "searchPlaceholder": "Nome, email o telefono",
       "status": "Stato",
       "location": "Posizione",
       "sort": "Ordinare",
@@ -302,7 +302,11 @@
       "allLocations": "Tutte le località",
       "statusAria": "Filtra gli studenti per stato",
       "locationAria": "Filtra gli studenti per località",
-      "sortAria": "Ordina gli studenti"
+      "sortAria": "Ordina gli studenti",
+      "discipline": "Disciplina",
+      "allDisciplines": "Tutte le discipline",
+      "disciplineAria": "Filtra studenti per disciplina",
+      "viewAria": "Vista elenco studenti"
     },
     "sort": {
       "name": "Nome (A–Z)",
@@ -346,7 +350,14 @@
       "clear": "Chiaro",
       "statusAria": "Stato da applicare",
       "disciplineAria": "Disciplina da assegnare",
-      "planAria": "Pianifica l'iscrizione"
+      "planAria": "Pianifica l'iscrizione",
+      "allTitle": "Tutti gli studenti",
+      "open": "Apri",
+      "actions": "Azioni",
+      "disciplines": "Discipline",
+      "attendance": "Presenze",
+      "attendanceAria": "Presenze di {name}",
+      "belt": "Cintura"
     },
     "form": {
       "firstName": "Nome di battesimo *",
@@ -502,7 +513,8 @@
         "LATE": "Tardi",
         "EXCUSED": "Scusato",
         "ABSENT": "Assente"
-      }
+      },
+      "attendanceRateLabel": "Presenze ultimi 90 giorni"
     },
     "portalLink": {
       "send": "Invia collegamento al portale",

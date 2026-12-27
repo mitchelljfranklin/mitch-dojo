@@ -6,11 +6,12 @@ import { useState } from "react";
 import { useActionState } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 
-import { Award, CreditCard, RotateCcw, Save } from "lucide-react";
+import { Award, CreditCard, Eye, Pencil, RotateCcw, Save } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import { ProgressBar } from "@/components/progress-bar";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { DataTableColumnHeader } from "@/components/data-table-column-header";
 import { DataTableShell, TableFrame } from "@/components/data-table-shell";
@@ -24,8 +25,9 @@ import {
 } from "@/components/ui/table";
 import { STUDENT_STATUSES, type StudentStatus } from "@/lib/schemas/student";
 import type { StudentSort } from "@/lib/db/students";
+import type { ListView } from "@/lib/view-preference";
 import { updateQueryString } from "@/lib/query-string";
-import { cn } from "@/lib/utils";
+import { cn, ScoreThresholds } from "@/lib/utils";
 import {
   bulkAssignDisciplinesAction,
   bulkEnrollAction,
@@ -44,7 +46,41 @@ type StudentRow = {
   locationCount: number;
   joinedAt: Date | string;
   photoKey: string | null;
+  disciplineNames: string[];
+  beltName: string | null;
+  beltColorHex: string | null;
+  attendanceRate: number | null;
 };
+
+function StudentAvatar({
+  student,
+  size = "sm",
+}: {
+  student: StudentRow;
+  size?: "sm" | "md";
+}) {
+  const dimension = size === "md" ? "size-10" : "size-8";
+  if (student.photoKey) {
+    return (
+      <img
+        src={`/api/students/${student.id}/photo?v=${student.photoKey}`}
+        alt=""
+        className={cn(dimension, "shrink-0 rounded-full object-cover")}
+      />
+    );
+  }
+  return (
+    <span
+      className={cn(
+        "bg-muted text-muted-foreground grid shrink-0 place-items-center rounded-full text-xs font-medium",
+        dimension,
+      )}
+    >
+      {student.firstName.charAt(0)}
+      {student.lastName.charAt(0)}
+    </span>
+  );
+}
 
 type BulkOption = { id: string; name: string };
 
@@ -61,6 +97,9 @@ type StudentsTableProps = {
   pageSize: number;
   totalCount: number;
   sort: StudentSort;
+  view: ListView;
+  statusCounts: Record<StudentStatus, number>;
+  showAttendance: boolean;
   canEdit: boolean;
   canBill: boolean;
   disciplines: BulkOption[];
@@ -73,6 +112,9 @@ export function StudentsTable({
   pageSize,
   totalCount,
   sort,
+  view,
+  statusCounts,
+  showAttendance,
   canEdit,
   canBill,
   disciplines,
@@ -82,6 +124,7 @@ export function StudentsTable({
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const translate = useTranslations("Students");
+  const translateCommon = useTranslations("Common");
   const formatter = useFormatter();
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [statusState, statusAction, statusPending] = useActionState<
@@ -158,92 +201,42 @@ export function StudentsTable({
   return (
     <div className="relative">
       <DataTableShell
-        footer={
-          <p className="text-muted-foreground text-xs">
-            {translate("table.showing", { start, end, total: totalCount })}
-          </p>
+        title={translate("table.allTitle")}
+        description={translate("table.showing", {
+          start,
+          end,
+          total: totalCount,
+        })}
+        actions={
+          <div className="flex flex-wrap items-center gap-1.5">
+            {STUDENT_STATUSES.filter((status) => statusCounts[status] > 0).map(
+              (status) => (
+                <Badge
+                  key={status}
+                  variant="secondary"
+                  className={cn("text-xs", STATUS_CLASSES[status])}
+                >
+                  {translate(`status.${status}`)} {statusCounts[status]}
+                </Badge>
+              ),
+            )}
+          </div>
         }
       >
-        <TableFrame embedded>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                {canEdit ? (
-                  <TableHead className="w-10">
-                    <Checkbox
-                      aria-label={translate("table.selectAll")}
-                      checked={allPageSelected}
-                      onCheckedChange={toggleAll}
-                    />
-                  </TableHead>
-                ) : null}
-                <DataTableColumnHeader
-                  column="name"
-                  label={translate("table.student")}
-                  sortKey={
-                    sort === "name" || sort === "name-desc" ? "name" : null
-                  }
-                  sortDirection={
-                    sort === "name-desc"
-                      ? "desc"
-                      : sort === "name"
-                        ? "asc"
-                        : null
-                  }
-                  onSort={handleSort}
-                />
-                <TableHead>{translate("table.status")}</TableHead>
-                <TableHead className="hidden md:table-cell">
-                  {translate("table.homeDojo")}
-                </TableHead>
-                <DataTableColumnHeader
-                  column="joined"
-                  label={translate("table.joined")}
-                  sortKey={
-                    sort === "newest" || sort === "oldest" ? "joined" : null
-                  }
-                  sortDirection={
-                    sort === "oldest"
-                      ? "asc"
-                      : sort === "newest"
-                        ? "desc"
-                        : null
-                  }
-                  onSort={handleSort}
-                />
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {students.map((student) => (
-                <TableRow key={student.id}>
-                  {canEdit ? (
-                    <TableCell>
-                      <Checkbox
-                        aria-label={translate("table.select", {
-                          name: `${student.firstName} ${student.lastName}`,
-                        })}
-                        checked={selectedIds.has(student.id)}
-                        onCheckedChange={() => toggleOne(student.id)}
-                      />
-                    </TableCell>
-                  ) : null}
-                  <TableCell>
+        {view === "cards" ? (
+          <div className="grid gap-4 p-4 sm:grid-cols-2 xl:grid-cols-3">
+            {students.map((student) => (
+              <div
+                key={student.id}
+                className="border-border/60 flex h-full flex-col gap-4 rounded-lg border p-4"
+              >
+                <div className="flex h-full flex-col gap-4">
+                  <div className="flex min-w-0 items-start justify-between gap-2">
                     <Link
                       href={`/students/${student.id}`}
-                      className="focus-visible:ring-ring flex items-center gap-3 rounded-md hover:underline focus-visible:ring-2 focus-visible:outline-none"
+                      className="focus-visible:ring-ring flex min-w-0 items-center gap-3 rounded-md outline-none focus-visible:ring-2"
                     >
-                      {student.photoKey ? (
-                        <img
-                          src={`/api/students/${student.id}/photo?v=${student.photoKey}`}
-                          alt=""
-                          className="size-8 shrink-0 rounded-full object-cover"
-                        />
-                      ) : (
-                        <span className="bg-muted text-muted-foreground size-8 shrink-0 rounded-full text-center text-xs leading-8">
-                          {student.firstName.charAt(0)}
-                          {student.lastName.charAt(0)}
-                        </span>
-                      )}
+                      <StudentAvatar student={student} size="md" />
                       <span className="flex min-w-0 flex-col">
                         <span
                           className="truncate text-sm font-medium"
@@ -261,41 +254,295 @@ export function StudentsTable({
                         ) : null}
                       </span>
                     </Link>
-                  </TableCell>
-                  <TableCell>
                     <Badge
                       variant="secondary"
-                      className={cn("text-xs", STATUS_CLASSES[student.status])}
+                      className={cn(
+                        "shrink-0 text-xs",
+                        STATUS_CLASSES[student.status],
+                      )}
                     >
                       {translate(`status.${student.status}`)}
                     </Badge>
-                  </TableCell>
-                  <TableCell className="hidden text-sm md:table-cell">
-                    {student.primaryLocationName ?? "—"}
-                    {student.locationCount > 1 ? (
-                      <span className="text-muted-foreground">
-                        {" "}
-                        {translate("table.more", {
-                          count: student.locationCount - 1,
+                  </div>
+                  <dl className="flex flex-col gap-2 text-sm">
+                    <div className="flex items-center justify-between gap-2">
+                      <dt className="text-muted-foreground">
+                        {translate("table.homeDojo")}
+                      </dt>
+                      <dd className="text-end">
+                        {student.primaryLocationName ?? "—"}
+                        {student.locationCount > 1 ? (
+                          <span className="text-muted-foreground">
+                            {" "}
+                            {translate("table.more", {
+                              count: student.locationCount - 1,
+                            })}
+                          </span>
+                        ) : null}
+                      </dd>
+                    </div>
+                    <div className="flex items-center justify-between gap-2">
+                      <dt className="text-muted-foreground">
+                        {translate("table.joined")}
+                      </dt>
+                      <dd className="text-muted-foreground tabular-nums">
+                        {formatter.dateTime(new Date(student.joinedAt), {
+                          day: "2-digit",
+                          month: "short",
+                          year: "numeric",
                         })}
-                      </span>
+                      </dd>
+                    </div>
+                  </dl>
+                  <div className="mt-auto flex flex-wrap items-center gap-2">
+                    <Button asChild size="sm" variant="outline">
+                      <Link
+                        href={`/students/${student.id}`}
+                        aria-label={`${translate("table.open")} ${student.firstName} ${student.lastName}`}
+                      >
+                        <Eye aria-hidden="true" className="size-4" />
+                        {translate("table.open")}
+                      </Link>
+                    </Button>
+                    {canEdit ? (
+                      <Button asChild size="sm" variant="ghost">
+                        <Link
+                          href={`/students/${student.id}/edit`}
+                          aria-label={`${translateCommon("edit")} ${student.firstName} ${student.lastName}`}
+                        >
+                          <Pencil aria-hidden="true" className="size-4" />
+                          {translateCommon("edit")}
+                        </Link>
+                      </Button>
                     ) : null}
-                  </TableCell>
-                  <TableCell className="text-muted-foreground text-sm tabular-nums">
-                    {formatter.dateTime(new Date(student.joinedAt), {
-                      day: "2-digit",
-                      month: "short",
-                      year: "numeric",
-                    })}
-                  </TableCell>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <TableFrame embedded>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  {canEdit ? (
+                    <TableHead className="w-10">
+                      <Checkbox
+                        aria-label={translate("table.selectAll")}
+                        checked={allPageSelected}
+                        onCheckedChange={toggleAll}
+                      />
+                    </TableHead>
+                  ) : null}
+                  <DataTableColumnHeader
+                    column="name"
+                    label={translate("table.student")}
+                    sortKey={
+                      sort === "name" || sort === "name-desc" ? "name" : null
+                    }
+                    sortDirection={
+                      sort === "name-desc"
+                        ? "desc"
+                        : sort === "name"
+                          ? "asc"
+                          : null
+                    }
+                    onSort={handleSort}
+                  />
+                  <TableHead>{translate("table.status")}</TableHead>
+                  <TableHead className="hidden lg:table-cell">
+                    {translate("table.disciplines")}
+                  </TableHead>
+                  <TableHead className="hidden md:table-cell">
+                    {translate("table.homeDojo")}
+                  </TableHead>
+                  {showAttendance ? (
+                    <TableHead className="hidden lg:table-cell">
+                      {translate("table.attendance")}
+                    </TableHead>
+                  ) : null}
+                  <TableHead className="hidden md:table-cell">
+                    {translate("table.belt")}
+                  </TableHead>
+                  <DataTableColumnHeader
+                    column="joined"
+                    label={translate("table.joined")}
+                    sortKey={
+                      sort === "newest" || sort === "oldest" ? "joined" : null
+                    }
+                    sortDirection={
+                      sort === "oldest"
+                        ? "asc"
+                        : sort === "newest"
+                          ? "desc"
+                          : null
+                    }
+                    onSort={handleSort}
+                    className="hidden xl:table-cell"
+                  />
+                  {canEdit ? (
+                    <TableHead>
+                      <span className="sr-only">
+                        {translate("table.actions")}
+                      </span>
+                    </TableHead>
+                  ) : null}
                 </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </TableFrame>
+              </TableHeader>
+              <TableBody>
+                {students.map((student) => (
+                  <TableRow key={student.id}>
+                    {canEdit ? (
+                      <TableCell>
+                        <Checkbox
+                          aria-label={translate("table.select", {
+                            name: `${student.firstName} ${student.lastName}`,
+                          })}
+                          checked={selectedIds.has(student.id)}
+                          onCheckedChange={() => toggleOne(student.id)}
+                        />
+                      </TableCell>
+                    ) : null}
+                    <TableCell>
+                      <Link
+                        href={`/students/${student.id}`}
+                        className="focus-visible:ring-ring flex items-center gap-3 rounded-md hover:underline focus-visible:ring-2 focus-visible:outline-none"
+                      >
+                        <StudentAvatar student={student} />
+                        <span className="flex min-w-0 flex-col">
+                          <span
+                            className="truncate text-sm font-medium"
+                            dir="auto"
+                          >
+                            {student.firstName} {student.lastName}
+                          </span>
+                          {student.email ? (
+                            <span
+                              className="text-muted-foreground truncate text-xs"
+                              dir="auto"
+                            >
+                              {student.email}
+                            </span>
+                          ) : null}
+                        </span>
+                      </Link>
+                    </TableCell>
+                    <TableCell>
+                      <Badge
+                        variant="secondary"
+                        className={cn(
+                          "text-xs",
+                          STATUS_CLASSES[student.status],
+                        )}
+                      >
+                        {translate(`status.${student.status}`)}
+                      </Badge>
+                    </TableCell>
+                    <TableCell className="hidden text-sm lg:table-cell">
+                      {student.disciplineNames.length > 0 ? (
+                        <span className="flex flex-wrap gap-1">
+                          {student.disciplineNames.map((name) => (
+                            <Badge
+                              key={name}
+                              variant="outline"
+                              className="text-xs"
+                              dir="auto"
+                            >
+                              {name}
+                            </Badge>
+                          ))}
+                        </span>
+                      ) : (
+                        "—"
+                      )}
+                    </TableCell>
+                    <TableCell className="hidden text-sm md:table-cell">
+                      {student.primaryLocationName ?? "—"}
+                      {student.locationCount > 1 ? (
+                        <span className="text-muted-foreground">
+                          {" "}
+                          {translate("table.more", {
+                            count: student.locationCount - 1,
+                          })}
+                        </span>
+                      ) : null}
+                    </TableCell>
+                    {showAttendance ? (
+                      <TableCell className="hidden lg:table-cell">
+                        {student.attendanceRate !== null ? (
+                          <div className="flex min-w-24 items-center gap-2">
+                            <div className="flex-1">
+                              <ProgressBar
+                                value={student.attendanceRate}
+                                label={translate("table.attendanceAria", {
+                                  name: `${student.firstName} ${student.lastName}`,
+                                })}
+                                tone={
+                                  student.attendanceRate >=
+                                  ScoreThresholds.green * 100
+                                    ? "rag-green"
+                                    : student.attendanceRate >=
+                                        ScoreThresholds.amber * 100
+                                      ? "rag-amber"
+                                      : "rag-red"
+                                }
+                              />
+                            </div>
+                            <span className="text-muted-foreground w-9 text-end text-xs tabular-nums">
+                              {student.attendanceRate}%
+                            </span>
+                          </div>
+                        ) : (
+                          <span className="text-muted-foreground text-xs">
+                            —
+                          </span>
+                        )}
+                      </TableCell>
+                    ) : null}
+                    <TableCell className="hidden md:table-cell">
+                      {student.beltName ? (
+                        <span className="inline-flex items-center gap-1.5 text-sm">
+                          {student.beltColorHex ? (
+                            <span
+                              aria-hidden="true"
+                              className="border-border size-3 shrink-0 rounded-full border"
+                              style={{ backgroundColor: student.beltColorHex }}
+                            />
+                          ) : null}
+                          <span dir="auto">{student.beltName}</span>
+                        </span>
+                      ) : (
+                        <span className="text-muted-foreground text-xs">—</span>
+                      )}
+                    </TableCell>
+                    <TableCell className="text-muted-foreground hidden text-sm tabular-nums xl:table-cell">
+                      {formatter.dateTime(new Date(student.joinedAt), {
+                        day: "2-digit",
+                        month: "short",
+                        year: "numeric",
+                      })}
+                    </TableCell>
+                    {canEdit ? (
+                      <TableCell className="text-end">
+                        <Button asChild size="sm" variant="ghost">
+                          <Link
+                            href={`/students/${student.id}/edit`}
+                            aria-label={`${translateCommon("edit")} ${student.firstName} ${student.lastName}`}
+                          >
+                            <Pencil aria-hidden="true" className="size-4" />
+                          </Link>
+                        </Button>
+                      </TableCell>
+                    ) : null}
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </TableFrame>
+        )}
       </DataTableShell>
 
-      {canEdit && selectedCount > 0 ? (
+      {canEdit && view === "rows" && selectedCount > 0 ? (
         <div className="bg-background fixed inset-x-0 bottom-0 z-40 border-t shadow-lg">
           <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-3 px-4 py-3">
             <span className="text-sm font-medium">

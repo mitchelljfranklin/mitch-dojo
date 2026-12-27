@@ -292,7 +292,7 @@
     },
     "filters": {
       "search": "Procurar",
-      "searchPlaceholder": "Nome ou e-mail…",
+      "searchPlaceholder": "Nome, e-mail ou telefone",
       "status": "Status",
       "location": "Localização",
       "sort": "Organizar",
@@ -302,7 +302,11 @@
       "allLocations": "Todos os locais",
       "statusAria": "Filtrar alunos por status",
       "locationAria": "Filtrar alunos por localização",
-      "sortAria": "Classificar alunos"
+      "sortAria": "Classificar alunos",
+      "discipline": "Disciplina",
+      "allDisciplines": "Todas as disciplinas",
+      "disciplineAria": "Filtrar alunos por disciplina",
+      "viewAria": "Visualização da lista de alunos"
     },
     "sort": {
       "name": "Nome (A – Z)",
@@ -346,7 +350,14 @@
       "clear": "Claro",
       "statusAria": "Status para aplicar",
       "disciplineAria": "Disciplina para atribuir",
-      "planAria": "Planeje se inscrever"
+      "planAria": "Planeje se inscrever",
+      "allTitle": "Todos os alunos",
+      "open": "Abrir",
+      "actions": "Ações",
+      "disciplines": "Disciplinas",
+      "attendance": "Presença",
+      "attendanceAria": "Presença de {name}",
+      "belt": "Faixa"
     },
     "form": {
       "firstName": "Primeiro nome *",
@@ -502,7 +513,8 @@
         "LATE": "Tarde",
         "EXCUSED": "Desculpado",
         "ABSENT": "Ausente"
-      }
+      },
+      "attendanceRateLabel": "Frequência de 90 dias"
     },
     "portalLink": {
       "send": "Enviar link do portal",

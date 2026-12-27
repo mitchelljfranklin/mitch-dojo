@@ -292,7 +292,7 @@
     },
     "filters": {
       "search": "搜索",
-      "searchPlaceholder": "姓名或电子邮件...",
+      "searchPlaceholder": "姓名、邮箱或电话",
       "status": "地位",
       "location": "地点",
       "sort": "种类",
@@ -302,7 +302,11 @@
       "allLocations": "所有地点",
       "statusAria": "按状态过滤学生",
       "locationAria": "按地点过滤学生",
-      "sortAria": "对学生进行排序"
+      "sortAria": "对学生进行排序",
+      "discipline": "专业",
+      "allDisciplines": "所有专业",
+      "disciplineAria": "按专业筛选学员",
+      "viewAria": "学员列表视图"
     },
     "sort": {
       "name": "姓名（A-Z）",
@@ -346,7 +350,14 @@
       "clear": "清除",
       "statusAria": "申请状态",
       "disciplineAria": "纪律分配",
-      "planAria": "计划报名"
+      "planAria": "计划报名",
+      "allTitle": "所有学员",
+      "open": "打开",
+      "actions": "操作",
+      "disciplines": "专业",
+      "attendance": "出勤",
+      "attendanceAria": "{name} 的出勤",
+      "belt": "腰带"
     },
     "form": {
       "firstName": "名 *",
@@ -502,7 +513,8 @@
         "LATE": "晚的",
         "EXCUSED": "原谅",
         "ABSENT": "缺席的"
-      }
+      },
+      "attendanceRateLabel": "90 天出勤率"
     },
     "portalLink": {
       "send": "发送门户链接",

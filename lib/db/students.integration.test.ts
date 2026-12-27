@@ -8,6 +8,7 @@ import {
   deleteStudent,
   exportAllStudents,
   getStudent,
+  getStudentStatusCounts,
   listStudents,
   setStudentLocations,
   updateStudent,
@@ -310,6 +311,48 @@ describe.skipIf(!hasTestDatabase)("students data layer", () => {
     await deleteStudent(activeId);
     await deleteStudent(inactiveId);
     expect(await countActiveStudentsJoinedThisMonth()).toBe(before);
+  });
+
+  it("counts students by status", async () => {
+    const before = await getStudentStatusCounts();
+    const studentId = await createStudent({
+      firstName: "Status",
+      lastName: `Count${suffix}`,
+      email: null,
+      phone: null,
+      dateOfBirth: null,
+      emergencyContactName: null,
+      emergencyContactPhone: null,
+      guardianName: null,
+      guardianEmail: null,
+      guardianPhone: null,
+      guardianRelationship: null,
+      medicalMedications: null,
+      medicalConditions: null,
+      medicalInjuries: null,
+      addressLine: null,
+      city: null,
+      state: null,
+      postcode: null,
+      country: null,
+      status: "TRIAL",
+      notes: null,
+      locationIds: [mainDojoId],
+      primaryLocationId: mainDojoId,
+      disciplineIds: [],
+    });
+
+    const after = await getStudentStatusCounts();
+    expect(Object.keys(after).sort()).toEqual([
+      "ACTIVE",
+      "ALUMNI",
+      "INACTIVE",
+      "TRIAL",
+    ]);
+    expect(after.TRIAL).toBe(before.TRIAL + 1);
+    expect(after.ACTIVE).toBe(before.ACTIVE);
+    await deleteStudent(studentId);
+    expect(await getStudentStatusCounts()).toEqual(before);
   });
 
   it("filters by status", async () => {

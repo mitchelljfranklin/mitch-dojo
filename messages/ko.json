@@ -292,7 +292,7 @@
     },
     "filters": {
       "search": "찾다",
-      "searchPlaceholder": "이름이나 이메일…",
+      "searchPlaceholder": "이름, 이메일 또는 전화번호",
       "status": "상태",
       "location": "위치",
       "sort": "종류",
@@ -302,7 +302,11 @@
       "allLocations": "모든 위치",
       "statusAria": "상태별로 학생 필터링",
       "locationAria": "위치별로 학생 필터링",
-      "sortAria": "학생 정렬"
+      "sortAria": "학생 정렬",
+      "discipline": "종목",
+      "allDisciplines": "모든 종목",
+      "disciplineAria": "종목별 학생 필터",
+      "viewAria": "학생 목록 보기"
     },
     "sort": {
       "name": "이름(A~Z)",
@@ -346,7 +350,14 @@
       "clear": "분명한",
       "statusAria": "신청현황",
       "disciplineAria": "할당할 징계",
-      "planAria": "등록할 계획"
+      "planAria": "등록할 계획",
+      "allTitle": "모든 학생",
+      "open": "열기",
+      "actions": "작업",
+      "disciplines": "종목",
+      "attendance": "출석",
+      "attendanceAria": "{name}의 출석",
+      "belt": "띠"
     },
     "form": {
       "firstName": "이름 *",
@@ -502,7 +513,8 @@
         "LATE": "늦은",
         "EXCUSED": "실례",
         "ABSENT": "결석한"
-      }
+      },
+      "attendanceRateLabel": "90일 출석률"
     },
     "portalLink": {
       "send": "포털 링크 보내기",

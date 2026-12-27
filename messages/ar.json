@@ -292,7 +292,7 @@
     },
     "filters": {
       "search": "يبحث",
-      "searchPlaceholder": "الاسم أو البريد الإلكتروني…",
+      "searchPlaceholder": "الاسم أو البريد أو الهاتف",
       "status": "حالة",
       "location": "موقع",
       "sort": "نوع",
@@ -302,7 +302,11 @@
       "allLocations": "جميع المواقع",
       "statusAria": "تصفية الطلاب حسب الحالة",
       "locationAria": "تصفية الطلاب حسب الموقع",
-      "sortAria": "فرز الطلاب"
+      "sortAria": "فرز الطلاب",
+      "discipline": "التخصص",
+      "allDisciplines": "جميع التخصصات",
+      "disciplineAria": "تصفية الطلاب حسب التخصص",
+      "viewAria": "عرض قائمة الطلاب"
     },
     "sort": {
       "name": "الاسم (أ–ي)",
@@ -346,7 +350,14 @@
       "clear": "واضح",
       "statusAria": "الحالة للتقديم",
       "disciplineAria": "الانضباط للتعيين",
-      "planAria": "خطة للتسجيل"
+      "planAria": "خطة للتسجيل",
+      "allTitle": "جميع الطلاب",
+      "open": "فتح",
+      "actions": "الإجراءات",
+      "disciplines": "التخصصات",
+      "attendance": "الحضور",
+      "attendanceAria": "حضور {name}",
+      "belt": "الحزام"
     },
     "form": {
       "firstName": "الاسم الأول *",
@@ -502,7 +513,8 @@
         "LATE": "متأخر",
         "EXCUSED": "معذرة",
         "ABSENT": "غائب"
-      }
+      },
+      "attendanceRateLabel": "معدل الحضور خلال 90 يوماً"
     },
     "portalLink": {
       "send": "إرسال رابط البوابة",

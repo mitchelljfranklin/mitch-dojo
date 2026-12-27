@@ -292,7 +292,7 @@
     },
     "filters": {
       "search": "Search",
-      "searchPlaceholder": "Name or email…",
+      "searchPlaceholder": "Name, email or phone",
       "status": "Status",
       "location": "Location",
       "sort": "Sort",
@@ -302,7 +302,11 @@
       "allLocations": "All locations",
       "statusAria": "Filter students by status",
       "locationAria": "Filter students by location",
-      "sortAria": "Sort students"
+      "sortAria": "Sort students",
+      "discipline": "Discipline",
+      "allDisciplines": "All disciplines",
+      "disciplineAria": "Filter students by discipline",
+      "viewAria": "Student list view"
     },
     "sort": {
       "name": "Name (A–Z)",
@@ -346,7 +350,14 @@
       "clear": "Clear",
       "statusAria": "Status to apply",
       "disciplineAria": "Discipline to assign",
-      "planAria": "Plan to enroll"
+      "planAria": "Plan to enroll",
+      "allTitle": "All students",
+      "open": "Open",
+      "actions": "Actions",
+      "disciplines": "Disciplines",
+      "attendance": "Attendance",
+      "attendanceAria": "Attendance for {name}",
+      "belt": "Belt"
     },
     "form": {
       "firstName": "First name *",
@@ -502,7 +513,8 @@
         "LATE": "Late",
         "EXCUSED": "Excused",
         "ABSENT": "Absent"
-      }
+      },
+      "attendanceRateLabel": "90-day attendance rate"
     },
     "portalLink": {
       "send": "Send portal link",

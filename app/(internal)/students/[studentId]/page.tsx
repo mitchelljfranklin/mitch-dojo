@@ -15,6 +15,7 @@ import { Button } from "@/components/ui/button";
 import { Link as UiLink } from "@/components/ui/link";
 import { PageHeader } from "@/components/page-header";
 import { SectionCard } from "@/components/section-card";
+import { ScoreRing } from "@/components/score-ring";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { FlashToast } from "@/components/flash-toast";
@@ -98,7 +99,9 @@ function DetailRow({ label, value }: { label: string; value: string | null }) {
   return (
     <div className="flex items-center justify-between gap-4 text-sm">
       <span className="text-muted-foreground">{label}</span>
-      <span className="text-end">{value}</span>
+      <span className="text-end" dir="auto">
+        {value}
+      </span>
     </div>
   );
 }
@@ -356,8 +359,154 @@ export default async function StudentDetailPage({
         }
       />
 
-      <div className="grid gap-4 lg:grid-cols-3">
-        <div className="flex flex-col gap-4 lg:col-span-2">
+      <div className="grid gap-4 lg:grid-cols-3 lg:items-start">
+        <div className="flex min-w-0 flex-col gap-4 lg:col-span-2">
+          <SectionCard
+            title={translateDetail("profile")}
+            description={translate("form.editDescription")}
+            actions={
+              canEdit ? (
+                <Button asChild size="sm" variant="outline">
+                  <Link href={`/students/${student.id}/edit`}>
+                    <Pencil aria-hidden="true" className="size-4" />
+                    {translateDetail("edit")}
+                  </Link>
+                </Button>
+              ) : undefined
+            }
+          >
+            <div className="flex flex-col gap-2">
+              <DetailRow
+                label={translateDetail("email")}
+                value={student.email}
+              />
+              <DetailRow
+                label={translateDetail("phone")}
+                value={student.phone}
+              />
+              <DetailRow
+                label={translateDetail("address")}
+                value={
+                  [
+                    student.addressLine,
+                    student.city,
+                    student.state,
+                    student.postcode,
+                    student.country ? countryName(student.country, locale) : "",
+                  ]
+                    .filter((part) => part && part.length > 0)
+                    .join(", ") || null
+                }
+              />
+              <DetailRow
+                label={translateDetail("dateOfBirth")}
+                value={
+                  student.dateOfBirth
+                    ? formatter.dateTime(student.dateOfBirth, {
+                        day: "2-digit",
+                        month: "short",
+                        year: "numeric",
+                        timeZone: "UTC",
+                      })
+                    : null
+                }
+              />
+              <div className="mt-2" />
+              <DetailRow
+                label={translateDetail("guardian")}
+                value={
+                  student.guardianName
+                    ? [
+                        student.guardianRelationship,
+                        student.guardianName,
+                        student.guardianPhone ?? student.guardianEmail ?? "",
+                      ]
+                        .filter(Boolean)
+                        .join(" · ")
+                    : null
+                }
+              />
+              <DetailRow
+                label={translateDetail("emergency")}
+                value={
+                  student.emergencyContactName
+                    ? [
+                        student.emergencyContactName,
+                        student.emergencyContactPhone ?? "",
+                      ]
+                        .filter(Boolean)
+                        .join(" · ")
+                    : null
+                }
+              />
+            </div>
+          </SectionCard>
+
+          {recentAttendance.length > 0 || canMarkAttendance ? (
+            <SectionCard
+              title={translateDetail("attendanceTitle")}
+              description={translateDetail("attendanceDescription", {
+                count: recentAttendance.length,
+              })}
+              actions={
+                <PastAttendanceSheet
+                  studentId={student.id}
+                  studentName={fullName}
+                  courses={backfillCourses.map((course) => ({
+                    id: course.id,
+                    name: course.name,
+                    locationName: course.locationName,
+                    isActive: course.isActive,
+                  }))}
+                  canMark={canMarkAttendance}
+                />
+              }
+            >
+              <div className="flex flex-col gap-4">
+                {attendanceRate !== null ? (
+                  <div className="flex items-center gap-4 rounded-md border p-3">
+                    <ScoreRing
+                      score={attendanceRate / 100}
+                      ariaLabel={translateDetail("attendanceRate", {
+                        rate: percent(attendanceRate),
+                      })}
+                    />
+                    <span className="text-sm font-medium tabular-nums">
+                      {translateDetail("attendanceRateLabel")}
+                    </span>
+                  </div>
+                ) : null}
+                <div className="flex flex-col gap-2">
+                  {recentAttendance.map((row) => (
+                    <div
+                      key={row.sessionId}
+                      className="flex flex-wrap items-center justify-between gap-2 rounded-md border p-2 text-sm"
+                    >
+                      <div className="flex min-w-0 flex-col">
+                        <span dir="auto">{row.courseName}</span>
+                        <span
+                          className="text-muted-foreground text-xs"
+                          dir="auto"
+                        >
+                          {formatDay(row.date)} · {row.locationName}
+                        </span>
+                      </div>
+                      <Badge
+                        variant="secondary"
+                        className={cn(
+                          "text-xs",
+                          ATTENDANCE_STATUS_CLASSES[row.status],
+                        )}
+                      >
+                        {translateDetail(`attendanceStatus.${row.status}`)}
+                      </Badge>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </SectionCard>
+          ) : null}
+
           <SectionCard
             title={translateDetail("agreementsTitle")}
             description={translateDetail("agreementsDescription")}
@@ -486,6 +635,37 @@ export default async function StudentDetailPage({
                 )}
               </div>
             </SectionCard>
+          ) : null}
+
+          {student.notes ? (
+            <SectionCard title={translateDetail("notesTitle")}>
+              <p className="text-sm whitespace-pre-wrap" dir="auto">
+                {student.notes}
+              </p>
+            </SectionCard>
+          ) : null}
+
+          {canEdit ? (
+            <StudentAttachments
+              studentId={student.id}
+              attachments={attachments.map((attachment) => ({
+                id: attachment.id,
+                displayName: attachment.displayName ?? attachment.fileName,
+                fileName: attachment.fileName,
+                sizeBytes: attachment.sizeBytes,
+                createdAt: attachment.createdAt,
+              }))}
+            />
+          ) : null}
+        </div>
+
+        <aside className="flex min-w-0 flex-col gap-4">
+          {learnerAccess ? (
+            <LearnerAccessCard
+              access={learnerAccess}
+              canManage={canManageLearning}
+              canInvite={canInviteToLearning}
+            />
           ) : null}
 
           {membershipsEnabled ? (
@@ -697,24 +877,6 @@ export default async function StudentDetailPage({
             </SectionCard>
           ) : null}
 
-          {canEdit ? (
-            <StudentAttachments
-              studentId={student.id}
-              attachments={attachments.map((attachment) => ({
-                id: attachment.id,
-                displayName: attachment.displayName ?? attachment.fileName,
-                fileName: attachment.fileName,
-                sizeBytes: attachment.sizeBytes,
-                createdAt: attachment.createdAt,
-              }))}
-            />
-          ) : null}
-
-          {student.notes ? (
-            <SectionCard title={translateDetail("notesTitle")}>
-              <p className="text-sm whitespace-pre-wrap">{student.notes}</p>
-            </SectionCard>
-          ) : null}
           {beltHistory.length > 0 ? (
             <SectionCard
               title={translateDetail("beltTitle")}
@@ -732,7 +894,7 @@ export default async function StudentDetailPage({
                         className="border-border h-3 w-6 shrink-0 rounded-full border"
                         style={{ backgroundColor: record.colorHex }}
                       />
-                      <span className="text-sm font-medium">
+                      <span className="text-sm font-medium" dir="auto">
                         {record.beltName}
                       </span>
                       <span className="text-muted-foreground truncate text-xs">
@@ -743,7 +905,10 @@ export default async function StudentDetailPage({
                     </div>
                     <div className="flex items-center gap-2">
                       {record.notes ? (
-                        <span className="text-muted-foreground max-w-64 truncate text-xs">
+                        <span
+                          className="text-muted-foreground max-w-64 truncate text-xs"
+                          dir="auto"
+                        >
                           {record.notes}
                         </span>
                       ) : null}
@@ -788,159 +953,6 @@ export default async function StudentDetailPage({
               </div>
             </SectionCard>
           ) : null}
-          {recentAttendance.length > 0 || canMarkAttendance ? (
-            <SectionCard
-              title={translateDetail("attendanceTitle")}
-              description={
-                <>
-                  {translateDetail("attendanceDescription", {
-                    count: recentAttendance.length,
-                  })}
-                  {attendanceRate !== null
-                    ? ` ${translateDetail("attendanceRate", {
-                        rate: percent(attendanceRate),
-                      })}`
-                    : ""}
-                </>
-              }
-              actions={
-                <PastAttendanceSheet
-                  studentId={student.id}
-                  studentName={fullName}
-                  courses={backfillCourses.map((course) => ({
-                    id: course.id,
-                    name: course.name,
-                    locationName: course.locationName,
-                    isActive: course.isActive,
-                  }))}
-                  canMark={canMarkAttendance}
-                />
-              }
-            >
-              <div className="flex flex-col gap-2">
-                {recentAttendance.map((row) => (
-                  <div
-                    key={row.sessionId}
-                    className="flex flex-wrap items-center justify-between gap-2 rounded-md border p-2 text-sm"
-                  >
-                    <div className="flex min-w-0 flex-col">
-                      <span>{row.courseName}</span>
-                      <span className="text-muted-foreground text-xs">
-                        {formatDay(row.date)} · {row.locationName}
-                      </span>
-                    </div>
-                    <Badge
-                      variant="secondary"
-                      className={cn(
-                        "text-xs",
-                        ATTENDANCE_STATUS_CLASSES[row.status],
-                      )}
-                    >
-                      {translateDetail(`attendanceStatus.${row.status}`)}
-                    </Badge>
-                  </div>
-                ))}
-              </div>
-            </SectionCard>
-          ) : null}
-        </div>
-
-        <div className="order-first flex flex-col gap-4 lg:order-last">
-          {learnerAccess ? (
-            <LearnerAccessCard
-              access={learnerAccess}
-              canManage={canManageLearning}
-              canInvite={canInviteToLearning}
-            />
-          ) : null}
-
-          <SectionCard title={translateDetail("profile")}>
-            <div className="flex flex-col gap-2">
-              <DetailRow
-                label={translateDetail("email")}
-                value={student.email}
-              />
-              <DetailRow
-                label={translateDetail("phone")}
-                value={student.phone}
-              />
-              <DetailRow
-                label={translateDetail("address")}
-                value={
-                  [
-                    student.addressLine,
-                    student.city,
-                    student.state,
-                    student.postcode,
-                    student.country ? countryName(student.country, locale) : "",
-                  ]
-                    .filter((part) => part && part.length > 0)
-                    .join(", ") || null
-                }
-              />
-              <DetailRow
-                label={translateDetail("dateOfBirth")}
-                value={
-                  student.dateOfBirth
-                    ? student.dateOfBirth.toISOString().slice(0, 10)
-                    : null
-                }
-              />
-              <div className="mt-2" />
-              <DetailRow
-                label={translateDetail("guardian")}
-                value={
-                  student.guardianName
-                    ? [
-                        student.guardianRelationship,
-                        student.guardianName,
-                        student.guardianPhone ?? student.guardianEmail ?? "",
-                      ]
-                        .filter(Boolean)
-                        .join(" · ")
-                    : null
-                }
-              />
-              <DetailRow
-                label={translateDetail("emergency")}
-                value={
-                  student.emergencyContactName
-                    ? [
-                        student.emergencyContactName,
-                        student.emergencyContactPhone ?? "",
-                      ]
-                        .filter(Boolean)
-                        .join(" · ")
-                    : null
-                }
-              />
-            </div>
-          </SectionCard>
-
-          <SectionCard
-            title={translateDetail("locationsTitle")}
-            description={translateDetail("locationsDescription")}
-          >
-            <div className="flex flex-wrap gap-2">
-              {primaryLink ? (
-                <Badge>
-                  {translateDetail("home", {
-                    location: primaryLink.location.name,
-                  })}
-                </Badge>
-              ) : null}
-              {otherLinks.map((link) => (
-                <Badge key={link.locationId} variant="outline">
-                  {link.location.name}
-                </Badge>
-              ))}
-              {student.locations.length === 0 ? (
-                <p className="text-muted-foreground text-sm">
-                  {translateDetail("noLocations")}
-                </p>
-              ) : null}
-            </div>
-          </SectionCard>
 
           <SectionCard
             title={translateDetail("householdTitle")}
@@ -949,7 +961,9 @@ export default async function StudentDetailPage({
             <div className="flex flex-col gap-2 text-sm">
               {household ? (
                 <>
-                  <span className="font-medium">{household.name}</span>
+                  <span className="font-medium" dir="auto">
+                    {household.name}
+                  </span>
                   <span className="text-muted-foreground text-xs">
                     {[
                       household.contactName,
@@ -989,6 +1003,31 @@ export default async function StudentDetailPage({
             </div>
           </SectionCard>
 
+          <SectionCard
+            title={translateDetail("locationsTitle")}
+            description={translateDetail("locationsDescription")}
+          >
+            <div className="flex flex-wrap gap-2">
+              {primaryLink ? (
+                <Badge>
+                  {translateDetail("home", {
+                    location: primaryLink.location.name,
+                  })}
+                </Badge>
+              ) : null}
+              {otherLinks.map((link) => (
+                <Badge key={link.locationId} variant="outline">
+                  {link.location.name}
+                </Badge>
+              ))}
+              {student.locations.length === 0 ? (
+                <p className="text-muted-foreground text-sm">
+                  {translateDetail("noLocations")}
+                </p>
+              ) : null}
+            </div>
+          </SectionCard>
+
           {canViewMedical ? (
             <SectionCard
               title={translateDetail("medicalTitle")}
@@ -1010,7 +1049,7 @@ export default async function StudentDetailPage({
               </div>
             </SectionCard>
           ) : null}
-        </div>
+        </aside>
       </div>
     </div>
   );

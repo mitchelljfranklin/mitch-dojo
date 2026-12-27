@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { cookies } from "next/headers";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { Download, Plus, RotateCcw, Upload, Users } from "lucide-react";
@@ -13,10 +14,21 @@ import { UrlListPager } from "@/components/url-list-pager";
 import { EmptyState } from "@/components/empty-state";
 import { Link as UiLink } from "@/components/ui/link";
 import { Pagination } from "@/components/pagination";
+import { ViewToggle } from "@/components/view-toggle";
 import { StudentsTable } from "./students-table";
 import { requirePermission } from "@/lib/auth";
 import { PERMISSIONS, hasPermission } from "@/lib/permissions";
-import { listStudents, type StudentSort } from "@/lib/db/students";
+import {
+  getStudentStatusCounts,
+  listStudents,
+  parseStudentSort,
+  type StudentSort,
+} from "@/lib/db/students";
+import { getAttendanceRates } from "@/lib/db/reports";
+import {
+  parseStudentListView,
+  STUDENTS_VIEW_COOKIE,
+} from "@/lib/view-preference";
 import { listDisciplines } from "@/lib/db/belts";
 import { listAssignableLocations } from "@/lib/db/locations";
 import { listActivePlansForSelection } from "@/lib/db/memberships";
@@ -52,30 +64,55 @@ export default async function StudentsPage({
   );
 
   const query = await searchParams;
-  const sort = (query.sort as StudentSort) || "name";
+  const cookieStore = await cookies();
+  const view = parseStudentListView(
+    cookieStore.get(STUDENTS_VIEW_COOKIE)?.value,
+  );
+  const sort = parseStudentSort(query.sort);
   const page = parsePageParam(query.page);
-  const locations = await listAssignableLocations();
+  const [locations, allDisciplines, statusCounts] = await Promise.all([
+    listAssignableLocations(),
+    listDisciplines(),
+    getStudentStatusCounts(),
+  ]);
   const statusFilter = parseStudentStatus(query.status);
   const locationFilter = locations.some(
     (location) => location.id === query.locationId,
   )
     ? query.locationId
     : undefined;
+  const disciplineFilter = allDisciplines.some(
+    (discipline) => discipline.id === query.disciplineId,
+  )
+    ? query.disciplineId
+    : undefined;
   const { students, totalCount, pageSize } = await listStudents({
     query: query.query,
     status: statusFilter,
     locationId: locationFilter,
+    disciplineId: disciplineFilter,
     sort,
     page,
   });
   const canEdit = hasPermission(user.permissions, PERMISSIONS.STUDENTS_EDIT);
   const canBill = hasPermission(user.permissions, PERMISSIONS.MEMBERSHIPS_EDIT);
-  const [disciplines, plans] = await Promise.all([
-    canEdit ? listDisciplines() : Promise.resolve([]),
+  const canViewAnalytics = hasPermission(
+    user.permissions,
+    PERMISSIONS.ANALYTICS_VIEW,
+  );
+  const [plans, attendanceRates] = await Promise.all([
     canBill ? listActivePlansForSelection() : Promise.resolve([]),
+    canViewAnalytics ? getAttendanceRates(90) : Promise.resolve(null),
   ]);
+  const attendanceByStudent: Record<string, number | null> = {};
+  for (const row of attendanceRates?.rows ?? []) {
+    attendanceByStudent[row.studentId] = row.ratePercent;
+  }
   const hasFilters =
-    Boolean(query.query) || Boolean(statusFilter) || Boolean(locationFilter);
+    Boolean(query.query) ||
+    Boolean(statusFilter) ||
+    Boolean(locationFilter) ||
+    Boolean(disciplineFilter);
 
   return (
     <div className="flex flex-col gap-6">
@@ -166,10 +203,29 @@ export default async function StudentsPage({
                   }))}
                 />
               </FilterField>
+              <FilterField
+                label={translate("filters.discipline")}
+                htmlFor="disciplineId"
+              >
+                <AutoSubmitSelect
+                  name="disciplineId"
+                  defaultValue={disciplineFilter ?? ""}
+                  key={`discipline-${disciplineFilter ?? ""}`}
+                  emptyOptionLabel={translate("filters.allDisciplines")}
+                  id="disciplineId"
+                  className="w-44"
+                  ariaLabel={translate("filters.disciplineAria")}
+                  options={allDisciplines.map((discipline) => ({
+                    value: discipline.id,
+                    label: discipline.name,
+                  }))}
+                />
+              </FilterField>
               <FilterField label={translate("filters.sort")} htmlFor="sort">
                 <AutoSubmitSelect
                   name="sort"
                   defaultValue={sort}
+                  key={`sort-${sort}`}
                   id="sort"
                   className="w-44"
                   ariaLabel={translate("filters.sortAria")}
@@ -189,6 +245,11 @@ export default async function StudentsPage({
                   </Link>
                 </Button>
               ) : null}
+              <ViewToggle
+                value={view}
+                cookieName={STUDENTS_VIEW_COOKIE}
+                ariaLabel={translate("filters.viewAria")}
+              />
               <UrlListPager
                 page={page}
                 totalPages={Math.max(1, Math.ceil(totalCount / pageSize))}
@@ -230,6 +291,7 @@ export default async function StudentsPage({
       ) : (
         <>
           <StudentsTable
+            key={view}
             students={students.map((student) => ({
               id: student.id,
               firstName: student.firstName,
@@ -240,17 +302,28 @@ export default async function StudentsPage({
               locationCount: student.locationCount,
               joinedAt: student.joinedAt,
               photoKey: student.photoKey,
+              disciplineNames: student.disciplineNames,
+              beltName: student.beltName,
+              beltColorHex: student.beltColorHex,
+              attendanceRate: attendanceByStudent[student.id] ?? null,
             }))}
             page={page}
             pageSize={pageSize}
             totalCount={totalCount}
             sort={sort}
+            view={view}
+            statusCounts={statusCounts}
+            showAttendance={canViewAnalytics}
             canEdit={canEdit}
             canBill={canBill}
-            disciplines={disciplines.map((discipline) => ({
-              id: discipline.id,
-              name: discipline.name,
-            }))}
+            disciplines={
+              canEdit
+                ? allDisciplines.map((discipline) => ({
+                    id: discipline.id,
+                    name: discipline.name,
+                  }))
+                : []
+            }
             plans={plans.map((plan) => ({ id: plan.id, name: plan.name }))}
           />
           <Pagination page={page} pageSize={pageSize} totalCount={totalCount} />

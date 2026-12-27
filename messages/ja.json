@@ -292,7 +292,7 @@
     },
     "filters": {
       "search": "検索",
-      "searchPlaceholder": "名前またはメールアドレス…",
+      "searchPlaceholder": "氏名、メール、電話番号",
       "status": "状態",
       "location": "位置",
       "sort": "選別",
@@ -302,7 +302,11 @@
       "allLocations": "すべての場所",
       "statusAria": "学生をステータスでフィルタリングする",
       "locationAria": "場所で学生をフィルタリングする",
-      "sortAria": "生徒を並べ替える"
+      "sortAria": "生徒を並べ替える",
+      "discipline": "種目",
+      "allDisciplines": "すべての種目",
+      "disciplineAria": "種目で生徒を絞り込む",
+      "viewAria": "生徒一覧の表示"
     },
     "sort": {
       "name": "名前 (A ～ Z)",
@@ -346,7 +350,14 @@
       "clear": "クリア",
       "statusAria": "申請ステータス",
       "disciplineAria": "割り当てる規律",
-      "planAria": "入学予定"
+      "planAria": "入学予定",
+      "allTitle": "すべての生徒",
+      "open": "開く",
+      "actions": "操作",
+      "disciplines": "種目",
+      "attendance": "出席",
+      "attendanceAria": "{name} の出席",
+      "belt": "帯"
     },
     "form": {
       "firstName": "ファーストネーム *",
@@ -502,7 +513,8 @@
         "LATE": "遅い",
         "EXCUSED": "すみません",
         "ABSENT": "不在"
-      }
+      },
+      "attendanceRateLabel": "90日間の出席率"
     },
     "portalLink": {
       "send": "ポータルリンクを送信する",

@@ -292,7 +292,7 @@
     },
     "filters": {
       "search": "Buscar",
-      "searchPlaceholder": "Nombre o correo…",
+      "searchPlaceholder": "Nombre, correo o teléfono",
       "status": "Estado",
       "location": "Sede",
       "sort": "Ordenar",
@@ -302,7 +302,11 @@
       "allLocations": "Todas las sedes",
       "statusAria": "Filtrar alumnos por estado",
       "locationAria": "Filtrar alumnos por sede",
-      "sortAria": "Ordenar alumnos"
+      "sortAria": "Ordenar alumnos",
+      "discipline": "Disciplina",
+      "allDisciplines": "Todas las disciplinas",
+      "disciplineAria": "Filtrar estudiantes por disciplina",
+      "viewAria": "Vista de lista de estudiantes"
     },
     "sort": {
       "name": "Nombre (A–Z)",
@@ -346,7 +350,14 @@
       "clear": "Limpiar",
       "statusAria": "Estado a aplicar",
       "disciplineAria": "Disciplina a asignar",
-      "planAria": "Plan en el que inscribir"
+      "planAria": "Plan en el que inscribir",
+      "allTitle": "Todos los estudiantes",
+      "open": "Abrir",
+      "actions": "Acciones",
+      "disciplines": "Disciplinas",
+      "attendance": "Asistencia",
+      "attendanceAria": "Asistencia de {name}",
+      "belt": "Cinturón"
     },
     "form": {
       "firstName": "Nombre *",
@@ -502,7 +513,8 @@
         "LATE": "Tarde",
         "EXCUSED": "Justificado",
         "ABSENT": "Ausente"
-      }
+      },
+      "attendanceRateLabel": "Tasa de asistencia de 90 días"
     },
     "portalLink": {
       "send": "Enviar enlace del portal",

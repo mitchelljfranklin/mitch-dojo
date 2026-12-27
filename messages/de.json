@@ -292,7 +292,7 @@
     },
     "filters": {
       "search": "Suchen",
-      "searchPlaceholder": "Name oder E-Mail…",
+      "searchPlaceholder": "Name, E-Mail oder Telefon",
       "status": "Status",
       "location": "Standort",
       "sort": "Sortieren",
@@ -302,7 +302,11 @@
       "allLocations": "Alle Standorte",
       "statusAria": "Filtern Sie Schüler nach Status",
       "locationAria": "Filtern Sie Schüler nach Standort",
-      "sortAria": "Sortieren Sie die Schüler"
+      "sortAria": "Sortieren Sie die Schüler",
+      "discipline": "Disziplin",
+      "allDisciplines": "Alle Disziplinen",
+      "disciplineAria": "Schüler nach Disziplin filtern",
+      "viewAria": "Schülerlistenansicht"
     },
     "sort": {
       "name": "Name (A–Z)",
@@ -346,7 +350,14 @@
       "clear": "Klar",
       "statusAria": "Status zur Bewerbung",
       "disciplineAria": "Zuzuweisende Disziplin",
-      "planAria": "Planen Sie die Einschreibung"
+      "planAria": "Planen Sie die Einschreibung",
+      "allTitle": "Alle Schüler",
+      "open": "Öffnen",
+      "actions": "Aktionen",
+      "disciplines": "Disziplinen",
+      "attendance": "Anwesenheit",
+      "attendanceAria": "Anwesenheit von {name}",
+      "belt": "Gürtel"
     },
     "form": {
       "firstName": "Vorname *",
@@ -502,7 +513,8 @@
         "LATE": "Spät",
         "EXCUSED": "Entschuldigt",
         "ABSENT": "Abwesend"
-      }
+      },
+      "attendanceRateLabel": "Anwesenheit der letzten 90 Tage"
     },
     "portalLink": {
       "send": "Portal-Link senden",

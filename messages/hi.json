@@ -292,7 +292,7 @@
     },
     "filters": {
       "search": "खोज",
-      "searchPlaceholder": "नाम या ईमेल...",
+      "searchPlaceholder": "नाम, ईमेल या फ़ोन",
       "status": "स्थिति",
       "location": "जगह",
       "sort": "क्रम से लगाना",
@@ -302,7 +302,11 @@
       "allLocations": "सभी स्थान",
       "statusAria": "छात्रों को स्थिति के आधार पर फ़िल्टर करें",
       "locationAria": "छात्रों को स्थान के अनुसार फ़िल्टर करें",
-      "sortAria": "छात्रों को क्रमबद्ध करें"
+      "sortAria": "छात्रों को क्रमबद्ध करें",
+      "discipline": "अनुशासन",
+      "allDisciplines": "सभी अनुशासन",
+      "disciplineAria": "अनुशासन के अनुसार छात्र फ़िल्टर करें",
+      "viewAria": "छात्र सूची दृश्य"
     },
     "sort": {
       "name": "नाम (ए-जेड)",
@@ -346,7 +350,14 @@
       "clear": "स्पष्ट",
       "statusAria": "आवेदन करने की स्थिति",
       "disciplineAria": "नियुक्त करने का अनुशासन",
-      "planAria": "नामांकन करने की योजना बनाएं"
+      "planAria": "नामांकन करने की योजना बनाएं",
+      "allTitle": "सभी छात्र",
+      "open": "खोलें",
+      "actions": "क्रियाएँ",
+      "disciplines": "अनुशासन",
+      "attendance": "उपस्थिति",
+      "attendanceAria": "{name} की उपस्थिति",
+      "belt": "बेल्ट"
     },
     "form": {
       "firstName": "पहला नाम *",
@@ -502,7 +513,8 @@
         "LATE": "देर",
         "EXCUSED": "माफ़",
         "ABSENT": "अनुपस्थित"
-      }
+      },
+      "attendanceRateLabel": "90 दिनों की उपस्थिति दर"
     },
     "portalLink": {
       "send": "पोर्टल लिंक भेजें",

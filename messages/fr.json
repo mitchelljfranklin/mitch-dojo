@@ -292,7 +292,7 @@
     },
     "filters": {
       "search": "Recherche",
-      "searchPlaceholder": "Nom ou email…",
+      "searchPlaceholder": "Nom, e-mail ou téléphone",
       "status": "Statut",
       "location": "Emplacement",
       "sort": "Trier",
@@ -302,7 +302,11 @@
       "allLocations": "Tous les emplacements",
       "statusAria": "Filtrer les étudiants par statut",
       "locationAria": "Filtrer les étudiants par emplacement",
-      "sortAria": "Trier les étudiants"
+      "sortAria": "Trier les étudiants",
+      "discipline": "Discipline",
+      "allDisciplines": "Toutes les disciplines",
+      "disciplineAria": "Filtrer les élèves par discipline",
+      "viewAria": "Vue liste des élèves"
     },
     "sort": {
       "name": "Nom (A à Z)",
@@ -346,7 +350,14 @@
       "clear": "Clair",
       "statusAria": "Statut pour postuler",
       "disciplineAria": "Discipline à attribuer",
-      "planAria": "Prévoyez de vous inscrire"
+      "planAria": "Prévoyez de vous inscrire",
+      "allTitle": "Tous les élèves",
+      "open": "Ouvrir",
+      "actions": "Actions",
+      "disciplines": "Disciplines",
+      "attendance": "Assiduité",
+      "attendanceAria": "Assiduité de {name}",
+      "belt": "Ceinture"
     },
     "form": {
       "firstName": "Prénom *",
@@ -502,7 +513,8 @@
         "LATE": "En retard",
         "EXCUSED": "Excusé",
         "ABSENT": "Absent"
-      }
+      },
+      "attendanceRateLabel": "Assiduité sur 90 jours"
     },
     "portalLink": {
       "send": "Envoyer le lien du portail",

@@ -16,6 +16,14 @@ export const STUDENT_SORTS = {
 
 export type StudentSort = keyof typeof STUDENT_SORTS;
 
+export function parseStudentSort(
+  value: string | undefined | null,
+): StudentSort {
+  return value === "name-desc" || value === "newest" || value === "oldest"
+    ? value
+    : "name";
+}
+
 const DEFAULT_PAGE_SIZE = 25;
 
 function studentOrderBy(
@@ -40,6 +48,25 @@ function studentOrderBy(
     default:
       return nameAsc;
   }
+}
+
+export async function getStudentStatusCounts(): Promise<
+  Record<StudentStatus, number>
+> {
+  const grouped = await prisma.student.groupBy({
+    by: ["status"],
+    _count: { _all: true },
+  });
+  const counts: Record<StudentStatus, number> = {
+    TRIAL: 0,
+    ACTIVE: 0,
+    INACTIVE: 0,
+    ALUMNI: 0,
+  };
+  for (const row of grouped) {
+    counts[row.status] = row._count._all;
+  }
+  return counts;
 }
 
 export async function countActiveStudentsJoinedThisMonth(
@@ -72,6 +99,9 @@ export type StudentListItem = {
   photoKey: string | null;
   primaryLocationName: string | null;
   locationCount: number;
+  disciplineNames: string[];
+  beltName: string | null;
+  beltColorHex: string | null;
 };
 
 export type StudentListResult = {
@@ -92,6 +122,7 @@ export async function listStudents(
       { firstName: { contains: term, mode: "insensitive" } },
       { lastName: { contains: term, mode: "insensitive" } },
       { email: { contains: term, mode: "insensitive" } },
+      { phone: { contains: term, mode: "insensitive" } },
     ];
   }
 
@@ -116,26 +147,50 @@ export async function listStudents(
       take: pageSize,
       skip: (page - 1) * pageSize,
       orderBy: studentOrderBy(filters?.sort),
-      include: { locations: { include: { location: true } } },
+      include: {
+        locations: { include: { location: true } },
+        disciplines: {
+          include: { discipline: { select: { name: true } } },
+          orderBy: { discipline: { name: "asc" } },
+        },
+        belts: {
+          orderBy: [
+            { awardedAt: "desc" },
+            { beltRangeEntry: { order: "desc" } },
+          ],
+          take: 1,
+          include: {
+            beltRangeEntry: { select: { name: true, colorHex: true } },
+          },
+        },
+      },
     }),
     prisma.student.count({ where }),
   ]);
 
-  const students: StudentListItem[] = rows.map((student) => ({
-    id: student.id,
-    firstName: student.firstName,
-    lastName: student.lastName,
-    email: student.email,
-    phone: student.phone,
-    status: student.status,
-    joinedAt: student.joinedAt,
-    photoKey: student.photoKey,
-    primaryLocationName:
-      student.locations.find((link) => link.isPrimary)?.location.name ??
-      student.locations[0]?.location.name ??
-      null,
-    locationCount: student.locations.length,
-  }));
+  const students: StudentListItem[] = rows.map((student) => {
+    const latestBelt = student.belts[0];
+    return {
+      id: student.id,
+      firstName: student.firstName,
+      lastName: student.lastName,
+      email: student.email,
+      phone: student.phone,
+      status: student.status,
+      joinedAt: student.joinedAt,
+      photoKey: student.photoKey,
+      primaryLocationName:
+        student.locations.find((link) => link.isPrimary)?.location.name ??
+        student.locations[0]?.location.name ??
+        null,
+      locationCount: student.locations.length,
+      disciplineNames: student.disciplines.map((link) => link.discipline.name),
+      beltName:
+        latestBelt?.beltName ?? latestBelt?.beltRangeEntry?.name ?? null,
+      beltColorHex:
+        latestBelt?.colorHex ?? latestBelt?.beltRangeEntry?.colorHex ?? null,
+    };
+  });
 
   return { students, totalCount, page, pageSize };
 }

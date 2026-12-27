@@ -16,7 +16,7 @@ Each student has:
 
 ## The list view
 
-Search by name or email, filter by status and location, and sort by name. Open a student for the full record: attendance history, belt progression, invoices, and attachments on one page — plus a **Report card** button that downloads a branded PDF (rank per discipline, training summary, balance) for handing to parents.
+Search by name, email or phone, filter by status, location and discipline, and sort by name. Status summary pills in the table header show the current counts per student status. The table shows each student's home dojo, disciplines, 90-day attendance (when you have analytics access), current belt rank and joined date, with an Edit shortcut per row. Use the **Rows / Cards** toggle to switch between the table and a visual card grid; the preference is remembered in a cookie. Open a student for the full record: profile (with a card-level Edit shortcut) and recent attendance (with a 90-day attendance ring) in the main column, with learner access, memberships/invoices, belt progression, household, locations and health & medical context in the side rail - plus a **Report card** button that downloads a branded PDF (rank per discipline, training summary, balance) for handing to parents.
 
 ## Bulk actions
 
