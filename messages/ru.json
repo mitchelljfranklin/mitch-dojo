@@ -94,8 +94,16 @@
       },
       "duplicateMessage": "Already exists — will be skipped.",
       "previewFailed": "Could not validate this file. Check the format and try again.",
-      "importFailed": "The import could not be completed. Please try again."
-    }
+      "importFailed": "The import could not be completed. Please try again.",
+      "skippedDuplicates": "Skipped (duplicates)"
+    },
+    "copyFailed": "Could not copy — copy it manually.",
+    "statTrendUp": "Trending up",
+    "statTrendDown": "Trending down",
+    "statTrendStable": "No change",
+    "ragGood": "On track",
+    "ragWarning": "Needs attention",
+    "ragRisk": "At risk"
   },
   "Metadata": {
     "description": "Программное обеспечение для управления додзё с открытым исходным кодом"
@@ -727,7 +735,7 @@
     "enroll": {
       "button": "Зарегистрироваться в плане",
       "title": "Зарегистрироваться в плане",
-      "description": "Членство распространяется на всю школу — одна подписка покрывает все обучение учащегося.",
+      "description": "Enroll the student in a membership plan. Recurring plans bill on their own schedule; one-off plans are used for manual charges.",
       "plan": "План",
       "choosePlan": "Выберите план",
       "oneOff": " (разовый)",
@@ -787,7 +795,7 @@
     "households": {
       "metaTitle": "Семьи",
       "title": "Семьи",
-      "subtitle": "Объедините братьев и сестер под одним семейным контактом. Назначьте учащегося в домохозяйство из его записи (форма редактирования).",
+      "subtitle": "Group siblings under one family contact. Manage members here or from a student's record (edit form).",
       "allTitle": "Все домохозяйства",
       "allDescription": "Контакты между братьями и сестрами наследуются, когда учащийся присоединяется к семье.",
       "empty": "Домохозяйств пока нет.",
@@ -795,7 +803,7 @@
       "members": "{count, plural, one {# член} other {# члены}}",
       "newButton": "Новый дом",
       "newTitle": "Новый дом",
-      "newDescription": "Объедините братьев и сестер под одним семейным контактом. Назначьте учащихся на него из формы редактирования.",
+      "newDescription": "Group siblings under one family contact. Add existing students to the household here, or assign them later from a student's edit form.",
       "name": "Имя домохозяйства *",
       "namePlaceholder": "например Смиты",
       "contactName": "Контактное имя",
@@ -814,9 +822,9 @@
       "deleteTitle": "Удалить семью?",
       "deleteDescription": "{name} будет удалено. Участники ведут записи своих учеников.",
       "delete": "Удалить",
-      "tipBefore": "Совет: назначьте учащегося в домохозяйство из его",
+      "tipBefore": "Tip: add students to a household here, or assign a student from their",
       "tipLink": "записывать",
-      "tipAfter": "Форма редактирования.",
+      "tipAfter": "'s Edit form.",
       "errorInvalid": "Введите домашнее имя и действительный контактный адрес электронной почты.",
       "errorNotFound": "Домохозяйство не обнаружено.",
       "created": "Домохозяйство создано.",
@@ -1090,7 +1098,8 @@
       "scheduleCheckTitle": "Schedule check",
       "scheduleCheckConflicts": "{trainer} has {count, plural, one {# overlapping slot} other {# overlapping slots}} on this schedule.",
       "scheduleCheckClear": "No conflicts found for trainer {trainer} at {location}.",
-      "previewNoDetails": "Choose location, discipline and trainer"
+      "previewNoDetails": "Choose location, discipline and trainer",
+      "slotRemove": "Remove slot {index}"
     },
     "page": {
       "newTitle": "Новый курс",
@@ -1874,12 +1883,15 @@
         "referenceRequiredLabel": "Reference *",
         "referenceBankHelp": "Required for bank transfers - enter the transfer reference.",
         "referenceBankPlaceholder": "Bank transfer reference",
-        "referenceRequired": "Enter a reference for bank transfers."
+        "referenceRequired": "Enter a reference for bank transfers.",
+        "referencePlaceholder": "Optional — e.g. receipt number",
+        "confirmTitle": "Send payment reminders?",
+        "confirmDescription": "Send a reminder email for {count, plural, one {# invoice} other {# invoices}}?"
       },
       "new": {
         "button": "Новый счет",
         "title": "Новый счет",
-        "description": "Выставляйте счета за план вручную — разовые элементы или повторяющийся цикл выполняются раньше.",
+        "description": "Description",
         "student": "Студент",
         "chooseStudent": "Выберите студента",
         "plan": "План",
@@ -1937,7 +1949,9 @@
         "submitAmount": "Create invoice · {amount}",
         "remove": "Remove",
         "noStudents": "No matching students.",
-        "descriptionPlaceholder": "e.g. Karate grading fee — purple belt"
+        "descriptionPlaceholder": "e.g. Karate grading fee — purple belt",
+        "subtitle": "Manual invoice · not linked to recurring enrollment",
+        "itemDescriptionLabel": "Description"
       },
       "detail": {
         "metaTitle": "Счет",
@@ -2004,7 +2018,7 @@
         "method": "Метод",
         "date": "Дата платежа",
         "reference": "Ссылка",
-        "referencePlaceholder": "Необязательно — например. ссылка на банковский перевод",
+        "referencePlaceholder": "Optional — e.g. receipt number",
         "recording": "Запись...",
         "record": "Зафиксировать платеж",
         "done": "Сделанный",
@@ -3058,7 +3072,9 @@
       "sampleFor": "Template: {name}",
       "tokenTarget": "Inserting into: {field}",
       "sampleSavedNote": "Sends the saved version of this template. Save your edits first to test them.",
-      "unsavedSwitch": "You have unsaved changes in this template. Discard them and switch?"
+      "unsavedSwitch": "You have unsaved changes in this template. Discard them and switch?",
+      "unsavedSwitchTitle": "Discard unsaved changes?",
+      "unsavedSwitchConfirm": "Discard changes"
     },
     "campaigns": {
       "metaTitle": "[object Object] — Кампании",
@@ -3196,7 +3212,9 @@
         "rawTokensNote": "Показывает сохранённое сообщение с токенами как написано. Токены ученика, приложения и локации подставляются для каждого получателя при отправке.",
         "recipientsList": "Получатели",
         "draftRecipients": "Эти получатели получат письмо после постановки черновика в очередь. Статус доставки появится после начала отправки.",
-        "noRecipients": "Нет доступных получателей, подходящих под эту аудиторию."
+        "noRecipients": "Нет доступных получателей, подходящих под эту аудиторию.",
+        "queueConfirmTitle": "Queue this campaign?",
+        "queueConfirmDescription": "This will email {count, plural, one {# recipient} other {# recipients}}. Sending begins on the next scheduler run and cannot be undone."
       }
     },
     "emailLog": {
@@ -3664,7 +3682,8 @@
       "summaryErrors": "{errors, plural, one {# check needs attention} other {# checks need attention}}.",
       "summaryWarnings": "{warnings, plural, one {# warning} other {# warnings}}.",
       "summaryErrorsAndWarnings": "{errors, plural, one {# check needs attention} other {# checks need attention}} and {warnings, plural, one {# warning} other {# warnings}}.",
-      "openPage": "Open {page}"
+      "openPage": "Open {page}",
+      "diagnosticsCopyFailed": "Could not copy diagnostics."
     },
     "audit": {
       "metaTitle": "[object Object] — Аудит",
@@ -4512,7 +4531,8 @@
         "searchPlaceholder": "Find a setting, e.g. \"SMTP\", \"currency\", \"agreement\"…",
         "empty": "No admin sections match your search.",
         "clear": "Clear search",
-        "restricted": "Role-aware: permissions control which Admin cards and sidebar sections appear. You only see sections your role can open."
+        "restricted": "Role-aware: permissions control which Admin cards and sidebar sections appear. You only see sections your role can open.",
+        "resultCount": "{count, plural, one {# section shown} other {# sections shown}}"
       },
       "hints": {
         "smtpConfigured": "SMTP configured",
@@ -4694,7 +4714,8 @@
         "subtitle": "Create a family household"
       }
     },
-    "description": "Ищите страницы и переходите на них."
+    "description": "Ищите страницы и переходите на них.",
+    "searchLabel": "Search pages"
   },
   "Book": {
     "metaTitle": "Запишитесь на бесплатное пробное занятие",
@@ -4883,7 +4904,9 @@
     "rateLimited": "Too many attempts — please wait a moment and try again.",
     "failed": "Could not check in — please try again or see the front desk.",
     "notOnList": "Not on this list? Check in at the front desk — this roster shows active and trial students at {location} who train {discipline}.",
-    "staffMarked": "Already recorded by staff"
+    "staffMarked": "Already recorded by staff",
+    "checkedInAnnouncement": "{name} checked in.",
+    "undoneAnnouncement": "{name} check-in undone."
   },
   "AdminLearning": {
     "metaTitle": "Администрирование — Обучение",

@@ -144,6 +144,7 @@ export function InvoicesTable({
   const selected = pruneInvoiceSelection(selectedState, selectableIds);
   const allSelected =
     selectableIds.length > 0 && selectableIds.every((id) => selected.has(id));
+  const someSelected = selected.size > 0 && !allSelected;
   const selectedIds = [...selected].sort();
 
   function toggleAll(checked: boolean) {
@@ -198,7 +199,13 @@ export function InvoicesTable({
                   <TableHead className="w-10">
                     <Checkbox
                       aria-label={translate("table.selectAll")}
-                      checked={allSelected}
+                      checked={
+                        allSelected
+                          ? true
+                          : someSelected
+                            ? "indeterminate"
+                            : false
+                      }
                       onCheckedChange={(checked) => toggleAll(checked === true)}
                       disabled={selectableIds.length === 0}
                     />

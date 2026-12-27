@@ -122,7 +122,7 @@ function TrainerFields({
 
   return (
     <>
-      <FormField label={translate("name")} htmlFor="trainer-name">
+      <FormField label={`${translate("name")} *`} htmlFor="trainer-name">
         <Input
           id="trainer-name"
           name="name"

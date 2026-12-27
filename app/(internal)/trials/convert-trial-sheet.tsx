@@ -365,10 +365,7 @@ function ConvertTrialForm({
                     onChange={(event) => setStartDate(event.target.value)}
                   />
                 </FormField>
-                <FormField
-                  label={translate("enrollmentStatus")}
-                  htmlFor={`convert-status-${studentId}`}
-                >
+                <FormField label={translate("enrollmentStatus")}>
                   <div className="border-input bg-muted/30 flex h-9 items-center rounded-md border px-3 text-sm">
                     {translate("resultActive")}
                   </div>
@@ -485,6 +482,7 @@ export function ConvertTrialSheet({
         size="sm"
         variant="secondary"
         ref={triggerRef}
+        aria-label={`${translate("button")} — ${studentName}`}
         onClick={() => setOpen(true)}
       >
         <UserPlus aria-hidden="true" className="size-4" />

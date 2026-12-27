@@ -1,6 +1,12 @@
 "use client";
 
-import { startTransition, useRef, useState, type ReactNode } from "react";
+import {
+  startTransition,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { useTranslations } from "next-intl";
 import {
   ArrowLeft,
@@ -78,6 +84,14 @@ export function ImportWizard({
   const [localError, setLocalError] = useState<string | null>(null);
   const [fileInputKey, setFileInputKey] = useState(0);
   const fieldsRef = useRef<HTMLFieldSetElement>(null);
+  const stageHeadingRef = useRef<HTMLHeadingElement>(null);
+  const previousStageRef = useRef(stage);
+
+  useEffect(() => {
+    if (previousStageRef.current === stage) return;
+    previousStageRef.current = stage;
+    stageHeadingRef.current?.focus();
+  }, [stage]);
 
   const [previewState, setPreviewState] =
     useState<ImportPreviewState>(undefined);
@@ -155,7 +169,11 @@ export function ImportWizard({
         className="flex flex-wrap items-center gap-2 text-xs"
       >
         {steps.map((label, index) => (
-          <li key={label} className="flex items-center gap-2">
+          <li
+            key={label}
+            aria-current={index === stepIndex ? "step" : undefined}
+            className="flex items-center gap-2"
+          >
             <span
               className={cn(
                 "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-medium",
@@ -193,6 +211,9 @@ export function ImportWizard({
 
       {stage === "upload" ? (
         <div className="flex flex-col gap-3">
+          <h2 ref={stageHeadingRef} tabIndex={-1} className="sr-only">
+            {translate("stepUpload")}
+          </h2>
           <FormField label={translate("uploadTitle")} htmlFor="import-file">
             <div className="rounded-xl border border-dashed p-4">
               <div className="flex flex-wrap items-center gap-3">
@@ -280,7 +301,11 @@ export function ImportWizard({
 
       {stage === "preview" && preview ? (
         <div className="flex flex-col gap-3">
-          <h2 className="text-base font-semibold">
+          <h2
+            ref={stageHeadingRef}
+            tabIndex={-1}
+            className="text-base font-semibold outline-none"
+          >
             {translate("previewTitle")}
           </h2>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -358,7 +383,14 @@ export function ImportWizard({
                           )}
                         </Badge>
                         {row.messages.length > 0 ? (
-                          <p className="text-destructive-text mt-1 text-xs">
+                          <p
+                            className={cn(
+                              "mt-1 text-xs",
+                              row.status === "duplicate"
+                                ? "text-warning-text"
+                                : "text-destructive-text",
+                            )}
+                          >
                             {row.messages.join(" ")}
                           </p>
                         ) : null}
@@ -420,7 +452,10 @@ export function ImportWizard({
       ) : null}
 
       {stage === "result" && summary ? (
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-3" aria-live="polite">
+          <h2 ref={stageHeadingRef} tabIndex={-1} className="sr-only">
+            {translate("resultTitle")}
+          </h2>
           <InfoCallout
             tone="info"
             title={translate("resultTitle")}
@@ -437,22 +472,35 @@ export function ImportWizard({
                 {summary.created}
               </p>
             </div>
-            <div className="rounded-xl border p-3 text-center">
-              <p className="text-muted-foreground text-xs">
-                {translate("skipped")}
-              </p>
-              <p className="text-lg font-semibold tabular-nums">
-                {summary.skipped}
-              </p>
-            </div>
-            <div className="rounded-xl border p-3 text-center">
-              <p className="text-muted-foreground text-xs">
-                {translate("duplicates")}
-              </p>
-              <p className="text-lg font-semibold tabular-nums">
-                {summary.duplicates}
-              </p>
-            </div>
+            {summary.skipped === summary.duplicates ? (
+              <div className="rounded-xl border p-3 text-center">
+                <p className="text-muted-foreground text-xs">
+                  {translate("skippedDuplicates")}
+                </p>
+                <p className="text-lg font-semibold tabular-nums">
+                  {summary.skipped}
+                </p>
+              </div>
+            ) : (
+              <>
+                <div className="rounded-xl border p-3 text-center">
+                  <p className="text-muted-foreground text-xs">
+                    {translate("skipped")}
+                  </p>
+                  <p className="text-lg font-semibold tabular-nums">
+                    {summary.skipped}
+                  </p>
+                </div>
+                <div className="rounded-xl border p-3 text-center">
+                  <p className="text-muted-foreground text-xs">
+                    {translate("duplicates")}
+                  </p>
+                  <p className="text-lg font-semibold tabular-nums">
+                    {summary.duplicates}
+                  </p>
+                </div>
+              </>
+            )}
             <div className="rounded-xl border p-3 text-center">
               <p className="text-muted-foreground text-xs">
                 {translate("failed")}

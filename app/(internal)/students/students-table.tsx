@@ -448,7 +448,13 @@ export function StudentsTable({
                     <TableHead className="w-10">
                       <Checkbox
                         aria-label={translate("table.selectAll")}
-                        checked={allPageSelected}
+                        checked={
+                          allPageSelected
+                            ? true
+                            : somePageSelected
+                              ? "indeterminate"
+                              : false
+                        }
                         onCheckedChange={toggleAll}
                       />
                     </TableHead>

@@ -94,8 +94,16 @@
       },
       "duplicateMessage": "Already exists — will be skipped.",
       "previewFailed": "Could not validate this file. Check the format and try again.",
-      "importFailed": "The import could not be completed. Please try again."
-    }
+      "importFailed": "The import could not be completed. Please try again.",
+      "skippedDuplicates": "Skipped (duplicates)"
+    },
+    "copyFailed": "Could not copy — copy it manually.",
+    "statTrendUp": "Trending up",
+    "statTrendDown": "Trending down",
+    "statTrendStable": "No change",
+    "ragGood": "On track",
+    "ragWarning": "Needs attention",
+    "ragRisk": "At risk"
   },
   "Metadata": {
     "description": "オープンソースの道場管理ソフトウェア"
@@ -727,7 +735,7 @@
     "enroll": {
       "button": "プランに登録する",
       "title": "プランに登録する",
-      "description": "メンバーシップは学校全体に適用され、1 つのサブスクリプションで学生のトレーニングすべてがカバーされます。",
+      "description": "Enroll the student in a membership plan. Recurring plans bill on their own schedule; one-off plans are used for manual charges.",
       "plan": "プラン",
       "choosePlan": "プランを選択してください",
       "oneOff": " (一回限り)",
@@ -787,7 +795,7 @@
     "households": {
       "metaTitle": "世帯",
       "title": "世帯",
-      "subtitle": "1 つの家族連絡先の下で兄弟をグループ化します。記録から学生を世帯に割り当てます (編集フォーム)。",
+      "subtitle": "Group siblings under one family contact. Manage members here or from a student's record (edit form).",
       "allTitle": "全世帯",
       "allDescription": "学生が世帯に加わると、兄弟の連絡先が継承されます。",
       "empty": "まだ世帯はありません。",
@@ -795,7 +803,7 @@
       "members": "{count, plural, one {# メンバー} other {# メンバー}}",
       "newButton": "新しい世帯",
       "newTitle": "新しい世帯",
-      "newDescription": "1 つの家族連絡先の下で兄弟をグループ化します。編集フォームから学生をそれに割り当てます。",
+      "newDescription": "Group siblings under one family contact. Add existing students to the household here, or assign them later from a student's edit form.",
       "name": "世帯名 *",
       "namePlaceholder": "例えばザ・スミス",
       "contactName": "連絡先名",
@@ -814,9 +822,9 @@
       "deleteTitle": "世帯を削除しますか?",
       "deleteDescription": "{name} 削除されます。会員は学生の記録を保管します。",
       "delete": "消去",
-      "tipBefore": "ヒント: 生徒を自分の家族から世帯に割り当てます。",
+      "tipBefore": "Tip: add students to a household here, or assign a student from their",
       "tipLink": "記録",
-      "tipAfter": "の編集フォーム。",
+      "tipAfter": "'s Edit form.",
       "errorInvalid": "世帯名と有効な連絡先メール アドレスを入力します。",
       "errorNotFound": "世帯が見つかりません。",
       "created": "世帯が作成されました。",
@@ -1090,7 +1098,8 @@
       "scheduleCheckTitle": "Schedule check",
       "scheduleCheckConflicts": "{trainer} has {count, plural, one {# overlapping slot} other {# overlapping slots}} on this schedule.",
       "scheduleCheckClear": "No conflicts found for trainer {trainer} at {location}.",
-      "previewNoDetails": "Choose location, discipline and trainer"
+      "previewNoDetails": "Choose location, discipline and trainer",
+      "slotRemove": "Remove slot {index}"
     },
     "page": {
       "newTitle": "新コース",
@@ -1874,12 +1883,15 @@
         "referenceRequiredLabel": "Reference *",
         "referenceBankHelp": "Required for bank transfers - enter the transfer reference.",
         "referenceBankPlaceholder": "Bank transfer reference",
-        "referenceRequired": "Enter a reference for bank transfers."
+        "referenceRequired": "Enter a reference for bank transfers.",
+        "referencePlaceholder": "Optional — e.g. receipt number",
+        "confirmTitle": "Send payment reminders?",
+        "confirmDescription": "Send a reminder email for {count, plural, one {# invoice} other {# invoices}}?"
       },
       "new": {
         "button": "新しい請求書",
         "title": "新しい請求書",
-        "description": "プランを手動で請求します。1 回限りのアイテムまたは定期的なサイクルを早期に実行します。",
+        "description": "Description",
         "student": "学生",
         "chooseStudent": "生徒を選択してください",
         "plan": "プラン",
@@ -1937,7 +1949,9 @@
         "submitAmount": "Create invoice · {amount}",
         "remove": "Remove",
         "noStudents": "No matching students.",
-        "descriptionPlaceholder": "e.g. Karate grading fee — purple belt"
+        "descriptionPlaceholder": "e.g. Karate grading fee — purple belt",
+        "subtitle": "Manual invoice · not linked to recurring enrollment",
+        "itemDescriptionLabel": "Description"
       },
       "detail": {
         "metaTitle": "請求書",
@@ -2004,7 +2018,7 @@
         "method": "方法",
         "date": "支払日",
         "reference": "参照",
-        "referencePlaceholder": "オプション — 例:銀行振込のご案内",
+        "referencePlaceholder": "Optional — e.g. receipt number",
         "recording": "録音中...",
         "record": "支払いの記録",
         "done": "終わり",
@@ -3058,7 +3072,9 @@
       "sampleFor": "Template: {name}",
       "tokenTarget": "Inserting into: {field}",
       "sampleSavedNote": "Sends the saved version of this template. Save your edits first to test them.",
-      "unsavedSwitch": "You have unsaved changes in this template. Discard them and switch?"
+      "unsavedSwitch": "You have unsaved changes in this template. Discard them and switch?",
+      "unsavedSwitchTitle": "Discard unsaved changes?",
+      "unsavedSwitchConfirm": "Discard changes"
     },
     "campaigns": {
       "metaTitle": "[object Object] — キャンペーン",
@@ -3196,7 +3212,9 @@
         "rawTokensNote": "保存されたメッセージをトークンそのままの形で表示します。生徒・アプリ・場所のトークンは送信時に受信者ごとに置き換えられます。",
         "recipientsList": "受信者",
         "draftRecipients": "下書きをキューに入れると、これらの受信者にメールが送信されます。送信開始後に配信状態が表示されます。",
-        "noRecipients": "この対象者に一致する送信可能な受信者はいません。"
+        "noRecipients": "この対象者に一致する送信可能な受信者はいません。",
+        "queueConfirmTitle": "Queue this campaign?",
+        "queueConfirmDescription": "This will email {count, plural, one {# recipient} other {# recipients}}. Sending begins on the next scheduler run and cannot be undone."
       }
     },
     "emailLog": {
@@ -3664,7 +3682,8 @@
       "summaryErrors": "{errors, plural, one {# check needs attention} other {# checks need attention}}.",
       "summaryWarnings": "{warnings, plural, one {# warning} other {# warnings}}.",
       "summaryErrorsAndWarnings": "{errors, plural, one {# check needs attention} other {# checks need attention}} and {warnings, plural, one {# warning} other {# warnings}}.",
-      "openPage": "Open {page}"
+      "openPage": "Open {page}",
+      "diagnosticsCopyFailed": "Could not copy diagnostics."
     },
     "audit": {
       "metaTitle": "[object Object] — 監査",
@@ -4512,7 +4531,8 @@
         "searchPlaceholder": "Find a setting, e.g. \"SMTP\", \"currency\", \"agreement\"…",
         "empty": "No admin sections match your search.",
         "clear": "Clear search",
-        "restricted": "Role-aware: permissions control which Admin cards and sidebar sections appear. You only see sections your role can open."
+        "restricted": "Role-aware: permissions control which Admin cards and sidebar sections appear. You only see sections your role can open.",
+        "resultCount": "{count, plural, one {# section shown} other {# sections shown}}"
       },
       "hints": {
         "smtpConfigured": "SMTP configured",
@@ -4694,7 +4714,8 @@
         "subtitle": "Create a family household"
       }
     },
-    "description": "ページを検索して移動します。"
+    "description": "ページを検索して移動します。",
+    "searchLabel": "Search pages"
   },
   "Book": {
     "metaTitle": "無料体験クラスを予約する",
@@ -4883,7 +4904,9 @@
     "rateLimited": "Too many attempts — please wait a moment and try again.",
     "failed": "Could not check in — please try again or see the front desk.",
     "notOnList": "Not on this list? Check in at the front desk — this roster shows active and trial students at {location} who train {discipline}.",
-    "staffMarked": "Already recorded by staff"
+    "staffMarked": "Already recorded by staff",
+    "checkedInAnnouncement": "{name} checked in.",
+    "undoneAnnouncement": "{name} check-in undone."
   },
   "AdminLearning": {
     "metaTitle": "管理 - 学習",

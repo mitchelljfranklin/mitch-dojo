@@ -176,7 +176,7 @@ export default async function TrialsPage({ searchParams }: TrialsPageProps) {
             name="stage"
             defaultValue=""
             required
-            aria-label={translate("pipeline.moveTo")}
+            aria-label={`${translate("pipeline.moveTo")} — ${trial.name}`}
             className="border-input bg-background focus-visible:border-ring focus-visible:ring-ring/50 h-8 rounded-md border px-2 text-xs outline-none focus-visible:ring-2"
           >
             <option value="" disabled>
@@ -193,6 +193,7 @@ export default async function TrialsPage({ searchParams }: TrialsPageProps) {
             size="sm"
             variant="outline"
             className="h-8 px-2 text-xs"
+            aria-label={`${translate("pipeline.apply")} — ${trial.name}`}
           >
             <CheckCircle2 aria-hidden="true" className="size-4" />
             {translate("pipeline.apply")}
@@ -207,6 +208,7 @@ export default async function TrialsPage({ searchParams }: TrialsPageProps) {
               size="sm"
               variant="outline"
               className="h-8 px-2 text-xs"
+              aria-label={`${translate("actions.markContacted")} — ${trial.name}`}
             >
               <Phone aria-hidden="true" className="size-4" />
               {translate("actions.markContacted")}
@@ -222,6 +224,7 @@ export default async function TrialsPage({ searchParams }: TrialsPageProps) {
               size="sm"
               variant="outline"
               className="h-8 px-2 text-xs"
+              aria-label={`${translate("actions.reopen")} — ${trial.name}`}
             >
               <RotateCcw aria-hidden="true" className="size-4" />
               {translate("actions.reopen")}
@@ -248,6 +251,7 @@ export default async function TrialsPage({ searchParams }: TrialsPageProps) {
                 size="sm"
                 variant="ghost"
                 className="text-destructive-text h-8 px-2 text-xs"
+                aria-label={`${translate("actions.markLost")} — ${trial.name}`}
               >
                 <XCircle aria-hidden="true" className="size-4" />
                 {translate("actions.markLost")}

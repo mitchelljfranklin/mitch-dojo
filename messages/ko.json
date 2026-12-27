@@ -94,8 +94,16 @@
       },
       "duplicateMessage": "Already exists — will be skipped.",
       "previewFailed": "Could not validate this file. Check the format and try again.",
-      "importFailed": "The import could not be completed. Please try again."
-    }
+      "importFailed": "The import could not be completed. Please try again.",
+      "skippedDuplicates": "Skipped (duplicates)"
+    },
+    "copyFailed": "Could not copy — copy it manually.",
+    "statTrendUp": "Trending up",
+    "statTrendDown": "Trending down",
+    "statTrendStable": "No change",
+    "ragGood": "On track",
+    "ragWarning": "Needs attention",
+    "ragRisk": "At risk"
   },
   "Metadata": {
     "description": "오픈 소스 도장 관리 소프트웨어"
@@ -727,7 +735,7 @@
     "enroll": {
       "button": "요금제에 등록",
       "title": "요금제에 등록",
-      "description": "멤버십은 학교 전체에 적용됩니다. 하나의 구독으로 학생의 모든 교육이 가능합니다.",
+      "description": "Enroll the student in a membership plan. Recurring plans bill on their own schedule; one-off plans are used for manual charges.",
       "plan": "계획",
       "choosePlan": "플랜을 선택하세요",
       "oneOff": " (일회성)",
@@ -787,7 +795,7 @@
     "households": {
       "metaTitle": "가구",
       "title": "가구",
-      "subtitle": "한 가족 연락처 아래 형제자매를 그룹화합니다. 기록(수정 양식)에서 학생을 가구에 할당합니다.",
+      "subtitle": "Group siblings under one family contact. Manage members here or from a student's record (edit form).",
       "allTitle": "모든 가구",
       "allDescription": "학생이 가구에 합류하면 형제자매 연락처가 상속됩니다.",
       "empty": "아직 가구가 없습니다.",
@@ -795,7 +803,7 @@
       "members": "{count, plural, one {# 회원} other {# 회원}}",
       "newButton": "새로운 가구",
       "newTitle": "새로운 가구",
-      "newDescription": "한 가족 연락처 아래 형제자매를 그룹화합니다. 편집 양식에서 학생에게 해당 항목을 할당합니다.",
+      "newDescription": "Group siblings under one family contact. Add existing students to the household here, or assign them later from a student's edit form.",
       "name": "세대 이름 *",
       "namePlaceholder": "예를 들어 스미스",
       "contactName": "담당자 이름",
@@ -814,9 +822,9 @@
       "deleteTitle": "가족을 삭제하시겠습니까?",
       "deleteDescription": "{name} 제거됩니다. 회원은 학생 기록을 보관합니다.",
       "delete": "삭제",
-      "tipBefore": "팁: 학생을 자신의 가구에 배정하십시오.",
+      "tipBefore": "Tip: add students to a household here, or assign a student from their",
       "tipLink": "기록",
-      "tipAfter": "의 편집 양식입니다.",
+      "tipAfter": "'s Edit form.",
       "errorInvalid": "세대 이름과 유효한 연락처 이메일을 입력하세요.",
       "errorNotFound": "가족을 찾을 수 없습니다.",
       "created": "가구가 생성되었습니다.",
@@ -1090,7 +1098,8 @@
       "scheduleCheckTitle": "Schedule check",
       "scheduleCheckConflicts": "{trainer} has {count, plural, one {# overlapping slot} other {# overlapping slots}} on this schedule.",
       "scheduleCheckClear": "No conflicts found for trainer {trainer} at {location}.",
-      "previewNoDetails": "Choose location, discipline and trainer"
+      "previewNoDetails": "Choose location, discipline and trainer",
+      "slotRemove": "Remove slot {index}"
     },
     "page": {
       "newTitle": "새로운 코스",
@@ -1874,12 +1883,15 @@
         "referenceRequiredLabel": "Reference *",
         "referenceBankHelp": "Required for bank transfers - enter the transfer reference.",
         "referenceBankPlaceholder": "Bank transfer reference",
-        "referenceRequired": "Enter a reference for bank transfers."
+        "referenceRequired": "Enter a reference for bank transfers.",
+        "referencePlaceholder": "Optional — e.g. receipt number",
+        "confirmTitle": "Send payment reminders?",
+        "confirmDescription": "Send a reminder email for {count, plural, one {# invoice} other {# invoices}}?"
       },
       "new": {
         "button": "새 송장",
         "title": "새 송장",
-        "description": "계획을 수동으로 청구합니다. 일회성 항목 또는 반복 주기가 조기에 실행됩니다.",
+        "description": "Description",
         "student": "학생",
         "chooseStudent": "학생을 선택하세요",
         "plan": "계획",
@@ -1937,7 +1949,9 @@
         "submitAmount": "Create invoice · {amount}",
         "remove": "Remove",
         "noStudents": "No matching students.",
-        "descriptionPlaceholder": "e.g. Karate grading fee — purple belt"
+        "descriptionPlaceholder": "e.g. Karate grading fee — purple belt",
+        "subtitle": "Manual invoice · not linked to recurring enrollment",
+        "itemDescriptionLabel": "Description"
       },
       "detail": {
         "metaTitle": "송장",
@@ -2004,7 +2018,7 @@
         "method": "방법",
         "date": "결제일",
         "reference": "참조",
-        "referencePlaceholder": "선택 사항 — 예: 은행 송금 참조",
+        "referencePlaceholder": "Optional — e.g. receipt number",
         "recording": "녹음...",
         "record": "기록 지불",
         "done": "완료",
@@ -3058,7 +3072,9 @@
       "sampleFor": "Template: {name}",
       "tokenTarget": "Inserting into: {field}",
       "sampleSavedNote": "Sends the saved version of this template. Save your edits first to test them.",
-      "unsavedSwitch": "You have unsaved changes in this template. Discard them and switch?"
+      "unsavedSwitch": "You have unsaved changes in this template. Discard them and switch?",
+      "unsavedSwitchTitle": "Discard unsaved changes?",
+      "unsavedSwitchConfirm": "Discard changes"
     },
     "campaigns": {
       "metaTitle": "[object Object] — 캠페인",
@@ -3196,7 +3212,9 @@
         "rawTokensNote": "저장된 메시지를 토큰이 쓰인 그대로 보여줍니다. 학생, 앱, 위치 토큰은 발송 시 수신자별로 채워집니다.",
         "recipientsList": "수신자",
         "draftRecipients": "임시저장을 대기열에 넣으면 이 수신자들에게 이메일이 발송됩니다. 발송이 시작되면 전달 상태가 표시됩니다.",
-        "noRecipients": "이 대상과 일치하는 발송 가능한 수신자가 없습니다."
+        "noRecipients": "이 대상과 일치하는 발송 가능한 수신자가 없습니다.",
+        "queueConfirmTitle": "Queue this campaign?",
+        "queueConfirmDescription": "This will email {count, plural, one {# recipient} other {# recipients}}. Sending begins on the next scheduler run and cannot be undone."
       }
     },
     "emailLog": {
@@ -3664,7 +3682,8 @@
       "summaryErrors": "{errors, plural, one {# check needs attention} other {# checks need attention}}.",
       "summaryWarnings": "{warnings, plural, one {# warning} other {# warnings}}.",
       "summaryErrorsAndWarnings": "{errors, plural, one {# check needs attention} other {# checks need attention}} and {warnings, plural, one {# warning} other {# warnings}}.",
-      "openPage": "Open {page}"
+      "openPage": "Open {page}",
+      "diagnosticsCopyFailed": "Could not copy diagnostics."
     },
     "audit": {
       "metaTitle": "[object Object] — 감사",
@@ -4512,7 +4531,8 @@
         "searchPlaceholder": "Find a setting, e.g. \"SMTP\", \"currency\", \"agreement\"…",
         "empty": "No admin sections match your search.",
         "clear": "Clear search",
-        "restricted": "Role-aware: permissions control which Admin cards and sidebar sections appear. You only see sections your role can open."
+        "restricted": "Role-aware: permissions control which Admin cards and sidebar sections appear. You only see sections your role can open.",
+        "resultCount": "{count, plural, one {# section shown} other {# sections shown}}"
       },
       "hints": {
         "smtpConfigured": "SMTP configured",
@@ -4694,7 +4714,8 @@
         "subtitle": "Create a family household"
       }
     },
-    "description": "페이지를 검색해 이동합니다."
+    "description": "페이지를 검색해 이동합니다.",
+    "searchLabel": "Search pages"
   },
   "Book": {
     "metaTitle": "무료 평가판 수업 예약",
@@ -4883,7 +4904,9 @@
     "rateLimited": "Too many attempts — please wait a moment and try again.",
     "failed": "Could not check in — please try again or see the front desk.",
     "notOnList": "Not on this list? Check in at the front desk — this roster shows active and trial students at {location} who train {discipline}.",
-    "staffMarked": "Already recorded by staff"
+    "staffMarked": "Already recorded by staff",
+    "checkedInAnnouncement": "{name} checked in.",
+    "undoneAnnouncement": "{name} check-in undone."
   },
   "AdminLearning": {
     "metaTitle": "관리 - 학습",

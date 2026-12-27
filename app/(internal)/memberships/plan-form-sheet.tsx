@@ -113,7 +113,7 @@ function PlanForm({
     >
       {plan ? <input type="hidden" name="planId" value={plan.id} /> : null}
       <FormField
-        label={translate("plan.name")}
+        label={`${translate("plan.name")} *`}
         htmlFor="plan-name"
         error={fieldError("name")}
       >
@@ -222,7 +222,7 @@ function PlanForm({
         </>
       ) : null}
       <FormField
-        label={translate("plan.price", { currency })}
+        label={`${translate("plan.price", { currency })} *`}
         htmlFor="plan-price"
         error={fieldError("price")}
       >

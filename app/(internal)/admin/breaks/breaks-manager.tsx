@@ -73,7 +73,7 @@ function BreakFields({
   const translate = useTranslations("Admin.breaks.form");
   return (
     <>
-      <FormField label={translate("name")} htmlFor="break-name">
+      <FormField label={`${translate("name")} *`} htmlFor="break-name">
         <Input
           id="break-name"
           name="name"
@@ -103,7 +103,10 @@ function BreakFields({
       </FormField>
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <FormField label={translate("startDate")} htmlFor="break-start">
+        <FormField
+          label={`${translate("startDate")} *`}
+          htmlFor="break-start"
+        >
           <Input
             id="break-start"
             name="startDate"
@@ -113,7 +116,7 @@ function BreakFields({
             required
           />
         </FormField>
-        <FormField label={translate("endDate")} htmlFor="break-end">
+        <FormField label={`${translate("endDate")} *`} htmlFor="break-end">
           <Input
             id="break-end"
             name="endDate"

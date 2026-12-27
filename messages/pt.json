@@ -94,8 +94,16 @@
       },
       "duplicateMessage": "Já existe — será ignorado.",
       "previewFailed": "Não foi possível validar este arquivo. Verifique o formato e tente novamente.",
-      "importFailed": "A importação não pôde ser concluída. Por favor, tente novamente."
-    }
+      "importFailed": "A importação não pôde ser concluída. Por favor, tente novamente.",
+      "skippedDuplicates": "Skipped (duplicates)"
+    },
+    "copyFailed": "Could not copy — copy it manually.",
+    "statTrendUp": "Trending up",
+    "statTrendDown": "Trending down",
+    "statTrendStable": "No change",
+    "ragGood": "On track",
+    "ragWarning": "Needs attention",
+    "ragRisk": "At risk"
   },
   "Metadata": {
     "description": "Software de gerenciamento de dojo de código aberto"
@@ -727,7 +735,7 @@
     "enroll": {
       "button": "Inscreva-se no plano",
       "title": "Inscreva-se no plano",
-      "description": "As associações abrangem toda a escola – uma assinatura cobre todo o treinamento do aluno.",
+      "description": "Enroll the student in a membership plan. Recurring plans bill on their own schedule; one-off plans are used for manual charges.",
       "plan": "Plano",
       "choosePlan": "Escolha um plano",
       "oneOff": " (único)",
@@ -787,7 +795,7 @@
     "households": {
       "metaTitle": "Famílias",
       "title": "Famílias",
-      "subtitle": "Agrupe irmãos sob um contato familiar. Designe um aluno para uma família a partir de seu registro (editar formulário).",
+      "subtitle": "Group siblings under one family contact. Manage members here or from a student's record (edit form).",
       "allTitle": "Todas as famílias",
       "allDescription": "O contato entre irmãos é herdado quando um aluno se junta a uma família.",
       "empty": "Nenhuma família ainda.",
@@ -795,7 +803,7 @@
       "members": "{count, plural, one {# membro} other {# membros}}",
       "newButton": "Nova casa",
       "newTitle": "Nova casa",
-      "newDescription": "Agrupe irmãos sob um contato familiar. Atribua alunos a ele a partir do formulário de edição.",
+      "newDescription": "Group siblings under one family contact. Add existing students to the household here, or assign them later from a student's edit form.",
       "name": "Nome do domicílio *",
       "namePlaceholder": "por exemplo Os ferreiros",
       "contactName": "Nome do contato",
@@ -814,9 +822,9 @@
       "deleteTitle": "Excluir família?",
       "deleteDescription": "{name} será removido. Os membros mantêm seus registros estudantis.",
       "delete": "Excluir",
-      "tipBefore": "Dica: designe um aluno para uma família de sua",
+      "tipBefore": "Tip: add students to a household here, or assign a student from their",
       "tipLink": "registro",
-      "tipAfter": "Formulário de edição.",
+      "tipAfter": "'s Edit form.",
       "errorInvalid": "Insira um nome familiar e um e-mail de contato válido.",
       "errorNotFound": "Família não encontrada.",
       "created": "Família criada.",
@@ -1090,7 +1098,8 @@
       "scheduleCheckTitle": "Verificação de agendamento",
       "scheduleCheckConflicts": "{trainer} tem {count, plural, one {# slot sobreposto} other {# slots sobrepostos}} neste cronograma.",
       "scheduleCheckClear": "Nenhum conflito encontrado para o treinador {trainer} em {location}.",
-      "previewNoDetails": "Escolha o local, a disciplina e o treinador"
+      "previewNoDetails": "Escolha o local, a disciplina e o treinador",
+      "slotRemove": "Remove slot {index}"
     },
     "page": {
       "newTitle": "Novo curso",
@@ -1874,12 +1883,15 @@
         "referenceRequiredLabel": "Referência *",
         "referenceBankHelp": "Obrigatório para transferências bancárias - insira a referência da transferência.",
         "referenceBankPlaceholder": "Referência de transferência bancária",
-        "referenceRequired": "Insira uma referência para transferências bancárias."
+        "referenceRequired": "Insira uma referência para transferências bancárias.",
+        "referencePlaceholder": "Optional — e.g. receipt number",
+        "confirmTitle": "Send payment reminders?",
+        "confirmDescription": "Send a reminder email for {count, plural, one {# invoice} other {# invoices}}?"
       },
       "new": {
         "button": "Nova fatura",
         "title": "Nova fatura",
-        "description": "Faturar um plano manualmente – itens únicos ou um ciclo recorrente executado antecipadamente.",
+        "description": "Description",
         "student": "Estudante",
         "chooseStudent": "Escolha um aluno",
         "plan": "Plano",
@@ -1937,7 +1949,9 @@
         "submitAmount": "Criar fatura · {amount}",
         "remove": "Remover",
         "noStudents": "Não há alunos correspondentes.",
-        "descriptionPlaceholder": "por exemplo Taxa de classificação de caratê – faixa roxa"
+        "descriptionPlaceholder": "por exemplo Taxa de classificação de caratê – faixa roxa",
+        "subtitle": "Manual invoice · not linked to recurring enrollment",
+        "itemDescriptionLabel": "Description"
       },
       "detail": {
         "metaTitle": "Fatura",
@@ -2004,7 +2018,7 @@
         "method": "Método",
         "date": "Data de pagamento",
         "reference": "Referência",
-        "referencePlaceholder": "Opcional - por ex. referência de transferência bancária",
+        "referencePlaceholder": "Optional — e.g. receipt number",
         "recording": "Gravação...",
         "record": "Registrar pagamento",
         "done": "Feito",
@@ -3058,7 +3072,9 @@
       "sampleFor": "Modelo: {name}",
       "tokenTarget": "Inserindo em: {field}",
       "sampleSavedNote": "Envia a versão salva deste modelo. Salve suas edições primeiro para testá-las.",
-      "unsavedSwitch": "Você tem alterações não salvas neste modelo. Descartá-los e trocar?"
+      "unsavedSwitch": "Você tem alterações não salvas neste modelo. Descartá-los e trocar?",
+      "unsavedSwitchTitle": "Discard unsaved changes?",
+      "unsavedSwitchConfirm": "Discard changes"
     },
     "campaigns": {
       "metaTitle": "[object Object] — Campanhas",
@@ -3196,7 +3212,9 @@
         "rawTokensNote": "Mostra a mensagem salva com os tokens como foram escritos. Os tokens de aluno, aplicativo e local são preenchidos por destinatário quando a campanha é enviada.",
         "recipientsList": "Destinatários",
         "draftRecipients": "Estes destinatários receberão o e-mail quando o rascunho for enfileirado. O status de entrega aparece quando o envio começa.",
-        "noRecipients": "Nenhum destinatário alcançável corresponde a este público."
+        "noRecipients": "Nenhum destinatário alcançável corresponde a este público.",
+        "queueConfirmTitle": "Queue this campaign?",
+        "queueConfirmDescription": "This will email {count, plural, one {# recipient} other {# recipients}}. Sending begins on the next scheduler run and cannot be undone."
       }
     },
     "emailLog": {
@@ -3664,7 +3682,8 @@
       "summaryErrors": "{errors, plural, one {# verificação precisa de atenção} other {# verificações precisam de atenção}}.",
       "summaryWarnings": "{warnings, plural, one {# aviso} other {# avisos}}.",
       "summaryErrorsAndWarnings": "{errors, plural, one {# verificação precisa de atenção} other {# verificações precisam de atenção}} e {warnings, plural, one {# aviso} other {# avisos}}.",
-      "openPage": "Abrir {page}"
+      "openPage": "Abrir {page}",
+      "diagnosticsCopyFailed": "Could not copy diagnostics."
     },
     "audit": {
       "metaTitle": "[object Object] — Auditoria",
@@ -4512,7 +4531,8 @@
         "searchPlaceholder": "Encontre uma configuração, por ex. \"SMTP\", \"moeda\", \"acordo\"…",
         "empty": "Nenhuma seção administrativa corresponde à sua pesquisa.",
         "clear": "Limpar pesquisa",
-        "restricted": "Consciente da função: as permissões controlam quais cartões de administrador e seções da barra lateral aparecem. Você só vê as seções que sua função pode abrir."
+        "restricted": "Consciente da função: as permissões controlam quais cartões de administrador e seções da barra lateral aparecem. Você só vê as seções que sua função pode abrir.",
+        "resultCount": "{count, plural, one {# section shown} other {# sections shown}}"
       },
       "hints": {
         "smtpConfigured": "SMTP configurado",
@@ -4694,7 +4714,8 @@
         "subtitle": "Crie uma casa familiar"
       }
     },
-    "description": "Pesquise páginas e vá até elas."
+    "description": "Pesquise páginas e vá até elas.",
+    "searchLabel": "Search pages"
   },
   "Book": {
     "metaTitle": "Agende uma aula experimental gratuita",
@@ -4883,7 +4904,9 @@
     "rateLimited": "Muitas tentativas. Aguarde um momento e tente novamente.",
     "failed": "Não foi possível fazer o check-in. Tente novamente ou consulte a recepção.",
     "notOnList": "Não está nesta lista? Faça check-in na recepção – esta lista mostra alunos ativos e experimentais em {location} quem treina {discipline}.",
-    "staffMarked": "Já gravado pela equipe"
+    "staffMarked": "Já gravado pela equipe",
+    "checkedInAnnouncement": "{name} checked in.",
+    "undoneAnnouncement": "{name} check-in undone."
   },
   "AdminLearning": {
     "metaTitle": "Admin - Aprendizado",

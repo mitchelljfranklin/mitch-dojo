@@ -1,9 +1,10 @@
 "use client";
 
 import * as React from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Slot } from "@radix-ui/react-slot";
 
+import { localeDirection } from "@/lib/i18n/config";
 import { cn } from "@/lib/utils";
 
 // ----------------------------------------------------------------------------
@@ -248,11 +249,13 @@ function getKeyboardNavigationStepValue<TValue extends StepperValue>({
   orientation,
   steps,
   value,
+  rtl,
 }: {
   key: string;
   orientation: StepperOrientation;
   steps: readonly StepperStep<TValue>[];
   value: TValue;
+  rtl: boolean;
 }) {
   const enabledSteps = steps.filter((step) => !step.disabled);
   const currentIndex = enabledSteps.findIndex((step) => step.value === value);
@@ -269,8 +272,11 @@ function getKeyboardNavigationStepValue<TValue extends StepperValue>({
     return enabledSteps.at(-1)?.value;
   }
 
+  const forwardKey = rtl ? "ArrowLeft" : "ArrowRight";
+  const backwardKey = rtl ? "ArrowRight" : "ArrowLeft";
+
   if (
-    (orientation === "horizontal" && key === "ArrowRight") ||
+    (orientation === "horizontal" && key === forwardKey) ||
     (orientation === "vertical" && key === "ArrowDown")
   ) {
     return enabledSteps[Math.min(currentIndex + 1, enabledSteps.length - 1)]
@@ -278,7 +284,7 @@ function getKeyboardNavigationStepValue<TValue extends StepperValue>({
   }
 
   if (
-    (orientation === "horizontal" && key === "ArrowLeft") ||
+    (orientation === "horizontal" && key === backwardKey) ||
     (orientation === "vertical" && key === "ArrowUp")
   ) {
     return enabledSteps[Math.max(currentIndex - 1, 0)]?.value;
@@ -989,6 +995,7 @@ function StepperTrigger({
     contentId,
   } = useStepperItemContext("StepperTrigger");
   const { steps, getTriggerId } = useStepperContext("StepperTrigger");
+  const rtl = localeDirection(useLocale()) === "rtl";
   const isDisabled = itemDisabled || disabled;
   const Comp = asChild ? Slot : "button";
 
@@ -1042,6 +1049,7 @@ function StepperTrigger({
           orientation,
           steps,
           value,
+          rtl,
         });
 
         if (!targetStepValue || targetStepValue === value) {

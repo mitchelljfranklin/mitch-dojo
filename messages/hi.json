@@ -94,8 +94,16 @@
       },
       "duplicateMessage": "Already exists — will be skipped.",
       "previewFailed": "Could not validate this file. Check the format and try again.",
-      "importFailed": "The import could not be completed. Please try again."
-    }
+      "importFailed": "The import could not be completed. Please try again.",
+      "skippedDuplicates": "Skipped (duplicates)"
+    },
+    "copyFailed": "Could not copy — copy it manually.",
+    "statTrendUp": "Trending up",
+    "statTrendDown": "Trending down",
+    "statTrendStable": "No change",
+    "ragGood": "On track",
+    "ragWarning": "Needs attention",
+    "ragRisk": "At risk"
   },
   "Metadata": {
     "description": "ओपन-सोर्स डोजो प्रबंधन सॉफ्टवेयर"
@@ -727,7 +735,7 @@
     "enroll": {
       "button": "योजना में नामांकन करें",
       "title": "योजना में नामांकन करें",
-      "description": "सदस्यताएँ स्कूल-व्यापी हैं - एक सदस्यता छात्र के सभी प्रशिक्षण को कवर करती है।",
+      "description": "Enroll the student in a membership plan. Recurring plans bill on their own schedule; one-off plans are used for manual charges.",
       "plan": "योजना",
       "choosePlan": "एक योजना चुनें",
       "oneOff": " (एकबारगी)",
@@ -787,7 +795,7 @@
     "households": {
       "metaTitle": "परिवार",
       "title": "परिवार",
-      "subtitle": "एक पारिवारिक संपर्क के अंतर्गत भाई-बहनों का समूह बनाना। एक छात्र को उनके रिकॉर्ड से एक घर का काम सौंपें (फॉर्म संपादित करें)।",
+      "subtitle": "Group siblings under one family contact. Manage members here or from a student's record (edit form).",
       "allTitle": "सभी घराने",
       "allDescription": "जब कोई छात्र किसी परिवार में शामिल होता है तो भाई-बहन का संपर्क विरासत में मिलता है।",
       "empty": "अभी तक कोई घर नहीं.",
@@ -795,7 +803,7 @@
       "members": "{count, plural, one {# सदस्य} other {# सदस्यों}}",
       "newButton": "नया घर",
       "newTitle": "नया घर",
-      "newDescription": "एक पारिवारिक संपर्क के अंतर्गत भाई-बहनों का समूह बनाना। छात्रों को उनके संपादन फॉर्म से इसे असाइन करें।",
+      "newDescription": "Group siblings under one family contact. Add existing students to the household here, or assign them later from a student's edit form.",
       "name": "घरेलू नाम *",
       "namePlaceholder": "जैसे कारीगर",
       "contactName": "संपर्क नाम",
@@ -814,9 +822,9 @@
       "deleteTitle": "घरेलू हटाएं?",
       "deleteDescription": "{name} हटा दिया जाएगा. सदस्य अपने छात्र रिकॉर्ड रखते हैं।",
       "delete": "मिटाना",
-      "tipBefore": "युक्ति: एक छात्र को उनके परिवार में से एक को सौंपें",
+      "tipBefore": "Tip: add students to a household here, or assign a student from their",
       "tipLink": "अभिलेख",
-      "tipAfter": "का संपादन प्रपत्र.",
+      "tipAfter": "'s Edit form.",
       "errorInvalid": "घर का नाम और वैध संपर्क ईमेल दर्ज करें।",
       "errorNotFound": "घर नहीं मिला.",
       "created": "घर बनाया गया.",
@@ -1090,7 +1098,8 @@
       "scheduleCheckTitle": "Schedule check",
       "scheduleCheckConflicts": "{trainer} has {count, plural, one {# overlapping slot} other {# overlapping slots}} on this schedule.",
       "scheduleCheckClear": "No conflicts found for trainer {trainer} at {location}.",
-      "previewNoDetails": "Choose location, discipline and trainer"
+      "previewNoDetails": "Choose location, discipline and trainer",
+      "slotRemove": "Remove slot {index}"
     },
     "page": {
       "newTitle": "नया कोर्स",
@@ -1874,12 +1883,15 @@
         "referenceRequiredLabel": "Reference *",
         "referenceBankHelp": "Required for bank transfers - enter the transfer reference.",
         "referenceBankPlaceholder": "Bank transfer reference",
-        "referenceRequired": "Enter a reference for bank transfers."
+        "referenceRequired": "Enter a reference for bank transfers.",
+        "referencePlaceholder": "Optional — e.g. receipt number",
+        "confirmTitle": "Send payment reminders?",
+        "confirmDescription": "Send a reminder email for {count, plural, one {# invoice} other {# invoices}}?"
       },
       "new": {
         "button": "नया चालान",
         "title": "नया चालान",
-        "description": "किसी योजना का बिल मैन्युअल रूप से बनाएं - एकमुश्त आइटम या आवर्ती चक्र जल्दी चलाएं।",
+        "description": "Description",
         "student": "विद्यार्थी",
         "chooseStudent": "एक छात्र चुनें",
         "plan": "योजना",
@@ -1937,7 +1949,9 @@
         "submitAmount": "Create invoice · {amount}",
         "remove": "Remove",
         "noStudents": "No matching students.",
-        "descriptionPlaceholder": "e.g. Karate grading fee — purple belt"
+        "descriptionPlaceholder": "e.g. Karate grading fee — purple belt",
+        "subtitle": "Manual invoice · not linked to recurring enrollment",
+        "itemDescriptionLabel": "Description"
       },
       "detail": {
         "metaTitle": "चालान",
@@ -2004,7 +2018,7 @@
         "method": "तरीका",
         "date": "भुगतान तिथि",
         "reference": "संदर्भ",
-        "referencePlaceholder": "वैकल्पिक - उदा. बैंक हस्तांतरण संदर्भ",
+        "referencePlaceholder": "Optional — e.g. receipt number",
         "recording": "रिकॉर्डिंग...",
         "record": "भुगतान रिकॉर्ड करें",
         "done": "हो गया",
@@ -3058,7 +3072,9 @@
       "sampleFor": "Template: {name}",
       "tokenTarget": "Inserting into: {field}",
       "sampleSavedNote": "Sends the saved version of this template. Save your edits first to test them.",
-      "unsavedSwitch": "You have unsaved changes in this template. Discard them and switch?"
+      "unsavedSwitch": "You have unsaved changes in this template. Discard them and switch?",
+      "unsavedSwitchTitle": "Discard unsaved changes?",
+      "unsavedSwitchConfirm": "Discard changes"
     },
     "campaigns": {
       "metaTitle": "[object Object] — अभियान",
@@ -3196,7 +3212,9 @@
         "rawTokensNote": "सहेजे गए संदेश को टोकन जैसे लिखे गए थे वैसे ही दिखाता है। भेजते समय छात्र, ऐप और स्थान टोकन प्रति प्राप्तकर्ता भरे जाते हैं।",
         "recipientsList": "प्राप्तकर्ता",
         "draftRecipients": "ड्राफ़्ट कतार में आने पर इन प्राप्तकर्ताओं को ईमेल जाएगा। भेजना शुरू होने पर डिलीवरी स्थिति दिखती है।",
-        "noRecipients": "इस दर्शक वर्ग से मेल खाता कोई पहुँचने योग्य प्राप्तकर्ता नहीं है।"
+        "noRecipients": "इस दर्शक वर्ग से मेल खाता कोई पहुँचने योग्य प्राप्तकर्ता नहीं है।",
+        "queueConfirmTitle": "Queue this campaign?",
+        "queueConfirmDescription": "This will email {count, plural, one {# recipient} other {# recipients}}. Sending begins on the next scheduler run and cannot be undone."
       }
     },
     "emailLog": {
@@ -3664,7 +3682,8 @@
       "summaryErrors": "{errors, plural, one {# check needs attention} other {# checks need attention}}.",
       "summaryWarnings": "{warnings, plural, one {# warning} other {# warnings}}.",
       "summaryErrorsAndWarnings": "{errors, plural, one {# check needs attention} other {# checks need attention}} and {warnings, plural, one {# warning} other {# warnings}}.",
-      "openPage": "Open {page}"
+      "openPage": "Open {page}",
+      "diagnosticsCopyFailed": "Could not copy diagnostics."
     },
     "audit": {
       "metaTitle": "[object Object] — ऑडिट",
@@ -4512,7 +4531,8 @@
         "searchPlaceholder": "Find a setting, e.g. \"SMTP\", \"currency\", \"agreement\"…",
         "empty": "No admin sections match your search.",
         "clear": "Clear search",
-        "restricted": "Role-aware: permissions control which Admin cards and sidebar sections appear. You only see sections your role can open."
+        "restricted": "Role-aware: permissions control which Admin cards and sidebar sections appear. You only see sections your role can open.",
+        "resultCount": "{count, plural, one {# section shown} other {# sections shown}}"
       },
       "hints": {
         "smtpConfigured": "SMTP configured",
@@ -4694,7 +4714,8 @@
         "subtitle": "Create a family household"
       }
     },
-    "description": "पृष्ठ खोजें और उन पर जाएँ।"
+    "description": "पृष्ठ खोजें और उन पर जाएँ।",
+    "searchLabel": "Search pages"
   },
   "Book": {
     "metaTitle": "निःशुल्क परीक्षण कक्षा बुक करें",
@@ -4883,7 +4904,9 @@
     "rateLimited": "Too many attempts — please wait a moment and try again.",
     "failed": "Could not check in — please try again or see the front desk.",
     "notOnList": "Not on this list? Check in at the front desk — this roster shows active and trial students at {location} who train {discipline}.",
-    "staffMarked": "Already recorded by staff"
+    "staffMarked": "Already recorded by staff",
+    "checkedInAnnouncement": "{name} checked in.",
+    "undoneAnnouncement": "{name} check-in undone."
   },
   "AdminLearning": {
     "metaTitle": "व्यवस्थापक - लर्निंग",

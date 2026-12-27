@@ -51,6 +51,8 @@ export function CheckinRoster({
   const [busyIds, setBusyIds] = useState<string[]>([]);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [nowMs, setNowMs] = useState<number | null>(null);
+  const [liveMessage, setLiveMessage] = useState("");
+  const buttonRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   // A ref lock closes the same-tick double-click window (state updates are
   // async, so busyIds alone can still be stale within one event loop tick).
   const busyRef = useRef<Set<string>>(new Set());
@@ -112,7 +114,13 @@ export function CheckinRoster({
   }
 
   async function handleCheckIn(student: RosterStudent) {
-    if (busyRef.current.has(student.studentId) || student.checkedIn) return;
+    if (
+      busyRef.current.has(student.studentId) ||
+      student.checkedIn ||
+      student.blockedByStaff
+    ) {
+      return;
+    }
     busyRef.current.add(student.studentId);
     setError(student.studentId, null);
     setBusy(student.studentId, true);
@@ -137,6 +145,9 @@ export function CheckinRoster({
           markedAt: result.checkedInAt,
           canUndo: result.canUndo,
         });
+        setLiveMessage(
+          translate("checkedInAnnouncement", { name: student.name }),
+        );
       } else {
         applyOverride(student.studentId, null);
         setError(
@@ -178,6 +189,12 @@ export function CheckinRoster({
           markedAt: null,
           canUndo: false,
         });
+        setLiveMessage(
+          translate("undoneAnnouncement", { name: student.name }),
+        );
+        window.setTimeout(() => {
+          buttonRefs.current[student.studentId]?.focus();
+        }, 0);
       } else {
         if (previous) applyOverride(student.studentId, previous);
         setError(
@@ -203,7 +220,11 @@ export function CheckinRoster({
     <div className="flex flex-col gap-3">
       <div className="flex flex-col gap-1.5">
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-          <span className="text-muted-foreground font-medium tabular-nums">
+          <span
+            className="text-muted-foreground font-medium tabular-nums"
+            role="status"
+            aria-live="polite"
+          >
             {translate("checkedInCount", {
               checked: checkedCount,
               total: totalCount,
@@ -219,6 +240,10 @@ export function CheckinRoster({
           })}
         />
       </div>
+
+      <p className="sr-only" role="status" aria-live="polite" aria-atomic="true">
+        {liveMessage}
+      </p>
 
       <div className="flex flex-wrap gap-2">
         {displayStudents.map((student) => {
@@ -238,8 +263,11 @@ export function CheckinRoster({
             >
               <div className="flex flex-wrap items-center gap-2">
                 <Button
+                  ref={(node) => {
+                    buttonRefs.current[student.studentId] = node;
+                  }}
                   type="button"
-                  disabled={student.checkedIn || busy || blocked}
+                  aria-disabled={student.checkedIn || busy || blocked}
                   aria-busy={busy}
                   aria-label={
                     student.checkedIn
@@ -257,10 +285,12 @@ export function CheckinRoster({
                       : "px-4 py-2 text-start text-sm"
                   } ${
                     student.checkedIn
-                      ? "bg-success/15 border-success/30 text-success-text disabled:opacity-100"
+                      ? "bg-success/15 border-success/30 text-success-text cursor-default"
                       : blocked
-                        ? "bg-muted/40 text-muted-foreground cursor-not-allowed disabled:opacity-100"
-                        : "hover:bg-accent hover:border-primary/40"
+                        ? "bg-muted/40 text-muted-foreground cursor-not-allowed"
+                        : busy
+                          ? "cursor-wait"
+                          : "hover:bg-accent hover:border-primary/40"
                   }`}
                 >
                   {busy ? (

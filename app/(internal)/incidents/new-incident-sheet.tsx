@@ -7,7 +7,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
   CheckCircle2,
@@ -52,6 +52,7 @@ import {
   INCIDENT_SEVERITIES,
   type IncidentSeverityValue,
 } from "@/lib/schemas/incident";
+import { localeDirection } from "@/lib/i18n/config";
 import { cn, incidentSeverityTintClass } from "@/lib/utils";
 
 type Option = { id: string; name: string };
@@ -77,6 +78,7 @@ function NewIncidentForm({
   const translate = useTranslations("Incidents");
   const translateForm = useTranslations("Incidents.form");
   const translateNew = useTranslations("Incidents.new");
+  const isRtl = localeDirection(useLocale()) === "rtl";
   const [state, formAction, isPending] = useActionState<
     IncidentActionState,
     FormData
@@ -91,10 +93,12 @@ function NewIncidentForm({
     event: React.KeyboardEvent<HTMLButtonElement>,
     index: number,
   ) {
+    const forwardKey = isRtl ? "ArrowLeft" : "ArrowRight";
+    const backwardKey = isRtl ? "ArrowRight" : "ArrowLeft";
     let nextIndex: number | null = null;
-    if (event.key === "ArrowRight" || event.key === "ArrowDown") {
+    if (event.key === forwardKey || event.key === "ArrowDown") {
       nextIndex = (index + 1) % INCIDENT_SEVERITIES.length;
-    } else if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
+    } else if (event.key === backwardKey || event.key === "ArrowUp") {
       nextIndex =
         (index - 1 + INCIDENT_SEVERITIES.length) % INCIDENT_SEVERITIES.length;
     } else if (event.key === "Home") {

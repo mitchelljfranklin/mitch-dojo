@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 import { ArrowDownRight, ArrowUpRight, Minus } from "lucide-react";
 
 import { SparklineSvg } from "@/components/sparkline";
@@ -75,22 +76,37 @@ export function StatCard({
   trendPolarity = "positive-up",
   sparklineData,
 }: StatCardProps) {
+  const translateCommon = useTranslations("Common");
   const numeric = typeof value === "number" ? value : 0;
   const animated = useCountUp(numeric);
 
+  const formatNumber = (amount: number) =>
+    format === "percent"
+      ? `${amount}%`
+      : suffix
+        ? `${amount} ${suffix}`
+        : decimals > 0
+          ? amount.toFixed(decimals)
+          : String(amount);
+
+  const finalDisplay =
+    value === null || value === undefined
+      ? "—"
+      : (formattedValue ??
+        (typeof value === "string" ? value : formatNumber(numeric)));
   const display =
     value === null || value === undefined
       ? "—"
       : (formattedValue ??
-        (typeof value === "string"
-          ? value
-          : format === "percent"
-            ? `${animated}%`
-            : suffix
-              ? `${animated} ${suffix}`
-              : decimals > 0
-                ? animated.toFixed(decimals)
-                : String(animated)));
+        (typeof value === "string" ? value : formatNumber(animated)));
+  const trendLabel =
+    trend === "up"
+      ? translateCommon("statTrendUp")
+      : trend === "down"
+        ? translateCommon("statTrendDown")
+        : trend === "stable"
+          ? translateCommon("statTrendStable")
+          : null;
 
   const trendIcon =
     trend === "up" ? (
@@ -130,12 +146,18 @@ export function StatCard({
         ) : null}
       </div>
       <p className="text-2xl font-semibold tabular-nums">
-        {display}
-        {trendIcon ? (
-          <span className={cn("ms-1 align-middle text-sm", trendColor)}>
-            {trendIcon}
-          </span>
-        ) : null}
+        <span aria-hidden="true">
+          {display}
+          {trendIcon ? (
+            <span className={cn("ms-1 align-middle text-sm", trendColor)}>
+              {trendIcon}
+            </span>
+          ) : null}
+        </span>
+        <span className="sr-only">
+          {finalDisplay}
+          {trendLabel ? `, ${trendLabel}` : ""}
+        </span>
       </p>
       {note ? <p className="text-muted-foreground text-xs">{note}</p> : null}
       {sparklineData && sparklineData.length > 1 ? (
@@ -184,6 +206,7 @@ export function ScoreStatCard({
   trend,
   thresholds = ScoreThresholds,
 }: ScoreStatCardProps) {
+  const translateCommon = useTranslations("Common");
   const percent = score !== null ? Math.round(score * 100) : null;
   const trendIcon =
     trend === "up" ? (
@@ -193,6 +216,22 @@ export function ScoreStatCard({
     ) : trend === "stable" ? (
       <Minus className="size-3.5" aria-hidden="true" />
     ) : null;
+  const trendLabel =
+    trend === "up"
+      ? translateCommon("statTrendUp")
+      : trend === "down"
+        ? translateCommon("statTrendDown")
+        : trend === "stable"
+          ? translateCommon("statTrendStable")
+          : null;
+  const ragLabel =
+    score === null
+      ? null
+      : score >= thresholds.green
+        ? translateCommon("ragGood")
+        : score >= thresholds.amber
+          ? translateCommon("ragWarning")
+          : translateCommon("ragRisk");
 
   return (
     <div className="bg-card border-border/60 rounded-xl border p-6 shadow-sm">
@@ -216,6 +255,7 @@ export function ScoreStatCard({
           "text-2xl font-semibold tabular-nums",
           ragTextClass(score, thresholds),
         )}
+        aria-hidden="true"
       >
         {percent !== null ? `${percent}%` : "—"}
         {trendIcon ? (
@@ -233,6 +273,11 @@ export function ScoreStatCard({
           </span>
         ) : null}
       </p>
+      <span className="sr-only">
+        {percent !== null ? `${percent}%` : "—"}
+        {ragLabel ? `, ${ragLabel}` : ""}
+        {trendLabel ? `, ${trendLabel}` : ""}
+      </span>
       {note ? <p className="text-muted-foreground text-xs">{note}</p> : null}
     </div>
   );
