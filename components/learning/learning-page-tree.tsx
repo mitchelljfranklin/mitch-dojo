@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowUp, House, Plus } from "lucide-react";
+import { ArrowDown, ArrowUp, Eye, House, Plus } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 
 import { EmptyState } from "@/components/empty-state";
@@ -57,6 +57,8 @@ type TreeLabels = {
   down: string;
   setHome: string;
   addChild: string;
+  preview: string;
+  grants: (count: number) => string;
 };
 
 function TreeRows({
@@ -125,49 +127,75 @@ function TreeRows({
                     {labels.rules(page.rules.length)}
                   </Badge>
                 ) : null}
+                {page.grantedStudentIds.length > 0 ? (
+                  <Badge variant="secondary" className="tabular-nums">
+                    {labels.grants(page.grantedStudentIds.length)}
+                  </Badge>
+                ) : null}
               </div>
             </div>
-            {canManage ? (
-              <div className="flex flex-wrap items-center gap-1">
-                <MoveButton pageId={page.id} direction="up" label={labels.up} />
-                <MoveButton
-                  pageId={page.id}
-                  direction="down"
-                  label={labels.down}
-                />
-                {page.kind === "CONTENT" &&
-                page.status === "PUBLISHED" &&
-                !page.isHome ? (
-                  <form action={setLearningHomePageAction}>
-                    <input type="hidden" name="pageId" value={page.id} />
-                    <SubmitButton
-                      type="submit"
-                      size="sm"
-                      variant="ghost"
-                      className="h-7 px-2 text-xs"
-                      icon={<House className="size-3.5" aria-hidden="true" />}
-                    >
-                      {labels.setHome}
-                    </SubmitButton>
-                  </form>
-                ) : null}
-                <Button
-                  asChild
-                  size="sm"
-                  variant="ghost"
-                  className="h-7 px-2 text-xs"
+            <div className="flex flex-wrap items-center gap-1">
+              <Button
+                asChild
+                size="sm"
+                variant="ghost"
+                className="h-7 px-2 text-xs"
+              >
+                <Link
+                  href={`/admin/learning/preview/${page.id}`}
+                  variant="unstyled"
+                  aria-label={`${labels.preview}: ${page.title}`}
                 >
-                  <Link
-                    href={`/admin/learning?parentId=${page.id}#new-page`}
-                    variant="unstyled"
-                    aria-label={`${labels.addChild}: ${page.title}`}
+                  <Eye className="size-3.5" aria-hidden="true" />
+                  {labels.preview}
+                </Link>
+              </Button>
+              {canManage ? (
+                <>
+                  <MoveButton
+                    pageId={page.id}
+                    direction="up"
+                    label={labels.up}
+                  />
+                  <MoveButton
+                    pageId={page.id}
+                    direction="down"
+                    label={labels.down}
+                  />
+                  {page.kind === "CONTENT" &&
+                  page.status === "PUBLISHED" &&
+                  !page.isHome ? (
+                    <form action={setLearningHomePageAction}>
+                      <input type="hidden" name="pageId" value={page.id} />
+                      <SubmitButton
+                        type="submit"
+                        size="sm"
+                        variant="ghost"
+                        className="h-7 px-2 text-xs"
+                        icon={<House className="size-3.5" aria-hidden="true" />}
+                      >
+                        {labels.setHome}
+                      </SubmitButton>
+                    </form>
+                  ) : null}
+                  <Button
+                    asChild
+                    size="sm"
+                    variant="ghost"
+                    className="h-7 px-2 text-xs"
                   >
-                    <Plus className="size-3.5" aria-hidden="true" />
-                    {labels.addChild}
-                  </Link>
-                </Button>
-              </div>
-            ) : null}
+                    <Link
+                      href={`/admin/learning?parentId=${page.id}#new-page`}
+                      variant="unstyled"
+                      aria-label={`${labels.addChild}: ${page.title}`}
+                    >
+                      <Plus className="size-3.5" aria-hidden="true" />
+                      {labels.addChild}
+                    </Link>
+                  </Button>
+                </>
+              ) : null}
+            </div>
           </div>
           <TreeRows
             pages={pages}
@@ -216,6 +244,11 @@ export async function LearningPageTree({
     down: translate("moveDown"),
     setHome: translate("setHome"),
     addChild: translate("addChild"),
+    preview: translate("preview"),
+    grants: (count) =>
+      count === 1
+        ? translate("grantCountOne", { count })
+        : translate("grantCount", { count }),
   };
   return (
     <TreeRows

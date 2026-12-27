@@ -3331,6 +3331,26 @@
         "homeMissing": "कोई होम पेज चयनित नहीं है",
         "homeUnpublished": "होम पेज प्रकाशित नहीं है",
         "missingRuleBelt": "एक नियम हटाए गए रैंक को संदर्भित करता है"
+      },
+      "fix": "Fix",
+      "offendingPages": "Pages to resolve:",
+      "fixes": {
+        "publishedUnderDraft": "Open page",
+        "emptyGroup": "Add a child page",
+        "depth": "Open page",
+        "duplicateSchedule": "Open page",
+        "homeMissing": "Choose a home page",
+        "homeUnpublished": "Open home page",
+        "missingRuleBelt": "Edit rules"
+      },
+      "guidance": {
+        "publishedUnderDraft": "Publish the parent page or move this page under a published parent.",
+        "emptyGroup": "Add a child page under this group, or unpublish the group until it has content.",
+        "depth": "Move the page up so the tree stays within three levels.",
+        "duplicateSchedule": "Keep one schedule page and change or remove the others.",
+        "homeMissing": "Publish a content page, then use Set home on it so learners land on a home page.",
+        "homeUnpublished": "Publish the home page or set a published content page as home.",
+        "missingRuleBelt": "A rule points at a rank that no longer exists — choose a new minimum rank or remove the rule."
       }
     },
     "previewTitle": "पूर्वावलोकन: {title}",
@@ -3347,7 +3367,9 @@
     "grantsFilter": "छात्र फ़िल्टर करें",
     "grantsEmpty": "कोई छात्र चयनित नहीं।",
     "grantsNoMatch": "कोई मेल खाता छात्र नहीं।",
-    "grantsCount": "{count, plural, one {# छात्र चयनित} other {# छात्र चयनित}}"
+    "grantsCount": "{count, plural, one {# छात्र चयनित} other {# छात्र चयनित}}",
+    "grantCount": "{count} grants",
+    "grantCountOne": "{count} grant"
   },
   "LearningUI": {
     "nav": {

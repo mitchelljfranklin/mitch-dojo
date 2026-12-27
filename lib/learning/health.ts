@@ -23,6 +23,8 @@ export type LearningHealthIssue = {
   code: LearningHealthIssueCode;
   pageId: string | null;
   title: string | null;
+  fixHref?: string;
+  offendingPages?: { id: string; title: string }[];
 };
 
 const MAX_DEPTH = 3;
@@ -86,6 +88,7 @@ export function evaluateLearningHealth(
         code: "publishedUnderDraft",
         pageId: page.id,
         title: page.title,
+        fixHref: `/admin/learning/${page.id}`,
       });
     }
 
@@ -94,11 +97,21 @@ export function evaluateLearningHealth(
       page.status === "PUBLISHED" &&
       (children.get(page.id)?.length ?? 0) === 0
     ) {
-      issues.push({ code: "emptyGroup", pageId: page.id, title: page.title });
+      issues.push({
+        code: "emptyGroup",
+        pageId: page.id,
+        title: page.title,
+        fixHref: `/admin/learning?parentId=${page.id}#new-page`,
+      });
     }
 
     if (depthOf(page, byId) > MAX_DEPTH) {
-      issues.push({ code: "depth", pageId: page.id, title: page.title });
+      issues.push({
+        code: "depth",
+        pageId: page.id,
+        title: page.title,
+        fixHref: `/admin/learning/${page.id}`,
+      });
     }
 
     if (page.ruleHasMissingBelt) {
@@ -106,23 +119,39 @@ export function evaluateLearningHealth(
         code: "missingRuleBelt",
         pageId: page.id,
         title: page.title,
+        fixHref: `/admin/learning/${page.id}#rules`,
       });
     }
   }
 
   const schedulePages = pages.filter((page) => page.kind === "SCHEDULE");
   if (schedulePages.length > 1) {
-    issues.push({ code: "duplicateSchedule", pageId: null, title: null });
+    issues.push({
+      code: "duplicateSchedule",
+      pageId: null,
+      title: null,
+      fixHref: `/admin/learning/${schedulePages[0]!.id}`,
+      offendingPages: schedulePages.map((page) => ({
+        id: page.id,
+        title: page.title,
+      })),
+    });
   }
 
   const home = pages.find((page) => page.isHome);
   if (!home) {
-    issues.push({ code: "homeMissing", pageId: null, title: null });
+    issues.push({
+      code: "homeMissing",
+      pageId: null,
+      title: null,
+      fixHref: "/admin/learning#page-tree",
+    });
   } else if (home.status !== "PUBLISHED" || home.kind !== "CONTENT") {
     issues.push({
       code: "homeUnpublished",
       pageId: home.id,
       title: home.title,
+      fixHref: `/admin/learning/${home.id}`,
     });
   }
 

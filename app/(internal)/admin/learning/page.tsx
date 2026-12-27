@@ -61,7 +61,7 @@ export default async function AdminLearningPage({
         description={translate("subtitle")}
       />
 
-      <LearningHealthPanel issues={healthIssues} />
+      <LearningHealthPanel issues={healthIssues} canAuthor={canAuthor} />
 
       {canAuthor ? (
         <SectionCard
@@ -79,6 +79,8 @@ export default async function AdminLearningPage({
       ) : null}
 
       <SectionCard
+        id="page-tree"
+        className="scroll-mt-4"
         title={translate("treeTitle")}
         description={translate("treeDescription")}
       >

@@ -3331,6 +3331,26 @@
         "homeMissing": "Главная страница не выбрана",
         "homeUnpublished": "Главная страница не опубликована",
         "missingRuleBelt": "Правило ссылается на удалённый пояс"
+      },
+      "fix": "Fix",
+      "offendingPages": "Pages to resolve:",
+      "fixes": {
+        "publishedUnderDraft": "Open page",
+        "emptyGroup": "Add a child page",
+        "depth": "Open page",
+        "duplicateSchedule": "Open page",
+        "homeMissing": "Choose a home page",
+        "homeUnpublished": "Open home page",
+        "missingRuleBelt": "Edit rules"
+      },
+      "guidance": {
+        "publishedUnderDraft": "Publish the parent page or move this page under a published parent.",
+        "emptyGroup": "Add a child page under this group, or unpublish the group until it has content.",
+        "depth": "Move the page up so the tree stays within three levels.",
+        "duplicateSchedule": "Keep one schedule page and change or remove the others.",
+        "homeMissing": "Publish a content page, then use Set home on it so learners land on a home page.",
+        "homeUnpublished": "Publish the home page or set a published content page as home.",
+        "missingRuleBelt": "A rule points at a rank that no longer exists — choose a new minimum rank or remove the rule."
       }
     },
     "previewTitle": "Предпросмотр: {title}",
@@ -3347,7 +3367,9 @@
     "grantsFilter": "Фильтр учеников",
     "grantsEmpty": "Ученики не выбраны.",
     "grantsNoMatch": "Нет подходящих учеников.",
-    "grantsCount": "{count, plural, one {Выбран # ученик} other {Выбрано # учеников}}"
+    "grantsCount": "{count, plural, one {Выбран # ученик} other {Выбрано # учеников}}",
+    "grantCount": "{count} grants",
+    "grantCountOne": "{count} grant"
   },
   "LearningUI": {
     "nav": {
