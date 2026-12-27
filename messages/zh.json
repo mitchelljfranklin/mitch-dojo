@@ -2517,7 +2517,8 @@
         "date": "日期",
         "user": "用户",
         "action": "行动",
-        "entity": "实体"
+        "entity": "实体",
+        "details": "Details"
       },
       "deleted": "已删除",
       "deletedUser": "已删除用户",
@@ -2536,7 +2537,11 @@
         "storage": "贮存",
         "sso": "单点登录",
         "ssoBreakGlass": "打破玻璃网址",
-        "agreement": "协议文件"
+        "agreement": "协议文件",
+        "files": "Upload rules",
+        "emailTest": "Email test delivery",
+        "storageTest": "Storage connection test",
+        "emailTemplatesReset": "Email templates reset"
       },
       "page": "页 {page} 的 {totalPages} ({count, plural, one {# 入口} other {# 条目}})",
       "meta": {
@@ -2621,7 +2626,11 @@
       },
       "errors": {
         "retentionSaved": "审计保留已保存。"
-      }
+      },
+      "showDetails": "Show details",
+      "hideDetails": "Hide details",
+      "detailsFor": "Details for {user} · {action}",
+      "noDetails": "—"
     },
     "signIn": {
       "metaTitle": "[object Object] — 登录与 SSO",

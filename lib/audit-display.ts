@@ -1,0 +1,44 @@
+export function getAuditEntityHref(
+  entityType: string | null,
+  entityId: string | null,
+): string | null {
+  if (!entityType || !entityId) return null;
+  switch (entityType) {
+    case "Student":
+      return `/students/${entityId}`;
+    case "Location":
+      return "/admin/locations";
+    case "User":
+      return "/admin/users";
+    case "Role":
+      return "/admin/roles";
+    case "Course":
+      return `/classes/${entityId}`;
+    case "NotificationLog":
+      return "/admin/email-log";
+    case "Invoice":
+      return `/memberships/invoices/${entityId}`;
+    case "MembershipPlan":
+      return "/memberships";
+    case "Enrollment":
+      return "/memberships";
+    case "Payment":
+      return `/memberships/invoices/${entityId}`;
+    case "Trainer":
+      return "/trainers";
+    case "Incident":
+      return `/incidents/${entityId}`;
+    case "ClassSession":
+      return `/sessions/${entityId}`;
+    case "Discipline":
+      return "/belts";
+    case "BeltRangeEntry":
+      return "/belts";
+    default:
+      return null;
+  }
+}
+
+export function formatAuditMetaJson(meta: unknown): string {
+  return JSON.stringify(meta, null, 2);
+}

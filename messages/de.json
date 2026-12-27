@@ -2517,7 +2517,8 @@
         "date": "Datum",
         "user": "Benutzer",
         "action": "Aktion",
-        "entity": "Juristische Person"
+        "entity": "Juristische Person",
+        "details": "Details"
       },
       "deleted": "Gelöscht",
       "deletedUser": "Gelöschter Benutzer",
@@ -2536,7 +2537,11 @@
         "storage": "Lagerung",
         "sso": "Einmaliges Anmelden",
         "ssoBreakGlass": "Break-Glass-URL",
-        "agreement": "Vertragsdokument"
+        "agreement": "Vertragsdokument",
+        "files": "Upload rules",
+        "emailTest": "Email test delivery",
+        "storageTest": "Storage connection test",
+        "emailTemplatesReset": "Email templates reset"
       },
       "page": "Seite {page} von {totalPages} ({count, plural, one {# Eintrag} other {# Einträge}})",
       "meta": {
@@ -2621,7 +2626,11 @@
       },
       "errors": {
         "retentionSaved": "Audit-Aufbewahrung gespeichert."
-      }
+      },
+      "showDetails": "Show details",
+      "hideDetails": "Hide details",
+      "detailsFor": "Details for {user} · {action}",
+      "noDetails": "—"
     },
     "signIn": {
       "metaTitle": "[object Object] — Anmeldung & SSO",

@@ -2517,7 +2517,8 @@
         "date": "日付",
         "user": "ユーザー",
         "action": "アクション",
-        "entity": "実在物"
+        "entity": "実在物",
+        "details": "Details"
       },
       "deleted": "削除されました",
       "deletedUser": "削除されたユーザー",
@@ -2536,7 +2537,11 @@
         "storage": "ストレージ",
         "sso": "シングルサインオン",
         "ssoBreakGlass": "ブレークグラス URL",
-        "agreement": "契約書"
+        "agreement": "契約書",
+        "files": "Upload rules",
+        "emailTest": "Email test delivery",
+        "storageTest": "Storage connection test",
+        "emailTemplatesReset": "Email templates reset"
       },
       "page": "ページ {page} の {totalPages} ({count, plural, one {# エントリ} other {# エントリ}})",
       "meta": {
@@ -2621,7 +2626,11 @@
       },
       "errors": {
         "retentionSaved": "監査の保持が保存されました。"
-      }
+      },
+      "showDetails": "Show details",
+      "hideDetails": "Hide details",
+      "detailsFor": "Details for {user} · {action}",
+      "noDetails": "—"
     },
     "signIn": {
       "metaTitle": "[object Object] — サインインとSSO",

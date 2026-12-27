@@ -2517,7 +2517,8 @@
         "date": "Date",
         "user": "User",
         "action": "Action",
-        "entity": "Entity"
+        "entity": "Entity",
+        "details": "Details"
       },
       "deleted": "Deleted",
       "deletedUser": "Deleted user",
@@ -2536,7 +2537,11 @@
         "storage": "Storage",
         "sso": "Single sign-on",
         "ssoBreakGlass": "Break-glass URL",
-        "agreement": "Agreement document"
+        "agreement": "Agreement document",
+        "files": "Upload rules",
+        "emailTest": "Email test delivery",
+        "storageTest": "Storage connection test",
+        "emailTemplatesReset": "Email templates reset"
       },
       "page": "Page {page} of {totalPages} ({count, plural, one {# entry} other {# entries}})",
       "meta": {
@@ -2621,7 +2626,11 @@
       },
       "errors": {
         "retentionSaved": "Audit retention saved."
-      }
+      },
+      "showDetails": "Show details",
+      "hideDetails": "Hide details",
+      "detailsFor": "Details for {user} · {action}",
+      "noDetails": "—"
     },
     "signIn": {
       "metaTitle": "Admin — Sign-in & SSO",

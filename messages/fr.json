@@ -2517,7 +2517,8 @@
         "date": "Date",
         "user": "Utilisateur",
         "action": "Action",
-        "entity": "Entité"
+        "entity": "Entité",
+        "details": "Details"
       },
       "deleted": "Supprimé",
       "deletedUser": "Utilisateur supprimé",
@@ -2536,7 +2537,11 @@
         "storage": "Stockage",
         "sso": "Authentification unique",
         "ssoBreakGlass": "URL bris de verre",
-        "agreement": "Document d'accord"
+        "agreement": "Document d'accord",
+        "files": "Upload rules",
+        "emailTest": "Email test delivery",
+        "storageTest": "Storage connection test",
+        "emailTemplatesReset": "Email templates reset"
       },
       "page": "Page {page} de {totalPages} ({count, plural, one {# entrée} other {# entrées}})",
       "meta": {
@@ -2621,7 +2626,11 @@
       },
       "errors": {
         "retentionSaved": "Conservation de l'audit enregistrée."
-      }
+      },
+      "showDetails": "Show details",
+      "hideDetails": "Hide details",
+      "detailsFor": "Details for {user} · {action}",
+      "noDetails": "—"
     },
     "signIn": {
       "metaTitle": "[object Object] — Connexion et SSO",

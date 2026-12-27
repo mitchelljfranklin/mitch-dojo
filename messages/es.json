@@ -2517,7 +2517,8 @@
         "date": "Fecha",
         "user": "Usuario",
         "action": "Acción",
-        "entity": "Entidad"
+        "entity": "Entidad",
+        "details": "Details"
       },
       "deleted": "Eliminado",
       "deletedUser": "Usuario eliminado",
@@ -2536,7 +2537,11 @@
         "storage": "Almacenamiento",
         "sso": "Inicio de sesión único",
         "ssoBreakGlass": "URL de emergencia",
-        "agreement": "Documento de acuerdo"
+        "agreement": "Documento de acuerdo",
+        "files": "Upload rules",
+        "emailTest": "Email test delivery",
+        "storageTest": "Storage connection test",
+        "emailTemplatesReset": "Email templates reset"
       },
       "page": "Página {page} de {totalPages} ({count, plural, one {# entrada} other {# entradas}})",
       "meta": {
@@ -2621,7 +2626,11 @@
       },
       "errors": {
         "retentionSaved": "Retención de auditoría guardada."
-      }
+      },
+      "showDetails": "Show details",
+      "hideDetails": "Hide details",
+      "detailsFor": "Details for {user} · {action}",
+      "noDetails": "—"
     },
     "signIn": {
       "metaTitle": "Administración — Inicio de sesión y SSO",

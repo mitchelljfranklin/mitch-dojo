@@ -2517,7 +2517,8 @@
         "date": "तारीख",
         "user": "उपयोगकर्ता",
         "action": "कार्रवाई",
-        "entity": "इकाई"
+        "entity": "इकाई",
+        "details": "Details"
       },
       "deleted": "हटाए गए",
       "deletedUser": "उपयोगकर्ता हटा दिया गया",
@@ -2536,7 +2537,11 @@
         "storage": "भंडारण",
         "sso": "केवल हस्ताक्षर के ऊपर",
         "ssoBreakGlass": "ब्रेक-ग्लास यूआरएल",
-        "agreement": "समझौता दस्तावेज़"
+        "agreement": "समझौता दस्तावेज़",
+        "files": "Upload rules",
+        "emailTest": "Email test delivery",
+        "storageTest": "Storage connection test",
+        "emailTemplatesReset": "Email templates reset"
       },
       "page": "पेज {page} का {totalPages} ({count, plural, one {# प्रवेश} other {# प्रविष्टियां}})",
       "meta": {
@@ -2621,7 +2626,11 @@
       },
       "errors": {
         "retentionSaved": "ऑडिट प्रतिधारण सहेजा गया."
-      }
+      },
+      "showDetails": "Show details",
+      "hideDetails": "Hide details",
+      "detailsFor": "Details for {user} · {action}",
+      "noDetails": "—"
     },
     "signIn": {
       "metaTitle": "[object Object] — साइन-इन और SSO",

@@ -2517,7 +2517,8 @@
         "date": "Data",
         "user": "Utente",
         "action": "Azione",
-        "entity": "Entità"
+        "entity": "Entità",
+        "details": "Details"
       },
       "deleted": "Eliminato",
       "deletedUser": "Utente eliminato",
@@ -2536,7 +2537,11 @@
         "storage": "Magazzinaggio",
         "sso": "Accesso singolo",
         "ssoBreakGlass": "URL del vetro rotto",
-        "agreement": "Documento di accordo"
+        "agreement": "Documento di accordo",
+        "files": "Upload rules",
+        "emailTest": "Email test delivery",
+        "storageTest": "Storage connection test",
+        "emailTemplatesReset": "Email templates reset"
       },
       "page": "Pagina {page} Di {totalPages} ({count, plural, one {# iscrizione} other {# voci}})",
       "meta": {
@@ -2621,7 +2626,11 @@
       },
       "errors": {
         "retentionSaved": "Conservazione del controllo salvata."
-      }
+      },
+      "showDetails": "Show details",
+      "hideDetails": "Hide details",
+      "detailsFor": "Details for {user} · {action}",
+      "noDetails": "—"
     },
     "signIn": {
       "metaTitle": "[object Object] — Accesso e SSO",

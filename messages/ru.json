@@ -2517,7 +2517,8 @@
         "date": "Дата",
         "user": "Пользователь",
         "action": "Действие",
-        "entity": "Сущность"
+        "entity": "Сущность",
+        "details": "Details"
       },
       "deleted": "Удалено",
       "deletedUser": "Удаленный пользователь",
@@ -2536,7 +2537,11 @@
         "storage": "Хранилище",
         "sso": "Единый вход",
         "ssoBreakGlass": "URL разбитого стекла",
-        "agreement": "Документ соглашения"
+        "agreement": "Документ соглашения",
+        "files": "Upload rules",
+        "emailTest": "Email test delivery",
+        "storageTest": "Storage connection test",
+        "emailTemplatesReset": "Email templates reset"
       },
       "page": "Страница {page} из {totalPages} ({count, plural, one {# вход} other {# записи}})",
       "meta": {
@@ -2621,7 +2626,11 @@
       },
       "errors": {
         "retentionSaved": "Срок хранения аудита сохранен."
-      }
+      },
+      "showDetails": "Show details",
+      "hideDetails": "Hide details",
+      "detailsFor": "Details for {user} · {action}",
+      "noDetails": "—"
     },
     "signIn": {
       "metaTitle": "[object Object] — Вход и SSO",

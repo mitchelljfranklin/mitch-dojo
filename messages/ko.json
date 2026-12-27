@@ -2517,7 +2517,8 @@
         "date": "날짜",
         "user": "사용자",
         "action": "행동",
-        "entity": "실재"
+        "entity": "실재",
+        "details": "Details"
       },
       "deleted": "삭제됨",
       "deletedUser": "삭제된 사용자",
@@ -2536,7 +2537,11 @@
         "storage": "저장",
         "sso": "싱글 사인온(SSO)",
         "ssoBreakGlass": "브레이크 글래스 URL",
-        "agreement": "계약서"
+        "agreement": "계약서",
+        "files": "Upload rules",
+        "emailTest": "Email test delivery",
+        "storageTest": "Storage connection test",
+        "emailTemplatesReset": "Email templates reset"
       },
       "page": "페이지 {page} ~의 {totalPages} ({count, plural, one {# 기입} other {# 항목}})",
       "meta": {
@@ -2621,7 +2626,11 @@
       },
       "errors": {
         "retentionSaved": "감사 보존이 저장되었습니다."
-      }
+      },
+      "showDetails": "Show details",
+      "hideDetails": "Hide details",
+      "detailsFor": "Details for {user} · {action}",
+      "noDetails": "—"
     },
     "signIn": {
       "metaTitle": "[object Object] — 로그인 및 SSO",

@@ -2517,7 +2517,8 @@
         "date": "تاريخ",
         "user": "مستخدم",
         "action": "فعل",
-        "entity": "كيان"
+        "entity": "كيان",
+        "details": "Details"
       },
       "deleted": "تم الحذف",
       "deletedUser": "المستخدم المحذوف",
@@ -2536,7 +2537,11 @@
         "storage": "تخزين",
         "sso": "تسجيل الدخول الموحد",
         "ssoBreakGlass": "عنوان URL للكسر الزجاجي",
-        "agreement": "وثيقة الاتفاقية"
+        "agreement": "وثيقة الاتفاقية",
+        "files": "Upload rules",
+        "emailTest": "Email test delivery",
+        "storageTest": "Storage connection test",
+        "emailTemplatesReset": "Email templates reset"
       },
       "page": "صفحة {page} ل {totalPages} ({count, plural, one {# دخول} other {# إدخالات}})",
       "meta": {
@@ -2621,7 +2626,11 @@
       },
       "errors": {
         "retentionSaved": "تم حفظ الاحتفاظ بالتدقيق."
-      }
+      },
+      "showDetails": "Show details",
+      "hideDetails": "Hide details",
+      "detailsFor": "Details for {user} · {action}",
+      "noDetails": "—"
     },
     "signIn": {
       "metaTitle": "[object Object] — تسجيل الدخول وSSO",
