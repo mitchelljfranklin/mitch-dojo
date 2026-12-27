@@ -3068,7 +3068,9 @@
         "cancelledSessions": "{count, plural, one {# 件のセッションをキャンセル} other {# 件のセッションをキャンセル}}",
         "addTitle": "休業を追加",
         "addDescription": "期間中はクラスが生成されず、予定済みのセッションはキャンセルされます。",
-        "timezoneHint": "期間内のセッションは自動的にキャンセルされます。"
+        "timezoneHint": "期間内のセッションは自動的にキャンセルされます。",
+        "upcomingBadge": "Upcoming",
+        "pastCount": "Past breaks ({count})"
       },
       "form": {
         "name": "名前",
@@ -3098,6 +3100,21 @@
         "unknownLocation": "その拠点は存在しません。",
         "created": "休業を作成しました。",
         "updated": "休業を更新しました。"
+      },
+      "impact": {
+        "title": "Impact preview",
+        "hint": "Choose a location, start date and end date to preview affected sessions.",
+        "calculating": "Checking affected sessions…",
+        "error": "Could not preview affected sessions.",
+        "noSessions": "No scheduled sessions fall in this range.",
+        "cancel": "{count, plural, one {# scheduled session will be cancelled} other {# scheduled sessions will be cancelled}}",
+        "restore": "{count, plural, one {# session will be restored} other {# sessions will be restored}}",
+        "currentlyCancelled": "Currently cancelled by this break: {count}",
+        "editNote": "Sessions still inside the updated range stay cancelled; sessions outside it are restored."
+      },
+      "howItWorks": {
+        "title": "How breaks work",
+        "body": "Breaks cancel matching scheduled sessions and remember which sessions they cancelled. Removing or shrinking a break restores only those sessions — manual cancellations are never touched."
       }
     },
     "accessTabs": {

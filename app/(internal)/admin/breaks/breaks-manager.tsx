@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useActionState } from "react";
 import { useTranslations } from "next-intl";
-import { Plus, Save, Trash2, X } from "lucide-react";
+import { ChevronRight, Plus, Save, Trash2, X } from "lucide-react";
 
 import { ActionForm } from "@/components/action-form";
 import { Badge } from "@/components/ui/badge";
@@ -25,11 +25,13 @@ import {
 import {
   createCalendarBreakAction,
   deleteCalendarBreakAction,
+  previewCalendarBreakImpactAction,
   updateCalendarBreakAction,
   type CalendarBreakActionState,
 } from "@/lib/actions/location-breaks";
 import { useActionFeedback } from "@/hooks/use-action-feedback";
 import { useSheetTriggerFocus } from "@/hooks/use-action-sheet";
+import { cn } from "@/lib/utils";
 
 export type CalendarBreakView = {
   id: string;
@@ -52,9 +54,21 @@ const initialState: CalendarBreakActionState = undefined;
 function BreakFields({
   entry,
   locations,
+  locationId,
+  startDate,
+  endDate,
+  onLocationChange,
+  onStartChange,
+  onEndChange,
 }: {
   entry?: CalendarBreakView;
   locations: LocationOption[];
+  locationId: string;
+  startDate: string;
+  endDate: string;
+  onLocationChange: (value: string) => void;
+  onStartChange: (value: string) => void;
+  onEndChange: (value: string) => void;
 }) {
   const translate = useTranslations("Admin.breaks.form");
   return (
@@ -75,7 +89,8 @@ function BreakFields({
         <select
           id="break-location"
           name="locationId"
-          defaultValue={entry?.locationId ?? ""}
+          value={locationId}
+          onChange={(event) => onLocationChange(event.target.value)}
           className="border-input bg-background focus-visible:border-ring focus-visible:ring-ring/50 h-9 w-full rounded-md border px-3 text-sm outline-none focus-visible:ring-2"
         >
           <option value="">{translate("allLocations")}</option>
@@ -93,7 +108,8 @@ function BreakFields({
             id="break-start"
             name="startDate"
             type="date"
-            defaultValue={entry?.startDate}
+            value={startDate}
+            onChange={(event) => onStartChange(event.target.value)}
             required
           />
         </FormField>
@@ -102,7 +118,8 @@ function BreakFields({
             id="break-end"
             name="endDate"
             type="date"
-            defaultValue={entry?.endDate}
+            value={endDate}
+            onChange={(event) => onEndChange(event.target.value)}
             required
           />
         </FormField>
@@ -122,6 +139,112 @@ function BreakFields({
   );
 }
 
+function BreakImpactPreview({
+  breakId,
+  locationId,
+  startDate,
+  endDate,
+  cancelledSessionCount,
+}: {
+  breakId?: string;
+  locationId: string;
+  startDate: string;
+  endDate: string;
+  cancelledSessionCount?: number;
+}) {
+  const translate = useTranslations("Admin.breaks.impact");
+  const [impact, setImpact] = useState<{
+    sessionsToCancel: number;
+    sessionsToRestore: number;
+  } | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!startDate || !endDate) {
+      setImpact(null);
+      setError(null);
+      setLoading(false);
+      return;
+    }
+    let cancelled = false;
+    setLoading(true);
+    setError(null);
+    previewCalendarBreakImpactAction({
+      breakId: breakId ?? null,
+      locationId: locationId || null,
+      startDate,
+      endDate,
+    })
+      .then((result) => {
+        if (cancelled) return;
+        if ("error" in result) {
+          setImpact(null);
+          setError(result.error);
+        } else {
+          setImpact(result.impact);
+        }
+      })
+      .catch(() => {
+        if (cancelled) return;
+        setImpact(null);
+        setError(translate("error"));
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [breakId, locationId, startDate, endDate, translate]);
+
+  return (
+    <div className="bg-muted/30 rounded-lg border p-3 text-sm">
+      <h3 className="text-sm font-medium">{translate("title")}</h3>
+      {!startDate || !endDate ? (
+        <p className="text-muted-foreground mt-1 text-xs">
+          {translate("hint")}
+        </p>
+      ) : loading ? (
+        <p className="text-muted-foreground mt-1 text-xs" aria-live="polite">
+          {translate("calculating")}
+        </p>
+      ) : error ? (
+        <p className="text-destructive-text mt-1 text-xs" role="alert">
+          {error}
+        </p>
+      ) : impact ? (
+        <div className="mt-2 flex flex-col gap-1 text-xs">
+          {cancelledSessionCount !== undefined ? (
+            <p className="text-muted-foreground">
+              {translate("currentlyCancelled", {
+                count: cancelledSessionCount,
+              })}
+            </p>
+          ) : null}
+          {impact.sessionsToCancel > 0 || impact.sessionsToRestore > 0 ? (
+            <>
+              {impact.sessionsToCancel > 0 ? (
+                <p>{translate("cancel", { count: impact.sessionsToCancel })}</p>
+              ) : null}
+              {impact.sessionsToRestore > 0 ? (
+                <p>
+                  {translate("restore", { count: impact.sessionsToRestore })}
+                </p>
+              ) : null}
+            </>
+          ) : (
+            <p className="text-muted-foreground">{translate("noSessions")}</p>
+          )}
+          {breakId ? (
+            <p className="text-muted-foreground">{translate("editNote")}</p>
+          ) : null}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
 function NewBreakForm({
   locations,
   onClose,
@@ -135,6 +258,9 @@ function NewBreakForm({
     initialState,
   );
   useActionFeedback(state);
+  const [locationId, setLocationId] = useState("");
+  const [startDate, setStartDate] = useState("");
+  const [endDate, setEndDate] = useState("");
 
   useEffect(() => {
     if (state && "ok" in state && state.ok) {
@@ -144,7 +270,20 @@ function NewBreakForm({
 
   return (
     <ActionForm action={formAction} className="flex flex-1 flex-col gap-4 px-4">
-      <BreakFields locations={locations} />
+      <BreakFields
+        locations={locations}
+        locationId={locationId}
+        startDate={startDate}
+        endDate={endDate}
+        onLocationChange={setLocationId}
+        onStartChange={setStartDate}
+        onEndChange={setEndDate}
+      />
+      <BreakImpactPreview
+        locationId={locationId}
+        startDate={startDate}
+        endDate={endDate}
+      />
       {state && "error" in state ? (
         <p className="text-destructive-text text-sm" role="alert">
           {state.error}
@@ -183,6 +322,9 @@ function EditBreakForm({
     initialState,
   );
   useActionFeedback(state);
+  const [locationId, setLocationId] = useState(entry.locationId ?? "");
+  const [startDate, setStartDate] = useState(entry.startDate);
+  const [endDate, setEndDate] = useState(entry.endDate);
 
   useEffect(() => {
     if (state && "ok" in state && state.ok) {
@@ -198,8 +340,24 @@ function EditBreakForm({
         className="flex flex-col gap-4"
       >
         <input type="hidden" name="breakId" value={entry.id} />
-        <BreakFields entry={entry} locations={locations} />
+        <BreakFields
+          entry={entry}
+          locations={locations}
+          locationId={locationId}
+          startDate={startDate}
+          endDate={endDate}
+          onLocationChange={setLocationId}
+          onStartChange={setStartDate}
+          onEndChange={setEndDate}
+        />
       </ActionForm>
+      <BreakImpactPreview
+        breakId={entry.id}
+        locationId={locationId}
+        startDate={startDate}
+        endDate={endDate}
+        cancelledSessionCount={entry.cancelledSessionCount}
+      />
       {state && "error" in state ? (
         <p className="text-destructive-text text-sm" role="alert">
           {state.error}
@@ -251,9 +409,11 @@ function EditBreakForm({
 function BreakList({
   entries,
   onSelect,
+  muted = false,
 }: {
   entries: CalendarBreakView[];
   onSelect: (entry: CalendarBreakView, trigger: HTMLButtonElement) => void;
+  muted?: boolean;
 }) {
   const translate = useTranslations("Admin.breaks.manager");
 
@@ -264,10 +424,16 @@ function BreakList({
           key={entry.id}
           type="button"
           onClick={(event) => onSelect(entry, event.currentTarget)}
-          className="hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:ring-ring/50 flex flex-wrap items-center justify-between gap-2 p-3 text-start outline-none focus-visible:ring-2"
+          className={cn(
+            "hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:ring-ring/50 flex flex-wrap items-center justify-between gap-2 p-3 text-start outline-none focus-visible:ring-2",
+            muted && "text-muted-foreground",
+          )}
         >
           <div className="flex min-w-0 flex-col">
-            <span className="text-sm font-medium" dir="auto">
+            <span
+              className={cn("text-sm font-medium", muted && "font-normal")}
+              dir="auto"
+            >
               {entry.name}
             </span>
             <span className="text-muted-foreground text-xs">
@@ -275,13 +441,23 @@ function BreakList({
               {entry.dateRange}
             </span>
           </div>
-          {entry.cancelledSessionCount > 0 ? (
-            <Badge variant="secondary" className="text-xs">
-              {translate("cancelledSessions", {
-                count: entry.cancelledSessionCount,
-              })}
-            </Badge>
-          ) : null}
+          <div className="flex flex-wrap items-center gap-1.5">
+            {!muted ? (
+              <Badge
+                variant="secondary"
+                className="bg-info/10 text-info-text border-transparent text-xs"
+              >
+                {translate("upcomingBadge")}
+              </Badge>
+            ) : null}
+            {entry.cancelledSessionCount > 0 ? (
+              <Badge variant="secondary" className="text-xs">
+                {translate("cancelledSessions", {
+                  count: entry.cancelledSessionCount,
+                })}
+              </Badge>
+            ) : null}
+          </div>
         </button>
       ))}
     </div>
@@ -367,18 +543,34 @@ export function CalendarBreaksManager({
           }
         />
       ) : (
-        <div className="grid gap-4 lg:grid-cols-2">
+        <div className="flex flex-col gap-4">
           {upcoming.length > 0 ? (
             <div className="flex min-w-0 flex-col gap-2">
-              <h3 className="text-sm font-medium">{translate("upcoming")}</h3>
+              <h3 className="flex items-center gap-2 text-sm font-medium">
+                {translate("upcoming")}
+                <Badge
+                  variant="secondary"
+                  className="bg-info/10 text-info-text border-transparent text-xs"
+                >
+                  {upcoming.length}
+                </Badge>
+              </h3>
               <BreakList entries={upcoming} onSelect={openEditor} />
             </div>
           ) : null}
           {past.length > 0 ? (
-            <div className="flex min-w-0 flex-col gap-2">
-              <h3 className="text-sm font-medium">{translate("past")}</h3>
-              <BreakList entries={past} onSelect={openEditor} />
-            </div>
+            <details className="group">
+              <summary className="text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 flex cursor-pointer list-none items-center gap-2 rounded-md text-sm font-medium outline-none focus-visible:ring-2">
+                <ChevronRight
+                  aria-hidden="true"
+                  className="size-4 transition-transform group-open:rotate-90 rtl:rotate-180 rtl:group-open:rotate-90"
+                />
+                {translate("pastCount", { count: past.length })}
+              </summary>
+              <div className="mt-2">
+                <BreakList entries={past} onSelect={openEditor} muted />
+              </div>
+            </details>
           ) : null}
         </div>
       )}

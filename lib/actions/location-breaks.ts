@@ -9,9 +9,14 @@ import { AUDIT_ACTIONS, logAudit } from "@/lib/db/audit";
 import {
   createCalendarBreak,
   deleteCalendarBreak,
+  previewCalendarBreakImpact,
   updateCalendarBreak,
+  type CalendarBreakImpact,
 } from "@/lib/db/location-breaks";
-import { calendarBreakSchema } from "@/lib/schemas/location-break";
+import {
+  calendarBreakImpactSchema,
+  calendarBreakSchema,
+} from "@/lib/schemas/location-break";
 import { getField } from "@/lib/utils";
 import { Prisma } from "../../prisma/generated/prisma/client";
 
@@ -33,6 +38,30 @@ function isUnknownLocation(error: unknown): boolean {
     error instanceof Prisma.PrismaClientKnownRequestError &&
     error.code === "P2003"
   );
+}
+
+export type CalendarBreakImpactResult =
+  { ok: true; impact: CalendarBreakImpact } | { error: string };
+
+// Read-only preview used by the break sheet — never mutates sessions or breaks.
+export async function previewCalendarBreakImpactAction(input: {
+  breakId?: string | null;
+  locationId?: string | null;
+  startDate: string;
+  endDate: string;
+}): Promise<CalendarBreakImpactResult> {
+  await requirePermission(PERMISSIONS.LOCATIONS_EDIT);
+  const translate = await getTranslations("Admin.breaks.errors");
+  const parsed = calendarBreakImpactSchema.safeParse(input);
+  if (!parsed.success) {
+    const issue = parsed.error.issues[0]?.message;
+    if (issue === "endBeforeStart") {
+      return { error: translate("endBeforeStart") };
+    }
+    return { error: translate("invalidDate") };
+  }
+  const impact = await previewCalendarBreakImpact(parsed.data);
+  return { ok: true, impact };
 }
 
 // Feeds useActionState — must not revalidatePath (see AGENTS.md); the client

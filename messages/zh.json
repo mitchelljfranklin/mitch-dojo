@@ -3068,7 +3068,9 @@
         "cancelledSessions": "{count, plural, one {已取消 # 节课} other {已取消 # 节课}}",
         "addTitle": "添加停课",
         "addDescription": "该日期范围内不会生成课程，已安排的课时会被取消。",
-        "timezoneHint": "范围内的课时会自动取消。"
+        "timezoneHint": "范围内的课时会自动取消。",
+        "upcomingBadge": "Upcoming",
+        "pastCount": "Past breaks ({count})"
       },
       "form": {
         "name": "名称",
@@ -3098,6 +3100,21 @@
         "unknownLocation": "该校区已不存在。",
         "created": "停课已创建。",
         "updated": "停课已更新。"
+      },
+      "impact": {
+        "title": "Impact preview",
+        "hint": "Choose a location, start date and end date to preview affected sessions.",
+        "calculating": "Checking affected sessions…",
+        "error": "Could not preview affected sessions.",
+        "noSessions": "No scheduled sessions fall in this range.",
+        "cancel": "{count, plural, one {# scheduled session will be cancelled} other {# scheduled sessions will be cancelled}}",
+        "restore": "{count, plural, one {# session will be restored} other {# sessions will be restored}}",
+        "currentlyCancelled": "Currently cancelled by this break: {count}",
+        "editNote": "Sessions still inside the updated range stay cancelled; sessions outside it are restored."
+      },
+      "howItWorks": {
+        "title": "How breaks work",
+        "body": "Breaks cancel matching scheduled sessions and remember which sessions they cancelled. Removing or shrinking a break restores only those sessions — manual cancellations are never touched."
       }
     },
     "accessTabs": {

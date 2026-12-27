@@ -5,6 +5,7 @@ import { CalendarClock } from "lucide-react";
 
 import { PageHeader } from "@/components/page-header";
 import { SettingsSection } from "@/components/settings-section";
+import { InfoCallout } from "@/components/info-callout";
 import { requirePermission } from "@/lib/auth";
 import { PERMISSIONS } from "@/lib/permissions";
 import { listCalendarBreaks } from "@/lib/db/location-breaks";
@@ -78,6 +79,10 @@ export default async function AdminBreaksPage() {
         title={translate("title")}
         description={translate("subtitle")}
       />
+
+      <InfoCallout tone="neutral" title={translate("howItWorks.title")}>
+        {translate("howItWorks.body")}
+      </InfoCallout>
 
       <SettingsSection
         icon={CalendarClock}

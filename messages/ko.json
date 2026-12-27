@@ -3068,7 +3068,9 @@
         "cancelledSessions": "{count, plural, one {세션 #개 취소됨} other {세션 #개 취소됨}}",
         "addTitle": "휴무 추가",
         "addDescription": "기간에는 수업이 생성되지 않으며 예정된 세션은 취소됩니다.",
-        "timezoneHint": "기간 내 세션은 자동으로 취소됩니다."
+        "timezoneHint": "기간 내 세션은 자동으로 취소됩니다.",
+        "upcomingBadge": "Upcoming",
+        "pastCount": "Past breaks ({count})"
       },
       "form": {
         "name": "이름",
@@ -3098,6 +3100,21 @@
         "unknownLocation": "해당 지점이 더 이상 없습니다.",
         "created": "휴무가 생성되었습니다.",
         "updated": "휴무가 업데이트되었습니다."
+      },
+      "impact": {
+        "title": "Impact preview",
+        "hint": "Choose a location, start date and end date to preview affected sessions.",
+        "calculating": "Checking affected sessions…",
+        "error": "Could not preview affected sessions.",
+        "noSessions": "No scheduled sessions fall in this range.",
+        "cancel": "{count, plural, one {# scheduled session will be cancelled} other {# scheduled sessions will be cancelled}}",
+        "restore": "{count, plural, one {# session will be restored} other {# sessions will be restored}}",
+        "currentlyCancelled": "Currently cancelled by this break: {count}",
+        "editNote": "Sessions still inside the updated range stay cancelled; sessions outside it are restored."
+      },
+      "howItWorks": {
+        "title": "How breaks work",
+        "body": "Breaks cancel matching scheduled sessions and remember which sessions they cancelled. Removing or shrinking a break restores only those sessions — manual cancellations are never touched."
       }
     },
     "accessTabs": {

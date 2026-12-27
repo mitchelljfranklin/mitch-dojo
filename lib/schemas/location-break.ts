@@ -34,3 +34,25 @@ export const calendarBreakSchema = z
   });
 
 export type CalendarBreakInput = z.infer<typeof calendarBreakSchema>;
+
+export const calendarBreakImpactSchema = z
+  .object({
+    breakId: z
+      .string()
+      .trim()
+      .optional()
+      .default("")
+      .transform((value) => (value.length > 0 ? value : null)),
+    locationId: z
+      .string()
+      .trim()
+      .optional()
+      .default("")
+      .transform((value) => (value.length > 0 ? value : null)),
+    startDate: isoDate,
+    endDate: isoDate,
+  })
+  .refine((input) => input.startDate <= input.endDate, {
+    message: "endBeforeStart",
+    path: ["endDate"],
+  });

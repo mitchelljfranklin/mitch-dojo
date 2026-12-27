@@ -5,6 +5,7 @@ import {
   createCalendarBreak,
   deleteCalendarBreak,
   listCalendarBreaks,
+  previewCalendarBreakImpact,
   updateCalendarBreak,
 } from "@/lib/db/location-breaks";
 import { ensureUpcomingSessions } from "@/lib/db/sessions";
@@ -147,6 +148,42 @@ describe.skipIf(!hasTestDatabase)("calendar breaks", () => {
     await expect(
       prisma.classSession.findUniqueOrThrow({ where: { id: atA.id } }),
     ).resolves.toMatchObject({ status: "SCHEDULED", cancelledByBreakId: null });
+  });
+
+  it("previews sessions to cancel and restore without mutating state", async () => {
+    const day = utcDay(7);
+    const later = utcDay(15);
+    const first = await createSession(courseAId, locationAId, day);
+    await createSession(courseAId, locationAId, later);
+
+    const before = await previewCalendarBreakImpact({
+      locationId: locationAId,
+      startDate: isoDay(day),
+      endDate: isoDay(day),
+    });
+    expect(before).toEqual({ sessionsToCancel: 1, sessionsToRestore: 0 });
+    await expect(
+      prisma.classSession.findUniqueOrThrow({ where: { id: first.id } }),
+    ).resolves.toMatchObject({ status: "SCHEDULED" });
+
+    const breakId = await createCalendarBreak({
+      name: "Preview only",
+      locationId: locationAId,
+      startDate: isoDay(day),
+      endDate: isoDay(day),
+      notes: null,
+    });
+
+    const after = await previewCalendarBreakImpact({
+      breakId,
+      locationId: locationAId,
+      startDate: isoDay(later),
+      endDate: isoDay(later),
+    });
+    expect(after).toEqual({ sessionsToCancel: 1, sessionsToRestore: 1 });
+    await expect(
+      prisma.classSession.findUniqueOrThrow({ where: { id: first.id } }),
+    ).resolves.toMatchObject({ status: "CANCELLED" });
   });
 
   it("applies a school-wide break to every location", async () => {

@@ -3068,7 +3068,9 @@
         "cancelledSessions": "{count, plural, one {# session cancelled} other {# sessions cancelled}}",
         "addTitle": "Add calendar break",
         "addDescription": "Classes are not generated inside the date range, and sessions already scheduled there are cancelled.",
-        "timezoneHint": "Sessions inside the range are cancelled automatically."
+        "timezoneHint": "Sessions inside the range are cancelled automatically.",
+        "upcomingBadge": "Upcoming",
+        "pastCount": "Past breaks ({count})"
       },
       "form": {
         "name": "Name",
@@ -3098,6 +3100,21 @@
         "unknownLocation": "That location no longer exists.",
         "created": "Break created.",
         "updated": "Break updated."
+      },
+      "impact": {
+        "title": "Impact preview",
+        "hint": "Choose a location, start date and end date to preview affected sessions.",
+        "calculating": "Checking affected sessions…",
+        "error": "Could not preview affected sessions.",
+        "noSessions": "No scheduled sessions fall in this range.",
+        "cancel": "{count, plural, one {# scheduled session will be cancelled} other {# scheduled sessions will be cancelled}}",
+        "restore": "{count, plural, one {# session will be restored} other {# sessions will be restored}}",
+        "currentlyCancelled": "Currently cancelled by this break: {count}",
+        "editNote": "Sessions still inside the updated range stay cancelled; sessions outside it are restored."
+      },
+      "howItWorks": {
+        "title": "How breaks work",
+        "body": "Breaks cancel matching scheduled sessions and remember which sessions they cancelled. Removing or shrinking a break restores only those sessions — manual cancellations are never touched."
       }
     },
     "accessTabs": {

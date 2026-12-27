@@ -3068,7 +3068,9 @@
         "cancelledSessions": "{count, plural, one {# सत्र रद्द} other {# सत्र रद्द}}",
         "addTitle": "अवकाश जोड़ें",
         "addDescription": "इस अवधि में कक्षाएँ नहीं बनतीं और निर्धारित सत्र रद्द हो जाते हैं।",
-        "timezoneHint": "अवधि के भीतर के सत्र स्वतः रद्द हो जाते हैं।"
+        "timezoneHint": "अवधि के भीतर के सत्र स्वतः रद्द हो जाते हैं।",
+        "upcomingBadge": "Upcoming",
+        "pastCount": "Past breaks ({count})"
       },
       "form": {
         "name": "नाम",
@@ -3098,6 +3100,21 @@
         "unknownLocation": "वह स्थान अब मौजूद नहीं है।",
         "created": "अवकाश बनाया गया।",
         "updated": "अवकाश अपडेट हुआ।"
+      },
+      "impact": {
+        "title": "Impact preview",
+        "hint": "Choose a location, start date and end date to preview affected sessions.",
+        "calculating": "Checking affected sessions…",
+        "error": "Could not preview affected sessions.",
+        "noSessions": "No scheduled sessions fall in this range.",
+        "cancel": "{count, plural, one {# scheduled session will be cancelled} other {# scheduled sessions will be cancelled}}",
+        "restore": "{count, plural, one {# session will be restored} other {# sessions will be restored}}",
+        "currentlyCancelled": "Currently cancelled by this break: {count}",
+        "editNote": "Sessions still inside the updated range stay cancelled; sessions outside it are restored."
+      },
+      "howItWorks": {
+        "title": "How breaks work",
+        "body": "Breaks cancel matching scheduled sessions and remember which sessions they cancelled. Removing or shrinking a break restores only those sessions — manual cancellations are never touched."
       }
     },
     "accessTabs": {

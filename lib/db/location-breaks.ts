@@ -165,6 +165,57 @@ export async function listCalendarBreaks(): Promise<CalendarBreakRecord[]> {
   }));
 }
 
+export type CalendarBreakImpact = {
+  sessionsToCancel: number;
+  sessionsToRestore: number;
+};
+
+// Read-only preview for the create/edit sheet: how many currently scheduled
+// sessions fall inside the proposed window, and (when editing) how many
+// sessions cancelled by this break would be restored by moving/shrinking it.
+export async function previewCalendarBreakImpact(input: {
+  breakId?: string | null;
+  locationId: string | null;
+  startDate: string;
+  endDate: string;
+}): Promise<CalendarBreakImpact> {
+  const newWindow: BreakWindow = {
+    id: input.breakId ?? "__new__",
+    locationId: input.locationId,
+    startDate: utcDate(input.startDate),
+    endDate: utcDate(input.endDate),
+  };
+
+  const sessionsToCancel = await prisma.classSession.count({
+    where: {
+      status: "SCHEDULED",
+      date: { gte: newWindow.startDate, lte: newWindow.endDate },
+      ...(input.locationId ? { locationId: input.locationId } : {}),
+    },
+  });
+
+  let sessionsToRestore = 0;
+  if (input.breakId) {
+    const [cancelled, otherWindows] = await Promise.all([
+      prisma.classSession.findMany({
+        where: { cancelledByBreakId: input.breakId },
+        select: { id: true, locationId: true, date: true },
+      }),
+      prisma.calendarBreak.findMany({
+        where: { id: { not: input.breakId } },
+        select: { id: true, locationId: true, startDate: true, endDate: true },
+      }),
+    ]);
+    for (const session of cancelled) {
+      if (coversDate(newWindow, session.locationId, session.date)) continue;
+      if (findCoveringBreak(session, otherWindows)) continue;
+      sessionsToRestore += 1;
+    }
+  }
+
+  return { sessionsToCancel, sessionsToRestore };
+}
+
 export async function createCalendarBreak(
   input: CalendarBreakInput,
 ): Promise<string> {

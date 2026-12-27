@@ -3068,7 +3068,9 @@
         "cancelledSessions": "{count, plural, one {# sessão cancelada} other {# sessões canceladas}}",
         "addTitle": "Adicionar pausa",
         "addDescription": "Nenhuma aula é gerada no intervalo e as sessões já agendadas são canceladas.",
-        "timezoneHint": "As sessões dentro do intervalo são canceladas automaticamente."
+        "timezoneHint": "As sessões dentro do intervalo são canceladas automaticamente.",
+        "upcomingBadge": "Upcoming",
+        "pastCount": "Past breaks ({count})"
       },
       "form": {
         "name": "Nome",
@@ -3098,6 +3100,21 @@
         "unknownLocation": "Essa unidade já não existe.",
         "created": "Pausa criada.",
         "updated": "Pausa atualizada."
+      },
+      "impact": {
+        "title": "Impact preview",
+        "hint": "Choose a location, start date and end date to preview affected sessions.",
+        "calculating": "Checking affected sessions…",
+        "error": "Could not preview affected sessions.",
+        "noSessions": "No scheduled sessions fall in this range.",
+        "cancel": "{count, plural, one {# scheduled session will be cancelled} other {# scheduled sessions will be cancelled}}",
+        "restore": "{count, plural, one {# session will be restored} other {# sessions will be restored}}",
+        "currentlyCancelled": "Currently cancelled by this break: {count}",
+        "editNote": "Sessions still inside the updated range stay cancelled; sessions outside it are restored."
+      },
+      "howItWorks": {
+        "title": "How breaks work",
+        "body": "Breaks cancel matching scheduled sessions and remember which sessions they cancelled. Removing or shrinking a break restores only those sessions — manual cancellations are never touched."
       }
     },
     "accessTabs": {
