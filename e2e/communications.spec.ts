@@ -106,13 +106,12 @@ test.describe("communication settings", () => {
       page.getByRole("button", { name: "Verification reminder" }),
     ).toBeVisible();
     await page.getByRole("button", { name: "Verification reminder" }).click();
-    await expect(
-      page.getByLabel("Verification reminder subject"),
-    ).toBeVisible();
+    const subjectInput = page.getByLabel("Verification reminder subject");
+    await expect(subjectInput).toBeVisible();
+    await subjectInput.click();
+    await expect(page.getByText("Inserting into: Subject")).toBeVisible();
     await page.getByRole("button", { name: "{{trainerName}}" }).click();
-    await expect(page.getByLabel("Verification reminder subject")).toHaveValue(
-      /trainerName/,
-    );
+    await expect(subjectInput).toHaveValue(/trainerName/);
     await expect(page.getByText("Live sample preview")).toBeVisible();
   });
 
@@ -132,7 +131,7 @@ test.describe("communication settings", () => {
     // Either toast means the action resolved (and the log row was written
     // in the same transaction path) — navigating earlier can abort the POST.
     await expect(
-      page.getByText(/Sample reminder sent\.|Send failed/).first(),
+      page.getByText(/Sample email sent\.|Send failed/).first(),
     ).toBeVisible();
 
     // The test database has no SMTP, so the send must fail — the durable
@@ -162,7 +161,7 @@ test.describe("communication settings", () => {
     // Wait for the action to resolve before navigating — an early goto
     // can abort the POST and leave no log row to retry.
     await expect(
-      page.getByText(/Sample reminder sent\.|Send failed/).first(),
+      page.getByText(/Sample email sent\.|Send failed/).first(),
     ).toBeVisible();
 
     await page.goto("/admin/email-log");

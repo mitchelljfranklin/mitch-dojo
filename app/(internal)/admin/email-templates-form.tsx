@@ -3,6 +3,8 @@
 import {
   startTransition,
   useActionState,
+  useCallback,
+  useEffect,
   useRef,
   useState,
   type RefObject,
@@ -68,13 +70,38 @@ type SettingsActionState = { ok: boolean; message: string } | undefined;
 
 export function EmailTemplatesForm(props: EmailTemplatesFormProps) {
   const translate = useTranslations("Admin.templates");
-  const fallbackTemplate: EditableTemplateKey =
+  const requestedTemplate: EditableTemplateKey | null =
     props.initialTemplate && isEditableTemplateKey(props.initialTemplate)
       ? props.initialTemplate
-      : "classReminder";
-  const [selectedTemplate, setSelectedTemplate] =
-    useState<EditableTemplateKey>(fallbackTemplate);
+      : null;
+  const [selectedTemplate, setSelectedTemplate] = useState<EditableTemplateKey>(
+    requestedTemplate ?? "classReminder",
+  );
+  const [dirty, setDirty] = useState(false);
+  const handleDirtyChange = useCallback((value: boolean) => {
+    setDirty(value);
+  }, []);
   const fingerprint = JSON.stringify(props);
+
+  const [previousRequestedTemplate, setPreviousRequestedTemplate] =
+    useState<EditableTemplateKey | null>(requestedTemplate);
+  if (previousRequestedTemplate !== requestedTemplate) {
+    setPreviousRequestedTemplate(requestedTemplate);
+    if (
+      requestedTemplate &&
+      (!dirty || window.confirm(translate("unsavedSwitch")))
+    ) {
+      setSelectedTemplate(requestedTemplate);
+      setDirty(false);
+    }
+  }
+
+  function selectTemplate(template: EditableTemplateKey) {
+    if (template === selectedTemplate) return;
+    if (dirty && !window.confirm(translate("unsavedSwitch"))) return;
+    setSelectedTemplate(template);
+    setDirty(false);
+  }
 
   return (
     <div className="grid gap-4 lg:grid-cols-[240px_minmax(0,1fr)] lg:items-start">
@@ -101,7 +128,7 @@ export function EmailTemplatesForm(props: EmailTemplatesFormProps) {
                       <button
                         type="button"
                         aria-pressed={selected}
-                        onClick={() => setSelectedTemplate(template.key)}
+                        onClick={() => selectTemplate(template.key)}
                         className={
                           selected
                             ? "bg-primary/10 text-primary-text focus-visible:ring-ring/50 w-full rounded-lg px-3 py-2 text-start text-sm font-semibold outline-none focus-visible:ring-2"
@@ -124,6 +151,7 @@ export function EmailTemplatesForm(props: EmailTemplatesFormProps) {
         selectedTemplate={selectedTemplate}
         templates={props.templates}
         organizationName={props.organizationName}
+        onDirtyChange={handleDirtyChange}
       />
     </div>
   );
@@ -133,10 +161,12 @@ function EmailTemplateEditor({
   selectedTemplate,
   templates,
   organizationName,
+  onDirtyChange,
 }: {
   selectedTemplate: EditableTemplateKey;
   templates: TemplateValues;
   organizationName: string;
+  onDirtyChange: (dirty: boolean) => void;
 }) {
   const translate = useTranslations("Admin.templates");
   const subjectName = `${selectedTemplate}Subject` as const;
@@ -145,7 +175,17 @@ function EmailTemplateEditor({
 
   const [subject, setSubject] = useState(templates[subjectName]);
   const [body, setBody] = useState(templates[bodyName]);
+  const dirty =
+    subject !== templates[subjectName] || body !== templates[bodyName];
   const [lastFocused, setLastFocused] = useState<"subject" | "body">("body");
+
+  useEffect(() => {
+    onDirtyChange(dirty);
+  }, [dirty, onDirtyChange]);
+
+  useEffect(() => {
+    return () => onDirtyChange(false);
+  }, [onDirtyChange]);
   const subjectRef = useRef<HTMLInputElement>(null);
   const bodyRef = useRef<HTMLTextAreaElement>(null);
 
@@ -242,9 +282,22 @@ function EmailTemplateEditor({
                   />
                 </FormField>
                 <div className="flex flex-col gap-2">
-                  <p className="text-sm font-semibold">
-                    {translate("tokenTitle")}
-                  </p>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="text-sm font-semibold">
+                      {translate("tokenTitle")}
+                    </p>
+                    <span
+                      className="text-muted-foreground text-xs"
+                      aria-live="polite"
+                    >
+                      {translate("tokenTarget", {
+                        field:
+                          lastFocused === "subject"
+                            ? translate("previewSubject")
+                            : translate("previewBody"),
+                      })}
+                    </span>
+                  </div>
                   <p className="text-muted-foreground text-xs">
                     {translate("tokenHint")}
                   </p>
@@ -327,6 +380,9 @@ function EmailTemplateEditor({
                 <InfoCallout tone="info">
                   {translate("sampleFor", { name: templateName })}
                 </InfoCallout>
+                <p className="text-muted-foreground text-xs">
+                  {translate("sampleSavedNote")}
+                </p>
                 <input
                   type="hidden"
                   name="templateKey"
