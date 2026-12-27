@@ -2,14 +2,9 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { PageHeader } from "@/components/page-header";
 import { SettingsSection } from "@/components/settings-section";
+import { InfoCallout } from "@/components/info-callout";
 import { MailOpen } from "lucide-react";
 
-import {
-  Card,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { requirePermission } from "@/lib/auth";
 import { isLoopbackUrl, env } from "@/lib/env";
 import { PERMISSIONS } from "@/lib/permissions";
@@ -45,14 +40,9 @@ export default async function AdminEmailPage() {
       />
 
       {loopbackWarning ? (
-        <Card className="border-destructive/40">
-          <CardHeader className="pb-2">
-            <CardTitle className="text-destructive text-base">
-              {translate("loopbackTitle")}
-            </CardTitle>
-            <CardDescription>{loopbackWarning}</CardDescription>
-          </CardHeader>
-        </Card>
+        <InfoCallout tone="warning" title={translate("loopbackTitle")}>
+          {loopbackWarning}
+        </InfoCallout>
       ) : null}
 
       <SettingsSection

@@ -1,15 +1,9 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { PageHeader } from "@/components/page-header";
+import { SectionCard } from "@/components/section-card";
 import { GraduationCap } from "lucide-react";
 
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { hasPermission, PERMISSIONS } from "@/lib/permissions";
 import { requirePermission } from "@/lib/auth";
 import {
@@ -60,32 +54,28 @@ export default async function AdminLearningPage({
       <LearningHealthPanel issues={healthIssues} />
 
       {canAuthor ? (
-        <Card id="new-page" className="scroll-mt-4">
-          <CardHeader>
-            <CardTitle>{translate("newTitle")}</CardTitle>
-            <CardDescription>{translate("newDescription")}</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <NewLearningPageForm
-              key={query.parentId ?? "root"}
-              parents={parentOptions.filter(
-                (page) => page.kind === "GROUP" || page.kind === "CONTENT",
-              )}
-              defaultParentId={query.parentId ?? ""}
-            />
-          </CardContent>
-        </Card>
+        <SectionCard
+          id="new-page"
+          className="scroll-mt-4"
+          title={translate("newTitle")}
+          description={translate("newDescription")}
+        >
+          <NewLearningPageForm
+            key={query.parentId ?? "root"}
+            parents={parentOptions.filter(
+              (page) => page.kind === "GROUP" || page.kind === "CONTENT",
+            )}
+            defaultParentId={query.parentId ?? ""}
+          />
+        </SectionCard>
       ) : null}
 
-      <Card>
-        <CardHeader>
-          <CardTitle>{translate("treeTitle")}</CardTitle>
-          <CardDescription>{translate("treeDescription")}</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <LearningPageTree pages={pages} canManage={canManage} />
-        </CardContent>
-      </Card>
+      <SectionCard
+        title={translate("treeTitle")}
+        description={translate("treeDescription")}
+      >
+        <LearningPageTree pages={pages} canManage={canManage} />
+      </SectionCard>
     </div>
   );
 }

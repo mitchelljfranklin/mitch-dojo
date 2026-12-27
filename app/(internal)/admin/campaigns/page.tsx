@@ -3,13 +3,8 @@ import { getFormatter, getTranslations } from "next-intl/server";
 import { Megaphone } from "lucide-react";
 
 import { PageHeader } from "@/components/page-header";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { SectionCard } from "@/components/section-card";
+import { TableFrame } from "@/components/data-table-shell";
 import {
   Table,
   TableBody,
@@ -95,69 +90,67 @@ export default async function AdminCampaignsPage() {
         }))}
       />
 
-      <Card>
-        <CardHeader>
-          <CardTitle>{translate("recentTitle")}</CardTitle>
-          <CardDescription>{translate("recentDescription")}</CardDescription>
-        </CardHeader>
-        <CardContent>
-          {campaigns.length === 0 ? (
-            <p className="text-muted-foreground text-sm">
-              {translate("empty")}
-            </p>
-          ) : (
-            <div className="rounded-lg border">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>{translate("columns.subject")}</TableHead>
-                    <TableHead>{translate("columns.audience")}</TableHead>
-                    <TableHead>{translate("columns.delivered")}</TableHead>
-                    <TableHead>{translate("columns.status")}</TableHead>
-                    <TableHead>{translate("columns.queued")}</TableHead>
+      <SectionCard
+        flush
+        title={translate("recentTitle")}
+        description={translate("recentDescription")}
+      >
+        {campaigns.length === 0 ? (
+          <p className="text-muted-foreground p-6 text-sm">
+            {translate("empty")}
+          </p>
+        ) : (
+          <TableFrame embedded>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>{translate("columns.subject")}</TableHead>
+                  <TableHead>{translate("columns.audience")}</TableHead>
+                  <TableHead>{translate("columns.delivered")}</TableHead>
+                  <TableHead>{translate("columns.status")}</TableHead>
+                  <TableHead>{translate("columns.queued")}</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {campaigns.map((campaign) => (
+                  <TableRow key={campaign.id}>
+                    <TableCell className="font-medium">
+                      {campaign.subject}
+                    </TableCell>
+                    <TableCell className="text-muted-foreground text-sm">
+                      {campaignAudienceLabel(campaign)}
+                    </TableCell>
+                    <TableCell className="text-sm">
+                      {campaign.sentCount}/{campaign.recipientCount}
+                      {campaign.failedCount > 0
+                        ? ` · ${translate("failedCount", {
+                            count: campaign.failedCount,
+                          })}`
+                        : ""}
+                    </TableCell>
+                    <TableCell>
+                      <Badge
+                        variant={
+                          campaign.status === "SENT" ? "secondary" : "outline"
+                        }
+                      >
+                        {campaign.status === "SENT"
+                          ? translate("statuses.sent")
+                          : campaign.status === "SENDING"
+                            ? translate("statuses.sending")
+                            : translate("statuses.queued")}
+                      </Badge>
+                    </TableCell>
+                    <TableCell className="text-muted-foreground text-xs">
+                      {formatQueuedDate(campaign.createdAt)}
+                    </TableCell>
                   </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {campaigns.map((campaign) => (
-                    <TableRow key={campaign.id}>
-                      <TableCell className="font-medium">
-                        {campaign.subject}
-                      </TableCell>
-                      <TableCell className="text-muted-foreground text-sm">
-                        {campaignAudienceLabel(campaign)}
-                      </TableCell>
-                      <TableCell className="text-sm">
-                        {campaign.sentCount}/{campaign.recipientCount}
-                        {campaign.failedCount > 0
-                          ? ` · ${translate("failedCount", {
-                              count: campaign.failedCount,
-                            })}`
-                          : ""}
-                      </TableCell>
-                      <TableCell>
-                        <Badge
-                          variant={
-                            campaign.status === "SENT" ? "secondary" : "outline"
-                          }
-                        >
-                          {campaign.status === "SENT"
-                            ? translate("statuses.sent")
-                            : campaign.status === "SENDING"
-                              ? translate("statuses.sending")
-                              : translate("statuses.queued")}
-                        </Badge>
-                      </TableCell>
-                      <TableCell className="text-muted-foreground text-xs">
-                        {formatQueuedDate(campaign.createdAt)}
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </div>
-          )}
-        </CardContent>
-      </Card>
+                ))}
+              </TableBody>
+            </Table>
+          </TableFrame>
+        )}
+      </SectionCard>
     </div>
   );
 }

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { PageHeader } from "@/components/page-header";
+import { SectionCard } from "@/components/section-card";
 import { FileCheck2 } from "lucide-react";
 
 import {
@@ -128,15 +129,13 @@ export default async function AdminDocumentsPage() {
         );
       })}
 
-      <Card className="border-dashed">
-        <CardHeader>
-          <CardTitle>{translate("addTitle")}</CardTitle>
-          <CardDescription>{translate("addDescription")}</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <AddDocumentForm />
-        </CardContent>
-      </Card>
+      <SectionCard
+        className="border-dashed"
+        title={translate("addTitle")}
+        description={translate("addDescription")}
+      >
+        <AddDocumentForm />
+      </SectionCard>
     </div>
   );
 }

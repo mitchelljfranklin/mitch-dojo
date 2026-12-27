@@ -1,6 +1,6 @@
 import { getFormatter, getTranslations } from "next-intl/server";
 
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { SectionCard } from "@/components/section-card";
 import { Badge } from "@/components/ui/badge";
 import { getBuildInfo, getUptimeSeconds } from "@/lib/build-info";
 import { prisma } from "@/lib/prisma";
@@ -42,11 +42,8 @@ export async function HealthTab() {
 
   return (
     <div className="flex flex-col gap-6">
-      <Card>
-        <CardHeader>
-          <CardTitle>{translate("application")}</CardTitle>
-        </CardHeader>
-        <CardContent className="grid gap-3 text-sm">
+      <SectionCard title={translate("application")}>
+        <div className="grid gap-3 text-sm">
           <div className="flex items-center justify-between">
             <span className="text-muted-foreground">{translate("status")}</span>
             <Badge variant="default">{translate("running")}</Badge>
@@ -91,14 +88,11 @@ export async function HealthTab() {
             <span className="text-muted-foreground">{translate("memory")}</span>
             <span className="text-xs">{memoryUsage} MB</span>
           </div>
-        </CardContent>
-      </Card>
+        </div>
+      </SectionCard>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>{translate("database")}</CardTitle>
-        </CardHeader>
-        <CardContent className="grid gap-3 text-sm">
+      <SectionCard title={translate("database")}>
+        <div className="grid gap-3 text-sm">
           <div className="flex items-center justify-between">
             <span className="text-muted-foreground">
               {translate("connection")}
@@ -107,8 +101,8 @@ export async function HealthTab() {
               {dbStatus === "ok" ? translate("connected") : translate("error")}
             </Badge>
           </div>
-        </CardContent>
-      </Card>
+        </div>
+      </SectionCard>
     </div>
   );
 }

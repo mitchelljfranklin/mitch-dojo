@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { AutoSubmitSelect } from "@/components/auto-submit-select";
+import { TableFrame } from "@/components/data-table-shell";
 import {
   Table,
   TableBody,
@@ -309,7 +310,7 @@ export function AuditForm({
         <p className="text-muted-foreground text-sm">{translate("empty")}</p>
       ) : (
         <>
-          <div className="overflow-x-auto rounded-md border">
+          <TableFrame>
             <Table>
               <TableHeader>
                 <TableRow>
@@ -368,7 +369,7 @@ export function AuditForm({
                 ))}
               </TableBody>
             </Table>
-          </div>
+          </TableFrame>
           <div className="flex items-center justify-between gap-4">
             <span className="text-muted-foreground text-xs">
               {translate("page", {

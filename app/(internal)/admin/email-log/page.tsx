@@ -2,15 +2,9 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { PageHeader } from "@/components/page-header";
+import { SectionCard } from "@/components/section-card";
 import { Inbox } from "lucide-react";
 
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { PageSkeleton } from "@/components/page-skeleton";
 import { FlashToast } from "@/components/flash-toast";
 import { requirePermission } from "@/lib/auth";
@@ -50,39 +44,31 @@ export default async function AdminEmailLogPage({
         description={translate("subtitle")}
       />
 
-      <Card>
-        <CardHeader>
-          <CardTitle>{translate("cardTitle")}</CardTitle>
-          <CardDescription>{translate("cardDescription")}</CardDescription>
-        </CardHeader>
-        <CardContent>
-          {/* The log query is the slowest on this page — stream it so the
-              shell renders immediately. */}
-          <Suspense fallback={<PageSkeleton.Content height="h-72" />}>
-            <EmailLogContent query={query} canRetry={canRetry} />
-          </Suspense>
-        </CardContent>
-      </Card>
+      <SectionCard
+        title={translate("cardTitle")}
+        description={translate("cardDescription")}
+      >
+        {/* The log query is the slowest on this page — stream it so the
+            shell renders immediately. */}
+        <Suspense fallback={<PageSkeleton.Content height="h-72" />}>
+          <EmailLogContent query={query} canRetry={canRetry} />
+        </Suspense>
+      </SectionCard>
 
       {canRetry ? (
-        <Card>
-          <CardHeader>
-            <CardTitle>{translate("retention.title")}</CardTitle>
-            <CardDescription>
-              {translate("retention.description")}
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <RetentionForm
-              key={emailLogRetention}
-              action={saveEmailLogRetentionSettings}
-              fieldName="emailLogRetention"
-              label={translate("retention.label")}
-              help={translate("retention.help")}
-              value={emailLogRetention}
-            />
-          </CardContent>
-        </Card>
+        <SectionCard
+          title={translate("retention.title")}
+          description={translate("retention.description")}
+        >
+          <RetentionForm
+            key={emailLogRetention}
+            action={saveEmailLogRetentionSettings}
+            fieldName="emailLogRetention"
+            label={translate("retention.label")}
+            help={translate("retention.help")}
+            value={emailLogRetention}
+          />
+        </SectionCard>
       ) : null}
     </div>
   );

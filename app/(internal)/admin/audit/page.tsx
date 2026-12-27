@@ -2,15 +2,9 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { PageHeader } from "@/components/page-header";
+import { SectionCard } from "@/components/section-card";
 import { ScrollText } from "lucide-react";
 
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { PageSkeleton } from "@/components/page-skeleton";
 import { requirePermission } from "@/lib/auth";
 import { PERMISSIONS, hasPermission } from "@/lib/permissions";
@@ -58,39 +52,31 @@ export default async function AdminAuditPage({
         description={translate("subtitle")}
       />
 
-      <Card>
-        <CardHeader>
-          <CardTitle>{translate("cardTitle")}</CardTitle>
-          <CardDescription>{translate("cardDescription")}</CardDescription>
-        </CardHeader>
-        <CardContent>
-          {/* The audit query is the slowest on this page — stream it so the
-              shell renders immediately. */}
-          <Suspense fallback={<PageSkeleton.Content height="h-72" />}>
-            <AuditContent query={query} users={users} />
-          </Suspense>
-        </CardContent>
-      </Card>
+      <SectionCard
+        title={translate("cardTitle")}
+        description={translate("cardDescription")}
+      >
+        {/* The audit query is the slowest on this page — stream it so the
+            shell renders immediately. */}
+        <Suspense fallback={<PageSkeleton.Content height="h-72" />}>
+          <AuditContent query={query} users={users} />
+        </Suspense>
+      </SectionCard>
 
       {canManageSettings ? (
-        <Card>
-          <CardHeader>
-            <CardTitle>{translate("retention.title")}</CardTitle>
-            <CardDescription>
-              {translate("retention.description")}
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <RetentionForm
-              key={auditRetention}
-              action={saveAuditRetentionSettings}
-              fieldName="auditRetention"
-              label={translate("retention.label")}
-              help={translate("retention.help")}
-              value={auditRetention}
-            />
-          </CardContent>
-        </Card>
+        <SectionCard
+          title={translate("retention.title")}
+          description={translate("retention.description")}
+        >
+          <RetentionForm
+            key={auditRetention}
+            action={saveAuditRetentionSettings}
+            fieldName="auditRetention"
+            label={translate("retention.label")}
+            help={translate("retention.help")}
+            value={auditRetention}
+          />
+        </SectionCard>
       ) : null}
     </div>
   );

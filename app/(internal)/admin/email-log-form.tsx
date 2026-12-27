@@ -17,6 +17,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { AutoSubmitSelect } from "@/components/auto-submit-select";
+import { TableFrame } from "@/components/data-table-shell";
 import {
   retryEmailSendAction,
   type EmailRetryState,
@@ -185,7 +186,7 @@ export function EmailLogForm({
           {translate("empty")}
         </p>
       ) : (
-        <div className="overflow-x-auto">
+        <TableFrame>
           <Table>
             <TableHeader>
               <TableRow>
@@ -207,7 +208,7 @@ export function EmailLogForm({
               ))}
             </TableBody>
           </Table>
-        </div>
+        </TableFrame>
       )}
 
       <p className="text-muted-foreground text-xs" aria-live="polite">
