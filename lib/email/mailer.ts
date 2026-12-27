@@ -254,28 +254,6 @@ export async function sendEmail(
           : undefined,
       });
 
-  if (options?.updateLogId) {
-    await prisma.notificationLog
-      .update({
-        where: { id: options.updateLogId },
-        data: {
-          sentTo: to,
-          subject: resolvedSubject,
-          status: "FAILED",
-          errorMessage: null,
-          ...(options.sentById ? { sentById: options.sentById } : {}),
-        },
-      })
-      .catch((updateError: unknown) => {
-        console.warn(
-          "Failed to prepare notification log for retry:",
-          updateError instanceof Error
-            ? updateError.message
-            : String(updateError),
-        );
-      });
-  }
-
   const transport = await getTransporter();
   if (!transport) {
     await updateNotificationLogStatus(
