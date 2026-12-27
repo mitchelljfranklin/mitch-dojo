@@ -6,6 +6,7 @@ import {
   TRAINED_STATUSES,
   type AttendanceStatusValue,
 } from "@/lib/schemas/attendance";
+import { estimateMonthlyRecurringCents } from "./membership-metrics";
 
 type PlanTypeValue = "RECURRING" | "ITEM";
 type BillingPeriodValue = "WEEKLY" | "MONTHLY" | "QUARTERLY" | "YEARLY";
@@ -76,21 +77,170 @@ export function advanceBillingDate(
 
 export type MembershipPlanWithCounts = Prisma.MembershipPlanGetPayload<{
   include: { _count: { select: { enrollments: true } } };
-}>;
+}> & {
+  activeEnrollmentCount: number;
+};
 
 export async function listMembershipPlans(): Promise<
   MembershipPlanWithCounts[]
 > {
-  return prisma.membershipPlan.findMany({
-    include: {
-      _count: {
-        select: {
-          enrollments: { where: { status: "ACTIVE" } },
+  const [plans, activeCounts] = await Promise.all([
+    prisma.membershipPlan.findMany({
+      include: { _count: { select: { enrollments: true } } },
+      orderBy: [{ isActive: "desc" }, { name: "asc" }],
+    }),
+    prisma.enrollment.groupBy({
+      by: ["planId"],
+      where: { status: "ACTIVE" },
+      _count: { _all: true },
+    }),
+  ]);
+  const activeByPlan = new Map(
+    activeCounts.map((row) => [row.planId, row._count._all]),
+  );
+  return plans.map((plan) => ({
+    ...plan,
+    activeEnrollmentCount: activeByPlan.get(plan.id) ?? 0,
+  }));
+}
+
+export type MembershipProgrammeSummary = {
+  estimatedMonthlyRecurringCents: number;
+  activeMemberCount: number;
+  recurringPlanCount: number;
+  pausedHoldCount: number;
+  nextResume: { studentName: string; daysUntil: number } | null;
+  hasPausedWithoutResume: boolean;
+  outstandingCents: number;
+  overdueInvoiceCount: number;
+};
+
+export async function getMembershipProgrammeSummary(
+  now: Date = new Date(),
+): Promise<MembershipProgrammeSummary> {
+  const today = startOfToday(now);
+  const [activeEnrollments, pausedEnrollments, openInvoices] =
+    await Promise.all([
+      prisma.enrollment.findMany({
+        where: {
+          status: "ACTIVE",
+          plan: { planType: "RECURRING", isActive: true },
         },
-      },
+        select: {
+          studentId: true,
+          planId: true,
+          plan: { select: { priceCents: true, billingPeriod: true } },
+        },
+      }),
+      prisma.enrollment.findMany({
+        where: { status: "PAUSED" },
+        select: {
+          resumeAt: true,
+          student: { select: { firstName: true, lastName: true } },
+        },
+        orderBy: [{ resumeAt: "asc" }, { createdAt: "asc" }],
+      }),
+      prisma.invoice.findMany({
+        where: { status: "OPEN" },
+        select: {
+          dueDate: true,
+          items: { select: { quantity: true, unitPriceCents: true } },
+          payments: { select: { amountCents: true } },
+        },
+      }),
+    ]);
+
+  const activeStudentIds = new Set(
+    activeEnrollments.map((enrollment) => enrollment.studentId),
+  );
+  const activePlanIds = new Set(
+    activeEnrollments.map((enrollment) => enrollment.planId),
+  );
+
+  const withResume = pausedEnrollments.filter(
+    (enrollment) => enrollment.resumeAt !== null,
+  );
+  const nextResumeEnrollment = withResume[0];
+  let nextResume: MembershipProgrammeSummary["nextResume"] = null;
+  if (nextResumeEnrollment?.resumeAt) {
+    const daysUntil = Math.max(
+      0,
+      Math.round(
+        (startOfToday(nextResumeEnrollment.resumeAt).getTime() -
+          today.getTime()) /
+          86_400_000,
+      ),
+    );
+    nextResume = {
+      studentName: `${nextResumeEnrollment.student.firstName} ${nextResumeEnrollment.student.lastName}`,
+      daysUntil,
+    };
+  }
+
+  let outstandingCents = 0;
+  let overdueInvoiceCount = 0;
+  for (const invoice of openInvoices) {
+    const balanceCents = computeInvoiceFinancials(invoice).balanceCents;
+    if (balanceCents <= 0) continue;
+    outstandingCents += balanceCents;
+    if (invoice.dueDate < today) overdueInvoiceCount += 1;
+  }
+
+  return {
+    estimatedMonthlyRecurringCents:
+      estimateMonthlyRecurringCents(activeEnrollments),
+    activeMemberCount: activeStudentIds.size,
+    recurringPlanCount: activePlanIds.size,
+    pausedHoldCount: pausedEnrollments.length,
+    nextResume,
+    hasPausedWithoutResume: pausedEnrollments.some(
+      (enrollment) => enrollment.resumeAt === null,
+    ),
+    outstandingCents,
+    overdueInvoiceCount,
+  };
+}
+
+export type UpcomingRenewal = {
+  enrollmentId: string;
+  studentId: string;
+  studentName: string;
+  planName: string;
+  priceCents: number;
+  nextInvoiceDate: Date;
+};
+
+export async function listUpcomingRenewals(
+  limit = 5,
+  now: Date = new Date(),
+): Promise<UpcomingRenewal[]> {
+  const today = startOfToday(now);
+  const rows = await prisma.enrollment.findMany({
+    where: {
+      status: "ACTIVE",
+      nextInvoiceDate: { gte: today },
+      plan: { planType: "RECURRING", isActive: true },
     },
-    orderBy: [{ isActive: "desc" }, { name: "asc" }],
+    select: {
+      id: true,
+      studentId: true,
+      nextInvoiceDate: true,
+      student: { select: { firstName: true, lastName: true } },
+      plan: { select: { name: true, priceCents: true } },
+    },
+    orderBy: { nextInvoiceDate: "asc" },
+    take: limit,
   });
+  return rows
+    .filter((row) => row.nextInvoiceDate !== null)
+    .map((row) => ({
+      enrollmentId: row.id,
+      studentId: row.studentId,
+      studentName: `${row.student.firstName} ${row.student.lastName}`,
+      planName: row.plan.name,
+      priceCents: row.plan.priceCents,
+      nextInvoiceDate: row.nextInvoiceDate as Date,
+    }));
 }
 
 export async function listActivePlansForSelection() {

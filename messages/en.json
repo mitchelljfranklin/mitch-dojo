@@ -1211,7 +1211,7 @@
       "oneOff": "One-off",
       "oneOffItem": "One-off item",
       "attendanceGated": "Attendance-gated",
-      "attendanceGatedHint": "Recurring invoices generate only when the member has trained since the previous invoice"
+      "attendanceGatedHint": "Plans marked attendance-gated bill only when the member trained in the previous cycle. The first invoice after enrolling always bills."
     },
     "billingPeriod": {
       "WEEKLY": "Weekly",
@@ -1243,8 +1243,8 @@
       "updated": "Plan updated."
     },
     "row": {
-      "deactivate": "Deactivate",
-      "activate": "Activate",
+      "deactivate": "Disable",
+      "activate": "Enable",
       "deleteTitle": "Delete {name}?",
       "deleteDescription": "The plan will be permanently removed. Plans with enrollments cannot be deleted.",
       "delete": "Delete"
@@ -1422,6 +1422,34 @@
       "summary": "Imported enrollments: {created} ({skipped} already enrolled).",
       "problems": "{summary} {count, plural, one {# row} other {# rows}} had problems — {preview}",
       "more": " …"
+    },
+    "summary": {
+      "mrr": "Est. MRR",
+      "mrrNote": "Active recurring plans, normalized monthly",
+      "activeMembers": "Active members",
+      "activeMembersNote": "{count, plural, =0 {No recurring plans} one {Across # recurring plan} other {Across # recurring plans}}",
+      "pausedHolds": "Paused holds",
+      "pausedResume": "{name} · {days, plural, =0 {resumes today} one {resumes in # day} other {resumes in # days}}",
+      "pausedNoResume": "{count, plural, one {# hold} other {# holds}} without a resume date",
+      "noPaused": "No active holds",
+      "outstanding": "Outstanding",
+      "outstandingNote": "{count, plural, =0 {No overdue invoices} one {# overdue invoice} other {# overdue invoices}}"
+    },
+    "plans": {
+      "title": "Plans",
+      "description": "Active plans sort first; active count reflects current enrollments",
+      "inactive": "Inactive"
+    },
+    "billingRun": {
+      "title": "Next billing run",
+      "autoTitle": "Auto-generate invoices",
+      "autoOn": "Enabled · due {days, plural, one {# day} other {# days}} after issue",
+      "autoOff": "Disabled in settings · no invoices generated automatically",
+      "on": "On",
+      "off": "Off",
+      "dueSoon": "Enrollments due soon",
+      "noUpcoming": "No active enrollments are due in the next cycle.",
+      "viewInvoices": "View invoices"
     }
   },
   "Trials": {

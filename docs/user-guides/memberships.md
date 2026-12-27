@@ -6,6 +6,10 @@ Plans, enrollments, invoices, and manual payment recording. Online gateways (Str
 
 A **plan** defines a recurring membership — name, price, and billing period (e.g. "Kids monthly — $95/month"). Students **enroll** in a plan from their record; the enrollment drives invoice generation.
 
+The page opens with a summary strip: **Est. MRR** (normalised monthly value of active recurring enrollments), **Active members** (distinct students on active recurring plans), **Paused holds** (with the nearest resume date) and **Outstanding** (open-invoice balance plus overdue count). Below the plans table, **Next billing run** shows whether auto-generation is on, the invoice due window, and the next enrollments due with their amounts.
+
+Recurring plans show **Disable**/**Enable**; inactive plans stay visible with an **Inactive** badge so you can re-enable them. **Delete** is only offered when a plan has never had any enrollments — plans with active or historical enrollments must be disabled instead (the server enforces the same rule). One-off items are edited or deleted directly.
+
 ### Charge only with attendance
 
 Some plans bill whether the member trains or not; others should only charge when the member actually turned up. The plan's **Charge only with attendance** checkbox (edit the plan) makes recurring invoices **attendance-gated**:
