@@ -17,6 +17,7 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { ConfirmDialog } from "@/components/confirm-dialog";
+import { SectionCard } from "@/components/section-card";
 import {
   createBeltLevelAction,
   deleteBeltLevelAction,
@@ -267,21 +268,17 @@ export function BeltLadderManager({
     belts.length > 0 ? Math.max(...belts.map((belt) => belt.order)) + 1 : 0;
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h3 className="text-sm font-medium">{translate("title")}</h3>
-          <p className="text-muted-foreground text-xs">
-            {translate("description")}
-          </p>
-        </div>
-        {canEdit ? (
+    <SectionCard
+      title={translate("title")}
+      description={translate("description")}
+      actions={
+        canEdit ? (
           <Button size="sm" onClick={() => setEditing("new")}>
             {translate("add")}
           </Button>
-        ) : null}
-      </div>
-
+        ) : undefined
+      }
+    >
       {belts.length === 0 ? (
         <p className="text-muted-foreground text-sm">{translate("empty")}</p>
       ) : (
@@ -366,6 +363,6 @@ export function BeltLadderManager({
           </SheetContent>
         ) : null}
       </Sheet>
-    </div>
+    </SectionCard>
   );
 }

@@ -6,7 +6,7 @@ import { useTranslations } from "next-intl";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+import { SectionCard } from "@/components/section-card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -108,150 +108,143 @@ export function ProgressTable({
     eligibilityFilter !== "ALL";
 
   return (
-    <Card>
-      <div className="flex items-center justify-between px-6 pt-6">
-        <div>
-          <h2 className="text-base font-semibold">{translate("title")}</h2>
-          <p className="text-muted-foreground text-xs">
-            {translate("description")}
-          </p>
-        </div>
-      </div>
-      <CardContent className="pt-4">
-        {rows.length === 0 ? (
-          <p className="text-muted-foreground pb-2 text-sm">
-            {translate("empty")}
-          </p>
-        ) : (
-          <>
-            <div className="mb-3 flex flex-wrap items-end gap-2">
-              <Input
-                aria-label={translate("searchAria")}
-                placeholder={translate("searchPlaceholder")}
-                value={query}
-                onChange={(event) => setQuery(event.target.value)}
-                className="h-9 w-52"
-              />
-              <select
-                aria-label={translate("beltAria")}
-                value={beltFilter}
-                onChange={(event) => setBeltFilter(event.target.value)}
-                className="border-input bg-background h-9 rounded-md border px-3 text-sm"
+    <SectionCard
+      title={translate("title")}
+      description={translate("description")}
+    >
+      {rows.length === 0 ? (
+        <p className="text-muted-foreground pb-2 text-sm">
+          {translate("empty")}
+        </p>
+      ) : (
+        <>
+          <div className="mb-3 flex flex-wrap items-end gap-2">
+            <Input
+              aria-label={translate("searchAria")}
+              placeholder={translate("searchPlaceholder")}
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              className="h-9 w-52"
+            />
+            <select
+              aria-label={translate("beltAria")}
+              value={beltFilter}
+              onChange={(event) => setBeltFilter(event.target.value)}
+              className="border-input bg-background h-9 rounded-md border px-3 text-sm"
+            >
+              <option value="ALL">{translate("allBelts")}</option>
+              <option value="UNRANKED">{translate("unranked")}</option>
+              {belts.map((belt) => (
+                <option key={belt.id} value={belt.id}>
+                  {belt.name}
+                </option>
+              ))}
+            </select>
+            <select
+              aria-label={translate("eligibilityAria")}
+              value={eligibilityFilter}
+              onChange={(event) => setEligibilityFilter(event.target.value)}
+              className="border-input bg-background h-9 rounded-md border px-3 text-sm"
+            >
+              <option value="ALL">{translate("allStudents")}</option>
+              <option value="ELIGIBLE">{translate("eligible")}</option>
+              <option value="NEEDS">{translate("needs")}</option>
+            </select>
+            {filtersActive ? (
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => {
+                  setQuery("");
+                  setBeltFilter("ALL");
+                  setEligibilityFilter("ALL");
+                }}
               >
-                <option value="ALL">{translate("allBelts")}</option>
-                <option value="UNRANKED">{translate("unranked")}</option>
-                {belts.map((belt) => (
-                  <option key={belt.id} value={belt.id}>
-                    {belt.name}
-                  </option>
-                ))}
-              </select>
-              <select
-                aria-label={translate("eligibilityAria")}
-                value={eligibilityFilter}
-                onChange={(event) => setEligibilityFilter(event.target.value)}
-                className="border-input bg-background h-9 rounded-md border px-3 text-sm"
-              >
-                <option value="ALL">{translate("allStudents")}</option>
-                <option value="ELIGIBLE">{translate("eligible")}</option>
-                <option value="NEEDS">{translate("needs")}</option>
-              </select>
-              {filtersActive ? (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => {
-                    setQuery("");
-                    setBeltFilter("ALL");
-                    setEligibilityFilter("ALL");
-                  }}
-                >
-                  {translate("clear")}
-                </Button>
+                {translate("clear")}
+              </Button>
+            ) : null}
+          </div>
+          {filteredRows.length === 0 ? (
+            <p className="text-muted-foreground pb-2 text-sm">
+              {translate("none")}
+            </p>
+          ) : (
+            <>
+              {filtersActive && filteredRows.length < rows.length ? (
+                <p className="text-muted-foreground mb-2 text-xs">
+                  {translate("showing", {
+                    filtered: filteredRows.length,
+                    total: rows.length,
+                  })}
+                </p>
               ) : null}
-            </div>
-            {filteredRows.length === 0 ? (
-              <p className="text-muted-foreground pb-2 text-sm">
-                {translate("none")}
-              </p>
-            ) : (
-              <>
-                {filtersActive && filteredRows.length < rows.length ? (
-                  <p className="text-muted-foreground mb-2 text-xs">
-                    {translate("showing", {
-                      filtered: filteredRows.length,
-                      total: rows.length,
-                    })}
-                  </p>
-                ) : null}
-                <div className="flex flex-col divide-y rounded-lg border">
-                  {filteredRows.map((row) => (
-                    <div
-                      key={row.studentId}
-                      className="flex flex-wrap items-center justify-between gap-2 p-3"
-                    >
-                      <div className="flex min-w-0 flex-col">
-                        <span className="truncate text-sm font-medium">
-                          {row.name}
-                        </span>
-                        <span className="text-muted-foreground text-xs">
-                          {row.currentBeltName
-                            ? translate("trainings", {
-                                count: row.trainingsTotal,
-                              })
-                            : translate("noBelt")}
-                        </span>
-                      </div>
-                      <div className="flex flex-wrap items-center gap-2">
-                        {row.currentBeltName ? (
-                          <BeltChip
-                            name={row.currentBeltName}
-                            colorHex={row.currentBeltColor}
-                          />
-                        ) : (
-                          <Badge variant="outline" className="text-xs">
-                            {translate("unranked")}
-                          </Badge>
-                        )}
-                        {row.nextBeltName && row.requiredTrainings !== null ? (
-                          <Badge
-                            variant={row.isEligible ? "default" : "outline"}
-                            className="text-xs"
-                          >
-                            {row.isEligible
-                              ? translate("eligibleBadge", {
-                                  belt: row.nextBeltName,
-                                })
-                              : translate("progressBadge", {
-                                  belt: row.nextBeltName,
-                                  current: row.trainingsTotal,
-                                  required: row.requiredTrainings,
-                                })}
-                          </Badge>
-                        ) : null}
-                        {canEdit ? (
-                          <Button
-                            type="button"
-                            size="sm"
-                            variant="outline"
-                            onClick={() => {
-                              setPromoting(row);
-                              setDefaultBeltId(defaultBeltIdFor(row, belts));
-                            }}
-                          >
-                            {translate("promote")}
-                          </Button>
-                        ) : null}
-                      </div>
+              <div className="flex flex-col divide-y rounded-lg border">
+                {filteredRows.map((row) => (
+                  <div
+                    key={row.studentId}
+                    className="flex flex-wrap items-center justify-between gap-2 p-3"
+                  >
+                    <div className="flex min-w-0 flex-col">
+                      <span className="truncate text-sm font-medium">
+                        {row.name}
+                      </span>
+                      <span className="text-muted-foreground text-xs">
+                        {row.currentBeltName
+                          ? translate("trainings", {
+                              count: row.trainingsTotal,
+                            })
+                          : translate("noBelt")}
+                      </span>
                     </div>
-                  ))}
-                </div>
-              </>
-            )}
-          </>
-        )}
-      </CardContent>
+                    <div className="flex flex-wrap items-center gap-2">
+                      {row.currentBeltName ? (
+                        <BeltChip
+                          name={row.currentBeltName}
+                          colorHex={row.currentBeltColor}
+                        />
+                      ) : (
+                        <Badge variant="outline" className="text-xs">
+                          {translate("unranked")}
+                        </Badge>
+                      )}
+                      {row.nextBeltName && row.requiredTrainings !== null ? (
+                        <Badge
+                          variant={row.isEligible ? "default" : "outline"}
+                          className="text-xs"
+                        >
+                          {row.isEligible
+                            ? translate("eligibleBadge", {
+                                belt: row.nextBeltName,
+                              })
+                            : translate("progressBadge", {
+                                belt: row.nextBeltName,
+                                current: row.trainingsTotal,
+                                required: row.requiredTrainings,
+                              })}
+                        </Badge>
+                      ) : null}
+                      {canEdit ? (
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          onClick={() => {
+                            setPromoting(row);
+                            setDefaultBeltId(defaultBeltIdFor(row, belts));
+                          }}
+                        >
+                          {translate("promote")}
+                        </Button>
+                      ) : null}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </>
+          )}
+        </>
+      )}
 
       <Sheet
         open={promoting !== null}
@@ -273,7 +266,7 @@ export function ProgressTable({
           />
         ) : null}
       </Sheet>
-    </Card>
+    </SectionCard>
   );
 }
 

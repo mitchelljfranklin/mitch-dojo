@@ -6,13 +6,6 @@ import { getFormatter, getTranslations } from "next-intl/server";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import {
   Table,
   TableBody,
   TableCell,
@@ -21,6 +14,11 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Breadcrumbs } from "@/components/breadcrumbs";
+import { PageHeader } from "@/components/page-header";
+import { SectionCard } from "@/components/section-card";
+import { TableFrame } from "@/components/data-table-shell";
+import { EmptyState } from "@/components/empty-state";
+import { Award } from "lucide-react";
 import { requirePermission } from "@/lib/auth";
 import { PERMISSIONS } from "@/lib/permissions";
 import { getDiscipline } from "@/lib/db/belts";
@@ -71,89 +69,86 @@ export default async function GradingsPage({ params }: GradingsPageProps) {
           { label: translate("metaTitle") },
         ]}
       />
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">
-            {translate("title", { name: discipline.name })}
-          </h1>
-          <p className="text-muted-foreground text-sm">
-            {translate("subtitle")}
-          </p>
-        </div>
-        <NewGradingEventSheet
-          disciplineId={disciplineId}
-          disciplineName={discipline.name}
-          locations={locations.map((location) => ({
-            id: location.id,
-            name: location.name,
-          }))}
-        />
-      </div>
+      <PageHeader
+        icon={Award}
+        title={translate("title", { name: discipline.name })}
+        description={translate("subtitle")}
+        actions={
+          <NewGradingEventSheet
+            disciplineId={disciplineId}
+            disciplineName={discipline.name}
+            locations={locations.map((location) => ({
+              id: location.id,
+              name: location.name,
+            }))}
+          />
+        }
+      />
 
-      <Card>
-        <CardHeader>
-          <CardTitle>{translate("eventsTitle")}</CardTitle>
-          <CardDescription>{translate("eventsDescription")}</CardDescription>
-        </CardHeader>
-        <CardContent>
-          {events.length === 0 ? (
-            <p className="text-muted-foreground text-sm">
-              {translate("empty")}
-            </p>
-          ) : (
-            <div className="rounded-lg border">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>{translate("table.date")}</TableHead>
-                    <TableHead>{translate("table.name")}</TableHead>
-                    <TableHead>{translate("table.location")}</TableHead>
-                    <TableHead>{translate("table.promoted")}</TableHead>
-                    <TableHead>{translate("table.status")}</TableHead>
-                    <TableHead>
-                      <span className="sr-only">{translate("table.open")}</span>
-                    </TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {events.map((event) => (
-                    <TableRow key={event.id}>
-                      <TableCell className="text-sm font-medium">
-                        {formatDay(event.date)}
-                      </TableCell>
-                      <TableCell className="text-sm">{event.name}</TableCell>
-                      <TableCell className="text-muted-foreground text-sm">
-                        {event.locationName ?? "—"}
-                      </TableCell>
-                      <TableCell className="text-sm">
-                        {event.promotedCount}/{event.studentCount}
-                      </TableCell>
-                      <TableCell>
-                        <Badge
-                          variant={
-                            event.status === "OPEN" ? "secondary" : "outline"
-                          }
+      <SectionCard
+        title={translate("eventsTitle")}
+        description={translate("eventsDescription")}
+      >
+        {events.length === 0 ? (
+          <EmptyState
+            icon="belts"
+            title={translate("empty")}
+            description=""
+            compact
+          />
+        ) : (
+          <TableFrame>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>{translate("table.date")}</TableHead>
+                  <TableHead>{translate("table.name")}</TableHead>
+                  <TableHead>{translate("table.location")}</TableHead>
+                  <TableHead>{translate("table.promoted")}</TableHead>
+                  <TableHead>{translate("table.status")}</TableHead>
+                  <TableHead>
+                    <span className="sr-only">{translate("table.open")}</span>
+                  </TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {events.map((event) => (
+                  <TableRow key={event.id}>
+                    <TableCell className="text-sm font-medium">
+                      {formatDay(event.date)}
+                    </TableCell>
+                    <TableCell className="text-sm">{event.name}</TableCell>
+                    <TableCell className="text-muted-foreground text-sm">
+                      {event.locationName ?? "—"}
+                    </TableCell>
+                    <TableCell className="text-sm">
+                      {event.promotedCount}/{event.studentCount}
+                    </TableCell>
+                    <TableCell>
+                      <Badge
+                        variant={
+                          event.status === "OPEN" ? "secondary" : "outline"
+                        }
+                      >
+                        {translate(`status.${event.status}`)}
+                      </Badge>
+                    </TableCell>
+                    <TableCell>
+                      <Button asChild size="sm" variant="outline">
+                        <Link
+                          href={`/belts/${disciplineId}/gradings/${event.id}`}
                         >
-                          {translate(`status.${event.status}`)}
-                        </Badge>
-                      </TableCell>
-                      <TableCell>
-                        <Button asChild size="sm" variant="outline">
-                          <Link
-                            href={`/belts/${disciplineId}/gradings/${event.id}`}
-                          >
-                            {translate("table.open")}
-                          </Link>
-                        </Button>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </div>
-          )}
-        </CardContent>
-      </Card>
+                          {translate("table.open")}
+                        </Link>
+                      </Button>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </TableFrame>
+        )}
+      </SectionCard>
     </div>
   );
 }

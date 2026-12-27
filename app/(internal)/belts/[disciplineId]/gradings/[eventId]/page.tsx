@@ -4,13 +4,9 @@ import { getFormatter, getTranslations } from "next-intl/server";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { PageHeader } from "@/components/page-header";
+import { SectionCard } from "@/components/section-card";
+import { Award } from "lucide-react";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { FlashToast } from "@/components/flash-toast";
 import { requirePermission } from "@/lib/auth";
@@ -74,50 +70,50 @@ export default async function GradingEventPage({
           { label: event.name },
         ]}
       />
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">
-            {event.name}
-          </h1>
-          <div className="mt-1 flex flex-wrap items-center gap-2 text-sm">
+      <PageHeader
+        icon={Award}
+        title={event.name}
+        meta={
+          <>
             <Badge variant="outline">{event.discipline.name}</Badge>
-            <span className="text-muted-foreground">{formattedDate}</span>
+            <span className="text-muted-foreground text-sm">
+              {formattedDate}
+            </span>
             {event.location ? (
-              <span className="text-muted-foreground">
+              <span className="text-muted-foreground text-sm">
                 {event.location.name}
               </span>
             ) : null}
             <Badge variant={isOpen ? "secondary" : "outline"}>
               {translate(`status.${event.status}`)}
             </Badge>
-          </div>
-        </div>
-        {canEdit && isOpen ? (
-          <div className="flex flex-wrap items-center gap-2">
-            <form action={sendGradingInvitesAction}>
-              <input type="hidden" name="eventId" value={event.id} />
-              <Button type="submit" variant="outline">
-                {translateEvent("emailInvites")}
-              </Button>
-            </form>
-            <form action={closeGradingEventAction}>
-              <input type="hidden" name="eventId" value={event.id} />
-              <Button type="submit" variant="outline">
-                {translateEvent("close")}
-              </Button>
-            </form>
-          </div>
-        ) : null}
-      </div>
+          </>
+        }
+        actions={
+          canEdit && isOpen ? (
+            <>
+              <form action={sendGradingInvitesAction}>
+                <input type="hidden" name="eventId" value={event.id} />
+                <Button type="submit" variant="outline">
+                  {translateEvent("emailInvites")}
+                </Button>
+              </form>
+              <form action={closeGradingEventAction}>
+                <input type="hidden" name="eventId" value={event.id} />
+                <Button type="submit" variant="outline">
+                  {translateEvent("close")}
+                </Button>
+              </form>
+            </>
+          ) : undefined
+        }
+      />
 
-      <Card>
-        <CardHeader>
-          <CardTitle>{translateEvent("studentsTitle")}</CardTitle>
-          <CardDescription>
-            {translateEvent("studentsDescription")}
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-2">
+      <SectionCard
+        title={translateEvent("studentsTitle")}
+        description={translateEvent("studentsDescription")}
+      >
+        <div className="flex flex-col gap-2">
           {event.students.length === 0 ? (
             <p className="text-muted-foreground text-sm">
               {translateEvent("empty")}
@@ -209,8 +205,8 @@ export default async function GradingEventPage({
               </div>
             ))
           )}
-        </CardContent>
-      </Card>
+        </div>
+      </SectionCard>
     </div>
   );
 }

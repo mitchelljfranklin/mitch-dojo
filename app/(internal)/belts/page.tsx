@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
+import { Award } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -8,6 +9,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { FlashToast } from "@/components/flash-toast";
+import { EmptyState } from "@/components/empty-state";
+import { PageHeader } from "@/components/page-header";
 import { AddDisciplineButton } from "./add-discipline-button";
 import { deleteDisciplineAction } from "@/lib/actions/belts";
 import { requirePermission } from "@/lib/auth";
@@ -38,43 +41,35 @@ export default async function BeltsPage({ searchParams }: BeltsPageProps) {
       {query.disciplineError ? (
         <FlashToast variant="error" message={query.disciplineError} />
       ) : null}
-      <div className="flex items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">
-            {translate("title")}
-          </h1>
-          <p className="text-muted-foreground text-sm">
-            {translate("subtitle")}
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <Button asChild variant="outline">
-            <Link href="/classes">{translate("actions.viewCourses")}</Link>
-          </Button>
-          {canEdit ? (
-            <>
-              <AddDisciplineButton />
-              <Button asChild variant="outline">
-                <Link href="/belts/import">
-                  {translate("actions.importHistory")}
-                </Link>
-              </Button>
-            </>
-          ) : null}
-        </div>
-      </div>
+      <PageHeader
+        icon={Award}
+        title={translate("title")}
+        description={translate("subtitle")}
+        actions={
+          <>
+            <Button asChild variant="outline">
+              <Link href="/classes">{translate("actions.viewCourses")}</Link>
+            </Button>
+            {canEdit ? (
+              <>
+                <AddDisciplineButton />
+                <Button asChild variant="outline">
+                  <Link href="/belts/import">
+                    {translate("actions.importHistory")}
+                  </Link>
+                </Button>
+              </>
+            ) : null}
+          </>
+        }
+      />
 
       {disciplines.length === 0 ? (
-        <Card>
-          <CardHeader>
-            <CardTitle>{translate("empty.title")}</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-muted-foreground text-sm">
-              {translate("empty.description")}
-            </p>
-          </CardContent>
-        </Card>
+        <EmptyState
+          icon="belts"
+          title={translate("empty.title")}
+          description={translate("empty.description")}
+        />
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {disciplines.map((discipline) => (
@@ -119,6 +114,7 @@ export default async function BeltsPage({ searchParams }: BeltsPageProps) {
                     title={translate("delete.title", { name: discipline.name })}
                     description={translate("delete.description")}
                     confirmLabel={translate("delete.confirm")}
+                    formId={`delete-discipline-${discipline.id}`}
                   >
                     <Button
                       type="submit"

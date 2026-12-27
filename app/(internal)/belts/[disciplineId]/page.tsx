@@ -7,6 +7,8 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { FlashToast } from "@/components/flash-toast";
+import { PageHeader } from "@/components/page-header";
+import { Award } from "lucide-react";
 import { requirePermission } from "@/lib/auth";
 import { PERMISSIONS, hasPermission } from "@/lib/permissions";
 import { getDisciplineProgress } from "@/lib/db/belts";
@@ -57,12 +59,11 @@ export default async function DisciplineProgressPage({
         <FlashToast variant="error" message={query.beltError} />
       ) : null}
 
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">
-            {progress.discipline.name}
-          </h1>
-          <div className="mt-1 flex flex-wrap items-center gap-2">
+      <PageHeader
+        icon={Award}
+        title={progress.discipline.name}
+        meta={
+          <>
             <Badge variant="outline">
               {translate("discipline.beltsBadge", {
                 count: progress.belts.length,
@@ -73,14 +74,16 @@ export default async function DisciplineProgressPage({
                 {translate("discipline.inactive")}
               </Badge>
             )}
-          </div>
-        </div>
-        <Button asChild variant="outline">
-          <Link href={`/belts/${disciplineId}/gradings`}>
-            {translate("discipline.gradings")}
-          </Link>
-        </Button>
-      </div>
+          </>
+        }
+        actions={
+          <Button asChild variant="outline">
+            <Link href={`/belts/${disciplineId}/gradings`}>
+              {translate("discipline.gradings")}
+            </Link>
+          </Button>
+        }
+      />
 
       <BeltLadderManager
         disciplineId={disciplineId}

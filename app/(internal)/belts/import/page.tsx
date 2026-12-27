@@ -1,13 +1,9 @@
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Award } from "lucide-react";
+import { PageHeader } from "@/components/page-header";
+import { SectionCard } from "@/components/section-card";
 import { requirePermission } from "@/lib/auth";
 import { PERMISSIONS } from "@/lib/permissions";
 import { listDisciplines } from "@/lib/db/belts";
@@ -38,15 +34,12 @@ export default async function ImportBeltHistoryPage() {
           { label: translate("breadcrumb") },
         ]}
       />
-      <h1 className="text-2xl font-semibold tracking-tight">
-        {translate("title")}
-      </h1>
-      <Card>
-        <CardHeader>
-          <CardTitle>{translate("cardTitle")}</CardTitle>
-          <CardDescription>{translate("cardDescription")}</CardDescription>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-4">
+      <PageHeader icon={Award} title={translate("title")} />
+      <SectionCard
+        title={translate("cardTitle")}
+        description={translate("cardDescription")}
+      >
+        <div className="flex flex-col gap-4">
           <div className="text-sm">
             <p className="mb-2 font-medium">{translate("columns")}</p>
             <ul className="text-muted-foreground list-disc pl-5 text-xs">
@@ -79,8 +72,8 @@ export default async function ImportBeltHistoryPage() {
               }))}
             />
           )}
-        </CardContent>
-      </Card>
+        </div>
+      </SectionCard>
     </div>
   );
 }
