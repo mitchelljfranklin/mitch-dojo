@@ -2867,7 +2867,15 @@
         "deleteDescription": "{name} 将被永久删除。此操作无法撤消。审核历史记录被保留（显示为“已删除的用户”）。",
         "deleteUser": "删除用户",
         "confirmDelete": "删除",
-        "selfDisableHint": "You cannot disable your own account."
+        "selfDisableHint": "You cannot disable your own account.",
+        "roleHint": "Changing role updates permissions on the next sign-in or page refresh.",
+        "signInHint": "Reset password requires confirmation. SSO accounts manage their password with the identity provider.",
+        "accessHint": "Disabling prevents sign-in without deleting audit history.",
+        "effectiveTitle": "Access preview",
+        "effectiveHint": "Effective permissions from the selected role",
+        "effectiveNone": "This role has no permissions.",
+        "effectiveCount": "{granted} / {total}",
+        "cancel": "Cancel"
       },
       "errors": {
         "invalid": "检查用户详细信息并重试。",

@@ -2867,7 +2867,15 @@
         "deleteDescription": "{name} 영구적으로 제거됩니다. 이 작업은 취소할 수 없습니다. 감사 기록은 보존됩니다(\"삭제된 사용자\"로 표시됨).",
         "deleteUser": "사용자 삭제",
         "confirmDelete": "삭제",
-        "selfDisableHint": "You cannot disable your own account."
+        "selfDisableHint": "You cannot disable your own account.",
+        "roleHint": "Changing role updates permissions on the next sign-in or page refresh.",
+        "signInHint": "Reset password requires confirmation. SSO accounts manage their password with the identity provider.",
+        "accessHint": "Disabling prevents sign-in without deleting audit history.",
+        "effectiveTitle": "Access preview",
+        "effectiveHint": "Effective permissions from the selected role",
+        "effectiveNone": "This role has no permissions.",
+        "effectiveCount": "{granted} / {total}",
+        "cancel": "Cancel"
       },
       "errors": {
         "invalid": "사용자 세부정보를 확인하고 다시 시도하세요.",

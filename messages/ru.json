@@ -2867,7 +2867,15 @@
         "deleteDescription": "{name} будут удалены навсегда. Это невозможно отменить. История аудита сохраняется (отображается как «Удаленный пользователь»).",
         "deleteUser": "Удалить пользователя",
         "confirmDelete": "Удалить",
-        "selfDisableHint": "You cannot disable your own account."
+        "selfDisableHint": "You cannot disable your own account.",
+        "roleHint": "Changing role updates permissions on the next sign-in or page refresh.",
+        "signInHint": "Reset password requires confirmation. SSO accounts manage their password with the identity provider.",
+        "accessHint": "Disabling prevents sign-in without deleting audit history.",
+        "effectiveTitle": "Access preview",
+        "effectiveHint": "Effective permissions from the selected role",
+        "effectiveNone": "This role has no permissions.",
+        "effectiveCount": "{granted} / {total}",
+        "cancel": "Cancel"
       },
       "errors": {
         "invalid": "Проверьте данные пользователя и повторите попытку.",

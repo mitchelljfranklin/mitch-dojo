@@ -2867,7 +2867,15 @@
         "deleteDescription": "{name} स्थायी रूप से हटा दिया जाएगा. इसे असंपादित नहीं किया जा सकता है। ऑडिट इतिहास संरक्षित है (\"हटाए गए उपयोगकर्ता\" के रूप में दिखाया गया है)।",
         "deleteUser": "उपयोगकर्ता हटाएँ",
         "confirmDelete": "मिटाना",
-        "selfDisableHint": "You cannot disable your own account."
+        "selfDisableHint": "You cannot disable your own account.",
+        "roleHint": "Changing role updates permissions on the next sign-in or page refresh.",
+        "signInHint": "Reset password requires confirmation. SSO accounts manage their password with the identity provider.",
+        "accessHint": "Disabling prevents sign-in without deleting audit history.",
+        "effectiveTitle": "Access preview",
+        "effectiveHint": "Effective permissions from the selected role",
+        "effectiveNone": "This role has no permissions.",
+        "effectiveCount": "{granted} / {total}",
+        "cancel": "Cancel"
       },
       "errors": {
         "invalid": "उपयोगकर्ता विवरण जांचें और पुनः प्रयास करें।",

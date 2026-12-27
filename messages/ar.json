@@ -2867,7 +2867,15 @@
         "deleteDescription": "{name} سيتم إزالتها نهائيا. لا يمكن التراجع عن هذا. يتم الاحتفاظ بسجل التدقيق (يظهر باسم \"المستخدم المحذوف\").",
         "deleteUser": "حذف المستخدم",
         "confirmDelete": "يمسح",
-        "selfDisableHint": "You cannot disable your own account."
+        "selfDisableHint": "You cannot disable your own account.",
+        "roleHint": "Changing role updates permissions on the next sign-in or page refresh.",
+        "signInHint": "Reset password requires confirmation. SSO accounts manage their password with the identity provider.",
+        "accessHint": "Disabling prevents sign-in without deleting audit history.",
+        "effectiveTitle": "Access preview",
+        "effectiveHint": "Effective permissions from the selected role",
+        "effectiveNone": "This role has no permissions.",
+        "effectiveCount": "{granted} / {total}",
+        "cancel": "Cancel"
       },
       "errors": {
         "invalid": "تحقق من تفاصيل المستخدم وحاول مرة أخرى.",

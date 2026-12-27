@@ -2867,7 +2867,15 @@
         "deleteDescription": "{name} sera définitivement supprimé. Cela ne peut pas être annulé. L'historique d'audit est conservé (affiché comme « Utilisateur supprimé »).",
         "deleteUser": "Supprimer un utilisateur",
         "confirmDelete": "Supprimer",
-        "selfDisableHint": "You cannot disable your own account."
+        "selfDisableHint": "You cannot disable your own account.",
+        "roleHint": "Changing role updates permissions on the next sign-in or page refresh.",
+        "signInHint": "Reset password requires confirmation. SSO accounts manage their password with the identity provider.",
+        "accessHint": "Disabling prevents sign-in without deleting audit history.",
+        "effectiveTitle": "Access preview",
+        "effectiveHint": "Effective permissions from the selected role",
+        "effectiveNone": "This role has no permissions.",
+        "effectiveCount": "{granted} / {total}",
+        "cancel": "Cancel"
       },
       "errors": {
         "invalid": "Vérifiez les détails de l'utilisateur et réessayez.",

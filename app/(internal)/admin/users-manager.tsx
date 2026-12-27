@@ -66,7 +66,11 @@ import {
   parseStaffStatusFilter,
   type StaffStatusFilter,
 } from "@/lib/admin-users";
-import { SYSTEM_ROLE_NAMES } from "@/lib/permissions";
+import {
+  PERMISSION_GROUPS,
+  SYSTEM_ROLE_NAMES,
+  summarizeRolePermissions,
+} from "@/lib/permissions";
 
 export type UserView = {
   id: string;
@@ -199,16 +203,30 @@ function EditUserForm({
   const systemRoleNames = new Set<string>(Object.values(SYSTEM_ROLE_NAMES));
   const roleLabel = (name: string) =>
     systemRoleNames.has(name) ? translateRoles(`systemRoles.${name}`) : name;
+  const [selectedRoleId, setSelectedRoleId] = useState(user.roleId);
+  useEffect(() => {
+    setSelectedRoleId(user.roleId);
+  }, [user.roleId]);
+  const selectedRole =
+    roles.find((role) => role.id === selectedRoleId) ??
+    roles.find((role) => role.id === user.roleId);
+  const selectedPermissions = selectedRole?.permissions ?? [];
+  const effectiveSummary = summarizeRolePermissions(selectedPermissions).filter(
+    (group) => group.coverage !== "none",
+  );
+  const selectedRoleName = selectedRole ? roleLabel(selectedRole.name) : null;
+
   return (
-    <div className="flex flex-1 flex-col gap-6 px-4">
-      <div className="grid gap-2">
+    <div className="flex flex-1 flex-col gap-4 px-4">
+      <section className="border-border/60 grid gap-2 rounded-lg border p-3">
         <Label htmlFor={`role-${user.id}`}>{translate("role")}</Label>
         <form
           action={changeRoleAction}
           className="flex flex-wrap items-center gap-2"
         >
           <input type="hidden" name="userId" value={user.id} />
-          <Select key={user.roleId} name="roleId" defaultValue={user.roleId}>
+          <input type="hidden" name="roleId" value={selectedRoleId} />
+          <Select value={selectedRoleId} onValueChange={setSelectedRoleId}>
             <SelectTrigger id={`role-${user.id}`} className="min-w-0 flex-1">
               <SelectValue />
             </SelectTrigger>
@@ -229,9 +247,10 @@ function EditUserForm({
             {translate("save")}
           </SubmitButton>
         </form>
-      </div>
+        <p className="text-muted-foreground text-xs">{translate("roleHint")}</p>
+      </section>
 
-      <div className="grid gap-2">
+      <section className="border-border/60 grid gap-2 rounded-lg border p-3">
         <h3 className="text-sm font-medium">{translate("access")}</h3>
         {isSelf ? (
           <p className="text-muted-foreground text-xs">
@@ -271,10 +290,18 @@ function EditUserForm({
             )}
           </form>
         )}
-      </div>
+        {!isSelf ? (
+          <p className="text-muted-foreground text-xs">
+            {translate("accessHint")}
+          </p>
+        ) : null}
+      </section>
 
-      <div className="grid gap-2">
+      <section className="border-border/60 grid gap-2 rounded-lg border p-3">
         <h3 className="text-sm font-medium">{translate("signInMethod")}</h3>
+        <p className="text-muted-foreground text-xs">
+          {translate("signInHint")}
+        </p>
         <div className="flex flex-wrap items-center gap-2">
           <Badge variant={user.hasLocalPassword ? "secondary" : "outline"}>
             {user.hasLocalPassword ? translate("local") : translate("sso")}
@@ -322,11 +349,64 @@ function EditUserForm({
             </p>
           )}
         </div>
-      </div>
+      </section>
+
+      <section className="border-border/60 grid gap-2 rounded-lg border p-3">
+        <div>
+          <h3 className="text-sm font-medium">{translate("effectiveTitle")}</h3>
+          <p className="text-muted-foreground text-xs">
+            {translate("effectiveHint")}
+            {selectedRoleName ? ` · ${selectedRoleName}` : ""}
+          </p>
+        </div>
+        {effectiveSummary.length === 0 ? (
+          <p className="text-muted-foreground text-xs">
+            {translate("effectiveNone")}
+          </p>
+        ) : (
+          <ul className="grid gap-1.5">
+            {effectiveSummary.map((group) => (
+              <li
+                key={group.resource}
+                className="flex items-start justify-between gap-3 text-sm"
+              >
+                <span className="min-w-0">
+                  <span className="block">
+                    {translateRoles(`groups.${group.resource}`)}
+                  </span>
+                  <span className="text-muted-foreground block text-xs">
+                    {PERMISSION_GROUPS.find(
+                      (definition) => definition.resource === group.resource,
+                    )
+                      ?.permissions.filter((permission) =>
+                        selectedPermissions.includes(permission.key),
+                      )
+                      .map((permission) =>
+                        translateRoles(`permissions.${permission.key}`),
+                      )
+                      .join(", ")}
+                  </span>
+                </span>
+                <Badge
+                  variant="secondary"
+                  className="shrink-0 text-xs tabular-nums"
+                >
+                  {translate("effectiveCount", {
+                    granted: group.granted,
+                    total: group.total,
+                  })}
+                </Badge>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
 
       {!isSelf ? (
-        <div className="border-border/60 grid gap-2 border-t pt-4">
-          <h3 className="text-sm font-medium">{translate("danger")}</h3>
+        <section className="border-destructive/30 bg-destructive/5 grid gap-2 rounded-lg border p-3">
+          <h3 className="text-destructive-text text-sm font-medium">
+            {translate("danger")}
+          </h3>
           <form id={`delete-user-${user.id}`} action={deleteUserAction}>
             <input type="hidden" name="userId" value={user.id} />
             <ConfirmDialog
@@ -343,10 +423,14 @@ function EditUserForm({
               </Button>
             </ConfirmDialog>
           </form>
-        </div>
+        </section>
       ) : null}
 
-      <SheetFooter className="px-0">
+      <SheetFooter className="bg-card/95 sticky bottom-0 z-10 -mx-4 mt-auto border-t px-4 py-3 backdrop-blur">
+        <Button type="button" variant="outline" onClick={onClose}>
+          <X aria-hidden="true" className="size-4" />
+          {translate("cancel")}
+        </Button>
         <Button type="button" onClick={onClose}>
           <Check aria-hidden="true" className="size-4" />
           {translateCommon("done")}
