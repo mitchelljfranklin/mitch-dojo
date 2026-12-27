@@ -1850,9 +1850,7 @@
         "trialDaysHint": "Days after the booked trial class (or pipeline join for walk-ins) before following up.",
         "verificationDaysHint": "Days before a credential expires to start reminding; repeats weekly while expired or expiring.",
         "recipientInvalid": "Check these addresses: {addresses}",
-        "recipientsPreview": "Recipients parsed from this field appear as chips below it.",
-        "birthdayHint": "Sent on the student's birthday (Feb 29 only in leap years).",
-        "agreementTemplateLink": "Edit template"
+        "birthdayHint": "Sent on the student's birthday (Feb 29 only in leap years)."
       },
       "errors": {
         "invalid": "통신 설정을 확인하고 다시 시도하십시오.",
@@ -1867,7 +1865,7 @@
       "loopbackTitle": "APP_URL은 루프백 주소를 가리킵니다.",
       "loopbackWarning": "APP_URL이 다음으로 설정되었습니다. {appUrl}. 이메일에는 링크가 포함되어 있습니다. 수신자의 메일 클라이언트는 루프백 주소에 도달할 수 없으므로 이미지와 링크가 손상된 상태로 도착합니다. APP_URL을 수신자가 접속할 수 있는 주소(LAN IP 또는 공용 URL)로 설정하고 다시 시작하세요.",
       "cardTitle": "SMTP",
-      "cardDescription": "보안 비밀은 저장 시 암호화됩니다. 저장 후 샘플 전송으로 연결을 테스트합니다.",
+      "cardDescription": "Secrets are encrypted at rest. Host, port, sender identity, and authentication for outbound email.",
       "form": {
         "host": "SMTP 호스트",
         "port": "SMTP 포트",
@@ -1965,8 +1963,8 @@
       "placeholders": "자리표시자: {fields}",
       "saving": "절약...",
       "save": "이메일 템플릿 저장",
-      "sampleTitle": "샘플 알림 보내기",
-      "sampleHint": "Sends one sample of the selected template through your configured SMTP with the real organization name and sample token values.",
+      "sampleTitle": "Send a sample email",
+      "sampleHint": "Sends one sample of the selected template through your configured SMTP with the real organization name and sample token values. The sample uses the saved template, so save edits first.",
       "recipient": "받는 사람",
       "sending": "배상...",
       "send": "샘플 보내기",
@@ -1974,7 +1972,7 @@
         "invalid": "템플릿 세부정보를 확인하고 다시 시도하세요.",
         "empty": "모든 주제와 본문에는 내용이 있어야 합니다.",
         "saved": "이메일 템플릿이 저장되었습니다.",
-        "sampleSent": "샘플 알림이 전송되었습니다.",
+        "sampleSent": "Sample email sent.",
         "invalidRecipient": "유효한 수신자 이메일 주소를 입력하세요.",
         "sampleFailed": "보내기 실패 — 이메일 로그를 확인하세요. 가장 일반적인 원인: SMTP가 구성되지 않았습니다.",
         "reset": "Email templates reset to defaults."
@@ -1999,7 +1997,6 @@
         "gradingInvite": "Grading invitation",
         "agreementReminder": "Agreement reminder"
       },
-      "groupingError": "This template group could not be loaded.",
       "tokenTitle": "Available tokens",
       "tokenHint": "Only tokens this template actually receives are listed. Click one to insert it into the subject or body at the cursor.",
       "previewTitle": "Live sample preview",
@@ -2011,7 +2008,10 @@
       "resetDescription": "This replaces every editable template subject and body with the built-in defaults. Your current copy will be lost.",
       "resetConfirm": "Reset templates",
       "resetting": "Resetting...",
-      "sampleFor": "Template: {name}"
+      "sampleFor": "Template: {name}",
+      "tokenTarget": "Inserting into: {field}",
+      "sampleSavedNote": "Sends the saved version of this template. Save your edits first to test them.",
+      "unsavedSwitch": "You have unsaved changes in this template. Discard them and switch?"
     },
     "campaigns": {
       "metaTitle": "[object Object] — 캠페인",
@@ -2162,8 +2162,7 @@
         "gateTitle": "Front-door gate",
         "gateDescription": "Controls whether QR check-in is refused for outstanding agreements.",
         "taxLabelHint": "Shown on invoices and reports.",
-        "reset": "Reset to saved",
-        "unsavedReset": "Showing saved values."
+        "reset": "Reset to saved"
       },
       "errors": {
         "invalid": "멤버십 설정을 확인하고 다시 시도하세요.",
@@ -2238,12 +2237,14 @@
         "saved": "버전으로 저장됨 {version} — 회원은 새 버전에 다시 서명해야 합니다."
       },
       "lastUpdated": "Last updated by {name} · {date}",
-      "signatureSummary": "{current} current · {stale} re-sign",
       "editDocument": "Edit document",
       "previewDocument": "Preview document",
       "complianceLink": "Compliance",
       "newDocument": "New document",
-      "deleteDescriptionWithSignatures": "\"{title}\" has {count, plural, one {# signature} other {# signatures}}. Deleting it removes the document, all versions and every signature, and compliance records recalculate for affected members. Disable it instead if you only want to hide it."
+      "deleteDescriptionWithSignatures": "\"{title}\" has {count, plural, one {# signature} other {# signatures}}. Deleting it removes the document, all versions and every signature, and compliance records recalculate for affected members. Disable it instead if you only want to hide it.",
+      "enabled": "Enabled",
+      "signatureCount": "{count, plural, one {# signature} other {# signatures}}",
+      "staleSignatureCount": "{count, plural, one {# needs re-sign} other {# need re-sign}}"
     },
     "verifications": {
       "metaTitle": "[object Object] — 검증",
@@ -2416,7 +2417,6 @@
       },
       "summaryTitle": "Summary",
       "summaryOk": "All checks passed.",
-      "summaryAttention": "{errors, plural, one {# check needs attention} other {# checks need attention}} and {warnings, plural, one {# warning} other {# warnings}}.",
       "refresh": "Refresh",
       "copyDiagnostics": "Copy diagnostics",
       "diagnosticsCopied": "Copied",
@@ -2481,7 +2481,11 @@
         "emailLog": "Email log",
         "scheduling": "Scheduling",
         "signIn": "Sign-in & SSO"
-      }
+      },
+      "summaryErrors": "{errors, plural, one {# check needs attention} other {# checks need attention}}.",
+      "summaryWarnings": "{warnings, plural, one {# warning} other {# warnings}}.",
+      "summaryErrorsAndWarnings": "{errors, plural, one {# check needs attention} other {# checks need attention}} and {warnings, plural, one {# warning} other {# warnings}}.",
+      "openPage": "Open {page}"
     },
     "audit": {
       "metaTitle": "[object Object] — 감사",
@@ -2710,7 +2714,7 @@
       "cardDescription": "수업, 결제, 생일, 평가판 알림 반복 송장 생성; 로그 가지치기; 고아 파일 청소.",
       "form": {
         "runInside": "앱 내에서 예약된 작업 실행",
-        "hint": "활성화되면 애플리케이션은 수업, 결제, 생일, 평가판 알림, 반복 청구서, 로그 정리 및 고아 파일 정리를 5분마다 확인하므로 외부 크론 작업이 필요하지 않습니다. 트리거하는 경우에만 이 기능을 비활성화하십시오. <code>/api/cron/run</code> (예를 들어 시스템 crontab에서)",
+        "hint": "When enabled, the application runs every scheduled job every five minutes: class session generation, recurring invoices and hold auto-resume, class/payment/birthday/trial/agreement/verification reminders, campaign email batches, retention pruning (audit log, email log, tokens), and the orphan-file sweep — no external cron job is needed. Disable this only if you trigger <code>/api/cron/run</code> yourself (for example from a system crontab).",
         "saving": "절약...",
         "save": "일정 저장",
         "lastRun": "마지막 예약 실행: {when}",

@@ -1850,9 +1850,7 @@
         "trialDaysHint": "Days after the booked trial class (or pipeline join for walk-ins) before following up.",
         "verificationDaysHint": "Days before a credential expires to start reminding; repeats weekly while expired or expiring.",
         "recipientInvalid": "Check these addresses: {addresses}",
-        "recipientsPreview": "Recipients parsed from this field appear as chips below it.",
-        "birthdayHint": "Sent on the student's birthday (Feb 29 only in leap years).",
-        "agreementTemplateLink": "Edit template"
+        "birthdayHint": "Sent on the student's birthday (Feb 29 only in leap years)."
       },
       "errors": {
         "invalid": "Проверьте настройки связи и повторите попытку.",
@@ -1867,7 +1865,7 @@
       "loopbackTitle": "APP_URL указывает на адрес обратной связи.",
       "loopbackWarning": "Для APP_URL установлено значение {appUrl}. В электронные письма встраиваются созданные на его основе ссылки — почтовые клиенты получателей не могут связаться с адресом обратной связи, поэтому изображения и ссылки приходят неработающими. Установите для APP_URL адрес, к которому могут получить доступ ваши получатели (IP-адрес локальной сети или общедоступный URL-адрес), и перезапустите.",
       "cardTitle": "SMTP",
-      "cardDescription": "Секреты зашифрованы в состоянии покоя. Проверьте соединение, отправив образец после сохранения.",
+      "cardDescription": "Secrets are encrypted at rest. Host, port, sender identity, and authentication for outbound email.",
       "form": {
         "host": "SMTP-хост",
         "port": "SMTP-порт",
@@ -1965,8 +1963,8 @@
       "placeholders": "Заполнители: {fields}",
       "saving": "Сохранение...",
       "save": "Сохраняйте шаблоны электронных писем",
-      "sampleTitle": "Отправить образец напоминания",
-      "sampleHint": "Sends one sample of the selected template through your configured SMTP with the real organization name and sample token values.",
+      "sampleTitle": "Send a sample email",
+      "sampleHint": "Sends one sample of the selected template through your configured SMTP with the real organization name and sample token values. The sample uses the saved template, so save edits first.",
       "recipient": "Получатель",
       "sending": "Отправка...",
       "send": "Отправить образец",
@@ -1974,7 +1972,7 @@
         "invalid": "Проверьте сведения о шаблоне и повторите попытку.",
         "empty": "Каждый предмет и тело должны иметь содержание.",
         "saved": "Шаблоны электронных писем сохранены.",
-        "sampleSent": "Образец напоминания отправлен.",
+        "sampleSent": "Sample email sent.",
         "invalidRecipient": "Введите действительный адрес электронной почты получателя.",
         "sampleFailed": "Отправка не удалась — проверьте журнал электронной почты. Наиболее распространенная причина: SMTP не настроен.",
         "reset": "Email templates reset to defaults."
@@ -1999,7 +1997,6 @@
         "gradingInvite": "Grading invitation",
         "agreementReminder": "Agreement reminder"
       },
-      "groupingError": "This template group could not be loaded.",
       "tokenTitle": "Available tokens",
       "tokenHint": "Only tokens this template actually receives are listed. Click one to insert it into the subject or body at the cursor.",
       "previewTitle": "Live sample preview",
@@ -2011,7 +2008,10 @@
       "resetDescription": "This replaces every editable template subject and body with the built-in defaults. Your current copy will be lost.",
       "resetConfirm": "Reset templates",
       "resetting": "Resetting...",
-      "sampleFor": "Template: {name}"
+      "sampleFor": "Template: {name}",
+      "tokenTarget": "Inserting into: {field}",
+      "sampleSavedNote": "Sends the saved version of this template. Save your edits first to test them.",
+      "unsavedSwitch": "You have unsaved changes in this template. Discard them and switch?"
     },
     "campaigns": {
       "metaTitle": "[object Object] — Кампании",
@@ -2162,8 +2162,7 @@
         "gateTitle": "Front-door gate",
         "gateDescription": "Controls whether QR check-in is refused for outstanding agreements.",
         "taxLabelHint": "Shown on invoices and reports.",
-        "reset": "Reset to saved",
-        "unsavedReset": "Showing saved values."
+        "reset": "Reset to saved"
       },
       "errors": {
         "invalid": "Проверьте настройки членства и повторите попытку.",
@@ -2238,12 +2237,14 @@
         "saved": "Сохранено как версия {version} — участники должны повторно подписать новую версию."
       },
       "lastUpdated": "Last updated by {name} · {date}",
-      "signatureSummary": "{current} current · {stale} re-sign",
       "editDocument": "Edit document",
       "previewDocument": "Preview document",
       "complianceLink": "Compliance",
       "newDocument": "New document",
-      "deleteDescriptionWithSignatures": "\"{title}\" has {count, plural, one {# signature} other {# signatures}}. Deleting it removes the document, all versions and every signature, and compliance records recalculate for affected members. Disable it instead if you only want to hide it."
+      "deleteDescriptionWithSignatures": "\"{title}\" has {count, plural, one {# signature} other {# signatures}}. Deleting it removes the document, all versions and every signature, and compliance records recalculate for affected members. Disable it instead if you only want to hide it.",
+      "enabled": "Enabled",
+      "signatureCount": "{count, plural, one {# signature} other {# signatures}}",
+      "staleSignatureCount": "{count, plural, one {# needs re-sign} other {# need re-sign}}"
     },
     "verifications": {
       "metaTitle": "[object Object] — Проверки",
@@ -2416,7 +2417,6 @@
       },
       "summaryTitle": "Summary",
       "summaryOk": "All checks passed.",
-      "summaryAttention": "{errors, plural, one {# check needs attention} other {# checks need attention}} and {warnings, plural, one {# warning} other {# warnings}}.",
       "refresh": "Refresh",
       "copyDiagnostics": "Copy diagnostics",
       "diagnosticsCopied": "Copied",
@@ -2481,7 +2481,11 @@
         "emailLog": "Email log",
         "scheduling": "Scheduling",
         "signIn": "Sign-in & SSO"
-      }
+      },
+      "summaryErrors": "{errors, plural, one {# check needs attention} other {# checks need attention}}.",
+      "summaryWarnings": "{warnings, plural, one {# warning} other {# warnings}}.",
+      "summaryErrorsAndWarnings": "{errors, plural, one {# check needs attention} other {# checks need attention}} and {warnings, plural, one {# warning} other {# warnings}}.",
+      "openPage": "Open {page}"
     },
     "audit": {
       "metaTitle": "[object Object] — Аудит",
@@ -2710,7 +2714,7 @@
       "cardDescription": "Напоминания о занятиях, оплате, днях рождения и пробных версиях; периодическое формирование счетов; обрезка бревен; очистка потерянных файлов.",
       "form": {
         "runInside": "Запускайте запланированные задания внутри приложения",
-        "hint": "Если эта функция включена, приложение каждые пять минут проверяет напоминания о занятиях, платежах, днях рождения и пробных версиях, повторяющиеся счета, обрезку журналов и очистку потерянных файлов — никакое внешнее задание cron не требуется. Отключите это, только если вы активируете <code>/api/cron/run</code> самостоятельно (например, из системного crontab).",
+        "hint": "When enabled, the application runs every scheduled job every five minutes: class session generation, recurring invoices and hold auto-resume, class/payment/birthday/trial/agreement/verification reminders, campaign email batches, retention pruning (audit log, email log, tokens), and the orphan-file sweep — no external cron job is needed. Disable this only if you trigger <code>/api/cron/run</code> yourself (for example from a system crontab).",
         "saving": "Сохранение...",
         "save": "Сохранить расписание",
         "lastRun": "Последний запланированный запуск: {when}",
