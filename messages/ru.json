@@ -1773,7 +1773,19 @@
     "filters": {
       "open": "Открыть ({count})",
       "closed": "Закрыто",
-      "all": "Все"
+      "all": "Все",
+      "filter": "Filter",
+      "clear": "Clear filters",
+      "search": "Search",
+      "searchPlaceholder": "Title, student or location",
+      "severity": "Severity",
+      "severityAria": "Filter incidents by severity",
+      "allSeverities": "All severities",
+      "location": "Location",
+      "locationAria": "Filter incidents by location",
+      "allLocations": "All locations",
+      "closedCount": "Closed ({count})",
+      "allCount": "All ({count})"
     },
     "bookTitle": "Книга несчастных случаев",
     "empty": "Происшествий не зафиксировано.",
@@ -1785,7 +1797,9 @@
       "severity": "Серьезность",
       "status": "Статус",
       "view": "Вид",
-      "actions": "Действия"
+      "actions": "Действия",
+      "reportedBy": "Reported by",
+      "medicalAttention": "Medical attention"
     },
     "severity": {
       "MINOR": "Незначительный",
@@ -1810,7 +1824,8 @@
       "treatment": "Проведенное лечение (по желанию)",
       "medical": "Требовалась медицинская помощь",
       "actions": "Предпринятые действия (необязательно)",
-      "invalid": "Проверьте сведения об инциденте и повторите попытку."
+      "invalid": "Проверьте сведения об инциденте и повторите попытку.",
+      "time": "Time (optional)"
     },
     "new": {
       "button": "Записать инцидент",
@@ -1848,7 +1863,23 @@
       "no": "Нет",
       "actions": "Предпринятые действия"
     },
-    "emptyFiltered": "Нет инцидентов, соответствующих этому фильтру."
+    "emptyFiltered": "Нет инцидентов, соответствующих этому фильтру.",
+    "actions": {
+      "export": "Export CSV"
+    },
+    "stats": {
+      "open": "Open incidents",
+      "openNote": "{serious} serious",
+      "medical": "Medical attention required",
+      "medicalNote": "Open: {open}",
+      "month": "Total this month",
+      "monthNote": "of {total} all time",
+      "closed": "Closed"
+    },
+    "summary": {
+      "severityMix": "Severity mix"
+    },
+    "bookDescription": "Showing {count} of {total} incidents in the register."
   },
   "Analytics": {
     "metaTitle": "Аналитика",

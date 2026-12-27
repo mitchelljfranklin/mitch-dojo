@@ -1773,7 +1773,19 @@
     "filters": {
       "open": "打开 （{count})",
       "closed": "关闭",
-      "all": "全部"
+      "all": "全部",
+      "filter": "Filter",
+      "clear": "Clear filters",
+      "search": "Search",
+      "searchPlaceholder": "Title, student or location",
+      "severity": "Severity",
+      "severityAria": "Filter incidents by severity",
+      "allSeverities": "All severities",
+      "location": "Location",
+      "locationAria": "Filter incidents by location",
+      "allLocations": "All locations",
+      "closedCount": "Closed ({count})",
+      "allCount": "All ({count})"
     },
     "bookTitle": "事故簿",
     "empty": "没有记录任何事件。",
@@ -1785,7 +1797,9 @@
       "severity": "严重性",
       "status": "地位",
       "view": "看法",
-      "actions": "操作"
+      "actions": "操作",
+      "reportedBy": "Reported by",
+      "medicalAttention": "Medical attention"
     },
     "severity": {
       "MINOR": "次要的",
@@ -1810,7 +1824,8 @@
       "treatment": "给予的治疗（可选）",
       "medical": "需要医疗救助",
       "actions": "采取的行动（可选）",
-      "invalid": "检查事件详细信息并重试。"
+      "invalid": "检查事件详细信息并重试。",
+      "time": "Time (optional)"
     },
     "new": {
       "button": "记录事件",
@@ -1848,7 +1863,23 @@
       "no": "不",
       "actions": "采取的行动"
     },
-    "emptyFiltered": "没有符合此筛选条件的事件。"
+    "emptyFiltered": "没有符合此筛选条件的事件。",
+    "actions": {
+      "export": "Export CSV"
+    },
+    "stats": {
+      "open": "Open incidents",
+      "openNote": "{serious} serious",
+      "medical": "Medical attention required",
+      "medicalNote": "Open: {open}",
+      "month": "Total this month",
+      "monthNote": "of {total} all time",
+      "closed": "Closed"
+    },
+    "summary": {
+      "severityMix": "Severity mix"
+    },
+    "bookDescription": "Showing {count} of {total} incidents in the register."
   },
   "Analytics": {
     "metaTitle": "分析",

@@ -1773,7 +1773,19 @@
     "filters": {
       "open": "يفتح ({count})",
       "closed": "مغلق",
-      "all": "الجميع"
+      "all": "الجميع",
+      "filter": "Filter",
+      "clear": "Clear filters",
+      "search": "Search",
+      "searchPlaceholder": "Title, student or location",
+      "severity": "Severity",
+      "severityAria": "Filter incidents by severity",
+      "allSeverities": "All severities",
+      "location": "Location",
+      "locationAria": "Filter incidents by location",
+      "allLocations": "All locations",
+      "closedCount": "Closed ({count})",
+      "allCount": "All ({count})"
     },
     "bookTitle": "كتاب الحوادث",
     "empty": "لم يتم تسجيل أي حوادث.",
@@ -1785,7 +1797,9 @@
       "severity": "خطورة",
       "status": "حالة",
       "view": "منظر",
-      "actions": "الإجراءات"
+      "actions": "الإجراءات",
+      "reportedBy": "Reported by",
+      "medicalAttention": "Medical attention"
     },
     "severity": {
       "MINOR": "صغير",
@@ -1810,7 +1824,8 @@
       "treatment": "العلاج المقدم (اختياري)",
       "medical": "كانت الرعاية الطبية مطلوبة",
       "actions": "الإجراءات المتخذة (اختياري)",
-      "invalid": "تحقق من تفاصيل الحادث وحاول مرة أخرى."
+      "invalid": "تحقق من تفاصيل الحادث وحاول مرة أخرى.",
+      "time": "Time (optional)"
     },
     "new": {
       "button": "حادث السجل",
@@ -1848,7 +1863,23 @@
       "no": "لا",
       "actions": "الإجراءات المتخذة"
     },
-    "emptyFiltered": "لا توجد حوادث تطابق هذا الفلتر."
+    "emptyFiltered": "لا توجد حوادث تطابق هذا الفلتر.",
+    "actions": {
+      "export": "Export CSV"
+    },
+    "stats": {
+      "open": "Open incidents",
+      "openNote": "{serious} serious",
+      "medical": "Medical attention required",
+      "medicalNote": "Open: {open}",
+      "month": "Total this month",
+      "monthNote": "of {total} all time",
+      "closed": "Closed"
+    },
+    "summary": {
+      "severityMix": "Severity mix"
+    },
+    "bookDescription": "Showing {count} of {total} incidents in the register."
   },
   "Analytics": {
     "metaTitle": "التحليلات",

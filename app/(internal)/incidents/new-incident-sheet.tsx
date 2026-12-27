@@ -74,7 +74,7 @@ function NewIncidentForm({
           placeholder={translateForm("titlePlaceholder")}
         />
       </FormField>
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-4 sm:grid-cols-3">
         <FormField label={translateForm("date")} htmlFor="incident-occurredAt">
           <Input
             id="incident-occurredAt"
@@ -83,6 +83,12 @@ function NewIncidentForm({
             required
             defaultValue={todayIsoDate()}
           />
+        </FormField>
+        <FormField
+          label={translateForm("time")}
+          htmlFor="incident-occurredTime"
+        >
+          <Input id="incident-occurredTime" name="occurredTime" type="time" />
         </FormField>
         <FormField
           label={translateForm("severity")}

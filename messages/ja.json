@@ -1773,7 +1773,19 @@
     "filters": {
       "open": "開ける （{count})",
       "closed": "閉店",
-      "all": "全て"
+      "all": "全て",
+      "filter": "Filter",
+      "clear": "Clear filters",
+      "search": "Search",
+      "searchPlaceholder": "Title, student or location",
+      "severity": "Severity",
+      "severityAria": "Filter incidents by severity",
+      "allSeverities": "All severities",
+      "location": "Location",
+      "locationAria": "Filter incidents by location",
+      "allLocations": "All locations",
+      "closedCount": "Closed ({count})",
+      "allCount": "All ({count})"
     },
     "bookTitle": "事故簿",
     "empty": "事件は記録されていません。",
@@ -1785,7 +1797,9 @@
       "severity": "重大度",
       "status": "状態",
       "view": "ビュー",
-      "actions": "操作"
+      "actions": "操作",
+      "reportedBy": "Reported by",
+      "medicalAttention": "Medical attention"
     },
     "severity": {
       "MINOR": "マイナー",
@@ -1810,7 +1824,8 @@
       "treatment": "受けた治療（オプション）",
       "medical": "医師の診察が必要でした",
       "actions": "実行されたアクション (オプション)",
-      "invalid": "インシデントの詳細を確認して、再試行してください。"
+      "invalid": "インシデントの詳細を確認して、再試行してください。",
+      "time": "Time (optional)"
     },
     "new": {
       "button": "インシデントを記録する",
@@ -1848,7 +1863,23 @@
       "no": "いいえ",
       "actions": "講じられたアクション"
     },
-    "emptyFiltered": "このフィルターに一致するインシデントはありません。"
+    "emptyFiltered": "このフィルターに一致するインシデントはありません。",
+    "actions": {
+      "export": "Export CSV"
+    },
+    "stats": {
+      "open": "Open incidents",
+      "openNote": "{serious} serious",
+      "medical": "Medical attention required",
+      "medicalNote": "Open: {open}",
+      "month": "Total this month",
+      "monthNote": "of {total} all time",
+      "closed": "Closed"
+    },
+    "summary": {
+      "severityMix": "Severity mix"
+    },
+    "bookDescription": "Showing {count} of {total} incidents in the register."
   },
   "Analytics": {
     "metaTitle": "分析",

@@ -1773,7 +1773,19 @@
     "filters": {
       "open": "Open ({count})",
       "closed": "Closed",
-      "all": "All"
+      "all": "All",
+      "filter": "Filter",
+      "clear": "Clear filters",
+      "search": "Search",
+      "searchPlaceholder": "Title, student or location",
+      "severity": "Severity",
+      "severityAria": "Filter incidents by severity",
+      "allSeverities": "All severities",
+      "location": "Location",
+      "locationAria": "Filter incidents by location",
+      "allLocations": "All locations",
+      "closedCount": "Closed ({count})",
+      "allCount": "All ({count})"
     },
     "bookTitle": "Accident book",
     "empty": "No incidents recorded.",
@@ -1785,7 +1797,9 @@
       "severity": "Severity",
       "status": "Status",
       "view": "View",
-      "actions": "Actions"
+      "actions": "Actions",
+      "reportedBy": "Reported by",
+      "medicalAttention": "Medical attention"
     },
     "severity": {
       "MINOR": "Minor",
@@ -1810,7 +1824,8 @@
       "treatment": "Treatment given (optional)",
       "medical": "Medical attention was required",
       "actions": "Actions taken (optional)",
-      "invalid": "Check the incident details and try again."
+      "invalid": "Check the incident details and try again.",
+      "time": "Time (optional)"
     },
     "new": {
       "button": "Log incident",
@@ -1848,7 +1863,23 @@
       "no": "No",
       "actions": "Actions taken"
     },
-    "emptyFiltered": "No incidents match this filter."
+    "emptyFiltered": "No incidents match this filter.",
+    "actions": {
+      "export": "Export CSV"
+    },
+    "stats": {
+      "open": "Open incidents",
+      "openNote": "{serious} serious",
+      "medical": "Medical attention required",
+      "medicalNote": "Open: {open}",
+      "month": "Total this month",
+      "monthNote": "of {total} all time",
+      "closed": "Closed"
+    },
+    "summary": {
+      "severityMix": "Severity mix"
+    },
+    "bookDescription": "Showing {count} of {total} incidents in the register."
   },
   "Analytics": {
     "metaTitle": "Analytics",

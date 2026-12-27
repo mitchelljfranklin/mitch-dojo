@@ -25,6 +25,7 @@ import {
 } from "@/lib/actions/incidents";
 import { getIncidentDetail, listIncidentFormOptions } from "@/lib/db/incidents";
 import { PERMISSIONS, hasPermission } from "@/lib/permissions";
+import { incidentTimeInputValue } from "@/lib/schemas/incident";
 import { cn, incidentSeverityTintClass } from "@/lib/utils";
 
 import { incidentStatusTintClass } from "../incident-tone";
@@ -203,6 +204,7 @@ export default async function IncidentDetailPage({
                 incidentId={incident.id}
                 title={incident.title}
                 occurredAt={incident.occurredAt.toISOString().slice(0, 10)}
+                occurredTime={incidentTimeInputValue(incident.occurredAt)}
                 severity={incident.severity}
                 description={incident.description}
                 injuryDescription={incident.injuryDescription ?? ""}

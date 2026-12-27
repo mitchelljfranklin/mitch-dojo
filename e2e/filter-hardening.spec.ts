@@ -76,6 +76,15 @@ test.describe("filter hardening", () => {
     await expect(page.getByText("E2E Attend Kid").first()).toBeVisible();
   });
 
+  test("an unknown incident filter combination degrades safely", async ({
+    page,
+  }) => {
+    await signIn(page);
+    await page.goto("/incidents?status=bogus&severity=bogus&locationId=bogus");
+
+    await expectPageRendered(page);
+  });
+
   test("client list search stays in sync with the URL", async ({ page }) => {
     await signIn(page);
     await page.goto("/admin/locations?q=main");

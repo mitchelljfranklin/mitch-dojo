@@ -1773,7 +1773,19 @@
     "filters": {
       "open": "खुला ({count})",
       "closed": "बंद किया हुआ",
-      "all": "सभी"
+      "all": "सभी",
+      "filter": "Filter",
+      "clear": "Clear filters",
+      "search": "Search",
+      "searchPlaceholder": "Title, student or location",
+      "severity": "Severity",
+      "severityAria": "Filter incidents by severity",
+      "allSeverities": "All severities",
+      "location": "Location",
+      "locationAria": "Filter incidents by location",
+      "allLocations": "All locations",
+      "closedCount": "Closed ({count})",
+      "allCount": "All ({count})"
     },
     "bookTitle": "दुर्घटना पुस्तिका",
     "empty": "कोई घटना दर्ज नहीं की गई.",
@@ -1785,7 +1797,9 @@
       "severity": "गंभीरता",
       "status": "स्थिति",
       "view": "देखना",
-      "actions": "क्रियाएँ"
+      "actions": "क्रियाएँ",
+      "reportedBy": "Reported by",
+      "medicalAttention": "Medical attention"
     },
     "severity": {
       "MINOR": "नाबालिग",
@@ -1810,7 +1824,8 @@
       "treatment": "उपचार दिया गया (वैकल्पिक)",
       "medical": "चिकित्सा देखभाल की आवश्यकता थी",
       "actions": "की गई कार्रवाई (वैकल्पिक)",
-      "invalid": "घटना के विवरण की जाँच करें और पुनः प्रयास करें।"
+      "invalid": "घटना के विवरण की जाँच करें और पुनः प्रयास करें।",
+      "time": "Time (optional)"
     },
     "new": {
       "button": "लॉग घटना",
@@ -1848,7 +1863,23 @@
       "no": "नहीं",
       "actions": "उठाए गए कदम"
     },
-    "emptyFiltered": "इस फ़िल्टर से कोई घटना मेल नहीं खाती।"
+    "emptyFiltered": "इस फ़िल्टर से कोई घटना मेल नहीं खाती।",
+    "actions": {
+      "export": "Export CSV"
+    },
+    "stats": {
+      "open": "Open incidents",
+      "openNote": "{serious} serious",
+      "medical": "Medical attention required",
+      "medicalNote": "Open: {open}",
+      "month": "Total this month",
+      "monthNote": "of {total} all time",
+      "closed": "Closed"
+    },
+    "summary": {
+      "severityMix": "Severity mix"
+    },
+    "bookDescription": "Showing {count} of {total} incidents in the register."
   },
   "Analytics": {
     "metaTitle": "विश्लेषण",

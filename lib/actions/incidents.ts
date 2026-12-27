@@ -14,7 +14,10 @@ import {
 } from "@/lib/db/incidents";
 import { logAudit, AUDIT_ACTIONS } from "@/lib/db/audit";
 import { getField } from "@/lib/utils";
-import { incidentFormSchema } from "@/lib/schemas/incident";
+import {
+  combineIncidentOccurredAt,
+  incidentFormSchema,
+} from "@/lib/schemas/incident";
 
 export type IncidentActionState =
   { error: string } | { ok: true; message: string } | undefined;
@@ -25,6 +28,7 @@ function parseIncidentInput(formData: FormData) {
   return incidentFormSchema.safeParse({
     title: getField(formData, "title"),
     occurredAt: getField(formData, "occurredAt"),
+    occurredTime: getField(formData, "occurredTime"),
     studentId: studentId === "none" ? "" : studentId,
     locationId: locationId === "none" ? "" : locationId,
     severity: getField(formData, "severity") || "MINOR",
@@ -52,7 +56,10 @@ export async function createIncidentAction(
   const user = await getCurrentUser();
   const incident = await createIncident({
     ...parsed.data,
-    occurredAt: new Date(`${parsed.data.occurredAt}T00:00:00.000Z`),
+    occurredAt: combineIncidentOccurredAt(
+      parsed.data.occurredAt,
+      parsed.data.occurredTime,
+    ),
     reportedById: user?.id ?? null,
   });
 
@@ -85,7 +92,10 @@ export async function updateIncidentAction(
 
   await updateIncident(incidentId, {
     ...parsed.data,
-    occurredAt: new Date(`${parsed.data.occurredAt}T00:00:00.000Z`),
+    occurredAt: combineIncidentOccurredAt(
+      parsed.data.occurredAt,
+      parsed.data.occurredTime,
+    ),
   });
 
   const user = await getCurrentUser();

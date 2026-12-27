@@ -7,7 +7,9 @@ import {
   countOpenIncidents,
   createIncident,
   deleteIncident,
+  exportIncidents,
   getIncidentDetail,
+  getIncidentSummary,
   listIncidentFormOptions,
   listIncidents,
   listStudentIncidents,
@@ -133,6 +135,27 @@ describe.skipIf(!hasTestDatabase)("incidents", () => {
     expect(detail?.title).toBe(`Wrist sprain ${suffix}`);
     expect(detail?.severity).toBe("SERIOUS");
     expect(detail?.medicalAttentionRequired).toBe(true);
+  });
+
+  it("filters by severity, location and search, and exports full fields", async () => {
+    const bySeverity = await listIncidents({ severity: "SERIOUS" });
+    expect(bySeverity.some((row) => row.id === incidentId)).toBe(true);
+    const byOtherSeverity = await listIncidents({ severity: "MINOR" });
+    expect(byOtherSeverity.some((row) => row.id === incidentId)).toBe(false);
+    const byLocation = await listIncidents({ locationId });
+    expect(byLocation.some((row) => row.id === incidentId)).toBe(true);
+    const byQuery = await listIncidents({ query: `Wrist sprain ${suffix}` });
+    expect(byQuery.some((row) => row.id === incidentId)).toBe(true);
+
+    const exported = await exportIncidents({ severity: "SERIOUS" });
+    const exportedRow = exported.find((row) => row.id === incidentId);
+    expect(exportedRow?.description).toBe("Updated description.");
+    expect(exportedRow?.actionsTaken).toBe("Referred to doctor");
+
+    const summary = await getIncidentSummary();
+    expect(summary.total).toBeGreaterThanOrEqual(1);
+    expect(summary.open).toBeGreaterThanOrEqual(1);
+    expect(summary.severity.SERIOUS).toBeGreaterThanOrEqual(1);
   });
 
   it("closes, reopens, counts, and filters", async () => {

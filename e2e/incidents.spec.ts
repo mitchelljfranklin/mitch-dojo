@@ -1,0 +1,81 @@
+import { expect, test } from "@playwright/test";
+
+import { prisma } from "@/lib/prisma";
+import { E2E_ADMIN_EMAIL, E2E_ADMIN_PASSWORD } from "./global-setup";
+
+const suffix = Date.now().toString(36);
+const incidentTitle = `E2E Incident ${suffix}`;
+
+async function signIn(page: import("@playwright/test").Page) {
+  await page.goto("/login");
+  await page.getByLabel("Email").fill(E2E_ADMIN_EMAIL);
+  await page.getByLabel("Password").fill(E2E_ADMIN_PASSWORD);
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await page.waitForURL("**/dashboard");
+}
+
+test.describe("incidents", () => {
+  test.afterAll(async () => {
+    await prisma.incident
+      .deleteMany({ where: { title: { contains: incidentTitle } } })
+      .catch(() => undefined);
+    await prisma.$disconnect();
+  });
+
+  test("logs an incident with time, shows summary stats, filters and exports CSV", async ({
+    page,
+  }) => {
+    await signIn(page);
+    await page.goto("/incidents");
+
+    await expect(
+      page.getByRole("heading", { name: "Incidents" }),
+    ).toBeVisible();
+    await expect(page.getByText("Open incidents")).toBeVisible();
+    await expect(page.getByText("Severity mix")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Print" })).toBeVisible();
+
+    await page.getByRole("button", { name: "Log incident" }).click();
+    const dialog = page.getByRole("dialog");
+    await dialog.getByLabel("Title").fill(incidentTitle);
+    await dialog.getByLabel("Time (optional)").fill("19:42");
+    await dialog.getByLabel("What happened").fill("E2E test incident body.");
+    await dialog.getByLabel("Medical attention was required").check();
+    await dialog.getByRole("button", { name: "Log incident" }).click();
+    await expect(page.getByText("Incident logged.").first()).toBeVisible();
+
+    // Close the sheet via Done and find the new row with its occurrence time.
+    await dialog.getByRole("button", { name: "Done" }).click();
+    const row = page
+      .getByRole("row", { name: new RegExp(incidentTitle) })
+      .first();
+    await expect(row).toBeVisible();
+    await expect(row.getByText(/19:42/)).toBeVisible();
+    await expect(row.getByText("Medical attention")).toBeVisible();
+
+    // Search narrows the list and keeps the filters in the URL.
+    await page.getByLabel("Search").fill(incidentTitle);
+    await page.getByRole("button", { name: "Filter" }).click();
+    await expect(page).toHaveURL(/q=E2E/);
+    await expect(
+      page.getByRole("row", { name: new RegExp(incidentTitle) }).first(),
+    ).toBeVisible();
+
+    // CSV export respects the active filter and contains full fields.
+    const exportHref = await page
+      .getByRole("link", { name: "Export CSV" })
+      .getAttribute("href");
+    const response = await page.request.get(exportHref ?? "");
+    expect(response.status()).toBe(200);
+    expect(response.headers()["content-type"]).toContain("text/csv");
+    const csv = await response.text();
+    expect(csv).toContain(incidentTitle);
+    expect(csv).toContain("19:42");
+    expect(csv).toContain("E2E test incident body.");
+
+    // Invalid filter values degrade safely.
+    await page.goto("/incidents?status=bogus&severity=bogus&locationId=bogus");
+    await expect(page.getByText("Something went wrong")).toHaveCount(0);
+    await expect(page.locator("h1").first()).toBeVisible();
+  });
+});

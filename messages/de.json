@@ -1773,7 +1773,19 @@
     "filters": {
       "open": "Offen ({count})",
       "closed": "Geschlossen",
-      "all": "Alle"
+      "all": "Alle",
+      "filter": "Filter",
+      "clear": "Clear filters",
+      "search": "Search",
+      "searchPlaceholder": "Title, student or location",
+      "severity": "Severity",
+      "severityAria": "Filter incidents by severity",
+      "allSeverities": "All severities",
+      "location": "Location",
+      "locationAria": "Filter incidents by location",
+      "allLocations": "All locations",
+      "closedCount": "Closed ({count})",
+      "allCount": "All ({count})"
     },
     "bookTitle": "Unfallbuch",
     "empty": "Es wurden keine Vorfälle registriert.",
@@ -1785,7 +1797,9 @@
       "severity": "Schwere",
       "status": "Status",
       "view": "Sicht",
-      "actions": "Aktionen"
+      "actions": "Aktionen",
+      "reportedBy": "Reported by",
+      "medicalAttention": "Medical attention"
     },
     "severity": {
       "MINOR": "Unerheblich",
@@ -1810,7 +1824,8 @@
       "treatment": "Durchgeführte Behandlung (optional)",
       "medical": "Es war ärztliche Hilfe erforderlich",
       "actions": "Durchgeführte Maßnahmen (optional)",
-      "invalid": "Überprüfen Sie die Vorfalldetails und versuchen Sie es erneut."
+      "invalid": "Überprüfen Sie die Vorfalldetails und versuchen Sie es erneut.",
+      "time": "Time (optional)"
     },
     "new": {
       "button": "Vorfall protokollieren",
@@ -1848,7 +1863,23 @@
       "no": "NEIN",
       "actions": "Durchgeführte Maßnahmen"
     },
-    "emptyFiltered": "Keine Vorfälle entsprechen diesem Filter."
+    "emptyFiltered": "Keine Vorfälle entsprechen diesem Filter.",
+    "actions": {
+      "export": "Export CSV"
+    },
+    "stats": {
+      "open": "Open incidents",
+      "openNote": "{serious} serious",
+      "medical": "Medical attention required",
+      "medicalNote": "Open: {open}",
+      "month": "Total this month",
+      "monthNote": "of {total} all time",
+      "closed": "Closed"
+    },
+    "summary": {
+      "severityMix": "Severity mix"
+    },
+    "bookDescription": "Showing {count} of {total} incidents in the register."
   },
   "Analytics": {
     "metaTitle": "Analysen",

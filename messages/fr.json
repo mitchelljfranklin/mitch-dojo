@@ -1773,7 +1773,19 @@
     "filters": {
       "open": "Ouvrir ({count})",
       "closed": "Fermé",
-      "all": "Tous"
+      "all": "Tous",
+      "filter": "Filter",
+      "clear": "Clear filters",
+      "search": "Search",
+      "searchPlaceholder": "Title, student or location",
+      "severity": "Severity",
+      "severityAria": "Filter incidents by severity",
+      "allSeverities": "All severities",
+      "location": "Location",
+      "locationAria": "Filter incidents by location",
+      "allLocations": "All locations",
+      "closedCount": "Closed ({count})",
+      "allCount": "All ({count})"
     },
     "bookTitle": "Carnet d'accidents",
     "empty": "Aucun incident enregistré.",
@@ -1785,7 +1797,9 @@
       "severity": "Gravité",
       "status": "Statut",
       "view": "Voir",
-      "actions": "Actions"
+      "actions": "Actions",
+      "reportedBy": "Reported by",
+      "medicalAttention": "Medical attention"
     },
     "severity": {
       "MINOR": "Mineure",
@@ -1810,7 +1824,8 @@
       "treatment": "Traitement administré (facultatif)",
       "medical": "Des soins médicaux étaient nécessaires",
       "actions": "Mesures prises (facultatif)",
-      "invalid": "Vérifiez les détails de l'incident et réessayez."
+      "invalid": "Vérifiez les détails de l'incident et réessayez.",
+      "time": "Time (optional)"
     },
     "new": {
       "button": "Consigner l'incident",
@@ -1848,7 +1863,23 @@
       "no": "Non",
       "actions": "Mesures prises"
     },
-    "emptyFiltered": "Aucun incident ne correspond à ce filtre."
+    "emptyFiltered": "Aucun incident ne correspond à ce filtre.",
+    "actions": {
+      "export": "Export CSV"
+    },
+    "stats": {
+      "open": "Open incidents",
+      "openNote": "{serious} serious",
+      "medical": "Medical attention required",
+      "medicalNote": "Open: {open}",
+      "month": "Total this month",
+      "monthNote": "of {total} all time",
+      "closed": "Closed"
+    },
+    "summary": {
+      "severityMix": "Severity mix"
+    },
+    "bookDescription": "Showing {count} of {total} incidents in the register."
   },
   "Analytics": {
     "metaTitle": "Analyses",

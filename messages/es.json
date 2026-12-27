@@ -1773,7 +1773,19 @@
     "filters": {
       "open": "Abiertos ({count})",
       "closed": "Cerrados",
-      "all": "Todos"
+      "all": "Todos",
+      "filter": "Filter",
+      "clear": "Clear filters",
+      "search": "Search",
+      "searchPlaceholder": "Title, student or location",
+      "severity": "Severity",
+      "severityAria": "Filter incidents by severity",
+      "allSeverities": "All severities",
+      "location": "Location",
+      "locationAria": "Filter incidents by location",
+      "allLocations": "All locations",
+      "closedCount": "Closed ({count})",
+      "allCount": "All ({count})"
     },
     "bookTitle": "Libro de accidentes",
     "empty": "No hay incidentes registrados.",
@@ -1785,7 +1797,9 @@
       "severity": "Gravedad",
       "status": "Estado",
       "view": "Ver",
-      "actions": "Acciones"
+      "actions": "Acciones",
+      "reportedBy": "Reported by",
+      "medicalAttention": "Medical attention"
     },
     "severity": {
       "MINOR": "Leve",
@@ -1810,7 +1824,8 @@
       "treatment": "Tratamiento aplicado (opcional)",
       "medical": "Se requirió atención médica",
       "actions": "Acciones tomadas (opcional)",
-      "invalid": "Revisa los datos del incidente e inténtalo de nuevo."
+      "invalid": "Revisa los datos del incidente e inténtalo de nuevo.",
+      "time": "Time (optional)"
     },
     "new": {
       "button": "Registrar incidente",
@@ -1848,7 +1863,23 @@
       "no": "No",
       "actions": "Acciones tomadas"
     },
-    "emptyFiltered": "No hay incidentes que coincidan con este filtro."
+    "emptyFiltered": "No hay incidentes que coincidan con este filtro.",
+    "actions": {
+      "export": "Export CSV"
+    },
+    "stats": {
+      "open": "Open incidents",
+      "openNote": "{serious} serious",
+      "medical": "Medical attention required",
+      "medicalNote": "Open: {open}",
+      "month": "Total this month",
+      "monthNote": "of {total} all time",
+      "closed": "Closed"
+    },
+    "summary": {
+      "severityMix": "Severity mix"
+    },
+    "bookDescription": "Showing {count} of {total} incidents in the register."
   },
   "Analytics": {
     "metaTitle": "Analítica",

@@ -1773,7 +1773,19 @@
     "filters": {
       "open": "열려 있는 ({count})",
       "closed": "닫은",
-      "all": "모두"
+      "all": "모두",
+      "filter": "Filter",
+      "clear": "Clear filters",
+      "search": "Search",
+      "searchPlaceholder": "Title, student or location",
+      "severity": "Severity",
+      "severityAria": "Filter incidents by severity",
+      "allSeverities": "All severities",
+      "location": "Location",
+      "locationAria": "Filter incidents by location",
+      "allLocations": "All locations",
+      "closedCount": "Closed ({count})",
+      "allCount": "All ({count})"
     },
     "bookTitle": "사고 수첩",
     "empty": "기록된 사건이 ​​없습니다.",
@@ -1785,7 +1797,9 @@
       "severity": "심각성",
       "status": "상태",
       "view": "보다",
-      "actions": "작업"
+      "actions": "작업",
+      "reportedBy": "Reported by",
+      "medicalAttention": "Medical attention"
     },
     "severity": {
       "MINOR": "미성년자",
@@ -1810,7 +1824,8 @@
       "treatment": "치료 제공(선택 사항)",
       "medical": "의학적 치료가 필요했습니다",
       "actions": "취한 조치(선택사항)",
-      "invalid": "사건 내용을 확인하신 후 다시 시도해 주세요."
+      "invalid": "사건 내용을 확인하신 후 다시 시도해 주세요.",
+      "time": "Time (optional)"
     },
     "new": {
       "button": "사건 기록",
@@ -1848,7 +1863,23 @@
       "no": "아니요",
       "actions": "취해진 조치"
     },
-    "emptyFiltered": "이 필터와 일치하는 사건이 없습니다."
+    "emptyFiltered": "이 필터와 일치하는 사건이 없습니다.",
+    "actions": {
+      "export": "Export CSV"
+    },
+    "stats": {
+      "open": "Open incidents",
+      "openNote": "{serious} serious",
+      "medical": "Medical attention required",
+      "medicalNote": "Open: {open}",
+      "month": "Total this month",
+      "monthNote": "of {total} all time",
+      "closed": "Closed"
+    },
+    "summary": {
+      "severityMix": "Severity mix"
+    },
+    "bookDescription": "Showing {count} of {total} incidents in the register."
   },
   "Analytics": {
     "metaTitle": "분석",
