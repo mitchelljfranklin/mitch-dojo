@@ -245,12 +245,9 @@
 .learning-editor [contenteditable="true"]:not(.learning-color-content) {
   color: var(--foreground) !important;
 }
-/* Keep the formatting controls in reach while editing a long page. The offset
-   clears the sticky staff header; lower z-index keeps it underneath. */
+/* The toolbar scrolls with the editor so it never stacks against the sticky
+   staff header or the editor's sticky save bar. */
 .learning-editor .mdxeditor-toolbar {
-  position: sticky;
-  top: var(--app-header-height);
-  z-index: 5;
   flex-wrap: wrap;
   overflow-x: visible;
   background-color: var(--muted);

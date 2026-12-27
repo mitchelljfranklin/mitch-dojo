@@ -152,7 +152,7 @@ export function LearningPageEditor({
     >
       <input type="hidden" name="pageId" value={page.id} />
 
-      <div className="bg-background/95 supports-[backdrop-filter]:bg-background/80 sticky top-[calc(var(--app-header-height)+0.5rem)] z-[5] flex flex-wrap items-center justify-between gap-2 rounded-lg border px-3 py-2 backdrop-blur">
+      <div className="bg-background/95 supports-[backdrop-filter]:bg-background/80 sticky top-[var(--app-header-height)] z-[5] flex flex-wrap items-center justify-between gap-2 rounded-lg border px-3 py-2 backdrop-blur">
         <div
           className="flex items-center gap-2"
           role="status"

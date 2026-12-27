@@ -272,36 +272,6 @@ export async function listDisciplinesWithBelts() {
   });
 }
 
-// Single-dojo scale: these pickers return every active/trial student (names
-// and ids only) and filter in the browser, so nobody silently falls off a cap.
-// Ranks are fetched in one batch per roster rather than one query per student.
-export async function listPreviewStudents(): Promise<PreviewStudent[]> {
-  const [students, disciplines] = await Promise.all([
-    prisma.student.findMany({
-      where: { status: { in: ["ACTIVE", "TRIAL"] } },
-      orderBy: [{ lastName: "asc" }, { firstName: "asc" }],
-      select: { id: true, firstName: true, lastName: true },
-    }),
-    prisma.discipline.findMany({
-      select: { id: true, name: true },
-      orderBy: { name: "asc" },
-    }),
-  ]);
-  const ranksByStudent = await getLearnerRanksForStudents(
-    students.map((student) => student.id),
-  );
-  const disciplineNames = new Map(
-    disciplines.map((discipline) => [discipline.id, discipline.name]),
-  );
-  return students.map((student) => ({
-    ...student,
-    ranks: previewRanksFor(
-      ranksByStudent.get(student.id) ?? new Map(),
-      disciplineNames,
-    ),
-  }));
-}
-
 function previewRanksFor(
   rankMap: ReadonlyMap<string, LearnerRank>,
   disciplineNames: ReadonlyMap<string, string>,
@@ -392,6 +362,8 @@ export async function getLearningPreviewRoster(targetPageId: string): Promise<{
   };
 }
 
+// Single-dojo scale: the grant picker returns every active/trial student (names
+// and ids only) and filters in the browser, so nobody silently falls off a cap.
 export async function listLearningGrantStudents() {
   return prisma.student.findMany({
     where: { status: { in: ["ACTIVE", "TRIAL"] } },

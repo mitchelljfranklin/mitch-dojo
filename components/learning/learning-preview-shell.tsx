@@ -24,7 +24,7 @@ export async function LearningPreviewShell({
   const translate = await getTranslations("AdminLearning");
 
   return (
-    <div className="bg-background overflow-hidden rounded-xl border shadow-sm">
+    <div className="bg-background overflow-clip rounded-xl border shadow-sm">
       <header className="border-b">
         <div className="flex flex-wrap items-center justify-between gap-3 p-4">
           <div className="flex flex-wrap items-center gap-3">
@@ -45,7 +45,7 @@ export async function LearningPreviewShell({
         </div>
       </header>
       <div className="grid gap-6 p-4 md:grid-cols-[220px_minmax(0,1fr)] md:items-start">
-        <aside className="hidden md:sticky md:top-4 md:block md:max-h-[calc(100vh-2rem)] md:self-start md:overflow-y-auto md:border-e md:pe-4">
+        <aside className="hidden md:sticky md:top-[calc(var(--app-header-height)+1rem)] md:block md:max-h-[calc(100vh-var(--app-header-height)-2rem)] md:self-start md:overflow-y-auto md:border-e md:pe-4">
           <LearningNav nodes={menu} preview />
         </aside>
         <div className="min-w-0">{children}</div>
