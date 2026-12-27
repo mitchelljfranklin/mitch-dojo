@@ -285,6 +285,33 @@ describe.skipIf(!hasTestDatabase)("grading events", () => {
     await deleteStudent(lateStudentId).catch(() => undefined);
   });
 
+  it("refuses late outcomes once an event is closed and bulk-absent is OPEN-only", async () => {
+    const tempEvent = await prisma.gradingEvent.create({
+      data: {
+        disciplineId,
+        name: `Closed guard ${suffix}`,
+        date: new Date("2026-10-23"),
+        students: {
+          create: [{ studentId, outcome: "ABSENT" }],
+        },
+      },
+      select: { id: true },
+    });
+    try {
+      await closeGradingEvent(tempEvent.id);
+      await expect(
+        setGradingOutcome(tempEvent.id, studentId, "PROMOTED", null),
+      ).rejects.toThrow("closed");
+      expect(
+        await markGradingStudentsAbsent(tempEvent.id, [studentId]),
+      ).rejects.toThrow("closed");
+      // Closing an already-closed event is an idempotent no-op.
+      await expect(closeGradingEvent(tempEvent.id)).resolves.toBeUndefined();
+    } finally {
+      await prisma.gradingEvent.delete({ where: { id: tempEvent.id } });
+    }
+  });
+
   it("guards closing pending candidates and bulk-marks absentees", async () => {
     const tempEvent = await prisma.gradingEvent.create({
       data: {

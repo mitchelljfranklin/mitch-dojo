@@ -10,6 +10,7 @@ import {
   addStudentToGradingEvent,
   closeGradingEvent,
   createGradingEvent,
+  getGradingEvent,
   listEligibleGradingCandidates,
   markGradingStudentsAbsent,
   resendGradingInvite,
@@ -122,7 +123,9 @@ export async function addStudentToGradingAction(
   };
 }
 
-export async function recordGradingOutcomeAction(formData: FormData) {
+export async function recordGradingOutcomeAction(
+  formData: FormData,
+): Promise<void> {
   const actor = await requirePermission(PERMISSIONS.BELTS_EDIT);
   const eventId = getField(formData, "eventId");
   const studentId = getField(formData, "studentId");
@@ -132,7 +135,35 @@ export async function recordGradingOutcomeAction(formData: FormData) {
       ? rawOutcome
       : "PENDING";
 
-  await setGradingOutcome(eventId, studentId, outcome, actor.id);
+  try {
+    await setGradingOutcome(eventId, studentId, outcome, actor.id);
+  } catch (error: unknown) {
+    if (error instanceof Error) {
+      const errorKey =
+        error.message === "Grading event not found." ||
+        error.message === "That student is not on this grading event."
+          ? "missing"
+          : error.message === "This grading event is closed."
+            ? "closed"
+            : error.message === "A promoted outcome cannot be changed."
+              ? "promotedLocked"
+              : error.message ===
+                  "This student has no target belt on the event."
+                ? "noTarget"
+                : null;
+      if (errorKey) {
+        const event = await getGradingEvent(eventId).catch(() => null);
+        if (event) {
+          redirect(
+            `/belts/${event.discipline.id}/gradings/${eventId}?outcomeError=${errorKey}`,
+          );
+          return;
+        }
+        return;
+      }
+    }
+    throw error;
+  }
 
   if (outcome === "PROMOTED") {
     await logAudit(
@@ -162,11 +193,20 @@ export async function closeGradingEventAction(formData: FormData) {
   try {
     await closeGradingEvent(eventId);
   } catch (error: unknown) {
-    if (
-      error instanceof Error &&
-      error.message.startsWith("Cannot close a grading event")
-    ) {
-      redirect(`/belts/${disciplineId}/gradings/${eventId}?closeError=pending`);
+    if (error instanceof Error) {
+      if (error.message.startsWith("Cannot close a grading event")) {
+        redirect(
+          `/belts/${disciplineId}/gradings/${eventId}?closeError=pending`,
+        );
+      }
+      if (
+        error.message === "Grading event not found." ||
+        error.message === "This grading event is closed."
+      ) {
+        redirect(
+          `/belts/${disciplineId}/gradings/${eventId}?closeError=missing`,
+        );
+      }
     }
     throw error;
   }
@@ -243,6 +283,14 @@ export async function sendGradingInvitesAction(formData: FormData) {
       error.message === "This grading event is closed."
     ) {
       redirect(`/belts/${disciplineId}/gradings/${eventId}?inviteError=closed`);
+    }
+    if (
+      error instanceof Error &&
+      error.message === "Grading event not found."
+    ) {
+      redirect(
+        `/belts/${disciplineId}/gradings/${eventId}?inviteError=missing`,
+      );
     }
     throw error;
   }

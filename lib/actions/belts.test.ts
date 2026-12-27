@@ -110,4 +110,48 @@ describe("recordPromotionAction override", () => {
       },
     );
   });
+
+  it("passes a trainings credit only when the student has no belt yet", async () => {
+    mocks.checkPromotionEligibility.mockResolvedValue({
+      status: "eligible",
+      trainingsTotal: 10,
+      requiredTrainings: 5,
+      currentBeltName: "White",
+      targetBeltName: "Yellow",
+    });
+    const result = await recordPromotionAction(
+      undefined,
+      form({
+        studentId: "s1",
+        beltRangeEntryId: "b1",
+        awardedAt: "2026-12-27",
+        trainingsCredit: "7",
+      }),
+    );
+    expect(result).toEqual({ ok: true, message: "promotionRecorded" });
+    expect(mocks.recordPromotion).toHaveBeenCalledWith(
+      expect.objectContaining({ trainingsCredit: 0 }),
+    );
+
+    mocks.recordPromotion.mockClear();
+    mocks.checkPromotionEligibility.mockResolvedValue({
+      status: "eligible",
+      trainingsTotal: 10,
+      requiredTrainings: 5,
+      currentBeltName: null,
+      targetBeltName: "White",
+    });
+    await recordPromotionAction(
+      undefined,
+      form({
+        studentId: "s1",
+        beltRangeEntryId: "white",
+        awardedAt: "2026-12-27",
+        trainingsCredit: "7",
+      }),
+    );
+    expect(mocks.recordPromotion).toHaveBeenCalledWith(
+      expect.objectContaining({ trainingsCredit: 7 }),
+    );
+  });
 });
