@@ -103,10 +103,7 @@ function BreakFields({
       </FormField>
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <FormField
-          label={`${translate("startDate")} *`}
-          htmlFor="break-start"
-        >
+        <FormField label={`${translate("startDate")} *`} htmlFor="break-start">
           <Input
             id="break-start"
             name="startDate"

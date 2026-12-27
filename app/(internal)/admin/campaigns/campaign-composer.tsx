@@ -197,8 +197,7 @@ function CampaignForm({
     if (event.key === forwardKey || event.key === "ArrowDown") {
       nextIndex = (index + 1) % AUDIENCE_VALUES.length;
     } else if (event.key === backwardKey || event.key === "ArrowUp") {
-      nextIndex =
-        (index - 1 + AUDIENCE_VALUES.length) % AUDIENCE_VALUES.length;
+      nextIndex = (index - 1 + AUDIENCE_VALUES.length) % AUDIENCE_VALUES.length;
     } else if (event.key === "Home") {
       nextIndex = 0;
     } else if (event.key === "End") {

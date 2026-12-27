@@ -39,8 +39,7 @@ export function AdminHomeDirectory({
   const [query, setQuery] = useState("");
   const normalized = query.trim().toLowerCase();
   const visibleCount = useMemo(
-    () =>
-      groups.reduce((total, group) => total + group.sections.length, 0),
+    () => groups.reduce((total, group) => total + group.sections.length, 0),
     [groups],
   );
 

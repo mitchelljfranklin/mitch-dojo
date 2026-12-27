@@ -189,9 +189,7 @@ export function CheckinRoster({
           markedAt: null,
           canUndo: false,
         });
-        setLiveMessage(
-          translate("undoneAnnouncement", { name: student.name }),
-        );
+        setLiveMessage(translate("undoneAnnouncement", { name: student.name }));
         window.setTimeout(() => {
           buttonRefs.current[student.studentId]?.focus();
         }, 0);
@@ -241,7 +239,12 @@ export function CheckinRoster({
         />
       </div>
 
-      <p className="sr-only" role="status" aria-live="polite" aria-atomic="true">
+      <p
+        className="sr-only"
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+      >
         {liveMessage}
       </p>
 
