@@ -96,6 +96,10 @@ export async function updateOrganizationSettings(
   await persistCategory("organization", input, NO_SECRETS);
 }
 
+export async function isLearningEnabled(): Promise<boolean> {
+  return (await getOrganizationSettings()).learningEnabled;
+}
+
 const EMAIL_SECRET_FIELDS: ReadonlySet<string> = new Set([
   "smtpPassword",
   "smtpOAuth2ClientSecret",

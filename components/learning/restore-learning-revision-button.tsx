@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect } from "react";
 import { useTranslations } from "next-intl";
 import { RotateCcw } from "lucide-react";
 
@@ -29,6 +29,11 @@ export function RestoreLearningPageRevisionButton({
     FormData
   >(restoreLearningPageRevisionAction, undefined);
   useActionFeedback(state);
+  useEffect(() => {
+    if (state && "ok" in state) {
+      window.dispatchEvent(new Event("learning-page-restored"));
+    }
+  }, [state]);
   const formId = `restore-learning-revision-${revisionId}`;
 
   return (

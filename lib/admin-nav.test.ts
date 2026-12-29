@@ -106,6 +106,34 @@ describe("admin nav definition", () => {
     expect(listAccessibleAdminGroups([])).toEqual([]);
   });
 
+  it("hides the learning section when learning content is disabled", () => {
+    expect(
+      listAccessibleAdminSections([...ALL_PERMISSIONS], {
+        learningEnabled: false,
+      }).map((section) => section.href),
+    ).not.toContain("/admin/learning");
+    expect(
+      listAccessibleAdminGroups([PERMISSIONS.LEARNING_VIEW], {
+        learningEnabled: false,
+      }),
+    ).toEqual([]);
+    expect(
+      firstAccessibleAdminHref([PERMISSIONS.LEARNING_VIEW], {
+        learningEnabled: false,
+      }),
+    ).toBeNull();
+    expect(
+      listAccessibleAdminSections([...ALL_PERMISSIONS], {
+        learningEnabled: true,
+      }).map((section) => section.href),
+    ).toContain("/admin/learning");
+    expect(
+      canAccessAdminArea([PERMISSIONS.LEARNING_VIEW], {
+        learningEnabled: false,
+      }),
+    ).toBe(false);
+  });
+
   it("denies the whole area with no admin permissions", () => {
     expect(
       listAccessibleAdminSections([PERMISSIONS.PROFILE_VIEW]),

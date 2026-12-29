@@ -89,10 +89,11 @@ scores. `--label-tracking` is 0 in RTL.
 
 Three modes only (`lib/page-width.ts`): **Constrained** (72rem), **Wide**
 (96rem) and **Full** (fluid). `PageMain` resolves route minimums:
-- Full always: `/dashboard`, `/analytics`
+- Full always: `/dashboard`, `/analytics`, and the Admin workspace (`/admin`
+  and all descendants, regardless of the Appearance setting)
 - Wide minimum: `/students`, `/classes`, `/attendance`, `/belts`,
   `/memberships`, `/trials`, `/trainers`, `/incidents`, `/compliance`,
-  `/reports`, selected dense admin lists
+  `/reports`, selected dense workspace lists
 - `/learn` stays Constrained (locked decision). The dedicated learner/member
   shells have fixed widths independent of the staff setting: Learning portal
   `max-w-6xl` (with sidebar), Member portal `max-w-5xl`, Your account
@@ -311,9 +312,12 @@ discipline metadata and summary facts in `meta`; put icon-led page actions in
   (`/portal`) and Your account (`/learn/account`): brand, language switcher,
   Learning portal / Member portal / Your account links (active surface marked
   with `aria-current="page"` and secondary styling) and Sign out when signed
-  in. Portal keeps the account link for learner accounts; token-only portal
-  links keep Sign out but not the account link. Learning content is
-  `max-w-6xl` constrained, Member portal `max-w-5xl`, Your account `max-w-4xl`.
+  in. The Learning portal link is hidden while learning content is disabled in
+  General; the standalone `/portal/sign-in` page uses the `LearnerAuthCard`
+  shell for member portal email/password, SSO and magic-link sign-in. Portal
+  keeps the account link for learner accounts; token-only portal links keep
+  Sign out but not the account link. Learning content is `max-w-6xl`
+  constrained, Member portal `max-w-5xl`, Your account `max-w-4xl`.
 - Member portal: shared learner header, `PageHeader` with
   status/locations/member since, two-column card grid, semantic status tones,
   icon-led download/sign/contact actions in the content sections.

@@ -953,17 +953,18 @@ Confirm the route list against the dojo repo before starting; tick each row as i
 | Analytics | `/analytics` | Dashboard | Full* or Wide min | attendance, revenue, retention charts |
 | Reports | `/reports` | Reports | Wide min | attendance, celebrations, revenue; PDF/export |
 | Profile | `/profile` | Settings | Constrained | account, password |
-| Admin | `/admin/general`, `/admin/appearance`, `/admin/storage`, `/admin/locations` | Settings | Constrained | grouped settings sections |
-| | `/admin/users`, `/admin/roles`, `/admin/sign-in` | Settings | Wide min | access control, tables |
-| | `/admin/memberships`, `/admin/scheduling`, `/admin/communication`, `/admin/documents`, `/admin/verifications`, `/admin/templates`, `/admin/email`, `/admin/breaks` | Settings | Constrained | operational settings |
-| | `/admin/email-log`, `/admin/audit` | Logs | Wide min | filters, table, retention |
-| | `/admin/campaigns` | List | Wide min | campaigns, audience, status |
-| | `/admin/learning`, `/admin/learning/[pageId]`, `/admin/learning/preview/[pageId]` | Content | Constrained | pages, editor, preview |
-| | `/admin/health` | Status | Constrained | health checks, update state |
+| Admin | `/admin/general`, `/admin/appearance`, `/admin/storage`, `/admin/locations` | Settings | Full* | grouped settings sections |
+| | `/admin/users`, `/admin/roles`, `/admin/sign-in` | Settings | Full* | access control, tables |
+| | `/admin/memberships`, `/admin/scheduling`, `/admin/communication`, `/admin/documents`, `/admin/verifications`, `/admin/templates`, `/admin/email`, `/admin/breaks` | Settings | Full* | operational settings |
+| | `/admin/email-log`, `/admin/audit` | Logs | Full* | filters, table, retention |
+| | `/admin/campaigns` | List | Full* | campaigns, audience, status |
+| | `/admin/learning`, `/admin/learning/[pageId]`, `/admin/learning/preview/[pageId]` | Content | Full* | pages, editor, preview; hidden when learning content is disabled |
+| | `/admin/health` | Status | Full* | health checks, update state |
 | Public | `/` | Landing | Constrained | public home, booking CTA |
 | | `/book` | Booking | Constrained | trial booking form |
 | | `/checkin/[token]` | Check-in | Constrained | QR self check-in |
 | | `/portal` | Portal | Member shell (fixed `max-w-5xl`) | shared learner header, read-only student view, balance, agreements |
+| | `/portal/sign-in` | Portal sign-in | Constrained | standalone member account password/SSO/magic-link sign-in |
 | Learning | `/learn` | Content list | Learning shell (locked constrained `max-w-6xl`) | published learning pages |
 | | `/learn/schedule` | Schedule | Learning shell (locked constrained `max-w-6xl`) | class timetable |
 | | `/learn/[slug]` | Content | Learning shell (locked constrained `max-w-6xl`) | article/page |

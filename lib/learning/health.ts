@@ -1,3 +1,5 @@
+import { LEARNING_MAX_TREE_DEPTH } from "./tree";
+
 // Pure menu-health checks for the learning page tree. The data layer supplies
 // a flat page list; the admin panel and tests share this evaluation.
 export type LearningHealthPage = {
@@ -32,7 +34,7 @@ export type LearningHealthIssue = {
   offendingPages?: { id: string; title: string }[];
 };
 
-const MAX_DEPTH = 3;
+const MAX_DEPTH = LEARNING_MAX_TREE_DEPTH;
 
 function pagesById(pages: LearningHealthPage[]) {
   return new Map(pages.map((page) => [page.id, page]));

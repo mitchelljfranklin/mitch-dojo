@@ -33,7 +33,7 @@ export function SignInSecurityForm({
 
   return (
     <ActionForm action={action} className="flex flex-col gap-6">
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-4">
         <FormField
           label={translate("loginRateLimit")}
           htmlFor="loginRateLimit"

@@ -16,6 +16,7 @@ import { LearningVideo } from "@/components/learning/learning-video";
 import { MarkdownContent } from "@/components/learning/markdown-content";
 import { requirePermission } from "@/lib/auth";
 import { PERMISSIONS } from "@/lib/permissions";
+import { isLearningEnabled } from "@/lib/settings";
 import {
   getAdminLearningPage,
   getLearningAccessExplanation,
@@ -58,6 +59,7 @@ export default async function LearningPreviewPage({
   searchParams,
 }: PageProps) {
   await requirePermission(PERMISSIONS.LEARNING_VIEW);
+  if (!(await isLearningEnabled())) notFound();
   const { pageId } = await params;
   const query = await searchParams;
   const translate = await getTranslations("AdminLearning");

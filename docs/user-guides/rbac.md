@@ -71,10 +71,10 @@ Mitch‑Dojo uses **permission-based** access control, not "is authenticated" ga
 
 | Permission Key | Description |
 |---------------|-------------|
-| `learning:view` | View learning pages, menus, preview and version history in Admin → Learning; with `students:view`, also open the **Learners** tab and see student emails in the grant picker |
+| `learning:view` | View learning pages, menus, preview and version history in Admin → Learning; with `students:view`, also open the **Learners** tab and see student emails in the grant picker. Admin → Learning is hidden while learning content is disabled in General |
 | `learning:author` | Create and edit draft learning pages, and restore draft revisions (cannot publish) |
-| `learning:manage` | Publish, reorder, delete, restore published revisions, set the home page, edit published pages, and disable/delete learner accounts |
-| `learning:invite` | Send, manage, copy/revoke learner portal invitations (also needs `students:view` for recipient data) |
+| `learning:manage` | Publish, reorder, delete, restore published revisions, set the home page, edit published pages, and disable/delete member accounts |
+| `learning:invite` | Send, manage, copy/revoke member portal invitations (also needs `students:view` for recipient data) |
 
 ### Administration (5)
 
@@ -113,7 +113,7 @@ Admins can create custom roles under **Admin → Roles**:
 3. Select the permissions to grant.
 4. Assign the role to any user.
 
-Use them for profiles like "Office manager" (students + memberships + communication, no belts), "Front desk" (students, memberships, and `learning:invite` for learner portal invitations), or "Committee member" (analytics + views only).
+Use them for profiles like "Office manager" (students + memberships + communication, no belts), "Front desk" (students, memberships, and `learning:invite` for member portal invitations), or "Committee member" (analytics + views only).
 
 ## Enforcement
 

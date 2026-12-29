@@ -37,10 +37,13 @@ describe("resolvePageWidth", () => {
     expect(resolvePageWidth("full", "/learn/some-slug")).toBe("constrained");
   });
 
-  it("does not over-widen a non-prefixed admin route", () => {
-    expect(resolvePageWidth("constrained", "/admin/general")).toBe(
+  it("forces the admin workspace and its descendants to full width", () => {
+    expect(resolvePageWidth("constrained", "/admin")).toBe("full");
+    expect(resolvePageWidth("constrained", "/admin/general")).toBe("full");
+    expect(resolvePageWidth("wide", "/admin/users")).toBe("full");
+    expect(resolvePageWidth("full", "/admin/learning/page-1")).toBe("full");
+    expect(resolvePageWidth("constrained", "/administrator")).toBe(
       "constrained",
     );
-    expect(resolvePageWidth("constrained", "/admin/users")).toBe("wide");
   });
 });

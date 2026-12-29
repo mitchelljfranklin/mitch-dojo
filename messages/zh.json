@@ -75,7 +75,7 @@
       "duplicateStatus": "复制",
       "truncated": "显示第一个 {shown} 行；总计覆盖整个文件。",
       "previewNoValid": "没有要导入的有效行。修复错误并重新上传。",
-      "willImport": "{valid, plural, one {# 将导入有效行} other {# 将导入有效行}}; {errors, plural, one {# 错误行} other {# 错误行}} 和 {duplicates, plural, one {＃ 复制} other {# 重复项}} 将被跳过。",
+      "willImport": "{valid, plural, one {# 将导入有效行} other {# 将导入有效行}}; {errors, plural, one {# 错误行} other {# 错误行}} 和 {duplicates, plural, one {# 复制} other {# 重复项}} 将被跳过。",
       "back": "后退",
       "confirm": "进口 {count, plural, one {# 有效行} other {# 有效行}}",
       "importing": "输入...",
@@ -120,12 +120,12 @@
     "reference": "错误参考：{digest}"
   },
   "Email": {
-    "learnerInviteSubject": "设置您的 {appName} 学习账户",
-    "learnerInviteBody": "您好 {name}：\n\n您的道场已邀请您加入 {scope} 的学习门户。请在此创建账户：\n\n{inviteUrl}\n\n此链接将在 {days, plural, one {# 天} other {# 天}}后过期。如果您并未预期收到此邮件，可以忽略它。\n\n- {appName}",
+    "learnerInviteSubject": "设置您的 {appName} 会员帐户",
+    "learnerInviteBody": "你好 {name},\n\n您的道场已邀请您访问会员门户 {scope}。在这里创建您的帐户：\n\n{inviteUrl}\n\n此链接过期时间为 {days, plural, one {# 天} other {# 天}}。如果您没有预料到这一点，您可以忽略这封电子邮件。\n\n- {appName}",
     "learnerMagicLinkSubject": "您的 {appName} 登录链接",
-    "learnerMagicLinkBody": "这是您用于登录学习门户的一次性链接：\n\n{signInUrl}\n\n链接将在 {minutes} 分钟后过期。如果您并未请求此链接，可以忽略此邮件。\n\n- {appName}",
-    "learnerPasswordResetSubject": "重置您的 {appName} 学习密码",
-    "learnerPasswordResetBody": "有人请求重置您学习门户账户的密码。\n\n请在此重置：\n\n{resetUrl}\n\n此链接将在 {minutes} 分钟后过期。如果您并未请求，可以忽略此邮件。\n\n- {appName}",
+    "learnerMagicLinkBody": "以下是会员门户的一次性登录链接：\n\n{signInUrl}\n\n它到期于 {minutes} 分钟。如果您没有请求，您可以忽略这封电子邮件。\n\n- {appName}",
+    "learnerPasswordResetSubject": "重置您的 {appName} 密码",
+    "learnerPasswordResetBody": "您的会员门户帐户已请求重置密码。\n\n在这里重置它：\n\n{resetUrl}\n\n此链接过期时间为 {minutes} 分钟。如果您没有请求，您可以忽略这封电子邮件。\n\n- {appName}",
     "footer": "这封电子邮件是由您的道场发送的。如果该按钮不起作用，请将链接复制并粘贴到浏览器中。",
     "smtpNotConfigured": "未配置 SMTP。",
     "unknownError": "未知错误",
@@ -173,7 +173,7 @@
       "reference": "参考",
       "balanceDue": "应付余额",
       "notes": "笔记",
-      "footer": "生成者 {org} - 发票 ＃{number} · {date}"
+      "footer": "生成者 {org} - 发票 #{number} · {date}"
     },
     "paymentMethods": {
       "CASH": "现金",
@@ -359,7 +359,7 @@
       "oldestOverdue": "{days, plural, one {最早逾期 # 天} other {最早逾期 # 天}}",
       "allCurrent": "所有发票均已结清",
       "lastDays": "最近 {days} 天",
-      "overdueDetail": "{count, plural, one {＃ 发票} other {# 发票}} · 最古老的 {days} 天"
+      "overdueDetail": "{count, plural, one {# 发票} other {# 发票}} · 最古老的 {days} 天"
     },
     "actionsColumn": "操作",
     "viewInvoice": "查看发票",
@@ -701,7 +701,7 @@
       "portalLinkActive": "已发送·过期 {date}",
       "portalLinkExpired": "最后一个链接已过期 {date}",
       "portalNotSent": "尚未发送门户链接",
-      "learningAccountLabel": "学习账号",
+      "learningAccountLabel": "会员帐号",
       "learningAccountLinked": "链接",
       "learningInvitePending": "邀请待定",
       "learningAccountNone": "没有账户"
@@ -758,9 +758,9 @@
       "gatedNote": "考勤门禁：报名后第一张发票始终为账单；以后的周期仅在该会员在前一周期接受过培训时才计费。",
       "oneOffNoBilling": "{plan} 是一次性计划 - 不会生成经常性发票。需要时手动计费。",
       "overdueTitle": "逾期余额",
-      "overdueBody": "该学生有发票 {days, plural, one {＃ 天} other {＃ 天}} 逾期。在添加另一个计划之前考虑解决平衡问题。",
+      "overdueBody": "该学生有发票 {days, plural, one {# 天} other {# 天}} 逾期。在添加另一个计划之前考虑解决平衡问题。",
       "suspendedTitle": "学生因未付款而被停学",
-      "suspendedBody": "发票是 {days, plural, one {＃ 天} other {＃ 天}} 逾期（限 {limit} 天）。在加入另一个计划之前解决余额问题。",
+      "suspendedBody": "发票是 {days, plural, one {# 天} other {# 天}} 逾期（限 {limit} 天）。在加入另一个计划之前解决余额问题。",
       "holdTitle": "保留会员资格",
       "holdBody": "If the student needs a break later, use Pause enrollment with a reason and optional resume date. Paused enrollments do not bill.",
       "firstInvoiceAmount": "第一张发票金额： {amount}.",
@@ -984,7 +984,7 @@
       "weeklySlots": "{count, plural, one {# 每周时段} other {# 每周时段}}",
       "noCadence": "没有设定每周时间",
       "noUpcomingSession": "没有即将举行的会议",
-      "trialBookable": "{count} 的 {total, plural, one {＃ 投币口} other {# 个插槽}} 可试用预订",
+      "trialBookable": "{count} 的 {total, plural, one {# 投币口} other {# 个插槽}} 可试用预订",
       "notTrialBookable": "不可试用预订",
       "eligibleRoster": "{count, plural, one {# 符合资格的学生} other {# 符合资格的学生}}",
       "openSessions": "公开会议",
@@ -1386,7 +1386,7 @@
         "progress": "进步",
         "gradings": "等级"
       },
-      "eligibleMeta": "{count, plural, one {＃ 有资格的} other {＃ 有资格的}}",
+      "eligibleMeta": "{count, plural, one {# 有资格的} other {# 有资格的}}",
       "activeMeta": "{count, plural, one {# 活跃学生} other {# 活跃学生}}"
     },
     "ladder": {
@@ -1487,7 +1487,7 @@
       "attendanceSessions": "出席会议",
       "priorCredit": "先前的信用",
       "totalTrainings": "全部的",
-      "sessionsCount": "{count, plural, one {＃ 会议} other {# 会话}}",
+      "sessionsCount": "{count, plural, one {# 会议} other {# 会话}}",
       "whatHappensTitle": "保存时会发生什么",
       "whatHappensBody": "此次促销活动增加了 {belt} 带历史行。如果尚未记录，缺失的较低等级将被回填，并且培训学分至少符合授予腰带的要求。"
     },
@@ -1720,7 +1720,7 @@
       "upcomingDescription": "与考生一起公开评分活动",
       "allEvents": "所有活动",
       "upcomingEmpty": "没有即将举行的评分活动。",
-      "candidates": "{count, plural, one {＃ 候选人} other {# 候选人}}",
+      "candidates": "{count, plural, one {# 候选人} other {# 候选人}}",
       "pending": "{count} 待办的",
       "openEvent": "打开",
       "eligibilityTitle": "资格快照",
@@ -1896,7 +1896,7 @@
         "referenceRequired": "输入银行转账的参考。",
         "referencePlaceholder": "可选 — 例如收据号码",
         "confirmTitle": "发送付款提醒？",
-        "confirmDescription": "发送提醒电子邮件 {count, plural, one {＃ 发票} other {# 发票}}?"
+        "confirmDescription": "发送提醒电子邮件 {count, plural, one {# 发票} other {# 发票}}?"
       },
       "new": {
         "button": "新发票",
@@ -1914,7 +1914,7 @@
         "notesPlaceholder": "选修的",
         "creating": "创造...",
         "create": "创建发票",
-        "created": "发票 ＃{number} 创建的。",
+        "created": "发票 #{number} 创建的。",
         "done": "完毕",
         "cancel": "取消",
         "invalid": "检查发票详细信息并重试。",
@@ -1944,7 +1944,7 @@
         "copyFromPlan": "从计划复制",
         "copyFromPlanUnavailable": "选择具有有效计划的学生或选择一个计划来复制其价格。",
         "previewTitle": "发票预览",
-        "previewNumber": "＃ 新的",
+        "previewNumber": "# 新的",
         "previewStatus": "打开",
         "previewBilledTo": "计费至",
         "previewNoStudent": "选择一名学生",
@@ -1967,7 +1967,7 @@
       },
       "detail": {
         "metaTitle": "发票",
-        "title": "发票 ＃{number}",
+        "title": "发票 #{number}",
         "issued": "发布 {issued} · 到期的 {due}",
         "downloadPdf": "下载PDF",
         "void": "空白",
@@ -2009,7 +2009,7 @@
         "recordedAt": "已录制 {date}",
         "nextAction": {
           "title": "下一步行动",
-          "overdue": "这张发票是 {days, plural, one {＃ 天} other {＃ 天}} 逾期。记录剩余的 {amount} 或发送付款提醒。",
+          "overdue": "这张发票是 {days, plural, one {# 天} other {# 天}} 逾期。记录剩余的 {amount} 或发送付款提醒。",
           "dueSoon": "付款截止日期为 {date}。记录付款或发送提醒。",
           "paid": "该发票已全额支付。无需采取进一步行动。",
           "void": "此发票无效。无需付款。"
@@ -2043,7 +2043,7 @@
         "total": "全部的",
         "paid": "有薪酬的",
         "balanceLabel": "平衡",
-        "headerLine": "发票 ＃{number} · 全部的 {total} · 有薪酬的 {paid}",
+        "headerLine": "发票 #{number} · 全部的 {total} · 有薪酬的 {paid}",
         "quickFull": "满额余额 {amount}",
         "quickHalf": "一半 {amount}",
         "quickOther": "其他",
@@ -2070,7 +2070,7 @@
       "exportCsv": "导出 CSV",
       "overdue": {
         "title": "逾期",
-        "summary": "{amount} 逾期跨越 {count, plural, one {＃ 成员} other {# 成员}} · 最古老的 {days, plural, one {＃ 天} other {＃ 天}} 逾期。",
+        "summary": "{amount} 逾期跨越 {count, plural, one {# 成员} other {# 成员}} · 最古老的 {days, plural, one {# 天} other {# 天}} 逾期。",
         "topLabel": "逾期最久：",
         "item": "{student}（#{number}，逾期 {days, plural, one {# 天} other {# 天}}，{amount}）"
       },
@@ -2089,7 +2089,7 @@
         "failed": "无法发送提醒。检查电子邮件日志以了解详细信息。",
         "selectOne": "至少选择一张未结发票。",
         "bulkNone": "没有发送提醒 — {count, plural, one {# 发票是} other {# 发票是}} 不符合资格。",
-        "bulkSent": "发送 {sent, plural, one {＃ 提醒} other {# 提醒}}{skipped, plural, =0 {} other {; # 跳过}}{failed, plural, =0 {} other {; ＃ 失败的}}.",
+        "bulkSent": "发送 {sent, plural, one {# 提醒} other {# 提醒}}{skipped, plural, =0 {} other {; # 跳过}}{failed, plural, =0 {} other {; # 失败的}}.",
         "invalidBulk": "请选择 1 到 200 张有效发票。",
         "rateLimited": "刚刚针对此发票发送了提醒 - 请稍等片刻，然后再发送另一张发票。"
       }
@@ -2130,7 +2130,7 @@
       "activeMembersNote": "{count, plural, =0 {没有重复计划} one {# 个定期计划} other {跨 # 个定期计划}}",
       "pausedHolds": "暂停保留",
       "pausedResume": "{name} · {days, plural, =0 {今天继续} one {# 天后恢复} other {# 天后恢复}}",
-      "pausedNoResume": "{count, plural, one {＃ 抓住} other {# 持有}} 没有简历日期",
+      "pausedNoResume": "{count, plural, one {# 抓住} other {# 持有}} 没有简历日期",
       "noPaused": "没有主动保留",
       "outstanding": "杰出的",
       "outstandingNote": "{count, plural, =0 {无逾期发票} one {# 逾期发票} other {# 逾期发票}}"
@@ -2143,7 +2143,7 @@
     "billingRun": {
       "title": "下一次计费运行",
       "autoTitle": "自动生成发票",
-      "autoOn": "启用·到期 {days, plural, one {＃ 天} other {＃ 天}} 发出后",
+      "autoOn": "启用·到期 {days, plural, one {# 天} other {# 天}} 发出后",
       "autoOff": "在设置中禁用 · 不会自动生成发票",
       "on": "在",
       "off": "离开",
@@ -2858,7 +2858,7 @@
       "role": "角色",
       "permissions": "权限",
       "allFeatures": "所有功能",
-      "permissionCount": "{count, plural, one {＃ 允许} other {# 权限}}",
+      "permissionCount": "{count, plural, one {# 允许} other {# 权限}}",
       "note": "角色和权限由管理员在管理 → 角色下管理。",
       "manageRoles": "开放角色"
     },
@@ -3155,7 +3155,7 @@
         "pickTarget": "选择目标",
         "previewLoading": "正在计算收件人...",
         "previewFailed": "无法计算该受众群体的收件人数量。",
-        "recipientCount": "{count, plural, one {＃ 接受者} other {# 收件人}}",
+        "recipientCount": "{count, plural, one {# 接受者} other {# 收件人}}",
         "optedOutSkipped": "{count, plural, one {# 已跳过电子邮件选择退出} other {# 已跳过电子邮件选择退出}}",
         "duplicatesRemoved": "{count, plural, one {# 删除重复项} other {# 删除重复项}}",
         "missingEmail": "{count, plural, one {# 没有电子邮件} other {# 没有电子邮件}}",
@@ -3228,7 +3228,7 @@
         "draftRecipients": "草稿排队后，这些收件人将收到邮件。发送开始后会显示投递状态。",
         "noRecipients": "没有可达的收件人符合此受众。",
         "queueConfirmTitle": "将此活动排队吗？",
-        "queueConfirmDescription": "这将通过电子邮件发送 {count, plural, one {＃ 接受者} other {# 收件人}}。发送在下一次调度程序运行时开始，并且无法撤消。"
+        "queueConfirmDescription": "这将通过电子邮件发送 {count, plural, one {# 接受者} other {# 收件人}}。发送在下一次调度程序运行时开始，并且无法撤消。"
       }
     },
     "emailLog": {
@@ -3453,9 +3453,9 @@
       "previewDocument": "预览文档",
       "complianceLink": "遵守",
       "newDocument": "新文件",
-      "deleteDescriptionWithSignatures": "\"{title}“ 有 {count, plural, one {＃ 签名} other {# 签名}}。删除它会删除文档、所有版本和每个签名，并且会为受影响的成员重新计算合规性记录。如果您只想隐藏它，请禁用它。",
+      "deleteDescriptionWithSignatures": "\"{title}“ 有 {count, plural, one {# 签名} other {# 签名}}。删除它会删除文档、所有版本和每个签名，并且会为受影响的成员重新计算合规性记录。如果您只想隐藏它，请禁用它。",
       "enabled": "启用",
-      "signatureCount": "{count, plural, one {＃ 签名} other {# 签名}}",
+      "signatureCount": "{count, plural, one {# 签名} other {# 签名}}",
       "staleSignatureCount": "{count, plural, one {# 需要重新签名} other {# 需要重新签名}}"
     },
     "verifications": {
@@ -3528,10 +3528,10 @@
       },
       "yes": "是的",
       "no": "不",
-      "validityValue": "{months, plural, one {＃ 月} other {# 个月}}",
+      "validityValue": "{months, plural, one {# 月} other {# 个月}}",
       "validityNotSet": "未设置",
       "active": "积极的",
-      "deleteBlockedHint": "有 {count, plural, one {＃ 记录} other {# 条记录}} — 禁用它而不是删除。"
+      "deleteBlockedHint": "有 {count, plural, one {# 记录} other {# 条记录}} — 禁用它而不是删除。"
     },
     "storage": {
       "metaTitle": "[object Object] — 存储",
@@ -3661,7 +3661,7 @@
       "details": {
         "databaseConnected": "安全探测成功。",
         "databaseError": "无法运行数据库探测。",
-        "localWritable": "本地存储是可写的。 {files, plural, one {＃ 文件} other {# 个文件}} 使用 {size}.",
+        "localWritable": "本地存储是可写的。 {files, plural, one {# 文件} other {# 个文件}} 使用 {size}.",
         "localNotWritable": "本地存储不可写。检查 DATA_STORAGE_PATH 的卷安装和权限。",
         "cloudConfigured": "云存储凭据已配置。在“存储”页面上运行实时探针的连接测试。",
         "cloudNotConfigured": "云存储凭据不完整。",
@@ -3695,8 +3695,8 @@
         "signIn": "登录和单点登录"
       },
       "summaryErrors": "{errors, plural, one {#检查需要注意的地方} other {#检查需要注意}}.",
-      "summaryWarnings": "{warnings, plural, one {＃ 警告} other {# 警告}}.",
-      "summaryErrorsAndWarnings": "{errors, plural, one {#检查需要注意的地方} other {#检查需要注意}} 和 {warnings, plural, one {＃ 警告} other {# 警告}}.",
+      "summaryWarnings": "{warnings, plural, one {# 警告} other {# 警告}}.",
+      "summaryErrorsAndWarnings": "{errors, plural, one {#检查需要注意的地方} other {#检查需要注意}} 和 {warnings, plural, one {# 警告} other {# 警告}}.",
       "openPage": "打开 {page}",
       "diagnosticsCopyFailed": "无法复制诊断信息。"
     },
@@ -3844,14 +3844,14 @@
         "ADD_GRADING_CANDIDATE": "将学生添加到评分中",
         "SEND_PAYMENT_REMINDER": "已发送付款提醒",
         "QUEUE_CAMPAIGN": "已将活动草稿排队",
-        "SEND_LEARNER_INVITE": "已发送学习门户邀请",
-        "REVOKE_LEARNER_INVITE": "已撤销学习门户邀请",
-        "ACCEPT_LEARNER_INVITE": "已接受学习门户邀请",
-        "DISABLE_LEARNER_ACCOUNT": "已停用学习者账户",
-        "ENABLE_LEARNER_ACCOUNT": "已启用学习者账户",
-        "DELETE_LEARNER_ACCOUNT": "已删除学习者账户",
-        "CHANGE_LEARNER_PASSWORD": "已更改学习者密码",
-        "RESET_LEARNER_PASSWORD": "已重置学习者密码",
+        "SEND_LEARNER_INVITE": "已发送门户邀请",
+        "REVOKE_LEARNER_INVITE": "已撤销门户邀请",
+        "ACCEPT_LEARNER_INVITE": "已接受门户邀请",
+        "DISABLE_LEARNER_ACCOUNT": "禁用会员帐户",
+        "ENABLE_LEARNER_ACCOUNT": "已启用会员帐户",
+        "DELETE_LEARNER_ACCOUNT": "已删除会员帐户",
+        "CHANGE_LEARNER_PASSWORD": "更改会员密码",
+        "RESET_LEARNER_PASSWORD": "重置会员密码",
         "CREATE_LEARNING_PAGE": "已创建学习页面",
         "UPDATE_LEARNING_PAGE": "已更新学习页面",
         "PUBLISH_LEARNING_PAGE": "已发布学习页面",
@@ -3921,7 +3921,9 @@
         "provisioningTitle": "配置和访问",
         "provisioningDescription": "控制谁可以登录以及新 SSO 用户接收哪些内容。",
         "antiLockoutTitle": "防锁定保护",
-        "antiLockoutBody": "如果没有完全配置 SSO 提供程序（使用客户端 ID 和存储的密钥启用），则禁用本地登录将被忽略，并且拒绝在没有现成提供程序的情况下保存仅 SSO 模式。有效的 Break-glass URL 始终会在 24 小时内恢复本地登录表单。"
+        "antiLockoutBody": "如果没有完全配置 SSO 提供程序（使用客户端 ID 和存储的密钥启用），则禁用本地登录将被忽略，并且拒绝在没有现成提供程序的情况下保存仅 SSO 模式。有效的 Break-glass URL 始终会在 24 小时内恢复本地登录表单。",
+        "providerLegend": "单点登录提供商",
+        "providerHint": "选择一个提供商来配置它。可以同时启用多个提供程序；仅显示所选提供商的设置。"
       },
       "sessions": {
         "loginRateLimit": "登录速率限制（每分钟）",
@@ -4036,6 +4038,12 @@
         "supportingCopy": "补充文案",
         "supportingCopyHint": "最多 300 个字符；显示在标题下方。",
         "defaultHeadline": "预约免费体验课"
+      },
+      "learning": {
+        "title": "学习内容",
+        "description": "学习门户中可选的排名门控课程页面。",
+        "enable": "启用学习内容",
+        "hint": "关闭时，管理 → 学习和学习者课程将被隐藏。会员门户帐户、邀请、魔术链接和密码登录继续有效。"
       }
     },
     "appearance": {
@@ -4086,7 +4094,7 @@
         "wide": "宽",
         "constrainedHint": "阅读和表单页面；/learn 固定为 72rem",
         "wideHint": "列表和详情工作区使用 96rem",
-        "fullHint": "仪表板和分析始终使用全宽",
+        "fullHint": "仪表板、分析和管理始终使用全角",
         "selected": "已选择",
         "radiusSlider": "边框半径滑块"
       },
@@ -4137,7 +4145,9 @@
         "setting": "表单、个人资料",
         "settingValue": "使用设置",
         "learning": "学习门户 (/learn)",
-        "learningValue": "锁定为受限宽度"
+        "learningValue": "锁定为受限宽度",
+        "admin": "管理工作区 (/admin)",
+        "adminValue": "始终全宽"
       },
       "openStyleGuide": "打开实时样式指南",
       "unsaved": "未保存的更改",
@@ -4347,7 +4357,7 @@
         "learning:view": "查看学习页面并预览",
         "learning:author": "创建和编辑学习页面草稿",
         "learning:manage": "发布和管理学习页面",
-        "learning:invite": "邀请会员加入学习门户",
+        "learning:invite": "邀请会员访问会员门户",
         "students:view": "查看学生",
         "students:create": "创建学生",
         "students:edit": "编辑学生",
@@ -5033,7 +5043,7 @@
       "notFound": "未找到页面。",
       "publishedLocked": "已发布的页面只能由管理员编辑。",
       "cycle": "请选择一个不会造成循环的上级页面。",
-      "depth": "页面树最多支持三级。",
+      "depth": "页面树支持四个级别。",
       "slugTaken": "该 URL 标识已被使用。",
       "slugReserved": "该 URL 由学习门户保留。请选择其他标识。",
       "belt": "请从所选学科中选择一个级别。",
@@ -5043,7 +5053,8 @@
       "scheduleExists": "已存在时间表页面。请改为编辑现有页面。",
       "video": "请使用不公开的 YouTube 链接或视频 ID（不支持自托管视频）。",
       "hasChildren": "请先移动或删除子页面。",
-      "missingParent": "选择现有的父页面。"
+      "missingParent": "选择现有的父页面。",
+      "learningDisabled": "学习内容在常规​​设置中关闭。"
     },
     "backToEditor": "返回编辑器",
     "health": {
@@ -5053,7 +5064,7 @@
       "issues": {
         "publishedUnderDraft": "发布在草稿上级页面之下",
         "emptyGroup": "已发布的分组为空",
-        "depth": "超过三级",
+        "depth": "深度超过四层",
         "duplicateSchedule": "存在多个时间表页面",
         "homeMissing": "未选择首页",
         "homeUnpublished": "首页尚未发布",
@@ -5075,7 +5086,7 @@
       "guidance": {
         "publishedUnderDraft": "发布父页面或将此页面移动到已发布的父页面下。",
         "emptyGroup": "在该组下添加子页面，或取消发布该组直至其有内容。",
-        "depth": "向上移动页面，使树保持在三层以内。",
+        "depth": "向上移动页面，使树保持在四层以内。",
         "duplicateSchedule": "保留一个时间表页面并更改或删除其他页面。",
         "homeMissing": "发布内容页面，然后使用“设置主页”，以便学习者登陆主页。",
         "homeUnpublished": "发布主页或将已发布的内容页设置为主页。",
@@ -5157,8 +5168,8 @@
         "homePage": "选择要在 /learn 打开的已发布页面。",
         "schedulePage": "可选：为学习者提供每周的时间表和即将举行的课程。",
         "studentLinks": "时间表和排名规则使用学生的学科、腰带和地点。",
-        "smtp": "学员邀请和登录链接需要 SMTP 电子邮件设置。",
-        "firstLearner": "打开学习者选项卡或学生记录并发送学习门户邀请。"
+        "smtp": "门户邀请和登录链接需要 SMTP 电子邮件设置。",
+        "firstLearner": "打开学习者选项卡或学生记录并发送门户邀请。"
       }
     },
     "tabs": {
@@ -5169,7 +5180,7 @@
     "learners": {
       "metaTitle": "管理员 - 学习者",
       "title": "学习者",
-      "description": "查看学习帐户、待处理的邀请以及活跃学生和试用学生的访问权限。",
+      "description": "查看会员帐户、待处理的邀请以及活跃学生和试用学生的访问权限。",
       "listTitle": "学习者访问",
       "listDescription": "显示中 {shown} 的 {total} 活跃或试用的学生。",
       "searchLabel": "搜索",
@@ -5185,7 +5196,7 @@
       },
       "clearFilters": "清除过滤器",
       "emptyTitle": "还没有活跃或试用的学生",
-      "emptyDescription": "首先添加学生，然后邀请他们访问学习门户。",
+      "emptyDescription": "首先添加学生，然后邀请他们访问门户。",
       "filteredEmpty": "没有学习者匹配这些过滤器。",
       "noAccess": "没有帐户或邀请",
       "noEmail": "没有记录电子邮件"
@@ -5206,7 +5217,13 @@
       "restoreConfirm": "恢复版本",
       "restored": "恢复版本 {revision}.",
       "restoreAria": "恢复版本 {revision}"
-    }
+    },
+    "edit": "编辑",
+    "view": "查看",
+    "expand": "展开",
+    "collapse": "折叠",
+    "expandAll": "全部展开",
+    "collapseAll": "全部折叠"
   },
   "LearningUI": {
     "nav": {
@@ -5329,10 +5346,10 @@
       "modeMagic": "请通过电子邮件向我发送登录链接",
       "magicPurpose": "无需密码 - 我们将通过电子邮件向您发送一次性登录链接，该链接指向您的道场邀请的地址。",
       "magicNote": "该链接将在 15 分钟后过期。如果尚未到达，请检查您的垃圾邮件或垃圾文件夹。",
-      "inviteNote": "新学习者？打开 dojo 电子邮件中的邀请链接以创建密码。"
+      "inviteNote": "新成员？打开 dojo 电子邮件中的邀请链接以创建密码。"
     },
     "invite": {
-      "title": "加入学习门户",
+      "title": "加入会员门户",
       "joinTitle": "加入 {scope}",
       "joinSubtitle": "此邀请面向 {email}。",
       "yourFamily": "您的家庭",
@@ -5351,7 +5368,7 @@
       "confirmPassword": "确认密码",
       "passwordHint": "至少 12 个字符。",
       "accepting": "正在加入...",
-      "accept": "加入学习门户",
+      "accept": "加入会员门户",
       "link": "添加到我的账户",
       "expired": "此邀请链接无效或已过期。",
       "failed": "无法接受邀请。请重试。",
@@ -5360,7 +5377,7 @@
     },
     "magic": {
       "title": "登录链接",
-      "subtitle": "完成学习门户的登录。",
+      "subtitle": "完成登录您的帐户。",
       "invalid": "该登录链接无效或已过期。",
       "back": "返回登录",
       "hint": "点击下方按钮完成登录。",
@@ -5392,7 +5409,7 @@
     },
     "account": {
       "title": "您的账户",
-      "subtitle": "管理您的学习门户登录信息和关联成员。",
+      "subtitle": "管理您的门户登录和链接的成员。",
       "profileTitle": "个人资料",
       "email": "电子邮件",
       "name": "姓名",
@@ -5425,7 +5442,7 @@
     }
   },
   "LearningInvite": {
-    "send": "邀请加入学习",
+    "send": "邀请访问门户",
     "sending": "正在发送...",
     "sent": "邀请已发送至 {email}。",
     "missingScope": "请选择学生或家庭。",
@@ -5433,9 +5450,9 @@
     "missingInvite": "未找到邀请。",
     "revokeFailed": "无法撤销邀请。",
     "revoked": "邀请已撤销。",
-    "statusTitle": "学习门户",
+    "statusTitle": "会员门户帐户",
     "statusSubtitle": "此成员的学习账户和待接受邀请。",
-    "noAccounts": "还没有学习账户。",
+    "noAccounts": "还没有会员门户帐户。",
     "pending": "{email} 的邀请待接受",
     "expires": "{date} 过期",
     "revoke": "撤销",
@@ -5447,13 +5464,13 @@
     "enableAccount": "启用访问权限",
     "saving": "正在保存...",
     "missingAccount": "未找到账户。",
-    "accountDisabled": "已停用 {email} 的学习访问权限。",
-    "accountEnabled": "已启用 {email} 的学习访问权限。",
+    "accountDisabled": "门户访问已禁用 {email}.",
+    "accountEnabled": "已启用门户访问 {email}.",
     "deleteAccount": "删除账户",
-    "deleteAccountTitle": "删除学习账户？",
-    "deleteAccountDescription": "这将永久删除 {email} 的学习账户，包括关联和登录链接。此操作无法撤销。",
-    "accountDeleted": "已删除 {email} 的学习账户。",
-    "sheetTitle": "邀请学习",
+    "deleteAccountTitle": "删除会员帐户？",
+    "deleteAccountDescription": "这将永久删除会员帐户 {email}，包括其链接和登录链接。它无法撤消。",
+    "accountDeleted": "会员帐号为 {email} 已删除。",
+    "sheetTitle": "邀请访问门户",
     "sheetDescription": "选择谁应该接收邀请，然后发送或复制邀请链接。",
     "scopeLabel": "邀请",
     "recipient": "发送邀请至",
@@ -5670,6 +5687,8 @@
       "primaryDojo": "初级道场",
       "notSet": "未设置",
       "note": "联系道场更改身份、纪律或医疗详细信息。"
-    }
+    },
+    "signInTitle": "登录会员门户",
+    "signInDescription": "使用您的会员帐户电子邮件和密码，或下面的登录选项。员工帐户在主登录处登录。"
   }
 }

@@ -9,11 +9,13 @@ describe("getAuditEntityHref", () => {
       "/memberships/invoices/inv9",
     );
     expect(getAuditEntityHref("Discipline", "d1")).toBe("/belts");
+    expect(getAuditEntityHref("LearningPage", "p1")).toBe("/admin/learning/p1");
+    expect(getAuditEntityHref("Household", "h1")).toBe("/students/households");
   });
 
   it("returns null instead of # for unknown entities and settings", () => {
     expect(getAuditEntityHref("Setting", "memberships")).toBeNull();
-    expect(getAuditEntityHref("LearningPage", "p1")).toBeNull();
+    expect(getAuditEntityHref("UnknownEntity", "p1")).toBeNull();
     expect(getAuditEntityHref("Student", null)).toBeNull();
     expect(getAuditEntityHref(null, "x")).toBeNull();
   });

@@ -5,6 +5,7 @@ import { getStorage } from "@/lib/storage";
 import { prisma } from "@/lib/prisma";
 import { hasPermission, PERMISSIONS } from "@/lib/permissions";
 import { getLearningPageAccess } from "@/lib/db/learning";
+import { isLearningEnabled } from "@/lib/settings";
 
 export const runtime = "nodejs";
 
@@ -15,6 +16,9 @@ export async function GET(
   _request: Request,
   { params }: { params: Promise<{ assetId: string }> },
 ) {
+  if (!(await isLearningEnabled())) {
+    return new Response("Not found", { status: 404 });
+  }
   const { assetId } = await params;
   const asset = await prisma.learningAsset.findUnique({
     where: { id: assetId },

@@ -23,6 +23,9 @@ export const organizationSettingsSchema = z.object({
   // Language visitors and staff see unless they choose another one with the
   // language selector.
   defaultLocale: z.enum(LOCALES).default(fallbackLocale),
+  // Curriculum portal switch. Member portal accounts, invitations and sign-in
+  // stay independent of this setting.
+  learningEnabled: z.boolean().default(true),
 });
 
 export type OrganizationSettings = z.infer<typeof organizationSettingsSchema>;

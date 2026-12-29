@@ -258,6 +258,7 @@ export async function revokeLearnerInviteAction(
     AUDIT_ACTIONS.REVOKE_LEARNER_INVITE,
     "LearnerInvite",
     inviteId,
+    { email: revoked.email },
   );
   return { ok: true, message: translate("revoked") };
 }

@@ -7,7 +7,7 @@ import {
   useState,
 } from "react";
 import { useTranslations } from "next-intl";
-import { KeyRound, Save } from "lucide-react";
+import { CheckCircle2, Cloud, KeyRound, Save, ShieldCheck } from "lucide-react";
 
 import { ActionForm } from "@/components/action-form";
 import { Badge } from "@/components/ui/badge";
@@ -24,8 +24,10 @@ import {
   type BreakGlassUrlState,
 } from "./actions";
 import { useActionFeedback } from "@/hooks/use-action-feedback";
+import { cn } from "@/lib/utils";
 
 type RoleOption = { id: string; name: string };
+type ProviderKey = "entra" | "google" | "oidc";
 
 export type SsoFormProps = {
   entraIdEnabled: boolean;
@@ -75,6 +77,7 @@ function ProviderFields({
   secretName,
   secretConfigured,
   callbackUrl,
+  onEnabledChange,
   children,
 }: {
   title: string;
@@ -86,24 +89,24 @@ function ProviderFields({
   secretName: string;
   secretConfigured: boolean;
   callbackUrl: string;
+  onEnabledChange: (enabled: boolean) => void;
   children?: ReactNode;
 }) {
   const translate = useTranslations("Admin.signIn.form");
-  const [isEnabled, setIsEnabled] = useState(enabled);
   return (
-    <div className="border-border/60 flex flex-col gap-4 rounded-lg border p-4">
+    <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="flex min-w-0 flex-col gap-2">
           <div className="flex flex-wrap items-center gap-2">
             <h3 className="text-sm font-semibold">{title}</h3>
             <Badge
               className={
-                isEnabled
+                enabled
                   ? "bg-success/10 text-success-text"
                   : "bg-muted text-muted-foreground"
               }
             >
-              {isEnabled ? translate("on") : translate("off")}
+              {enabled ? translate("on") : translate("off")}
             </Badge>
           </div>
           <p className="text-muted-foreground text-xs">{description}</p>
@@ -112,8 +115,8 @@ function ProviderFields({
           <Checkbox
             id={enabledName}
             name={enabledName}
-            checked={isEnabled}
-            onCheckedChange={(checked) => setIsEnabled(checked === true)}
+            checked={enabled}
+            onCheckedChange={(checked) => onEnabledChange(checked === true)}
           />
           <Label htmlFor={enabledName} className="font-medium">
             {translate("enable", { provider: title })}
@@ -158,7 +161,43 @@ function ProviderFields({
 
 const BREAK_GLASS_INITIAL: BreakGlassUrlState = undefined;
 
+function initialProvider(props: SsoFormProps): ProviderKey {
+  return props.entraIdEnabled
+    ? "entra"
+    : props.googleEnabled
+      ? "google"
+      : props.oidcEnabled
+        ? "oidc"
+        : "entra";
+}
+
 export function SsoForm(props: SsoFormProps) {
+  const [selectedProvider, setSelectedProvider] = useState<ProviderKey>(() =>
+    initialProvider(props),
+  );
+  const enabledFingerprint = JSON.stringify([
+    props.entraIdEnabled,
+    props.googleEnabled,
+    props.oidcEnabled,
+  ]);
+  return (
+    <SsoFormInner
+      key={enabledFingerprint}
+      {...props}
+      selectedProvider={selectedProvider}
+      onSelectProvider={setSelectedProvider}
+    />
+  );
+}
+
+function SsoFormInner({
+  selectedProvider,
+  onSelectProvider,
+  ...props
+}: SsoFormProps & {
+  selectedProvider: ProviderKey;
+  onSelectProvider: (provider: ProviderKey) => void;
+}) {
   const translate = useTranslations("Admin.signIn.form");
   const [state, action, isPending] = useActionState(saveSsoSettings, undefined);
   useActionFeedback(state);
@@ -166,68 +205,188 @@ export function SsoForm(props: SsoFormProps) {
     generateBreakGlassUrlAction,
     BREAK_GLASS_INITIAL,
   );
+  const [enabled, setEnabled] = useState<Record<ProviderKey, boolean>>({
+    entra: props.entraIdEnabled,
+    google: props.googleEnabled,
+    oidc: props.oidcEnabled,
+  });
+
+  const providerOptions: {
+    value: ProviderKey;
+    title: string;
+    description: string;
+    icon: typeof ShieldCheck;
+  }[] = [
+    {
+      value: "entra",
+      title: translate("titles.entra"),
+      description: translate("providers.entra"),
+      icon: ShieldCheck,
+    },
+    {
+      value: "google",
+      title: translate("titles.google"),
+      description: translate("providers.google"),
+      icon: Cloud,
+    },
+    {
+      value: "oidc",
+      title: translate("titles.oidc"),
+      description: translate("providers.oidc"),
+      icon: KeyRound,
+    },
+  ];
 
   return (
     <div className="flex flex-col gap-6">
       <ActionForm action={action} className="flex flex-col gap-6">
+        <fieldset className="flex flex-col gap-3">
+          <legend className="text-sm font-medium">
+            {translate("providerLegend")}
+          </legend>
+          <div className="grid gap-3 sm:grid-cols-2 2xl:grid-cols-3">
+            {providerOptions.map((option) => {
+              const selected = selectedProvider === option.value;
+              const isEnabled = enabled[option.value];
+              const Icon = option.icon;
+              return (
+                <label
+                  key={option.value}
+                  className={cn(
+                    "flex cursor-pointer flex-col gap-2 rounded-xl border p-4 transition-colors",
+                    selected
+                      ? "border-primary bg-primary/5"
+                      : "border-border/60 hover:bg-muted/40",
+                  )}
+                >
+                  <span className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="flex min-w-0 items-center gap-2 text-sm font-semibold">
+                      <input
+                        type="radio"
+                        name="ssoProviderView"
+                        value={option.value}
+                        checked={selected}
+                        aria-label={option.title}
+                        onChange={() => onSelectProvider(option.value)}
+                        className="accent-primary size-4 shrink-0"
+                      />
+                      <Icon className="size-4 shrink-0" aria-hidden="true" />
+                      <span className="min-w-0 break-words">
+                        {option.title}
+                      </span>
+                    </span>
+                    <span className="flex shrink-0 items-center gap-1.5">
+                      <Badge
+                        className={
+                          isEnabled
+                            ? "bg-success/10 text-success-text"
+                            : "bg-muted text-muted-foreground"
+                        }
+                      >
+                        {isEnabled ? translate("on") : translate("off")}
+                      </Badge>
+                      {selected ? (
+                        <CheckCircle2
+                          className="text-primary-text size-4"
+                          aria-hidden="true"
+                        />
+                      ) : null}
+                    </span>
+                  </span>
+                  <span className="text-muted-foreground text-xs">
+                    {option.description}
+                  </span>
+                </label>
+              );
+            })}
+          </div>
+          <p className="text-muted-foreground text-xs">
+            {translate("providerHint")}
+          </p>
+        </fieldset>
+
         <div className="grid gap-4">
-          <ProviderFields
-            key={`entra-${props.entraIdEnabled}`}
-            title={translate("titles.entra")}
-            description={translate("providers.entra")}
-            enabled={props.entraIdEnabled}
-            enabledName="entraIdEnabled"
-            clientId={props.entraIdClientId}
-            clientName="entraIdClientId"
-            secretName="entraIdClientSecret"
-            secretConfigured={props.entraIdSecretConfigured}
-            callbackUrl={props.callbackUrls.entra}
-          />
-
-          <ProviderFields
-            key={`google-${props.googleEnabled}`}
-            title={translate("titles.google")}
-            description={translate("providers.google")}
-            enabled={props.googleEnabled}
-            enabledName="googleEnabled"
-            clientId={props.googleClientId}
-            clientName="googleClientId"
-            secretName="googleClientSecret"
-            secretConfigured={props.googleSecretConfigured}
-            callbackUrl={props.callbackUrls.google}
-          />
-
-          <ProviderFields
-            key={`oidc-${props.oidcEnabled}`}
-            title={translate("titles.oidc")}
-            description={translate("providers.oidc")}
-            enabled={props.oidcEnabled}
-            enabledName="oidcEnabled"
-            clientId={props.oidcClientId}
-            clientName="oidcClientId"
-            secretName="oidcClientSecret"
-            secretConfigured={props.oidcSecretConfigured}
-            callbackUrl={props.callbackUrls.oidc}
+          <div
+            hidden={selectedProvider !== "entra"}
+            className="border-border/60 rounded-xl border p-4"
           >
-            <FormField label={translate("displayName")} htmlFor="oidcName">
-              <Input
-                id="oidcName"
-                name="oidcName"
-                defaultValue={props.oidcName}
-                placeholder={translate("displayNamePlaceholder")}
-                className="w-full"
-              />
-            </FormField>
-            <FormField label={translate("issuerUrl")} htmlFor="oidcIssuer">
-              <Input
-                id="oidcIssuer"
-                name="oidcIssuer"
-                defaultValue={props.oidcIssuer}
-                placeholder={translate("issuerPlaceholder")}
-                className="w-full"
-              />
-            </FormField>
-          </ProviderFields>
+            <ProviderFields
+              key={`entra-${props.entraIdEnabled}-${props.entraIdClientId}-${props.entraIdSecretConfigured}`}
+              title={translate("titles.entra")}
+              description={translate("providers.entra")}
+              enabled={enabled.entra}
+              onEnabledChange={(next) =>
+                setEnabled((current) => ({ ...current, entra: next }))
+              }
+              enabledName="entraIdEnabled"
+              clientId={props.entraIdClientId}
+              clientName="entraIdClientId"
+              secretName="entraIdClientSecret"
+              secretConfigured={props.entraIdSecretConfigured}
+              callbackUrl={props.callbackUrls.entra}
+            />
+          </div>
+
+          <div
+            hidden={selectedProvider !== "google"}
+            className="border-border/60 rounded-xl border p-4"
+          >
+            <ProviderFields
+              key={`google-${props.googleEnabled}-${props.googleClientId}-${props.googleSecretConfigured}`}
+              title={translate("titles.google")}
+              description={translate("providers.google")}
+              enabled={enabled.google}
+              onEnabledChange={(next) =>
+                setEnabled((current) => ({ ...current, google: next }))
+              }
+              enabledName="googleEnabled"
+              clientId={props.googleClientId}
+              clientName="googleClientId"
+              secretName="googleClientSecret"
+              secretConfigured={props.googleSecretConfigured}
+              callbackUrl={props.callbackUrls.google}
+            />
+          </div>
+
+          <div
+            hidden={selectedProvider !== "oidc"}
+            className="border-border/60 rounded-xl border p-4"
+          >
+            <ProviderFields
+              key={`oidc-${props.oidcEnabled}-${props.oidcClientId}-${props.oidcSecretConfigured}-${props.oidcIssuer}-${props.oidcName}`}
+              title={translate("titles.oidc")}
+              description={translate("providers.oidc")}
+              enabled={enabled.oidc}
+              onEnabledChange={(next) =>
+                setEnabled((current) => ({ ...current, oidc: next }))
+              }
+              enabledName="oidcEnabled"
+              clientId={props.oidcClientId}
+              clientName="oidcClientId"
+              secretName="oidcClientSecret"
+              secretConfigured={props.oidcSecretConfigured}
+              callbackUrl={props.callbackUrls.oidc}
+            >
+              <FormField label={translate("displayName")} htmlFor="oidcName">
+                <Input
+                  id="oidcName"
+                  name="oidcName"
+                  defaultValue={props.oidcName}
+                  placeholder={translate("displayNamePlaceholder")}
+                  className="w-full"
+                />
+              </FormField>
+              <FormField label={translate("issuerUrl")} htmlFor="oidcIssuer">
+                <Input
+                  id="oidcIssuer"
+                  name="oidcIssuer"
+                  defaultValue={props.oidcIssuer}
+                  placeholder={translate("issuerPlaceholder")}
+                  className="w-full"
+                />
+              </FormField>
+            </ProviderFields>
+          </div>
         </div>
 
         <div className="border-border/60 flex flex-col gap-4 rounded-xl border p-4">
@@ -291,7 +450,7 @@ export function SsoForm(props: SsoFormProps) {
             </div>
           </div>
 
-          <InfoCallout tone="info" title={translate("antiLockoutTitle")}>
+          <InfoCallout tone="neutral" title={translate("antiLockoutTitle")}>
             {translate("antiLockoutBody")}
           </InfoCallout>
         </div>

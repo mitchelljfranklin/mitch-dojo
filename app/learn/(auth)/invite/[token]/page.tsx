@@ -10,6 +10,7 @@ import {
   findLearnerAccountByEmail,
   findLearnerInviteByToken,
 } from "@/lib/db/learners";
+import { isLearningEnabled } from "@/lib/settings";
 
 import { LearnAuthCard } from "../../learn-auth-card";
 import { InviteAcceptForm } from "./invite-form";
@@ -32,6 +33,8 @@ export default async function LearnerInvitePage({ params }: InvitePageProps) {
   const { token } = await params;
   const translate = await getTranslations("Learner.invite");
   const invite = await findLearnerInviteByToken(token);
+  const learningEnabled = await isLearningEnabled();
+  const loginHref = learningEnabled ? "/learn/login" : "/portal/sign-in";
 
   if (!invite) {
     return (
@@ -40,7 +43,7 @@ export default async function LearnerInvitePage({ params }: InvitePageProps) {
           {translate("invalidBody")}
         </p>
         <Button asChild size="sm" className="mt-4 w-fit">
-          <Link href="/learn/login">
+          <Link href={loginHref}>
             <LogIn className="size-4" aria-hidden="true" />
             {translate("goToLogin")}
           </Link>
@@ -54,7 +57,7 @@ export default async function LearnerInvitePage({ params }: InvitePageProps) {
       <LearnAuthCard title={translate("usedTitle")}>
         <p className="text-muted-foreground text-sm">{translate("usedBody")}</p>
         <Button asChild size="sm" className="mt-4 w-fit">
-          <Link href="/learn/login">
+          <Link href={loginHref}>
             <LogIn className="size-4" aria-hidden="true" />
             {translate("goToLogin")}
           </Link>
@@ -110,7 +113,7 @@ export default async function LearnerInvitePage({ params }: InvitePageProps) {
             {translate("accountExists")}
           </p>
           <Button asChild size="sm" className="w-fit">
-            <Link href={`/learn/login?next=${encodeURIComponent(next)}`}>
+            <Link href={`${loginHref}?next=${encodeURIComponent(next)}`}>
               <LogIn className="size-4" aria-hidden="true" />
               {translate("signInToAccept")}
             </Link>

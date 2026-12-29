@@ -25,6 +25,7 @@ const mocks = vi.hoisted(() => {
     getTranslations: vi.fn(async () => (key: string) => key),
     logAudit: vi.fn(),
     hasLearningSchedulePage: vi.fn(),
+    isLearningEnabled: vi.fn(),
     prisma: {
       $transaction: vi.fn(),
       learningPage: {
@@ -32,6 +33,7 @@ const mocks = vi.hoisted(() => {
         findFirst: vi.fn(),
         findMany: vi.fn(),
         update: vi.fn(),
+        delete: vi.fn(),
       },
       learningPageRevision: { findFirst: vi.fn() },
       learningPageRule: {
@@ -89,14 +91,23 @@ vi.mock("@/lib/db/learning", () => ({
   hasLearningSchedulePage: mocks.hasLearningSchedulePage,
   getLearningMenu: mocks.getLearningMenu,
 }));
+vi.mock("@/lib/settings", () => ({
+  isLearningEnabled: mocks.isLearningEnabled,
+}));
 vi.mock("next/headers", () => ({ cookies: mocks.cookies }));
 vi.mock("next/navigation", () => ({ redirect: vi.fn() }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 
 const {
+  cleanupLearningAssetsAction,
   createLearningPageAction,
+  deleteLearningPageAction,
+  moveLearningPageAction,
+  publishLearningPageAction,
   recordLearningPageVisitAction,
   restoreLearningPageRevisionAction,
+  setLearningHomePageAction,
+  unpublishLearningPageAction,
   updateLearningPageAction,
 } = await import("./learning");
 
@@ -146,6 +157,7 @@ beforeEach(() => {
   mocks.prisma.learningPage.findFirst.mockResolvedValue(null);
   mocks.prisma.learningPage.findMany.mockResolvedValue([]);
   mocks.hasLearningSchedulePage.mockResolvedValue(false);
+  mocks.isLearningEnabled.mockResolvedValue(true);
   mocks.getLearningContext.mockResolvedValue({
     accountId: "account-1",
     email: "learner@example.test",
@@ -212,7 +224,7 @@ describe("restoreLearningPageRevisionAction", () => {
       "UPDATE_LEARNING_PAGE",
       "LearningPage",
       "page-1",
-      { restoredFromRevision: 1 },
+      { restoredFromRevision: 1, title: "White Belt" },
     );
   });
 
@@ -306,13 +318,14 @@ describe("restoreLearningPageRevisionAction", () => {
     ).toEqual({ error: "errors.notFound" });
   });
 
-  it("rejects a restore that would exceed the three-level tree depth", async () => {
+  it("rejects a restore that would exceed the four-level tree depth", async () => {
     mocks.prisma.learningPage.findMany.mockImplementation(
       async (args: { where?: { parentId?: { in?: string[] } } }) => {
         const parent = args.where?.parentId?.in?.[0];
         if (parent === "page-1") return [{ id: "child-1" }];
         if (parent === "child-1") return [{ id: "child-2" }];
         if (parent === "child-2") return [{ id: "child-3" }];
+        if (parent === "child-3") return [{ id: "child-4" }];
         return [];
       },
     );
@@ -323,6 +336,35 @@ describe("restoreLearningPageRevisionAction", () => {
       ),
     ).toEqual({ error: "errors.depth" });
     expect(mocks.prisma.$transaction).not.toHaveBeenCalled();
+  });
+
+  it("allows restoring a page at the fourth tree level", async () => {
+    mocks.prisma.learningPageRevision.findFirst.mockResolvedValue({
+      revision: 1,
+      snapshot: { ...SNAPSHOT, parentId: "parent-3" },
+    });
+    mocks.prisma.learningPage.findUnique.mockImplementation(
+      async (args: { where: { id?: string; slug?: string } }) => {
+        if (args.where.slug) return null;
+        if (args.where.id === "parent-3") {
+          return { id: "parent-3", parentId: "parent-2", kind: "GROUP" };
+        }
+        if (args.where.id === "parent-2") {
+          return { id: "parent-2", parentId: "parent-1", kind: "GROUP" };
+        }
+        if (args.where.id === "parent-1") {
+          return { id: "parent-1", parentId: null, kind: "GROUP" };
+        }
+        return { id: "page-1", status: "DRAFT", _count: { children: 0 } };
+      },
+    );
+    expect(
+      await restoreLearningPageRevisionAction(
+        undefined,
+        form({ pageId: "page-1", revisionId: "rev-1" }),
+      ),
+    ).toEqual({ ok: true, message: "restored" });
+    expect(mocks.prisma.$transaction).toHaveBeenCalled();
   });
 
   it("rejects reserved or taken slugs from a snapshot", async () => {
@@ -557,7 +599,71 @@ describe("updateLearningPageAction", () => {
   });
 });
 
+describe("learning content disabled guards", () => {
+  it("blocks update, restore, publish, unpublish, cleanup, delete, home, move and visit actions", async () => {
+    mocks.isLearningEnabled.mockResolvedValue(false);
+    const pageForm = form({ pageId: "page-1" });
+    expect(await updateLearningPageAction(undefined, pageForm)).toEqual({
+      error: "errors.learningDisabled",
+    });
+    expect(
+      await restoreLearningPageRevisionAction(
+        undefined,
+        form({ pageId: "page-1", revisionId: "rev-1" }),
+      ),
+    ).toEqual({ error: "errors.learningDisabled" });
+    expect(await publishLearningPageAction(undefined, pageForm)).toEqual({
+      error: "errors.learningDisabled",
+    });
+    expect(await unpublishLearningPageAction(undefined, pageForm)).toEqual({
+      error: "errors.learningDisabled",
+    });
+    expect(await cleanupLearningAssetsAction(undefined, pageForm)).toEqual({
+      error: "errors.learningDisabled",
+    });
+    expect(await deleteLearningPageAction(undefined, pageForm)).toEqual({
+      error: "errors.learningDisabled",
+    });
+    await setLearningHomePageAction(pageForm);
+    await moveLearningPageAction(form({ pageId: "page-1", direction: "up" }));
+    await recordLearningPageVisitAction("page-1");
+    expect(mocks.prisma.$transaction).not.toHaveBeenCalled();
+  });
+});
+
+describe("deleteLearningPageAction", () => {
+  it("records the page title snapshot for audit after deletion", async () => {
+    mocks.prisma.learningPage.findUnique.mockResolvedValueOnce({
+      id: "page-1",
+      title: "White Belt",
+      _count: { children: 0 },
+      assets: [],
+    });
+    await deleteLearningPageAction(undefined, form({ pageId: "page-1" }));
+    expect(mocks.prisma.learningPage.delete).toHaveBeenCalledWith({
+      where: { id: "page-1" },
+    });
+    expect(mocks.logAudit).toHaveBeenCalledWith(
+      "staff-1",
+      "DELETE_LEARNING_PAGE",
+      "LearningPage",
+      "page-1",
+      { title: "White Belt" },
+    );
+  });
+});
+
 describe("createLearningPageAction", () => {
+  it("refuses all page mutations while learning content is disabled", async () => {
+    mocks.isLearningEnabled.mockResolvedValue(false);
+    const result = await createLearningPageAction(
+      undefined,
+      form({ title: "Hidden page", kind: "CONTENT", parentId: "" }),
+    );
+    expect(result).toEqual({ error: "errors.learningDisabled" });
+    expect(mocks.prisma.$transaction).not.toHaveBeenCalled();
+  });
+
   it("refuses a second schedule page on the server", async () => {
     mocks.hasLearningSchedulePage.mockResolvedValue(true);
     const result = await createLearningPageAction(

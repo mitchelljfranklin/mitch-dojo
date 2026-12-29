@@ -4,6 +4,7 @@ const mocks = vi.hoisted(() => ({
   cookies: vi.fn(),
   redirect: vi.fn(),
   signOut: vi.fn(),
+  isLearningEnabled: vi.fn(async () => true),
 }));
 
 vi.mock("next/headers", () => ({
@@ -20,7 +21,10 @@ vi.mock("@/lib/learner-auth", () => ({
 }));
 vi.mock("@/lib/client-ip", () => ({ getClientIp: vi.fn() }));
 vi.mock("@/lib/rate-limit", () => ({ rateLimit: vi.fn() }));
-vi.mock("@/lib/settings", () => ({ getSsoSettings: vi.fn() }));
+vi.mock("@/lib/settings", () => ({
+  getSsoSettings: vi.fn(),
+  isLearningEnabled: mocks.isLearningEnabled,
+}));
 vi.mock("@/lib/db/audit", () => ({
   logSystemAudit: vi.fn(),
   AUDIT_ACTIONS: {},
@@ -52,6 +56,7 @@ const { portalSignOutAction } = await import("../../app/portal/sign-out");
 beforeEach(() => {
   vi.clearAllMocks();
   mocks.signOut.mockResolvedValue(undefined);
+  mocks.isLearningEnabled.mockResolvedValue(true);
 });
 
 describe("sign-out actions clear the learner resume cookie", () => {
@@ -67,6 +72,17 @@ describe("sign-out actions clear the learner resume cookie", () => {
     });
     expect(mocks.redirect).toHaveBeenCalledWith(
       "/learn/login?next=%2Flearn%2Fwhite-belt",
+    );
+  });
+
+  it("redirects to the standalone portal sign-in when learning content is off", async () => {
+    mocks.isLearningEnabled.mockResolvedValue(false);
+    mocks.cookies.mockResolvedValue({ set: vi.fn(), delete: vi.fn() });
+    const next = new FormData();
+    next.set("next", "/learn/account");
+    await learnerSignOutAction(next);
+    expect(mocks.redirect).toHaveBeenCalledWith(
+      "/portal/sign-in?next=%2Flearn%2Faccount",
     );
   });
 

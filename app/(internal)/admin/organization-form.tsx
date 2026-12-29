@@ -8,6 +8,7 @@ import { useLocale, useTranslations } from "next-intl";
 import {
   Building2,
   ChevronRight,
+  GraduationCap,
   MapPin,
   Palette,
   RotateCcw,
@@ -16,7 +17,9 @@ import {
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { FormField } from "@/components/ui/form-field";
 import { SectionCard } from "@/components/section-card";
@@ -39,6 +42,7 @@ type OrganizationFormProps = {
   defaultLocale: Locale;
   bookingHeadline: string;
   bookingDescription: string;
+  learningEnabled: boolean;
   canManageAppearance: boolean;
   canManageLocations: boolean;
 };
@@ -53,6 +57,7 @@ export function OrganizationForm(props: OrganizationFormProps) {
     props.defaultLocale,
     props.bookingHeadline,
     props.bookingDescription,
+    props.learningEnabled,
     props.canManageAppearance,
     props.canManageLocations,
   ]);
@@ -66,6 +71,7 @@ function OrganizationFormInner({
   defaultLocale,
   bookingHeadline,
   bookingDescription,
+  learningEnabled,
   canManageAppearance,
   canManageLocations,
 }: OrganizationFormProps) {
@@ -78,6 +84,7 @@ function OrganizationFormInner({
     defaultLocale,
     bookingHeadline,
     bookingDescription,
+    learningEnabled,
   };
   const [values, setValues] = useState<OrganizationFormValues>(saved);
   const [state, formAction, isPending] = useActionState(
@@ -240,6 +247,32 @@ function OrganizationFormInner({
                 }
               />
             </FormField>
+          </div>
+        </SettingsSection>
+
+        <SettingsSection
+          icon={GraduationCap}
+          title={translate("learning.title")}
+          description={translate("learning.description")}
+        >
+          <input type="hidden" name="learningEnabledPresent" value="1" />
+          <div className="flex items-start gap-3">
+            <Checkbox
+              id="org-learning-enabled"
+              name="learningEnabled"
+              checked={values.learningEnabled}
+              onCheckedChange={(checked) =>
+                setField("learningEnabled", checked === true)
+              }
+            />
+            <div className="grid gap-1">
+              <Label htmlFor="org-learning-enabled">
+                {translate("learning.enable")}
+              </Label>
+              <p className="text-muted-foreground text-xs">
+                {translate("learning.hint")}
+              </p>
+            </div>
           </div>
         </SettingsSection>
       </div>

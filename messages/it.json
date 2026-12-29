@@ -120,12 +120,12 @@
     "reference": "Riferimento errore: {digest}"
   },
   "Email": {
-    "learnerInviteSubject": "Configura il tuo account didattico {appName}",
-    "learnerInviteBody": "Ciao {name},\n\nIl tuo dojo ti ha invitato al portale didattico per {scope}. Crea qui il tuo account:\n\n{inviteUrl}\n\nQuesto link scade tra {days, plural, one {# giorno} other {# giorni}}. Se non aspettavi questa email, puoi ignorarla.\n\n- {appName}",
+    "learnerInviteSubject": "Imposta il tuo {appName} conto membro",
+    "learnerInviteBody": "CIAO {name},\n\nIl tuo dojo ti ha invitato al portale membri per {scope}. Crea il tuo account qui:\n\n{inviteUrl}\n\nQuesto collegamento scade tra {days, plural, one {# giorno} other {# giorni}}. Se non te lo aspettavi, puoi ignorare questa email.\n\n- {appName}",
     "learnerMagicLinkSubject": "Il tuo link di accesso a {appName}",
-    "learnerMagicLinkBody": "Ecco il tuo link di accesso monouso al portale didattico:\n\n{signInUrl}\n\nScade tra {minutes} minuti. Se non lo hai richiesto, puoi ignorare questa email.\n\n- {appName}",
-    "learnerPasswordResetSubject": "Reimposta la tua password per {appName}",
-    "learnerPasswordResetBody": "È stata richiesta la reimpostazione della password per il tuo account del portale didattico.\n\nReimpostala qui:\n\n{resetUrl}\n\nQuesto link scade tra {minutes} minuti. Se non lo hai richiesto, puoi ignorare questa email.\n\n- {appName}",
+    "learnerMagicLinkBody": "Ecco il link di accesso una tantum al portale membri:\n\n{signInUrl}\n\nScade tra {minutes} minuti. Se non l'hai richiesto, puoi ignorare questa email.\n\n- {appName}",
+    "learnerPasswordResetSubject": "Ripristina il tuo {appName} password",
+    "learnerPasswordResetBody": "È stata richiesta una reimpostazione della password per il tuo account del portale membri.\n\nReimpostalo qui:\n\n{resetUrl}\n\nQuesto collegamento scade tra {minutes} minuti. Se non l'hai richiesto, puoi ignorare questa email.\n\n- {appName}",
     "footer": "Questa email è stata inviata dal tuo dojo. Se il pulsante non funziona, copia e incolla il collegamento nel tuo browser.",
     "smtpNotConfigured": "SMTP non è configurato.",
     "unknownError": "errore sconosciuto",
@@ -701,7 +701,7 @@
       "portalLinkActive": "Inviato · scade {date}",
       "portalLinkExpired": "L'ultimo collegamento è scaduto {date}",
       "portalNotSent": "Nessun collegamento al portale ancora inviato",
-      "learningAccountLabel": "Conto di apprendimento",
+      "learningAccountLabel": "Conto membro",
       "learningAccountLinked": "Collegato",
       "learningInvitePending": "Invito in sospeso",
       "learningAccountNone": "Nessun conto"
@@ -3844,14 +3844,14 @@
         "ADD_GRADING_CANDIDATE": "Studente aggiunto alla valutazione",
         "SEND_PAYMENT_REMINDER": "Promemoria di pagamento inviato",
         "QUEUE_CAMPAIGN": "Bozza campagna messa in coda",
-        "SEND_LEARNER_INVITE": "Invito al portale didattico inviato",
-        "REVOKE_LEARNER_INVITE": "Invito al portale didattico revocato",
-        "ACCEPT_LEARNER_INVITE": "Invito al portale didattico accettato",
-        "DISABLE_LEARNER_ACCOUNT": "Account didattico disattivato",
-        "ENABLE_LEARNER_ACCOUNT": "Account didattico attivato",
-        "DELETE_LEARNER_ACCOUNT": "Account didattico eliminato",
-        "CHANGE_LEARNER_PASSWORD": "Password didattica modificata",
-        "RESET_LEARNER_PASSWORD": "Password didattica reimpostata",
+        "SEND_LEARNER_INVITE": "Invito al portale inviato",
+        "REVOKE_LEARNER_INVITE": "Invito al portale revocato",
+        "ACCEPT_LEARNER_INVITE": "Invito al portale accettato",
+        "DISABLE_LEARNER_ACCOUNT": "Account membro disabilitato",
+        "ENABLE_LEARNER_ACCOUNT": "Account membro abilitato",
+        "DELETE_LEARNER_ACCOUNT": "Account membro eliminato",
+        "CHANGE_LEARNER_PASSWORD": "Password membro modificata",
+        "RESET_LEARNER_PASSWORD": "Reimposta la password del membro",
         "CREATE_LEARNING_PAGE": "Pagina didattica creata",
         "UPDATE_LEARNING_PAGE": "Pagina didattica aggiornata",
         "PUBLISH_LEARNING_PAGE": "Pagina didattica pubblicata",
@@ -3921,7 +3921,9 @@
         "provisioningTitle": "Fornitura e accesso",
         "provisioningDescription": "Controlla chi può accedere e cosa ricevono i nuovi utenti SSO.",
         "antiLockoutTitle": "Protezione antibloccaggio",
-        "antiLockoutBody": "La disabilitazione dell'accesso locale viene ignorata mentre nessun provider SSO è completamente configurato (abilitato con un ID client e un segreto archiviato) e il salvataggio della modalità solo SSO senza un provider pronto viene rifiutato. Un URL break-glass valido ripristina sempre il modulo di accesso locale per 24 ore."
+        "antiLockoutBody": "La disabilitazione dell'accesso locale viene ignorata mentre nessun provider SSO è completamente configurato (abilitato con un ID client e un segreto archiviato) e il salvataggio della modalità solo SSO senza un provider pronto viene rifiutato. Un URL break-glass valido ripristina sempre il modulo di accesso locale per 24 ore.",
+        "providerLegend": "Fornitore di accesso singolo",
+        "providerHint": "Scegli un provider per configurarlo. È possibile abilitare più provider contemporaneamente; vengono visualizzate solo le impostazioni del provider selezionato."
       },
       "sessions": {
         "loginRateLimit": "Limite di velocità di accesso (al minuto)",
@@ -4036,6 +4038,12 @@
         "supportingCopy": "Testo di supporto",
         "supportingCopyHint": "Fino a 300 caratteri; appare sotto il titolo.",
         "defaultHeadline": "Prenota una lezione di prova gratuita"
+      },
+      "learning": {
+        "title": "Contenuti di apprendimento",
+        "description": "Pagine del curriculum facoltative classificate nel portale di apprendimento.",
+        "enable": "Abilita contenuto didattico",
+        "hint": "Quando disattivato, Amministrazione → Apprendimento e il curriculum dello studente sono nascosti. Gli account del portale membri, gli inviti, i collegamenti magici e l'accesso tramite password continuano a funzionare."
       }
     },
     "appearance": {
@@ -4086,7 +4094,7 @@
         "wide": "Ampio",
         "constrainedHint": "Pagine di lettura e moduli; /learn è bloccato a 72rem",
         "wideHint": "96rem per elenchi e spazi di dettaglio",
-        "fullHint": "Dashboard e analisi usano sempre tutta la larghezza",
+        "fullHint": "Dashboard, analisi e amministrazione utilizzano sempre la larghezza intera",
         "selected": "Selezionato",
         "radiusSlider": "Dispositivo di scorrimento del raggio del bordo"
       },
@@ -4137,7 +4145,9 @@
         "setting": "Moduli, Profilo",
         "settingValue": "Usa l'impostazione",
         "learning": "Portale di apprendimento (/learn)",
-        "learningValue": "Bloccato su ristretto"
+        "learningValue": "Bloccato su ristretto",
+        "admin": "Area di lavoro di amministrazione (/admin)",
+        "adminValue": "Sempre completa"
       },
       "openStyleGuide": "Apri guida di stile dal vivo",
       "unsaved": "Modifiche non salvate",
@@ -4347,7 +4357,7 @@
         "learning:view": "Visualizza le pagine didattiche e l'anteprima",
         "learning:author": "Crea e modifica le pagine didattiche in bozza",
         "learning:manage": "Pubblica e gestisci le pagine didattiche",
-        "learning:invite": "Invita i membri al portale didattico",
+        "learning:invite": "Invita membri al portale membri",
         "students:view": "Visualizza gli studenti",
         "students:create": "Creare studenti",
         "students:edit": "Modifica studenti",
@@ -5033,7 +5043,7 @@
       "notFound": "Pagina non trovata.",
       "publishedLocked": "Le pagine pubblicate possono essere modificate solo da un amministratore.",
       "cycle": "Scegli una pagina superiore che non crei un ciclo.",
-      "depth": "L'albero delle pagine supporta tre livelli.",
+      "depth": "L'albero delle pagine supporta quattro livelli.",
       "slugTaken": "Quello slug URL è già in uso.",
       "slugReserved": "Quell'URL è riservato dal portale didattico. Scegli un altro slug.",
       "belt": "Scegli un grado della disciplina selezionata.",
@@ -5043,7 +5053,8 @@
       "scheduleExists": "Esiste già una pagina orario. Modifica quella esistente.",
       "video": "Usa un link YouTube non elencato o un ID video (i video ospitati autonomamente non sono supportati).",
       "hasChildren": "Sposta o elimina prima le pagine figlie.",
-      "missingParent": "Scegli una pagina principale esistente."
+      "missingParent": "Scegli una pagina principale esistente.",
+      "learningDisabled": "I contenuti didattici sono disattivati ​​nelle Impostazioni generali."
     },
     "backToEditor": "Torna all'editor",
     "health": {
@@ -5053,7 +5064,7 @@
       "issues": {
         "publishedUnderDraft": "Pubblicata sotto una pagina superiore in bozza",
         "emptyGroup": "Gruppo pubblicato vuoto",
-        "depth": "Più profondo di tre livelli",
+        "depth": "Più profondo di quattro livelli",
         "duplicateSchedule": "Più di una pagina orario",
         "homeMissing": "Nessuna pagina iniziale selezionata",
         "homeUnpublished": "La pagina iniziale non è pubblicata",
@@ -5075,7 +5086,7 @@
       "guidance": {
         "publishedUnderDraft": "Pubblica la pagina principale o sposta questa pagina sotto una pagina principale pubblicata.",
         "emptyGroup": "Aggiungi una pagina secondaria a questo gruppo o annulla la pubblicazione del gruppo finché non avrà contenuti.",
-        "depth": "Sposta la pagina verso l'alto in modo che l'albero rimanga entro tre livelli.",
+        "depth": "Sposta la pagina verso l'alto in modo che l'albero rimanga entro quattro livelli.",
         "duplicateSchedule": "Conserva una pagina di pianificazione e modifica o rimuovi le altre.",
         "homeMissing": "Pubblica una pagina di contenuto, quindi utilizza Imposta home in modo che gli studenti arrivino a una home page.",
         "homeUnpublished": "Pubblica la home page o imposta una pagina di contenuto pubblicato come home.",
@@ -5157,8 +5168,8 @@
         "homePage": "Scegli una pagina pubblicata da aprire in /learn.",
         "schedulePage": "Facoltativo: fornisce agli studenti il ​​loro orario settimanale e le prossime lezioni.",
         "studentLinks": "Il programma e le regole del grado utilizzano le discipline, le cinture e le posizioni dello studente.",
-        "smtp": "Gli inviti degli studenti e i collegamenti di accesso richiedono le impostazioni e-mail SMTP.",
-        "firstLearner": "Apri la scheda Studenti o il record di uno studente e invia un invito al portale di apprendimento."
+        "smtp": "Gli inviti al portale e i collegamenti di accesso richiedono le impostazioni di posta elettronica SMTP.",
+        "firstLearner": "Apri la scheda Studenti o il record di uno studente e invia un invito al portale."
       }
     },
     "tabs": {
@@ -5169,7 +5180,7 @@
     "learners": {
       "metaTitle": "Admin - Apprendimento degli studenti",
       "title": "Studenti",
-      "description": "Controlla gli account didattici, gli inviti in sospeso e l'accesso per gli studenti attivi e di prova.",
+      "description": "Controlla gli account dei membri, gli inviti in sospeso e l'accesso per gli studenti attivi e di prova.",
       "listTitle": "Accesso degli studenti",
       "listDescription": "Mostrare {shown} Di {total} studenti attivi o in prova.",
       "searchLabel": "Ricerca",
@@ -5185,7 +5196,7 @@
       },
       "clearFilters": "Cancella filtri",
       "emptyTitle": "Nessuno studente attivo o in prova ancora",
-      "emptyDescription": "Aggiungi prima uno studente, quindi invitalo al portale di apprendimento.",
+      "emptyDescription": "Aggiungi prima uno studente, quindi invitalo al portale.",
       "filteredEmpty": "Nessuno studente corrisponde a questi filtri.",
       "noAccess": "Nessun account o invito",
       "noEmail": "Nessuna e-mail registrata"
@@ -5206,7 +5217,13 @@
       "restoreConfirm": "Ripristina versione",
       "restored": "Versione restaurata {revision}.",
       "restoreAria": "Ripristina versione {revision}"
-    }
+    },
+    "edit": "Modifica",
+    "view": "Visualizza",
+    "expand": "Espandi",
+    "collapse": "Comprimi",
+    "expandAll": "Espandi tutto",
+    "collapseAll": "Comprimi tutto"
   },
   "LearningUI": {
     "nav": {
@@ -5329,10 +5346,10 @@
       "modeMagic": "Inviami invece tramite e-mail un collegamento di accesso",
       "magicPurpose": "Non è necessaria alcuna password: ti invieremo via email un collegamento di accesso monouso all'indirizzo invitato dal tuo dojo.",
       "magicNote": "Il collegamento scade tra 15 minuti. Se non è arrivato, controlla la cartella spam o posta indesiderata.",
-      "inviteNote": "Nuovo studente? Apri il collegamento di invito dall'e-mail del tuo dojo per creare la tua password."
+      "inviteNote": "Nuovo membro? Apri il collegamento di invito dall'e-mail del tuo dojo per creare la tua password."
     },
     "invite": {
-      "title": "Entra nel portale didattico",
+      "title": "Unisciti al portale membri",
       "joinTitle": "Iscrizione per {scope}",
       "joinSubtitle": "Questo invito è per {email}.",
       "yourFamily": "la tua famiglia",
@@ -5351,7 +5368,7 @@
       "confirmPassword": "Conferma password",
       "passwordHint": "Almeno 12 caratteri.",
       "accepting": "Iscrizione...",
-      "accept": "Entra nel portale didattico",
+      "accept": "Unisciti al portale membri",
       "link": "Aggiungi al mio account",
       "expired": "Questo link di invito non è valido o è scaduto.",
       "failed": "Impossibile accettare l'invito. Riprova.",
@@ -5360,7 +5377,7 @@
     },
     "magic": {
       "title": "Link di accesso",
-      "subtitle": "Completa l'accesso al portale didattico.",
+      "subtitle": "Completa l'accesso al tuo account.",
       "invalid": "Quel link di accesso non è valido o è scaduto.",
       "back": "Torna all'accesso",
       "hint": "Fai clic qui sotto per completare l'accesso.",
@@ -5392,7 +5409,7 @@
     },
     "account": {
       "title": "Il tuo account",
-      "subtitle": "Gestisci l'accesso al portale didattico e i membri collegati.",
+      "subtitle": "Gestisci l'accesso al portale e i membri collegati.",
       "profileTitle": "Profilo",
       "email": "E-mail",
       "name": "Nome",
@@ -5425,7 +5442,7 @@
     }
   },
   "LearningInvite": {
-    "send": "Invita alla didattica",
+    "send": "Invito al portale",
     "sending": "Invio...",
     "sent": "Invito inviato a {email}.",
     "missingScope": "Scegli uno studente o un nucleo familiare.",
@@ -5433,9 +5450,9 @@
     "missingInvite": "Invito non trovato.",
     "revokeFailed": "Impossibile revocare l'invito.",
     "revoked": "Invito revocato.",
-    "statusTitle": "Portale didattico",
+    "statusTitle": "Account del portale membri",
     "statusSubtitle": "Account e inviti in attesa per questo membro.",
-    "noAccounts": "Nessun account didattico.",
+    "noAccounts": "Nessun account del portale membri ancora.",
     "pending": "Invito in attesa per {email}",
     "expires": "scade il {date}",
     "revoke": "Revoca",
@@ -5447,13 +5464,13 @@
     "enableAccount": "Attiva accesso",
     "saving": "Salvataggio...",
     "missingAccount": "Account non trovato.",
-    "accountDisabled": "Accesso alla didattica disattivato per {email}.",
-    "accountEnabled": "Accesso alla didattica attivato per {email}.",
+    "accountDisabled": "Accesso al portale disabilitato per {email}.",
+    "accountEnabled": "Accesso al portale abilitato per {email}.",
     "deleteAccount": "Elimina account",
-    "deleteAccountTitle": "Eliminare l'account didattico?",
-    "deleteAccountDescription": "Elimina definitivamente l'account didattico di {email}, inclusi collegamenti e link di accesso. L'operazione non può essere annullata.",
-    "accountDeleted": "Account didattico di {email} eliminato.",
-    "sheetTitle": "Invito all'apprendimento",
+    "deleteAccountTitle": "Eliminare l'account membro?",
+    "deleteAccountDescription": "Ciò elimina permanentemente l'account membro per {email}, inclusi i relativi collegamenti e collegamenti di accesso. Non è possibile annullarlo.",
+    "accountDeleted": "Conto membro per {email} cancellato.",
+    "sheetTitle": "Invito al portale",
     "sheetDescription": "Scegli chi dovrà ricevere l'invito, quindi invialo o copia il link dell'invito.",
     "scopeLabel": "Invitante",
     "recipient": "Invia invito a",
@@ -5670,6 +5687,8 @@
       "primaryDojo": "Dojo primario",
       "notSet": "Non impostato",
       "note": "Contatta il dojo per cambiare identità, disciplina o dettagli medici."
-    }
+    },
+    "signInTitle": "Accedi al portale membri",
+    "signInDescription": "Utilizza l'e-mail e la password del tuo account membro o un'opzione di accesso di seguito. Gli account del personale accedono al login principale."
   }
 }

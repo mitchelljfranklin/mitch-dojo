@@ -19,6 +19,7 @@ import { LearningHeaderSaveButton } from "@/components/learning/learning-header-
 import { setLearningHomePageAction } from "@/lib/actions/learning";
 import { hasPermission, PERMISSIONS } from "@/lib/permissions";
 import { requirePermission } from "@/lib/auth";
+import { isLearningEnabled } from "@/lib/settings";
 import {
   getAdminLearningPage,
   hasLearningSchedulePage,
@@ -51,6 +52,7 @@ export async function generateMetadata({
 
 export default async function AdminLearningEditorPage({ params }: PageProps) {
   const user = await requirePermission(PERMISSIONS.LEARNING_VIEW);
+  if (!(await isLearningEnabled())) notFound();
   const { pageId } = await params;
   const translate = await getTranslations("AdminLearning");
   const page = await getAdminLearningPage(pageId);
@@ -170,7 +172,7 @@ export default async function AdminLearningEditorPage({ params }: PageProps) {
         />
 
         <LearningPageEditor
-          key={page.updatedAt.toISOString()}
+          key={page.id}
           page={page}
           disciplines={disciplines}
           parents={parents.filter(

@@ -13,6 +13,14 @@ describe("organizationSettingsSchema", () => {
     expect(organizationSettingsSchema.parse({}).defaultLocale).toBe("en");
   });
 
+  it("defaults learning content enabled and accepts disabled", () => {
+    expect(organizationSettingsSchema.parse({}).learningEnabled).toBe(true);
+    expect(
+      organizationSettingsSchema.parse({ learningEnabled: false })
+        .learningEnabled,
+    ).toBe(false);
+  });
+
   it("accepts a supported language", () => {
     expect(
       organizationSettingsSchema.parse({ defaultLocale: "es" }).defaultLocale,

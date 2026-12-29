@@ -7,6 +7,8 @@ import { InfoCallout } from "@/components/info-callout";
 import { Button } from "@/components/ui/button";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { learnerMagicSignInAction } from "@/lib/actions/learner-auth";
+import { isLearningEnabled } from "@/lib/settings";
+import { firstQueryParam } from "@/lib/query-params";
 
 import { LearnAuthCard } from "../../learn-auth-card";
 
@@ -21,7 +23,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 type MagicPageProps = {
-  searchParams: Promise<Record<string, string | undefined>>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
 
 export default async function LearnerMagicLinkPage({
@@ -29,7 +31,10 @@ export default async function LearnerMagicLinkPage({
 }: MagicPageProps) {
   const query = await searchParams;
   const translate = await getTranslations("Learner.magic");
-  const token = query.token ?? "";
+  const token = firstQueryParam(query.token);
+  const next = firstQueryParam(query.next);
+  const learningEnabled = await isLearningEnabled();
+  const loginHref = learningEnabled ? "/learn/login" : "/portal/sign-in";
 
   return (
     <LearnAuthCard
@@ -42,7 +47,7 @@ export default async function LearnerMagicLinkPage({
             <InfoCallout tone="warning">{translate("invalid")}</InfoCallout>
           </div>
           <Button asChild size="sm" variant="outline" className="w-fit">
-            <Link href="/learn/login">
+            <Link href={loginHref}>
               <LogIn className="size-4" aria-hidden="true" />
               {translate("back")}
             </Link>
@@ -51,7 +56,11 @@ export default async function LearnerMagicLinkPage({
       ) : (
         <form action={learnerMagicSignInAction} className="flex flex-col gap-3">
           <input type="hidden" name="token" value={token} />
-          <input type="hidden" name="next" value={query.next ?? "/learn"} />
+          <input
+            type="hidden"
+            name="next"
+            value={next || (learningEnabled ? "/learn" : "/portal")}
+          />
           <InfoCallout tone="info">{translate("hint")}</InfoCallout>
           <SubmitButton
             className="w-fit"

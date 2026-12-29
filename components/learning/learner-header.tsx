@@ -6,6 +6,7 @@ import { BookOpen, ExternalLink, LogOut, UserRound } from "lucide-react";
 import { BrandMark } from "@/components/brand-mark";
 import { LocaleSwitcher } from "@/components/locale-switcher";
 import { Button } from "@/components/ui/button";
+import { isLearningEnabled } from "@/lib/settings";
 
 export type LearnerHeaderSection = "learning" | "portal" | "account";
 
@@ -29,14 +30,19 @@ export async function LearnerHeader({
   const translatePortal = await getTranslations("Portal");
   const translateAccount = await getTranslations("Learner.account");
   const translateCommon = await getTranslations("Common");
+  const learningEnabled = await isLearningEnabled();
 
   const navItems = [
-    {
-      key: "learning" as const,
-      href: "/learn",
-      label: translatePortal("openLearning"),
-      icon: BookOpen,
-    },
+    ...(learningEnabled
+      ? [
+          {
+            key: "learning" as const,
+            href: "/learn",
+            label: translatePortal("openLearning"),
+            icon: BookOpen,
+          },
+        ]
+      : []),
     {
       key: "portal" as const,
       href: "/portal",
@@ -55,7 +61,7 @@ export async function LearnerHeader({
     <header className="border-b">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 p-4">
         <Link
-          href="/learn"
+          href={learningEnabled ? "/learn" : "/portal"}
           className="focus-visible:ring-ring/50 shrink-0 rounded-sm outline-none focus-visible:ring-2"
         >
           <BrandMark />

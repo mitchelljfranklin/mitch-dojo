@@ -57,7 +57,7 @@ test.describe("learner authentication", () => {
       ).toBeVisible();
 
       await page.goto(`/students/${student.id}`);
-      await expect(page.getByText("Learning portal")).toBeVisible();
+      await expect(page.getByText("Member portal accounts")).toBeVisible();
       await expect(
         page.getByText(`Invite pending for ${staffEmail}`),
       ).toBeVisible();
@@ -146,12 +146,12 @@ test.describe("learner authentication", () => {
         `/admin/learning/learners?q=${encodeURIComponent(`Sheet Kid ${suffix}`)}&access=none`,
       );
       await page
-        .getByRole("button", { name: "Invite to learning" })
+        .getByRole("button", { name: "Invite to portal" })
         .first()
         .click();
       const sheet = page.getByRole("dialog");
       await expect(
-        sheet.getByRole("heading", { name: "Invite to learning" }),
+        sheet.getByRole("heading", { name: "Invite to portal" }),
       ).toBeVisible();
       await expect(sheet.getByText("Email is not configured")).toBeVisible();
       await sheet.getByLabel("Send invite to").selectOption("student");
@@ -222,7 +222,7 @@ test.describe("learner authentication", () => {
       await page.getByLabel("Your name").fill("E2E Learner");
       await page.getByLabel("Password", { exact: true }).fill(password);
       await page.getByLabel("Confirm password").fill(password);
-      await page.getByRole("button", { name: "Join learning portal" }).click();
+      await page.getByRole("button", { name: "Join member portal" }).click();
       await page.waitForURL("**/learn");
       const learnerHeader = page.getByRole("banner");
       await expect(

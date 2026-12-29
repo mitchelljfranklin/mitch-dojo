@@ -70,11 +70,12 @@ export async function sendLearnerMagicLinkEmail(input: {
   to: string;
   rawToken: string;
   minutes: number;
+  next?: string;
 }): Promise<SendEmailResult> {
   const { organization, translate } = await learnerEmailContext();
-  const signInUrl = appUrl(
-    `/learn/auth/magic?token=${encodeURIComponent(input.rawToken)}`,
-  );
+  const magicParams = new URLSearchParams({ token: input.rawToken });
+  if (input.next) magicParams.set("next", input.next);
+  const signInUrl = appUrl(`/learn/auth/magic?${magicParams.toString()}`);
 
   return sendSystemEmail(
     input.to,

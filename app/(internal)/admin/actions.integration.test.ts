@@ -255,5 +255,51 @@ describe.skipIf(!hasTestDatabase)(
       });
       expect(appearanceAudit).not.toBeNull();
     });
+
+    it("toggles learning content with the marker field and audits the flag", async () => {
+      const baseFields: Record<string, string> = {
+        name: originalOrganization.name,
+        supportEmail: originalOrganization.supportEmail,
+        defaultCountry: originalOrganization.defaultCountry,
+        defaultLocale: originalOrganization.defaultLocale,
+        learningEnabledPresent: "1",
+      };
+      const buildForm = (learningEnabled: boolean): FormData => {
+        const form = new FormData();
+        for (const [key, value] of Object.entries(baseFields)) {
+          form.append(key, value);
+        }
+        if (learningEnabled) form.append("learningEnabled", "on");
+        return form;
+      };
+
+      try {
+        await saveOrganizationSettings(undefined, buildForm(false));
+        expect((await getOrganizationSettings()).learningEnabled).toBe(false);
+        const disabledAudit = await prisma.auditLog.findFirst({
+          where: {
+            userId: mocks.userId,
+            entityType: "Setting",
+            entityId: "organization",
+          },
+          orderBy: { createdAt: "desc" },
+        });
+        expect(disabledAudit?.meta).toMatchObject({ learningEnabled: false });
+
+        await saveOrganizationSettings(undefined, buildForm(true));
+        expect((await getOrganizationSettings()).learningEnabled).toBe(true);
+
+        // A caller without the marker preserves the stored value.
+        await saveOrganizationSettings(undefined, buildForm(false));
+        const noMarker = new FormData();
+        for (const [key, value] of Object.entries(baseFields)) {
+          if (key !== "learningEnabledPresent") noMarker.append(key, value);
+        }
+        await saveOrganizationSettings(undefined, noMarker);
+        expect((await getOrganizationSettings()).learningEnabled).toBe(false);
+      } finally {
+        await updateOrganizationSettings(originalOrganization);
+      }
+    });
   },
 );

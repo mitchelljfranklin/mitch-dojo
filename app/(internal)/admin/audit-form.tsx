@@ -85,6 +85,7 @@ type AuditFormProps = {
   result: AuditLogResult;
   actions: string[];
   users: { id: string; name: string }[];
+  learningEnabled?: boolean;
 };
 
 const ACTION_VARIANT: Record<
@@ -112,7 +113,12 @@ const ACTION_VARIANT: Record<
   UPDATE_SETTINGS: "outline",
 };
 
-export function AuditForm({ result, actions, users }: AuditFormProps) {
+export function AuditForm({
+  result,
+  actions,
+  users,
+  learningEnabled = true,
+}: AuditFormProps) {
   const translate = useTranslations("Admin.audit");
   const formatter = useFormatter();
   const { entries, totalCount, page, pageSize } = result;
@@ -340,7 +346,11 @@ export function AuditForm({ result, actions, users }: AuditFormProps) {
               </TableHeader>
               <TableBody>
                 {entries.map((log) => {
-                  const href = getAuditEntityHref(log.entityType, log.entityId);
+                  const href =
+                    log.entityExists &&
+                    (log.entityType !== "LearningPage" || learningEnabled)
+                      ? getAuditEntityHref(log.entityType, log.entityId)
+                      : null;
                   const expanded = expandedId === log.id;
                   const userLabel = log.user.id
                     ? log.user.name

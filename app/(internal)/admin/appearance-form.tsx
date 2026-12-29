@@ -956,6 +956,12 @@ function AppearanceFormInner({
                 </Badge>
               </div>
               <div className="flex items-center justify-between gap-3">
+                <span>{translate("widthRules.admin")}</span>
+                <Badge variant="secondary" className="text-xs">
+                  {translate("widthRules.adminValue")}
+                </Badge>
+              </div>
+              <div className="flex items-center justify-between gap-3">
                 <span>{translate("widthRules.wide")}</span>
                 <Badge variant="secondary" className="text-xs">
                   {translate("widthRules.wideValue")}

@@ -120,12 +120,12 @@
     "reference": "Référence de l'erreur : {digest}"
   },
   "Email": {
-    "learnerInviteSubject": "Configurez votre compte d'apprentissage {appName}",
-    "learnerInviteBody": "Bonjour {name},\n\nVotre dojo vous a invité au portail d'apprentissage pour {scope}. Créez votre compte ici :\n\n{inviteUrl}\n\nCe lien expire dans {days, plural, one {# jour} other {# jours}}. Si vous ne vous attendiez pas à ce message, vous pouvez l'ignorer.\n\n- {appName}",
+    "learnerInviteSubject": "Configurez votre {appName} compte membre",
+    "learnerInviteBody": "Salut {name},\n\nVotre dojo vous a invité sur le portail des membres pour {scope}. Créez votre compte ici :\n\n{inviteUrl}\n\nCe lien expire dans {days, plural, one {# jour} other {# jours}}. Si vous ne vous y attendiez pas, vous pouvez ignorer cet e-mail.\n\n- {appName}",
     "learnerMagicLinkSubject": "Votre lien de connexion {appName}",
-    "learnerMagicLinkBody": "Voici votre lien de connexion à usage unique pour le portail d'apprentissage :\n\n{signInUrl}\n\nIl expire dans {minutes} minutes. Si vous ne l'avez pas demandé, vous pouvez ignorer cet e-mail.\n\n- {appName}",
-    "learnerPasswordResetSubject": "Réinitialisez votre mot de passe d'apprentissage {appName}",
-    "learnerPasswordResetBody": "Une réinitialisation du mot de passe a été demandée pour votre compte du portail d'apprentissage.\n\nRéinitialisez-le ici :\n\n{resetUrl}\n\nCe lien expire dans {minutes} minutes. Si vous ne l'avez pas demandé, vous pouvez ignorer cet e-mail.\n\n- {appName}",
+    "learnerMagicLinkBody": "Voici votre lien de connexion unique au portail des membres :\n\n{signInUrl}\n\nIl expire dans {minutes} minutes. Si vous ne l'avez pas demandé, vous pouvez ignorer cet e-mail.\n\n- {appName}",
+    "learnerPasswordResetSubject": "Réinitialisez votre {appName} mot de passe",
+    "learnerPasswordResetBody": "Une réinitialisation du mot de passe a été demandée pour votre compte du portail membre.\n\nRéinitialisez-le ici :\n\n{resetUrl}\n\nCe lien expire dans {minutes} minutes. Si vous ne l'avez pas demandé, vous pouvez ignorer cet e-mail.\n\n- {appName}",
     "footer": "Cet email a été envoyé par votre dojo. Si le bouton ne fonctionne pas, copiez et collez le lien dans votre navigateur.",
     "smtpNotConfigured": "SMTP n'est pas configuré.",
     "unknownError": "erreur inconnue",
@@ -701,7 +701,7 @@
       "portalLinkActive": "Envoyé · expire {date}",
       "portalLinkExpired": "Dernier lien expiré {date}",
       "portalNotSent": "Aucun lien de portail envoyé pour l'instant",
-      "learningAccountLabel": "Compte d'apprentissage",
+      "learningAccountLabel": "Compte membre",
       "learningAccountLinked": "Lié",
       "learningInvitePending": "Invitation en attente",
       "learningAccountNone": "Pas de compte"
@@ -3844,14 +3844,14 @@
         "ADD_GRADING_CANDIDATE": "Étudiant ajouté à la notation",
         "SEND_PAYMENT_REMINDER": "Rappel de paiement envoyé",
         "QUEUE_CAMPAIGN": "Brouillon de campagne mis en file",
-        "SEND_LEARNER_INVITE": "Invitation au portail d'apprentissage envoyée",
-        "REVOKE_LEARNER_INVITE": "Invitation au portail d'apprentissage révoquée",
-        "ACCEPT_LEARNER_INVITE": "Invitation au portail d'apprentissage acceptée",
-        "DISABLE_LEARNER_ACCOUNT": "Compte d'apprentissage désactivé",
-        "ENABLE_LEARNER_ACCOUNT": "Compte d'apprentissage activé",
-        "DELETE_LEARNER_ACCOUNT": "Compte d'apprentissage supprimé",
-        "CHANGE_LEARNER_PASSWORD": "Mot de passe d'apprentissage modifié",
-        "RESET_LEARNER_PASSWORD": "Mot de passe d'apprentissage réinitialisé",
+        "SEND_LEARNER_INVITE": "Invitation au portail envoyée",
+        "REVOKE_LEARNER_INVITE": "Invitation au portail révoquée",
+        "ACCEPT_LEARNER_INVITE": "Invitation au portail acceptée",
+        "DISABLE_LEARNER_ACCOUNT": "Compte membre désactivé",
+        "ENABLE_LEARNER_ACCOUNT": "Compte membre activé",
+        "DELETE_LEARNER_ACCOUNT": "Compte membre supprimé",
+        "CHANGE_LEARNER_PASSWORD": "Mot de passe membre modifié",
+        "RESET_LEARNER_PASSWORD": "Réinitialiser le mot de passe du membre",
         "CREATE_LEARNING_PAGE": "Page d'apprentissage créée",
         "UPDATE_LEARNING_PAGE": "Page d'apprentissage mise à jour",
         "PUBLISH_LEARNING_PAGE": "Page d'apprentissage publiée",
@@ -3921,7 +3921,9 @@
         "provisioningTitle": "Approvisionnement et accès",
         "provisioningDescription": "Contrôle qui peut se connecter et ce que les nouveaux utilisateurs SSO reçoivent.",
         "antiLockoutTitle": "Protection anti-blocage",
-        "antiLockoutBody": "La désactivation de la connexion locale est ignorée tant qu'aucun fournisseur SSO n'est entièrement configuré (activé avec un ID client et un secret stocké), et l'enregistrement du mode SSO uniquement sans fournisseur prêt est refusé. Une URL brisée valide restaure toujours le formulaire de connexion local pendant 24 heures."
+        "antiLockoutBody": "La désactivation de la connexion locale est ignorée tant qu'aucun fournisseur SSO n'est entièrement configuré (activé avec un ID client et un secret stocké), et l'enregistrement du mode SSO uniquement sans fournisseur prêt est refusé. Une URL brisée valide restaure toujours le formulaire de connexion local pendant 24 heures.",
+        "providerLegend": "Fournisseur d'authentification unique",
+        "providerHint": "Choisissez un fournisseur pour le configurer. Plusieurs fournisseurs peuvent être activés à la fois ; seuls les paramètres du fournisseur sélectionné sont affichés."
       },
       "sessions": {
         "loginRateLimit": "Limite de taux de connexion (par minute)",
@@ -4036,6 +4038,12 @@
         "supportingCopy": "Texte d'accompagnement",
         "supportingCopyHint": "Jusqu'à 300 caractères ; apparaît sous le titre.",
         "defaultHeadline": "Réservez un cours d'essai gratuit"
+      },
+      "learning": {
+        "title": "Contenu d'apprentissage",
+        "description": "Pages de programmes facultatives classées dans le portail d'apprentissage.",
+        "enable": "Activer le contenu d'apprentissage",
+        "hint": "Lorsqu'ils sont désactivés, Admin → Apprentissage et le programme de l'apprenant sont masqués. Les comptes du portail des membres, les invitations, les liens magiques et la connexion par mot de passe continuent de fonctionner."
       }
     },
     "appearance": {
@@ -4086,7 +4094,7 @@
         "wide": "Large",
         "constrainedHint": "Pages de lecture et formulaires ; /learn est verrouillé à 72rem",
         "wideHint": "96rem pour les listes et espaces de détail",
-        "fullHint": "Tableau de bord et analyses toujours en pleine largeur",
+        "fullHint": "Le tableau de bord, les analyses et l'administration utilisent toujours toute la largeur",
         "selected": "Sélectionné",
         "radiusSlider": "Curseur de rayon de bordure"
       },
@@ -4137,7 +4145,9 @@
         "setting": "Formulaires, Profil",
         "settingValue": "Suit le réglage",
         "learning": "Portail d'apprentissage (/learn)",
-        "learningValue": "Verrouillé en restreint"
+        "learningValue": "Verrouillé en restreint",
+        "admin": "Espace de travail administrateur (/admin)",
+        "adminValue": "Toujours pleine largeur"
       },
       "openStyleGuide": "Ouvrir le guide de style en direct",
       "unsaved": "Modifications non enregistrées",
@@ -4347,7 +4357,7 @@
         "learning:view": "Consulter les pages d'apprentissage et les aperçus",
         "learning:author": "Créer et modifier des pages d'apprentissage en brouillon",
         "learning:manage": "Publier et gérer les pages d'apprentissage",
-        "learning:invite": "Inviter des membres au portail d'apprentissage",
+        "learning:invite": "Inviter des membres sur le portail des membres",
         "students:view": "Voir les étudiants",
         "students:create": "Créer des étudiants",
         "students:edit": "Modifier les élèves",
@@ -5033,7 +5043,7 @@
       "notFound": "Page introuvable.",
       "publishedLocked": "Seul un administrateur peut modifier les pages publiées.",
       "cycle": "Choisissez une page parente qui ne crée pas de boucle.",
-      "depth": "L'arborescence des pages comporte trois niveaux au maximum.",
+      "depth": "L'arborescence des pages prend en charge quatre niveaux.",
       "slugTaken": "Ce slug d'URL est déjà utilisé.",
       "slugReserved": "Cette URL est réservée par le portail d'apprentissage. Choisissez un autre slug.",
       "belt": "Choisissez un rang dans la discipline sélectionnée.",
@@ -5043,7 +5053,8 @@
       "scheduleExists": "Une page de planning existe déjà. Modifiez plutôt la page existante.",
       "video": "Utilisez un lien YouTube non répertorié ou un identifiant de vidéo (les vidéos auto-hébergées ne sont pas prises en charge).",
       "hasChildren": "Déplacez ou supprimez d'abord les sous-pages.",
-      "missingParent": "Choisissez une page parent existante."
+      "missingParent": "Choisissez une page parent existante.",
+      "learningDisabled": "Le contenu d'apprentissage est désactivé dans les paramètres généraux."
     },
     "backToEditor": "Retour à l'éditeur",
     "health": {
@@ -5053,7 +5064,7 @@
       "issues": {
         "publishedUnderDraft": "Publiée sous une page parente en brouillon",
         "emptyGroup": "Groupe publié vide",
-        "depth": "Plus de trois niveaux",
+        "depth": "Plus profond que quatre niveaux",
         "duplicateSchedule": "Plus d'une page de planning",
         "homeMissing": "Aucune page d'accueil sélectionnée",
         "homeUnpublished": "La page d'accueil n'est pas publiée",
@@ -5075,7 +5086,7 @@
       "guidance": {
         "publishedUnderDraft": "Publiez la page parent ou déplacez cette page sous un parent publié.",
         "emptyGroup": "Ajoutez une page enfant sous ce groupe ou annulez la publication du groupe jusqu'à ce qu'il ait du contenu.",
-        "depth": "Déplacez la page vers le haut pour que l'arborescence reste à moins de trois niveaux.",
+        "depth": "Déplacez la page vers le haut pour que l'arborescence reste à moins de quatre niveaux.",
         "duplicateSchedule": "Conservez une page de planning et modifiez ou supprimez les autres.",
         "homeMissing": "Publiez une page de contenu, puis utilisez Définir la page d'accueil dessus pour que les apprenants accèdent à une page d'accueil.",
         "homeUnpublished": "Publiez la page d'accueil ou définissez une page de contenu publié comme page d'accueil.",
@@ -5157,8 +5168,8 @@
         "homePage": "Choisissez une page publiée à ouvrir sur /learn.",
         "schedulePage": "Facultatif : donne aux apprenants leur emploi du temps hebdomadaire et les cours à venir.",
         "studentLinks": "Les règles d'horaire et de classement utilisent les disciplines, les ceintures et les emplacements de l'élève.",
-        "smtp": "Les invitations d'apprenants et les liens de connexion nécessitent des paramètres de messagerie SMTP.",
-        "firstLearner": "Ouvrez l'onglet Apprenants ou un dossier d'élève et envoyez une invitation au portail d'apprentissage."
+        "smtp": "Les invitations au portail et les liens de connexion nécessitent des paramètres de messagerie SMTP.",
+        "firstLearner": "Ouvrez l'onglet Apprenants ou un dossier d'élève et envoyez une invitation au portail."
       }
     },
     "tabs": {
@@ -5169,7 +5180,7 @@
     "learners": {
       "metaTitle": "Administrateur - Apprentissage des apprenants",
       "title": "Apprenants",
-      "description": "Examinez les comptes d'apprentissage, les invitations en attente et l'accès pour les étudiants actifs et à l'essai.",
+      "description": "Examinez les comptes des membres, les invitations en attente et l’accès des étudiants actifs et à l’essai.",
       "listTitle": "Accès apprenant",
       "listDescription": "Affichage {shown} de {total} étudiants actifs ou d’essai.",
       "searchLabel": "Recherche",
@@ -5185,7 +5196,7 @@
       },
       "clearFilters": "Effacer les filtres",
       "emptyTitle": "Aucun étudiant actif ou à l'essai pour l'instant",
-      "emptyDescription": "Ajoutez d’abord un étudiant, puis invitez-le sur le portail d’apprentissage.",
+      "emptyDescription": "Ajoutez d’abord un étudiant, puis invitez-le sur le portail.",
       "filteredEmpty": "Aucun apprenant ne correspond à ces filtres.",
       "noAccess": "Pas de compte ni d'invitation",
       "noEmail": "Aucun e-mail enregistré"
@@ -5206,7 +5217,13 @@
       "restoreConfirm": "Restaurer la version",
       "restored": "Version restaurée {revision}.",
       "restoreAria": "Restaurer la version {revision}"
-    }
+    },
+    "edit": "Modifier",
+    "view": "Voir",
+    "expand": "Développer",
+    "collapse": "Réduire",
+    "expandAll": "Tout développer",
+    "collapseAll": "Tout réduire"
   },
   "LearningUI": {
     "nav": {
@@ -5329,10 +5346,10 @@
       "modeMagic": "Envoyez-moi plutôt un lien de connexion par e-mail",
       "magicPurpose": "Aucun mot de passe n'est nécessaire : nous vous enverrons par e-mail un lien de connexion à usage unique à l'adresse invitée par votre dojo.",
       "magicNote": "Le lien expire dans 15 minutes. S'il n'est pas arrivé, vérifiez votre dossier spam ou courrier indésirable.",
-      "inviteNote": "Nouvel apprenant ? Ouvrez le lien d'invitation depuis l'e-mail de votre dojo pour créer votre mot de passe."
+      "inviteNote": "Nouveau membre ? Ouvrez le lien d'invitation depuis l'e-mail de votre dojo pour créer votre mot de passe."
     },
     "invite": {
-      "title": "Rejoindre le portail d'apprentissage",
+      "title": "Rejoignez le portail des membres",
       "joinTitle": "Rejoindre {scope}",
       "joinSubtitle": "Cette invitation est destinée à {email}.",
       "yourFamily": "votre famille",
@@ -5351,7 +5368,7 @@
       "confirmPassword": "Confirmer le mot de passe",
       "passwordHint": "Au moins 12 caractères.",
       "accepting": "Connexion...",
-      "accept": "Rejoindre le portail d'apprentissage",
+      "accept": "Rejoindre le portail des membres",
       "link": "Ajouter à mon compte",
       "expired": "Ce lien d'invitation est invalide ou a expiré.",
       "failed": "Impossible d'accepter l'invitation. Veuillez réessayer.",
@@ -5360,7 +5377,7 @@
     },
     "magic": {
       "title": "Lien de connexion",
-      "subtitle": "Terminez la connexion au portail d'apprentissage.",
+      "subtitle": "Terminez de vous connecter à votre compte.",
       "invalid": "Ce lien de connexion est invalide ou a expiré.",
       "back": "Retour à la connexion",
       "hint": "Cliquez ci-dessous pour terminer la connexion.",
@@ -5392,7 +5409,7 @@
     },
     "account": {
       "title": "Votre compte",
-      "subtitle": "Gérez votre connexion au portail d'apprentissage et vos membres associés.",
+      "subtitle": "Gérez la connexion à votre portail et les membres liés.",
       "profileTitle": "Profil",
       "email": "E-mail",
       "name": "Nom",
@@ -5425,7 +5442,7 @@
     }
   },
   "LearningInvite": {
-    "send": "Inviter à l'apprentissage",
+    "send": "Inviter sur le portail",
     "sending": "Envoi...",
     "sent": "Invitation envoyée à {email}.",
     "missingScope": "Choisissez un élève ou un foyer.",
@@ -5433,9 +5450,9 @@
     "missingInvite": "Invitation introuvable.",
     "revokeFailed": "L'invitation n'a pas pu être révoquée.",
     "revoked": "Invitation révoquée.",
-    "statusTitle": "Portail d'apprentissage",
+    "statusTitle": "Comptes du portail des membres",
     "statusSubtitle": "Comptes et invitations en attente pour ce membre.",
-    "noAccounts": "Aucun compte d'apprentissage pour l'instant.",
+    "noAccounts": "Aucun compte de portail membre pour l'instant.",
     "pending": "Invitation en attente pour {email}",
     "expires": "expire le {date}",
     "revoke": "Révoquer",
@@ -5447,13 +5464,13 @@
     "enableAccount": "Activer l'accès",
     "saving": "Enregistrement...",
     "missingAccount": "Compte introuvable.",
-    "accountDisabled": "Accès à l'apprentissage désactivé pour {email}.",
-    "accountEnabled": "Accès à l'apprentissage activé pour {email}.",
+    "accountDisabled": "Accès au portail désactivé pour {email}.",
+    "accountEnabled": "Accès au portail activé pour {email}.",
     "deleteAccount": "Supprimer le compte",
-    "deleteAccountTitle": "Supprimer le compte d'apprentissage ?",
-    "deleteAccountDescription": "Cela supprime définitivement le compte d'apprentissage de {email}, y compris ses liens et liens de connexion. Action irréversible.",
-    "accountDeleted": "Compte d'apprentissage de {email} supprimé.",
-    "sheetTitle": "Inviter à apprendre",
+    "deleteAccountTitle": "Supprimer le compte membre ?",
+    "deleteAccountDescription": "Cela supprime définitivement le compte membre pour {email}, y compris ses liens et liens de connexion. Cela ne peut pas être annulé.",
+    "accountDeleted": "Compte membre pour {email} supprimé.",
+    "sheetTitle": "Inviter sur le portail",
     "sheetDescription": "Choisissez qui doit recevoir l'invitation, puis envoyez-la ou copiez le lien d'invitation.",
     "scopeLabel": "Attrayant",
     "recipient": "Envoyer une invitation à",
@@ -5670,6 +5687,8 @@
       "primaryDojo": "Dojo primaire",
       "notSet": "Non défini",
       "note": "Contactez le dojo pour changer d'identité, de discipline ou de détails médicaux."
-    }
+    },
+    "signInTitle": "Connectez-vous au portail des membres",
+    "signInDescription": "Utilisez l'e-mail et le mot de passe de votre compte membre, ou une option de connexion ci-dessous. Les comptes du personnel se connectent lors de la connexion principale."
   }
 }

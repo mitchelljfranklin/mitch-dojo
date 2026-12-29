@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import NextLink from "next/link";
+import { notFound } from "next/navigation";
 import { getFormatter, getTranslations } from "next-intl/server";
 import {
   CalendarClock,
@@ -63,9 +64,14 @@ export default async function AdminIndexPage() {
   const permissions = user.permissions;
   const canAudit = hasPermission(permissions, PERMISSIONS.AUDIT_VIEW);
   const canSettings = hasPermission(permissions, PERMISSIONS.SETTINGS_MANAGE);
+  const organization = await getOrganizationSettings();
+  const learningEnabled = organization.learningEnabled;
+  const accessibleGroups = listAccessibleAdminGroups(permissions, {
+    learningEnabled,
+  });
+  if (accessibleGroups.length === 0) notFound();
 
   const [
-    organization,
     appearance,
     emailSettings,
     storageView,
@@ -77,7 +83,6 @@ export default async function AdminIndexPage() {
     auditResult,
     databaseOk,
   ] = await Promise.all([
-    getOrganizationSettings(),
     getAppearanceSettings(),
     getEmailSettings(),
     getStorageSettingsView(),
@@ -85,7 +90,11 @@ export default async function AdminIndexPage() {
     prisma.appSetting.findUnique({ where: { key: "cron.lastRun" } }),
     listVerificationTypes(true),
     listDocuments(true),
-    listAdminLearningPages(),
+    learningEnabled
+      ? listAdminLearningPages()
+      : Promise.resolve(
+          [] as Awaited<ReturnType<typeof listAdminLearningPages>>,
+        ),
     canAudit ? listAuditLogs({ page: 1, pageSize: 5 }) : Promise.resolve(null),
     prisma.$queryRaw`SELECT 1`.then(() => true).catch(() => false),
   ]);
@@ -127,9 +136,7 @@ export default async function AdminIndexPage() {
       : { text: translate("hints.dbError"), tone: "warn" },
   };
 
-  const groups: AdminHomeDirectoryGroup[] = listAccessibleAdminGroups(
-    permissions,
-  ).map((group) => ({
+  const groups: AdminHomeDirectoryGroup[] = accessibleGroups.map((group) => ({
     label: translateNav(`groups.${group.labelKey}`),
     sections: group.sections.map((section) => {
       const hint = hintMap[section.href];
@@ -152,6 +159,7 @@ export default async function AdminIndexPage() {
     smtpConfigured,
     activeVerificationTypeCount: verificationTypes.length,
     learningHomePublished,
+    learningEnabled: organization.learningEnabled,
   }).filter((item) => hasPermission(permissions, item.permission));
   const checklistDone = checklistItems.filter((item) => item.done).length;
 

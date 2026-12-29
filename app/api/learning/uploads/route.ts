@@ -9,6 +9,7 @@ import {
   PERMISSIONS,
 } from "@/lib/permissions";
 import { rateLimit } from "@/lib/rate-limit";
+import { isLearningEnabled } from "@/lib/settings";
 import { validateMagicBytes } from "@/lib/upload-validation";
 
 export const runtime = "nodejs";
@@ -24,6 +25,9 @@ const EXTENSIONS: Record<string, string> = {
 // Staff image upload for the learning editor. Assets are page-scoped and
 // served through an authenticated route; no public storage URL is exposed.
 export async function POST(request: Request) {
+  if (!(await isLearningEnabled())) {
+    return new Response("Learning content is disabled", { status: 404 });
+  }
   const user = await getCurrentUser();
   if (!user) {
     return new Response("Unauthorized", { status: 401 });

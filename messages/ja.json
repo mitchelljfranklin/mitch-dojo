@@ -120,12 +120,12 @@
     "reference": "エラー参照: {digest}"
   },
   "Email": {
-    "learnerInviteSubject": "{appName} の学習アカウントを設定",
-    "learnerInviteBody": "{name} 様\n\n道場から {scope} の学習ポータルに招待されました。次のリンクからアカウントを作成してください。\n\n{inviteUrl}\n\nこのリンクの有効期限は{days, plural, one {#日} other {#日}}です。心当たりがない場合は、このメールを無視してください。\n\n- {appName}",
+    "learnerInviteSubject": "をセットアップしてください {appName} メンバーアカウント",
+    "learnerInviteBody": "こんにちは {name}、\n\nあなたの道場があなたをメンバーポータルに招待しました。 {scope}。ここでアカウントを作成してください:\n\n{inviteUrl}\n\nこのリンクの有効期限は次のとおりです {days, plural, one {# 日} other {# 日}}。これを予期していなかった場合は、このメールを無視していただいて大丈夫です。\n\n- {appName}",
     "learnerMagicLinkSubject": "{appName} のサインインリンク",
-    "learnerMagicLinkBody": "学習ポータルの1回限りのサインインリンクです。\n\n{signInUrl}\n\n有効期限は{minutes}分です。リクエストしていない場合は、このメールを無視してください。\n\n- {appName}",
-    "learnerPasswordResetSubject": "{appName} の学習用パスワードをリセット",
-    "learnerPasswordResetBody": "学習ポータルのアカウントのパスワードリセットがリクエストされました。\n\n次のリンクからリセットしてください。\n\n{resetUrl}\n\nこのリンクの有効期限は{minutes}分です。リクエストしていない場合は、このメールを無視してください。\n\n- {appName}",
+    "learnerMagicLinkBody": "メンバー ポータルへのワンタイム サインイン リンクは次のとおりです。\n\n{signInUrl}\n\n有効期限は次のとおりです {minutes} 分。リクエストしていない場合は、このメールを無視していただいて結構です。\n\n- {appName}",
+    "learnerPasswordResetSubject": "リセットしてください {appName} パスワード",
+    "learnerPasswordResetBody": "メンバー ポータル アカウントのパスワードのリセットが要求されました。\n\nここでリセットします。\n\n{resetUrl}\n\nこのリンクの有効期限は次のとおりです {minutes} 分。リクエストしていない場合は、このメールを無視していただいて結構です。\n\n- {appName}",
     "footer": "このメールはあなたの道場から送信されました。ボタンが機能しない場合は、リンクをコピーしてブラウザに貼り付けてください。",
     "smtpNotConfigured": "SMTPが設定されていません。",
     "unknownError": "不明なエラー",
@@ -173,7 +173,7 @@
       "reference": "参照",
       "balanceDue": "未払い残高",
       "notes": "注意事項",
-      "footer": "生成者 {org} - 請求書 ＃{number} · {date}"
+      "footer": "生成者 {org} - 請求書 #{number} · {date}"
     },
     "paymentMethods": {
       "CASH": "現金",
@@ -701,7 +701,7 @@
       "portalLinkActive": "送信済み · 有効期限が切れます {date}",
       "portalLinkExpired": "最後のリンクの有効期限が切れました {date}",
       "portalNotSent": "ポータル リンクはまだ送信されていません",
-      "learningAccountLabel": "学習アカウント",
+      "learningAccountLabel": "メンバーアカウント",
       "learningAccountLinked": "リンク済み",
       "learningInvitePending": "招待保留中",
       "learningAccountNone": "アカウントがありません"
@@ -1896,7 +1896,7 @@
         "referenceRequired": "銀行振込の場合の参照先を入力します。",
         "referencePlaceholder": "オプション — 例:受付番号",
         "confirmTitle": "支払いリマインダーを送信しますか?",
-        "confirmDescription": "リマインダーメールを送信する {count, plural, one {＃ 請求書} other {# 件の請求書}}?"
+        "confirmDescription": "リマインダーメールを送信する {count, plural, one {# 請求書} other {# 件の請求書}}?"
       },
       "new": {
         "button": "新しい請求書",
@@ -1914,7 +1914,7 @@
         "notesPlaceholder": "オプション",
         "creating": "作成...",
         "create": "請求書の作成",
-        "created": "請求書 ＃{number} 作成されました。",
+        "created": "請求書 #{number} 作成されました。",
         "done": "終わり",
         "cancel": "キャンセル",
         "invalid": "請求書の詳細を確認して、もう一度お試しください。",
@@ -1967,7 +1967,7 @@
       },
       "detail": {
         "metaTitle": "請求書",
-        "title": "請求書 ＃{number}",
+        "title": "請求書 #{number}",
         "issued": "発行済み {issued} ・ 期限 {due}",
         "downloadPdf": "PDFをダウンロード",
         "void": "空所",
@@ -3228,7 +3228,7 @@
         "draftRecipients": "下書きをキューに入れると、これらの受信者にメールが送信されます。送信開始後に配信状態が表示されます。",
         "noRecipients": "この対象者に一致する送信可能な受信者はいません。",
         "queueConfirmTitle": "このキャンペーンをキューに入れますか?",
-        "queueConfirmDescription": "これはメールで送信されます {count, plural, one {# 受信者} other {＃ 受信者}}。送信は次回のスケジューラ実行時に開始され、元に戻すことはできません。"
+        "queueConfirmDescription": "これはメールで送信されます {count, plural, one {# 受信者} other {# 受信者}}。送信は次回のスケジューラ実行時に開始され、元に戻すことはできません。"
       }
     },
     "emailLog": {
@@ -3844,14 +3844,14 @@
         "ADD_GRADING_CANDIDATE": "学生を採点に追加しました",
         "SEND_PAYMENT_REMINDER": "支払いリマインダーを送信",
         "QUEUE_CAMPAIGN": "キャンペーン下書きをキューに追加",
-        "SEND_LEARNER_INVITE": "学習ポータルの招待を送信しました",
-        "REVOKE_LEARNER_INVITE": "学習ポータルの招待を取り消しました",
-        "ACCEPT_LEARNER_INVITE": "学習ポータルの招待を承諾しました",
-        "DISABLE_LEARNER_ACCOUNT": "学習アカウントを無効化しました",
-        "ENABLE_LEARNER_ACCOUNT": "学習アカウントを有効化しました",
-        "DELETE_LEARNER_ACCOUNT": "学習アカウントを削除しました",
-        "CHANGE_LEARNER_PASSWORD": "学習パスワードを変更しました",
-        "RESET_LEARNER_PASSWORD": "学習パスワードをリセットしました",
+        "SEND_LEARNER_INVITE": "ポータルへの招待を送信しました",
+        "REVOKE_LEARNER_INVITE": "ポータルへの招待が取り消されました",
+        "ACCEPT_LEARNER_INVITE": "ポータルへの招待を受け入れました",
+        "DISABLE_LEARNER_ACCOUNT": "メンバーアカウントが無効になっています",
+        "ENABLE_LEARNER_ACCOUNT": "有効なメンバーアカウント",
+        "DELETE_LEARNER_ACCOUNT": "削除されたメンバーアカウント",
+        "CHANGE_LEARNER_PASSWORD": "会員パスワードを変更しました",
+        "RESET_LEARNER_PASSWORD": "会員パスワードをリセットする",
         "CREATE_LEARNING_PAGE": "学習ページを作成しました",
         "UPDATE_LEARNING_PAGE": "学習ページを更新しました",
         "PUBLISH_LEARNING_PAGE": "学習ページを公開しました",
@@ -3921,7 +3921,9 @@
         "provisioningTitle": "プロビジョニングとアクセス",
         "provisioningDescription": "サインインできるユーザーと、新しい SSO ユーザーが受け取るものを制御します。",
         "antiLockoutTitle": "ロックアウト防止保護",
-        "antiLockoutBody": "SSO プロバイダーが完全に構成されていない (クライアント ID と保存されたシークレットで有効化されている) 場合、ローカル サインインの無効化は無視され、準備ができたプロバイダーなしで SSO のみモードを保存することは拒否されます。有効なブレークグラス URL を使用すると、ローカル サインイン フォームが常に 24 時間復元されます。"
+        "antiLockoutBody": "SSO プロバイダーが完全に構成されていない (クライアント ID と保存されたシークレットで有効化されている) 場合、ローカル サインインの無効化は無視され、準備ができたプロバイダーなしで SSO のみモードを保存することは拒否されます。有効なブレークグラス URL を使用すると、ローカル サインイン フォームが常に 24 時間復元されます。",
+        "providerLegend": "シングルサインオンプロバイダー",
+        "providerHint": "構成するプロバイダーを選択します。複数のプロバイダーを一度に有効にすることができます。選択したプロバイダーの設定のみが表示されます。"
       },
       "sessions": {
         "loginRateLimit": "ログイン速度制限 (1 分あたり)",
@@ -4036,6 +4038,12 @@
         "supportingCopy": "補足文",
         "supportingCopyHint": "最大300文字。見出しの下に表示されます。",
         "defaultHeadline": "無料体験レッスンを予約する"
+      },
+      "learning": {
+        "title": "学習内容",
+        "description": "学習ポータル内のオプションのランクゲート型カリキュラム ページ。",
+        "enable": "学習コンテンツを有効にする",
+        "hint": "オフの場合、「管理」→「学習」および学習者カリキュラムが非表示になります。メンバー ポータル アカウント、招待状、マジック リンク、パスワード サインインは引き続き機能します。"
       }
     },
     "appearance": {
@@ -4086,7 +4094,7 @@
         "wide": "ワイド",
         "constrainedHint": "閲覧・フォームページ向け。/learn は 72rem に固定",
         "wideHint": "リストと詳細ワークスペース用の96rem",
-        "fullHint": "ダッシュボードと分析は常に全幅",
+        "fullHint": "ダッシュボード、分析、管理では常に全幅を使用します",
         "selected": "選択中",
         "radiusSlider": "境界線半径スライダー"
       },
@@ -4137,7 +4145,9 @@
         "setting": "フォーム、プロフィール",
         "settingValue": "設定に従う",
         "learning": "学習ポータル (/learn)",
-        "learningValue": "制限幅に固定"
+        "learningValue": "制限幅に固定",
+        "admin": "管理者ワークスペース (/admin)",
+        "adminValue": "常に全幅"
       },
       "openStyleGuide": "ライブスタイルガイドを開く",
       "unsaved": "未保存の変更",
@@ -4347,7 +4357,7 @@
         "learning:view": "学習ページの閲覧・プレビュー",
         "learning:author": "学習ページの下書きを作成・編集",
         "learning:manage": "学習ページの公開・管理",
-        "learning:invite": "メンバーを学習ポータルに招待",
+        "learning:invite": "メンバーをメンバーポータルに招待する",
         "students:view": "学生を見る",
         "students:create": "生徒を作成する",
         "students:edit": "生徒を編集する",
@@ -5033,7 +5043,7 @@
       "notFound": "ページが見つかりません。",
       "publishedLocked": "公開済みのページは管理者のみ編集できます。",
       "cycle": "循環が生じない親ページを選んでください。",
-      "depth": "ページツリーは3階層まで対応しています。",
+      "depth": "ページツリーは4階層まで対応しています。",
       "slugTaken": "そのURLスラッグはすでに使用されています。",
       "slugReserved": "そのURLは学習ポータルで予約されています。別のスラッグを選んでください。",
       "belt": "選択した分野から階級を選んでください。",
@@ -5043,7 +5053,8 @@
       "scheduleExists": "スケジュールページはすでに存在します。既存のページを編集してください。",
       "video": "限定公開のYouTubeリンクまたは動画IDを使用してください（自前ホスティングの動画には対応していません）。",
       "hasChildren": "先に子ページを移動または削除してください。",
-      "missingParent": "既存の親ページを選択します。"
+      "missingParent": "既存の親ページを選択します。",
+      "learningDisabled": "一般設定で学習コンテンツがオフになっています。"
     },
     "backToEditor": "エディターに戻る",
     "health": {
@@ -5053,7 +5064,7 @@
       "issues": {
         "publishedUnderDraft": "下書きの親ページの下で公開されている",
         "emptyGroup": "空の公開グループ",
-        "depth": "3階層より深い",
+        "depth": "4階層より深い",
         "duplicateSchedule": "スケジュールページが複数ある",
         "homeMissing": "ホームページが選択されていません",
         "homeUnpublished": "ホームページが公開されていません",
@@ -5075,7 +5086,7 @@
       "guidance": {
         "publishedUnderDraft": "親ページを公開するか、このページを公開された親の下に移動します。",
         "emptyGroup": "このグループの下に子ページを追加するか、コンテンツが完成するまでグループを非公開にしてください。",
-        "depth": "ツリーが 3 レベル以内に収まるようにページを上に移動します。",
+        "depth": "ページを上に移動して、ツリーを4階層以内に収めてください。",
         "duplicateSchedule": "1 つのスケジュール ページを保持し、他のページを変更または削除します。",
         "homeMissing": "コンテンツ ページを公開し、そのページで [ホームを設定] を使用すると、学習者がホームページにアクセスできるようになります。",
         "homeUnpublished": "ホーム ページを公開するか、公開されたコンテンツ ページをホームとして設定します。",
@@ -5157,8 +5168,8 @@
         "homePage": "/learn で開く公開ページを選択します。",
         "schedulePage": "オプション: 学習者に週の時間割と今後のクラスを提供します。",
         "studentLinks": "スケジュールとランクのルールでは、学生の分野、ベルト、および場所が使用されます。",
-        "smtp": "学習者の招待とサインイン リンクには SMTP 電子メール設定が必要です。",
-        "firstLearner": "[学習者] タブまたは生徒の記録を開いて、学習ポータルの招待を送信します。"
+        "smtp": "ポータルの招待とサインイン リンクには SMTP 電子メール設定が必要です。",
+        "firstLearner": "[学習者] タブまたは生徒記録を開いて、ポータルへの招待を送信します。"
       }
     },
     "tabs": {
@@ -5169,7 +5180,7 @@
     "learners": {
       "metaTitle": "管理者 - 学習者の学習",
       "title": "学習者",
-      "description": "学習アカウント、保留中の招待、アクティブな生徒とトライアル生徒のアクセスを確認します。",
+      "description": "メンバー アカウント、保留中の招待、アクティブな生徒とトライアルの生徒のアクセスを確認します。",
       "listTitle": "学習者のアクセス",
       "listDescription": "表示中 {shown} の {total} 現役生またはトライアル生。",
       "searchLabel": "検索",
@@ -5185,7 +5196,7 @@
       },
       "clearFilters": "フィルターをクリアする",
       "emptyTitle": "アクティブな生徒やトライアル生徒はまだいません",
-      "emptyDescription": "まず学生を追加してから、学習ポータルに招待します。",
+      "emptyDescription": "まず学生を追加してから、ポータルに招待します。",
       "filteredEmpty": "これらのフィルターに一致する学習者はいません。",
       "noAccess": "アカウントも招待もありません",
       "noEmail": "記録にメールはありません"
@@ -5206,7 +5217,13 @@
       "restoreConfirm": "バージョンを復元する",
       "restored": "復元版 {revision}.",
       "restoreAria": "バージョンを復元する {revision}"
-    }
+    },
+    "edit": "編集",
+    "view": "表示",
+    "expand": "展開",
+    "collapse": "折りたたむ",
+    "expandAll": "すべて展開",
+    "collapseAll": "すべて折りたたむ"
   },
   "LearningUI": {
     "nav": {
@@ -5292,7 +5309,7 @@
       "label": "学習ページを検索する",
       "placeholder": "レッスンを検索する",
       "submit": "検索",
-      "resultsCount": "{count, plural, one {＃ レッスン} other {# レッスン}} 「」で見つかりました{query}\"",
+      "resultsCount": "{count, plural, one {# レッスン} other {# レッスン}} 「」で見つかりました{query}\"",
       "emptyQuery": "単語を入力してレッスンを検索します。",
       "emptyTitle": "レッスンが見つかりませんでした",
       "emptyHint": "別の単語を試すか、学習メニューを参照してください。"
@@ -5329,10 +5346,10 @@
       "modeMagic": "代わりにサインイン リンクをメールで送信してください",
       "magicPurpose": "パスワードは必要ありません。Dojo が招待したアドレスに 1 回限りのサインイン リンクをメールで送信します。",
       "magicNote": "リンクの有効期限は 15 分です。届かない場合は、スパムまたは迷惑メールフォルダーを確認してください。",
-      "inviteNote": "新しい学習者ですか？ Dojo メールから招待リンクを開いてパスワードを作成します。"
+      "inviteNote": "新メンバー？ Dojo メールから招待リンクを開いてパスワードを作成します。"
     },
     "invite": {
-      "title": "学習ポータルに参加",
+      "title": "メンバーポータルに参加する",
       "joinTitle": "{scope} に参加",
       "joinSubtitle": "この招待は {email} 宛てです。",
       "yourFamily": "ご家族",
@@ -5351,7 +5368,7 @@
       "confirmPassword": "パスワード（確認）",
       "passwordHint": "12文字以上。",
       "accepting": "参加中...",
-      "accept": "学習ポータルに参加",
+      "accept": "メンバーポータルに参加する",
       "link": "アカウントに追加",
       "expired": "この招待リンクは無効か、有効期限が切れています。",
       "failed": "招待を受け付けられませんでした。もう一度お試しください。",
@@ -5360,7 +5377,7 @@
     },
     "magic": {
       "title": "サインインリンク",
-      "subtitle": "学習ポータルへのサインインを完了します。",
+      "subtitle": "アカウントへのサインインを完了します。",
       "invalid": "そのサインインリンクは無効か、有効期限が切れています。",
       "back": "サインインに戻る",
       "hint": "下のボタンをクリックしてサインインを完了してください。",
@@ -5392,7 +5409,7 @@
     },
     "account": {
       "title": "アカウント",
-      "subtitle": "学習ポータルのサインイン情報と紐づけられたメンバーを管理します。",
+      "subtitle": "ポータルのサインインとリンクされたメンバーを管理します。",
       "profileTitle": "プロフィール",
       "email": "メールアドレス",
       "name": "名前",
@@ -5425,7 +5442,7 @@
     }
   },
   "LearningInvite": {
-    "send": "学習に招待",
+    "send": "ポータルに招待する",
     "sending": "送信中...",
     "sent": "{email} に招待を送信しました。",
     "missingScope": "生徒または世帯を選択してください。",
@@ -5433,9 +5450,9 @@
     "missingInvite": "招待が見つかりません。",
     "revokeFailed": "招待を取り消せませんでした。",
     "revoked": "招待を取り消しました。",
-    "statusTitle": "学習ポータル",
+    "statusTitle": "メンバーポータルアカウント",
     "statusSubtitle": "このメンバーのアカウントと保留中の招待。",
-    "noAccounts": "学習アカウントはまだありません。",
+    "noAccounts": "メンバー ポータル アカウントはまだありません。",
     "pending": "{email} への招待が保留中",
     "expires": "{date} に期限切れ",
     "revoke": "取り消す",
@@ -5447,13 +5464,13 @@
     "enableAccount": "アクセスを有効化",
     "saving": "保存中...",
     "missingAccount": "アカウントが見つかりません。",
-    "accountDisabled": "{email} の学習アクセスを無効にしました。",
-    "accountEnabled": "{email} の学習アクセスを有効にしました。",
+    "accountDisabled": "ポータルへのアクセスが無効になっています {email}.",
+    "accountEnabled": "ポータルアクセスが有効になっているのは、 {email}.",
     "deleteAccount": "アカウントを削除",
-    "deleteAccountTitle": "学習アカウントを削除しますか？",
-    "deleteAccountDescription": "{email} の学習アカウント（リンクとサインインリンクを含む）を完全に削除します。元に戻せません。",
-    "accountDeleted": "{email} の学習アカウントを削除しました。",
-    "sheetTitle": "学習に招待する",
+    "deleteAccountTitle": "メンバーアカウントを削除しますか?",
+    "deleteAccountDescription": "これにより、メンバー アカウントが完全に削除されます {email}、そのリンクとサインイン リンクを含みます。元に戻すことはできません。",
+    "accountDeleted": "のメンバーアカウント {email} 削除されました。",
+    "sheetTitle": "ポータルに招待する",
     "sheetDescription": "招待状を受け取る人を選択し、招待状を送信するか、招待状のリンクをコピーします。",
     "scopeLabel": "招待する",
     "recipient": "招待状を送信する",
@@ -5670,6 +5687,8 @@
       "primaryDojo": "初級道場",
       "notSet": "未設定",
       "note": "アイデンティティ、規律、または医療の詳細を変更するには、道場に連絡してください。"
-    }
+    },
+    "signInTitle": "メンバーポータルにサインインする",
+    "signInDescription": "メンバー アカウントのメール アドレスとパスワードを使用するか、以下のサインイン オプションを使用します。スタッフ アカウントはメイン ログインでサインインします。"
   }
 }

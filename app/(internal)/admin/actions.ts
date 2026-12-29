@@ -105,11 +105,17 @@ export async function saveOrganizationSettings(
   await requirePermission(PERMISSIONS.SETTINGS_MANAGE);
   const translate = await getTranslations("Admin.general");
 
+  const existingOrganization = await getOrganizationSettings();
+  const learningEnabled =
+    formData.get("learningEnabledPresent") === "1"
+      ? formData.get("learningEnabled") === "on"
+      : existingOrganization.learningEnabled;
   const parsed = organizationSettingsSchema.safeParse({
     name: formData.get("name"),
     supportEmail: formData.get("supportEmail") ?? "",
     defaultCountry: String(formData.get("defaultCountry") ?? "").toUpperCase(),
     defaultLocale: formData.get("defaultLocale") ?? "en",
+    learningEnabled,
   });
   if (!parsed.success) {
     return {
@@ -146,6 +152,9 @@ export async function saveOrganizationSettings(
       AUDIT_ACTIONS.UPDATE_SETTINGS,
       "Setting",
       "organization",
+      {
+        learningEnabled: parsed.data.learningEnabled,
+      },
     );
     if (hasBookingFields) {
       await logAudit(

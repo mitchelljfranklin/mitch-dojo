@@ -342,6 +342,28 @@ test.describe("learning content", () => {
     await page.goto("/admin/learning");
     await expect(page.getByText("No structural issues found.")).toBeVisible();
 
+    // The tree starts collapsed, expands groups, and offers an explicit Edit
+    // button alongside the title link.
+    await expect(
+      page.getByRole("link", { name: "White Belt", exact: true }),
+    ).toHaveCount(0);
+    await page
+      .getByRole("button", { name: `Expand: Your Journey ${suffix}` })
+      .click();
+    await expect(
+      page.getByRole("link", { name: "White Belt", exact: true }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: `Edit: Your Journey ${suffix}` }),
+    ).toBeVisible();
+    await page.reload();
+    await expect(
+      page.getByRole("link", { name: "White Belt", exact: true }),
+    ).toBeVisible();
+    await page
+      .getByRole("button", { name: `Collapse: Your Journey ${suffix}` })
+      .click();
+
     // "Add child" focuses the new-page form with that parent preselected.
     await page
       .getByRole("link", { name: `Add child: Your Journey ${suffix}` })
@@ -351,6 +373,7 @@ test.describe("learning content", () => {
     await expect(page.locator("#new-page-parent")).toHaveValue(
       addChildParentId!,
     );
+    await expect(page.locator("#new-page-title")).toBeFocused();
     await page.goto("/admin/learning");
 
     // Group pages have no slug input (disabled), so saving one exercises the
@@ -360,9 +383,14 @@ test.describe("learning content", () => {
       .click();
     await page.waitForURL(/\/admin\/learning\/[a-z0-9]+$/);
     await page.locator("#page-menu-label").fill(`Journey ${suffix}`);
+    await expect(page.getByText("Unsaved changes")).toBeVisible();
     await page.getByRole("button", { name: "Save page" }).first().click();
     await expect(page.getByText("Page saved.").first()).toBeVisible();
-    await page.goto("/admin/learning");
+    await expect(page.getByText("Unsaved changes")).toHaveCount(0);
+    await expect(page.getByText("All changes saved.")).toBeVisible();
+    // With the dirty state cleared, leaving the editor needs no confirmation.
+    await page.getByRole("link", { name: "Back to pages" }).click();
+    await page.waitForURL("**/admin/learning");
 
     await page.locator("#new-page-title").fill(`Admin E2E Page ${suffix}`);
     await page.getByRole("button", { name: "Add page" }).click();
@@ -392,6 +420,7 @@ test.describe("learning content", () => {
     await page.locator("#page-slug").fill(`admin-e2e-${suffix}`);
     await page.getByRole("button", { name: "Save page" }).first().click();
     await expect(page.getByText("Page saved.").first()).toBeVisible();
+    await expect(page.getByText("Unsaved changes")).toHaveCount(0);
     // Wait for the post-save remount so the next edits are not lost.
     await page.reload();
 
@@ -483,6 +512,123 @@ test.describe("learning content", () => {
     );
   });
 
+  test("the editor toolbar stays visible while scrolling a long body", async ({
+    page,
+  }) => {
+    await page.goto("/login");
+    await page.getByLabel("Email").fill(E2E_ADMIN_EMAIL);
+    await page.getByLabel("Password").fill(E2E_ADMIN_PASSWORD);
+    await page.getByRole("button", { name: "Sign in" }).click();
+    await page.waitForURL("**/dashboard");
+
+    await page.goto("/admin/learning");
+    await page.locator("#new-page-title").fill(`Sticky Toolbar ${suffix}`);
+    await page.getByRole("button", { name: "Add page" }).click();
+    await page.waitForURL(/\/admin\/learning\/[a-z0-9]+$/);
+
+    const editor = page.locator('[contenteditable="true"]');
+    await editor.click();
+    await page.keyboard.insertText("Long paragraph text.\n\n".repeat(45));
+    const editorBox = await editor.boundingBox();
+    expect(editorBox!.height).toBeGreaterThan(900);
+    const toolbar = page.locator(".mdxeditor-toolbar");
+    await page.evaluate(() => {
+      const editorElement = document.querySelector('[contenteditable="true"]')!;
+      const rect = editorElement.getBoundingClientRect();
+      const target = Math.min(
+        rect.top + window.scrollY + 500,
+        document.documentElement.scrollHeight - window.innerHeight,
+      );
+      window.scrollTo({ top: target, behavior: "instant" });
+    });
+    await expect
+      .poll(async () => (await toolbar.boundingBox())?.y ?? 9999)
+      .toBeLessThan(220);
+    await expect(toolbar).toBeVisible();
+    await expect(
+      toolbar.getByRole("button", { name: "Text color" }),
+    ).toBeVisible();
+  });
+
+  test("edits typed while a save is in flight are preserved", async ({
+    page,
+  }) => {
+    await page.goto("/login");
+    await page.getByLabel("Email").fill(E2E_ADMIN_EMAIL);
+    await page.getByLabel("Password").fill(E2E_ADMIN_PASSWORD);
+    await page.getByRole("button", { name: "Sign in" }).click();
+    await page.waitForURL("**/dashboard");
+
+    await page.goto("/admin/learning");
+    await page.locator("#new-page-title").fill(`Save Race E2E ${suffix}`);
+    await page.getByRole("button", { name: "Add page" }).click();
+    await page.waitForURL(/\/admin\/learning\/[a-z0-9]+$/);
+    const pageId = page.url().split("/").pop()!;
+
+    await page.locator("#page-title").fill(`First Save ${suffix}`);
+    let delayed = false;
+    await page.route("**/admin/learning/**", async (route) => {
+      if (route.request().method() === "POST" && !delayed) {
+        delayed = true;
+        await new Promise((resolve) => setTimeout(resolve, 400));
+      }
+      await route.continue();
+    });
+    await page.getByRole("button", { name: "Save page" }).first().click();
+    await page.locator("#page-title").fill(`Newer Edit ${suffix}`);
+    await expect(page.getByText("Unsaved changes")).toBeVisible();
+    await expect(page.getByText("Page saved.").first()).toBeVisible();
+    await expect(page.locator("#page-title")).toHaveValue(
+      `Newer Edit ${suffix}`,
+    );
+    await expect(page.getByText("Unsaved changes")).toBeVisible();
+    await page.unroute("**/admin/learning/**");
+
+    await page.getByRole("button", { name: "Save page" }).first().click();
+    await expect(page.getByText("Unsaved changes")).toHaveCount(0);
+    await expect
+      .poll(async () =>
+        prisma.learningPage.findUnique({
+          where: { id: pageId },
+          select: { title: true },
+        }),
+      )
+      .toEqual({ title: `Newer Edit ${suffix}` });
+  });
+
+  test("returning to Add child after creating a page scrolls and focuses the form", async ({
+    page,
+  }) => {
+    await page.goto("/login");
+    await page.getByLabel("Email").fill(E2E_ADMIN_EMAIL);
+    await page.getByLabel("Password").fill(E2E_ADMIN_PASSWORD);
+    await page.getByRole("button", { name: "Sign in" }).click();
+    await page.waitForURL("**/dashboard");
+
+    await page.goto("/admin/learning");
+    await page
+      .getByRole("button", { name: `Expand: Your Journey ${suffix}` })
+      .click();
+    await page
+      .getByRole("link", { name: `Add child: Your Journey ${suffix}` })
+      .click();
+    await page.waitForURL(/parentId=/);
+    await page.locator("#new-page-title").fill(`Add Child Back ${suffix}`);
+    await page.getByRole("button", { name: "Add page" }).click();
+    await page.waitForURL(/\/admin\/learning\/[a-z0-9]+$/);
+
+    await page.goBack();
+    await page.waitForURL(/parentId=/);
+    await expect(page.locator("#new-page-title")).toBeFocused();
+    await expect
+      .poll(async () =>
+        page
+          .locator("#new-page")
+          .evaluate((element) => element.getBoundingClientRect().top),
+      )
+      .toBeLessThan(200);
+  });
+
   test("page history lists saved versions and restores an earlier one", async ({
     page,
   }) => {
@@ -517,6 +663,25 @@ test.describe("learning content", () => {
     await expect(page.getByText("Restored version 1.").first()).toBeVisible();
     await expect(page.locator("#page-title")).toHaveValue(originalTitle);
     await expect(history.getByText("Version 3")).toBeVisible();
+
+    // Restoring confirms discarding unsaved edits and still applies the
+    // restored server state.
+    await page.locator("#page-title").fill(`Unsaved Dirty ${suffix}`);
+    await expect(page.getByText("Unsaved changes")).toBeVisible();
+    const updatedRow = history
+      .locator("li")
+      .filter({ hasText: "Version 2" })
+      .first();
+    await updatedRow.getByRole("button", { name: "Restore" }).click();
+    await page
+      .getByRole("alertdialog")
+      .getByRole("button", { name: "Restore version" })
+      .click();
+    await expect(page.getByText("Restored version 2.").first()).toBeVisible();
+    await expect(page.locator("#page-title")).toHaveValue(
+      `History E2E Updated ${suffix}`,
+    );
+    await expect(page.getByText("Unsaved changes")).toHaveCount(0);
   });
 
   test("editor wraps selections and maps formatting shortcuts", async ({
@@ -603,7 +768,7 @@ test.describe("learning content", () => {
     await expect(page.locator(".mdxeditor-toolbar")).toBeVisible();
     await expect(page.locator(".mdxeditor-toolbar")).toHaveCSS(
       "position",
-      "static",
+      "sticky",
     );
 
     // With a bare cursor, text color asks for a selection instead of inserting

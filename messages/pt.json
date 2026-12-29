@@ -120,12 +120,12 @@
     "reference": "Referência do erro: {digest}"
   },
   "Email": {
-    "learnerInviteSubject": "Configure sua conta de aprendizado do {appName}",
-    "learnerInviteBody": "Olá {name},\n\nSeu dojo convidou você para o portal de aprendizado de {scope}. Crie sua conta aqui:\n\n{inviteUrl}\n\nEste link expira em {days, plural, one {# dia} other {# dias}}. Se você não esperava este e-mail, pode ignorá-lo.\n\n- {appName}",
+    "learnerInviteSubject": "Configure o seu {appName} conta de membro",
+    "learnerInviteBody": "Oi {name},\n\nSeu dojo convidou você para o portal de membros para {scope}. Crie sua conta aqui:\n\n{inviteUrl}\n\nEste link expira em {days, plural, one {# dia} other {# dias}}. Se você não esperava por isso, pode ignorar este e-mail.\n\n- {appName}",
     "learnerMagicLinkSubject": "Seu link de acesso do {appName}",
-    "learnerMagicLinkBody": "Aqui está seu link de acesso de uso único ao portal de aprendizado:\n\n{signInUrl}\n\nEle expira em {minutes} minutos. Se você não o solicitou, pode ignorar este e-mail.\n\n- {appName}",
-    "learnerPasswordResetSubject": "Redefina sua senha de aprendizado do {appName}",
-    "learnerPasswordResetBody": "Foi solicitada a redefinição de senha da sua conta do portal de aprendizado.\n\nRedefina aqui:\n\n{resetUrl}\n\nEste link expira em {minutes} minutos. Se você não a solicitou, pode ignorar este e-mail.\n\n- {appName}",
+    "learnerMagicLinkBody": "Aqui está o seu link de login único para o portal do membro:\n\n{signInUrl}\n\nEle expira em {minutes} minutos. Se você não solicitou, você pode ignorar este e-mail.\n\n- {appName}",
+    "learnerPasswordResetSubject": "Redefina seu {appName} senha",
+    "learnerPasswordResetBody": "Uma redefinição de senha foi solicitada para sua conta do portal de membros.\n\nRedefini-lo aqui:\n\n{resetUrl}\n\nEste link expira em {minutes} minutos. Se você não solicitou, você pode ignorar este e-mail.\n\n- {appName}",
     "footer": "Este e-mail foi enviado pelo seu dojo. Caso o botão não funcione, copie e cole o link no seu navegador.",
     "smtpNotConfigured": "SMTP não está configurado.",
     "unknownError": "erro desconhecido",
@@ -701,7 +701,7 @@
       "portalLinkActive": "Enviado · expira {date}",
       "portalLinkExpired": "O último link expirou {date}",
       "portalNotSent": "Nenhum link do portal foi enviado ainda",
-      "learningAccountLabel": "Conta de aprendizagem",
+      "learningAccountLabel": "Conta de membro",
       "learningAccountLinked": "Vinculado",
       "learningInvitePending": "Convite pendente",
       "learningAccountNone": "Nenhuma conta"
@@ -3844,14 +3844,14 @@
         "ADD_GRADING_CANDIDATE": "Aluno adicionado à avaliação",
         "SEND_PAYMENT_REMINDER": "Lembrete de pagamento enviado",
         "QUEUE_CAMPAIGN": "Rascunho de campanha enfileirado",
-        "SEND_LEARNER_INVITE": "Convite do portal de aprendizado enviado",
-        "REVOKE_LEARNER_INVITE": "Convite do portal de aprendizado revogado",
-        "ACCEPT_LEARNER_INVITE": "Convite do portal de aprendizado aceito",
-        "DISABLE_LEARNER_ACCOUNT": "Conta de aprendizado desativada",
-        "ENABLE_LEARNER_ACCOUNT": "Conta de aprendizado ativada",
-        "DELETE_LEARNER_ACCOUNT": "Conta de aprendizado excluída",
-        "CHANGE_LEARNER_PASSWORD": "Senha de aprendizado alterada",
-        "RESET_LEARNER_PASSWORD": "Senha de aprendizado redefinida",
+        "SEND_LEARNER_INVITE": "Enviou convite do portal",
+        "REVOKE_LEARNER_INVITE": "Convite do portal revogado",
+        "ACCEPT_LEARNER_INVITE": "Convite do portal aceito",
+        "DISABLE_LEARNER_ACCOUNT": "Conta de membro desativada",
+        "ENABLE_LEARNER_ACCOUNT": "Conta de membro habilitada",
+        "DELETE_LEARNER_ACCOUNT": "Conta de membro excluída",
+        "CHANGE_LEARNER_PASSWORD": "Senha de membro alterada",
+        "RESET_LEARNER_PASSWORD": "Redefinir senha de membro",
         "CREATE_LEARNING_PAGE": "Página de aprendizado criada",
         "UPDATE_LEARNING_PAGE": "Página de aprendizado atualizada",
         "PUBLISH_LEARNING_PAGE": "Página de aprendizado publicada",
@@ -3921,7 +3921,9 @@
         "provisioningTitle": "Provisionamento e acesso",
         "provisioningDescription": "Controla quem pode fazer login e quais novos usuários de SSO recebem.",
         "antiLockoutTitle": "Proteção anti-bloqueio",
-        "antiLockoutBody": "A desativação do login local é ignorada enquanto nenhum provedor de SSO estiver totalmente configurado (habilitado com um ID de cliente e segredo armazenado) e o salvamento do modo somente SSO sem um provedor pronto será recusado. Um URL de segurança válido sempre restaura o formulário de login local por 24 horas."
+        "antiLockoutBody": "A desativação do login local é ignorada enquanto nenhum provedor de SSO estiver totalmente configurado (habilitado com um ID de cliente e segredo armazenado) e o salvamento do modo somente SSO sem um provedor pronto será recusado. Um URL de segurança válido sempre restaura o formulário de login local por 24 horas.",
+        "providerLegend": "Provedor de logon único",
+        "providerHint": "Escolha um provedor para configurá-lo. Vários provedores podem ser habilitados ao mesmo tempo; apenas as configurações do provedor selecionado são mostradas."
       },
       "sessions": {
         "loginRateLimit": "Limite de taxa de login (por minuto)",
@@ -4036,6 +4038,12 @@
         "supportingCopy": "Texto de apoio",
         "supportingCopyHint": "Até 300 caracteres; aparece abaixo do título.",
         "defaultHeadline": "Reserve uma aula experimental gratuita"
+      },
+      "learning": {
+        "title": "Conteúdo de aprendizagem",
+        "description": "Páginas curriculares opcionais com classificação restrita no portal de aprendizagem.",
+        "enable": "Ativar conteúdo de aprendizagem",
+        "hint": "Quando desativado, Admin → Aprendizado e o currículo do aluno ficam ocultos. Contas do portal de membros, convites, links mágicos e login com senha continuam funcionando."
       }
     },
     "appearance": {
@@ -4086,7 +4094,7 @@
         "wide": "Largo",
         "constrainedHint": "Páginas de leitura e formulários; /learn é fixado em 72rem",
         "wideHint": "96rem para listas e áreas de detalhe",
-        "fullHint": "Painel e análises usam sempre largura total",
+        "fullHint": "Dashboard, Analytics e Admin sempre usam largura total",
         "selected": "Selecionado",
         "radiusSlider": "Controle deslizante do raio da borda"
       },
@@ -4137,7 +4145,9 @@
         "setting": "Formulários, Perfil",
         "settingValue": "Usa a configuração",
         "learning": "Portal de aprendizagem (/learn)",
-        "learningValue": "Fixo em restrito"
+        "learningValue": "Fixo em restrito",
+        "admin": "Espaço de trabalho do administrador (/admin)",
+        "adminValue": "Sempre total"
       },
       "openStyleGuide": "Abrir guia de estilo ao vivo",
       "unsaved": "Alterações não salvas",
@@ -4347,7 +4357,7 @@
         "learning:view": "Ver páginas de aprendizado e pré-visualizar",
         "learning:author": "Criar e editar páginas de aprendizado em rascunho",
         "learning:manage": "Publicar e gerenciar páginas de aprendizado",
-        "learning:invite": "Convidar membros para o portal de aprendizado",
+        "learning:invite": "Convide membros para o portal de membros",
         "students:view": "Ver alunos",
         "students:create": "Criar alunos",
         "students:edit": "Editar alunos",
@@ -5033,7 +5043,7 @@
       "notFound": "Página não encontrada.",
       "publishedLocked": "Páginas publicadas só podem ser editadas por um administrador.",
       "cycle": "Escolha uma página pai que não crie um ciclo.",
-      "depth": "A árvore de páginas aceita três níveis.",
+      "depth": "A árvore de páginas oferece suporte a quatro níveis.",
       "slugTaken": "Esse slug de URL já está em uso.",
       "slugReserved": "Esta URL é reservada pelo portal de aprendizado. Escolha outro slug.",
       "belt": "Escolha uma graduação da disciplina selecionada.",
@@ -5043,7 +5053,8 @@
       "scheduleExists": "Já existe uma página de horários. Edite a existente.",
       "video": "Use um link não listado do YouTube ou o id do vídeo (vídeo auto-hospedado não é suportado).",
       "hasChildren": "Mova ou exclua as subpáginas primeiro.",
-      "missingParent": "Escolha uma página pai existente."
+      "missingParent": "Escolha uma página pai existente.",
+      "learningDisabled": "O conteúdo de aprendizagem está desativado nas configurações gerais."
     },
     "backToEditor": "Voltar ao editor",
     "health": {
@@ -5053,7 +5064,7 @@
       "issues": {
         "publishedUnderDraft": "Publicada sob uma página pai em rascunho",
         "emptyGroup": "Grupo publicado vazio",
-        "depth": "Mais profunda que três níveis",
+        "depth": "Mais profunda que quatro níveis",
         "duplicateSchedule": "Mais de uma página de horários",
         "homeMissing": "Nenhuma página inicial selecionada",
         "homeUnpublished": "A página inicial não está publicada",
@@ -5075,7 +5086,7 @@
       "guidance": {
         "publishedUnderDraft": "Publique a página pai ou mova esta página para um pai publicado.",
         "emptyGroup": "Adicione uma página filha neste grupo ou cancele a publicação do grupo até que ele tenha conteúdo.",
-        "depth": "Mova a página para cima para que a árvore fique dentro de três níveis.",
+        "depth": "Mova a página para cima para que a árvore fique dentro de quatro níveis.",
         "duplicateSchedule": "Mantenha uma página de programação e altere ou remova as outras.",
         "homeMissing": "Publique uma página de conteúdo e use Definir página inicial nela para que os alunos acessem uma página inicial.",
         "homeUnpublished": "Publique a página inicial ou defina uma página de conteúdo publicado como página inicial.",
@@ -5157,8 +5168,8 @@
         "homePage": "Escolha uma página publicada para abrir em /learn.",
         "schedulePage": "Opcional: fornece aos alunos o horário semanal e as próximas aulas.",
         "studentLinks": "As regras de horário e classificação utilizam as disciplinas, faixas e localizações do aluno.",
-        "smtp": "Os convites dos alunos e os links de login precisam de configurações de e-mail SMTP.",
-        "firstLearner": "Abra a guia Alunos ou o registro do aluno e envie um convite para o portal de aprendizagem."
+        "smtp": "Os convites do portal e os links de login precisam de configurações de e-mail SMTP.",
+        "firstLearner": "Abra a guia Alunos ou o registro de um aluno e envie um convite do portal."
       }
     },
     "tabs": {
@@ -5169,7 +5180,7 @@
     "learners": {
       "metaTitle": "Administrador - Aprendendo alunos",
       "title": "Alunos",
-      "description": "Revise contas de aprendizagem, convites pendentes e acesso para alunos ativos e de teste.",
+      "description": "Revise contas de membros, convites pendentes e acesso para alunos ativos e de avaliação.",
       "listTitle": "Acesso do aluno",
       "listDescription": "Mostrando {shown} de {total} alunos ativos ou experimentais.",
       "searchLabel": "Procurar",
@@ -5185,7 +5196,7 @@
       },
       "clearFilters": "Limpar filtros",
       "emptyTitle": "Nenhum aluno ativo ou experimental ainda",
-      "emptyDescription": "Adicione um aluno primeiro e depois convide-o para o portal de aprendizagem.",
+      "emptyDescription": "Adicione um aluno primeiro e depois convide-o para o portal.",
       "filteredEmpty": "Nenhum aluno corresponde a esses filtros.",
       "noAccess": "Nenhuma conta ou convite",
       "noEmail": "Nenhum e-mail cadastrado"
@@ -5206,7 +5217,13 @@
       "restoreConfirm": "Restaurar versão",
       "restored": "Versão restaurada {revision}.",
       "restoreAria": "Restaurar versão {revision}"
-    }
+    },
+    "edit": "Editar",
+    "view": "Ver",
+    "expand": "Expandir",
+    "collapse": "Recolher",
+    "expandAll": "Expandir tudo",
+    "collapseAll": "Recolher tudo"
   },
   "LearningUI": {
     "nav": {
@@ -5329,10 +5346,10 @@
       "modeMagic": "Envie-me um link de login por e-mail",
       "magicPurpose": "Não é necessária senha — enviaremos a você por e-mail um link de login de uso único para o endereço que seu dojo convidou.",
       "magicNote": "O link expira em 15 minutos. Se ainda não chegou, verifique sua pasta de spam ou lixo eletrônico.",
-      "inviteNote": "Novo aluno? Abra o link de convite do e-mail do seu dojo para criar sua senha."
+      "inviteNote": "Novo membro? Abra o link de convite do e-mail do seu dojo para criar sua senha."
     },
     "invite": {
-      "title": "Entre no portal de aprendizado",
+      "title": "Junte-se ao portal de membros",
       "joinTitle": "Entrar em {scope}",
       "joinSubtitle": "Este convite é para {email}.",
       "yourFamily": "sua família",
@@ -5351,7 +5368,7 @@
       "confirmPassword": "Confirmar senha",
       "passwordHint": "Pelo menos 12 caracteres.",
       "accepting": "Entrando...",
-      "accept": "Entrar no portal de aprendizado",
+      "accept": "Junte-se ao portal de membros",
       "link": "Adicionar à minha conta",
       "expired": "Este link de convite é inválido ou expirou.",
       "failed": "Não foi possível aceitar o convite. Tente novamente.",
@@ -5360,7 +5377,7 @@
     },
     "magic": {
       "title": "Link de acesso",
-      "subtitle": "Conclua o login no portal de aprendizado.",
+      "subtitle": "Termine de fazer login em sua conta.",
       "invalid": "Esse link de acesso é inválido ou expirou.",
       "back": "Voltar para o acesso",
       "hint": "Clique abaixo para concluir o acesso.",
@@ -5392,7 +5409,7 @@
     },
     "account": {
       "title": "Sua conta",
-      "subtitle": "Gerencie seu acesso ao portal de aprendizado e os membros vinculados.",
+      "subtitle": "Gerencie o login do seu portal e os membros vinculados.",
       "profileTitle": "Perfil",
       "email": "E-mail",
       "name": "Nome",
@@ -5425,7 +5442,7 @@
     }
   },
   "LearningInvite": {
-    "send": "Convidar para o aprendizado",
+    "send": "Convidar para o portal",
     "sending": "Enviando...",
     "sent": "Convite enviado para {email}.",
     "missingScope": "Escolha um aluno ou uma família.",
@@ -5433,9 +5450,9 @@
     "missingInvite": "Convite não encontrado.",
     "revokeFailed": "Não foi possível revogar o convite.",
     "revoked": "Convite revogado.",
-    "statusTitle": "Portal de aprendizado",
+    "statusTitle": "Contas do portal de membros",
     "statusSubtitle": "Contas e convites pendentes deste membro.",
-    "noAccounts": "Ainda não há contas de aprendizado.",
+    "noAccounts": "Nenhuma conta do portal de membros ainda.",
     "pending": "Convite pendente para {email}",
     "expires": "expira em {date}",
     "revoke": "Revogar",
@@ -5447,13 +5464,13 @@
     "enableAccount": "Ativar acesso",
     "saving": "Salvando...",
     "missingAccount": "Conta não encontrada.",
-    "accountDisabled": "Acesso ao aprendizado desativado para {email}.",
-    "accountEnabled": "Acesso ao aprendizado ativado para {email}.",
+    "accountDisabled": "Acesso ao portal desabilitado para {email}.",
+    "accountEnabled": "Acesso ao portal habilitado para {email}.",
     "deleteAccount": "Excluir conta",
-    "deleteAccountTitle": "Excluir conta de aprendizado?",
-    "deleteAccountDescription": "Isso exclui permanentemente a conta de aprendizado de {email}, incluindo vínculos e links de acesso. Não pode ser desfeito.",
-    "accountDeleted": "Conta de aprendizado de {email} excluída.",
-    "sheetTitle": "Convidar para aprender",
+    "deleteAccountTitle": "Excluir conta de membro?",
+    "deleteAccountDescription": "Isso exclui permanentemente a conta de membro de {email}, incluindo seus links e links de login. Não pode ser desfeito.",
+    "accountDeleted": "Conta de membro para {email} excluído.",
+    "sheetTitle": "Convidar para o portal",
     "sheetDescription": "Escolha quem deve receber o convite e envie-o ou copie o link do convite.",
     "scopeLabel": "Convidativo",
     "recipient": "Enviar convite para",
@@ -5670,6 +5687,8 @@
       "primaryDojo": "Dojo primário",
       "notSet": "Não definido",
       "note": "Entre em contato com o dojo para alterar identidade, disciplina ou detalhes médicos."
-    }
+    },
+    "signInTitle": "Faça login no portal do membro",
+    "signInDescription": "Use o e-mail e a senha da sua conta de membro ou uma opção de login abaixo. As contas da equipe fazem login no login principal."
   }
 }

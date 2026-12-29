@@ -63,8 +63,11 @@ vi.mock("@/lib/settings", () => ({
 }));
 vi.mock("@/lib/prisma", () => ({ prisma: mocks.prisma }));
 
-const { loadLearnerInviteTargetAction, sendLearnerInviteAction } =
-  await import("./learners");
+const {
+  loadLearnerInviteTargetAction,
+  revokeLearnerInviteAction,
+  sendLearnerInviteAction,
+} = await import("./learners");
 
 const TARGET = {
   scope: "student" as const,
@@ -159,6 +162,24 @@ describe("loadLearnerInviteTargetAction", () => {
     await expect(loadLearnerInviteTargetAction(null, "hh1")).resolves.toEqual({
       error: "noRecipient",
     });
+  });
+});
+
+describe("revokeLearnerInviteAction", () => {
+  it("snapshots the invite email in the audit log", async () => {
+    mocks.revokeLearnerInvite.mockResolvedValue({
+      email: "revoked@example.test",
+    });
+    await expect(
+      revokeLearnerInviteAction(undefined, form({ inviteId: "invite-1" })),
+    ).resolves.toEqual({ ok: true, message: "revoked" });
+    expect(mocks.logAudit).toHaveBeenCalledWith(
+      "staff-1",
+      "REVOKE_LEARNER_INVITE",
+      "LearnerInvite",
+      "invite-1",
+      { email: "revoked@example.test" },
+    );
   });
 });
 

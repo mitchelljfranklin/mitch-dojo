@@ -149,7 +149,7 @@ export const PERMISSION_GROUPS: readonly PermissionGroup[] = [
       },
       {
         key: PERMISSIONS.LEARNING_INVITE,
-        label: "Invite members to the learning portal",
+        label: "Invite members to the member portal",
       },
     ],
   },

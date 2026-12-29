@@ -120,12 +120,12 @@
     "reference": "Fehlerreferenz: {digest}"
   },
   "Email": {
-    "learnerInviteSubject": "Richten Sie Ihr {appName}-Lernkonto ein",
-    "learnerInviteBody": "Hallo {name},\n\nIhr Dojo hat Sie für {scope} zum Lernportal eingeladen. Erstellen Sie hier Ihr Konto:\n\n{inviteUrl}\n\nDieser Link läuft in {days, plural, one {# Tag} other {# Tagen}} ab. Falls Sie dies nicht erwartet haben, können Sie diese E-Mail ignorieren.\n\n- {appName}",
+    "learnerInviteSubject": "Richten Sie Ihr ein {appName} Mitgliedskonto",
+    "learnerInviteBody": "Hallo {name},\n\nIhr Dojo hat Sie zum Mitgliederportal eingeladen {scope}. Erstellen Sie hier Ihr Konto:\n\n{inviteUrl}\n\nDieser Link läuft ab {days, plural, one {# Tag} other {# Tage}}. Wenn Sie damit nicht gerechnet haben, können Sie diese E-Mail ignorieren.\n\n- {appName}",
     "learnerMagicLinkSubject": "Ihr Anmeldelink für {appName}",
-    "learnerMagicLinkBody": "Hier ist Ihr Einmal-Anmeldelink für das Lernportal:\n\n{signInUrl}\n\nEr läuft in {minutes} Minuten ab. Falls Sie ihn nicht angefordert haben, können Sie diese E-Mail ignorieren.\n\n- {appName}",
-    "learnerPasswordResetSubject": "Setzen Sie Ihr {appName}-Lernpasswort zurück",
-    "learnerPasswordResetBody": "Für Ihr Lernportal-Konto wurde ein Passwort-Reset angefordert.\n\nSetzen Sie es hier zurück:\n\n{resetUrl}\n\nDieser Link läuft in {minutes} Minuten ab. Falls Sie ihn nicht angefordert haben, können Sie diese E-Mail ignorieren.\n\n- {appName}",
+    "learnerMagicLinkBody": "Hier ist Ihr einmaliger Anmeldelink für das Mitgliederportal:\n\n{signInUrl}\n\nEs läuft ab {minutes} Minuten. Wenn Sie dies nicht angefordert haben, können Sie diese E-Mail ignorieren.\n\n- {appName}",
+    "learnerPasswordResetSubject": "Setzen Sie Ihr zurück {appName} Passwort",
+    "learnerPasswordResetBody": "Für Ihr Mitgliederportal-Konto wurde eine Passwortzurücksetzung angefordert.\n\nSetzen Sie es hier zurück:\n\n{resetUrl}\n\nDieser Link läuft ab {minutes} Minuten. Wenn Sie dies nicht angefordert haben, können Sie diese E-Mail ignorieren.\n\n- {appName}",
     "footer": "Diese E-Mail wurde von Ihrem Dojo gesendet. Wenn die Schaltfläche nicht funktioniert, kopieren Sie den Link und fügen Sie ihn in Ihren Browser ein.",
     "smtpNotConfigured": "SMTP ist nicht konfiguriert.",
     "unknownError": "unbekannter Fehler",
@@ -701,7 +701,7 @@
       "portalLinkActive": "Gesendet · läuft ab {date}",
       "portalLinkExpired": "Der letzte Link ist abgelaufen {date}",
       "portalNotSent": "Noch kein Portal-Link gesendet",
-      "learningAccountLabel": "Lernkonto",
+      "learningAccountLabel": "Mitgliedskonto",
       "learningAccountLinked": "Verlinkt",
       "learningInvitePending": "Einladung ausstehend",
       "learningAccountNone": "Kein Konto"
@@ -3844,14 +3844,14 @@
         "ADD_GRADING_CANDIDATE": "Schüler zur Benotung hinzugefügt",
         "SEND_PAYMENT_REMINDER": "Zahlungserinnerung gesendet",
         "QUEUE_CAMPAIGN": "Kampagnenentwurf eingereiht",
-        "SEND_LEARNER_INVITE": "Einladung zum Lernportal gesendet",
-        "REVOKE_LEARNER_INVITE": "Einladung zum Lernportal widerrufen",
-        "ACCEPT_LEARNER_INVITE": "Einladung zum Lernportal angenommen",
-        "DISABLE_LEARNER_ACCOUNT": "Lernkonto deaktiviert",
-        "ENABLE_LEARNER_ACCOUNT": "Lernkonto aktiviert",
-        "DELETE_LEARNER_ACCOUNT": "Lernkonto gelöscht",
-        "CHANGE_LEARNER_PASSWORD": "Lernpasswort geändert",
-        "RESET_LEARNER_PASSWORD": "Lernpasswort zurückgesetzt",
+        "SEND_LEARNER_INVITE": "Portaleinladung gesendet",
+        "REVOKE_LEARNER_INVITE": "Portaleinladung widerrufen",
+        "ACCEPT_LEARNER_INVITE": "Portaleinladung angenommen",
+        "DISABLE_LEARNER_ACCOUNT": "Mitgliedskonto deaktiviert",
+        "ENABLE_LEARNER_ACCOUNT": "Aktiviertes Mitgliedskonto",
+        "DELETE_LEARNER_ACCOUNT": "Mitgliedskonto gelöscht",
+        "CHANGE_LEARNER_PASSWORD": "Mitgliedspasswort geändert",
+        "RESET_LEARNER_PASSWORD": "Mitgliederpasswort zurücksetzen",
         "CREATE_LEARNING_PAGE": "Lernseite erstellt",
         "UPDATE_LEARNING_PAGE": "Lernseite aktualisiert",
         "PUBLISH_LEARNING_PAGE": "Lernseite veröffentlicht",
@@ -3921,7 +3921,9 @@
         "provisioningTitle": "Bereitstellung und Zugriff",
         "provisioningDescription": "Steuert, wer sich anmelden kann und was neue SSO-Benutzer erhalten.",
         "antiLockoutTitle": "Anti-Blockier-Schutz",
-        "antiLockoutBody": "Das Deaktivieren der lokalen Anmeldung wird ignoriert, solange kein SSO-Anbieter vollständig konfiguriert ist (aktiviert mit einer Client-ID und einem gespeicherten Geheimnis), und das Speichern des Nur-SSO-Modus ohne einen bereitstehenden Anbieter wird abgelehnt. Eine gültige Break-Glass-URL stellt das lokale Anmeldeformular immer für 24 Stunden wieder her."
+        "antiLockoutBody": "Das Deaktivieren der lokalen Anmeldung wird ignoriert, solange kein SSO-Anbieter vollständig konfiguriert ist (aktiviert mit einer Client-ID und einem gespeicherten Geheimnis), und das Speichern des Nur-SSO-Modus ohne einen bereitstehenden Anbieter wird abgelehnt. Eine gültige Break-Glass-URL stellt das lokale Anmeldeformular immer für 24 Stunden wieder her.",
+        "providerLegend": "Single-Sign-On-Anbieter",
+        "providerHint": "Wählen Sie einen Anbieter aus, um ihn zu konfigurieren. Es können mehrere Anbieter gleichzeitig aktiviert werden; es werden nur die Einstellungen des ausgewählten Anbieters angezeigt."
       },
       "sessions": {
         "loginRateLimit": "Limit für die Anmelderate (pro Minute)",
@@ -4036,6 +4038,12 @@
         "supportingCopy": "Begleittext",
         "supportingCopyHint": "Bis zu 300 Zeichen; erscheint unter der Überschrift.",
         "defaultHeadline": "Buchen Sie eine kostenlose Probestunde"
+      },
+      "learning": {
+        "title": "Lerninhalte",
+        "description": "Optionale nach Rang sortierte Lehrplanseiten im Lernportal.",
+        "enable": "Lerninhalte aktivieren",
+        "hint": "Wenn diese Option deaktiviert ist, sind Admin → Lernen und der Lehrplan für Lernende ausgeblendet. Mitgliederportalkonten, Einladungen, magische Links und die Passwort-Anmeldung funktionieren weiterhin."
       }
     },
     "appearance": {
@@ -4086,7 +4094,7 @@
         "wide": "Breit",
         "constrainedHint": "Lese- und Formularseiten; /learn ist auf 72rem begrenzt",
         "wideHint": "96rem für Listen und Detailbereiche",
-        "fullHint": "Dashboard und Analysen nutzen immer volle Breite",
+        "fullHint": "Dashboard, Analysen und Admin nutzen immer die volle Breite",
         "selected": "Ausgewählt",
         "radiusSlider": "Schieberegler für den Randradius"
       },
@@ -4137,7 +4145,9 @@
         "setting": "Formulare, Profil",
         "settingValue": "Folgt der Einstellung",
         "learning": "Lernportal (/learn)",
-        "learningValue": "Fest begrenzt"
+        "learningValue": "Fest begrenzt",
+        "admin": "Admin-Arbeitsbereich (/admin)",
+        "adminValue": "Immer voll"
       },
       "openStyleGuide": "Live-Styleguide öffnen",
       "unsaved": "Nicht gespeicherte Änderungen",
@@ -4347,7 +4357,7 @@
         "learning:view": "Lernseiten ansehen und Vorschau prüfen",
         "learning:author": "Entwurfsseiten im Lernportal erstellen und bearbeiten",
         "learning:manage": "Lernseiten veröffentlichen und verwalten",
-        "learning:invite": "Mitglieder ins Lernportal einladen",
+        "learning:invite": "Laden Sie Mitglieder zum Mitgliederportal ein",
         "students:view": "Studenten anzeigen",
         "students:create": "Erstellen Sie Studenten",
         "students:edit": "Bearbeiten Sie Schüler",
@@ -5033,7 +5043,7 @@
       "notFound": "Seite nicht gefunden.",
       "publishedLocked": "Veröffentlichte Seiten können nur von einem Administrator bearbeitet werden.",
       "cycle": "Wählen Sie eine übergeordnete Seite, die keine Schleife erzeugt.",
-      "depth": "Der Seitenbaum unterstützt drei Ebenen.",
+      "depth": "Der Seitenbaum unterstützt vier Ebenen.",
       "slugTaken": "Dieser URL-Slug wird bereits verwendet.",
       "slugReserved": "Diese URL ist für das Lernportal reserviert. Wählen Sie einen anderen Slug.",
       "belt": "Wählen Sie einen Rang der ausgewählten Disziplin.",
@@ -5043,7 +5053,8 @@
       "scheduleExists": "Es gibt bereits eine Stundenplan-Seite. Bearbeiten Sie stattdessen die vorhandene.",
       "video": "Verwenden Sie einen nicht gelisteten YouTube-Link oder eine Video-ID (selbst gehostete Videos werden nicht unterstützt).",
       "hasChildren": "Verschieben oder löschen Sie zuerst die Unterseiten.",
-      "missingParent": "Wählen Sie eine vorhandene übergeordnete Seite."
+      "missingParent": "Wählen Sie eine vorhandene übergeordnete Seite.",
+      "learningDisabled": "Lerninhalte sind in den allgemeinen Einstellungen deaktiviert."
     },
     "backToEditor": "Zurück zum Editor",
     "health": {
@@ -5053,7 +5064,7 @@
       "issues": {
         "publishedUnderDraft": "Veröffentlicht unter einer übergeordneten Seite im Entwurf",
         "emptyGroup": "Leere veröffentlichte Gruppe",
-        "depth": "Tiefer als drei Ebenen",
+        "depth": "Tiefer als vier Ebenen",
         "duplicateSchedule": "Mehr als eine Stundenplan-Seite",
         "homeMissing": "Keine Startseite ausgewählt",
         "homeUnpublished": "Startseite ist nicht veröffentlicht",
@@ -5075,7 +5086,7 @@
       "guidance": {
         "publishedUnderDraft": "Veröffentlichen Sie die übergeordnete Seite oder verschieben Sie diese Seite unter eine veröffentlichte übergeordnete Seite.",
         "emptyGroup": "Fügen Sie dieser Gruppe eine untergeordnete Seite hinzu oder heben Sie die Veröffentlichung der Gruppe auf, bis sie über Inhalte verfügt.",
-        "depth": "Verschieben Sie die Seite nach oben, sodass der Baum innerhalb von drei Ebenen bleibt.",
+        "depth": "Verschieben Sie die Seite nach oben, sodass der Baum innerhalb von vier Ebenen bleibt.",
         "duplicateSchedule": "Behalten Sie eine Zeitplanseite bei und ändern oder entfernen Sie die anderen.",
         "homeMissing": "Veröffentlichen Sie eine Inhaltsseite und verwenden Sie dann „Startseite festlegen“ darauf, damit die Lernenden auf einer Startseite landen.",
         "homeUnpublished": "Veröffentlichen Sie die Startseite oder legen Sie eine veröffentlichte Inhaltsseite als Startseite fest.",
@@ -5157,8 +5168,8 @@
         "homePage": "Wählen Sie eine veröffentlichte Seite aus, die unter /learn geöffnet werden soll.",
         "schedulePage": "Optional: Zeigt den Lernenden ihren wöchentlichen Stundenplan und bevorstehende Kurse an.",
         "studentLinks": "Die Zeitplan- und Rangordnungsregeln basieren auf den Disziplinen, Gürteln und Standorten des Schülers.",
-        "smtp": "Für Lernendeneinladungen und Anmeldelinks sind SMTP-E-Mail-Einstellungen erforderlich.",
-        "firstLearner": "Öffnen Sie die Registerkarte „Lernende“ oder einen Schülerdatensatz und senden Sie eine Einladung zum Lernportal."
+        "smtp": "Für Portaleinladungen und Anmeldelinks sind SMTP-E-Mail-Einstellungen erforderlich.",
+        "firstLearner": "Öffnen Sie die Registerkarte „Lernende“ oder einen Studentendatensatz und senden Sie eine Portaleinladung."
       }
     },
     "tabs": {
@@ -5169,7 +5180,7 @@
     "learners": {
       "metaTitle": "Admin – Lernende",
       "title": "Lernende",
-      "description": "Überprüfen Sie Lernkonten, ausstehende Einladungen und den Zugriff für aktive und Probeschüler.",
+      "description": "Überprüfen Sie Mitgliedskonten, ausstehende Einladungen und den Zugriff für aktive und Probeschüler.",
       "listTitle": "Zugang für Lernende",
       "listDescription": "Zeigt {shown} von {total} Aktiv- oder Probeschüler.",
       "searchLabel": "Suchen",
@@ -5185,7 +5196,7 @@
       },
       "clearFilters": "Filter löschen",
       "emptyTitle": "Noch keine aktiven oder Probeschüler",
-      "emptyDescription": "Fügen Sie zuerst einen Schüler hinzu und laden Sie ihn dann zum Lernportal ein.",
+      "emptyDescription": "Fügen Sie zuerst einen Schüler hinzu und laden Sie ihn dann zum Portal ein.",
       "filteredEmpty": "Kein Lernender entspricht diesen Filtern.",
       "noAccess": "Kein Konto oder Einladung",
       "noEmail": "Keine E-Mail gespeichert"
@@ -5206,7 +5217,13 @@
       "restoreConfirm": "Version wiederherstellen",
       "restored": "Restaurierte Version {revision}.",
       "restoreAria": "Version wiederherstellen {revision}"
-    }
+    },
+    "edit": "Bearbeiten",
+    "view": "Ansehen",
+    "expand": "Ausklappen",
+    "collapse": "Einklappen",
+    "expandAll": "Alle ausklappen",
+    "collapseAll": "Alle einklappen"
   },
   "LearningUI": {
     "nav": {
@@ -5329,10 +5346,10 @@
       "modeMagic": "Senden Sie mir stattdessen einen Anmeldelink per E-Mail",
       "magicPurpose": "Kein Passwort erforderlich – wir senden Ihnen einen einmaligen Anmeldelink per E-Mail an die Adresse, die Ihr Dojo eingeladen hat.",
       "magicNote": "Der Link läuft in 15 Minuten ab. Wenn es nicht angekommen ist, überprüfen Sie Ihren Spam- oder Junk-Ordner.",
-      "inviteNote": "Neuer Lernender? Öffnen Sie den Einladungslink in Ihrer Dojo-E-Mail, um Ihr Passwort zu erstellen."
+      "inviteNote": "Neues Mitglied? Öffnen Sie den Einladungslink in Ihrer Dojo-E-Mail, um Ihr Passwort zu erstellen."
     },
     "invite": {
-      "title": "Lernportal beitreten",
+      "title": "Treten Sie dem Mitgliederportal bei",
       "joinTitle": "{scope} beitreten",
       "joinSubtitle": "Diese Einladung gilt für {email}.",
       "yourFamily": "Ihre Familie",
@@ -5351,7 +5368,7 @@
       "confirmPassword": "Passwort bestätigen",
       "passwordHint": "Mindestens 12 Zeichen.",
       "accepting": "Beitritt läuft...",
-      "accept": "Lernportal beitreten",
+      "accept": "Treten Sie dem Mitgliederportal bei",
       "link": "Zu meinem Konto hinzufügen",
       "expired": "Dieser Einladungslink ist ungültig oder abgelaufen.",
       "failed": "Die Einladung konnte nicht angenommen werden. Bitte versuchen Sie es erneut.",
@@ -5360,7 +5377,7 @@
     },
     "magic": {
       "title": "Anmeldelink",
-      "subtitle": "Schließen Sie die Anmeldung im Lernportal ab.",
+      "subtitle": "Schließen Sie die Anmeldung bei Ihrem Konto ab.",
       "invalid": "Dieser Anmeldelink ist ungültig oder abgelaufen.",
       "back": "Zurück zur Anmeldung",
       "hint": "Klicken Sie unten, um die Anmeldung abzuschließen.",
@@ -5392,7 +5409,7 @@
     },
     "account": {
       "title": "Ihr Konto",
-      "subtitle": "Verwalten Sie Ihre Anmeldung im Lernportal und Ihre verknüpften Mitglieder.",
+      "subtitle": "Verwalten Sie Ihre Portalanmeldung und verknüpften Mitglieder.",
       "profileTitle": "Profil",
       "email": "E-Mail",
       "name": "Name",
@@ -5425,7 +5442,7 @@
     }
   },
   "LearningInvite": {
-    "send": "Zum Lernen einladen",
+    "send": "Zum Portal einladen",
     "sending": "Wird gesendet...",
     "sent": "Einladung an {email} gesendet.",
     "missingScope": "Wählen Sie einen Schüler oder einen Haushalt.",
@@ -5433,9 +5450,9 @@
     "missingInvite": "Einladung nicht gefunden.",
     "revokeFailed": "Die Einladung konnte nicht widerrufen werden.",
     "revoked": "Einladung widerrufen.",
-    "statusTitle": "Lernportal",
+    "statusTitle": "Mitgliederportalkonten",
     "statusSubtitle": "Konten und ausstehende Einladungen für dieses Mitglied.",
-    "noAccounts": "Noch keine Lernkonten.",
+    "noAccounts": "Noch keine Mitgliederportalkonten.",
     "pending": "Einladung ausstehend für {email}",
     "expires": "läuft ab am {date}",
     "revoke": "Widerrufen",
@@ -5447,13 +5464,13 @@
     "enableAccount": "Zugriff aktivieren",
     "saving": "Wird gespeichert...",
     "missingAccount": "Konto nicht gefunden.",
-    "accountDisabled": "Lernzugriff für {email} deaktiviert.",
-    "accountEnabled": "Lernzugriff für {email} aktiviert.",
+    "accountDisabled": "Portalzugriff deaktiviert für {email}.",
+    "accountEnabled": "Portalzugriff aktiviert für {email}.",
     "deleteAccount": "Konto löschen",
-    "deleteAccountTitle": "Lernkonto löschen?",
-    "deleteAccountDescription": "Dadurch wird das Lernkonto von {email} dauerhaft gelöscht, einschließlich Verknüpfungen und Anmeldelinks. Dies kann nicht rückgängig gemacht werden.",
-    "accountDeleted": "Lernkonto von {email} gelöscht.",
-    "sheetTitle": "Zum Lernen einladen",
+    "deleteAccountTitle": "Mitgliedskonto löschen?",
+    "deleteAccountDescription": "Dadurch wird das Mitgliedskonto dauerhaft gelöscht {email}, einschließlich seiner Links und Anmeldelinks. Es kann nicht rückgängig gemacht werden.",
+    "accountDeleted": "Mitgliedskonto für {email} gelöscht.",
+    "sheetTitle": "Zum Portal einladen",
     "sheetDescription": "Wählen Sie aus, wer die Einladung erhalten soll, und senden Sie sie dann ab oder kopieren Sie den Einladungslink.",
     "scopeLabel": "Einladend",
     "recipient": "Einladung senden an",
@@ -5670,6 +5687,8 @@
       "primaryDojo": "Primäres Dojo",
       "notSet": "Nicht festgelegt",
       "note": "Kontaktieren Sie das Dojo, um Identität, Disziplin oder medizinische Details zu ändern."
-    }
+    },
+    "signInTitle": "Melden Sie sich beim Mitgliederportal an",
+    "signInDescription": "Verwenden Sie die E-Mail-Adresse und das Passwort Ihres Mitgliedskontos oder eine der unten aufgeführten Anmeldeoptionen. Mitarbeiterkonten melden sich beim Haupt-Login an."
   }
 }

@@ -4,10 +4,12 @@ import { getTranslations } from "next-intl/server";
 
 import { InfoCallout } from "@/components/info-callout";
 import { getLearnerSession } from "@/lib/learner-auth";
-import { getSsoSettings } from "@/lib/settings";
+import { getLearnerSsoButtons } from "@/lib/learner-sso-buttons";
+import { isLearningEnabled } from "@/lib/settings";
+import { firstQueryParam } from "@/lib/query-params";
 
 import { LearnAuthCard } from "../learn-auth-card";
-import { LearnerLoginForm, type LearnerSsoButton } from "./login-form";
+import { LearnerLoginForm } from "./login-form";
 
 export const dynamic = "force-dynamic";
 
@@ -19,38 +21,8 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-async function enabledSsoButtons(): Promise<LearnerSsoButton[]> {
-  const settings = await getSsoSettings();
-  const buttons: LearnerSsoButton[] = [];
-
-  if (
-    settings.entraIdEnabled &&
-    settings.entraIdClientId &&
-    settings.entraIdSecretConfigured
-  ) {
-    buttons.push({ id: "microsoft-entra-id", label: "Microsoft" });
-  }
-  if (
-    settings.googleEnabled &&
-    settings.googleClientId &&
-    settings.googleSecretConfigured
-  ) {
-    buttons.push({ id: "google", label: "Google" });
-  }
-  if (
-    settings.oidcEnabled &&
-    settings.oidcIssuer &&
-    settings.oidcClientId &&
-    settings.oidcSecretConfigured
-  ) {
-    buttons.push({ id: "oidc", label: settings.oidcName || "SSO" });
-  }
-
-  return buttons;
-}
-
 type LoginPageProps = {
-  searchParams: Promise<Record<string, string | undefined>>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
 
 export default async function LearnerLoginPage({
@@ -58,19 +30,29 @@ export default async function LearnerLoginPage({
 }: LoginPageProps) {
   const session = await getLearnerSession();
   const query = await searchParams;
-  const rawNext = query.next ?? "";
+  const rawNext = firstQueryParam(query.next);
   const next =
     (rawNext.startsWith("/learn") || rawNext.startsWith("/portal")) &&
     !rawNext.startsWith("//")
       ? rawNext
       : "";
 
+  const learningEnabled = await isLearningEnabled();
+  if (!learningEnabled) {
+    const params = new URLSearchParams();
+    for (const [key, value] of Object.entries(query)) {
+      const first = firstQueryParam(value);
+      if (first.length > 0) params.set(key, first);
+    }
+    const search = params.toString();
+    redirect(search ? `/portal/sign-in?${search}` : "/portal/sign-in");
+  }
   if (session && !next) {
     redirect("/learn");
   }
 
   const translate = await getTranslations("Learner.login");
-  const ssoButtons = await enabledSsoButtons();
+  const ssoButtons = await getLearnerSsoButtons();
 
   return (
     <LearnAuthCard

@@ -6,10 +6,7 @@ import {
   type Ref,
 } from "react";
 
-type ActionFormProps = Omit<
-  ComponentPropsWithoutRef<"form">,
-  "action" | "onSubmit"
-> & {
+type ActionFormProps = Omit<ComponentPropsWithoutRef<"form">, "action"> & {
   // A `useActionState` dispatcher (or any action that takes FormData).
   action: (formData: FormData) => void;
   ref?: Ref<HTMLFormElement>;
@@ -25,6 +22,7 @@ export function ActionForm({
   action,
   children,
   ref,
+  onSubmit,
   ...props
 }: ActionFormProps) {
   return (
@@ -32,6 +30,8 @@ export function ActionForm({
       ref={ref}
       {...props}
       onSubmit={(event) => {
+        onSubmit?.(event);
+        if (event.defaultPrevented) return;
         event.preventDefault();
         const submitter = (event.nativeEvent as SubmitEvent).submitter;
         const formData = new FormData(

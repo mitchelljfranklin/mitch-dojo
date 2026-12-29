@@ -45,6 +45,14 @@ describe("buildSetupChecklist", () => {
     });
   });
 
+  it("omits the learning step when learning content is disabled", () => {
+    const items = buildSetupChecklist({
+      ...COMPLETE,
+      learningEnabled: false,
+    });
+    expect(items.map((item) => item.id)).not.toContain("learningHome");
+  });
+
   it("links each item to its admin section", () => {
     const hrefs = Object.fromEntries(
       buildSetupChecklist(COMPLETE).map((item) => [item.id, item.href]),

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { PageHeader } from "@/components/page-header";
 import { SectionCard } from "@/components/section-card";
@@ -20,7 +21,7 @@ import { LearningSetupChecklist } from "@/components/learning/learning-setup-che
 import { LearningTabs } from "@/components/learning/learning-tabs";
 import { NewLearningPageForm } from "@/components/learning/new-learning-page-form";
 import { buildLearningSetupChecklist } from "@/lib/learning/setup";
-import { getEmailSettings } from "@/lib/settings";
+import { getEmailSettings, isLearningEnabled } from "@/lib/settings";
 
 export const dynamic = "force-dynamic";
 
@@ -35,6 +36,7 @@ export default async function AdminLearningPage({
   searchParams: Promise<Record<string, string | undefined>>;
 }) {
   const user = await requirePermission(PERMISSIONS.LEARNING_VIEW);
+  if (!(await isLearningEnabled())) notFound();
   const translate = await getTranslations("AdminLearning");
   const query = await searchParams;
   const canManage = hasPermission(
@@ -77,6 +79,18 @@ export default async function AdminLearningPage({
   const parentChoices = parentOptions.filter(
     (page) => page.kind === "GROUP" || page.kind === "CONTENT",
   );
+  const treePages = pages.map((page) => ({
+    id: page.id,
+    kind: page.kind,
+    title: page.title,
+    parentId: page.parentId,
+    sortOrder: page.sortOrder,
+    status: page.status,
+    isHome: page.isHome,
+    showInMenu: page.showInMenu,
+    ruleCount: page.rules.length,
+    grantCount: page.grantedStudentIds.length,
+  }));
   const requestedParentId = parseIdParam(query.parentId);
   const defaultParentId =
     requestedParentId &&
@@ -124,7 +138,12 @@ export default async function AdminLearningPage({
         title={translate("treeTitle")}
         description={translate("treeDescription")}
       >
-        <LearningPageTree pages={pages} canManage={canManage} />
+        <LearningPageTree
+          pages={treePages}
+          canManage={canManage}
+          canAuthor={canAuthor}
+          persistenceKey={`learning-tree-expanded:${user.id}`}
+        />
       </SectionCard>
     </div>
   );

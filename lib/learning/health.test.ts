@@ -88,22 +88,23 @@ describe("evaluateLearningHealth", () => {
     expect(issues.some((issue) => issue.pageId === "draftGroup")).toBe(false);
   });
 
-  it("flags pages deeper than three levels", () => {
+  it("allows four levels and flags pages deeper than four", () => {
     const pages = [
       ...healthy,
       page({ id: "a", title: "A" }),
       page({ id: "b", title: "B", parentId: "a" }),
       page({ id: "c", title: "C", parentId: "b" }),
       page({ id: "d", title: "D", parentId: "c" }),
+      page({ id: "e", title: "E", parentId: "d" }),
     ];
     const issues = evaluateLearningHealth(pages);
+    expect(issues.some((issue) => issue.pageId === "d")).toBe(false);
     expect(issues).toContainEqual({
       code: "depth",
-      pageId: "d",
-      title: "D",
-      fixHref: "/admin/learning/d",
+      pageId: "e",
+      title: "E",
+      fixHref: "/admin/learning/e",
     });
-    expect(issues.some((issue) => issue.pageId === "c")).toBe(false);
   });
 
   it("flags duplicate schedule pages once", () => {

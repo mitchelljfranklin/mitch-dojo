@@ -15,7 +15,7 @@ import {
   parsePageParam,
   parsePageSizeParam,
 } from "@/lib/query-params";
-import { getAuditRetention } from "@/lib/settings";
+import { getAuditRetention, isLearningEnabled } from "@/lib/settings";
 import { listStaffAccounts } from "@/lib/db/users";
 import { listRoles } from "@/lib/db/roles";
 
@@ -140,16 +140,26 @@ async function AuditContent({
     requestedUserId && users.some((entry) => entry.id === requestedUserId)
       ? requestedUserId
       : undefined;
-  const auditLogs = await listAuditLogs({
-    action,
-    userId,
-    fromDate: query.fromDate,
-    toDate: query.toDate,
-    page: parsePageParam(query.auditPage),
-    pageSize: query.auditPageSize
-      ? parsePageSizeParam(query.auditPageSize, 10)
-      : undefined,
-  });
+  const [auditLogs, learningEnabled] = await Promise.all([
+    listAuditLogs({
+      action,
+      userId,
+      fromDate: query.fromDate,
+      toDate: query.toDate,
+      page: parsePageParam(query.auditPage),
+      pageSize: query.auditPageSize
+        ? parsePageSizeParam(query.auditPageSize, 10)
+        : undefined,
+    }),
+    isLearningEnabled(),
+  ]);
 
-  return <AuditForm result={auditLogs} actions={actions} users={users} />;
+  return (
+    <AuditForm
+      result={auditLogs}
+      actions={actions}
+      users={users}
+      learningEnabled={learningEnabled}
+    />
+  );
 }

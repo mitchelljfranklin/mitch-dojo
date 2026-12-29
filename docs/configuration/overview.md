@@ -12,7 +12,7 @@ Everything runtime-configurable lives in the **Admin area**, reached via the gea
 - **Health summary** (`settings:manage`) — database probe, storage provider configuration, scheduler enabled state with its last run time, and email delivery configuration.
 - **Recent admin activity** (`audit:view`) — the latest audit-log entries with a link to the full audit log.
 
-Everything on the page is permission-filtered; a restricted role (for example a trainer with only learning access) sees only the directory card for the sections it can open, never empty boxes or greyed controls. `firstAccessibleAdminHref` remains available for direct jumps elsewhere in the app.
+Everything on the page is permission-filtered; a restricted role (for example a trainer with only learning access while learning content is enabled, or an audit-only role) sees only the directory card for the sections it can open, never empty boxes or greyed controls. When learning content is disabled in General, the Learning section, its status hint and its setup-checklist step are hidden for every role, and `/admin` returns 404 for a role with no other accessible sections. `firstAccessibleAdminHref` remains available for direct jumps elsewhere in the app.
 
 ## The 20 sections, in 7 groups
 

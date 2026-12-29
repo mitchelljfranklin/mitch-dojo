@@ -120,12 +120,12 @@
     "reference": "Error reference: {digest}"
   },
   "Email": {
-    "learnerInviteSubject": "Set up your {appName} learning account",
-    "learnerInviteBody": "Hi {name},\n\nYour dojo has invited you to the learning portal for {scope}. Create your account here:\n\n{inviteUrl}\n\nThis link expires in {days, plural, one {# day} other {# days}}. If you were not expecting this, you can ignore this email.\n\n- {appName}",
+    "learnerInviteSubject": "Set up your {appName} member account",
+    "learnerInviteBody": "Hi {name},\n\nYour dojo has invited you to the member portal for {scope}. Create your account here:\n\n{inviteUrl}\n\nThis link expires in {days, plural, one {# day} other {# days}}. If you were not expecting this, you can ignore this email.\n\n- {appName}",
     "learnerMagicLinkSubject": "Your {appName} sign-in link",
-    "learnerMagicLinkBody": "Here is your one-time sign-in link for the learning portal:\n\n{signInUrl}\n\nIt expires in {minutes} minutes. If you did not request it, you can ignore this email.\n\n- {appName}",
-    "learnerPasswordResetSubject": "Reset your {appName} learning password",
-    "learnerPasswordResetBody": "A password reset was requested for your learning portal account.\n\nReset it here:\n\n{resetUrl}\n\nThis link expires in {minutes} minutes. If you did not request it, you can ignore this email.\n\n- {appName}",
+    "learnerMagicLinkBody": "Here is your one-time sign-in link for the member portal:\n\n{signInUrl}\n\nIt expires in {minutes} minutes. If you did not request it, you can ignore this email.\n\n- {appName}",
+    "learnerPasswordResetSubject": "Reset your {appName} password",
+    "learnerPasswordResetBody": "A password reset was requested for your member portal account.\n\nReset it here:\n\n{resetUrl}\n\nThis link expires in {minutes} minutes. If you did not request it, you can ignore this email.\n\n- {appName}",
     "footer": "This email was sent by your dojo. If the button does not work, copy and paste the link into your browser.",
     "smtpNotConfigured": "SMTP is not configured.",
     "unknownError": "unknown error",
@@ -701,7 +701,7 @@
       "portalLinkActive": "Sent · expires {date}",
       "portalLinkExpired": "Last link expired {date}",
       "portalNotSent": "No portal link sent yet",
-      "learningAccountLabel": "Learning account",
+      "learningAccountLabel": "Member account",
       "learningAccountLinked": "Linked",
       "learningInvitePending": "Invite pending",
       "learningAccountNone": "No account"
@@ -3844,14 +3844,14 @@
         "ADD_GRADING_CANDIDATE": "Added student to grading",
         "SEND_PAYMENT_REMINDER": "Sent payment reminder",
         "QUEUE_CAMPAIGN": "Queued campaign draft",
-        "SEND_LEARNER_INVITE": "Sent learning portal invite",
-        "REVOKE_LEARNER_INVITE": "Revoked learning portal invite",
-        "ACCEPT_LEARNER_INVITE": "Accepted learning portal invite",
-        "DISABLE_LEARNER_ACCOUNT": "Disabled learner account",
-        "ENABLE_LEARNER_ACCOUNT": "Enabled learner account",
-        "DELETE_LEARNER_ACCOUNT": "Deleted learner account",
-        "CHANGE_LEARNER_PASSWORD": "Changed learner password",
-        "RESET_LEARNER_PASSWORD": "Reset learner password",
+        "SEND_LEARNER_INVITE": "Sent portal invite",
+        "REVOKE_LEARNER_INVITE": "Revoked portal invite",
+        "ACCEPT_LEARNER_INVITE": "Accepted portal invite",
+        "DISABLE_LEARNER_ACCOUNT": "Disabled member account",
+        "ENABLE_LEARNER_ACCOUNT": "Enabled member account",
+        "DELETE_LEARNER_ACCOUNT": "Deleted member account",
+        "CHANGE_LEARNER_PASSWORD": "Changed member password",
+        "RESET_LEARNER_PASSWORD": "Reset member password",
         "CREATE_LEARNING_PAGE": "Created learning page",
         "UPDATE_LEARNING_PAGE": "Updated learning page",
         "PUBLISH_LEARNING_PAGE": "Published learning page",
@@ -3921,7 +3921,9 @@
         "provisioningTitle": "Provisioning & access",
         "provisioningDescription": "Controls who can sign in and what new SSO users receive.",
         "antiLockoutTitle": "Anti-lock-out protection",
-        "antiLockoutBody": "Disabling local sign-in is ignored while no SSO provider is fully configured (enabled with a client ID and stored secret), and saving SSO-only mode without a ready provider is refused. A valid break-glass URL always restores the local sign-in form for 24 hours."
+        "antiLockoutBody": "Disabling local sign-in is ignored while no SSO provider is fully configured (enabled with a client ID and stored secret), and saving SSO-only mode without a ready provider is refused. A valid break-glass URL always restores the local sign-in form for 24 hours.",
+        "providerLegend": "Single sign-on provider",
+        "providerHint": "Choose a provider to configure it. Multiple providers can be enabled at once; only the selected provider's settings are shown."
       },
       "sessions": {
         "loginRateLimit": "Login rate limit (per minute)",
@@ -4036,6 +4038,12 @@
         "supportingCopy": "Supporting copy",
         "supportingCopyHint": "Up to 300 characters; appears under the headline.",
         "defaultHeadline": "Book a free trial class"
+      },
+      "learning": {
+        "title": "Learning content",
+        "description": "Optional rank-gated curriculum pages in the learning portal.",
+        "enable": "Enable learning content",
+        "hint": "When off, Admin → Learning and the learner curriculum are hidden. Member portal accounts, invitations, magic links and password sign-in keep working."
       }
     },
     "appearance": {
@@ -4086,7 +4094,7 @@
         "wide": "Wide",
         "constrainedHint": "Reading and form pages; /learn is locked at 72rem",
         "wideHint": "96rem for lists and detail workspaces",
-        "fullHint": "Dashboard and analytics always use full",
+        "fullHint": "Dashboard, analytics and Admin always use full width",
         "selected": "Selected",
         "radiusSlider": "Border radius slider"
       },
@@ -4137,7 +4145,9 @@
         "setting": "Forms, Profile",
         "settingValue": "Uses setting",
         "learning": "Learning portal (/learn)",
-        "learningValue": "Locked constrained"
+        "learningValue": "Locked constrained",
+        "admin": "Admin workspace (/admin)",
+        "adminValue": "Always full"
       },
       "openStyleGuide": "Open live style guide",
       "unsaved": "Unsaved changes",
@@ -4347,7 +4357,7 @@
         "learning:view": "View learning pages & preview",
         "learning:author": "Create & edit draft learning pages",
         "learning:manage": "Publish & manage learning pages",
-        "learning:invite": "Invite members to the learning portal",
+        "learning:invite": "Invite members to the member portal",
         "students:view": "View students",
         "students:create": "Create students",
         "students:edit": "Edit students",
@@ -5033,7 +5043,7 @@
       "notFound": "Page not found.",
       "publishedLocked": "Published pages can only be edited by an administrator.",
       "cycle": "Choose a parent that does not create a loop.",
-      "depth": "The page tree supports three levels.",
+      "depth": "The page tree supports four levels.",
       "slugTaken": "That URL slug is already in use.",
       "slugReserved": "That URL is reserved by the learning portal. Choose another slug.",
       "belt": "Choose a rank from the selected discipline.",
@@ -5043,7 +5053,8 @@
       "scheduleExists": "A schedule page already exists. Edit the existing one instead.",
       "video": "Use an unlisted YouTube link or video id (self-hosted video is not supported).",
       "hasChildren": "Move or delete the child pages first.",
-      "missingParent": "Choose an existing parent page."
+      "missingParent": "Choose an existing parent page.",
+      "learningDisabled": "Learning content is turned off in General settings."
     },
     "health": {
       "title": "Menu health",
@@ -5052,7 +5063,7 @@
       "issues": {
         "publishedUnderDraft": "Published under a draft parent",
         "emptyGroup": "Empty published group",
-        "depth": "Deeper than three levels",
+        "depth": "Deeper than four levels",
         "duplicateSchedule": "More than one schedule page",
         "homeMissing": "No home page selected",
         "homeUnpublished": "Home page is not published",
@@ -5074,7 +5085,7 @@
       "guidance": {
         "publishedUnderDraft": "Publish the parent page or move this page under a published parent.",
         "emptyGroup": "Add a child page under this group, or unpublish the group until it has content.",
-        "depth": "Move the page up so the tree stays within three levels.",
+        "depth": "Move the page up so the tree stays within four levels.",
         "duplicateSchedule": "Keep one schedule page and change or remove the others.",
         "homeMissing": "Publish a content page, then use Set home on it so learners land on a home page.",
         "homeUnpublished": "Publish the home page or set a published content page as home.",
@@ -5157,8 +5168,8 @@
         "homePage": "Choose a published page to open at /learn.",
         "schedulePage": "Optional: gives learners their weekly timetable and upcoming classes.",
         "studentLinks": "The schedule and rank rules use the student's disciplines, belts and locations.",
-        "smtp": "Learner invites and sign-in links need SMTP email settings.",
-        "firstLearner": "Open the Learners tab or a student record and send a learning portal invite."
+        "smtp": "Portal invites and sign-in links need SMTP email settings.",
+        "firstLearner": "Open the Learners tab or a student record and send a portal invite."
       }
     },
     "tabs": {
@@ -5169,7 +5180,7 @@
     "learners": {
       "metaTitle": "Admin - Learning learners",
       "title": "Learners",
-      "description": "Review learning accounts, pending invites and access for active and trial students.",
+      "description": "Review member accounts, pending invites and access for active and trial students.",
       "listTitle": "Learner access",
       "listDescription": "Showing {shown} of {total} active or trial students.",
       "searchLabel": "Search",
@@ -5185,7 +5196,7 @@
       },
       "clearFilters": "Clear filters",
       "emptyTitle": "No active or trial students yet",
-      "emptyDescription": "Add a student first, then invite them to the learning portal.",
+      "emptyDescription": "Add a student first, then invite them to the portal.",
       "filteredEmpty": "No learners match these filters.",
       "noAccess": "No account or invite",
       "noEmail": "No email on record"
@@ -5206,7 +5217,13 @@
       "restoreConfirm": "Restore version",
       "restored": "Restored version {revision}.",
       "restoreAria": "Restore version {revision}"
-    }
+    },
+    "edit": "Edit",
+    "view": "View",
+    "expand": "Expand",
+    "collapse": "Collapse",
+    "expandAll": "Expand all",
+    "collapseAll": "Collapse all"
   },
   "LearningUI": {
     "nav": {
@@ -5329,10 +5346,10 @@
       "modeMagic": "Email me a sign-in link instead",
       "magicPurpose": "No password needed — we'll email you a single-use sign-in link to the address your dojo invited.",
       "magicNote": "The link expires in 15 minutes. If it hasn't arrived, check your spam or junk folder.",
-      "inviteNote": "New learner? Open the invite link from your dojo email to create your password."
+      "inviteNote": "New member? Open the invite link from your dojo email to create your password."
     },
     "invite": {
-      "title": "Join the learning portal",
+      "title": "Join the member portal",
       "joinTitle": "Join {scope}",
       "joinSubtitle": "This invite is for {email}.",
       "yourFamily": "your family",
@@ -5351,7 +5368,7 @@
       "confirmPassword": "Confirm password",
       "passwordHint": "At least 12 characters.",
       "accepting": "Joining...",
-      "accept": "Join learning portal",
+      "accept": "Join member portal",
       "link": "Add to my account",
       "expired": "This invite link is invalid or has expired.",
       "failed": "Could not accept the invite. Please try again.",
@@ -5360,7 +5377,7 @@
     },
     "magic": {
       "title": "Sign-in link",
-      "subtitle": "Finish signing in to the learning portal.",
+      "subtitle": "Finish signing in to your account.",
       "invalid": "That sign-in link is invalid or has expired.",
       "back": "Back to sign in",
       "hint": "Click below to finish signing in.",
@@ -5392,7 +5409,7 @@
     },
     "account": {
       "title": "Your account",
-      "subtitle": "Manage your learning portal sign-in and linked members.",
+      "subtitle": "Manage your portal sign-in and linked members.",
       "profileTitle": "Profile",
       "email": "Email",
       "name": "Name",
@@ -5425,7 +5442,7 @@
     }
   },
   "LearningInvite": {
-    "send": "Invite to learning",
+    "send": "Invite to portal",
     "sending": "Sending...",
     "sent": "Invite sent to {email}.",
     "missingScope": "Choose a student or household.",
@@ -5433,9 +5450,9 @@
     "missingInvite": "Invite not found.",
     "revokeFailed": "The invite could not be revoked.",
     "revoked": "Invite revoked.",
-    "statusTitle": "Learning portal",
+    "statusTitle": "Member portal accounts",
     "statusSubtitle": "Accounts and pending invites for this member.",
-    "noAccounts": "No learning accounts yet.",
+    "noAccounts": "No member portal accounts yet.",
     "pending": "Invite pending for {email}",
     "expires": "expires {date}",
     "revoke": "Revoke",
@@ -5447,13 +5464,13 @@
     "enableAccount": "Enable access",
     "saving": "Saving...",
     "missingAccount": "Account not found.",
-    "accountDisabled": "Learning access disabled for {email}.",
-    "accountEnabled": "Learning access enabled for {email}.",
+    "accountDisabled": "Portal access disabled for {email}.",
+    "accountEnabled": "Portal access enabled for {email}.",
     "deleteAccount": "Delete account",
-    "deleteAccountTitle": "Delete learner account?",
-    "deleteAccountDescription": "This permanently deletes the learning account for {email}, including its links and sign-in links. It cannot be undone.",
-    "accountDeleted": "Learning account for {email} deleted.",
-    "sheetTitle": "Invite to learning",
+    "deleteAccountTitle": "Delete member account?",
+    "deleteAccountDescription": "This permanently deletes the member account for {email}, including its links and sign-in links. It cannot be undone.",
+    "accountDeleted": "Member account for {email} deleted.",
+    "sheetTitle": "Invite to portal",
     "sheetDescription": "Choose who should receive the invite, then send it or copy the invitation link.",
     "scopeLabel": "Inviting",
     "recipient": "Send invite to",
@@ -5670,6 +5687,8 @@
       "primaryDojo": "Primary dojo",
       "notSet": "Not set",
       "note": "Contact the dojo to change identity, discipline or medical details."
-    }
+    },
+    "signInTitle": "Sign in to the member portal",
+    "signInDescription": "Use your member account email and password, or a sign-in option below. Staff accounts sign in at the main login."
   }
 }

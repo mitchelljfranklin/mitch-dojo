@@ -83,15 +83,15 @@ export default async function CheckinPage({
       id="main-content"
       className={
         kiosk
-          ? "flex min-h-svh flex-col p-4"
-          : "mx-auto w-full max-w-lg p-4 sm:p-6"
+          ? "flex min-h-svh flex-col gap-6 p-4 sm:p-6 lg:p-8"
+          : "mx-auto flex min-h-svh w-full max-w-3xl flex-col gap-4 p-4 sm:p-6 lg:p-8"
       }
     >
       <div
         className={
           kiosk
-            ? "mb-4 flex items-center justify-end gap-2"
-            : "mb-4 flex flex-wrap items-center justify-between gap-3"
+            ? "flex items-center justify-end gap-2"
+            : "flex flex-wrap items-center justify-between gap-3"
         }
       >
         {kiosk ? null : <BrandMark />}
@@ -100,17 +100,23 @@ export default async function CheckinPage({
           <KioskToggle kiosk={kiosk} />
         </div>
       </div>
-      <div className="mb-6 text-center">
+      <div className="text-center">
         <h1
           className={
             kiosk
-              ? "text-3xl font-semibold tracking-tight"
-              : "text-2xl font-semibold tracking-tight"
+              ? "text-3xl font-semibold tracking-tight sm:text-4xl"
+              : "text-2xl font-semibold tracking-tight sm:text-3xl"
           }
         >
           {translate("title", { location: locationName ?? "" })}
         </h1>
-        <p className="text-muted-foreground mt-1 text-sm">
+        <p
+          className={
+            kiosk
+              ? "text-muted-foreground mt-2 text-base"
+              : "text-muted-foreground mt-1 text-sm sm:text-base"
+          }
+        >
           {translate("subtitle")}
         </p>
       </div>
@@ -148,26 +154,48 @@ export default async function CheckinPage({
       ) : (
         <div
           className={
-            kiosk ? "flex flex-1 flex-col gap-6" : "flex flex-col gap-4"
+            kiosk
+              ? "grid flex-1 content-start gap-6 lg:grid-cols-2"
+              : "flex flex-col gap-4"
           }
         >
           {sessions.map((session) => (
             <SectionCard
               key={session.id}
               title={session.courseName}
-              titleClassName={kiosk ? "text-2xl" : undefined}
+              titleClassName={
+                kiosk ? "text-2xl sm:text-3xl" : "text-lg sm:text-xl"
+              }
               description={
-                <>
-                  <span className="font-mono text-xs tabular-nums">
+                <span
+                  className={
+                    kiosk
+                      ? "flex flex-wrap items-center gap-x-2 gap-y-1 text-base"
+                      : "flex flex-wrap items-center gap-x-2 gap-y-1"
+                  }
+                >
+                  <span
+                    className={
+                      kiosk
+                        ? "font-mono text-sm tabular-nums"
+                        : "font-mono text-xs tabular-nums"
+                    }
+                  >
                     {session.startTime}–{session.endTime}
                   </span>
                   {session.trainerName ? (
                     <span dir="auto"> · {session.trainerName}</span>
                   ) : null}
-                </>
+                </span>
               }
             >
-              <p className="text-muted-foreground mb-3 text-xs">
+              <p
+                className={
+                  kiosk
+                    ? "text-muted-foreground mb-4 text-sm"
+                    : "text-muted-foreground mb-3 text-xs"
+                }
+              >
                 {translate("tapToCheckIn")}
               </p>
               <CheckinRoster
@@ -177,7 +205,13 @@ export default async function CheckinPage({
                 students={session.students}
               />
               {locationName ? (
-                <p className="text-muted-foreground border-border/60 mt-4 border-t pt-3 text-xs">
+                <p
+                  className={
+                    kiosk
+                      ? "text-muted-foreground border-border/60 mt-5 border-t pt-4 text-sm"
+                      : "text-muted-foreground border-border/60 mt-4 border-t pt-3 text-xs"
+                  }
+                >
                   {translate("notOnList", {
                     location: locationName,
                     discipline: session.disciplineName,

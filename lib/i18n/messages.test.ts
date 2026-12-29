@@ -169,6 +169,15 @@ describe("message catalogs", () => {
     }
   });
 
+  it("never uses a full-width pound sign in ICU messages", () => {
+    for (const locale of LOCALES) {
+      const messages = flattenMessages(CATALOGS[locale]);
+      for (const [key, text] of Object.entries(messages)) {
+        expect(text, `${locale} ${key}`).not.toContain("\uFF03");
+      }
+    }
+  });
+
   it("keeps ICU arguments in sync with the default catalog", () => {
     const defaultMessages = flattenMessages(CATALOGS.en);
     for (const locale of LOCALES) {

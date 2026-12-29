@@ -246,11 +246,14 @@
 .learning-editor [contenteditable="true"]:not(.learning-color-content) {
   color: var(--foreground) !important;
 }
-/* The toolbar scrolls with the editor so it never stacks against the sticky
-   staff header or the editor's sticky save bar. */
+/* Keep the toolbar visible below the sticky staff header and the editor's
+   measured sticky save bar while editing long page bodies. */
 .learning-editor .mdxeditor-toolbar {
-  position: static;
-  top: auto;
+  position: sticky;
+  top: calc(
+    var(--app-header-height) + var(--learning-savebar-height, 3.5rem) + 0.25rem
+  );
+  z-index: 4;
   flex-wrap: wrap;
   overflow-x: visible;
   background-color: var(--muted);

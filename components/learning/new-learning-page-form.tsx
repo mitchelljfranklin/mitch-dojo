@@ -1,10 +1,11 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Plus } from "lucide-react";
 
 import { ActionForm } from "@/components/action-form";
+import { focusNewLearningPageForm } from "@/components/learning/new-page-focus";
 import { Input } from "@/components/ui/input";
 import { FormField } from "@/components/ui/form-field";
 import { SubmitButton } from "@/components/ui/submit-button";
@@ -51,6 +52,35 @@ export function NewLearningPageForm({
       "error" in state &&
       state.error === translate("errors.scheduleExists"));
 
+  useEffect(() => {
+    if (!defaultParentId) return;
+    let cancelled = false;
+    let timeoutId: number | undefined;
+    const title = document.getElementById("new-page-title");
+    const focus = (onlyIfUnimportant: boolean) => {
+      if (cancelled) return;
+      const active = document.activeElement;
+      if (
+        onlyIfUnimportant &&
+        active !== null &&
+        active !== document.body &&
+        active !== title
+      ) {
+        return;
+      }
+      focusNewLearningPageForm();
+    };
+    const frameId = window.requestAnimationFrame(() => {
+      focus(false);
+      timeoutId = window.setTimeout(() => focus(true), 60);
+    });
+    return () => {
+      cancelled = true;
+      window.cancelAnimationFrame(frameId);
+      if (timeoutId !== undefined) window.clearTimeout(timeoutId);
+    };
+  }, [defaultParentId]);
+
   return (
     <ActionForm action={formAction} className="flex flex-col gap-3">
       <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,13rem)_minmax(0,1fr)_auto] sm:items-end">
@@ -63,7 +93,6 @@ export function NewLearningPageForm({
             maxLength={160}
             value={title}
             onChange={(event) => setTitle(event.target.value)}
-            autoFocus={Boolean(defaultParentId)}
             placeholder={translate("form.titlePlaceholder")}
           />
         </FormField>

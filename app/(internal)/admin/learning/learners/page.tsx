@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { Users } from "lucide-react";
 
@@ -9,6 +9,7 @@ import { PageHeader } from "@/components/page-header";
 import { hasPermission, PERMISSIONS } from "@/lib/permissions";
 import { requirePermission } from "@/lib/auth";
 import { listLearnerAccessOverview } from "@/lib/db/learners";
+import { isLearningEnabled } from "@/lib/settings";
 import {
   matchesLearningAccessFilter,
   matchesLearningAccessSearch,
@@ -37,6 +38,7 @@ export default async function AdminLearningLearnersPage({
   if (!hasPermission(user.permissions, PERMISSIONS.LEARNING_VIEW)) {
     redirect("/dashboard");
   }
+  if (!(await isLearningEnabled())) notFound();
   const translate = await getTranslations("AdminLearning.learners");
   const query = await searchParams;
   const search = firstQueryValue(query.q).trim().slice(0, 100);

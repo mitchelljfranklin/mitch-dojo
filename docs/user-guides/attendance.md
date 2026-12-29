@@ -31,7 +31,7 @@ The sheet offers four statuses:
 
 ## QR check-in
 
-Each location has a **public, no-login check-in page**. Students (or parents) scan the QR code on arrival, pick themselves from the list, and are marked Present. A class lists only the students training that class's discipline.
+Each location has a **public, no-login check-in page**. Students (or parents) scan the QR code on arrival, pick themselves from the list, and are marked Present. A class lists only the students training that class's discipline. The standard view uses a centred readable card layout with a two-column roster on wider screens; kiosk mode uses the full edge-to-edge screen, larger typography and touch targets, and a multi-column roster where space allows.
 
 - The page is secured by a **revocable token** - rotate it from the location page if the QR leaks (a poster in a shared hallway, for example).
 - Each session card shows a **live checked-in count and progress bar**, and every checked-in student displays the time they were marked (the attendance row's `markedAt`). Each card carries a "Not on this list? Check in at the front desk" note naming the location and discipline for that roster.
@@ -47,7 +47,7 @@ Use **Print QR** in Admin → Locations for a clean printable sheet at `/print/c
 
 ## Kiosk mode
 
-For a tablet at the front desk, the **Kiosk mode** toggle hides the branding chrome, goes edge-to-edge, and enlarges the name chips so students can tap themselves from across the room. It also requests the browser's fullscreen; **Exit kiosk** leaves the mode and exits fullscreen. The mode persists in the URL (`?kiosk=1`) — bookmark it once and the tablet always opens in kiosk mode. The location name stays visible in the page heading throughout, so the tablet always shows which dojo it belongs to.
+For a tablet at the front desk, the **Kiosk mode** toggle hides the branding chrome, goes edge-to-edge, uses larger responsive padding and typography, and enlarges the roster tiles so students can tap themselves from across the room. It also requests the browser's fullscreen; **Exit kiosk** leaves the mode and exits fullscreen. The mode persists in the URL (`?kiosk=1`) — bookmark it once and the tablet always opens in kiosk mode. The location name stays visible in the page heading throughout, so the tablet always shows which dojo it belongs to.
 
 ## Why attendance matters
 

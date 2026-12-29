@@ -82,6 +82,7 @@ export default async function PortalPage({ searchParams }: PortalPageProps) {
   const query = await searchParams;
   const translate = await getTranslations("Portal");
   const translateLearner = await getTranslations("Learner.login");
+  const translateAccount = await getTranslations("Learner.account");
   const formatter = await getFormatter();
   const locale = await getLocale();
   const learnerSession = await getLearnerSession();
@@ -108,8 +109,33 @@ export default async function PortalPage({ searchParams }: PortalPageProps) {
   const access = await getPortalAccess(learnerSession);
 
   if (!access) {
+    if (showAccount) {
+      return (
+        <PortalShell signedIn showAccount>
+          <SectionCard
+            header={
+              <div className="border-border/60 border-b px-6 py-4">
+                <h1 className="text-lg font-semibold tracking-tight">
+                  {translate("noMembersTitle")}
+                </h1>
+                <p className="text-muted-foreground mt-0.5 text-sm">
+                  {translate("noMembersDescription")}
+                </p>
+              </div>
+            }
+          >
+            <Button asChild size="sm">
+              <Link href="/learn/account">
+                <UserRound className="size-4" aria-hidden="true" />
+                {translateAccount("title")}
+              </Link>
+            </Button>
+          </SectionCard>
+        </PortalShell>
+      );
+    }
     return (
-      <PortalShell signedIn={showAccount} showAccount={showAccount}>
+      <PortalShell signedIn={false} showAccount={false}>
         <SectionCard
           header={
             <div className="border-border/60 border-b px-6 py-4">
@@ -125,7 +151,7 @@ export default async function PortalPage({ searchParams }: PortalPageProps) {
           }
         >
           <Button asChild size="sm">
-            <Link href="/learn/login">
+            <Link href="/portal/sign-in">
               <LogIn className="size-4" aria-hidden="true" />
               {translateLearner("signIn")}
             </Link>

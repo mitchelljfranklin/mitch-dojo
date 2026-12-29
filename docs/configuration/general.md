@@ -10,6 +10,7 @@ Organization identity — the name everything else picks up.
 | **Support email** | empty | Stored as the school's contact address; it is not injected into public pages or email templates automatically |
 | **Default language** | English | Language used across the app and public pages unless someone picks another with the language selector. Ships with English, Spanish, Portuguese, French, German, Italian, Japanese, Korean, Chinese, Arabic, Hindi, and Russian |
 | **Default country** | none | Preselects the country on the student form's address section (ISO 3166 code) |
+| **Enable learning content** | on | Optional curriculum portal. When off, Admin → Learning and the learner curriculum (`/learn` lessons, schedule, search) are hidden and blocked server-side; member portal accounts, invitations, magic links and password/SSO sign-in keep working. Existing pages and settings are preserved and reappear when re-enabled |
 
 ## Live booking preview and save state
 
@@ -18,6 +19,10 @@ The General page is a two-column workspace: the organization settings and **Publ
 ## Why the org name matters
 
 Change the organization name here and it propagates everywhere: sidebar, browser titles, the [booking page](../user-guides/trials), the [member portal](../user-guides/member-portal), check-in screens, PDFs, and every email via the `{{appName}}` token. One place, no hunting.
+
+### Learning content switch
+
+**Enable learning content** (on by default) lives on the General page so the school can turn the curriculum side off without touching member portal accounts. Switching it off hides **Admin → Learning** from the sidebar/directory, returns 404 for `/admin/learning/*` (including previews, uploads and page mutations), hides the **Learning portal** link in the learner header, and redirects `/learn` content routes to `/portal`. The member portal stays fully available: accounts can sign in at the standalone `/portal/sign-in` page with the same email and password (or SSO), emailed magic links continue to work, and account invitations/management remain available from student and household records. Turning it back on restores the curriculum and all saved content. The change is audited on the `organization` setting entry.
 
 For logos, colours, and layout, continue to [Appearance & branding](./appearance). Booking-page copy can be edited on either General or Appearance; both write the same appearance settings. The email From name/address is separate — set it under [Email](./email).
 

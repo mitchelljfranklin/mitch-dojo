@@ -1,5 +1,11 @@
 import { expect, test } from "@playwright/test";
 
+import {
+  getAppearanceSettings,
+  getSsoSettings,
+  updateAppearanceSettings,
+  updateSsoSettings,
+} from "@/lib/settings";
 import { E2E_ADMIN_EMAIL, E2E_ADMIN_PASSWORD } from "./global-setup";
 
 async function loginAsAdmin(page: import("@playwright/test").Page) {
@@ -80,21 +86,109 @@ test.describe("admin programs & platform screens", () => {
   test("sign-in screen shows real copyable callback URLs and provisioning panel", async ({
     page,
   }) => {
-    await loginAsAdmin(page);
-    await page.goto("/admin/sign-in");
-    await expect(page.getByText("Provisioning & access").first()).toBeVisible();
-    await expect(
-      page.getByText("Anti-lock-out protection").first(),
-    ).toBeVisible();
-    const callbackInput = page
-      .locator(
-        'input[readonly][value*="/api/auth/callback/microsoft-entra-id"]',
-      )
-      .first();
-    await expect(callbackInput).toBeVisible();
-    await expect(
-      page.getByRole("button", { name: "Copy" }).first(),
-    ).toBeVisible();
+    const originalSso = await getSsoSettings();
+    try {
+      await loginAsAdmin(page);
+      await page.goto("/admin/sign-in");
+      await expect(
+        page.getByText("Provisioning & access").first(),
+      ).toBeVisible();
+      await expect(
+        page.getByText("Anti-lock-out protection").first(),
+      ).toBeVisible();
+      await expect(
+        page.getByRole("radio", { name: "Microsoft Entra ID" }),
+      ).toBeVisible();
+      await page.getByRole("radio", { name: "Microsoft Entra ID" }).click();
+      const callbackInput = page
+        .locator(
+          'input[readonly][value*="/api/auth/callback/microsoft-entra-id"]',
+        )
+        .first();
+      await expect(callbackInput).toBeVisible();
+      await expect(
+        page.getByRole("button", { name: "Copy" }).first(),
+      ).toBeVisible();
+
+      const googleCard = page
+        .locator("label")
+        .filter({ has: page.getByRole("radio", { name: "Google Workspace" }) });
+      await page.getByRole("radio", { name: "Google Workspace" }).click();
+      await expect(page.locator('input[name="googleClientId"]')).toBeVisible();
+      await expect(page.locator('input[name="entraIdClientId"]')).toBeHidden();
+      await expect(
+        page
+          .locator('input[readonly][value*="/api/auth/callback/google"]')
+          .first(),
+      ).toBeVisible();
+      if (
+        (await page.locator("#googleEnabled").getAttribute("aria-checked")) !==
+        "true"
+      ) {
+        await page.locator("#googleEnabled").click();
+      }
+      await expect(googleCard).toContainText("On");
+      const googleClientId = `e2e-sso-${Date.now()}`;
+      await page.locator("#googleClientId").fill(googleClientId);
+
+      await page.getByRole("radio", { name: "Custom OIDC" }).click();
+      await expect(page.locator('input[name="oidcIssuer"]')).toBeVisible();
+      await expect(
+        page
+          .locator('input[readonly][value*="/api/auth/callback/oidc"]')
+          .first(),
+      ).toBeVisible();
+
+      // Hidden provider panels still submit their saved values.
+      await page.getByRole("radio", { name: "Microsoft Entra ID" }).click();
+      const ssoForm = page
+        .locator("form")
+        .filter({ has: page.locator('input[name="googleClientId"]') });
+      await ssoForm.getByRole("button", { name: "Save", exact: true }).click();
+      await expect(page.getByText("SSO settings saved.").first()).toBeVisible();
+      await page.reload();
+      await page.getByRole("radio", { name: "Google Workspace" }).click();
+      await expect(page.locator("#googleClientId")).toHaveValue(googleClientId);
+      await expect(page.locator("#googleEnabled")).toHaveAttribute(
+        "aria-checked",
+        "true",
+      );
+      await expect(googleCard).toContainText("On");
+    } finally {
+      await updateSsoSettings({
+        entraIdEnabled: originalSso.entraIdEnabled,
+        entraIdClientId: originalSso.entraIdClientId,
+        googleEnabled: originalSso.googleEnabled,
+        googleClientId: originalSso.googleClientId,
+        oidcEnabled: originalSso.oidcEnabled,
+        oidcName: originalSso.oidcName,
+        oidcIssuer: originalSso.oidcIssuer,
+        oidcClientId: originalSso.oidcClientId,
+        autoProvisionRoleId: originalSso.autoProvisionRoleId,
+        allowedDomain: originalSso.allowedDomain,
+        disableLocalAuth: originalSso.disableLocalAuth,
+      });
+    }
+  });
+
+  test("admin workspace stays full width regardless of the appearance setting", async ({
+    page,
+  }) => {
+    const original = await getAppearanceSettings();
+    try {
+      await updateAppearanceSettings({ ...original, pageWidth: "constrained" });
+      await loginAsAdmin(page);
+      await page.goto("/admin");
+      await expect(page.locator("#main-content")).not.toHaveClass(/max-w-/);
+      await page.goto("/admin/general");
+      await expect(page.locator("#main-content")).not.toHaveClass(/max-w-/);
+      await page.goto("/admin/learning");
+      await expect(page.locator("#main-content")).not.toHaveClass(/max-w-/);
+      await page.goto("/profile");
+      await expect(page.locator("#main-content")).toHaveClass(/max-w-6xl/);
+    } finally {
+      await updateAppearanceSettings(original);
+    }
   });
 
   test("scheduling screen shows status, real jobs and the GET cron endpoint", async ({

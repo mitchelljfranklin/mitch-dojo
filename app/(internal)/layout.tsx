@@ -3,8 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { AppSidebar } from "@/components/app-sidebar";
 import { AdminNavButton } from "@/components/admin-nav-button";
 import { LocaleSwitcher } from "@/components/locale-switcher";
-import { ADMIN_AREA_PERMISSIONS } from "@/lib/admin-nav";
-import { hasAnyPermission } from "@/lib/permissions";
+import { canAccessAdminArea } from "@/lib/admin-nav";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Separator } from "@/components/ui/separator";
 import {
@@ -32,12 +31,6 @@ export default async function InternalLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   const user = await requireUser();
-  // Sync permission helper from lib/permissions (not the async auth.ts
-  // hasPermission — different signature, and the layout needs any-of logic).
-  const canAccessAdmin = hasAnyPermission(
-    user.permissions,
-    ADMIN_AREA_PERMISSIONS,
-  );
   const canStudents = hasPermission(
     user.permissions,
     PERMISSIONS.STUDENTS_VIEW,
@@ -49,6 +42,11 @@ export default async function InternalLayout({
       getOperationsSettings(),
       canStudents ? countNewTrials() : Promise.resolve(0),
     ]);
+  // Sync permission helper from lib/permissions (not the async auth.ts
+  // hasPermission — different signature, and the layout needs any-of logic).
+  const canAccessAdmin = canAccessAdminArea(user.permissions, {
+    learningEnabled: organization.learningEnabled,
+  });
   const translate = await getTranslations("Common");
 
   return (
@@ -64,6 +62,7 @@ export default async function InternalLayout({
           logoKey={appearance.logoKey ?? ""}
           logoDarkKey={appearance.logoDarkKey ?? ""}
           newTrialsCount={newTrialsCount}
+          learningEnabled={organization.learningEnabled}
         />
         <SidebarInset>
           <header className="bg-background sticky top-0 z-10 flex h-[var(--app-header-height)] items-center gap-2 border-b px-4">

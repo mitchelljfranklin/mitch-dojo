@@ -611,11 +611,18 @@ export async function acceptLearnerInvite(
   return true;
 }
 
-export async function revokeLearnerInvite(inviteId: string): Promise<boolean> {
+export async function revokeLearnerInvite(
+  inviteId: string,
+): Promise<{ email: string } | null> {
+  const invite = await prisma.learnerInvite.findFirst({
+    where: { id: inviteId, acceptedAt: null },
+    select: { email: true },
+  });
+  if (!invite) return null;
   const result = await prisma.learnerInvite.deleteMany({
     where: { id: inviteId, acceptedAt: null },
   });
-  return result.count === 1;
+  return result.count === 1 ? { email: invite.email } : null;
 }
 
 export type LearnerAccessSummary = {

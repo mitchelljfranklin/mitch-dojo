@@ -6,7 +6,7 @@ A self-service portal where students and parents check their own progress. They 
 
 ### Learner accounts (recommended)
 
-Staff invite a student or household to the learning portal (requires `learning:invite`); the member sets a password or continues with SSO, and can request an emailed one-time sign-in link later. Accounts stay signed in between visits. See [Learning Portal Access](./learning-portal) for the full invite and sign-in flow.
+Staff invite a student or household to the portal (requires `learning:invite`); the member sets a password or continues with SSO, and can request an emailed one-time sign-in link later. Accounts stay signed in between visits. Members can sign in from the standalone `/portal/sign-in` page with their email and password (or SSO), whether or not learning content is enabled; the member portal remains available when learning content is switched off. See [Learning Portal Access](./learning-portal) for the full invite and sign-in flow and [General settings](../configuration/general) for the learning-content switch.
 
 ### Emailed portal links
 
@@ -23,7 +23,7 @@ Anyone with the link can see that student's data. Tokens are scoped to one stude
 
 ## What students see
 
-The portal opens on what matters first — what's next, what needs signing, and what is owed — before any history. It uses the shared learner header (brand, language switcher, Learning portal / Member portal / Your account links with the active surface marked, and Sign out when signed in; token-only links omit Your account). The member content caps at `max-w-5xl`. On phones the cards stack cleanly in the same order; for a guardian household the child switcher sits at the top and the portal remembers the child you last viewed (a `?child=` link always takes precedence).
+The portal opens on what matters first — what's next, what needs signing, and what is owed — before any history. It uses the shared learner header (brand, language switcher, Learning portal / Member portal / Your account links with the active surface marked, and Sign out when signed in; token-only links omit Your account, and the Learning portal link is hidden while learning content is disabled). The member content caps at `max-w-5xl`. On phones the cards stack cleanly in the same order; for a guardian household the child switcher sits at the top and the portal remembers the child you last viewed (a `?child=` link always takes precedence).
 
 | Section | Contents |
 |---|---|

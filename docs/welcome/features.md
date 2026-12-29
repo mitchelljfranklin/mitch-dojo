@@ -68,7 +68,8 @@
 
 ## Learning portal
 
-- Invite-only learner accounts (password, SSO, magic link) with a separate learner session, linked to a student or household
+- Invite-only member accounts (password, SSO, magic link) with a separate learner session, linked to a student or household; standalone member portal sign-in at `/portal/sign-in`
+- Optional learning-content toggle in Admin → General: turns off Admin → Learning and the learner curriculum while member portal accounts, invites, magic links and sign-in stay independent
 - A managed, rank-gated page tree/menu with draft/publish, images, unlisted YouTube videos, per-student grants, menu-health and schedule-readiness warnings, and a guided **Get started** checklist
 - Page **Version history** with validated restore of content, rules and grants; a **Learners** onboarding tab with batched access overview, search/filters, account actions and a deliberate invite sheet (recipient choice, copyable link when SMTP is missing or fails)
 - Staff **Preview** opens a page as a selected student and explains visible/locked/hidden status from real data; **Why visible?** and **Try other states** help authors verify access

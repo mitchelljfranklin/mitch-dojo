@@ -12,7 +12,7 @@ The **Pages** and **Learners** tabs split authoring from onboarding: **Pages** h
 
 - **Page** — a real content page at `/learn/<slug>`.
 - **Group heading** — a dropdown label with no page of its own (for example "Your Journey" or "Curriculum").
-- Pages can contain other pages. The tree supports three levels. Use **Add child** on a row to create a child with that page already selected as the parent. Parent selectors follow the same depth-first order as the tree.
+- Pages can contain other pages. The tree supports four levels (for example Curriculum → Kata → Open Hand / Closed Hand → Page). The page tree starts with groups **collapsed** — use the chevron on a row (or **Expand all** / **Collapse all**) to show its children; expanded rows are remembered in this browser. Every row has an explicit **Edit** button (or **View** when you only have read access). Use **Add child** on a row to create a child with that page already selected as the parent and the new-page form focused at the top. Parent selectors follow the same depth-first order as the tree.
 - New pages are appended to the bottom of their level; use **Order** or the **Up / Down** controls to arrange siblings.
 - **Show in menu** off keeps a page reachable by link without listing it; its children are hidden from the menu with it.
 - The school's **Home page** is set from a published page ("Set as home"); it becomes `/learn` for learners and is not repeated as a separate tree entry. Its child pages appear at the top level of the menu.
@@ -125,8 +125,9 @@ of the page uses theme tokens.
   raw Markdown, which is useful for pasting prepared content.
 - **Ctrl+B**, **Ctrl+I**, and **Ctrl+U** (Cmd on macOS) bold, italicise, and
   underline the selected text.
-- The formatting toolbar stays at the top of the editor while you scroll
-  through a long page.
+- The formatting toolbar sticks below the page header and save bar while you
+  scroll through a long page body, so the formatting, colour and layout menus
+  stay available.
 - Global single-key create shortcuts (**S/C/P/I**) and **?** are ignored while
   the rich-text/MDX editor has focus (including contenteditable, textboxes and
   `designMode`), while a dialog or sheet is open, and for modifier, shift or
@@ -135,7 +136,7 @@ of the page uses theme tokens.
 
 ## Version history
 
-Every saved page edit is recorded in **Version history** at the bottom of the page editor (the most recent 20 are shown; up to 50 are kept). Each entry names the version, page title, who saved it (when recorded) and when; the latest entry is marked **Current**. Staff who can edit the page can **Restore** an earlier version: restoring applies that saved content, rules, student grants and saved menu position as a new version (the current version stays in history), validates that referenced parents, belts, slugs, students and the three-level tree depth still allow it, and is audited. The confirmation notes that unsaved editor changes will be discarded, and restoring an old body cannot bring back image files removed later. Read-only viewers can see the history but cannot restore. Deleting a page removes its history with it.
+Saving a page clears the **Unsaved changes** badge and the leave-warning once the save completes (unless further edits were made while it was saving). Every saved page edit is recorded in **Version history** at the bottom of the page editor (the most recent 20 are shown; up to 50 are kept). Each entry names the version, page title, who saved it (when recorded) and when; the latest entry is marked **Current**. Staff who can edit the page can **Restore** an earlier version: restoring applies that saved content, rules, student grants and saved menu position as a new version (the current version stays in history), validates that referenced parents, belts, slugs, students and the four-level tree depth still allow it, and is audited. The confirmation notes that unsaved editor changes will be discarded, and restoring an old body cannot bring back image files removed later. Read-only viewers can see the history but cannot restore. Deleting a page removes its history with it.
 
 ## Unused images
 
@@ -143,7 +144,7 @@ If an uploaded image is never inserted, or is later removed from the body, it st
 
 ## Menu health
 
-Admin → Learning shows structural warnings above the tree: a published page under a draft parent, an empty published group, a tree deeper than three levels, more than one schedule page, a missing or unpublished home page, a rule whose rank no longer exists, or a published Schedule page when no active/trial student has both a discipline and a location linked (meaning no timetable can be derived yet). Each warning links to the page to fix where a direct fix exists (the missing-student-links schedule warning opens Students only for roles with student edit access); warnings do not block publishing.
+Admin → Learning shows structural warnings above the tree: a published page under a draft parent, an empty published group, a tree deeper than four levels, more than one schedule page, a missing or unpublished home page, a rule whose rank no longer exists, or a published Schedule page when no active/trial student has both a discipline and a location linked (meaning no timetable can be derived yet). Each warning links to the page to fix where a direct fix exists (the missing-student-links schedule warning opens Students only for roles with student edit access); warnings do not block publishing.
 
 ## Permissions
 

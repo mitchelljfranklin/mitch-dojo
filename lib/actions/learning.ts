@@ -20,12 +20,16 @@ import {
   hasLearningSchedulePage,
 } from "@/lib/db/learning";
 import { getLearningContext } from "@/lib/learning/context";
-import { flattenVisibleContent } from "@/lib/learning/tree";
+import {
+  flattenVisibleContent,
+  LEARNING_MAX_TREE_DEPTH,
+} from "@/lib/learning/tree";
 import {
   LEARNING_LAST_PAGE_COOKIE,
   withLearningLastPage,
 } from "@/lib/learning/resume";
 import { isReservedLearningSlug } from "@/lib/learning/slug";
+import { isLearningEnabled } from "@/lib/settings";
 import { parseYouTubeVideoId } from "@/lib/learning/video";
 import {
   buildLearningPageRevisionSnapshot,
@@ -43,7 +47,7 @@ import {
 export type LearningActionState =
   { ok: true; message: string } | { error: string } | undefined;
 
-const MAX_TREE_DEPTH = 3;
+const MAX_TREE_DEPTH = LEARNING_MAX_TREE_DEPTH;
 
 async function recordLearningPageRevision(
   tx: Prisma.TransactionClient,
@@ -237,6 +241,9 @@ export async function createLearningPageAction(
     PERMISSIONS.LEARNING_MANAGE,
   ]);
   const translate = await getTranslations("AdminLearning");
+  if (!(await isLearningEnabled())) {
+    return { error: translate("errors.learningDisabled") };
+  }
 
   const parsed = learningPageCreateSchema.safeParse({
     title: formData.get("title"),
@@ -302,6 +309,9 @@ export async function updateLearningPageAction(
     PERMISSIONS.LEARNING_MANAGE,
   ]);
   const translate = await getTranslations("AdminLearning");
+  if (!(await isLearningEnabled())) {
+    return { error: translate("errors.learningDisabled") };
+  }
   const canManage = hasPermission(
     user.permissions,
     PERMISSIONS.LEARNING_MANAGE,
@@ -477,6 +487,9 @@ export async function restoreLearningPageRevisionAction(
     PERMISSIONS.LEARNING_MANAGE,
   ]);
   const translate = await getTranslations("AdminLearning");
+  if (!(await isLearningEnabled())) {
+    return { error: translate("errors.learningDisabled") };
+  }
   const translateHistory = await getTranslations("AdminLearning.history");
   const canManage = hasPermission(
     user.permissions,
@@ -610,7 +623,7 @@ export async function restoreLearningPageRevisionAction(
     AUDIT_ACTIONS.UPDATE_LEARNING_PAGE,
     "LearningPage",
     pageId,
-    { restoredFromRevision: revision.revision },
+    { restoredFromRevision: revision.revision, title: snapshot.title },
   );
 
   return {
@@ -625,11 +638,15 @@ export async function publishLearningPageAction(
 ): Promise<LearningActionState> {
   const user = await requirePermission(PERMISSIONS.LEARNING_MANAGE);
   const translate = await getTranslations("AdminLearning");
+  if (!(await isLearningEnabled())) {
+    return { error: translate("errors.learningDisabled") };
+  }
   const pageId = String(formData.get("pageId") ?? "");
   const page = await prisma.learningPage.findUnique({
     where: { id: pageId },
     select: {
       id: true,
+      title: true,
       kind: true,
       slug: true,
       parent: { select: { status: true } },
@@ -656,6 +673,7 @@ export async function publishLearningPageAction(
     AUDIT_ACTIONS.PUBLISH_LEARNING_PAGE,
     "LearningPage",
     pageId,
+    { title: page.title },
   );
   return { ok: true, message: translate("published") };
 }
@@ -666,7 +684,15 @@ export async function unpublishLearningPageAction(
 ): Promise<LearningActionState> {
   const user = await requirePermission(PERMISSIONS.LEARNING_MANAGE);
   const translate = await getTranslations("AdminLearning");
+  if (!(await isLearningEnabled())) {
+    return { error: translate("errors.learningDisabled") };
+  }
   const pageId = String(formData.get("pageId") ?? "");
+  const page = await prisma.learningPage.findUnique({
+    where: { id: pageId },
+    select: { title: true },
+  });
+  if (!page) return { error: translate("errors.notFound") };
   const updated = await prisma.learningPage.updateMany({
     where: { id: pageId },
     data: { status: "DRAFT", isHome: false, updatedById: user.id },
@@ -677,6 +703,7 @@ export async function unpublishLearningPageAction(
     AUDIT_ACTIONS.UNPUBLISH_LEARNING_PAGE,
     "LearningPage",
     pageId,
+    { title: page.title },
   );
   return { ok: true, message: translate("unpublished") };
 }
@@ -690,6 +717,9 @@ export async function cleanupLearningAssetsAction(
     PERMISSIONS.LEARNING_MANAGE,
   ]);
   const translate = await getTranslations("AdminLearning");
+  if (!(await isLearningEnabled())) {
+    return { error: translate("errors.learningDisabled") };
+  }
   const canManage = hasPermission(
     user.permissions,
     PERMISSIONS.LEARNING_MANAGE,
@@ -698,7 +728,7 @@ export async function cleanupLearningAssetsAction(
 
   const page = await prisma.learningPage.findUnique({
     where: { id: pageId },
-    select: { status: true, bodyMarkdown: true },
+    select: { title: true, status: true, bodyMarkdown: true },
   });
   if (!page) return { error: translate("errors.notFound") };
   if (page.status === "PUBLISHED" && !canManage) {
@@ -731,7 +761,7 @@ export async function cleanupLearningAssetsAction(
     AUDIT_ACTIONS.CLEANUP_LEARNING_ASSETS,
     "LearningPage",
     pageId,
-    { count: assets.length },
+    { count: assets.length, title: page.title },
   );
 
   return {
@@ -746,11 +776,15 @@ export async function deleteLearningPageAction(
 ): Promise<LearningActionState> {
   const user = await requirePermission(PERMISSIONS.LEARNING_MANAGE);
   const translate = await getTranslations("AdminLearning");
+  if (!(await isLearningEnabled())) {
+    return { error: translate("errors.learningDisabled") };
+  }
   const pageId = String(formData.get("pageId") ?? "");
   const page = await prisma.learningPage.findUnique({
     where: { id: pageId },
     select: {
       id: true,
+      title: true,
       _count: { select: { children: true } },
       assets: { select: { storageKey: true } },
     },
@@ -770,6 +804,7 @@ export async function deleteLearningPageAction(
     AUDIT_ACTIONS.DELETE_LEARNING_PAGE,
     "LearningPage",
     pageId,
+    { title: page.title },
   );
   redirect("/admin/learning");
 }
@@ -778,10 +813,11 @@ export async function setLearningHomePageAction(
   formData: FormData,
 ): Promise<void> {
   const user = await requirePermission(PERMISSIONS.LEARNING_MANAGE);
+  if (!(await isLearningEnabled())) return;
   const pageId = String(formData.get("pageId") ?? "");
   const page = await prisma.learningPage.findUnique({
     where: { id: pageId },
-    select: { id: true, kind: true, status: true },
+    select: { id: true, title: true, kind: true, status: true },
   });
   if (!page || page.kind !== "CONTENT" || page.status !== "PUBLISHED") return;
 
@@ -797,6 +833,7 @@ export async function setLearningHomePageAction(
     AUDIT_ACTIONS.SET_LEARNING_HOME,
     "LearningPage",
     pageId,
+    { title: page.title },
   );
   revalidatePath("/admin/learning");
   revalidatePath("/learn");
@@ -806,13 +843,14 @@ export async function moveLearningPageAction(
   formData: FormData,
 ): Promise<void> {
   const user = await requirePermission(PERMISSIONS.LEARNING_MANAGE);
+  if (!(await isLearningEnabled())) return;
   const pageId = String(formData.get("pageId") ?? "");
   const direction = String(formData.get("direction") ?? "");
   if (direction !== "up" && direction !== "down") return;
 
   const page = await prisma.learningPage.findUnique({
     where: { id: pageId },
-    select: { id: true, parentId: true },
+    select: { id: true, title: true, parentId: true },
   });
   if (!page) return;
 
@@ -843,7 +881,7 @@ export async function moveLearningPageAction(
     AUDIT_ACTIONS.MOVE_LEARNING_PAGE,
     "LearningPage",
     pageId,
-    { direction },
+    { direction, title: page.title },
   );
   revalidatePath("/admin/learning");
   revalidatePath("/learn");
@@ -852,6 +890,7 @@ export async function moveLearningPageAction(
 export async function recordLearningPageVisitAction(
   pageId: string,
 ): Promise<void> {
+  if (!(await isLearningEnabled())) return;
   const context = await getLearningContext();
   if (!context?.activeStudentId) return;
   const parsedPageId = parseIdParam(
@@ -883,6 +922,9 @@ export async function recordLearningPageVisitAction(
 export async function setLearningChildAction(
   formData: FormData,
 ): Promise<void> {
+  if (!(await isLearningEnabled())) {
+    redirect("/portal");
+  }
   const session = await getLearnerSession();
   if (!session) redirect("/learn/login");
 

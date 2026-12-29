@@ -8,7 +8,7 @@ import { getTranslations } from "next-intl/server";
 import { signIn, signOut, getLearnerSession } from "@/lib/learner-auth";
 import { getClientIp } from "@/lib/client-ip";
 import { rateLimit } from "@/lib/rate-limit";
-import { getSsoSettings } from "@/lib/settings";
+import { getSsoSettings, isLearningEnabled } from "@/lib/settings";
 import { logSystemAudit, AUDIT_ACTIONS } from "@/lib/db/audit";
 import { LEARNING_LAST_PAGE_COOKIE } from "@/lib/learning/resume";
 import {
@@ -123,6 +123,13 @@ export async function requestLearnerMagicLinkAction(
     return { error: translate("invalidEmail") };
   }
 
+  const nextRaw = formData.get("next");
+  const next =
+    typeof nextRaw === "string" &&
+    (nextRaw.startsWith("/learn") || nextRaw.startsWith("/portal")) &&
+    !nextRaw.startsWith("//")
+      ? nextRaw
+      : undefined;
   const account = await findLearnerAccountByEmail(parsed.data.email);
   if (account && !account.disabled) {
     const token = await createLearnerMagicToken(account.id);
@@ -130,6 +137,7 @@ export async function requestLearnerMagicLinkAction(
       to: account.email,
       rawToken: token.rawToken,
       minutes: LEARNER_MAGIC_LINK_TTL_MINUTES,
+      next,
     });
   }
 
@@ -143,8 +151,11 @@ export async function learnerMagicSignInAction(
   const parsed = learnerMagicTokenSchema.safeParse({
     token: formData.get("token"),
   });
+  const errorHref = (await isLearningEnabled())
+    ? "/learn/login?error=magic"
+    : "/portal/sign-in?error=magic";
   if (!parsed.success) {
-    redirect("/learn/login?error=magic");
+    redirect(errorHref);
   }
 
   try {
@@ -154,7 +165,7 @@ export async function learnerMagicSignInAction(
     });
   } catch (error) {
     if (error instanceof AuthError) {
-      redirect("/learn/login?error=magic");
+      redirect(errorHref);
     }
     throw error;
   }
@@ -189,7 +200,7 @@ export async function acceptLearnerInviteAction(
       invite.id,
       { accountId: session.accountId },
     ).catch(() => undefined);
-    redirect("/learn");
+    redirect((await isLearningEnabled()) ? "/learn" : "/portal");
   }
 
   const existing = await findLearnerAccountByEmail(invite.email);
@@ -222,16 +233,21 @@ export async function acceptLearnerInviteAction(
     { accountId: account.id },
   ).catch(() => undefined);
 
+  const learningEnabled = await isLearningEnabled();
   try {
     await signIn("credentials", {
       email: account.email,
       password: parsed.data.password,
-      redirectTo: "/learn",
+      redirectTo: learningEnabled ? "/learn" : "/portal",
     });
     return undefined;
   } catch (error) {
     if (error instanceof AuthError) {
-      redirect("/learn/login?invited=1");
+      redirect(
+        learningEnabled
+          ? "/learn/login?invited=1"
+          : "/portal/sign-in?invited=1",
+      );
     }
     throw error;
   }
@@ -297,7 +313,11 @@ export async function resetLearnerPasswordAction(
     "LearnerAccount",
     account.id,
   ).catch(() => undefined);
-  redirect("/learn/login?reset=1");
+  redirect(
+    (await isLearningEnabled())
+      ? "/learn/login?reset=1"
+      : "/portal/sign-in?reset=1",
+  );
 }
 
 export async function changeLearnerPasswordAction(
@@ -354,10 +374,23 @@ export async function learnerSignOutAction(formData?: FormData): Promise<void> {
     maxAge: 0,
   });
   await signOut({ redirect: false }).catch(() => undefined);
+  const learningEnabled = await isLearningEnabled();
   const next = formData?.get("next");
-  const destination =
-    typeof next === "string" && next.startsWith("/learn")
-      ? `/learn/login?next=${encodeURIComponent(next)}`
+  const safeNext =
+    typeof next === "string" &&
+    (next.startsWith("/learn") || next.startsWith("/portal")) &&
+    !next.startsWith("//")
+      ? next
+      : null;
+  if (safeNext === "/portal/sign-in") {
+    redirect("/portal/sign-in");
+  }
+  const loginHref =
+    !learningEnabled || safeNext?.startsWith("/portal")
+      ? "/portal/sign-in"
       : "/learn/login";
+  const destination = safeNext
+    ? `${loginHref}?next=${encodeURIComponent(safeNext)}`
+    : loginHref;
   redirect(destination);
 }

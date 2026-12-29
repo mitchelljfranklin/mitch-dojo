@@ -1,3 +1,5 @@
+export const LEARNING_MAX_TREE_DEPTH = 4;
+
 export type LearningPageOption = {
   id: string;
   title: string;

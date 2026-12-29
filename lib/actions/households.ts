@@ -186,6 +186,8 @@ export async function updateHouseholdAction(
 export async function deleteHouseholdAction(formData: FormData) {
   const actor = await requirePermission(PERMISSIONS.STUDENTS_EDIT);
   const householdId = getField(formData, "householdId");
+  const household = await getHouseholdById(householdId);
+  if (!household) return;
 
   await deleteHousehold(householdId);
   await logAudit(
@@ -195,6 +197,7 @@ export async function deleteHouseholdAction(formData: FormData) {
     householdId,
     {
       deleted: true,
+      name: household.name,
     },
   );
   revalidatePath("/students/households");

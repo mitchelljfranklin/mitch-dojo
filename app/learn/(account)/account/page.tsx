@@ -11,6 +11,7 @@ import {
   getLearnerAccountById,
   getLearnerAccountScope,
 } from "@/lib/db/learners";
+import { isLearningEnabled } from "@/lib/settings";
 
 import { ChangePasswordForm } from "./change-password-form";
 
@@ -25,9 +26,12 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function LearnerAccountPage() {
+  const loginHref = (await isLearningEnabled())
+    ? `/learn/login?next=${encodeURIComponent("/learn/account")}`
+    : `/portal/sign-in?next=${encodeURIComponent("/learn/account")}`;
   const session = await getLearnerSession();
   if (!session) {
-    redirect("/learn/login");
+    redirect(loginHref);
   }
 
   const translate = await getTranslations("Learner.account");
@@ -37,7 +41,7 @@ export default async function LearnerAccountPage() {
     getLearnerAccountScope(session.accountId),
   ]);
   if (!account) {
-    redirect("/learn/login");
+    redirect(loginHref);
   }
   const hasPassword = Boolean(account.passwordHash);
 

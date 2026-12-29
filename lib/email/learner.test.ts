@@ -79,4 +79,17 @@ describe("learner emails", () => {
     expect(reset[3]).toContain("/learn/auth/reset/reset-token");
     expect(reset[3]).toContain("60 minutes");
   });
+
+  it("carries the portal sign-in return path in magic-link emails", async () => {
+    await sendLearnerMagicLinkEmail({
+      to: "member@example.com",
+      rawToken: "magic-token",
+      minutes: 15,
+      next: "/portal",
+    });
+    const magic = mocks.sendSystemEmail.mock.calls[0]!;
+    expect(magic[3]).toContain(
+      "/learn/auth/magic?token=magic-token&next=%2Fportal",
+    );
+  });
 });

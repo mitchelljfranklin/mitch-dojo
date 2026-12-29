@@ -88,6 +88,7 @@ type AppSidebarProps = {
   logoKey: string;
   logoDarkKey?: string;
   newTrialsCount: number;
+  learningEnabled?: boolean;
 };
 
 const MANAGE_PERMISSIONS: Permission[] = [
@@ -106,6 +107,7 @@ export function AppSidebar({
   logoKey,
   logoDarkKey = "",
   newTrialsCount,
+  learningEnabled = true,
 }: AppSidebarProps) {
   const pathname = usePathname();
   const inAdminArea = pathname === "/admin" || pathname.startsWith("/admin/");
@@ -152,7 +154,10 @@ export function AppSidebar({
       </SidebarHeader>
       <SidebarContent>
         {inAdminArea ? (
-          <AdminNav permissions={permissions} />
+          <AdminNav
+            permissions={permissions}
+            learningEnabled={learningEnabled}
+          />
         ) : (
           <WorkspaceNav
             permissions={permissions}
@@ -392,7 +397,13 @@ function WorkspaceNav({ permissions, pathname, newTrialsCount }: NavProps) {
 // Sync permission helpers only (lib/permissions) — the sidebar is a client
 // component; the async auth.ts helper has a different signature.
 
-function AdminNav({ permissions }: { permissions: string[] }) {
+function AdminNav({
+  permissions,
+  learningEnabled,
+}: {
+  permissions: string[];
+  learningEnabled: boolean;
+}) {
   const translate = useTranslations("Nav");
   const translateAdmin = useTranslations("Nav.admin");
 
@@ -415,7 +426,7 @@ function AdminNav({ permissions }: { permissions: string[] }) {
 
       {ADMIN_SECTION_GROUPS.map((group) => {
         const sections = group.sections.filter((section) =>
-          canAccessAdminSection(permissions, section),
+          canAccessAdminSection(permissions, section, { learningEnabled }),
         );
         if (sections.length === 0) return null;
 

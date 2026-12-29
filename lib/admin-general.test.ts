@@ -9,6 +9,7 @@ const SAVED = {
   defaultLocale: "en",
   bookingHeadline: "Book a free trial class",
   bookingDescription: "Try a class.",
+  learningEnabled: true,
 };
 
 describe("isOrganizationFormDirty", () => {
@@ -40,6 +41,9 @@ describe("isOrganizationFormDirty", () => {
         ...SAVED,
         bookingDescription: "New supporting copy",
       }),
+    ).toBe(true);
+    expect(
+      isOrganizationFormDirty(SAVED, { ...SAVED, learningEnabled: false }),
     ).toBe(true);
   });
 });

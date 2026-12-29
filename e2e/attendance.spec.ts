@@ -200,6 +200,7 @@ test.describe("attendance", () => {
     await expect(
       page.getByRole("heading", { name: "Check in at E2E Dojo" }),
     ).toBeVisible();
+    await expect(page.locator("#main-content")).toHaveClass(/max-w-3xl/);
     await expect(page.getByText("E2E Attend Course")).toBeVisible();
 
     const chip = page.getByRole("button", { name: "E2E Attend Kid" });
@@ -247,6 +248,7 @@ test.describe("attendance", () => {
       page.getByRole("button", { name: "Exit kiosk" }),
     ).toBeVisible();
     await expect(page.getByText("My Dojo", { exact: true })).toHaveCount(0);
+    await expect(page.locator("#main-content")).not.toHaveClass(/max-w-3xl/);
     await expect(
       page.getByRole("heading", { name: "Check in at E2E Dojo" }),
     ).toBeVisible();
@@ -255,6 +257,7 @@ test.describe("attendance", () => {
     await page.getByRole("button", { name: "Exit kiosk" }).click();
     await page.waitForURL((url) => !url.searchParams.has("kiosk"));
     await expect(page.getByText("My Dojo", { exact: true })).toBeVisible();
+    await expect(page.locator("#main-content")).toHaveClass(/max-w-3xl/);
   });
 });
 

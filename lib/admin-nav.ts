@@ -14,8 +14,14 @@ export type AdminSection = {
   labelKey: string;
   href: string;
   permission: Permission;
+  // Hidden when the optional learning-content module is switched off.
+  requiresLearning?: boolean;
   // Extra search terms for the Admin home directory (not shown in the UI).
   keywords?: string[];
+};
+
+export type AdminNavOptions = {
+  learningEnabled?: boolean;
 };
 
 export type AdminSectionGroup = {
@@ -101,6 +107,7 @@ export const ADMIN_SECTION_GROUPS: readonly AdminSectionGroup[] = [
         labelKey: "learning",
         href: "/admin/learning",
         permission: PERMISSIONS.LEARNING_VIEW,
+        requiresLearning: true,
         keywords: ["curriculum", "lessons", "portal content"],
       },
       {
@@ -215,33 +222,40 @@ export function findAdminSectionByHref(href: string): AdminSection | undefined {
 export function canAccessAdminSection(
   permissions: readonly string[],
   section: AdminSection,
+  options?: AdminNavOptions,
 ): boolean {
+  if (section.requiresLearning && options?.learningEnabled === false) {
+    return false;
+  }
   return hasPermission(permissions, section.permission);
 }
 
 export function listAccessibleAdminSections(
   permissions: readonly string[],
+  options?: AdminNavOptions,
 ): AdminSection[] {
   return ALL_ADMIN_SECTIONS.filter((section) =>
-    canAccessAdminSection(permissions, section),
+    canAccessAdminSection(permissions, section, options),
   );
 }
 
 export function listAccessibleAdminGroups(
   permissions: readonly string[],
+  options?: AdminNavOptions,
 ): { labelKey: string; sections: AdminSection[] }[] {
   return ADMIN_SECTION_GROUPS.map((group) => ({
     labelKey: group.labelKey,
     sections: group.sections.filter((section) =>
-      canAccessAdminSection(permissions, section),
+      canAccessAdminSection(permissions, section, options),
     ),
   })).filter((group) => group.sections.length > 0);
 }
 
 export function firstAccessibleAdminHref(
   permissions: readonly string[],
+  options?: AdminNavOptions,
 ): string | null {
-  return listAccessibleAdminSections(permissions)[0]?.href ?? null;
+  return listAccessibleAdminSections(permissions, options)[0]?.href ?? null;
 }
 
 // Permissions that grant any visibility of the admin area — gates the header
@@ -250,8 +264,9 @@ export const ADMIN_AREA_PERMISSIONS: readonly Permission[] = [
   ...new Set(ALL_ADMIN_SECTIONS.map((section) => section.permission)),
 ];
 
-export function canAccessAdminArea(permissions: readonly string[]): boolean {
-  return ADMIN_AREA_PERMISSIONS.some((permission) =>
-    hasPermission(permissions, permission),
-  );
+export function canAccessAdminArea(
+  permissions: readonly string[],
+  options?: AdminNavOptions,
+): boolean {
+  return listAccessibleAdminSections(permissions, options).length > 0;
 }

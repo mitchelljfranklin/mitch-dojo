@@ -158,6 +158,7 @@ export function LearnerLoginForm({
         <div className="flex flex-col gap-3">
           <InfoCallout tone="info">{translate("magicPurpose")}</InfoCallout>
           <ActionForm action={magicAction} className="flex flex-col gap-3">
+            <input type="hidden" name="next" value={next} />
             <FormField label={translate("email")} htmlFor="learner-magic-email">
               <Input
                 id="learner-magic-email"

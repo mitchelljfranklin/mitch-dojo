@@ -24,6 +24,7 @@ import {
   listAccessibleStudents,
   listLearnerAccessOverview,
   resolveSsoLearner,
+  revokeLearnerInvite,
   setLearnerPassword,
   verifyLearnerCredentials,
 } from "@/lib/db/learners";
@@ -324,6 +325,17 @@ describe.skipIf(!hasTestDatabase)("learner accounts", () => {
         where: { studentId: studentAId, acceptedAt: null },
       }),
     ).toBe(1);
+  });
+
+  it("revokes a pending invite once and returns its email snapshot", async () => {
+    const email = `revoke-${suffix}@example.com`;
+    const invite = await createLearnerInvite({
+      email,
+      studentId: studentAId,
+      createdById: null,
+    });
+    expect(await revokeLearnerInvite(invite.inviteId)).toEqual({ email });
+    expect(await revokeLearnerInvite(invite.inviteId)).toBeNull();
   });
 
   it("builds invite recipient choices for student and household scopes", async () => {

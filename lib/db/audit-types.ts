@@ -23,6 +23,7 @@ export type AuditLogEntry = {
   entityType: string | null;
   entityId: string | null;
   entityName: string | null;
+  entityExists: boolean;
   meta: Prisma.JsonValue | null;
   createdAt: Date;
   user: { id: string; name: string };
@@ -212,14 +213,14 @@ export const AUDIT_ACTION_LABELS: Record<string, string> = {
   DELETE_VERIFICATION_TYPE: "Deleted verification type",
   RECORD_VERIFICATION: "Recorded trainer verification",
   DELETE_VERIFICATION: "Deleted trainer verification",
-  SEND_LEARNER_INVITE: "Sent learning portal invite",
-  REVOKE_LEARNER_INVITE: "Revoked learning portal invite",
-  ACCEPT_LEARNER_INVITE: "Accepted learning portal invite",
-  DISABLE_LEARNER_ACCOUNT: "Disabled learner account",
-  ENABLE_LEARNER_ACCOUNT: "Enabled learner account",
-  DELETE_LEARNER_ACCOUNT: "Deleted learner account",
-  CHANGE_LEARNER_PASSWORD: "Changed learner password",
-  RESET_LEARNER_PASSWORD: "Reset learner password",
+  SEND_LEARNER_INVITE: "Sent portal invite",
+  REVOKE_LEARNER_INVITE: "Revoked portal invite",
+  ACCEPT_LEARNER_INVITE: "Accepted portal invite",
+  DISABLE_LEARNER_ACCOUNT: "Disabled member account",
+  ENABLE_LEARNER_ACCOUNT: "Enabled member account",
+  DELETE_LEARNER_ACCOUNT: "Deleted member account",
+  CHANGE_LEARNER_PASSWORD: "Changed member password",
+  RESET_LEARNER_PASSWORD: "Reset member password",
   CREATE_LEARNING_PAGE: "Created learning page",
   UPDATE_LEARNING_PAGE: "Updated learning page",
   PUBLISH_LEARNING_PAGE: "Published learning page",

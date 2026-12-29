@@ -34,6 +34,10 @@ export function getAuditEntityHref(
       return "/belts";
     case "BeltRangeEntry":
       return "/belts";
+    case "LearningPage":
+      return `/admin/learning/${entityId}`;
+    case "Household":
+      return "/students/households";
     default:
       return null;
   }

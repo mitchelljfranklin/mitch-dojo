@@ -3,6 +3,7 @@ import { getLearnerUpcomingSessions } from "@/lib/db/schedule";
 import { listAccessibleStudents } from "@/lib/db/learners";
 import { buildIcs, combineDateAndTime, type IcsEvent } from "@/lib/ics";
 import { getLearnerSession } from "@/lib/learner-auth";
+import { isLearningEnabled } from "@/lib/settings";
 
 export const dynamic = "force-dynamic";
 
@@ -11,6 +12,9 @@ export const dynamic = "force-dynamic";
 // scoped to /learn and is not sent to /api. The schedule page must be published
 // and visible to that child, so a locked or hidden schedule cannot be exported.
 export async function GET(request: Request) {
+  if (!(await isLearningEnabled())) {
+    return new Response("Not found", { status: 404 });
+  }
   const session = await getLearnerSession();
   if (!session) return new Response("Not found", { status: 404 });
 

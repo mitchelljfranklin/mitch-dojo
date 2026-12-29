@@ -10,6 +10,10 @@ export const WIDTH_CLASSES: Record<PageWidth, string> = {
 // Appearance "page width" setting.
 export const FULL_WIDTH_ROUTES = ["/dashboard", "/analytics"];
 
+// The admin workspace is always full width; the Appearance page-width setting
+// applies to the main staff workspace only.
+export const ADMIN_ROUTES = ["/admin"];
+
 // Routes with their own layout width lock. The learner portal layout caps its
 // content at max-w-6xl, so it stays constrained regardless of the setting.
 // The member portal and learner account shells likewise use their own fixed
@@ -29,12 +33,6 @@ export const WIDE_ROUTES = [
   "/incidents",
   "/compliance",
   "/reports",
-  "/admin/users",
-  "/admin/roles",
-  "/admin/sign-in",
-  "/admin/email-log",
-  "/admin/audit",
-  "/admin/campaigns",
 ];
 
 export function parsePageWidth(value: string | null | undefined): PageWidth {
@@ -52,6 +50,9 @@ export function resolvePageWidth(
   pathname: string,
 ): PageWidth {
   if (FULL_WIDTH_ROUTES.some((route) => matches(route, pathname))) {
+    return "full";
+  }
+  if (ADMIN_ROUTES.some((route) => matches(route, pathname))) {
     return "full";
   }
   if (CONSTRAINED_ROUTES.some((route) => matches(route, pathname))) {

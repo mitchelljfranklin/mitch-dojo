@@ -5,6 +5,7 @@ export type OrganizationFormValues = {
   defaultLocale: string;
   bookingHeadline: string;
   bookingDescription: string;
+  learningEnabled: boolean;
 };
 
 export function isOrganizationFormDirty(
@@ -17,6 +18,7 @@ export function isOrganizationFormDirty(
     saved.defaultCountry !== current.defaultCountry ||
     saved.defaultLocale !== current.defaultLocale ||
     saved.bookingHeadline !== current.bookingHeadline ||
-    saved.bookingDescription !== current.bookingDescription
+    saved.bookingDescription !== current.bookingDescription ||
+    saved.learningEnabled !== current.learningEnabled
   );
 }

@@ -2,7 +2,13 @@
 
 import { ActionForm } from "@/components/action-form";
 
-import { useActionState, useEffect, useState } from "react";
+import {
+  useActionState,
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+} from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Lock, Save } from "lucide-react";
@@ -91,6 +97,13 @@ export function LearningPageEditor({
   const [showInMenu, setShowInMenu] = useState(page.showInMenu);
   const [videoUrl, setVideoUrl] = useState(page.videoId ?? "");
   const [dirty, setDirty] = useState(false);
+  const [syncKey, setSyncKey] = useState(page.updatedAt.toISOString());
+  const editVersionRef = useRef(0);
+  const submittedVersionRef = useRef(0);
+  const lastServerUpdatedAtRef = useRef(page.updatedAt.toISOString());
+  const saveBarRef = useRef<HTMLDivElement>(null);
+  const [saveBarHeight, setSaveBarHeight] = useState(0);
+  const adoptServerChangeRef = useRef(false);
   const kindHint = translate(
     kind === "GROUP"
       ? "form.kindHints.group"
@@ -105,8 +118,70 @@ export function LearningPageEditor({
       state.error === translate("errors.scheduleExists"));
 
   function markDirty() {
+    editVersionRef.current += 1;
     setDirty(true);
   }
+
+  useEffect(() => {
+    if (
+      state &&
+      "ok" in state &&
+      editVersionRef.current === submittedVersionRef.current
+    ) {
+      setDirty(false);
+    }
+  }, [state]);
+
+  useEffect(() => {
+    const handleRestored = () => {
+      adoptServerChangeRef.current = true;
+    };
+    window.addEventListener("learning-page-restored", handleRestored);
+    return () => {
+      window.removeEventListener("learning-page-restored", handleRestored);
+    };
+  }, []);
+
+  // Adopt fresh server values after a save/restore only when no newer local
+  // edits were made while the save was in flight (restoring explicitly
+  // discards unsaved edits after its confirmation).
+  useEffect(() => {
+    const nextUpdatedAt = page.updatedAt.toISOString();
+    if (nextUpdatedAt === lastServerUpdatedAtRef.current) return;
+    lastServerUpdatedAtRef.current = nextUpdatedAt;
+    const adopt =
+      editVersionRef.current === submittedVersionRef.current ||
+      adoptServerChangeRef.current;
+    adoptServerChangeRef.current = false;
+    if (!adopt) return;
+    editVersionRef.current = 0;
+    submittedVersionRef.current = 0;
+    setKind(page.kind);
+    setTitle(page.title);
+    setMenuLabel(page.menuLabel ?? "");
+    setParentId(page.parentId ?? "");
+    setSlug(page.slug ?? "");
+    setSortOrder(String(page.sortOrder));
+    setSummary(page.summary ?? "");
+    setShowInMenu(page.showInMenu);
+    setVideoUrl(page.videoId ?? "");
+    setSyncKey(nextUpdatedAt);
+    setDirty(false);
+  }, [page]);
+
+  useEffect(() => {
+    const element = saveBarRef.current;
+    if (!element) return;
+    const measure = () =>
+      setSaveBarHeight(element.getBoundingClientRect().height);
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    const frameId = window.requestAnimationFrame(measure);
+    return () => {
+      window.cancelAnimationFrame(frameId);
+      observer.disconnect();
+    };
+  }, []);
 
   useEffect(() => {
     if (!dirty) return;
@@ -167,11 +242,22 @@ export function LearningPageEditor({
     <ActionForm
       id="learning-page-form"
       action={formAction}
+      onSubmit={() => {
+        submittedVersionRef.current = editVersionRef.current;
+      }}
+      style={
+        (saveBarHeight > 0
+          ? { "--learning-savebar-height": `${saveBarHeight}px` }
+          : {}) as CSSProperties
+      }
       className="flex flex-col gap-6"
     >
       <input type="hidden" name="pageId" value={page.id} />
 
-      <div className="bg-background/95 supports-[backdrop-filter]:bg-background/80 sticky top-[var(--app-header-height)] z-[5] flex flex-wrap items-center justify-between gap-2 rounded-lg border px-3 py-2 backdrop-blur">
+      <div
+        ref={saveBarRef}
+        className="bg-background/95 supports-[backdrop-filter]:bg-background/80 sticky top-[var(--app-header-height)] z-[5] flex flex-wrap items-center justify-between gap-2 rounded-lg border px-3 py-2 backdrop-blur"
+      >
         <div
           className="flex items-center gap-2"
           role="status"
@@ -388,6 +474,7 @@ export function LearningPageEditor({
       <SectionCard
         title={translate("sectionBodyTitle")}
         description={translate("sectionBodyDescription")}
+        className="overflow-visible"
       >
         {kind === "CONTENT" ? (
           <FormField
@@ -396,6 +483,7 @@ export function LearningPageEditor({
           >
             {(controlProps) => (
               <MarkdownEditor
+                key={`body-${syncKey}`}
                 pageId={page.id}
                 name="bodyMarkdown"
                 defaultValue={page.bodyMarkdown}
@@ -426,6 +514,7 @@ export function LearningPageEditor({
         className="scroll-mt-[calc(var(--app-header-height)+4rem)]"
       >
         <LearningRulesEditor
+          key={`rules-${syncKey}`}
           disciplines={disciplines}
           initialRules={page.rules.map((rule) => ({
             disciplineId: rule.disciplineId,
@@ -440,6 +529,7 @@ export function LearningPageEditor({
         className="scroll-mt-[calc(var(--app-header-height)+4rem)]"
       >
         <LearningStudentGrantsEditor
+          key={`grants-${syncKey}`}
           students={students}
           initialStudentIds={page.grantedStudentIds}
           onDirtyChange={markDirty}

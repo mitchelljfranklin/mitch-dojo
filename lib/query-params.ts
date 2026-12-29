@@ -8,6 +8,13 @@ import { isValidIsoDateString } from "@/lib/utils";
 
 const DEFAULT_MAX_PAGE_SIZE = 100;
 
+// Next.js can supply repeated query parameters as string[]; page code that
+// expects a single string must normalise first or Array methods crash.
+export function firstQueryParam(value: string | string[] | undefined): string {
+  if (Array.isArray(value)) return value[0] ?? "";
+  return value ?? "";
+}
+
 export function parseIdParam(value: string | undefined): string | undefined {
   const trimmed = value?.trim();
   if (!trimmed || trimmed.length > 64) return undefined;

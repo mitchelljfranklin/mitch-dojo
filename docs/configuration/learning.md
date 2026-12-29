@@ -10,7 +10,7 @@ Accounts are invite-only. Staff invite a student or a household from the record;
 - A household account is linked to the household and can switch between its children.
 - Staff accounts are separate; learner sessions cannot reach the staff dashboard.
 
-Invite expiry is 14 days and sign-in links are valid for 15 minutes. Pending invites can be revoked from the student's **Learning portal** card or from **Admin → Learning → Learners**, which lists active/trial students with their linked accounts, disabled state and pending invites, with search and access-state filters.
+Invite expiry is 14 days and sign-in links are valid for 15 minutes. Pending invites can be revoked from the student's **Member portal accounts** card or from **Admin → Learning → Learners**, which lists active/trial students with their linked accounts, disabled state and pending invites, with search and access-state filters.
 
 ## Content and menus
 
@@ -37,13 +37,13 @@ Content pages can embed one **unlisted YouTube** video above the body (the priva
 
 ## Health and media
 
-Admin → Learning shows structural warnings for the tree (draft parents, empty groups, over-deep nesting, duplicate schedule pages, a missing home page, broken rules, and a published schedule page with no active/trial student having both a discipline and location linked). Each warning carries plain-language guidance and a targeted **Fix** link for authors where a direct fix exists: an empty group opens the new-page form with that group preselected as parent, a missing home page points to the page tree with Set home guidance, duplicate schedule pages list every offending page, page-level issues open the relevant page (or its rules section), and a schedule page with no linked students opens Students when the user has student edit access (otherwise only the guidance and page link are shown). Page tree rows show a student-grant count badge when specific-student grants exist and a **Preview** link that opens the learner preview for that page. The page editor can remove uploaded images that the saved body no longer references, and page deletion removes its images automatically. The editor toolbar also adds **center block** and **text color** directives (hex colours only) for occasional layout emphasis.
+Admin → Learning shows structural warnings for the tree (draft parents, empty groups, over-deep nesting, duplicate schedule pages, a missing home page, broken rules, and a published schedule page with no active/trial student having both a discipline and location linked). Each warning carries plain-language guidance and a targeted **Fix** link for authors where a direct fix exists: an empty group opens the new-page form with that group preselected as parent, a missing home page points to the page tree with Set home guidance, duplicate schedule pages list every offending page, page-level issues open the relevant page (or its rules section), and a schedule page with no linked students opens Students when the user has student edit access (otherwise only the guidance and page link are shown). The page tree starts collapsed with expand/collapse chevrons per parent row, **Expand all** / **Collapse all** controls, and browser-remembered expansion state. Rows show a student-grant count badge when specific-student grants exist and explicit **Edit** (or **View** without edit rights) and **Preview** links; the Preview link opens the learner preview for that page. The page editor can remove uploaded images that the saved body no longer references, and page deletion removes its images automatically. The editor toolbar also adds **center block** and **text color** directives (hex colours only) for occasional layout emphasis.
 
 ## Permissions
 
 | Permission | Purpose |
 |---|---|
-| `learning:view` | View learning pages, **Preview as learner**, and **Version history**; with `students:view`, open the **Learners** tab, see setup steps that need student access, and see student emails in the grant picker |
+| `learning:view` | View learning pages, **Preview as learner**, and **Version history**; with `students:view`, open the **Learners** tab, see setup steps that need student access, and see student emails in the grant picker. Admin → Learning is hidden while learning content is disabled on the General page |
 | `learning:author` | Create and edit drafts and restore earlier versions of drafts; cannot publish |
 | `learning:manage` | Publish, reorder, and delete pages, restore versions of published pages, and send/revoke learner invites; can disable or delete learner accounts with `students:view` + `students:edit` via the Learners tab |
 | `learning:invite` | Invite learners (requires `students:view` to list recipients and open the invite sheet) |
@@ -62,7 +62,7 @@ Unknown emails are not auto-provisioned. The email reported by the IdP must matc
 
 ## Session model
 
-The learner portal has its own Auth.js instance at `/api/learner-auth` with its own cookie names. The member portal (`/portal`) accepts either a learner session or the legacy emailed portal token, so existing links keep working while accounts are introduced.
+The learner portal has its own Auth.js instance at `/api/learner-auth` with its own cookie names. The member portal (`/portal`) accepts either a learner session or the legacy emailed portal token, so existing links keep working while accounts are introduced. Member portal accounts can sign in independently of the curriculum at `/portal/sign-in` using the same email/password or SSO credentials; the learning curriculum can be switched off under **Admin → General → Learning content** without disabling member portal access, accounts, invitations, magic links or sign-in.
 
 ## Email
 

@@ -47,6 +47,7 @@ export default async function AdminGeneralPage() {
         defaultLocale={organization.defaultLocale}
         bookingHeadline={appearance.bookingHeadline}
         bookingDescription={appearance.bookingDescription}
+        learningEnabled={organization.learningEnabled}
         canManageAppearance={canManageAppearance}
         canManageLocations={canManageLocations}
       />

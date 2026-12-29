@@ -462,3 +462,18 @@ commits.
   Precheck, full unit + integration tests on a fresh test database, build,
   docs build and full E2E suite passed; all 12 locale catalogs updated
   (machine-assisted, pending native review).
+- [x] Post-release learning feedback round (2026-12-29): four review-gated
+  batches, each peer-reviewed with findings resolved — save dirty-state race
+  and in-flight edit preservation, Add-child scroll/focus, sticky editor
+  toolbar, four-level tree, collapsed persisted groups with Edit/View actions,
+  learning content enable/disable toggle (Admin → General) with standalone
+  `/portal/sign-in` and portal-neutral wording, check-in standard/kiosk
+  styling refresh, admin always full width, SSO provider-selector pattern,
+  and audit entity labels/links. Final comprehensive peer review findings
+  resolved (audit resolver coverage for all linked entity types, duplicate
+  query-param safety, ICU plural/message fixes, neutral copy/docs, portal
+  sign-out return path and magic-link next, serial E2E settings project).
+  Fresh-DB gates: `npm run precheck`, `npm run test` (194 files / 1142 tests
+  passed, 5 skipped), `npm run build`, `npm run docs:build`, and
+  `npm run test:e2e` (108 tests across chromium, settings-serial and
+  sso-serial) all passed.

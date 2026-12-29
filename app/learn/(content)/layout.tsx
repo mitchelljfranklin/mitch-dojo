@@ -7,6 +7,7 @@ import { LearningNav } from "@/components/learning/learning-nav";
 import { learnerSignOutAction } from "@/lib/actions/learner-auth";
 import { getLearningMenu } from "@/lib/db/learning";
 import { getLearningContext } from "@/lib/learning/context";
+import { isLearningEnabled } from "@/lib/settings";
 
 export const dynamic = "force-dynamic";
 
@@ -19,6 +20,7 @@ export default async function LearningContentLayout({
 }: {
   children: React.ReactNode;
 }) {
+  if (!(await isLearningEnabled())) redirect("/portal");
   const context = await getLearningContext();
   if (!context) redirect("/learn/login");
   if (!context.activeStudentId) redirect("/learn/account");

@@ -17,7 +17,7 @@ Configuration is in-app under **Admin → Sign-in & SSO** (requires `settings:ma
    - Google: `https://your-dojo.example.com/api/auth/callback/google`
    - Custom OIDC: `https://your-dojo.example.com/api/auth/callback/oidc`
 2. Go to **Admin → Sign-in & SSO**.
-3. Tick **Enable** for the provider, paste the **client ID** and **client secret** ("leave blank to keep" preserves a stored secret).
+3. Select the provider card, tick **Enable**, and paste the **client ID** and **client secret** ("leave blank to keep" preserves a stored secret).
 4. For Custom OIDC, also set the **display name** (shown on the login button) and the **issuer URL** (e.g. `https://your-org.okta.com/oauth2/default`).
 5. Optionally restrict sign-ins to an **allowed email domain** (e.g. `yourdojo.com`).
 6. Choose the **default role for new SSO users** (see provisioning below).
@@ -25,7 +25,7 @@ Configuration is in-app under **Admin → Sign-in & SSO** (requires `settings:ma
 
 A provider only appears on the login page when it is enabled **and** fully configured (client ID + stored secret) — a half-configured provider never shows a button that dead-ends.
 
-Each provider card on **Admin → Sign-in & SSO** shows an **On**/**Off** badge, its Client ID and secret fields, and the exact callback URL computed from `APP_URL` (`/api/auth/callback/microsoft-entra-id`, `/api/auth/callback/google`, or `/api/auth/callback/oidc`) in a read-only field with a **Copy** button — no placeholder `{APP_URL}` to edit by hand. Provisioning and access controls (default role, allowed email domain, and disabling local sign-in) are grouped in a **Provisioning & access** panel with a persistent anti-lock-out callout explaining that SSO-only mode is ignored without a fully configured provider and that a valid break-glass URL restores the local form. The break-glass URL stays one-time: it is shown only when generated on that page and is never recoverable later.
+**Admin → Sign-in & SSO** uses the same provider-selector pattern as Storage: three provider cards (Microsoft Entra ID, Google Workspace, Custom OIDC) each show an **On**/**Off** badge, and selecting a card reveals that provider's settings panel — Client ID, secret, optional OIDC display name/issuer, and the exact callback URL computed from `APP_URL` (`/api/auth/callback/microsoft-entra-id`, `/api/auth/callback/google`, or `/api/auth/callback/oidc`) in a read-only field with a **Copy** button. Multiple providers can be enabled at once; switching selection keeps every provider's values. Provisioning and access controls (default role, allowed email domain, and disabling local sign-in) are grouped in a **Provisioning & access** panel with a persistent neutral anti-lock-out callout explaining that SSO-only mode is ignored without a fully configured provider and that a valid break-glass URL restores the local form. The break-glass URL stays one-time: it is shown only when generated on that page and is never recoverable later.
 
 ## First sign-in & provisioning
 

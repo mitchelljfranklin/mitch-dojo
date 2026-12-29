@@ -24,6 +24,7 @@ export type SetupChecklistInput = {
   smtpConfigured: boolean;
   activeVerificationTypeCount: number;
   learningHomePublished: boolean;
+  learningEnabled?: boolean;
 };
 
 export function buildSetupChecklist(
@@ -64,11 +65,15 @@ export function buildSetupChecklist(
       href: "/admin/verifications",
       permission: PERMISSIONS.SETTINGS_MANAGE,
     },
-    {
-      id: "learningHome",
-      done: input.learningHomePublished,
-      href: "/admin/learning",
-      permission: PERMISSIONS.LEARNING_VIEW,
-    },
+    ...(input.learningEnabled === false
+      ? []
+      : [
+          {
+            id: "learningHome" as const,
+            done: input.learningHomePublished,
+            href: "/admin/learning",
+            permission: PERMISSIONS.LEARNING_VIEW,
+          },
+        ]),
   ];
 }

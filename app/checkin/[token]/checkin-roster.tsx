@@ -214,12 +214,18 @@ export function CheckinRoster({
     }
   }
 
+  const iconClass = kiosk ? "size-5" : "size-4";
+
   return (
-    <div className="flex flex-col gap-3">
-      <div className="flex flex-col gap-1.5">
+    <div className={kiosk ? "flex flex-col gap-5" : "flex flex-col gap-3"}>
+      <div className="flex flex-col gap-2">
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
           <span
-            className="text-muted-foreground font-medium tabular-nums"
+            className={
+              kiosk
+                ? "text-muted-foreground text-sm font-medium tabular-nums"
+                : "text-muted-foreground font-medium tabular-nums"
+            }
             role="status"
             aria-live="polite"
           >
@@ -248,7 +254,13 @@ export function CheckinRoster({
         {liveMessage}
       </p>
 
-      <div className="flex flex-wrap gap-2">
+      <div
+        className={
+          kiosk
+            ? "grid gap-3 sm:grid-cols-2 2xl:grid-cols-3"
+            : "grid gap-2 sm:grid-cols-2"
+        }
+      >
         {displayStudents.map((student) => {
           const busy = busyIds.includes(student.studentId);
           const error = errors[student.studentId];
@@ -262,9 +274,9 @@ export function CheckinRoster({
           return (
             <div
               key={student.studentId}
-              className="flex max-w-full flex-col gap-1"
+              className="flex min-w-0 flex-col gap-1"
             >
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="flex min-w-0 items-center gap-2">
                 <Button
                   ref={(node) => {
                     buttonRefs.current[student.studentId] = node;
@@ -282,10 +294,10 @@ export function CheckinRoster({
                   variant={student.checkedIn ? "secondary" : "outline"}
                   size={kiosk ? "lg" : "sm"}
                   onClick={() => handleCheckIn(student)}
-                  className={`max-w-full rounded-full border whitespace-normal transition-colors ${
+                  className={`h-auto min-w-0 flex-1 justify-start gap-2 rounded-xl border text-start whitespace-normal transition-colors ${
                     kiosk
-                      ? "h-auto px-6 py-4 text-xl"
-                      : "px-4 py-2 text-start text-sm"
+                      ? "px-4 py-4 text-base sm:text-lg"
+                      : "px-3 py-2.5 text-sm"
                   } ${
                     student.checkedIn
                       ? "bg-success/15 border-success/30 text-success-text cursor-default"
@@ -298,23 +310,37 @@ export function CheckinRoster({
                 >
                   {busy ? (
                     <Loader2
-                      className="size-4 animate-spin"
+                      className={`${iconClass} animate-spin`}
                       aria-hidden="true"
                     />
                   ) : student.checkedIn ? (
-                    <CheckCircle2 className="size-4" aria-hidden="true" />
+                    <CheckCircle2 className={iconClass} aria-hidden="true" />
                   ) : (
-                    <UserRound className="size-4" aria-hidden="true" />
+                    <UserRound className={iconClass} aria-hidden="true" />
                   )}
-                  <span dir="auto">{student.name}</span>
+                  <span dir="auto" className="min-w-0 break-words">
+                    {student.name}
+                  </span>
                   {student.checkedIn ? (
-                    <span className="text-xs font-normal tabular-nums">
+                    <span
+                      className={
+                        kiosk
+                          ? "text-muted-foreground ms-auto text-sm font-normal tabular-nums"
+                          : "text-muted-foreground ms-auto text-xs font-normal tabular-nums"
+                      }
+                    >
                       {checkedTime
                         ? translate("checkedInAt", { time: checkedTime })
                         : translate("checkedIn")}
                     </span>
                   ) : blocked ? (
-                    <span className="text-xs font-normal">
+                    <span
+                      className={
+                        kiosk
+                          ? "text-muted-foreground ms-auto text-sm font-normal"
+                          : "text-muted-foreground ms-auto text-xs font-normal"
+                      }
+                    >
                       {translate("staffMarked")}
                     </span>
                   ) : null}
@@ -325,22 +351,31 @@ export function CheckinRoster({
                   <Button
                     type="button"
                     variant="ghost"
-                    size="sm"
+                    size={kiosk ? "default" : "sm"}
                     disabled={busy}
                     aria-label={translate("undoAria", {
                       name: student.name,
                     })}
                     onClick={() => handleUndo(student)}
-                    className="gap-1.5"
+                    className={
+                      kiosk ? "h-10 gap-1.5 px-4 text-base" : "gap-1.5"
+                    }
                   >
-                    <RotateCcw className="size-3.5" aria-hidden="true" />
+                    <RotateCcw
+                      className={kiosk ? "size-4" : "size-3.5"}
+                      aria-hidden="true"
+                    />
                     {translate("undo")}
                   </Button>
                 ) : null}
               </div>
               {error ? (
                 <p
-                  className="text-destructive-text max-w-xs text-xs"
+                  className={
+                    kiosk
+                      ? "text-destructive-text max-w-xs text-sm"
+                      : "text-destructive-text max-w-xs text-xs"
+                  }
                   role="alert"
                 >
                   {error}
@@ -350,7 +385,13 @@ export function CheckinRoster({
           );
         })}
         {displayStudents.length === 0 ? (
-          <p className="text-muted-foreground text-sm">
+          <p
+            className={
+              kiosk
+                ? "text-muted-foreground col-span-full text-base"
+                : "text-muted-foreground col-span-full text-sm"
+            }
+          >
             {translate("noStudents")}
           </p>
         ) : null}

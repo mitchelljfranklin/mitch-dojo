@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 
 import { Link } from "@/components/ui/link";
+import { isLearningEnabled } from "@/lib/settings";
 
 import { LearnAuthCard } from "../../../learn-auth-card";
 import { ResetPasswordForm } from "./reset-form";
@@ -25,6 +26,9 @@ export default async function LearnerResetPasswordPage({
 }: ResetPageProps) {
   const { token } = await params;
   const translate = await getTranslations("Learner.reset");
+  const loginHref = (await isLearningEnabled())
+    ? "/learn/login"
+    : "/portal/sign-in";
 
   return (
     <LearnAuthCard
@@ -33,7 +37,7 @@ export default async function LearnerResetPasswordPage({
     >
       <div className="flex flex-col gap-4">
         <ResetPasswordForm token={token} />
-        <Link href="/learn/login" variant="muted" className="text-xs">
+        <Link href={loginHref} variant="muted" className="text-xs">
           {translate("back")}
         </Link>
       </div>
