@@ -3869,7 +3869,23 @@
       "showDetails": "세부정보 표시",
       "hideDetails": "세부정보 숨기기",
       "detailsFor": "세부정보 {user} · {action}",
-      "noDetails": "—"
+      "noDetails": "—",
+      "operational": {
+        "agreementReminders": "계약 알림",
+        "attendanceImport": "출석 기록 가져오기",
+        "trainerVerification": "트레이너 검증",
+        "bulkStudentStatus": "{count, plural, one {# 학생} other {# 학생}} 로 설정 {status}",
+        "bulkStudentDisciplines": "{count, plural, one {# 학생} other {# 학생}} — {disciplines}",
+        "disciplinesUpdated": "업데이트된 분야",
+        "studentStatus": {
+          "TRIAL": "재판",
+          "ACTIVE": "활동적인",
+          "INACTIVE": "비활성",
+          "ALUMNI": "동문"
+        },
+        "bulkEnrollment": "{count, plural, one {# 등록} other {# 등록}}",
+        "generatedInvoices": "{count, plural, one {# 개의 송장이 생성되었습니다.} other {# 개의 송장이 생성되었습니다.}}"
+      }
     },
     "signIn": {
       "metaTitle": "[object Object] — 로그인 및 SSO",
@@ -5508,12 +5524,8 @@
       "title": "귀하의 진행 상황",
       "classes": "{count, plural, one {# 수업} other {# 수업}} 종합적으로 훈련받았습니다.",
       "none": "아직 등급이 없습니다. 첫 번째 벨트가 여러분을 기다리고 있습니다!",
-      "since": "~부터 {date}",
       "nextBelt": "{current} → {next}",
       "unranked": "순위 없음",
-      "trainings": "{done} ~의 {required} 훈련",
-      "percent": "{percent}%",
-      "eligible": "적격 {belt}",
       "maxRank": "최고 순위 달성",
       "nextGrading": "다음 채점: {name} · {date}"
     },
@@ -5667,17 +5679,6 @@
       "actionBalance": "송장 보기",
       "actionContact": "세부정보 업데이트"
     },
-    "sectionNav": {
-      "label": "포털 섹션",
-      "nextClass": "다음 수업",
-      "attention": "주의가 필요함",
-      "progress": "진전",
-      "account": "송장",
-      "upcoming": "예정",
-      "documents": "서류",
-      "details": "세부",
-      "attendance": "출석"
-    },
     "record": {
       "title": "귀하의 기록",
       "description": "도장의 읽기 전용 세부정보입니다.",
@@ -5689,6 +5690,21 @@
       "note": "신원, 규율 또는 의료 세부 사항을 변경하려면 도장에 문의하세요."
     },
     "signInTitle": "회원 포털에 로그인",
-    "signInDescription": "회원 계정 이메일과 비밀번호를 사용하거나 아래 로그인 옵션을 사용하세요. 직원 계정은 기본 로그인 시 로그인됩니다."
+    "signInDescription": "회원 계정 이메일과 비밀번호를 사용하거나 아래 로그인 옵션을 사용하세요. 직원 계정은 기본 로그인 시 로그인됩니다.",
+    "tabs": {
+      "label": "포털 섹션",
+      "overview": "개요",
+      "classes": "수업",
+      "progress": "진전",
+      "billing": "청구",
+      "documents": "서류",
+      "details": "세부",
+      "attentionCount": "{count, plural, one {# 항목에 주의가 필요합니다} other {# 개 항목에 주의가 필요합니다}}",
+      "upcomingCount": "{count, plural, one {# 다가오는 수업} other {# 다가오는 수업}}"
+    },
+    "overview": {
+      "classesAction": "수업 보기",
+      "billingAction": "송장 보기"
+    }
   }
 }

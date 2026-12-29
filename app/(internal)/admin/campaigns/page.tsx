@@ -30,6 +30,7 @@ import { queueCampaignDraftAction } from "@/lib/actions/campaigns";
 
 import { CampaignComposer } from "./campaign-composer";
 
+import { normalizeSearchParams } from "@/lib/query-params";
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -47,7 +48,7 @@ export default async function AdminCampaignsPage({
   await requirePermission(PERMISSIONS.COMMUNICATIONS_EDIT);
   const translate = await getTranslations("Admin.campaigns");
   const formatter = await getFormatter();
-  const query = await searchParams;
+  const query = normalizeSearchParams(await searchParams);
   const [
     locations,
     disciplines,

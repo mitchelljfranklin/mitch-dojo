@@ -40,6 +40,7 @@ import { incidentStatusTintClass } from "../incident-tone";
 import { CloseIncidentSheet } from "./close-incident-sheet";
 import { IncidentEditForm } from "./incident-edit-form";
 
+import { normalizeSearchParams } from "@/lib/query-params";
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -81,7 +82,7 @@ export default async function IncidentDetailPage({
     PERMISSIONS.INCIDENTS_MANAGE,
   );
   const { incidentId } = await params;
-  const query = await searchParams;
+  const query = normalizeSearchParams(await searchParams);
   const translate = await getTranslations("Incidents.detail");
   const translateIncidents = await getTranslations("Incidents");
   const formatter = await getFormatter();

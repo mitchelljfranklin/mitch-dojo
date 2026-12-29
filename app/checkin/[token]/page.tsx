@@ -16,6 +16,7 @@ import { rateLimit } from "@/lib/rate-limit";
 import { CheckinRoster } from "./checkin-roster";
 import { KioskToggle } from "./kiosk-toggle";
 
+import { normalizeSearchParams } from "@/lib/query-params";
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -38,7 +39,7 @@ export default async function CheckinPage({
   searchParams,
 }: CheckinPageProps) {
   const { token } = await params;
-  const query = await searchParams;
+  const query = normalizeSearchParams(await searchParams);
   const translate = await getTranslations("Checkin");
 
   const requestHeaders = await headers();

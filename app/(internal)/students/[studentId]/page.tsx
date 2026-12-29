@@ -65,6 +65,7 @@ import { getStudentLearnerAccess } from "@/lib/db/learners";
 
 import { PortalLinkButton } from "./portal-link-button";
 
+import { normalizeSearchParams } from "@/lib/query-params";
 export const dynamic = "force-dynamic";
 
 type StudentDetailPageProps = {
@@ -171,7 +172,7 @@ export default async function StudentDetailPage({
   );
 
   const { studentId } = await params;
-  const query = await searchParams;
+  const query = normalizeSearchParams(await searchParams);
   const requestedTab = parseStudentDetailTab(query.tab);
   const [
     student,

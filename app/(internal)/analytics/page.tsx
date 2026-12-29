@@ -37,7 +37,7 @@ import { AttendanceChart } from "@/components/analytics-attendance-chart";
 import { RevenueChart } from "@/components/analytics-revenue-chart";
 import { requirePermission } from "@/lib/auth";
 import { PERMISSIONS } from "@/lib/permissions";
-import { parseIdParam } from "@/lib/query-params";
+import { normalizeSearchParams, parseIdParam } from "@/lib/query-params";
 import {
   ANALYTICS_RANGE_KEYS,
   getAnalyticsRange,
@@ -73,7 +73,7 @@ export default async function AnalyticsPage({
 }: AnalyticsPageProps) {
   await requirePermission(PERMISSIONS.ANALYTICS_VIEW);
 
-  const query = await searchParams;
+  const query = normalizeSearchParams(await searchParams);
   const translate = await getTranslations("Analytics");
   const formatter = await getFormatter();
   const locations = await listAssignableLocations();

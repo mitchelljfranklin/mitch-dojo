@@ -49,20 +49,24 @@ export default defineConfig({
   },
   // Three projects: the main suite runs in parallel, then the serial
   // global-setting specs run one file at a time, then the SSO project.
-  // appearance/admin-programs/learning-toggle mutate global appearance, SSO
-  // and learning-content settings; the SSO specs seed global sign-in settings
-  // (including SSO-only mode, which hides the local login form). Running
-  // these after the main suite avoids breaking concurrent specs.
+  // appearance, admin-programs, learning-toggle, white-label, communications
+  // and compliance mutate global appearance, SSO, learning-content, brand,
+  // email-template/communication or agreement-document settings; the SSO specs
+  // seed global sign-in settings (including SSO-only mode, which hides the
+  // local login form). Running these after the main suite avoids breaking
+  // concurrent specs.
   projects: [
     {
       name: "chromium",
       use: { browserName: "chromium" },
-      testIgnore: /(sso|learning-toggle|appearance|admin-programs)\.spec\.ts/,
+      testIgnore:
+        /(sso|learning-toggle|appearance|admin-programs|white-label|communications|compliance)\.spec\.ts/,
     },
     {
       name: "settings-serial",
       use: { browserName: "chromium" },
-      testMatch: /(learning-toggle|appearance|admin-programs)\.spec\.ts/,
+      testMatch:
+        /(learning-toggle|appearance|admin-programs|white-label|communications|compliance)\.spec\.ts/,
       workers: 1,
       dependencies: ["chromium"],
     },

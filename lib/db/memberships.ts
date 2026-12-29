@@ -334,7 +334,10 @@ export async function enrollStudent(
     nextInvoiceDate?: Date | null;
   },
   tx?: Prisma.TransactionClient,
-): Promise<{ outcome: "created" | "already_enrolled" }> {
+): Promise<
+  | { outcome: "created"; enrollmentId: string; planName: string }
+  | { outcome: "already_enrolled" }
+> {
   const db = tx ?? prisma;
   const plan = await db.membershipPlan.findUnique({
     where: { id: input.planId },
@@ -351,7 +354,7 @@ export async function enrollStudent(
     return { outcome: "already_enrolled" };
   }
 
-  await db.enrollment.create({
+  const enrollment = await db.enrollment.create({
     data: {
       studentId: input.studentId,
       planId: plan.id,
@@ -361,8 +364,13 @@ export async function enrollStudent(
           ? (input.nextInvoiceDate ?? input.startDate)
           : null,
     },
+    select: { id: true },
   });
-  return { outcome: "created" };
+  return {
+    outcome: "created",
+    enrollmentId: enrollment.id,
+    planName: plan.name,
+  };
 }
 
 // Membership hold. A paused enrollment is not billed (invoice generation only

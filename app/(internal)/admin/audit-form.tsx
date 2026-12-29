@@ -36,13 +36,10 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Link } from "@/components/ui/link";
-import {
-  AUDIT_ACTION_LABELS,
-  type AuditLogEntry,
-  type AuditLogResult,
-} from "@/lib/db/audit-types";
+import type { AuditLogEntry, AuditLogResult } from "@/lib/db/audit-types";
 import type { Prisma } from "../../../prisma/generated/prisma/client";
 import { formatAuditMetaJson, getAuditEntityHref } from "@/lib/audit-display";
+import { getAuditActionLabel, getAuditEntityLabel } from "@/lib/audit-labels";
 
 function formatMeta(
   meta: Prisma.JsonValue,
@@ -130,28 +127,10 @@ export function AuditForm({
   const selectedUserId =
     rawUserId && users.some((user) => user.id === rawUserId) ? rawUserId : "";
   const actionLabel = (action: string) =>
-    translate.has(`actions.${action}`)
-      ? translate(`actions.${action}`)
-      : (AUDIT_ACTION_LABELS[action] ?? action);
+    getAuditActionLabel(action, translate);
   const [expandedId, setExpandedId] = useState<string | null>(null);
-  const entityLabel = (log: AuditLogEntry) => {
-    const key = log.entityId ?? "";
-    if (log.entityType === "Setting" && key) {
-      if (key.startsWith("agreement.")) return translate("settings.agreement");
-      const settingAliases: Record<string, string> = {
-        "communications.sample": "communicationsSample",
-        "sso.breakGlass": "ssoBreakGlass",
-        "email.test": "emailTest",
-        "storage.test": "storageTest",
-        "email-templates.reset": "emailTemplatesReset",
-      };
-      const alias = settingAliases[key] ?? key;
-      if (!alias.includes(".") && translate.has(`settings.${alias}`)) {
-        return translate(`settings.${alias}`);
-      }
-    }
-    return log.entityName ?? translate("deleted");
-  };
+  const entityLabel = (log: AuditLogEntry) =>
+    getAuditEntityLabel(log, translate);
   const hasFilters =
     Boolean(selectedAction) ||
     Boolean(selectedUserId) ||
@@ -211,7 +190,7 @@ export function AuditForm({
                             new Date(log.createdAt).toISOString(),
                             log.user.name,
                             actionLabel(log.action),
-                            log.entityType ?? "",
+                            entityLabel(log),
                             log.entityId ?? "",
                           ]
                             .map(

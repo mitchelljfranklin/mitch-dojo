@@ -31,6 +31,7 @@ import { BeltLadderManager } from "./belt-ladder-manager";
 import { NewGradingEventSheet } from "./gradings/new-grading-event-sheet";
 import { ProgressTable } from "./progress-table";
 
+import { normalizeSearchParams } from "@/lib/query-params";
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -56,7 +57,7 @@ export default async function DisciplineProgressPage({
   const formatter = await getFormatter();
 
   const { disciplineId } = await params;
-  const query = await searchParams;
+  const query = normalizeSearchParams(await searchParams);
   const activeTab: DisciplineTab =
     query.tab === "ladder" || query.tab === "gradings" ? query.tab : "progress";
   const [progress, withBelts, events, locations] = await Promise.all([

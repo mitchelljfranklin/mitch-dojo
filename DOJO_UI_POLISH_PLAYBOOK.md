@@ -305,6 +305,7 @@ const resolvedWidth = resolvePageWidth(pageWidth, pathname);
 Resolver rules (port `lib/page-width.ts` with its unit tests):
 
 - `FULL_WIDTH_ROUTES` always resolve to `full` regardless of setting (reference: `/dashboard`, `/reports/portfolio`). A dojo adaptation should include at least `/dashboard` and any agreed analytics overview.
+- `ADMIN_ROUTES` always resolve to `full` for the Admin workspace (`/admin` and all descendants) regardless of the Appearance page-width setting.
 - `WIDE_ROUTES` are **minimum** width: when the global setting is `constrained`, routes matching a wide entry resolve to `wide`.
 - Otherwise the global setting (`constrained`, `wide`, or `full`) is used.
 - Route matching is exact-or-prefix (`pathname === route || pathname.startsWith(route + "/")`). **Prefix matching means a parent route makes its detail/edit descendants at least wide.** If a dense parent is listed, either accept wide descendants or list exact child routes instead. The reference intentionally lists dense parents such as `/vendors`, `/assessments`, `/templates`, `/risk-register`, admin logs/users/roles and `/trust-center`, so their child routes are also at least wide; forms inside them still cap their field grid with `max-w-2xl`.
@@ -918,7 +919,7 @@ A page or batch is done only when the checklist passes:
 
 Confirm the route list against the dojo repo before starting; tick each row as it passes Section 13.
 
-**Width column:** `Full*` = forced full-width route (always full); `Wide min` = at least wide when the global setting is Constrained (Wide/Full settings raise it, and route prefix matching may raise descendants); `Constrained` = uses the global setting (Contained by default). Forms inside Wide/Full pages cap fields inside the card. Update `FULL_WIDTH_ROUTES`/`WIDE_ROUTES` in `lib/page-width.ts` to the agreed dojo list; prefix entries affect descendants.
+**Width column:** `Full*` = forced full-width route (always full; includes `ADMIN_ROUTES` for `/admin` and descendants); `Wide min` = at least wide when the global setting is Constrained (Wide/Full settings raise it, and route prefix matching may raise descendants); `Constrained` = uses the global setting (Contained by default). Forms inside Wide/Full pages cap fields inside the card. Update `FULL_WIDTH_ROUTES`/`ADMIN_ROUTES`/`WIDE_ROUTES` in `lib/page-width.ts` to the agreed dojo list; prefix entries affect descendants.
 
 | Area | Route | Recipe | Width | Key elements |
 | --- | --- | --- | --- | --- |
@@ -963,13 +964,13 @@ Confirm the route list against the dojo repo before starting; tick each row as i
 | Public | `/` | Landing | Constrained | public home, booking CTA |
 | | `/book` | Booking | Constrained | trial booking form |
 | | `/checkin/[token]` | Check-in | Constrained | QR self check-in |
-| | `/portal` | Portal | Member shell (fixed `max-w-5xl`) | shared learner header, read-only student view, balance, agreements |
+| | `/portal` | Portal | Member shell (fixed `max-w-5xl`) | shared learner header, six URL-backed tabs (Overview, Classes, Progress, Billing, Documents, Details), self-service contact details, digital signing, legacy section-hash redirects |
 | | `/portal/sign-in` | Portal sign-in | Constrained | standalone member account password/SSO/magic-link sign-in |
 | Learning | `/learn` | Content list | Learning shell (locked constrained `max-w-6xl`) | published learning pages |
 | | `/learn/schedule` | Schedule | Learning shell (locked constrained `max-w-6xl`) | class timetable |
 | | `/learn/[slug]` | Content | Learning shell (locked constrained `max-w-6xl`) | article/page |
 | | `/learn/login`, `/learn/invite/[token]`, `/learn/auth/*` | Auth | Constrained | learner access, magic link |
-| | `/learn/account` | Account | Learner account shell (fixed `max-w-4xl`) | profile, linked members, password |
+| | `/learn/account` | Account | Member account shell (fixed `max-w-4xl`) | profile, linked members, password |
 | Auth | `/login`, `/forgot-password`, `/reset-password`, `/setup` | Auth | Constrained | cards, SSO, first-run |
 | Reference | `/style-guide` | Showcase | Constrained | all ported composites and tokens |
 

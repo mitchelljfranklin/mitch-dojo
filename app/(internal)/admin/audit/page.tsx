@@ -11,6 +11,8 @@ import { buildAdminAccessTabs } from "@/lib/admin-access";
 import { requirePermission } from "@/lib/auth";
 import { PERMISSIONS, hasPermission } from "@/lib/permissions";
 import {
+  firstQueryParam,
+  normalizeSearchParams,
   parseIdParam,
   parsePageParam,
   parsePageSizeParam,
@@ -32,7 +34,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 type AdminAuditPageProps = {
-  searchParams: Promise<Record<string, string | undefined>>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
 
 export default async function AdminAuditPage({
@@ -55,7 +57,7 @@ export default async function AdminAuditPage({
     PERMISSIONS.ROLES_MANAGE,
   );
   const auditRetention = await getAuditRetention();
-  const query = await searchParams;
+  const query = normalizeSearchParams(await searchParams);
   const [staffAccounts, roles] = await Promise.all([
     listStaffAccounts(),
     canViewRoles ? listRoles() : Promise.resolve([]),
@@ -126,11 +128,11 @@ async function AuditContent({
   query,
   users,
 }: {
-  query: Record<string, string | undefined>;
+  query: Record<string, string | string[] | undefined>;
   users: { id: string; name: string }[];
 }) {
   const actions = listAuditActions();
-  const requestedAction = query.action?.trim();
+  const requestedAction = firstQueryParam(query.action).trim();
   const action =
     requestedAction && actions.includes(requestedAction)
       ? requestedAction
@@ -140,15 +142,18 @@ async function AuditContent({
     requestedUserId && users.some((entry) => entry.id === requestedUserId)
       ? requestedUserId
       : undefined;
+  const fromDate = firstQueryParam(query.fromDate) || undefined;
+  const toDate = firstQueryParam(query.toDate) || undefined;
+  const auditPageSize = firstQueryParam(query.auditPageSize);
   const [auditLogs, learningEnabled] = await Promise.all([
     listAuditLogs({
       action,
       userId,
-      fromDate: query.fromDate,
-      toDate: query.toDate,
+      fromDate,
+      toDate,
       page: parsePageParam(query.auditPage),
-      pageSize: query.auditPageSize
-        ? parsePageSizeParam(query.auditPageSize, 10)
+      pageSize: auditPageSize
+        ? parsePageSizeParam(auditPageSize, 10)
         : undefined,
     }),
     isLearningEnabled(),

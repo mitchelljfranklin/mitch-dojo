@@ -7,6 +7,7 @@ import {
 } from "@/lib/settings";
 import {
   createLearnerAccount,
+  createLearnerInvite,
   createLearnerMagicToken,
   createLearnerResetToken,
   setLearnerPassword,
@@ -22,11 +23,21 @@ test.describe("learning content toggle", () => {
   }) => {
     const toggleEmail = `e2e-toggle-${suffix}@example.test`;
     const togglePassword = "toggle-password-1234";
+    const inviteEmail = `e2e-toggle-invite-${suffix}@example.test`;
+    const invitePassword = "invite-password-1234";
     const student = await prisma.student.create({
       data: {
         firstName: "E2E",
         lastName: `Toggle Kid ${suffix}`,
         email: toggleEmail,
+        status: "ACTIVE",
+      },
+    });
+    const inviteStudent = await prisma.student.create({
+      data: {
+        firstName: "E2E",
+        lastName: `Toggle Invite Kid ${suffix}`,
+        email: inviteEmail,
         status: "ACTIVE",
       },
     });
@@ -104,6 +115,16 @@ test.describe("learning content toggle", () => {
       await page.waitForURL("**/learn/account");
       await expect(page.getByText(toggleEmail)).toBeVisible();
 
+      // A login-screen return target falls back to the portal instead of
+      // looping between the disabled learner login and portal sign-in.
+      await page.goto("/portal/sign-in?next=/learn/login");
+      await page.waitForURL("**/portal");
+      await expect(
+        page.getByRole("heading", { name: `E2E Toggle Kid ${suffix}` }),
+      ).toBeVisible();
+      await page.goto("/learn/account");
+      await expect(page.getByText(toggleEmail)).toBeVisible();
+
       // Sign-out returns to the standalone portal sign-in.
       await page.getByRole("button", { name: "Sign out" }).click();
       await page.waitForURL("**/portal/sign-in");
@@ -139,13 +160,39 @@ test.describe("learning content toggle", () => {
       await page.getByRole("button", { name: "Reset password" }).click();
       await page.waitForURL("**/portal/sign-in?reset=1");
       await expect(page.getByText("Password updated.")).toBeVisible();
+
+      // Invitations can still be accepted while learning content is off.
+      await context.clearCookies();
+      const invite = await createLearnerInvite({
+        email: inviteEmail,
+        name: "Toggle Invite Member",
+        studentId: inviteStudent.id,
+        createdById: null,
+      });
+      await page.goto(`/learn/invite/${invite.rawToken}`);
+      await expect(
+        page.getByText(`Join E2E Toggle Invite Kid ${suffix}`),
+      ).toBeVisible();
+      await page.getByLabel("Your name").fill("Toggle Invite Member");
+      await page.getByLabel("Password", { exact: true }).fill(invitePassword);
+      await page.getByLabel("Confirm password").fill(invitePassword);
+      await page.getByRole("button", { name: "Join member portal" }).click();
+      await page.waitForURL("**/portal");
+      await expect(
+        page.getByRole("heading", {
+          name: `E2E Toggle Invite Kid ${suffix}`,
+        }),
+      ).toBeVisible();
     } finally {
       await updateOrganizationSettings(originalOrganization);
       await prisma.learnerAccount
-        .deleteMany({ where: { email: toggleEmail } })
+        .deleteMany({ where: { email: { in: [toggleEmail, inviteEmail] } } })
+        .catch(() => undefined);
+      await prisma.learnerInvite
+        .deleteMany({ where: { email: inviteEmail } })
         .catch(() => undefined);
       await prisma.student
-        .delete({ where: { id: student.id } })
+        .deleteMany({ where: { id: { in: [student.id, inviteStudent.id] } } })
         .catch(() => undefined);
     }
   });

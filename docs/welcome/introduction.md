@@ -2,7 +2,7 @@
 
 ## What is Mitch‑Dojo?
 
-Mitch‑Dojo is a lightweight, self-hosted dojo management solution for martial arts schools. It keeps your students, locations, classes, attendance, belt progressions, memberships, and communication in one place — with QR check-in at the door, automatic belt-eligibility tracking, reminder emails, a trial pipeline, and a read-only member portal for your students.
+Mitch‑Dojo is a lightweight, self-hosted dojo management solution for martial arts schools. It keeps your students, locations, classes, attendance, belt progressions, memberships, and communication in one place — with QR check-in at the door, automatic belt-eligibility tracking, reminder emails, a trial pipeline, and a tabbed self-service member portal for your students.
 
 Designed with simplicity at its core, Mitch‑Dojo favours fewer, well-connected screens over sprawling configuration. Everything — branding, SMTP, storage backends, roles, retention, and the rest — is managed through an intuitive in-app Admin area. No YAML config files, no Kubernetes manifests, no professional services engagement.
 

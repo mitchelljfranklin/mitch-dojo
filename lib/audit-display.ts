@@ -17,13 +17,15 @@ export function getAuditEntityHref(
     case "NotificationLog":
       return "/admin/email-log";
     case "Invoice":
-      return `/memberships/invoices/${entityId}`;
+      return entityId.startsWith("#")
+        ? null
+        : `/memberships/invoices/${entityId}`;
     case "MembershipPlan":
       return "/memberships";
     case "Enrollment":
       return "/memberships";
     case "Payment":
-      return `/memberships/invoices/${entityId}`;
+      return "/memberships/invoices";
     case "Trainer":
       return "/trainers";
     case "Incident":
@@ -38,6 +40,10 @@ export function getAuditEntityHref(
       return `/admin/learning/${entityId}`;
     case "Household":
       return "/students/households";
+    case "VerificationType":
+      return "/admin/verifications";
+    case "EmailCampaign":
+      return `/admin/campaigns/${entityId}`;
     default:
       return null;
   }

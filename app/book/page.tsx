@@ -21,6 +21,7 @@ import { getAppearanceSettings } from "@/lib/settings";
 
 import { BookingForm } from "./booking-form";
 
+import { normalizeSearchParams } from "@/lib/query-params";
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -51,7 +52,7 @@ type BookPageProps = {
 };
 
 export default async function BookPage({ searchParams }: BookPageProps) {
-  const query = await searchParams;
+  const query = normalizeSearchParams(await searchParams);
   const translate = await getTranslations("Book");
   const formatter = await getFormatter();
 

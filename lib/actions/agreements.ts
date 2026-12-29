@@ -225,6 +225,7 @@ export async function sendAgreementRemindersAction(
       skippedDuplicate,
       skippedOptOut,
       skippedNoRecipient,
+      operational: "agreementReminders",
     },
   );
 

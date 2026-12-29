@@ -4,6 +4,8 @@ import {
   type ComponentProps,
   type ReactNode,
   useActionState,
+  useEffect,
+  useRef,
   useState,
 } from "react";
 import { useTranslations } from "next-intl";
@@ -175,17 +177,35 @@ export function SsoForm(props: SsoFormProps) {
   const [selectedProvider, setSelectedProvider] = useState<ProviderKey>(() =>
     initialProvider(props),
   );
-  const enabledFingerprint = JSON.stringify([
+  const persistedFingerprint = JSON.stringify([
     props.entraIdEnabled,
+    props.entraIdClientId,
+    props.entraIdSecretConfigured,
     props.googleEnabled,
+    props.googleClientId,
+    props.googleSecretConfigured,
     props.oidcEnabled,
+    props.oidcName,
+    props.oidcIssuer,
+    props.oidcClientId,
+    props.oidcSecretConfigured,
+    props.autoProvisionRoleId,
+    props.allowedDomain,
+    props.disableLocalAuth,
   ]);
+  const [breakGlassState, breakGlassAction, breakGlassPending] = useActionState(
+    generateBreakGlassUrlAction,
+    BREAK_GLASS_INITIAL,
+  );
   return (
     <SsoFormInner
-      key={enabledFingerprint}
+      key={persistedFingerprint}
       {...props}
       selectedProvider={selectedProvider}
       onSelectProvider={setSelectedProvider}
+      breakGlassState={breakGlassState}
+      breakGlassAction={breakGlassAction}
+      breakGlassPending={breakGlassPending}
     />
   );
 }
@@ -193,18 +213,34 @@ export function SsoForm(props: SsoFormProps) {
 function SsoFormInner({
   selectedProvider,
   onSelectProvider,
+  breakGlassState,
+  breakGlassAction,
+  breakGlassPending,
   ...props
 }: SsoFormProps & {
   selectedProvider: ProviderKey;
   onSelectProvider: (provider: ProviderKey) => void;
+  breakGlassState: BreakGlassUrlState;
+  breakGlassAction: (formData: FormData) => void;
+  breakGlassPending: boolean;
 }) {
   const translate = useTranslations("Admin.signIn.form");
   const [state, action, isPending] = useActionState(saveSsoSettings, undefined);
   useActionFeedback(state);
-  const [breakGlassState, breakGlassAction, breakGlassPending] = useActionState(
-    generateBreakGlassUrlAction,
-    BREAK_GLASS_INITIAL,
-  );
+  const formRef = useRef<HTMLFormElement>(null);
+  useEffect(() => {
+    if (!state?.ok) return;
+    const form = formRef.current;
+    if (!form) return;
+    for (const secretName of [
+      "entraIdClientSecret",
+      "googleClientSecret",
+      "oidcClientSecret",
+    ]) {
+      const input = form.elements.namedItem(secretName);
+      if (input instanceof HTMLInputElement) input.value = "";
+    }
+  }, [state]);
   const [enabled, setEnabled] = useState<Record<ProviderKey, boolean>>({
     entra: props.entraIdEnabled,
     google: props.googleEnabled,
@@ -239,7 +275,7 @@ function SsoFormInner({
 
   return (
     <div className="flex flex-col gap-6">
-      <ActionForm action={action} className="flex flex-col gap-6">
+      <ActionForm ref={formRef} action={action} className="flex flex-col gap-6">
         <fieldset className="flex flex-col gap-3">
           <legend className="text-sm font-medium">
             {translate("providerLegend")}
@@ -249,6 +285,7 @@ function SsoFormInner({
               const selected = selectedProvider === option.value;
               const isEnabled = enabled[option.value];
               const Icon = option.icon;
+              const descriptionId = `sso-provider-${option.value}-description`;
               return (
                 <label
                   key={option.value}
@@ -266,7 +303,8 @@ function SsoFormInner({
                         name="ssoProviderView"
                         value={option.value}
                         checked={selected}
-                        aria-label={option.title}
+                        aria-label={`${option.title} — ${isEnabled ? translate("on") : translate("off")}`}
+                        aria-describedby={descriptionId}
                         onChange={() => onSelectProvider(option.value)}
                         className="accent-primary size-4 shrink-0"
                       />
@@ -293,7 +331,10 @@ function SsoFormInner({
                       ) : null}
                     </span>
                   </span>
-                  <span className="text-muted-foreground text-xs">
+                  <span
+                    id={descriptionId}
+                    className="text-muted-foreground text-xs"
+                  >
                     {option.description}
                   </span>
                 </label>

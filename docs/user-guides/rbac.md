@@ -149,7 +149,7 @@ Access control is enforced at every layer:
 | View/preview learning pages | Yes | Yes | No |
 | Create/edit draft learning pages | Yes | Yes | No |
 | Publish/manage learning pages | Yes | No | No |
-| Invite learners to the portal | Yes | No | No |
+| Invite members to the portal | Yes | No | No |
 | Edit reminder settings/templates & campaigns | Yes | No | No |
 | View audit & email logs | Yes | No | No |
 | Manage users/roles/settings | Yes | No | No |

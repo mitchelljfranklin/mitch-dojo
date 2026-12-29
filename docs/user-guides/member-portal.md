@@ -1,10 +1,10 @@
 # Member Portal
 
-A self-service portal where students and parents check their own progress. They can sign in with a learner account or an emailed portal link, sign agreements, download documents, and keep their contact details current.
+A self-service portal where students and parents check their own progress. They can sign in with a member account or an emailed portal link, sign agreements, download documents, and keep their contact details current.
 
 ## How access works
 
-### Learner accounts (recommended)
+### Member accounts (recommended)
 
 Staff invite a student or household to the portal (requires `learning:invite`); the member sets a password or continues with SSO, and can request an emailed one-time sign-in link later. Accounts stay signed in between visits. Members can sign in from the standalone `/portal/sign-in` page with their email and password (or SSO), whether or not learning content is enabled; the member portal remains available when learning content is switched off. See [Learning Portal Access](./learning-portal) for the full invite and sign-in flow and [General settings](../configuration/general) for the learning-content switch.
 
@@ -23,20 +23,18 @@ Anyone with the link can see that student's data. Tokens are scoped to one stude
 
 ## What students see
 
-The portal opens on what matters first — what's next, what needs signing, and what is owed — before any history. It uses the shared learner header (brand, language switcher, Learning portal / Member portal / Your account links with the active surface marked, and Sign out when signed in; token-only links omit Your account, and the Learning portal link is hidden while learning content is disabled). The member content caps at `max-w-5xl`. On phones the cards stack cleanly in the same order; for a guardian household the child switcher sits at the top and the portal remembers the child you last viewed (a `?child=` link always takes precedence).
+The portal opens on what matters first — what's next, what needs signing, and what is owed — before any history. It uses the shared learner header (brand, language switcher, Learning portal / Member portal / Your account links with the active surface marked, and Sign out when signed in; token-only links omit Your account, and the Learning portal link is hidden while learning content is disabled). The member content caps at `max-w-5xl`. On phones the cards stack cleanly and the tab bar scrolls horizontally; for a guardian household the child switcher sits at the top and the portal remembers the child you last viewed (a `?child=` link always takes precedence).
 
-| Section | Contents |
+The portal is split into six URL-backed tabs (`/portal?tab=...`, default **Overview**) so each view stays focused. The tab bar is server-rendered links (it works without JavaScript), preserves the selected child (`?child=`) when switching tabs, and shows count/attention badges where useful. Legacy section anchors such as `#documents`, `#account`, `#details` and `#attendance` redirect to the matching tab once the page loads.
+
+| Tab | Contents |
 |---|---|
-| **Next class** | The member's next scheduled class (date, time, location, coach) per child, with the **Add classes to calendar** `.ics` download for all upcoming classes |
-| **Needs attention** | An actionable checklist: agreements awaiting a signature (new or updated versions), any outstanding balance with overdue invoice count, and missing contact details (email or phone). Each row links to the matching section below |
-| **Progress** | Current belt per discipline with the next belt, a trainings progress bar (`trained` of `required` trainings, using the same progression rule as the staff Belts table), eligibility once met, and a **Next grading** badge only when a real open grading event exists for the member's disciplines |
-| **Invoices & balance** | Their invoices and current balance |
-| **Upcoming classes** | The remaining sessions in the next two weeks beyond the next class |
-| **Documents & consent** | Outstanding agreements first, then signed current documents ([Compliance](./compliance)) — see below |
-| **Your details** | Update their own contact details and email preferences (see below) |
-| **Attendance** | Recent attendance history |
-
-A compact section bar under the header jumps between the portal sections (Next class, Needs attention, Progress, Invoices, Upcoming, Documents, Details, Attendance) using in-page anchors, so the portal stays one page and existing `#details` / `#documents` style links keep working.
+| **Overview** | The landing view: the next class, **Needs attention** (agreements awaiting a signature, any outstanding balance with overdue invoice count, missing contact details - each row jumps to its tab), the simplified Progress card, and an Account summary linking to Billing |
+| **Classes** | The member's next scheduled class (date, time, location, coach) per child with the **Add classes to calendar** `.ics` download for all upcoming classes, plus the remaining sessions in the next two weeks |
+| **Progress** | Current belt per discipline with the next belt and a **Next grading** badge only when a real open grading event exists for the member's disciplines, plus recent attendance. Required-training progress and eligibility are intentionally not shown - they are staff-side guidance and do not imply grading readiness; the total classes trained is still shown |
+| **Billing** | Their invoices, balance and invoice PDF downloads |
+| **Documents** | Outstanding agreements under **Action needed**, then signed current documents ([Compliance](./compliance)) — see below |
+| **Details** | Update their own contact details and email preferences (see below) beside the read-only **Your record** card |
 
 The portal lets the member edit only their **own contact details** — email, phone, address, emergency contact, and guardian details — plus their **email preference**. Identity fields (name, date of birth, status, photo, medical) and everything else (progress, invoices) stay staff-managed and appear in a read-only **Your record** card beside the contact form (name, status, disciplines, primary dojo, with a note to contact the dojo for changes). **Emergency contact details stay member-editable** by decision: the member (or guardian) is best placed to keep them current, they are already shown in the portal, and staff can still correct them on the student record. Contact edits and preference changes are **audit-logged** and rate-limited; portal access (account or link) is re-checked server-side on every write.
 

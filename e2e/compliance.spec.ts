@@ -233,7 +233,7 @@ test.describe("compliance (medical + agreements)", () => {
   test.afterAll(async () => {
     if (studentId) {
       await prisma.student
-        .delete({ where: { id: studentId } })
+        .deleteMany({ where: { id: studentId } })
         .catch(() => undefined);
     }
     await prisma.agreementDocument

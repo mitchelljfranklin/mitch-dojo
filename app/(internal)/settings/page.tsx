@@ -5,6 +5,7 @@ import { getTranslations } from "next-intl/server";
 import { resolveSettingsTabHref } from "@/lib/admin-redirect";
 import { buildFilterQueryString } from "@/lib/nav";
 
+import { normalizeSearchParams } from "@/lib/query-params";
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -22,7 +23,7 @@ export default async function LegacySettingsRedirect({
 }: {
   searchParams: Promise<Record<string, string | undefined>>;
 }) {
-  const query = await searchParams;
+  const query = normalizeSearchParams(await searchParams);
   const target = resolveSettingsTabHref(query.tab) ?? "/admin";
 
   const { tab: _tab, ...rest } = query;

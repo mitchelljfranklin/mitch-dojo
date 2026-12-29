@@ -16,6 +16,7 @@ vi.mock("@/lib/auth", () => ({
 }));
 
 const {
+  addUserAction,
   changeRoleAction,
   deleteUserAction,
   resetPasswordAction,
@@ -79,6 +80,42 @@ describe.skipIf(!hasTestDatabase)("user actions return usable state", () => {
       where: { id: actorId },
     });
     expect(stored.disabled).toBe(false);
+  });
+
+  it("records the created user's name and email in the audit log", async () => {
+    const email = `audited-user-${suffix}@example.test`;
+    const name = "Audited New User";
+    let createdUserId = "";
+    try {
+      const result = await addUserAction(
+        undefined,
+        form({
+          name,
+          email,
+          password: "new-user-password-12345",
+          roleId: actorRoleId,
+        }),
+      );
+      expect(result).toMatchObject({ ok: true });
+      const created = await prisma.user.findUniqueOrThrow({ where: { email } });
+      createdUserId = created.id;
+      const audit = await prisma.auditLog.findFirst({
+        where: { action: "CREATE_USER", entityId: createdUserId },
+        orderBy: { createdAt: "desc" },
+      });
+      expect(audit?.meta).toMatchObject({ name, email });
+    } finally {
+      if (createdUserId) {
+        await prisma.auditLog
+          .deleteMany({
+            where: { entityId: createdUserId, action: "CREATE_USER" },
+          })
+          .catch(() => undefined);
+        await prisma.user
+          .deleteMany({ where: { id: createdUserId } })
+          .catch(() => undefined);
+      }
+    }
   });
 
   it("reports invalid or missing ids for role changes instead of throwing", async () => {

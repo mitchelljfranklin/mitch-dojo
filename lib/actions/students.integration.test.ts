@@ -2,12 +2,14 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { prisma } from "@/lib/prisma";
 import { PERMISSIONS } from "@/lib/permissions";
+import { AUDIT_ACTIONS } from "@/lib/db/audit";
 
 // Server actions import next/navigation (redirect) and next/cache, and gate
 // on the auth helpers. Mock those so an action can be exercised directly
 // against the test database — this is the action layer the review flagged as
 // untested (the medical-PHI gate lives here, not in the schema).
 const mocks = vi.hoisted(() => ({
+  actorId: "action-test-user",
   permissions: [] as string[],
   redirect: vi.fn((url: string) => {
     const error = new Error("NEXT_REDIRECT") as Error & { digest: string };
@@ -18,22 +20,29 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock("@/lib/auth", () => ({
   requirePermission: async () => ({
-    id: "action-test-user",
+    id: mocks.actorId,
     permissions: mocks.permissions,
   }),
-  getCurrentUser: async () => ({ id: "action-test-user" }),
+  getCurrentUser: async () => ({ id: mocks.actorId }),
 }));
 vi.mock("next/navigation", () => ({ redirect: mocks.redirect }));
 vi.mock("next/cache", () => ({ revalidatePath: () => undefined }));
 
-const { createStudentAction, updateStudentAction } =
-  await import("@/lib/actions/students");
+const {
+  bulkAssignDisciplinesAction,
+  bulkEnrollAction,
+  bulkSetStatusAction,
+  createStudentAction,
+  updateStudentAction,
+} = await import("@/lib/actions/students");
 
 const hasTestDatabase = Boolean(process.env.TEST_DATABASE_URL);
 const suffix = Date.now().toString(36);
 
 let locationId: string;
 let disciplineId: string;
+let actorId = "";
+let actorRoleId = "";
 
 function baseFields(): Record<string, string> {
   return {
@@ -93,18 +102,46 @@ beforeAll(async () => {
     data: { name: `Action Karate ${suffix}` },
   });
   disciplineId = discipline.id;
+  const role = await prisma.role.create({
+    data: {
+      name: `Action Test Role ${suffix}`,
+      permissions: [PERMISSIONS.STUDENTS_EDIT, PERMISSIONS.MEMBERSHIPS_EDIT],
+      isSystem: false,
+    },
+  });
+  actorRoleId = role.id;
+  const actor = await prisma.user.create({
+    data: {
+      email: `action-test-${suffix}@example.test`,
+      name: "Action Test Actor",
+      passwordHash: "not-used",
+      roleId: role.id,
+    },
+  });
+  actorId = actor.id;
+  mocks.actorId = actor.id;
 });
 
 afterAll(async () => {
   if (!hasTestDatabase) return;
+  await prisma.auditLog.deleteMany({ where: { userId: actorId } });
   await prisma.student.deleteMany({
     where: { lastName: { contains: suffix } },
   });
+  await prisma.membershipPlan
+    .deleteMany({ where: { name: `Action Bulk Plan ${suffix}` } })
+    .catch(() => undefined);
   await prisma.discipline
     .deleteMany({ where: { name: `Action Karate ${suffix}` } })
     .catch(() => undefined);
   await prisma.location
     .deleteMany({ where: { name: `Action Dojo ${suffix}` } })
+    .catch(() => undefined);
+  await prisma.user
+    .deleteMany({ where: { id: actorId } })
+    .catch(() => undefined);
+  await prisma.role
+    .deleteMany({ where: { id: actorRoleId } })
     .catch(() => undefined);
   await prisma.$disconnect();
 });
@@ -265,6 +302,110 @@ describe.skipIf(!hasTestDatabase)("student action medical-PHI gate", () => {
       }
       await prisma.discipline
         .delete({ where: { id: judo.id } })
+        .catch(() => undefined);
+    }
+  });
+
+  it("audit-logs bulk status, discipline and enrollment changes with readable metadata", async () => {
+    mocks.permissions = [
+      PERMISSIONS.STUDENTS_EDIT,
+      PERMISSIONS.MEMBERSHIPS_EDIT,
+    ];
+    const first = await prisma.student.create({
+      data: {
+        firstName: "Bulk",
+        lastName: `One${suffix}`,
+        status: "ACTIVE",
+      },
+    });
+    const second = await prisma.student.create({
+      data: {
+        firstName: "Bulk",
+        lastName: `Two${suffix}`,
+        status: "ACTIVE",
+      },
+    });
+    const plan = await prisma.membershipPlan.create({
+      data: {
+        name: `Action Bulk Plan ${suffix}`,
+        planType: "RECURRING",
+        billingPeriod: "MONTHLY",
+        priceCents: 10000,
+        isActive: true,
+      },
+    });
+    const studentIds = [first.id, second.id];
+    try {
+      const statusForm = new FormData();
+      statusForm.append("status", "TRIAL");
+      for (const id of studentIds) statusForm.append("ids", id);
+      expect(await bulkSetStatusAction(undefined, statusForm)).toMatchObject({
+        ok: true,
+      });
+      const statusAudit = await prisma.auditLog.findFirst({
+        where: {
+          userId: actorId,
+          action: AUDIT_ACTIONS.UPDATE_STUDENT_STATUS,
+          entityType: "Student",
+        },
+        orderBy: { createdAt: "desc" },
+      });
+      expect(statusAudit?.meta).toMatchObject({
+        status: "TRIAL",
+        count: 2,
+        ids: studentIds,
+        operational: "bulkStudentStatus",
+      });
+
+      const disciplineForm = new FormData();
+      disciplineForm.append("disciplineIds", disciplineId);
+      for (const id of studentIds) disciplineForm.append("ids", id);
+      expect(
+        await bulkAssignDisciplinesAction(undefined, disciplineForm),
+      ).toMatchObject({ ok: true });
+      const disciplineAudit = await prisma.auditLog.findFirst({
+        where: {
+          userId: actorId,
+          action: AUDIT_ACTIONS.UPDATE_STUDENT,
+          entityType: "Student",
+        },
+        orderBy: { createdAt: "desc" },
+      });
+      expect(disciplineAudit?.meta).toMatchObject({
+        disciplines: [disciplineId],
+        disciplineNames: [`Action Karate ${suffix}`],
+        count: 2,
+        ids: studentIds,
+        operational: "bulkStudentDisciplines",
+      });
+
+      const enrollForm = new FormData();
+      enrollForm.append("planId", plan.id);
+      for (const id of studentIds) enrollForm.append("ids", id);
+      expect(await bulkEnrollAction(undefined, enrollForm)).toMatchObject({
+        ok: true,
+      });
+      const enrollAudit = await prisma.auditLog.findFirst({
+        where: {
+          userId: actorId,
+          action: AUDIT_ACTIONS.CREATE_ENROLLMENT,
+          entityType: "Enrollment",
+        },
+        orderBy: { createdAt: "desc" },
+      });
+      expect(enrollAudit?.meta).toMatchObject({
+        planId: plan.id,
+        planName: plan.name,
+        count: 2,
+        ids: studentIds,
+      });
+    } finally {
+      await prisma.enrollment.deleteMany({
+        where: { studentId: { in: studentIds } },
+      });
+      await prisma.student.deleteMany({ where: { id: { in: studentIds } } });
+      await prisma.membershipPlan
+        .delete({ where: { id: plan.id } })
         .catch(() => undefined);
     }
   });

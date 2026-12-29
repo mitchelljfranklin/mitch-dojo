@@ -6,9 +6,16 @@ const mocks = vi.hoisted(() => ({
   getTranslations: vi.fn(async () => (key: string) => key),
   checkPromotionEligibility: vi.fn(),
   recordPromotion: vi.fn(),
+  deleteDiscipline: vi.fn(),
+  deleteBeltRangeEntry: vi.fn(),
+  updateBeltRangeEntry: vi.fn(),
   logAudit: vi.fn(),
   revalidatePath: vi.fn(),
   redirect: vi.fn(),
+  prisma: {
+    discipline: { findUnique: vi.fn() },
+    beltRangeEntry: { findUnique: vi.fn() },
+  },
 }));
 
 vi.mock("@/lib/auth", () => ({
@@ -24,22 +31,34 @@ vi.mock("@/lib/db/belts", () => ({
   checkPromotionEligibility: mocks.checkPromotionEligibility,
   createBeltRangeEntry: vi.fn(),
   createDiscipline: vi.fn(),
-  deleteBeltRangeEntry: vi.fn(),
-  deleteDiscipline: vi.fn(),
+  deleteBeltRangeEntry: mocks.deleteBeltRangeEntry,
+  deleteDiscipline: mocks.deleteDiscipline,
   deletePromotion: vi.fn(),
   getDisciplineWithBelts: vi.fn(),
   recordHistoricalPromotion: vi.fn(),
   recordPromotion: mocks.recordPromotion,
-  updateBeltRangeEntry: vi.fn(),
+  updateBeltRangeEntry: mocks.updateBeltRangeEntry,
 }));
 vi.mock("@/lib/db/students", () => ({ findStudentForImport: vi.fn() }));
 vi.mock("@/lib/db/audit", () => ({
   logAudit: mocks.logAudit,
-  AUDIT_ACTIONS: { RECORD_PROMOTION: "RECORD_PROMOTION" },
+  AUDIT_ACTIONS: {
+    RECORD_PROMOTION: "RECORD_PROMOTION",
+    CREATE_DISCIPLINE: "CREATE_DISCIPLINE",
+    DELETE_DISCIPLINE: "DELETE_DISCIPLINE",
+    CREATE_BELT_LEVEL: "CREATE_BELT_LEVEL",
+    UPDATE_BELT_LEVEL: "UPDATE_BELT_LEVEL",
+    DELETE_BELT_LEVEL: "DELETE_BELT_LEVEL",
+  },
 }));
-vi.mock("@/lib/prisma", () => ({ prisma: {} }));
+vi.mock("@/lib/prisma", () => ({ prisma: mocks.prisma }));
 
-const { recordPromotionAction } = await import("./belts");
+const {
+  deleteBeltLevelAction,
+  deleteDisciplineAction,
+  recordPromotionAction,
+  updateBeltLevelAction,
+} = await import("./belts");
 
 function form(fields: Record<string, string>): FormData {
   const data = new FormData();
@@ -51,7 +70,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   mocks.requirePermission.mockResolvedValue({ id: "staff-1" });
   mocks.getCurrentUser.mockResolvedValue({ id: "staff-1" });
-  mocks.recordPromotion.mockResolvedValue(undefined);
+  mocks.recordPromotion.mockResolvedValue("belt-record-1");
   mocks.logAudit.mockResolvedValue(undefined);
 });
 
@@ -100,7 +119,7 @@ describe("recordPromotionAction override", () => {
       "staff-1",
       "RECORD_PROMOTION",
       "StudentBelt",
-      "b1",
+      "belt-record-1",
       {
         studentId: "s1",
         override: true,
@@ -108,6 +127,59 @@ describe("recordPromotionAction override", () => {
         recordedTrainings: 10,
         requiredTrainings: 50,
       },
+    );
+  });
+
+  it("records name snapshots for discipline and belt deletes and belt updates", async () => {
+    mocks.prisma.discipline.findUnique.mockResolvedValue({ name: "Karate" });
+    mocks.deleteDiscipline.mockResolvedValue(undefined);
+    await deleteDisciplineAction(form({ disciplineId: "d1" }));
+    expect(mocks.logAudit).toHaveBeenCalledWith(
+      "staff-1",
+      "DELETE_DISCIPLINE",
+      "Discipline",
+      "d1",
+      { name: "Karate" },
+    );
+
+    mocks.prisma.beltRangeEntry.findUnique.mockResolvedValue({
+      name: "Old Yellow",
+      disciplineId: "d1",
+    });
+    mocks.updateBeltRangeEntry.mockResolvedValue(undefined);
+    const updated = await updateBeltLevelAction(
+      undefined,
+      form({
+        beltLevelId: "b1",
+        name: "Yellow",
+        colorHex: "#FFFF00",
+        order: "1",
+        requiredTrainings: "5",
+      }),
+    );
+    expect(updated).toEqual({ ok: true, message: "beltUpdated" });
+    expect(mocks.logAudit).toHaveBeenLastCalledWith(
+      "staff-1",
+      "UPDATE_BELT_LEVEL",
+      "BeltRangeEntry",
+      "b1",
+      {
+        name: "Yellow",
+        disciplineId: "d1",
+        previousName: "Old Yellow",
+      },
+    );
+
+    mocks.deleteBeltRangeEntry.mockResolvedValue(undefined);
+    await deleteBeltLevelAction(
+      form({ beltLevelId: "b1", disciplineId: "d1" }),
+    );
+    expect(mocks.logAudit).toHaveBeenLastCalledWith(
+      "staff-1",
+      "DELETE_BELT_LEVEL",
+      "BeltRangeEntry",
+      "b1",
+      { name: "Old Yellow", disciplineId: "d1" },
     );
   });
 

@@ -13,6 +13,7 @@ import {
 
 import { EmailTemplatesForm } from "../email-templates-form";
 
+import { normalizeSearchParams } from "@/lib/query-params";
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -29,7 +30,7 @@ export default async function AdminTemplatesPage({
 }: AdminTemplatesPageProps) {
   await requirePermission(PERMISSIONS.COMMUNICATIONS_EDIT);
   const translate = await getTranslations("Admin.templates");
-  const query = await searchParams;
+  const query = normalizeSearchParams(await searchParams);
   const [emailTemplates, organization] = await Promise.all([
     getEmailTemplateSettings(),
     getOrganizationSettings(),

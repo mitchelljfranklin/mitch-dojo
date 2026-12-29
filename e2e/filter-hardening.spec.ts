@@ -85,6 +85,29 @@ test.describe("filter hardening", () => {
     await expectPageRendered(page);
   });
 
+  test("repeated query parameters use the first value and never crash", async ({
+    page,
+  }) => {
+    await signIn(page);
+    for (const path of [
+      "/compliance?q=a&q=b",
+      "/students?query=a&query=b",
+      "/students/households?q=a&q=b",
+      "/incidents?q=a&q=b&status=bogus&status=OPEN",
+      "/memberships/invoices?q=a&q=b",
+      "/classes?query=a&query=b",
+      "/admin/email-log?emailStatus=SENT&emailStatus=FAILED&emailType=a&emailType=b",
+      "/students?page=1&page=2&locationId=a&locationId=b",
+    ]) {
+      await page.goto(path);
+      await expectPageRendered(page);
+    }
+    await page.goto("/students?query=alpha&query=beta");
+    await expect(page.locator("#query")).toHaveValue("alpha");
+    await page.goto("/attendance?course=Karate&course=Judo");
+    await expect(page.locator("#attendance-course")).toHaveValue("Karate");
+  });
+
   test("student CSV export never falls back to all for empty ids", async ({
     page,
   }) => {

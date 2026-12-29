@@ -33,6 +33,7 @@ import {
   type ComplianceMatrixViewRow,
 } from "./compliance-matrix";
 
+import { normalizeSearchParams } from "@/lib/query-params";
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -48,7 +49,7 @@ export default async function CompliancePage({
   const user = await requirePermission(PERMISSIONS.STUDENTS_VIEW);
   const translate = await getTranslations("Compliance");
   const canEdit = hasPermission(user.permissions, PERMISSIONS.STUDENTS_EDIT);
-  const query = await searchParams;
+  const query = normalizeSearchParams(await searchParams);
   const [matrix, locations] = await Promise.all([
     listComplianceMatrix(),
     listAssignableLocations(),

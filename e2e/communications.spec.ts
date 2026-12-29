@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 
+import { prisma } from "@/lib/prisma";
 import { E2E_ADMIN_EMAIL, E2E_ADMIN_PASSWORD } from "./global-setup";
 
 // Hydration of the heavy admin pages finishes after network idle —
@@ -11,6 +12,22 @@ async function waitAdminInteractive(page: import("@playwright/test").Page) {
 }
 
 test.describe("communication settings", () => {
+  test.afterAll(async () => {
+    await prisma.appSetting
+      .deleteMany({
+        where: {
+          OR: [
+            { category: "communications" },
+            { key: { startsWith: "communications." } },
+            { category: "email.template" },
+            { key: { startsWith: "email.template." } },
+          ],
+        },
+      })
+      .catch(() => undefined);
+    await prisma.$disconnect();
+  });
+
   test("saves reminder toggles on the Communication page", async ({ page }) => {
     await page.goto("/login");
     await page.getByLabel("Email").fill(E2E_ADMIN_EMAIL);

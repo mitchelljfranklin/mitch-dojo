@@ -15,6 +15,7 @@ import { listStaffAccounts } from "@/lib/db/users";
 
 import { RolesManager } from "../roles-manager";
 
+import { normalizeSearchParams } from "@/lib/query-params";
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -40,7 +41,7 @@ export default async function AdminRolesPage({
     listRoles(),
     canViewUsers ? listStaffAccounts() : Promise.resolve([]),
   ]);
-  const query = await searchParams;
+  const query = normalizeSearchParams(await searchParams);
   const tabs = buildAdminAccessTabs({
     current: "roles",
     canViewUsers,

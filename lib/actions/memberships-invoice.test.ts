@@ -220,8 +220,8 @@ describe("createInvoiceAction", () => {
       "staff-1",
       "CREATE_INVOICE",
       "Invoice",
-      "#9045",
-      { studentId: "s1", planId: null, itemCount: 1 },
+      "inv1",
+      { number: 9045, studentId: "s1", planId: null, itemCount: 1 },
     );
   });
 });

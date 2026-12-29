@@ -13,6 +13,7 @@ import { PERMISSIONS } from "@/lib/permissions";
 import { listLocationsWithCounts } from "@/lib/db/locations";
 import { listCalendarBreaks } from "@/lib/db/location-breaks";
 import { filterUpcomingCalendarBreaks } from "@/lib/calendar-breaks";
+import { normalizeSearchParams } from "@/lib/query-params";
 
 import { LocationsManager } from "../locations-manager";
 
@@ -35,7 +36,7 @@ export default async function AdminLocationsPage({
   const [locations, breaks, query] = await Promise.all([
     listLocationsWithCounts(),
     listCalendarBreaks(),
-    searchParams,
+    searchParams.then(normalizeSearchParams),
   ]);
   const upcomingBreaks = filterUpcomingCalendarBreaks(breaks).slice(0, 5);
 

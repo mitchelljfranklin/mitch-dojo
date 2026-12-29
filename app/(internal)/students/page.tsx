@@ -39,7 +39,7 @@ import {
   STUDENT_STATUSES,
   type StudentSegment,
 } from "@/lib/schemas/student";
-import { parsePageParam } from "@/lib/query-params";
+import { normalizeSearchParams, parsePageParam } from "@/lib/query-params";
 import { cn } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
@@ -70,7 +70,7 @@ export default async function StudentsPage({
     PERMISSIONS.STUDENTS_CREATE,
   );
 
-  const query = await searchParams;
+  const query = normalizeSearchParams(await searchParams);
   const cookieStore = await cookies();
   const view = parseStudentListView(
     cookieStore.get(STUDENTS_VIEW_COOKIE)?.value,

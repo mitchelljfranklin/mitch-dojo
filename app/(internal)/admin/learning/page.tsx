@@ -7,7 +7,7 @@ import { GraduationCap } from "lucide-react";
 
 import { hasPermission, PERMISSIONS } from "@/lib/permissions";
 import { requirePermission } from "@/lib/auth";
-import { parseIdParam } from "@/lib/query-params";
+import { normalizeSearchParams, parseIdParam } from "@/lib/query-params";
 import {
   getLearningHealth,
   getLearningSetupState,
@@ -33,12 +33,12 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function AdminLearningPage({
   searchParams,
 }: {
-  searchParams: Promise<Record<string, string | undefined>>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const user = await requirePermission(PERMISSIONS.LEARNING_VIEW);
   if (!(await isLearningEnabled())) notFound();
   const translate = await getTranslations("AdminLearning");
-  const query = await searchParams;
+  const query = normalizeSearchParams(await searchParams);
   const canManage = hasPermission(
     user.permissions,
     PERMISSIONS.LEARNING_MANAGE,

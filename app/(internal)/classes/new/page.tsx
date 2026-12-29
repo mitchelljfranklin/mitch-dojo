@@ -15,6 +15,7 @@ import {
   listTrainerScheduleSlots,
 } from "@/lib/db/courses";
 
+import { normalizeSearchParams } from "@/lib/query-params";
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -29,7 +30,7 @@ export default async function NewCoursePage({
 }) {
   await requirePermission(PERMISSIONS.CLASSES_EDIT);
   const translate = await getTranslations("Classes");
-  const query = await searchParams;
+  const query = normalizeSearchParams(await searchParams);
   const [locations, disciplines, trainers, existingSlots, rosterCounts] =
     await Promise.all([
       listAssignableLocations(),

@@ -596,6 +596,114 @@ test.describe("learning content", () => {
       .toEqual({ title: `Newer Edit ${suffix}` });
   });
 
+  test("saving complex Markdown stays clean after the editor remounts", async ({
+    page,
+  }) => {
+    await page.goto("/login");
+    await page.getByLabel("Email").fill(E2E_ADMIN_EMAIL);
+    await page.getByLabel("Password").fill(E2E_ADMIN_PASSWORD);
+    await page.getByRole("button", { name: "Sign in" }).click();
+    await page.waitForURL("**/dashboard");
+
+    await page.goto("/admin/learning");
+    await page.locator("#new-page-title").fill(`Normalize E2E ${suffix}`);
+    await page.getByRole("button", { name: "Add page" }).click();
+    await page.waitForURL(/\/admin\/learning\/[a-z0-9]+$/);
+    const pageId = page.url().split("/").pop()!;
+    const complexMarkdown = [
+      "## Guard passes",
+      "",
+      "",
+      "",
+      "| Move | Belt |",
+      "|------|------|",
+      "| Hip throw | White |",
+      "",
+      ":::center",
+      "Focus on posture",
+      ":::",
+      "",
+      ':color[Keep calm]{color="#c81e1e"}',
+    ].join("\n");
+    await prisma.learningPage.update({
+      where: { id: pageId },
+      data: { bodyMarkdown: complexMarkdown },
+    });
+    await page.reload();
+
+    const editor = page.getByRole("textbox", { name: "editable markdown" });
+    const history = page.locator("#history");
+    await expect(editor).toContainText("Guard passes");
+    await page.locator("#page-title").fill(`Normalize Edited ${suffix}`);
+    await expect(page.getByText("Unsaved changes")).toBeVisible();
+    await page.evaluate(() => {
+      document
+        .querySelector('[aria-label="editable markdown"]')
+        ?.setAttribute("data-e2e-before-save", "1");
+    });
+    await page.getByRole("button", { name: "Save page" }).first().click();
+    await expect(page.getByText("Page saved.").first()).toBeVisible();
+    await expect(page.locator("#page-title")).toHaveValue(
+      `Normalize Edited ${suffix}`,
+    );
+    // Wait for the post-save refresh (Version 2) and editor remount, then
+    // confirm its mount normalisation did not re-mark the page dirty.
+    await expect(history.getByText("Version 2")).toBeVisible();
+    await expect(page.locator("[data-e2e-before-save]")).toHaveCount(0);
+    await expect(editor).toContainText("Guard passes");
+    await expect(page.getByText("Unsaved changes")).toHaveCount(0);
+    await expect(page.getByText("All changes saved.")).toBeVisible();
+    await expect(page.locator('input[name="bodyMarkdown"]')).toHaveValue(
+      /Guard passes/,
+    );
+
+    // Real user edits in the body still mark the form dirty.
+    await page.getByRole("heading", { name: "Guard passes" }).click();
+    await page.keyboard.press("End");
+    await page.keyboard.type(" Edited");
+    await expect(page.getByText("Unsaved changes")).toBeVisible();
+    await page.evaluate(() => {
+      document
+        .querySelector('[aria-label="editable markdown"]')
+        ?.setAttribute("data-e2e-before-save", "1");
+    });
+    await page.getByRole("button", { name: "Save page" }).first().click();
+    await expect(page.getByText("Page saved.").first()).toBeVisible();
+    await expect(history.getByText("Version 3")).toBeVisible();
+    await expect(page.locator("[data-e2e-before-save]")).toHaveCount(0);
+    await expect(page.locator('input[name="bodyMarkdown"]')).toHaveValue(
+      /Guard passes Edited/,
+    );
+    await expect(page.getByText("Unsaved changes")).toHaveCount(0);
+
+    // Restoring complex Markdown also remounts the editor without dirtying it.
+    await page.evaluate(() => {
+      document
+        .querySelector('[aria-label="editable markdown"]')
+        ?.setAttribute("data-e2e-before-save", "1");
+    });
+    const v2Row = history
+      .locator("li")
+      .filter({ hasText: "Version 2" })
+      .first();
+    await v2Row.getByRole("button", { name: "Restore" }).click();
+    await page
+      .getByRole("alertdialog")
+      .getByRole("button", { name: "Restore version" })
+      .click();
+    await expect(page.getByText("Restored version 2.").first()).toBeVisible();
+    await expect(history.getByText("Version 4")).toBeVisible();
+    await expect(page.locator("[data-e2e-before-save]")).toHaveCount(0);
+    await expect(editor).toContainText("Guard passes");
+    await expect(editor).not.toContainText("Guard passes Edited");
+    await expect(page.locator('input[name="bodyMarkdown"]')).not.toHaveValue(
+      /Guard passes Edited/,
+    );
+    await expect(page.getByText("Unsaved changes")).toHaveCount(0);
+    await page.getByRole("link", { name: "Back to pages" }).click();
+    await page.waitForURL("**/admin/learning");
+  });
+
   test("returning to Add child after creating a page scrolls and focuses the form", async ({
     page,
   }) => {

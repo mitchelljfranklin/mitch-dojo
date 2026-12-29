@@ -3869,7 +3869,23 @@
       "showDetails": "Show details",
       "hideDetails": "Hide details",
       "detailsFor": "Details for {user} · {action}",
-      "noDetails": "—"
+      "noDetails": "—",
+      "operational": {
+        "agreementReminders": "Agreement reminders",
+        "attendanceImport": "Attendance history import",
+        "trainerVerification": "Trainer verification",
+        "bulkStudentStatus": "{count, plural, one {# student} other {# students}} set to {status}",
+        "bulkStudentDisciplines": "{count, plural, one {# student} other {# students}} — {disciplines}",
+        "disciplinesUpdated": "disciplines updated",
+        "studentStatus": {
+          "TRIAL": "Trial",
+          "ACTIVE": "Active",
+          "INACTIVE": "Inactive",
+          "ALUMNI": "Alumni"
+        },
+        "bulkEnrollment": "{count, plural, one {# enrollment} other {# enrollments}}",
+        "generatedInvoices": "{count, plural, one {# invoice generated} other {# invoices generated}}"
+      }
     },
     "signIn": {
       "metaTitle": "Admin — Sign-in & SSO",
@@ -5508,12 +5524,8 @@
       "title": "Your progress",
       "classes": "{count, plural, one {# class} other {# classes}} trained in total.",
       "none": "No gradings yet — your first belt is waiting for you!",
-      "since": "since {date}",
       "nextBelt": "{current} → {next}",
       "unranked": "Unranked",
-      "trainings": "{done} of {required} trainings",
-      "percent": "{percent}%",
-      "eligible": "Eligible for {belt}",
       "maxRank": "Highest rank reached",
       "nextGrading": "Next grading: {name} · {date}"
     },
@@ -5667,17 +5679,6 @@
       "actionBalance": "View invoices",
       "actionContact": "Update details"
     },
-    "sectionNav": {
-      "label": "Portal sections",
-      "nextClass": "Next class",
-      "attention": "Needs attention",
-      "progress": "Progress",
-      "account": "Invoices",
-      "upcoming": "Upcoming",
-      "documents": "Documents",
-      "details": "Details",
-      "attendance": "Attendance"
-    },
     "record": {
       "title": "Your record",
       "description": "Read-only details from the dojo.",
@@ -5689,6 +5690,21 @@
       "note": "Contact the dojo to change identity, discipline or medical details."
     },
     "signInTitle": "Sign in to the member portal",
-    "signInDescription": "Use your member account email and password, or a sign-in option below. Staff accounts sign in at the main login."
+    "signInDescription": "Use your member account email and password, or a sign-in option below. Staff accounts sign in at the main login.",
+    "tabs": {
+      "label": "Portal sections",
+      "overview": "Overview",
+      "classes": "Classes",
+      "progress": "Progress",
+      "billing": "Billing",
+      "documents": "Documents",
+      "details": "Details",
+      "attentionCount": "{count, plural, one {# item needs attention} other {# items need attention}}",
+      "upcomingCount": "{count, plural, one {# upcoming class} other {# upcoming classes}}"
+    },
+    "overview": {
+      "classesAction": "View classes",
+      "billingAction": "View invoices"
+    }
   }
 }

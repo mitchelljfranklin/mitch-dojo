@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Link } from "@/components/ui/link";
 import { searchLearningPages } from "@/lib/db/learning";
 import { getLearningContext } from "@/lib/learning/context";
+import { firstQueryParam, normalizeSearchParams } from "@/lib/query-params";
 
 export const dynamic = "force-dynamic";
 
@@ -22,16 +23,12 @@ type PageProps = {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
 
-function firstQueryValue(value: string | string[] | undefined): string {
-  return Array.isArray(value) ? (value[0] ?? "") : (value ?? "");
-}
-
 export default async function LearningSearchPage({ searchParams }: PageProps) {
   const context = await getLearningContext();
   if (!context) redirect("/learn/login");
   if (!context.activeStudentId) redirect("/learn/account");
-  const query = await searchParams;
-  const rawQuery = firstQueryValue(query.q).trim().slice(0, 100);
+  const query = normalizeSearchParams(await searchParams);
+  const rawQuery = firstQueryParam(query.q).trim().slice(0, 100);
   const results = rawQuery
     ? await searchLearningPages(context.activeStudentId, rawQuery)
     : [];

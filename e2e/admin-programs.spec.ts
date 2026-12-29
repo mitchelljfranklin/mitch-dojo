@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 
+import { prisma } from "@/lib/prisma";
 import {
   getAppearanceSettings,
   getSsoSettings,
@@ -97,9 +98,9 @@ test.describe("admin programs & platform screens", () => {
         page.getByText("Anti-lock-out protection").first(),
       ).toBeVisible();
       await expect(
-        page.getByRole("radio", { name: "Microsoft Entra ID" }),
+        page.getByRole("radio", { name: /Microsoft Entra ID/ }),
       ).toBeVisible();
-      await page.getByRole("radio", { name: "Microsoft Entra ID" }).click();
+      await page.getByRole("radio", { name: /Microsoft Entra ID/ }).click();
       const callbackInput = page
         .locator(
           'input[readonly][value*="/api/auth/callback/microsoft-entra-id"]',
@@ -112,8 +113,8 @@ test.describe("admin programs & platform screens", () => {
 
       const googleCard = page
         .locator("label")
-        .filter({ has: page.getByRole("radio", { name: "Google Workspace" }) });
-      await page.getByRole("radio", { name: "Google Workspace" }).click();
+        .filter({ has: page.getByRole("radio", { name: /Google Workspace/ }) });
+      await page.getByRole("radio", { name: /Google Workspace/ }).click();
       await expect(page.locator('input[name="googleClientId"]')).toBeVisible();
       await expect(page.locator('input[name="entraIdClientId"]')).toBeHidden();
       await expect(
@@ -130,8 +131,9 @@ test.describe("admin programs & platform screens", () => {
       await expect(googleCard).toContainText("On");
       const googleClientId = `e2e-sso-${Date.now()}`;
       await page.locator("#googleClientId").fill(googleClientId);
+      await page.locator("#googleClientSecret").fill("e2e-sso-secret");
 
-      await page.getByRole("radio", { name: "Custom OIDC" }).click();
+      await page.getByRole("radio", { name: /Custom OIDC/ }).click();
       await expect(page.locator('input[name="oidcIssuer"]')).toBeVisible();
       await expect(
         page
@@ -140,20 +142,27 @@ test.describe("admin programs & platform screens", () => {
       ).toBeVisible();
 
       // Hidden provider panels still submit their saved values.
-      await page.getByRole("radio", { name: "Microsoft Entra ID" }).click();
+      await page.getByRole("radio", { name: /Microsoft Entra ID/ }).click();
       const ssoForm = page
         .locator("form")
         .filter({ has: page.locator('input[name="googleClientId"]') });
       await ssoForm.getByRole("button", { name: "Save", exact: true }).click();
       await expect(page.getByText("SSO settings saved.").first()).toBeVisible();
       await page.reload();
-      await page.getByRole("radio", { name: "Google Workspace" }).click();
+      await page.getByRole("radio", { name: /Google Workspace/ }).click();
       await expect(page.locator("#googleClientId")).toHaveValue(googleClientId);
       await expect(page.locator("#googleEnabled")).toHaveAttribute(
         "aria-checked",
         "true",
       );
       await expect(googleCard).toContainText("On");
+
+      // Replacing an already-stored secret clears the field after save and
+      // does not remain in the DOM to be resubmitted.
+      await page.locator("#googleClientSecret").fill("replacement-secret");
+      await ssoForm.getByRole("button", { name: "Save", exact: true }).click();
+      await expect(page.getByText("SSO settings saved.").first()).toBeVisible();
+      await expect(page.locator("#googleClientSecret")).toHaveValue("");
     } finally {
       await updateSsoSettings({
         entraIdEnabled: originalSso.entraIdEnabled,
@@ -168,6 +177,84 @@ test.describe("admin programs & platform screens", () => {
         allowedDomain: originalSso.allowedDomain,
         disableLocalAuth: originalSso.disableLocalAuth,
       });
+      await prisma.appSetting
+        .deleteMany({
+          where: {
+            key: {
+              in: [
+                "sso.entraIdClientSecret",
+                "sso.googleClientSecret",
+                "sso.oidcClientSecret",
+              ],
+            },
+          },
+        })
+        .catch(() => undefined);
+    }
+  });
+
+  test("break-glass URL survives an SSO save and form remount", async ({
+    page,
+  }) => {
+    const originalSso = await getSsoSettings();
+    try {
+      await loginAsAdmin(page);
+      await page.goto("/admin/sign-in");
+      await page.getByRole("button", { name: "Generate URL" }).click();
+      await expect(
+        page.getByRole("button", { name: "Regenerate URL" }),
+      ).toBeVisible();
+      const breakGlassInput = page.getByLabel("Break-glass sign-in URL");
+      await expect(breakGlassInput).toBeVisible();
+      const breakGlassUrl = await breakGlassInput.inputValue();
+      expect(breakGlassUrl).toContain("/login?breakGlass=");
+
+      const ssoForm = page
+        .locator("form")
+        .filter({ has: page.locator('input[name="allowedDomain"]') });
+      await page.locator("#allowedDomain").fill("breakglass-e2e.test");
+      await ssoForm.getByRole("button", { name: "Save", exact: true }).click();
+      await expect(page.getByText("SSO settings saved.").first()).toBeVisible();
+      // The saved settings change the form fingerprint and remount the inner
+      // form; the outer form must keep the generated URL.
+      await expect(page.locator("#allowedDomain")).toHaveValue(
+        "breakglass-e2e.test",
+      );
+      await expect(page.getByLabel("Break-glass sign-in URL")).toHaveValue(
+        breakGlassUrl,
+      );
+      await expect(
+        page.getByRole("button", { name: "Regenerate URL" }),
+      ).toBeVisible();
+    } finally {
+      await updateSsoSettings({
+        entraIdEnabled: originalSso.entraIdEnabled,
+        entraIdClientId: originalSso.entraIdClientId,
+        googleEnabled: originalSso.googleEnabled,
+        googleClientId: originalSso.googleClientId,
+        oidcEnabled: originalSso.oidcEnabled,
+        oidcName: originalSso.oidcName,
+        oidcIssuer: originalSso.oidcIssuer,
+        oidcClientId: originalSso.oidcClientId,
+        autoProvisionRoleId: originalSso.autoProvisionRoleId,
+        allowedDomain: originalSso.allowedDomain,
+        disableLocalAuth: originalSso.disableLocalAuth,
+      });
+      await prisma.appSetting
+        .deleteMany({
+          where: {
+            key: {
+              in: [
+                "sso.entraIdClientSecret",
+                "sso.googleClientSecret",
+                "sso.oidcClientSecret",
+                "sso.breakGlassHash",
+                "sso.breakGlassGrantUntil",
+              ],
+            },
+          },
+        })
+        .catch(() => undefined);
     }
   });
 
@@ -238,6 +325,11 @@ test.describe("admin programs & platform screens", () => {
     await page.goto("/admin/audit");
     await expect(page.getByLabel("Action")).toBeVisible();
     await expect(page.getByLabel("From")).toBeVisible();
+    const csvResponse = await page.request.get("/api/v1/audit?format=csv");
+    expect(csvResponse.status()).toBe(200);
+    const csv = await csvResponse.text();
+    expect(csv).toContain('"Date","User","Action","Entity","ID"');
+    expect(csv).toContain('"Single sign-on"');
     await expect(
       page.getByRole("columnheader", { name: "Details" }),
     ).toBeVisible();

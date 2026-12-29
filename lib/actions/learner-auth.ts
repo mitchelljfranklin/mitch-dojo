@@ -10,6 +10,7 @@ import { getClientIp } from "@/lib/client-ip";
 import { rateLimit } from "@/lib/rate-limit";
 import { getSsoSettings, isLearningEnabled } from "@/lib/settings";
 import { logSystemAudit, AUDIT_ACTIONS } from "@/lib/db/audit";
+import { parseLearnerNext } from "@/lib/learning/next";
 import { LEARNING_LAST_PAGE_COOKIE } from "@/lib/learning/resume";
 import {
   acceptLearnerInvite,
@@ -42,10 +43,7 @@ export type LearnerAuthState =
   { error: string } | { ok: true; message: string } | undefined;
 
 function safeNext(value: FormDataEntryValue | null): string {
-  const next = typeof value === "string" ? value : "";
-  return next.startsWith("/learn") || next.startsWith("/portal")
-    ? next
-    : "/learn";
+  return parseLearnerNext(value) ?? "/learn";
 }
 
 export async function learnerLoginAction(
@@ -91,11 +89,20 @@ export async function learnerSsoSignInAction(
 
   const settings = await getSsoSettings();
   const enabled = [
-    settings.entraIdEnabled && settings.entraIdClientId
+    settings.entraIdEnabled &&
+    settings.entraIdClientId &&
+    settings.entraIdSecretConfigured
       ? "microsoft-entra-id"
       : null,
-    settings.googleEnabled && settings.googleClientId ? "google" : null,
-    settings.oidcEnabled && settings.oidcIssuer && settings.oidcClientId
+    settings.googleEnabled &&
+    settings.googleClientId &&
+    settings.googleSecretConfigured
+      ? "google"
+      : null,
+    settings.oidcEnabled &&
+    settings.oidcIssuer &&
+    settings.oidcClientId &&
+    settings.oidcSecretConfigured
       ? "oidc"
       : null,
   ].filter((id): id is string => id !== null);
@@ -123,13 +130,7 @@ export async function requestLearnerMagicLinkAction(
     return { error: translate("invalidEmail") };
   }
 
-  const nextRaw = formData.get("next");
-  const next =
-    typeof nextRaw === "string" &&
-    (nextRaw.startsWith("/learn") || nextRaw.startsWith("/portal")) &&
-    !nextRaw.startsWith("//")
-      ? nextRaw
-      : undefined;
+  const next = parseLearnerNext(formData.get("next")) ?? undefined;
   const account = await findLearnerAccountByEmail(parsed.data.email);
   if (account && !account.disabled) {
     const token = await createLearnerMagicToken(account.id);
@@ -198,7 +199,7 @@ export async function acceptLearnerInviteAction(
       AUDIT_ACTIONS.ACCEPT_LEARNER_INVITE,
       "LearnerInvite",
       invite.id,
-      { accountId: session.accountId },
+      { accountId: session.accountId, email: invite.email },
     ).catch(() => undefined);
     redirect((await isLearningEnabled()) ? "/learn" : "/portal");
   }
@@ -230,7 +231,7 @@ export async function acceptLearnerInviteAction(
     AUDIT_ACTIONS.ACCEPT_LEARNER_INVITE,
     "LearnerInvite",
     invite.id,
-    { accountId: account.id },
+    { accountId: account.id, email: invite.email },
   ).catch(() => undefined);
 
   const learningEnabled = await isLearningEnabled();
@@ -312,6 +313,7 @@ export async function resetLearnerPasswordAction(
     AUDIT_ACTIONS.RESET_LEARNER_PASSWORD,
     "LearnerAccount",
     account.id,
+    { email: account.email },
   ).catch(() => undefined);
   redirect(
     (await isLearningEnabled())
@@ -363,6 +365,7 @@ export async function changeLearnerPasswordAction(
     AUDIT_ACTIONS.CHANGE_LEARNER_PASSWORD,
     "LearnerAccount",
     account.id,
+    { email: account.email },
   ).catch(() => undefined);
   return { ok: true, message: translate("passwordSaved") };
 }
@@ -375,16 +378,11 @@ export async function learnerSignOutAction(formData?: FormData): Promise<void> {
   });
   await signOut({ redirect: false }).catch(() => undefined);
   const learningEnabled = await isLearningEnabled();
-  const next = formData?.get("next");
-  const safeNext =
-    typeof next === "string" &&
-    (next.startsWith("/learn") || next.startsWith("/portal")) &&
-    !next.startsWith("//")
-      ? next
-      : null;
-  if (safeNext === "/portal/sign-in") {
+  const rawNext = formData?.get("next");
+  if (rawNext === "/portal/sign-in") {
     redirect("/portal/sign-in");
   }
+  const safeNext = parseLearnerNext(rawNext);
   const loginHref =
     !learningEnabled || safeNext?.startsWith("/portal")
       ? "/portal/sign-in"

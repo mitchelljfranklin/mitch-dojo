@@ -3453,9 +3453,9 @@
       "previewDocument": "Aperçu du document",
       "complianceLink": "Conformité",
       "newDocument": "Nouveau document",
-      "deleteDescriptionWithSignatures": "\"{title}\" a {count, plural, one {#signature} other {# signature}}. Sa suppression supprime le document, toutes les versions et chaque signature, et les enregistrements de conformité sont recalculés pour les membres concernés. Désactivez-le plutôt si vous souhaitez uniquement le masquer.",
+      "deleteDescriptionWithSignatures": "\"{title}\" a {count, plural, one {# signature} other {# signature}}. Sa suppression supprime le document, toutes les versions et chaque signature, et les enregistrements de conformité sont recalculés pour les membres concernés. Désactivez-le plutôt si vous souhaitez uniquement le masquer.",
       "enabled": "Activé",
-      "signatureCount": "{count, plural, one {#signature} other {# signature}}",
+      "signatureCount": "{count, plural, one {# signature} other {# signature}}",
       "staleSignatureCount": "{count, plural, one {# doit être re-signé} other {# besoin de re-signer}}"
     },
     "verifications": {
@@ -3869,7 +3869,23 @@
       "showDetails": "Afficher les détails",
       "hideDetails": "Masquer les détails",
       "detailsFor": "Détails pour {user} · {action}",
-      "noDetails": "—"
+      "noDetails": "—",
+      "operational": {
+        "agreementReminders": "Rappels d'accord",
+        "attendanceImport": "Importation de l'historique des présences",
+        "trainerVerification": "Vérification du formateur",
+        "bulkStudentStatus": "{count, plural, one {# étudiant} other {# étudiants}} réglé sur {status}",
+        "bulkStudentDisciplines": "{count, plural, one {# étudiant} other {# étudiants}} — {disciplines}",
+        "disciplinesUpdated": "disciplines mises à jour",
+        "studentStatus": {
+          "TRIAL": "Procès",
+          "ACTIVE": "Actif",
+          "INACTIVE": "Inactif",
+          "ALUMNI": "Anciens élèves"
+        },
+        "bulkEnrollment": "{count, plural, one {# inscription} other {# inscriptions}}",
+        "generatedInvoices": "{count, plural, one {# facture générée} other {# factures générées}}"
+      }
     },
     "signIn": {
       "metaTitle": "[object Object] — Connexion et SSO",
@@ -5508,12 +5524,8 @@
       "title": "Votre progression",
       "classes": "{count, plural, one {# classe} other {# cours}} formés au total.",
       "none": "Pas encore de notes, votre première ceinture vous attend !",
-      "since": "depuis {date}",
       "nextBelt": "{current} → {next}",
       "unranked": "Non classé",
-      "trainings": "{done} de {required} formations",
-      "percent": "{percent}%",
-      "eligible": "Éligible pour {belt}",
       "maxRank": "Plus haut rang atteint",
       "nextGrading": "Classement suivant : {name} · {date}"
     },
@@ -5667,17 +5679,6 @@
       "actionBalance": "Afficher les factures",
       "actionContact": "Mettre à jour les détails"
     },
-    "sectionNav": {
-      "label": "Sections du portail",
-      "nextClass": "Cours suivant",
-      "attention": "A besoin d'attention",
-      "progress": "Progrès",
-      "account": "Factures",
-      "upcoming": "À venir",
-      "documents": "Documents",
-      "details": "Détails",
-      "attendance": "Participation"
-    },
     "record": {
       "title": "Votre dossier",
       "description": "Détails en lecture seule du dojo.",
@@ -5689,6 +5690,21 @@
       "note": "Contactez le dojo pour changer d'identité, de discipline ou de détails médicaux."
     },
     "signInTitle": "Connectez-vous au portail des membres",
-    "signInDescription": "Utilisez l'e-mail et le mot de passe de votre compte membre, ou une option de connexion ci-dessous. Les comptes du personnel se connectent lors de la connexion principale."
+    "signInDescription": "Utilisez l'e-mail et le mot de passe de votre compte membre, ou une option de connexion ci-dessous. Les comptes du personnel se connectent lors de la connexion principale.",
+    "tabs": {
+      "label": "Sections du portail",
+      "overview": "Aperçu",
+      "classes": "Cours",
+      "progress": "Progrès",
+      "billing": "Facturation",
+      "documents": "Documents",
+      "details": "Détails",
+      "attentionCount": "{count, plural, one {# élément nécessite une attention particulière} other {# éléments nécessitent une attention particulière}}",
+      "upcomingCount": "{count, plural, one {# cours à venir} other {# cours à venir}}"
+    },
+    "overview": {
+      "classesAction": "Voir les cours",
+      "billingAction": "Afficher les factures"
+    }
   }
 }

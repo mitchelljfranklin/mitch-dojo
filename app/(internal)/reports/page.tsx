@@ -33,7 +33,7 @@ import { StackedProgressBar } from "@/components/progress-bar";
 import { ScoreStatCard, StatCard } from "@/components/stat-card";
 import { requirePermission } from "@/lib/auth";
 import { PERMISSIONS, hasPermission } from "@/lib/permissions";
-import { parseIdParam } from "@/lib/query-params";
+import { normalizeSearchParams, parseIdParam } from "@/lib/query-params";
 import {
   REPORT_DAY_WINDOWS,
   REPORT_MONTH_WINDOWS,
@@ -70,7 +70,7 @@ export default async function ReportsPage({ searchParams }: ReportsPageProps) {
     user.permissions,
     PERMISSIONS.COMMUNICATIONS_EDIT,
   );
-  const query = await searchParams;
+  const query = normalizeSearchParams(await searchParams);
   const translate = await getTranslations("Reports");
   const translateMemberships = await getTranslations("Memberships");
   const formatter = await getFormatter();

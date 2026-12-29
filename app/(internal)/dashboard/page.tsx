@@ -35,7 +35,7 @@ import {
 import { TableFrame } from "@/components/data-table-shell";
 import { requireUser } from "@/lib/auth";
 import { PERMISSIONS, hasPermission } from "@/lib/permissions";
-import { AUDIT_ACTION_LABELS } from "@/lib/db/audit-types";
+import { getAuditActionLabel, getAuditEntityLabel } from "@/lib/audit-labels";
 import { listAuditLogs } from "@/lib/db/audit";
 import { getFailedEmailCount } from "@/lib/db/email-log";
 import { listUpcomingGradingEvents } from "@/lib/db/gradings";
@@ -378,9 +378,7 @@ export default async function DashboardPage() {
   const stageLabel = (stage: TrialStageValue) =>
     translateTrials(`stages.${stage}`);
   const auditActionLabel = (action: string) =>
-    translateAudit.has(`actions.${action}`)
-      ? translateAudit(`actions.${action}`)
-      : (AUDIT_ACTION_LABELS[action] ?? action);
+    getAuditActionLabel(action, translateAudit);
 
   return (
     <div className="flex flex-col gap-6">
@@ -1173,9 +1171,11 @@ export default async function DashboardPage() {
                               </span>
                             </div>
                             <div className="text-muted-foreground flex flex-wrap gap-x-2 text-xs">
-                              {entry.entityName || entry.entityType ? (
+                              {entry.entityName ||
+                              entry.entityType ||
+                              entry.entityId ? (
                                 <span dir="auto">
-                                  {entry.entityName ?? entry.entityType}
+                                  {getAuditEntityLabel(entry, translateAudit)}
                                 </span>
                               ) : null}
                               <span>{formatDateTime(entry.createdAt)}</span>

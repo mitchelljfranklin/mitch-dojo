@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { learnerMagicSignInAction } from "@/lib/actions/learner-auth";
 import { isLearningEnabled } from "@/lib/settings";
-import { firstQueryParam } from "@/lib/query-params";
+import { firstQueryParam, normalizeSearchParams } from "@/lib/query-params";
 
 import { LearnAuthCard } from "../../learn-auth-card";
 
@@ -29,7 +29,7 @@ type MagicPageProps = {
 export default async function LearnerMagicLinkPage({
   searchParams,
 }: MagicPageProps) {
-  const query = await searchParams;
+  const query = normalizeSearchParams(await searchParams);
   const translate = await getTranslations("Learner.magic");
   const token = firstQueryParam(query.token);
   const next = firstQueryParam(query.next);

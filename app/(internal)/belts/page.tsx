@@ -32,6 +32,7 @@ import {
   listUpcomingGradingEvents,
 } from "@/lib/db/gradings";
 
+import { normalizeSearchParams } from "@/lib/query-params";
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -61,7 +62,7 @@ export default async function BeltsPage({ searchParams }: BeltsPageProps) {
     PERMISSIONS.STUDENTS_VIEW,
   );
   const disciplines = await listDisciplines();
-  const query = await searchParams;
+  const query = normalizeSearchParams(await searchParams);
   const translate = await getTranslations("Belts");
   const translateGradings = await getTranslations("Belts.gradings");
   const formatter = await getFormatter();

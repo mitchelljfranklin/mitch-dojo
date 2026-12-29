@@ -94,7 +94,7 @@ ALLOW_DEMO_SEED_ON_THIS_DB=1 \
   signatures; four incidents covering minor/moderate/serious severities and
   open/closed status.
 - Published learning pages (home, curriculum, rank-locked page with a student
-  grant, Jujitsu material, schedule, draft) and learner accounts.
+  grant, Jujitsu material, schedule, draft) and member accounts.
 - Email log rows (sent/failed), sent campaigns and tagged audit history.
 
 ## Demo logins
@@ -107,9 +107,9 @@ All demo accounts use `DemoPassw0rd!2026`.
 | Staff | `coach@demo.mitch-dojo.test` | Trainer (linked to Marcus Silva) |
 | Staff | `frontdesk@demo.mitch-dojo.test` | Front Desk (Demo) (custom role) |
 | Staff | `viewer@demo.mitch-dojo.test` | Viewer (read-only) |
-| Learning portal (`/learn/login`) | `maya.patel@sakura-demo.test` | Adult student — Blue Karate / Green Jujitsu |
-| Learning portal | `sarah.bennett@sakura-demo.test` | Guardian of Bennett household |
-| Learning portal | `liam.carter@sakura-demo.test` | Adult student — Green Karate |
+| Member portal (`/learn/login` or `/portal/sign-in`) | `maya.patel@sakura-demo.test` | Adult student — Blue Karate / Green Jujitsu |
+| Member portal | `sarah.bennett@sakura-demo.test` | Guardian of Bennett household |
+| Member portal | `liam.carter@sakura-demo.test` | Adult student — Green Karate |
 
 ## Public surfaces
 

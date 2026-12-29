@@ -3869,7 +3869,23 @@
       "showDetails": "显示详情",
       "hideDetails": "隐藏详细信息",
       "detailsFor": "详细信息 {user} · {action}",
-      "noDetails": "—"
+      "noDetails": "—",
+      "operational": {
+        "agreementReminders": "协议提醒",
+        "attendanceImport": "考勤记录导入",
+        "trainerVerification": "培训师验证",
+        "bulkStudentStatus": "{count, plural, one {# 学生} other {# 学生}} 设置为 {status}",
+        "bulkStudentDisciplines": "{count, plural, one {# 学生} other {# 学生}} — {disciplines}",
+        "disciplinesUpdated": "学科更新",
+        "studentStatus": {
+          "TRIAL": "审判",
+          "ACTIVE": "积极的",
+          "INACTIVE": "不活跃",
+          "ALUMNI": "校友"
+        },
+        "bulkEnrollment": "{count, plural, one {# 报名人数} other {# 注册人数}}",
+        "generatedInvoices": "{count, plural, one {# 生成的发票} other {# 生成的发票}}"
+      }
     },
     "signIn": {
       "metaTitle": "[object Object] — 登录与 SSO",
@@ -5508,12 +5524,8 @@
       "title": "你的进步",
       "classes": "{count, plural, one {# 班级} other {# 类}} 总共受训了。",
       "none": "尚未评分——您的第一条腰带正等着您！",
-      "since": "自从 {date}",
       "nextBelt": "{current} → {next}",
       "unranked": "未排名",
-      "trainings": "{done} 的 {required} 培训",
-      "percent": "{percent}%",
-      "eligible": "有资格获得 {belt}",
       "maxRank": "达到最高排名",
       "nextGrading": "下一个分级： {name} · {date}"
     },
@@ -5667,17 +5679,6 @@
       "actionBalance": "查看发票",
       "actionContact": "更新详情"
     },
-    "sectionNav": {
-      "label": "门户部分",
-      "nextClass": "下一堂课",
-      "attention": "需要注意",
-      "progress": "进步",
-      "account": "发票",
-      "upcoming": "即将推出",
-      "documents": "文件",
-      "details": "细节",
-      "attendance": "出席率"
-    },
     "record": {
       "title": "你的记录",
       "description": "来自道场的只读详细信息。",
@@ -5689,6 +5690,21 @@
       "note": "联系道场更改身份、纪律或医疗详细信息。"
     },
     "signInTitle": "登录会员门户",
-    "signInDescription": "使用您的会员帐户电子邮件和密码，或下面的登录选项。员工帐户在主登录处登录。"
+    "signInDescription": "使用您的会员帐户电子邮件和密码，或下面的登录选项。员工帐户在主登录处登录。",
+    "tabs": {
+      "label": "门户部分",
+      "overview": "概述",
+      "classes": "课程",
+      "progress": "进步",
+      "billing": "计费",
+      "documents": "文件",
+      "details": "细节",
+      "attentionCount": "{count, plural, one {# 需要注意的项目} other {# 需要注意的事项}}",
+      "upcomingCount": "{count, plural, one {# 即将上课} other {# 即将到来的课程}}"
+    },
+    "overview": {
+      "classesAction": "查看课程",
+      "billingAction": "查看发票"
+    }
   }
 }

@@ -20,11 +20,7 @@ import {
   requestLearnerMagicLinkAction,
   type LearnerAuthState,
 } from "@/lib/actions/learner-auth";
-
-export type LearnerSsoButton = {
-  id: string;
-  label: string;
-};
+import type { LearnerSsoButton } from "@/lib/learner-sso-buttons";
 
 type LearnerLoginFormProps = {
   next: string;

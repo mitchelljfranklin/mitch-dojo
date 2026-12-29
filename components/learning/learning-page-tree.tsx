@@ -252,33 +252,35 @@ function TreeRows({
                         </SubmitButton>
                       </form>
                     ) : null}
-                    <Button
-                      asChild
-                      size="sm"
-                      variant="ghost"
-                      className="h-7 px-2 text-xs"
-                    >
-                      <Link
-                        href={`/admin/learning?parentId=${page.id}#new-page`}
-                        variant="unstyled"
-                        aria-label={`${translate("addChild")}: ${page.title}`}
-                        onClick={(event) => {
-                          if (
-                            currentParentId === page.id &&
-                            !event.metaKey &&
-                            !event.ctrlKey &&
-                            !event.shiftKey &&
-                            !event.altKey
-                          ) {
-                            event.preventDefault();
-                            focusNewLearningPageForm();
-                          }
-                        }}
+                    {page.kind !== "SCHEDULE" ? (
+                      <Button
+                        asChild
+                        size="sm"
+                        variant="ghost"
+                        className="h-7 px-2 text-xs"
                       >
-                        <Plus className="size-3.5" aria-hidden="true" />
-                        {translate("addChild")}
-                      </Link>
-                    </Button>
+                        <Link
+                          href={`/admin/learning?parentId=${page.id}#new-page`}
+                          variant="unstyled"
+                          aria-label={`${translate("addChild")}: ${page.title}`}
+                          onClick={(event) => {
+                            if (
+                              currentParentId === page.id &&
+                              !event.metaKey &&
+                              !event.ctrlKey &&
+                              !event.shiftKey &&
+                              !event.altKey
+                            ) {
+                              event.preventDefault();
+                              focusNewLearningPageForm();
+                            }
+                          }}
+                        >
+                          <Plus className="size-3.5" aria-hidden="true" />
+                          {translate("addChild")}
+                        </Link>
+                      </Button>
+                    ) : null}
                   </>
                 ) : null}
               </div>

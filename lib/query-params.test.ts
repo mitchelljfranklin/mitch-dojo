@@ -1,11 +1,25 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  normalizeSearchParams,
   parseDateParam,
   parseIdParam,
   parsePageParam,
   parsePageSizeParam,
 } from "@/lib/query-params";
+
+describe("normalizeSearchParams", () => {
+  it("keeps the first value of repeated params and drops missing ones", () => {
+    expect(
+      normalizeSearchParams({
+        q: ["alpha", "beta"],
+        page: "2",
+        empty: undefined,
+        none: [],
+      }),
+    ).toEqual({ q: "alpha", page: "2" });
+  });
+});
 
 describe("parseIdParam", () => {
   it("keeps well-formed ids and trims whitespace", () => {
@@ -19,6 +33,12 @@ describe("parseIdParam", () => {
     expect(parseIdParam("   ")).toBeUndefined();
     expect(parseIdParam("bad id!")).toBeUndefined();
     expect(parseIdParam("a".repeat(65))).toBeUndefined();
+  });
+
+  it("uses the first value when a parameter is repeated", () => {
+    expect(parseIdParam(["cm123", "other"])).toBe("cm123");
+    expect(parseIdParam([""])).toBeUndefined();
+    expect(parseIdParam([])).toBeUndefined();
   });
 });
 
@@ -41,6 +61,11 @@ describe("parsePageParam", () => {
   it("honours a custom fallback", () => {
     expect(parsePageParam("nope", 4)).toBe(4);
   });
+
+  it("uses the first value when a parameter is repeated", () => {
+    expect(parsePageParam(["3", "4"])).toBe(3);
+    expect(parsePageParam(["nope", "3"])).toBe(1);
+  });
 });
 
 describe("parsePageSizeParam", () => {
@@ -60,6 +85,10 @@ describe("parsePageSizeParam", () => {
   it("clamps a request that would pull the whole table", () => {
     expect(parsePageSizeParam("100000", 10)).toBe(100);
     expect(parsePageSizeParam("100000", 10, 25)).toBe(25);
+  });
+
+  it("uses the first value when a parameter is repeated", () => {
+    expect(parsePageSizeParam(["25", "50"], 10)).toBe(25);
   });
 });
 
@@ -89,5 +118,12 @@ describe("parseDateParam", () => {
     expect(parseDateParam("2026-13-01")).toBeNull();
     expect(parseDateParam("2026-02-31")).toBeNull();
     expect(parseDateParam("2026-02-03T10:00")).toBeNull();
+  });
+
+  it("uses the first value when a parameter is repeated", () => {
+    const date = parseDateParam(["2026-02-03", "2026-03-04"]);
+    expect(date?.getFullYear()).toBe(2026);
+    expect(date?.getMonth()).toBe(1);
+    expect(date?.getDate()).toBe(3);
   });
 });

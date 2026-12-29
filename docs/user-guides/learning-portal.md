@@ -1,6 +1,6 @@
 # Learning Portal Access
 
-Learner accounts give students and guardians a durable sign-in for the learning portal, while keeping staff authentication completely separate.
+Member accounts give students and guardians a durable sign-in for the learning portal and member portal, while keeping staff authentication completely separate.
 
 The learning pages and rank-gated menus are covered in [Learning Content & Menus](./learning-content). This guide covers the accounts, invitations and portal access underneath them.
 
@@ -27,7 +27,7 @@ Invites expire after 14 days. A pending invite can be revoked from the student's
 
 Member accounts can also sign in from the standalone member portal sign-in page (`/portal/sign-in`) with the same email/password or SSO credentials; this page stays available when learning content is switched off, and the member portal links to it when a member is signed out. Emailed magic links (`/portal/welcome` for portal links or `/learn/auth/magic` for account links) continue to work regardless of the learning-content switch.
 
-The learner sign-in page (`/learn/login`) shares the centered `LearnAuthCard` shell with invite acceptance, password reset and magic-link sign-in. Its copy points learners to "Use the email address your dojo invited. Staff accounts sign in at the main login." and notes that new learners open the invite link from their dojo email to create a password.
+The learner sign-in page (`/learn/login`) shares the centered `LearnAuthCard` shell with invite acceptance, password reset and magic-link sign-in. Its copy points learners to "Use the email address your dojo invited. Staff accounts sign in at the main login." and notes that new members open the invite link from their dojo email to create a password.
 
 A mode switch chooses between the password form (the default) and **Email me a sign-in link instead**:
 
@@ -37,7 +37,7 @@ A mode switch chooses between the password form (the default) and **Email me a s
 
 The invite acceptance, forgot-password, reset-password and magic-link pages use the same constrained card and consistent success/error callouts.
 
-SSO is invite-only too: an unknown email is never auto-provisioned. Signing in with an IdP only works when the email it reports matches an existing learner account or a pending invite; an identity the IdP explicitly marks as unverified is rejected.
+SSO is invite-only too: an unknown email is never auto-provisioned. Signing in with an IdP only works when the email it reports matches an existing member account or a pending invite; an identity the IdP explicitly marks as unverified is rejected.
 
 ### Your account
 
@@ -62,7 +62,7 @@ The **Member portal accounts** card on a student (or household) record lists lin
 
 ## Member portal
 
-Once signed in, the member portal behaves exactly as before — progress, upcoming classes, invoices, agreements, contact details, and the calendar download. A guardian account can switch between the children in the household with the child selector.
+Once signed in, the member portal uses six URL-backed tabs (**Overview**, **Classes**, **Progress**, **Billing**, **Documents**, **Details**) covering progress, upcoming classes and the calendar download, invoices, agreements and contact details; legacy section anchors redirect to the matching tab. A guardian account can switch between the children in the household with the child selector, keeping the current tab.
 
 The learning portal adds its own schedule page (`/learn/schedule`) once staff publish a **Schedule page** in Admin → Learning: the active child's weekly timetable, the next two weeks of classes, and an `.ics` download. The timetable follows the student's disciplines and locations, so no separate enrollment is needed.
 
@@ -74,18 +74,18 @@ Invitation links and the existing emailed portal links both continue to work, so
 |---|---|
 | `learning:view` | View learning pages, previews and version history; with `students:view`, open the Learners tab and see student emails in the grant picker |
 | `learning:author` | Create and edit draft learning pages and restore draft versions |
-| `learning:manage` | Publish/delete learning pages, restore published versions, disable/delete learner accounts |
+| `learning:manage` | Publish/delete learning pages, restore published versions, disable/delete member accounts |
 | `learning:invite` | Send, copy and revoke member portal invitations (recipient data also requires `students:view`) |
 
 Admin has every permission. Trainers get view and author by default; invitations are an admin responsibility unless a custom role is granted `learning:invite` in **Admin → Users & Roles** (for example, a front-desk role).
 
 ## SSO callback URLs
 
-If you use SSO for learners, register the **learner** callback URLs in each identity provider as well as the staff ones. See [Sign-in & SSO](../configuration/sso) for the exact URLs and provider setup.
+If you use SSO for member accounts, register the **member portal** callback URLs in each identity provider as well as the staff ones. See [Sign-in & SSO](../configuration/sso) for the exact URLs and provider setup.
 
 ## Security notes
 
-- Learner accounts and staff users are separate tables; a learner can never inherit a staff role.
+- Member accounts and staff users are separate tables; a member can never inherit a staff role.
 - Invite, sign-in-link, and password-reset tokens are hashed at rest, single-use, and expire.
 - Sign-in, magic-link requests, invites, and password resets are rate-limited.
 - Learners can only see students linked to their account (or their household). Every portal read and write re-checks that link.

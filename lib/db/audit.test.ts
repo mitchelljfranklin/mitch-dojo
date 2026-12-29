@@ -23,6 +23,9 @@ const mocks = vi.hoisted(() => ({
   enrollment: { findMany: vi.fn() },
   notificationLog: { findMany: vi.fn() },
   discipline: { findMany: vi.fn() },
+  verificationType: { findMany: vi.fn() },
+  gradingEvent: { findMany: vi.fn() },
+  emailCampaign: { findMany: vi.fn() },
 }));
 
 vi.mock("@/lib/prisma", () => ({ prisma: mocks }));
@@ -144,6 +147,24 @@ describe("listAuditLogs entity labels", () => {
         createdAt: new Date("2026-12-29T00:00:00.000Z"),
         user: null,
       },
+      {
+        id: "log-d",
+        action: "UPDATE_STUDENT",
+        entityType: "Household",
+        entityId: "hh-created",
+        meta: { created: "Created Family" },
+        createdAt: new Date("2026-12-29T00:00:00.000Z"),
+        user: null,
+      },
+      {
+        id: "log-e",
+        action: "UPDATE_STUDENT",
+        entityType: "Household",
+        entityId: "hh-updated",
+        meta: { updated: "Updated Family" },
+        createdAt: new Date("2026-12-29T00:00:00.000Z"),
+        user: null,
+      },
     ]);
     const result = await listAuditLogs();
     expect(result.entries.map((entry) => [entry.id, entry.entityName])).toEqual(
@@ -151,6 +172,8 @@ describe("listAuditLogs entity labels", () => {
         ["log-a", "gone@example.test"],
         ["log-b", "Deleted Family"],
         ["log-c", null],
+        ["log-d", "Created Family"],
+        ["log-e", "Updated Family"],
       ],
     );
   });
@@ -218,6 +241,245 @@ describe("listAuditLogs entity labels", () => {
     ]);
   });
 
+  it("resolves legacy name/number identifiers and previously unhandled record types", async () => {
+    mocks.auditLog.findMany.mockResolvedValue([
+      {
+        id: "log-discipline-name",
+        action: "CREATE_DISCIPLINE",
+        entityType: "Discipline",
+        entityId: "Karate",
+        meta: null,
+        createdAt: new Date("2026-12-29T00:00:00.000Z"),
+        user: null,
+      },
+      {
+        id: "log-plan-name",
+        action: "CREATE_MEMBERSHIP_PLAN",
+        entityType: "MembershipPlan",
+        entityId: "Monthly",
+        meta: null,
+        createdAt: new Date("2026-12-29T00:00:00.000Z"),
+        user: null,
+      },
+      {
+        id: "log-invoice-number",
+        action: "CREATE_INVOICE",
+        entityType: "Invoice",
+        entityId: "#9045",
+        meta: null,
+        createdAt: new Date("2026-12-29T00:00:00.000Z"),
+        user: null,
+      },
+      {
+        id: "log-enrollment-plan",
+        action: "CREATE_ENROLLMENT",
+        entityType: "Enrollment",
+        entityId: "plan-1",
+        meta: null,
+        createdAt: new Date("2026-12-29T00:00:00.000Z"),
+        user: null,
+      },
+      {
+        id: "log-campaign",
+        action: "CREATE_CAMPAIGN",
+        entityType: "EmailCampaign",
+        entityId: "camp-1",
+        meta: null,
+        createdAt: new Date("2026-12-29T00:00:00.000Z"),
+        user: null,
+      },
+      {
+        id: "log-grading",
+        action: "UPDATE_GRADING_EVENT",
+        entityType: "GradingEvent",
+        entityId: "grading-1",
+        meta: null,
+        createdAt: new Date("2026-12-29T00:00:00.000Z"),
+        user: null,
+      },
+      {
+        id: "log-verification",
+        action: "UPDATE_VERIFICATION_TYPE",
+        entityType: "VerificationType",
+        entityId: "verify-1",
+        meta: null,
+        createdAt: new Date("2026-12-29T00:00:00.000Z"),
+        user: null,
+      },
+    ]);
+    mocks.discipline.findMany.mockResolvedValue([{ id: "d1", name: "Karate" }]);
+    mocks.membershipPlan.findMany.mockResolvedValue([
+      { id: "plan-1", name: "Monthly" },
+    ]);
+    mocks.invoice.findMany.mockResolvedValue([
+      { id: "invoice-1", number: 9045 },
+    ]);
+    mocks.enrollment.findMany.mockResolvedValue([
+      {
+        id: "enr-1",
+        studentId: "student-1",
+        planId: "plan-1",
+        student: { firstName: "Maya", lastName: "Patel" },
+        plan: { name: "Monthly" },
+      },
+    ]);
+    mocks.emailCampaign.findMany.mockResolvedValue([
+      { id: "camp-1", subject: "Spring news" },
+    ]);
+    mocks.gradingEvent.findMany.mockResolvedValue([
+      { id: "grading-1", name: "Winter grading" },
+    ]);
+    mocks.verificationType.findMany.mockResolvedValue([
+      { id: "verify-1", name: "First aid" },
+    ]);
+
+    const result = await listAuditLogs();
+    expect(
+      result.entries.map((entry) => [
+        entry.id,
+        entry.entityName,
+        entry.entityExists,
+      ]),
+    ).toEqual([
+      ["log-discipline-name", "Karate", true],
+      ["log-plan-name", "Monthly", true],
+      ["log-invoice-number", "Invoice #9045", true],
+      ["log-enrollment-plan", "Monthly", true],
+      ["log-campaign", "Spring news", true],
+      ["log-grading", "Winter grading", true],
+      ["log-verification", "First aid", true],
+    ]);
+  });
+
+  it("resolves legacy promotion rows through their metadata student snapshot", async () => {
+    mocks.auditLog.findMany.mockResolvedValue([
+      {
+        id: "log-legacy-promotion",
+        action: "RECORD_PROMOTION",
+        entityType: "StudentBelt",
+        entityId: "belt-entry-1",
+        meta: { studentId: "student-1" },
+        createdAt: new Date("2026-12-29T00:00:00.000Z"),
+        user: null,
+      },
+    ]);
+    mocks.studentBelt.findMany.mockImplementation(
+      async (args: { where?: { OR?: unknown } }) =>
+        args.where?.OR
+          ? [
+              {
+                studentId: "student-1",
+                beltRangeEntryId: "belt-entry-1",
+                beltName: "Yellow",
+                student: { firstName: "Maya", lastName: "Patel" },
+              },
+            ]
+          : [],
+    );
+    const result = await listAuditLogs();
+    expect(result.entries[0]).toMatchObject({
+      entityName: "Maya Patel — Yellow",
+      entityExists: true,
+    });
+  });
+
+  it("resolves legacy user email entity ids to the user's name", async () => {
+    mocks.auditLog.findMany.mockResolvedValue([
+      {
+        id: "log-legacy-user",
+        action: "CREATE_USER",
+        entityType: "User",
+        entityId: "Legacy@Example.Test",
+        meta: null,
+        createdAt: new Date("2026-12-29T00:00:00.000Z"),
+        user: null,
+      },
+    ]);
+    mocks.user.findMany.mockResolvedValue([
+      { id: "user-1", name: "Legacy Staff", email: "legacy@example.test" },
+    ]);
+    const result = await listAuditLogs();
+    expect(result.entries[0]).toMatchObject({
+      entityName: "Legacy Staff",
+      entityExists: true,
+    });
+  });
+
+  it("matches legacy user email ids against mixed-case stored emails", async () => {
+    mocks.auditLog.findMany.mockResolvedValue([
+      {
+        id: "log-mixed-case-user",
+        action: "CREATE_USER",
+        entityType: "User",
+        entityId: "John.Doe@Example.com",
+        meta: null,
+        createdAt: new Date("2026-12-29T00:00:00.000Z"),
+        user: null,
+      },
+    ]);
+    const storedUser = {
+      id: "user-2",
+      name: "Mixed Case Staff",
+      email: "John.Doe@Example.com",
+    };
+    mocks.user.findMany.mockImplementation(
+      async (args: {
+        where?: {
+          OR?: {
+            id?: { in?: string[] };
+            email?: { equals?: string; mode?: string };
+          }[];
+        };
+      }) => {
+        const clauses = args.where?.OR ?? [];
+        const matched = clauses.some((clause) => {
+          if (clause.id?.in?.includes(storedUser.id)) return true;
+          if (!clause.email || typeof clause.email.equals !== "string") {
+            return false;
+          }
+          return clause.email.mode === "insensitive"
+            ? clause.email.equals.toLowerCase() ===
+                storedUser.email.toLowerCase()
+            : clause.email.equals === storedUser.email;
+        });
+        return matched ? [storedUser] : [];
+      },
+    );
+    const result = await listAuditLogs();
+    expect(result.entries[0]).toMatchObject({
+      entityName: "Mixed Case Staff",
+      entityExists: true,
+    });
+  });
+
+  it("falls back to snapshots for user and trainer entries", async () => {
+    mocks.auditLog.findMany.mockResolvedValue([
+      {
+        id: "log-user",
+        action: "CREATE_USER",
+        entityType: "User",
+        entityId: "gone-user",
+        meta: { name: "Former Staff", email: "staff@example.test" },
+        createdAt: new Date("2026-12-29T00:00:00.000Z"),
+        user: null,
+      },
+      {
+        id: "log-trainer",
+        action: "DELETE_VERIFICATION",
+        entityType: "Trainer",
+        entityId: null,
+        meta: { trainerName: "Sensei One" },
+        createdAt: new Date("2026-12-29T00:00:00.000Z"),
+        user: null,
+      },
+    ]);
+    const result = await listAuditLogs();
+    expect(result.entries.map((entry) => entry.entityName)).toEqual([
+      "Former Staff",
+      "Sensei One",
+    ]);
+  });
+
   it("applies the same entity labels to exported audit rows", async () => {
     mocks.auditLog.findMany.mockResolvedValue([
       {
@@ -238,5 +500,107 @@ describe("listAuditLogs entity labels", () => {
       entityName: "Export Page",
       entityExists: true,
     });
+  });
+
+  it("resolves legacy belt names only when one discipline matches", async () => {
+    mocks.auditLog.findMany.mockResolvedValue([
+      {
+        id: "log-ambiguous-belt",
+        action: "UPDATE_BELT_RANGE",
+        entityType: "BeltRangeEntry",
+        entityId: "Yellow",
+        meta: null,
+        createdAt: new Date("2026-12-29T00:00:00.000Z"),
+        user: null,
+      },
+      {
+        id: "log-meta-belt",
+        action: "UPDATE_BELT_RANGE",
+        entityType: "BeltRangeEntry",
+        entityId: "White",
+        meta: { disciplineId: "d-jujitsu" },
+        createdAt: new Date("2026-12-29T00:00:00.000Z"),
+        user: null,
+      },
+      {
+        id: "log-deleted-discipline-belt",
+        action: "UPDATE_BELT_RANGE",
+        entityType: "BeltRangeEntry",
+        entityId: "Blue",
+        meta: { disciplineId: "d-jujitsu" },
+        createdAt: new Date("2026-12-29T00:00:00.000Z"),
+        user: null,
+      },
+      {
+        id: "log-snapshot-belt",
+        action: "DELETE_BELT_LEVEL",
+        entityType: "BeltRangeEntry",
+        entityId: "old-belt-id",
+        meta: { name: "Blue", disciplineId: "d-karate" },
+        createdAt: new Date("2026-12-29T00:00:00.000Z"),
+        user: null,
+      },
+      {
+        id: "log-unique-belt",
+        action: "UPDATE_BELT_RANGE",
+        entityType: "BeltRangeEntry",
+        entityId: "Green",
+        meta: null,
+        createdAt: new Date("2026-12-29T00:00:00.000Z"),
+        user: null,
+      },
+    ]);
+    mocks.beltRangeEntry.findMany.mockResolvedValue([
+      {
+        id: "b1",
+        name: "Yellow",
+        disciplineId: "d-karate",
+        discipline: { name: "Karate" },
+      },
+      {
+        id: "b2",
+        name: "Yellow",
+        disciplineId: "d-jujitsu",
+        discipline: { name: "Jujitsu" },
+      },
+      {
+        id: "b3",
+        name: "White",
+        disciplineId: "d-karate",
+        discipline: { name: "Karate" },
+      },
+      {
+        id: "b4",
+        name: "White",
+        disciplineId: "d-jujitsu",
+        discipline: { name: "Jujitsu" },
+      },
+      {
+        id: "b5",
+        name: "Green",
+        disciplineId: "d-karate",
+        discipline: { name: "Karate" },
+      },
+      {
+        id: "b6",
+        name: "Blue",
+        disciplineId: "d-karate",
+        discipline: { name: "Karate" },
+      },
+    ]);
+    const result = await listAuditLogs();
+    expect(
+      result.entries.map((entry) => [
+        entry.id,
+        entry.entityName,
+        entry.entityExists,
+      ]),
+    ).toEqual([
+      ["log-ambiguous-belt", null, false],
+      ["log-meta-belt", "White (Jujitsu)", true],
+      ["log-deleted-discipline-belt", null, false],
+      ["log-snapshot-belt", "Blue (Karate)", true],
+      ["log-unique-belt", "Green (Karate)", true],
+    ]);
   });
 });

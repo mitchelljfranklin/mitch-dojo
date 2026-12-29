@@ -40,6 +40,7 @@ import { countOverdueDays } from "@/lib/db/membership-metrics";
 import { getMembershipsSettings } from "@/lib/settings";
 import { cn } from "@/lib/utils";
 
+import { normalizeSearchParams } from "@/lib/query-params";
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -85,7 +86,7 @@ export default async function InvoiceDetailPage({
     });
 
   const { invoiceId } = await params;
-  const query = await searchParams;
+  const query = normalizeSearchParams(await searchParams);
   const invoice = await getInvoiceDetail(invoiceId);
   if (!invoice) {
     notFound();

@@ -13,8 +13,9 @@ import { Button } from "@/components/ui/button";
 import { learnerSignOutAction } from "@/lib/actions/learner-auth";
 import { getLearnerSession } from "@/lib/learner-auth";
 import { getLearnerSsoButtons } from "@/lib/learner-sso-buttons";
+import { parseLearnerNext } from "@/lib/learning/next";
 import { getPortalAccess } from "@/lib/portal-access";
-import { firstQueryParam } from "@/lib/query-params";
+import { firstQueryParam, normalizeSearchParams } from "@/lib/query-params";
 
 export const dynamic = "force-dynamic";
 
@@ -33,14 +34,9 @@ type PortalSignInPageProps = {
 export default async function PortalSignInPage({
   searchParams,
 }: PortalSignInPageProps) {
-  const query = await searchParams;
+  const query = normalizeSearchParams(await searchParams);
   const rawNext = firstQueryParam(query.next);
-  const next =
-    (rawNext.startsWith("/learn") || rawNext.startsWith("/portal")) &&
-    !rawNext.startsWith("//") &&
-    !rawNext.startsWith("/portal/sign-in")
-      ? rawNext
-      : "/portal";
+  const next = parseLearnerNext(rawNext) ?? "/portal";
   const session = await getLearnerSession();
   let sessionWithoutAccess = false;
   if (session) {

@@ -35,13 +35,13 @@ principles:
 | 7 | **Communication**: scheduler-driven reminders (class / payment / birthday / trial follow-up / agreement / verification expiry) with editable templates and toggles in Admin, bulk campaigns with saved drafts, student→guardian recipient fallback, once-per-period dedup via NotificationLog | Done |
 | 8 | **Analytics**: dedicated page — overview counters, weekly attendance trend with location filter, monthly recorded-revenue chart, at-risk retention list, members per location. Invoices may carry an optional location for per-location revenue; recurring invoices stay school-wide and count only towards "All locations" | Done |
 | 9 | **Trials & leads**: dedicated trial pipeline (New → Contacted → First class → Converted/Lost) with stage actions and conversion stats; open public `/book` page (rate-limited, honeypot) that creates a TRIAL student with a chosen class; scheduler trial follow-up emails with editable template | Done |
-| 10 | **Member portal**: staff-emailed magic links (hashed tokens, 30-day expiry, student → guardian fallback); read-only `/portal` — progress + belts, upcoming classes, recent attendance, invoices/balance; expired-token cron pruning | Done |
+| 10 | **Member portal**: staff-emailed magic links (hashed tokens, 30-day expiry, student → guardian fallback) and standalone member-account sign-in at `/portal/sign-in`; `/portal` uses six URL-backed tabs (Overview, Classes, Progress, Billing, Documents, Details) for progress/belts, upcoming classes, recent attendance, invoices/balance, digital agreement signing and self-service contact details; expired-token cron pruning | Done |
 | 11 | **White-label**: organization name across public/member surfaces, login, staff UI, PDFs, and email tokens; light/dark logos with an email logo choice; runtime primary/secondary colours, radius, content width, and booking copy in Admin → Appearance; email From identity under Admin → Email | Done |
 | 11b | **Student address details**: structured address (line/city/postcode) on the student record, form, detail view, and CSV import/export; saving an edit returns to the student's display page with a flash toast | Done |
 | — | **Admin area**: sidebar regrouping (Overview/Operations/People/Management) and the settings area restructured into 20 sections across 7 groups (Workspace, Storage, Programs, Email, Locations, Access & security, Platform) at `/admin/*` with a `/settings` compatibility shim | Done |
 | 11c | **SSO + break glass** (ported from mitch-risk): Microsoft Entra ID / Google / generic OIDC sign-in with DB-backed encrypted client secrets, email-match linking, JIT provisioning with a default role, allowed-domain restriction, SSO-only mode with anti-lock-out, and single-use break-glass URLs (24h, bcrypt-hashed, rate-limited) | Done |
 | 11d | **Compliance**: permission-gated health & medical PHI, school-managed versioned agreements (add/rename/disable/delete, versioned from v0), Markdown-rendered printable agreement PDF (signed downloads reproduce the signed version), member-portal digital signing (confirm + typed name) and staff-recorded paper fallback | Done |
-| 11e | **Learning portal**: invite-only learner accounts (password, SSO, magic-link sign-in), student and guardian/household links, a separate learner Auth.js session, portal access for accounts and legacy links, `learning:*` permissions and invitations from student/household records; a managed page tree/menu with draft/publish, Markdown images, unlisted YouTube video (page-level or inline), per-student access grants, unused-image cleanup and menu-health checks, and any-of discipline/rank gating (locked links + hidden pages); a derived class schedule page (weekly timetable, upcoming sessions, `.ics` download) filtered by the learner's disciplines and locations | Done |
+| 11e | **Learning portal**: invite-only member accounts (password, SSO, magic-link sign-in), student and guardian/household links, a separate learner Auth.js session, portal access for accounts and legacy links, standalone `/portal/sign-in`, a General settings switch that disables curriculum content while preserving member accounts/portal access, `learning:*` permissions and invitations from student/household records; a managed page tree/menu (maximum four levels) with draft/publish, Markdown images, unlisted YouTube video (page-level or inline), per-student access grants, unused-image cleanup and menu-health checks, and any-of discipline/rank gating (locked links + hidden pages); a derived class schedule page (weekly timetable, upcoming sessions, `.ics` download) filtered by the learner's disciplines and locations | Done |
 | 12 | Stripe/SEPA/PayPal gateways, REST API + Swagger | Planned |
 
 Out of scope (explicitly): SMS/WhatsApp marketing, funnel/landing-page
@@ -219,7 +219,8 @@ pending invite, and never auto-provisions unknown emails. Magic-link (15 min)
 and password-reset (60 min) tokens are hashed at rest and consumed atomically.
 Disabling an account is re-checked on every request.
 
-The learning page tree is the menu. Each `LearningPage` is a group heading, a
+The learning page tree is the menu and is capped at four levels
+(`LEARNING_MAX_TREE_DEPTH`). Each `LearningPage` is a group heading, a
 content page (flat `/learn/<slug>`) or the single system schedule page
 (`/learn/schedule`). Rules are any-of `(discipline, minimum belt)` pairs and
 inherit down the tree: a page with no rules is open to every signed-in learner;
@@ -259,7 +260,11 @@ shown alongside the student list. Account links and household links are
 deduplicated per student. The learner surfaces share `LearnerHeader` for
 branding, language selection and navigation between the Learning portal,
 Member portal and Your account, with active-surface indication and Sign out;
-their content shells are fixed at `max-w-6xl` (learning), `max-w-5xl`
+the Learning portal link is hidden while learning content is disabled in
+General. Member accounts can sign in independently at `/portal/sign-in`
+(email/password, SSO or magic link), and disabling learning content preserves
+all curriculum rows while blocking `/admin/learning/*`, `/learn` content and
+learning APIs. Content shells are fixed at `max-w-6xl` (learning), `max-w-5xl`
 (member portal) and `max-w-4xl` (account).
 
 ### Belt eligibility (cumulative, per discipline)

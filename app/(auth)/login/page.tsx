@@ -26,6 +26,7 @@ import {
 import { LoginForm } from "./login-form";
 import { SsoButtons, type SsoButton } from "./sso-buttons";
 
+import { normalizeSearchParams } from "@/lib/query-params";
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -114,7 +115,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
     redirect("/dashboard");
   }
 
-  const query = await searchParams;
+  const query = normalizeSearchParams(await searchParams);
   const ssoSettings = await getSsoSettings();
   const ssoButtons = await enabledSsoButtons();
   const translate = await getTranslations("Auth.login");

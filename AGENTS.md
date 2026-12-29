@@ -47,8 +47,9 @@ plan without asking.
   enrollment import), Invoices (list, detail, payments), Trials (pipeline,
   conversion), Trainers (roster, verifications), Compliance (outstanding
   agreements), Incidents (accident book, reports), the Learning portal
-  (learner auth/invite/account screens, menu, pages, schedule, and learning
-  content admin), Analytics (overview, charts), Reports (attendance,
+  (member auth/invite/account screens, menu, pages, schedule, and learning
+  content admin; the curriculum can be disabled in General while member portal
+  accounts, invitations, magic links and `/portal/sign-in` keep working), Analytics (overview, charts), Reports (attendance,
   celebrations, revenue), Profile (account, password), and Admin (General,
   Appearance, Storage, Locations, Users, Roles, Memberships settings,
   Communication, Documents, Verifications, Email/SMTP, Templates, Campaigns,
@@ -95,7 +96,7 @@ app/                 # Next.js App Router
                      #   forgot/reset password
   book/              # public trial-booking page (for-yourself or child)
   checkin/[token]/   # public QR check-in (kiosk mode)
-  portal/            # read-only member portal + document signing
+  portal/            # tabbed member portal + document signing, self-service details
   learn/             # learner auth: sign-in, invite accept, magic link,
                      #   password reset, account (separate Auth.js session);
                      #   (content) route group: rank-gated pages and menu,
@@ -138,7 +139,7 @@ prisma/              # schema.prisma, migrations/ (canonical DDL), seed.ts,
 scripts/             # migrate-pglite.mjs, pglite-guard|safety|probe.mjs,
                      #   docker-entrypoint.sh, prepare-standalone.mjs,
                      #   bump-version.mjs, docs-sweep-admin.mjs
-e2e/                 # Playwright specs (chromium suite + sso-serial project)
+e2e/                 # Playwright specs (chromium + settings-serial + sso-serial projects)
 docs/                # VitePress user documentation site
 mockups/             # UI review hub: 4 baseline HTML views + collated screen
                      #   audit + improvements/ (72-screen round-two hub)
@@ -161,7 +162,8 @@ proxy.ts             # Next.js 16 proxy (CSP nonce + security headers)
 - `npm run test:e2e` — Playwright against the built app (`reuseExistingServer`
   off — kill anything on :3000). Needs a fresh `npm run build` and
   `DATABASE_URL` pointing at a `*test*` database (specs mutate/reset it). The
-  `sso-serial` project runs after the main chromium suite.
+  main chromium suite runs first, then `settings-serial` runs the global-setting
+  specs one file at a time, then `sso-serial` runs afterwards.
 - `npm run db:generate` — regenerate the Prisma client. Required after editing
   `prisma/schema.prisma`; the client is generated to `prisma/generated/`
   (gitignored) and `typecheck`/`build` fail if it is stale.

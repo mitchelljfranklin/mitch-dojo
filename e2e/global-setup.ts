@@ -11,9 +11,11 @@ import { regenerateCheckinToken } from "@/lib/db/checkin";
 import {
   getOperationsSettings,
   updateOperationsSettings,
-  getAppearanceSettings,
   updateAppearanceSettings,
+  getOrganizationSettings,
+  updateOrganizationSettings,
 } from "@/lib/settings";
+import { appearanceSettingsSchema } from "@/lib/settings/schema";
 
 const RATE_LIMIT_FILE = "e2e/.ratelimit-original";
 const CHECKIN_TOKEN_FILE = "e2e/.checkin-token";
@@ -48,13 +50,36 @@ export default async function globalSetup() {
   );
   await updateOperationsSettings({ loginRateLimitPerMin: 1000 });
 
-  // The white-label spec may fail mid-run and leave a custom headline —
-  // restore the default so the booking-page assertions stay deterministic.
-  const appearance = await getAppearanceSettings();
-  await updateAppearanceSettings({
-    ...appearance,
-    bookingHeadline: "Book a free trial class",
+  // A killed/mid-run failure can leave appearance, SSO, communication,
+  // email-template or agreement-document state behind; reset those to the
+  // seeded defaults so every run is deterministic.
+  await updateAppearanceSettings(appearanceSettingsSchema.parse({}));
+  await prisma.appSetting.deleteMany({
+    where: {
+      OR: [
+        { category: "sso" },
+        { key: { startsWith: "sso." } },
+        { category: "communications" },
+        { key: { startsWith: "communications." } },
+        { category: "email.template" },
+        { key: { startsWith: "email.template." } },
+      ],
+    },
   });
+  await prisma.agreementDocument.deleteMany({
+    where: { title: { startsWith: "Safety E2E " } },
+  });
+
+  // The learning-toggle spec may be killed before its finally restores the
+  // switch; start every run with learning content enabled so chromium and
+  // settings-serial specs are deterministic.
+  const organization = await getOrganizationSettings();
+  if (!organization.learningEnabled) {
+    await updateOrganizationSettings({
+      ...organization,
+      learningEnabled: true,
+    });
+  }
 
   await ensureSystemRoles();
 

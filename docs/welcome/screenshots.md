@@ -6,7 +6,7 @@ A visual tour of Mitch‑Dojo, captured from a running instance in light theme.
 
 ### Dashboard
 
-![Dashboard with overdue payments and failed-email chip](../screenshots/dashboard.png)
+![Dashboard with key stats, today's classes, quick actions and attendance health](../screenshots/dashboard.png)
 
 ### Analytics
 
@@ -20,7 +20,7 @@ A visual tour of Mitch‑Dojo, captured from a running instance in light theme.
 
 ### Student record
 
-![Student record with belts, attendance, invoices, and documents](../screenshots/student-detail.png)
+![Student record with medical alert, profile, recent attendance and membership invoices](../screenshots/student-detail.png)
 
 ### Weekly timetable
 
@@ -34,35 +34,35 @@ A visual tour of Mitch‑Dojo, captured from a running instance in light theme.
 
 ### Attendance sheet
 
-![Session attendance sheet](../screenshots/attendance-sheet.png)
+![Session attendance sheet with roster, marking controls and attendance health](../screenshots/attendance-sheet.png)
 
 ### Belt ladder
 
-![Belt ladder and progression page](../screenshots/belts.png)
+![Belts and gradings overview with belt ladders, eligibility and upcoming grading](../screenshots/belts.png)
 
 ## Memberships & trials
 
 ### Memberships
 
-![Membership plans](../screenshots/memberships.png)
+![Membership plans with recurring revenue, active members and outstanding balances](../screenshots/memberships.png)
 
 ### Trial pipeline
 
-![Trial pipeline](../screenshots/trials.png)
+![Trial pipeline with follow-up due, stage tabs and conversion stats](../screenshots/trials.png)
 
 ### Public booking page
 
-![Public trial-booking page](../screenshots/booking.png)
+![Public trial-booking page with class selection and remaining trial spots](../screenshots/booking.png)
 
 ## Portal & admin
 
 ### Member portal
 
-![Read-only member portal with documents and consent](../screenshots/portal.png)
+![Member portal Overview tab for a household with child switcher, URL-backed tabs, next class, needs-attention checklist, progress and account summary](../screenshots/portal.png)
 
 ### Admin general
 
-![Admin General page](../screenshots/admin.png)
+![Admin General settings page with organization details and booking preview](../screenshots/admin.png)
 
 ### Appearance & branding
 

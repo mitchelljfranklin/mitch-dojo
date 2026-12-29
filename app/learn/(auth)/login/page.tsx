@@ -5,8 +5,9 @@ import { getTranslations } from "next-intl/server";
 import { InfoCallout } from "@/components/info-callout";
 import { getLearnerSession } from "@/lib/learner-auth";
 import { getLearnerSsoButtons } from "@/lib/learner-sso-buttons";
+import { parseLearnerNext } from "@/lib/learning/next";
 import { isLearningEnabled } from "@/lib/settings";
-import { firstQueryParam } from "@/lib/query-params";
+import { firstQueryParam, normalizeSearchParams } from "@/lib/query-params";
 
 import { LearnAuthCard } from "../learn-auth-card";
 import { LearnerLoginForm } from "./login-form";
@@ -29,16 +30,15 @@ export default async function LearnerLoginPage({
   searchParams,
 }: LoginPageProps) {
   const session = await getLearnerSession();
-  const query = await searchParams;
+  const query = normalizeSearchParams(await searchParams);
   const rawNext = firstQueryParam(query.next);
-  const next =
-    (rawNext.startsWith("/learn") || rawNext.startsWith("/portal")) &&
-    !rawNext.startsWith("//")
-      ? rawNext
-      : "";
+  const next = parseLearnerNext(rawNext) ?? "";
 
   const learningEnabled = await isLearningEnabled();
   if (!learningEnabled) {
+    if (session) {
+      redirect("/portal");
+    }
     const params = new URLSearchParams();
     for (const [key, value] of Object.entries(query)) {
       const first = firstQueryParam(value);

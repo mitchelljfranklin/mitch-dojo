@@ -21,7 +21,7 @@ import { FilterBar, FilterField } from "@/components/filter-bar";
 import { SectionCard } from "@/components/section-card";
 import { requirePermission } from "@/lib/auth";
 import { PERMISSIONS, hasPermission } from "@/lib/permissions";
-import { parseIdParam } from "@/lib/query-params";
+import { normalizeSearchParams, parseIdParam } from "@/lib/query-params";
 import {
   calendarDateUtcStart,
   localCalendarDateIso,
@@ -81,7 +81,7 @@ export default async function SchedulePage({
     user.permissions,
     PERMISSIONS.ATTENDANCE_VIEW,
   );
-  const query = await searchParams;
+  const query = normalizeSearchParams(await searchParams);
   const translate = await getTranslations("Classes.schedule");
   const translateClasses = await getTranslations("Classes");
   const formatter = await getFormatter();

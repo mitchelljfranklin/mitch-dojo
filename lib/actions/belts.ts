@@ -62,8 +62,9 @@ export async function createDisciplineAction(
     return { error: translate("errors.disciplineName") };
   }
 
+  let discipline: Awaited<ReturnType<typeof createDiscipline>>;
   try {
-    await createDiscipline(name);
+    discipline = await createDiscipline(name);
   } catch (error: unknown) {
     if (isUniqueNameError(error)) {
       return { error: translate("errors.disciplineDuplicate") };
@@ -77,7 +78,8 @@ export async function createDisciplineAction(
       user.id,
       AUDIT_ACTIONS.CREATE_DISCIPLINE,
       "Discipline",
-      name,
+      discipline.id,
+      { name: discipline.name ?? name },
     );
   }
   return { ok: true, message: translate("created") };
@@ -87,6 +89,10 @@ export async function deleteDisciplineAction(formData: FormData) {
   await requirePermission(PERMISSIONS.BELTS_EDIT);
   const translate = await getTranslations("Belts");
   const disciplineId = getField(formData, "disciplineId");
+  const discipline = await prisma.discipline.findUnique({
+    where: { id: disciplineId },
+    select: { name: true },
+  });
 
   try {
     await deleteDiscipline(disciplineId);
@@ -121,6 +127,7 @@ export async function deleteDisciplineAction(formData: FormData) {
       AUDIT_ACTIONS.DELETE_DISCIPLINE,
       "Discipline",
       disciplineId,
+      discipline?.name ? { name: discipline.name } : undefined,
     );
   }
   revalidatePath("/belts");
@@ -151,8 +158,9 @@ export async function createBeltLevelAction(
     return { error: translate("errors.beltInvalid") };
   }
 
+  let beltLevel: Awaited<ReturnType<typeof createBeltRangeEntry>>;
   try {
-    await createBeltRangeEntry(disciplineId, parsed.data);
+    beltLevel = await createBeltRangeEntry(disciplineId, parsed.data);
   } catch (error: unknown) {
     if (isUniqueNameError(error)) {
       return { error: translate("errors.beltDuplicate") };
@@ -166,8 +174,8 @@ export async function createBeltLevelAction(
       user.id,
       AUDIT_ACTIONS.CREATE_BELT_LEVEL,
       "BeltRangeEntry",
-      parsed.data.name,
-      { disciplineId },
+      beltLevel.id,
+      { disciplineId, name: beltLevel.name ?? parsed.data.name },
     );
   }
   return { ok: true, message: translate("beltAdded") };
@@ -187,6 +195,11 @@ export async function updateBeltLevelAction(
     return { error: translate("errors.beltInvalid") };
   }
 
+  const existingBelt = await prisma.beltRangeEntry.findUnique({
+    where: { id: beltLevelId },
+    select: { name: true, disciplineId: true },
+  });
+
   try {
     await updateBeltRangeEntry(beltLevelId, parsed.data);
   } catch (error: unknown) {
@@ -203,6 +216,15 @@ export async function updateBeltLevelAction(
       AUDIT_ACTIONS.UPDATE_BELT_LEVEL,
       "BeltRangeEntry",
       beltLevelId,
+      {
+        name: parsed.data.name,
+        ...(existingBelt?.disciplineId
+          ? { disciplineId: existingBelt.disciplineId }
+          : {}),
+        ...(existingBelt?.name && existingBelt.name !== parsed.data.name
+          ? { previousName: existingBelt.name }
+          : {}),
+      },
     );
   }
   return { ok: true, message: translate("beltUpdated") };
@@ -213,6 +235,10 @@ export async function deleteBeltLevelAction(formData: FormData) {
   const translate = await getTranslations("Belts");
   const beltLevelId = getField(formData, "beltLevelId");
   const disciplineId = getField(formData, "disciplineId");
+  const existingBelt = await prisma.beltRangeEntry.findUnique({
+    where: { id: beltLevelId },
+    select: { name: true, disciplineId: true },
+  });
 
   try {
     await deleteBeltRangeEntry(beltLevelId);
@@ -247,6 +273,12 @@ export async function deleteBeltLevelAction(formData: FormData) {
       AUDIT_ACTIONS.DELETE_BELT_LEVEL,
       "BeltRangeEntry",
       beltLevelId,
+      existingBelt
+        ? {
+            name: existingBelt.name,
+            disciplineId: existingBelt.disciplineId,
+          }
+        : undefined,
     );
   }
   revalidatePath(`/belts/${disciplineId}`);
@@ -307,8 +339,9 @@ export async function recordPromotionAction(
     }
   }
 
+  let promotionId: string;
   try {
-    await recordPromotion({
+    promotionId = await recordPromotion({
       studentId,
       beltRangeEntryId: parsed.data.beltRangeEntryId,
       awardedAt: new Date(parsed.data.awardedAt),
@@ -329,7 +362,7 @@ export async function recordPromotionAction(
     user.id,
     AUDIT_ACTIONS.RECORD_PROMOTION,
     "StudentBelt",
-    parsed.data.beltRangeEntryId,
+    promotionId,
     overrideRequired
       ? {
           studentId,

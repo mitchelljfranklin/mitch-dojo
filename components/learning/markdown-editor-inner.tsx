@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useTheme } from "next-themes";
 import {
   AdmonitionDirectiveDescriptor,
@@ -45,8 +45,51 @@ export default function MarkdownEditorInner({
   const { resolvedTheme } = useTheme();
   const dark = resolvedTheme === "dark";
   const editorRef = useRef<MDXEditorMethods>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const interactedRef = useRef(false);
   // Diff mode compares against the page as it was when the editor opened.
   const [initialMarkdown] = useState(markdown.trim());
+
+  useEffect(() => {
+    const element = containerRef.current;
+    if (!element) return;
+    const markInteracted = () => {
+      interactedRef.current = true;
+    };
+    // Capture on the wrapper catches events from MDXEditor's nested editors
+    // (table cells, directives) without treating unrelated page clicks/typing
+    // as an edit.
+    const events = [
+      "pointerdown",
+      "click",
+      "keydown",
+      "beforeinput",
+      "input",
+      "paste",
+      "cut",
+      "drop",
+      "compositionend",
+      "touchstart",
+    ];
+    for (const eventName of events) {
+      element.addEventListener(eventName, markInteracted, true);
+    }
+    return () => {
+      for (const eventName of events) {
+        element.removeEventListener(eventName, markInteracted, true);
+      }
+    };
+  }, []);
+
+  function handleChange(
+    nextMarkdown: string,
+    initialMarkdownNormalize: boolean,
+  ) {
+    // MDXEditor emits onChange while mounting/normalising the document; only
+    // changes after a real user interaction should mark the form dirty.
+    if (initialMarkdownNormalize || !interactedRef.current) return;
+    onChange(nextMarkdown);
+  }
 
   const plugins = useMemo(
     () => [
@@ -93,6 +136,7 @@ export default function MarkdownEditorInner({
 
   return (
     <div
+      ref={containerRef}
       role="group"
       aria-label={ariaLabel}
       aria-describedby={ariaDescribedBy}
@@ -106,7 +150,7 @@ export default function MarkdownEditorInner({
         ref={editorRef}
         contentEditableClassName="min-h-64"
         markdown={markdown}
-        onChange={onChange}
+        onChange={handleChange}
         plugins={plugins}
       />
     </div>

@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 const Editor = dynamic(() => import("./markdown-editor-inner"), {
   ssr: false,
@@ -25,6 +25,7 @@ export function MarkdownEditor({
   onChange,
 }: MarkdownEditorProps) {
   const [markdown, setMarkdown] = useState(defaultValue);
+  const markdownRef = useRef(defaultValue);
   return (
     <>
       <input
@@ -37,6 +38,8 @@ export function MarkdownEditor({
         pageId={pageId}
         markdown={markdown}
         onChange={(nextMarkdown) => {
+          if (nextMarkdown === markdownRef.current) return;
+          markdownRef.current = nextMarkdown;
           setMarkdown(nextMarkdown);
           onChange?.(nextMarkdown);
         }}

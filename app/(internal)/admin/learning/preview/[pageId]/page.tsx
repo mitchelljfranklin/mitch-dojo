@@ -31,6 +31,7 @@ import {
 
 import { PreviewStudentForm } from "./preview-student-form";
 
+import { normalizeSearchParams } from "@/lib/query-params";
 export const dynamic = "force-dynamic";
 
 type PageProps = {
@@ -61,7 +62,7 @@ export default async function LearningPreviewPage({
   await requirePermission(PERMISSIONS.LEARNING_VIEW);
   if (!(await isLearningEnabled())) notFound();
   const { pageId } = await params;
-  const query = await searchParams;
+  const query = normalizeSearchParams(await searchParams);
   const translate = await getTranslations("AdminLearning");
   const page = await getAdminLearningPage(pageId);
   if (!page) notFound();

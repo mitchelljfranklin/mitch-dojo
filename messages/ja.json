@@ -3869,7 +3869,23 @@
       "showDetails": "詳細を表示",
       "hideDetails": "詳細を隠す",
       "detailsFor": "の詳細 {user} · {action}",
-      "noDetails": "—"
+      "noDetails": "—",
+      "operational": {
+        "agreementReminders": "契約のリマインダー",
+        "attendanceImport": "出席履歴インポート",
+        "trainerVerification": "トレーナーの認証",
+        "bulkStudentStatus": "{count, plural, one {# 学生} other {# 人の生徒}} に設定 {status}",
+        "bulkStudentDisciplines": "{count, plural, one {# 学生} other {# 人の生徒}} — {disciplines}",
+        "disciplinesUpdated": "分野が更新されました",
+        "studentStatus": {
+          "TRIAL": "トライアル",
+          "ACTIVE": "アクティブ",
+          "INACTIVE": "非アクティブ",
+          "ALUMNI": "卒業生"
+        },
+        "bulkEnrollment": "{count, plural, one {# 登録} other {# 件の登録}}",
+        "generatedInvoices": "{count, plural, one {# 件の請求書が生成されました} other {# 件の請求書が生成されました}}"
+      }
     },
     "signIn": {
       "metaTitle": "[object Object] — サインインとSSO",
@@ -5508,12 +5524,8 @@
       "title": "あなたの進歩",
       "classes": "{count, plural, one {# クラス} other {# クラス}} 合計で訓練されました。",
       "none": "まだ採点はありません - 最初のベルトがあなたを待っています!",
-      "since": "以来 {date}",
       "nextBelt": "{current} → {next}",
       "unranked": "ランクなし",
-      "trainings": "{done} の {required} トレーニング",
-      "percent": "{percent}%",
-      "eligible": "対象者 {belt}",
       "maxRank": "最高ランク到達",
       "nextGrading": "次の採点: {name} · {date}"
     },
@@ -5667,17 +5679,6 @@
       "actionBalance": "請求書を表示する",
       "actionContact": "アップデートの詳細"
     },
-    "sectionNav": {
-      "label": "ポータルセクション",
-      "nextClass": "次のクラス",
-      "attention": "注意が必要です",
-      "progress": "進捗状況",
-      "account": "請求書",
-      "upcoming": "今後の予定",
-      "documents": "書類",
-      "details": "詳細",
-      "attendance": "出席"
-    },
     "record": {
       "title": "あなたの記録",
       "description": "Dojo からの読み取り専用の詳細。",
@@ -5689,6 +5690,21 @@
       "note": "アイデンティティ、規律、または医療の詳細を変更するには、道場に連絡してください。"
     },
     "signInTitle": "メンバーポータルにサインインする",
-    "signInDescription": "メンバー アカウントのメール アドレスとパスワードを使用するか、以下のサインイン オプションを使用します。スタッフ アカウントはメイン ログインでサインインします。"
+    "signInDescription": "メンバー アカウントのメール アドレスとパスワードを使用するか、以下のサインイン オプションを使用します。スタッフ アカウントはメイン ログインでサインインします。",
+    "tabs": {
+      "label": "ポータルセクション",
+      "overview": "概要",
+      "classes": "クラス",
+      "progress": "進捗",
+      "billing": "請求する",
+      "documents": "書類",
+      "details": "詳細",
+      "attentionCount": "{count, plural, one {# 個の項目に注意が必要です} other {# 個の項目に注意が必要です}}",
+      "upcomingCount": "{count, plural, one {# 今後のクラス} other {# 今後のクラス}}"
+    },
+    "overview": {
+      "classesAction": "クラスを見る",
+      "billingAction": "請求書を表示する"
+    }
   }
 }

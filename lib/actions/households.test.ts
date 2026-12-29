@@ -35,7 +35,7 @@ vi.mock("@/lib/db/audit", () => ({
   AUDIT_ACTIONS: { UPDATE_STUDENT: "UPDATE_STUDENT" },
 }));
 
-const { createHouseholdAction, updateHouseholdAction } =
+const { createHouseholdAction, deleteHouseholdAction, updateHouseholdAction } =
   await import("./households");
 
 function form(fields: Record<string, string>, studentIds: string[] = []) {
@@ -356,6 +356,37 @@ describe("updateHouseholdAction", () => {
       error: "errorStudents",
       fieldErrors: { studentIds: "errorStudents" },
     });
+    expect(mocks.logAudit).not.toHaveBeenCalled();
+  });
+});
+
+describe("deleteHouseholdAction", () => {
+  it("logs the household name snapshot so deleted rows stay readable", async () => {
+    mocks.getHouseholdById.mockResolvedValue({
+      id: "house-1",
+      name: "Smiths",
+      contactName: null,
+      contactEmail: null,
+      contactPhone: null,
+      notes: null,
+    });
+    const data = form({ householdId: "house-1" });
+    await deleteHouseholdAction(data);
+    expect(mocks.deleteHousehold).toHaveBeenCalledWith("house-1");
+    expect(mocks.logAudit).toHaveBeenCalledWith(
+      "staff-1",
+      "UPDATE_STUDENT",
+      "Household",
+      "house-1",
+      { deleted: true, name: "Smiths" },
+    );
+    expect(mocks.revalidatePath).toHaveBeenCalledWith("/students/households");
+  });
+
+  it("does nothing when the household is already gone", async () => {
+    mocks.getHouseholdById.mockResolvedValue(null);
+    await deleteHouseholdAction(form({ householdId: "missing" }));
+    expect(mocks.deleteHousehold).not.toHaveBeenCalled();
     expect(mocks.logAudit).not.toHaveBeenCalled();
   });
 });

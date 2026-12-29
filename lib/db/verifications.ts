@@ -350,15 +350,25 @@ export async function saveTrainerVerification(input: {
 
 // Removes the record and returns its document key so the caller can delete
 // the stored file.
-export async function deleteTrainerVerification(
-  id: string,
-): Promise<{ documentKey: string | null }> {
+export async function deleteTrainerVerification(id: string): Promise<{
+  documentKey: string | null;
+  trainerId: string | null;
+  trainerName: string | null;
+}> {
   const record = await prisma.trainerVerification.findUnique({
     where: { id },
-    select: { documentKey: true },
+    select: {
+      documentKey: true,
+      trainerId: true,
+      trainer: { select: { name: true } },
+    },
   });
   await prisma.trainerVerification.delete({ where: { id } });
-  return { documentKey: record?.documentKey ?? null };
+  return {
+    documentKey: record?.documentKey ?? null,
+    trainerId: record?.trainerId ?? null,
+    trainerName: record?.trainer.name ?? null,
+  };
 }
 
 export async function getTrainerVerificationDocument(

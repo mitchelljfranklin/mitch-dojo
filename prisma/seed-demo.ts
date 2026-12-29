@@ -3310,7 +3310,7 @@ Never skip breakfalls. They are your first defence against a hard mat.
       {
         type: "INVITE",
         sentTo: `maya.patel@${DEMO_DOMAIN}`,
-        subject: "You're invited to the learning portal",
+        subject: "You're invited to the member portal",
         status: "SENT",
         errorMessage: null,
         sentAt: addUtcDays(now, -14),

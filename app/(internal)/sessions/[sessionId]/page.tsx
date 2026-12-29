@@ -14,6 +14,7 @@ import { PERMISSIONS, hasPermission } from "@/lib/permissions";
 import { getSessionRoster } from "@/lib/db/attendance";
 import { getCheckinToken } from "@/lib/db/checkin";
 
+import { normalizeSearchParams } from "@/lib/query-params";
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -43,7 +44,7 @@ export default async function SessionAttendancePage({
     hasPermission(user.permissions, PERMISSIONS.LOCATIONS_EDIT);
 
   const { sessionId } = await params;
-  const query = await searchParams;
+  const query = normalizeSearchParams(await searchParams);
   // Default: only students training this course's discipline. `?scope=all`
   // widens to everyone at the location for drop-ins.
   const includeAll = query.scope === "all";

@@ -827,8 +827,13 @@ export async function bulkSetStatusAction(
     user.id,
     AUDIT_ACTIONS.UPDATE_STUDENT_STATUS,
     "Student",
-    "bulk",
-    { status, count: ids.length, ids },
+    undefined,
+    {
+      status,
+      count: ids.length,
+      ids,
+      operational: "bulkStudentStatus",
+    },
   );
   return {
     ok: true,
@@ -860,16 +865,19 @@ export async function bulkAssignDisciplinesAction(
 
   const validDisciplines = await prisma.discipline.findMany({
     where: { id: { in: disciplineIds } },
-    select: { id: true },
+    select: { id: true, name: true },
   });
   const added = await bulkAssignDisciplines(
     ids,
     validDisciplines.map((discipline) => discipline.id),
   );
-  await logAudit(user.id, AUDIT_ACTIONS.UPDATE_STUDENT, "Student", "bulk", {
+  const disciplineNames = validDisciplines.map((discipline) => discipline.name);
+  await logAudit(user.id, AUDIT_ACTIONS.UPDATE_STUDENT, "Student", undefined, {
     disciplines: validDisciplines.map((discipline) => discipline.id),
+    disciplineNames,
     count: ids.length,
     ids,
+    operational: "bulkStudentDisciplines",
   });
   return {
     ok: true,
@@ -915,8 +923,8 @@ export async function bulkEnrollAction(
     user.id,
     AUDIT_ACTIONS.CREATE_ENROLLMENT,
     "Enrollment",
-    "bulk",
-    { planId, count: created, ids },
+    undefined,
+    { planId, planName: plan.name, count: created, ids },
   );
   return {
     ok: true,

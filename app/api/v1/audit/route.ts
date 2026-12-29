@@ -1,14 +1,17 @@
+import { getTranslations } from "next-intl/server";
+
 import { requirePermission } from "@/lib/auth";
 import { PERMISSIONS } from "@/lib/permissions";
 import { parseIdParam } from "@/lib/query-params";
 import { exportAuditLogs, listAuditActions } from "@/lib/db/audit";
-import { AUDIT_ACTION_LABELS } from "@/lib/db/audit-types";
+import { getAuditActionLabel, getAuditEntityLabel } from "@/lib/audit-labels";
 import { csvEscape } from "@/lib/utils";
 
 const COLUMNS = ["Date", "User", "Action", "Entity", "ID"];
 
 export async function GET(request: Request) {
   await requirePermission(PERMISSIONS.AUDIT_VIEW);
+  const translate = await getTranslations("Admin.audit");
 
   const params = new URL(request.url).searchParams;
   const rawAction = params.get("action")?.trim();
@@ -27,8 +30,8 @@ export async function GET(request: Request) {
       [
         entry.createdAt.toISOString(),
         entry.user.name,
-        AUDIT_ACTION_LABELS[entry.action] ?? entry.action,
-        entry.entityType ?? "",
+        getAuditActionLabel(entry.action, translate),
+        getAuditEntityLabel(entry, translate),
         entry.entityId ?? "",
       ]
         .map(csvEscape)

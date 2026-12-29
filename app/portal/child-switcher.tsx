@@ -6,10 +6,12 @@ import { UserRound } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { buildPortalChildCookie } from "@/lib/portal-child";
+import { buildPortalHref, type PortalTab } from "@/lib/portal-tabs";
 
 type PortalChildSwitcherProps = {
   members: Array<{ id: string; firstName: string; lastName: string }>;
   activeChildId: string;
+  activeTab: PortalTab;
 };
 
 function rememberPortalChild(childId: string) {
@@ -22,6 +24,7 @@ function rememberPortalChild(childId: string) {
 export function PortalChildSwitcher({
   members,
   activeChildId,
+  activeTab,
 }: PortalChildSwitcherProps) {
   const translate = useTranslations("Portal");
 
@@ -38,7 +41,7 @@ export function PortalChildSwitcher({
           variant={child.id === activeChildId ? "default" : "outline"}
         >
           <Link
-            href={`/portal?child=${child.id}`}
+            href={buildPortalHref({ tab: activeTab, childId: child.id })}
             aria-current={child.id === activeChildId ? "page" : undefined}
             onClick={() => rememberPortalChild(child.id)}
           >

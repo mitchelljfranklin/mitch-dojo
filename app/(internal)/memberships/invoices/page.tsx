@@ -18,7 +18,11 @@ import { NewInvoiceSheet } from "./new-invoice-sheet";
 import { InvoicesTable, type InvoiceRowView } from "./invoices-table";
 import { requirePermission } from "@/lib/auth";
 import { PERMISSIONS, hasPermission } from "@/lib/permissions";
-import { parseIdParam, parsePageParam } from "@/lib/query-params";
+import {
+  normalizeSearchParams,
+  parseIdParam,
+  parsePageParam,
+} from "@/lib/query-params";
 import {
   getInvoiceStatusCounts,
   getOverdueInvoiceBreakdown,
@@ -54,7 +58,7 @@ export default async function InvoicesPage({
   const translateMemberships = await getTranslations("Memberships");
   const formatter = await getFormatter();
 
-  const query = await searchParams;
+  const query = normalizeSearchParams(await searchParams);
   const statusFilter =
     query.status === "OPEN" ||
     query.status === "PAID" ||

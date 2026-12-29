@@ -116,8 +116,9 @@ export async function createMembershipPlanAction(
     return planValidationError(parsed.error.issues, translate);
   }
 
+  let plan: Awaited<ReturnType<typeof createMembershipPlan>>;
   try {
-    await createMembershipPlan({
+    plan = await createMembershipPlan({
       name: parsed.data.name,
       description:
         parsed.data.description.length > 0 ? parsed.data.description : null,
@@ -144,7 +145,8 @@ export async function createMembershipPlanAction(
       user.id,
       AUDIT_ACTIONS.CREATE_MEMBERSHIP_PLAN,
       "MembershipPlan",
-      parsed.data.name,
+      plan.id,
+      { name: plan.name ?? parsed.data.name },
     );
   }
   return { ok: true, message: translate("plan.created") };
@@ -193,7 +195,7 @@ export async function updateMembershipPlanAction(
       AUDIT_ACTIONS.UPDATE_MEMBERSHIP_PLAN,
       "MembershipPlan",
       planId,
-      { isActive: parsed.data.isActive },
+      { isActive: parsed.data.isActive, name: parsed.data.name },
     );
   }
   return { ok: true, message: translate("plan.updated") };
@@ -203,6 +205,10 @@ export async function toggleMembershipPlanActiveAction(formData: FormData) {
   await requirePermission(PERMISSIONS.MEMBERSHIPS_EDIT);
   const planId = getField(formData, "planId");
   const isActive = getField(formData, "isActive") === "true";
+  const plan = await prisma.membershipPlan.findUnique({
+    where: { id: planId },
+    select: { name: true },
+  });
 
   await setMembershipPlanActive(planId, isActive);
 
@@ -213,7 +219,7 @@ export async function toggleMembershipPlanActiveAction(formData: FormData) {
       AUDIT_ACTIONS.UPDATE_MEMBERSHIP_PLAN,
       "MembershipPlan",
       planId,
-      { isActive },
+      { isActive, ...(plan?.name ? { name: plan.name } : {}) },
     );
   }
   revalidatePath("/memberships");
@@ -223,6 +229,10 @@ export async function deleteMembershipPlanAction(formData: FormData) {
   await requirePermission(PERMISSIONS.MEMBERSHIPS_EDIT);
   const translate = await getTranslations("Memberships");
   const planId = getField(formData, "planId");
+  const plan = await prisma.membershipPlan.findUnique({
+    where: { id: planId },
+    select: { name: true },
+  });
 
   try {
     await deleteMembershipPlan(planId);
@@ -244,6 +254,7 @@ export async function deleteMembershipPlanAction(formData: FormData) {
       AUDIT_ACTIONS.DELETE_MEMBERSHIP_PLAN,
       "MembershipPlan",
       planId,
+      plan?.name ? { name: plan.name } : undefined,
     );
   }
   revalidatePath("/memberships");
@@ -269,6 +280,8 @@ export async function enrollStudentAction(
   }
 
   let outcome: "created" | "already_enrolled";
+  let enrollmentId: string | undefined;
+  let planName: string | undefined;
   try {
     const result = await enrollStudent({
       studentId: parsed.data.studentId,
@@ -276,6 +289,10 @@ export async function enrollStudentAction(
       startDate: calendarDateUtcStart(parsed.data.startDate),
     });
     outcome = result.outcome;
+    if (result.outcome === "created") {
+      enrollmentId = result.enrollmentId;
+      planName = result.planName;
+    }
   } catch (error: unknown) {
     if (error instanceof Error && error.message.includes("no longer exists")) {
       return { error: translate("missingPlan") };
@@ -289,8 +306,12 @@ export async function enrollStudentAction(
       user.id,
       AUDIT_ACTIONS.CREATE_ENROLLMENT,
       "Enrollment",
-      parsed.data.planId,
-      { studentId: parsed.data.studentId },
+      enrollmentId ?? parsed.data.planId,
+      {
+        studentId: parsed.data.studentId,
+        planId: parsed.data.planId,
+        ...(planName ? { planName } : {}),
+      },
     );
   }
 
@@ -522,17 +543,12 @@ export async function createInvoiceAction(
     throw error;
   }
 
-  await logAudit(
-    user.id,
-    AUDIT_ACTIONS.CREATE_INVOICE,
-    "Invoice",
-    `#${invoice.number}`,
-    {
-      studentId: parsed.data.studentId,
-      planId: parsed.data.planId.length > 0 ? parsed.data.planId : null,
-      itemCount: parsed.data.items.length,
-    },
-  );
+  await logAudit(user.id, AUDIT_ACTIONS.CREATE_INVOICE, "Invoice", invoice.id, {
+    number: invoice.number,
+    studentId: parsed.data.studentId,
+    planId: parsed.data.planId.length > 0 ? parsed.data.planId : null,
+    itemCount: parsed.data.items.length,
+  });
   return {
     ok: true,
     message: translate("created", { number: invoice.number }),
@@ -647,8 +663,8 @@ export async function deletePaymentAction(formData: FormData) {
       user.id,
       AUDIT_ACTIONS.DELETE_PAYMENT,
       "Payment",
-      paymentId,
-      { invoiceId },
+      invoiceId,
+      { paymentId, invoiceId },
     );
   }
   revalidatePath(`/memberships/invoices/${invoiceId}`);
@@ -681,8 +697,13 @@ export async function generateInvoicesNowAction(
     user.id,
     AUDIT_ACTIONS.GENERATE_INVOICES,
     "Invoice",
-    `${generated} invoice(s)`,
-    { skipped, reason: skipped > 0 ? "no attendance (gated plans)" : null },
+    undefined,
+    {
+      generated,
+      skipped,
+      reason: skipped > 0 ? "no attendance (gated plans)" : null,
+      operational: "generatedInvoices",
+    },
   );
 
   if (generated === 0 && skipped === 0) {

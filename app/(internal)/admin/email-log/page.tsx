@@ -17,6 +17,7 @@ import { EmailLogContent } from "../email-log-content";
 import { RetentionForm } from "../retention-form";
 import { saveEmailLogRetentionSettings } from "../actions";
 
+import { normalizeSearchParams } from "@/lib/query-params";
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -32,7 +33,7 @@ export default async function AdminEmailLogPage({
   const user = await requirePermission(PERMISSIONS.AUDIT_VIEW);
   const canRetry = hasPermission(user.permissions, PERMISSIONS.SETTINGS_MANAGE);
   const translate = await getTranslations("Admin.emailLog");
-  const query = await searchParams;
+  const query = normalizeSearchParams(await searchParams);
   const [emailLogRetention, summary] = await Promise.all([
     getEmailLogRetention(),
     getEmailLogSummary(),

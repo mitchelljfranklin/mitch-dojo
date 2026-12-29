@@ -3869,7 +3869,23 @@
       "showDetails": "Показать детали",
       "hideDetails": "Скрыть детали",
       "detailsFor": "Подробности для {user} · {action}",
-      "noDetails": "—"
+      "noDetails": "—",
+      "operational": {
+        "agreementReminders": "Напоминания о соглашениях",
+        "attendanceImport": "Импорт истории посещаемости",
+        "trainerVerification": "Проверка тренера",
+        "bulkStudentStatus": "{count, plural, one {# студент} few {# студента} many {# студентов} other {# студента}} установлен в статус {status}",
+        "bulkStudentDisciplines": "{count, plural, one {# студент} few {# студента} many {# студентов} other {# студента}} — {disciplines}",
+        "disciplinesUpdated": "дисциплины обновлены",
+        "studentStatus": {
+          "TRIAL": "Пробный",
+          "ACTIVE": "Активный",
+          "INACTIVE": "Неактивный",
+          "ALUMNI": "Выпускники"
+        },
+        "bulkEnrollment": "{count, plural, one {# зачисление} few {# зачисления} many {# зачислений} other {# зачисления}}",
+        "generatedInvoices": "{count, plural, one {Выставлен # счёт} few {Выставлено # счёта} many {Выставлено # счетов} other {Выставлено # счёта}}"
+      }
     },
     "signIn": {
       "metaTitle": "[object Object] — Вход и SSO",
@@ -5508,12 +5524,8 @@
       "title": "Ваш прогресс",
       "classes": "{count, plural, one {# сорт} other {# занятия}} Всего обучено.",
       "none": "Оценок пока нет — вас ждет первый пояс!",
-      "since": "с {date}",
       "nextBelt": "{current} → {next}",
       "unranked": "Без рейтинга",
-      "trainings": "{done} из {required} тренинги",
-      "percent": "{percent}%",
-      "eligible": "Имеет право на {belt}",
       "maxRank": "Достигнут наивысший ранг",
       "nextGrading": "Следующая оценка: {name} · {date}"
     },
@@ -5667,17 +5679,6 @@
       "actionBalance": "Просмотр счетов",
       "actionContact": "Обновить детали"
     },
-    "sectionNav": {
-      "label": "Разделы портала",
-      "nextClass": "Следующий урок",
-      "attention": "Требует внимания",
-      "progress": "Прогресс",
-      "account": "Счета-фактуры",
-      "upcoming": "Предстоящие",
-      "documents": "Документы",
-      "details": "Подробности",
-      "attendance": "посещаемость"
-    },
     "record": {
       "title": "Ваш рекорд",
       "description": "Доступные только для чтения сведения из додзё.",
@@ -5689,6 +5690,21 @@
       "note": "Свяжитесь с додзё, чтобы изменить личность, дисциплину или медицинские данные."
     },
     "signInTitle": "Войдите на портал для участников",
-    "signInDescription": "Используйте адрес электронной почты и пароль своей учетной записи или вариант входа ниже. В аккаунтах сотрудников авторизуйтесь под основным логином."
+    "signInDescription": "Используйте адрес электронной почты и пароль своей учетной записи или вариант входа ниже. В аккаунтах сотрудников авторизуйтесь под основным логином.",
+    "tabs": {
+      "label": "Разделы портала",
+      "overview": "Обзор",
+      "classes": "Классы",
+      "progress": "Прогресс",
+      "billing": "Биллинг",
+      "documents": "Документы",
+      "details": "Подробности",
+      "attentionCount": "{count, plural, one {# элемент требует внимания} few {# элемента требуют внимания} many {# элементов требуют внимания} other {# элемента требуют внимания}}",
+      "upcomingCount": "{count, plural, one {# предстоящее занятие} few {# предстоящих занятия} many {# предстоящих занятий} other {# предстоящего занятия}}"
+    },
+    "overview": {
+      "classesAction": "Посмотреть занятия",
+      "billingAction": "Просмотр счетов"
+    }
   }
 }

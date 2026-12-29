@@ -55,8 +55,9 @@ export async function addUserAction(
     return { ok: false, message: translate("roleMissing") };
   }
 
+  let created: Awaited<ReturnType<typeof createUser>>;
   try {
-    await createUser(parsed.data);
+    created = await createUser(parsed.data);
   } catch (error: unknown) {
     if (isUniqueConstraintError(error)) {
       return { ok: false, message: translate("emailExists") };
@@ -70,12 +71,10 @@ export async function addUserAction(
 
   const actor = await getCurrentUser();
   if (actor) {
-    await logAudit(
-      actor.id,
-      AUDIT_ACTIONS.CREATE_USER,
-      "User",
-      parsed.data.email,
-    );
+    await logAudit(actor.id, AUDIT_ACTIONS.CREATE_USER, "User", created.id, {
+      name: created.name,
+      email: created.email,
+    });
   }
 
   // Result is consumed by useActionState in a modal; the client refreshes via

@@ -107,7 +107,10 @@ beforeEach(() => {
     invoiceDueDays: 14,
     taxRatePercent: 0,
   });
-  mocks.enrollStudent.mockResolvedValue({ outcome: "created" });
+  mocks.enrollStudent.mockResolvedValue({
+    outcome: "created",
+    enrollmentId: "e1",
+  });
   mocks.isInvoiceNumberConflict.mockReturnValue(false);
   mocks.createInvoice.mockResolvedValue({
     id: "inv1",

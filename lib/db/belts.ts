@@ -485,7 +485,7 @@ type RecordPromotionInput = {
 async function recordPromotionInTransaction(
   tx: Prisma.TransactionClient,
   input: RecordPromotionInput,
-): Promise<void> {
+): Promise<string> {
   // Serialise promotions for the same student so concurrent retries cannot
   // create duplicate StudentBelt rows or duplicate backfills.
   await tx.$queryRaw`SELECT "id" FROM "students" WHERE "id" = ${input.studentId} FOR UPDATE`;
@@ -518,14 +518,17 @@ async function recordPromotionInTransaction(
         studentId: input.studentId,
         beltRangeEntry: { disciplineId: beltEntry.disciplineId },
       },
-      select: { beltRangeEntryId: true },
+      select: { id: true, beltRangeEntryId: true },
     }),
   ]);
   const recordedEntryIds = new Set(
     existingHistory.map((row) => row.beltRangeEntryId),
   );
-  if (recordedEntryIds.has(input.beltRangeEntryId)) {
-    return;
+  const existingEntry = existingHistory.find(
+    (row) => row.beltRangeEntryId === input.beltRangeEntryId,
+  );
+  if (existingEntry) {
+    return existingEntry.id;
   }
   const skippedBelts = disciplineBelts.filter(
     (belt) => belt.order < beltEntry.order && !recordedEntryIds.has(belt.id),
@@ -543,7 +546,7 @@ async function recordPromotionInTransaction(
     });
   }
 
-  await tx.studentBelt.create({
+  const createdPromotion = await tx.studentBelt.create({
     data: {
       studentId: input.studentId,
       beltRangeEntryId: input.beltRangeEntryId,
@@ -553,6 +556,7 @@ async function recordPromotionInTransaction(
       notes: input.notes,
       awardedById: input.awardedById,
     },
+    select: { id: true },
   });
 
   const enteredCredit =
@@ -612,17 +616,18 @@ async function recordPromotionInTransaction(
       update: { trainingsCredit: finalCredit },
     });
   }
+
+  return createdPromotion.id;
 }
 
 export async function recordPromotion(
   input: RecordPromotionInput,
   tx?: Prisma.TransactionClient,
-): Promise<void> {
+): Promise<string> {
   if (tx) {
-    await recordPromotionInTransaction(tx, input);
-    return;
+    return recordPromotionInTransaction(tx, input);
   }
-  await prisma.$transaction((transaction) =>
+  return prisma.$transaction((transaction) =>
     recordPromotionInTransaction(transaction, input),
   );
 }

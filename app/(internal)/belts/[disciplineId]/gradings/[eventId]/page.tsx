@@ -37,6 +37,7 @@ import {
   sendGradingInvitesAction,
 } from "@/lib/actions/gradings";
 
+import { normalizeSearchParams } from "@/lib/query-params";
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -71,7 +72,7 @@ export default async function GradingEventPage({
   const translateBelts = await getTranslations("Belts");
   const formatter = await getFormatter();
   const { disciplineId, eventId } = await params;
-  const query = await searchParams;
+  const query = normalizeSearchParams(await searchParams);
   const event = await getGradingEvent(eventId);
   if (!event) {
     notFound();

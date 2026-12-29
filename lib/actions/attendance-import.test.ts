@@ -100,6 +100,18 @@ describe("attendance CSV import preview", () => {
           date: new Date("2026-12-27T00:00:00.000Z"),
         }),
       );
+      expect(mocks.logAudit).toHaveBeenCalledWith(
+        "staff-1",
+        "IMPORT_ATTENDANCE",
+        "Course",
+        undefined,
+        {
+          imported: 1,
+          skipped: 0,
+          failed: 0,
+          operational: "attendanceImport",
+        },
+      );
     } finally {
       if (original === undefined) delete process.env.TZ;
       else process.env.TZ = original;

@@ -11,6 +11,7 @@ import { findValidResetToken } from "@/lib/db/users";
 
 import { ResetPasswordForm } from "./reset-password-form";
 
+import { normalizeSearchParams } from "@/lib/query-params";
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -32,7 +33,7 @@ export default async function ResetPasswordPage({
     redirect("/dashboard");
   }
 
-  const { token } = await searchParams;
+  const { token } = normalizeSearchParams(await searchParams);
   const translate = await getTranslations("Auth.reset");
 
   if (!token) {

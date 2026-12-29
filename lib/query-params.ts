@@ -8,6 +8,8 @@ import { isValidIsoDateString } from "@/lib/utils";
 
 const DEFAULT_MAX_PAGE_SIZE = 100;
 
+export type RawSearchParams = Record<string, string | string[] | undefined>;
+
 // Next.js can supply repeated query parameters as string[]; page code that
 // expects a single string must normalise first or Array methods crash.
 export function firstQueryParam(value: string | string[] | undefined): string {
@@ -15,28 +17,50 @@ export function firstQueryParam(value: string | string[] | undefined): string {
   return value ?? "";
 }
 
-export function parseIdParam(value: string | undefined): string | undefined {
-  const trimmed = value?.trim();
+export function normalizeSearchParams(
+  params: RawSearchParams,
+): Record<string, string | undefined> {
+  const entries: [string, string][] = [];
+  for (const [key, value] of Object.entries(params)) {
+    const first = Array.isArray(value) ? value[0] : value;
+    if (first !== undefined) entries.push([key, first]);
+  }
+  return Object.fromEntries(entries);
+}
+
+function singleQueryParam(
+  value: string | string[] | undefined,
+): string | undefined {
+  if (Array.isArray(value)) return value[0];
+  return value;
+}
+
+export function parseIdParam(
+  value: string | string[] | undefined,
+): string | undefined {
+  const trimmed = singleQueryParam(value)?.trim();
   if (!trimmed || trimmed.length > 64) return undefined;
   return /^[A-Za-z0-9_-]+$/.test(trimmed) ? trimmed : undefined;
 }
 
 export function parsePageParam(
-  value: string | number | undefined,
+  value: string | number | string[] | undefined,
   fallback = 1,
 ): number {
+  const single = Array.isArray(value) ? value[0] : value;
   const parsed =
-    typeof value === "number" ? value : Number.parseInt(value ?? "", 10);
+    typeof single === "number" ? single : Number.parseInt(single ?? "", 10);
   return Number.isInteger(parsed) && parsed > 0 ? parsed : fallback;
 }
 
 export function parsePageSizeParam(
-  value: string | number | undefined,
+  value: string | number | string[] | undefined,
   fallback: number,
   max = DEFAULT_MAX_PAGE_SIZE,
 ): number {
+  const single = Array.isArray(value) ? value[0] : value;
   const parsed =
-    typeof value === "number" ? value : Number.parseInt(value ?? "", 10);
+    typeof single === "number" ? single : Number.parseInt(single ?? "", 10);
   if (!Number.isInteger(parsed) || parsed < 1) return fallback;
   return Math.min(parsed, max);
 }
@@ -46,10 +70,10 @@ export function parsePageSizeParam(
 // anyone ahead of UTC. Returns null for anything that is not a real date, so
 // impossible values like 2026-02-31 are dropped rather than normalised.
 export function parseDateParam(
-  value: string | undefined,
+  value: string | string[] | undefined,
   endOfDay = false,
 ): Date | null {
-  const trimmed = value?.trim() ?? "";
+  const trimmed = singleQueryParam(value)?.trim() ?? "";
   if (!isValidIsoDateString(trimmed)) return null;
 
   const [yearPart, monthPart, dayPart] = trimmed.split("-");

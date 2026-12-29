@@ -10,6 +10,7 @@ import { hasPermission, PERMISSIONS } from "@/lib/permissions";
 import { requirePermission } from "@/lib/auth";
 import { listLearnerAccessOverview } from "@/lib/db/learners";
 import { isLearningEnabled } from "@/lib/settings";
+import { firstQueryParam, normalizeSearchParams } from "@/lib/query-params";
 import {
   matchesLearningAccessFilter,
   matchesLearningAccessSearch,
@@ -27,10 +28,6 @@ type PageProps = {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
 
-function firstQueryValue(value: string | string[] | undefined): string {
-  return Array.isArray(value) ? (value[0] ?? "") : (value ?? "");
-}
-
 export default async function AdminLearningLearnersPage({
   searchParams,
 }: PageProps) {
@@ -40,8 +37,8 @@ export default async function AdminLearningLearnersPage({
   }
   if (!(await isLearningEnabled())) notFound();
   const translate = await getTranslations("AdminLearning.learners");
-  const query = await searchParams;
-  const search = firstQueryValue(query.q).trim().slice(0, 100);
+  const query = normalizeSearchParams(await searchParams);
+  const search = firstQueryParam(query.q).trim().slice(0, 100);
   const accessFilter = parseLearningAccessFilter(query.access);
   const allRows = await listLearnerAccessOverview();
   const rows = allRows.filter(

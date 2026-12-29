@@ -3869,7 +3869,23 @@
       "showDetails": "إظهار التفاصيل",
       "hideDetails": "إخفاء التفاصيل",
       "detailsFor": "التفاصيل ل {user} · {action}",
-      "noDetails": "—"
+      "noDetails": "—",
+      "operational": {
+        "agreementReminders": "تذكيرات الاتفاق",
+        "attendanceImport": "استيراد سجل الحضور",
+        "trainerVerification": "التحقق من المدرب",
+        "bulkStudentStatus": "{count, plural, one {# طالب} other {# طلاب}} تعيين ل {status}",
+        "bulkStudentDisciplines": "{count, plural, one {# طالب} other {# طلاب}} — {disciplines}",
+        "disciplinesUpdated": "تم تحديث التخصصات",
+        "studentStatus": {
+          "TRIAL": "محاكمة",
+          "ACTIVE": "نشيط",
+          "INACTIVE": "غير نشط",
+          "ALUMNI": "الخريجون"
+        },
+        "bulkEnrollment": "{count, plural, one {# التسجيل} other {# التسجيلات}}",
+        "generatedInvoices": "{count, plural, one {تم إنشاء # فاتورة} other {تم إنشاء # فواتير}}"
+      }
     },
     "signIn": {
       "metaTitle": "[object Object] — تسجيل الدخول وSSO",
@@ -5508,12 +5524,8 @@
       "title": "التقدم المحرز الخاص بك",
       "classes": "{count, plural, one {# فصل} other {# الطبقات}} تدربت في المجموع.",
       "none": "لا توجد درجات بعد - حزامك الأول في انتظارك!",
-      "since": "منذ {date}",
       "nextBelt": "{current} → {next}",
       "unranked": "غير مصنف",
-      "trainings": "{done} ل {required} التدريبات",
-      "percent": "{percent}%",
-      "eligible": "مؤهلة ل {belt}",
       "maxRank": "وصلت إلى أعلى رتبة",
       "nextGrading": "التصنيف التالي: {name} · {date}"
     },
@@ -5667,17 +5679,6 @@
       "actionBalance": "عرض الفواتير",
       "actionContact": "تحديث التفاصيل"
     },
-    "sectionNav": {
-      "label": "أقسام البوابة",
-      "nextClass": "الصف التالي",
-      "attention": "يحتاج إلى اهتمام",
-      "progress": "تقدم",
-      "account": "الفواتير",
-      "upcoming": "القادمة",
-      "documents": "وثائق",
-      "details": "تفاصيل",
-      "attendance": "حضور"
-    },
     "record": {
       "title": "السجل الخاص بك",
       "description": "تفاصيل للقراءة فقط من دوجو.",
@@ -5689,6 +5690,21 @@
       "note": "اتصل بالدوجو لتغيير الهوية أو الانضباط أو التفاصيل الطبية."
     },
     "signInTitle": "قم بتسجيل الدخول إلى بوابة الأعضاء",
-    "signInDescription": "استخدم البريد الإلكتروني وكلمة المرور لحساب العضو الخاص بك، أو خيار تسجيل الدخول أدناه. تقوم حسابات الموظفين بتسجيل الدخول عند تسجيل الدخول الرئيسي."
+    "signInDescription": "استخدم البريد الإلكتروني وكلمة المرور لحساب العضو الخاص بك، أو خيار تسجيل الدخول أدناه. تقوم حسابات الموظفين بتسجيل الدخول عند تسجيل الدخول الرئيسي.",
+    "tabs": {
+      "label": "أقسام البوابة",
+      "overview": "ملخص",
+      "classes": "فصول",
+      "progress": "تقدم",
+      "billing": "الفواتير",
+      "documents": "وثائق",
+      "details": "تفاصيل",
+      "attentionCount": "{count, plural, one {# عنصر يحتاج إلى الاهتمام} other {# عناصر تحتاج إلى الاهتمام}}",
+      "upcomingCount": "{count, plural, one {# الفصل القادم} other {# الفصول القادمة}}"
+    },
+    "overview": {
+      "classesAction": "عرض الطبقات",
+      "billingAction": "عرض الفواتير"
+    }
   }
 }

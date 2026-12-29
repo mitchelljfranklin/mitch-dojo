@@ -1,8 +1,8 @@
 # Learning
 
-The Learning module is the school's private learning portal: curriculum pages, rank-gated material, and the class schedule. Everything sits behind a learner sign-in — there are no public learning pages and no search-engine indexing.
+The Learning module is the school's private learning portal: curriculum pages, rank-gated material, and the class schedule. Everything sits behind a member sign-in - there are no public learning pages and no search-engine indexing.
 
-## Learner accounts
+## Member accounts
 
 Accounts are invite-only. Staff invite a student or a household from the record; the student or guardian sets a password, continues with SSO, or signs in later with an emailed one-time link.
 
@@ -16,7 +16,7 @@ Invite expiry is 14 days and sign-in links are valid for 15 minutes. Pending inv
 
 Pages, group headings, ordering, draft/publish and rank rules are managed in **Admin → Learning**. The page tree is the learner menu; the full authoring guide is [Learning Content & Menus](../user-guides/learning-content).
 
-The top of **Admin → Learning** shows a **Get started** checklist until the core setup is complete: publish a page, set a home page, optionally add a schedule page, link a student's disciplines and locations, configure email, and invite the first learner. Each step links to the relevant page; items the current user cannot manage are hidden. The checklist disappears once the required steps are done.
+The top of **Admin → Learning** shows a **Get started** checklist until the core setup is complete: publish a page, set a home page, optionally add a schedule page, link a student's disciplines and locations, configure email, and invite the first member. Each step links to the relevant page; items the current user cannot manage are hidden. The checklist disappears once the required steps are done.
 
 - A page can require one or more `(discipline, minimum rank)` pairs. Any passing rule grants access.
 - A learner who trains the discipline but is below the rank sees a locked menu link and a gate; a learner who trains none of the listed disciplines does not see the page at all.
@@ -45,24 +45,24 @@ Admin → Learning shows structural warnings for the tree (draft parents, empty 
 |---|---|
 | `learning:view` | View learning pages, **Preview as learner**, and **Version history**; with `students:view`, open the **Learners** tab, see setup steps that need student access, and see student emails in the grant picker. Admin → Learning is hidden while learning content is disabled on the General page |
 | `learning:author` | Create and edit drafts and restore earlier versions of drafts; cannot publish |
-| `learning:manage` | Publish, reorder, and delete pages, restore versions of published pages, and send/revoke learner invites; can disable or delete learner accounts with `students:view` + `students:edit` via the Learners tab |
-| `learning:invite` | Invite learners (requires `students:view` to list recipients and open the invite sheet) |
+| `learning:manage` | Publish, reorder, and delete pages, restore versions of published pages, and send/revoke member portal invites; can disable or delete member accounts with `students:view` + `students:edit` via the Learners tab |
+| `learning:invite` | Invite members (requires `students:view` to list recipients and open the invite sheet) |
 
 Trainers receive view and author by default. Admin has all permissions; custom roles can grant any subset (for example, `learning:invite` + `students:view` to a front-desk role).
 
 ## SSO
 
-Learner SSO reuses the providers configured under **Admin → Sign-in & SSO**. The IdP applications need the learner callback URLs in addition to the staff ones:
+Member portal SSO reuses the providers configured under **Admin → Sign-in & SSO**. The IdP applications need the member callback URLs in addition to the staff ones:
 
 - `https://your-dojo.example.com/api/learner-auth/callback/microsoft-entra-id`
 - `https://your-dojo.example.com/api/learner-auth/callback/google`
 - `https://your-dojo.example.com/api/learner-auth/callback/oidc`
 
-Unknown emails are not auto-provisioned. The email reported by the IdP must match an existing learner account or a pending invite; an identity the IdP explicitly marks as unverified is rejected.
+Unknown emails are not auto-provisioned. The email reported by the IdP must match an existing member account or a pending invite; an identity the IdP explicitly marks as unverified is rejected.
 
 ## Session model
 
-The learner portal has its own Auth.js instance at `/api/learner-auth` with its own cookie names. The member portal (`/portal`) accepts either a learner session or the legacy emailed portal token, so existing links keep working while accounts are introduced. Member portal accounts can sign in independently of the curriculum at `/portal/sign-in` using the same email/password or SSO credentials; the learning curriculum can be switched off under **Admin → General → Learning content** without disabling member portal access, accounts, invitations, magic links or sign-in.
+Member accounts authenticate through their own Auth.js instance at `/api/learner-auth` with their own cookie names. The member portal (`/portal`) accepts either a member session or the legacy emailed portal token, so existing links keep working while accounts are introduced. Member portal accounts can sign in independently of the curriculum at `/portal/sign-in` using the same email/password or SSO credentials; the learning curriculum can be switched off under **Admin → General → Learning content** without disabling member portal access, accounts, invitations, magic links or sign-in.
 
 ## Email
 

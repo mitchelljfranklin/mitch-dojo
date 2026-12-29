@@ -13,6 +13,7 @@ import { listVerificationTypes } from "@/lib/db/verifications";
 
 import { VerificationTypesManager } from "./verification-types-manager";
 
+import { normalizeSearchParams } from "@/lib/query-params";
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -29,7 +30,7 @@ export default async function AdminVerificationsPage({
 }: AdminVerificationsPageProps) {
   await requirePermission(PERMISSIONS.SETTINGS_MANAGE);
   const translate = await getTranslations("Admin.verifications");
-  const query = await searchParams;
+  const query = normalizeSearchParams(await searchParams);
   const types = await listVerificationTypes();
 
   return (

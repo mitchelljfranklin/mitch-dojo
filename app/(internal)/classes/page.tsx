@@ -36,7 +36,11 @@ import { TableFrame } from "@/components/data-table-shell";
 import { ViewToggle } from "@/components/view-toggle";
 import { requirePermission } from "@/lib/auth";
 import { PERMISSIONS, hasPermission } from "@/lib/permissions";
-import { parseIdParam, parsePageParam } from "@/lib/query-params";
+import {
+  normalizeSearchParams,
+  parseIdParam,
+  parsePageParam,
+} from "@/lib/query-params";
 import {
   CLASSES_VIEW_COOKIE,
   parseClassesListView,
@@ -92,7 +96,7 @@ export default async function ClassesPage({ searchParams }: ClassesPageProps) {
     hasPermission(user.permissions, PERMISSIONS.ATTENDANCE_VIEW) &&
     hasPermission(user.permissions, PERMISSIONS.ATTENDANCE_MARK);
 
-  const query = await searchParams;
+  const query = normalizeSearchParams(await searchParams);
   const cookieStore = await cookies();
   const view = parseClassesListView(
     cookieStore.get(CLASSES_VIEW_COOKIE)?.value,

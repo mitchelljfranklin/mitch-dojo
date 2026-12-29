@@ -30,6 +30,7 @@ import {
 } from "@/lib/learning/resume";
 import { isReservedLearningSlug } from "@/lib/learning/slug";
 import { isLearningEnabled } from "@/lib/settings";
+import { parseLearnerNext } from "@/lib/learning/next";
 import { parseYouTubeVideoId } from "@/lib/learning/video";
 import {
   buildLearningPageRevisionSnapshot,
@@ -943,6 +944,6 @@ export async function setLearningChildAction(
     maxAge: 60 * 60 * 24 * 365,
   });
 
-  const next = String(formData.get("next") ?? "/learn");
-  redirect(next.startsWith("/learn") ? next : "/learn");
+  const next = parseLearnerNext(formData.get("next"));
+  redirect(next?.startsWith("/learn") ? next : "/learn");
 }

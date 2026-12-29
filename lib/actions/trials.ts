@@ -139,6 +139,7 @@ export async function convertTrialAction(
         fromStage: string;
         enrollmentName: string | null;
         enrollmentCreated: boolean;
+        enrollmentId: string | null;
         invoice: {
           id: string;
           number: number;
@@ -164,6 +165,7 @@ export async function convertTrialAction(
 
       let enrollmentName: string | null = null;
       let enrollmentCreated = false;
+      let enrollmentId: string | null = null;
       let invoice: {
         id: string;
         number: number;
@@ -189,17 +191,21 @@ export async function convertTrialAction(
         );
         enrollmentName = plan.name;
         enrollmentCreated = enrollments.outcome === "created";
+        if (enrollments.outcome === "created") {
+          enrollmentId = enrollments.enrollmentId;
+        }
         if (createInvoiceNow && enrollments.outcome === "created") {
           const enrollment = await tx.enrollment.findFirst({
             where: { studentId, planId, status: "ACTIVE" },
             select: { id: true },
             orderBy: { startDate: "desc" },
           });
+          enrollmentId = enrollmentId ?? enrollment?.id ?? null;
           const createdInvoice = await createInvoice(
             {
               studentId,
               planId,
-              enrollmentId: enrollment?.id,
+              enrollmentId: enrollmentId ?? undefined,
               issueDate: startDate,
               dueDate: addBillingDays(startDate, settings.invoiceDueDays),
               notes: "First invoice — created on trial conversion.",
@@ -225,6 +231,7 @@ export async function convertTrialAction(
         fromStage: lockedStudent.trialStage,
         enrollmentName,
         enrollmentCreated,
+        enrollmentId,
         invoice,
       };
     });
@@ -255,7 +262,12 @@ export async function convertTrialAction(
       user.id,
       AUDIT_ACTIONS.CREATE_ENROLLMENT,
       "Enrollment",
-      studentId,
+      outcome.enrollmentId ?? undefined,
+      {
+        studentId,
+        planId,
+        planName: outcome.enrollmentName,
+      },
     );
   }
   if (outcome.invoice) {
@@ -264,6 +276,7 @@ export async function convertTrialAction(
       AUDIT_ACTIONS.CREATE_INVOICE,
       "Invoice",
       outcome.invoice.id,
+      { number: outcome.invoice.number, studentId },
     );
   }
   await logAudit(

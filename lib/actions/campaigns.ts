@@ -96,6 +96,7 @@ export async function createCampaignAction(
   });
 
   await logAudit(actor.id, AUDIT_ACTIONS.CREATE_CAMPAIGN, "EmailCampaign", id, {
+    subject: parsed.data.subject,
     audience: label,
     recipients: recipientCount,
     draft: intent === "DRAFT",

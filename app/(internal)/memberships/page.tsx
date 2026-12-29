@@ -48,6 +48,7 @@ import {
 } from "@/lib/db/memberships";
 import { getMembershipsSettings } from "@/lib/settings";
 import type { BillingPeriod } from "@/lib/schemas/membership";
+import { normalizeSearchParams } from "@/lib/query-params";
 
 export const dynamic = "force-dynamic";
 
@@ -78,7 +79,7 @@ export default async function MembershipsPage({
     getMembershipProgrammeSummary(),
     listUpcomingRenewals(5),
     getMembershipsSettings(),
-    searchParams,
+    searchParams.then(normalizeSearchParams),
     getTranslations("Memberships"),
     getFormatter(),
   ]);

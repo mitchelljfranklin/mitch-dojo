@@ -37,6 +37,7 @@ import { ensureUpcomingSessions, listSessions } from "@/lib/db/sessions";
 import { todayCalendarDateUtc } from "@/lib/calendar-date";
 import { cn } from "@/lib/utils";
 
+import { normalizeSearchParams } from "@/lib/query-params";
 export const dynamic = "force-dynamic";
 
 type CourseDetailPageProps = {
@@ -81,7 +82,7 @@ export default async function CourseDetailPage({
   );
 
   const { courseId } = await params;
-  const query = await searchParams;
+  const query = normalizeSearchParams(await searchParams);
   const course = await getCourse(courseId);
   if (!course) {
     notFound();

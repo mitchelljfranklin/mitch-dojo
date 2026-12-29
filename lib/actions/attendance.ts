@@ -490,7 +490,12 @@ export async function commitAttendanceImportAction(
     AUDIT_ACTIONS.IMPORT_ATTENDANCE,
     "Course",
     undefined,
-    { imported, skipped: summary.skipped, failed: summary.failed },
+    {
+      imported,
+      skipped: summary.skipped,
+      failed: summary.failed,
+      operational: "attendanceImport",
+    },
   );
 
   if (imported === 0 && summary.duplicates === 0) {

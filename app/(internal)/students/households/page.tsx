@@ -46,6 +46,7 @@ import { LearnerInviteButton } from "@/components/learner-invite-button";
 
 import { SendPortalLinkButton } from "./send-portal-link-button";
 
+import { normalizeSearchParams } from "@/lib/query-params";
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -78,7 +79,7 @@ export default async function HouseholdsPage({
   const translate = await getTranslations("Students.households");
   const translateStudents = await getTranslations("Students");
   const formatter = await getFormatter();
-  const query = await searchParams;
+  const query = normalizeSearchParams(await searchParams);
   const canEdit = hasPermission(user.permissions, PERMISSIONS.STUDENTS_EDIT);
   const canCreate = hasPermission(
     user.permissions,

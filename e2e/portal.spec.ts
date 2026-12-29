@@ -9,9 +9,17 @@ import { generateAccessToken, hashToken } from "@/lib/tokens";
 const suffix = Date.now().toString(36);
 let studentId: string;
 let locationId: string;
+let disciplineId: string;
+let extraDisciplineId: string;
 
 test.describe("member portal", () => {
-  test("magic link opens the read-only portal; bad tokens are rejected", async ({
+  test.beforeEach(async ({ page }, testInfo) => {
+    await page.setExtraHTTPHeaders({
+      "x-e2e-client-ip": `portal-e2e-${suffix}-${testInfo.testId}-${testInfo.retry}`,
+    });
+  });
+
+  test("magic link opens the member portal; bad tokens are rejected", async ({
     page,
   }) => {
     const location = await prisma.location.create({
@@ -27,6 +35,78 @@ test.describe("member portal", () => {
       },
     });
     studentId = student.id;
+
+    const discipline = await prisma.discipline.create({
+      data: { name: `Portal E2E Karate ${suffix}` },
+    });
+    disciplineId = discipline.id;
+    const [white] = await Promise.all([
+      prisma.beltRangeEntry.create({
+        data: {
+          disciplineId: discipline.id,
+          name: "White",
+          colorHex: "#FFFFFF",
+          order: 0,
+          requiredTrainings: 0,
+        },
+      }),
+      prisma.beltRangeEntry.create({
+        data: {
+          disciplineId: discipline.id,
+          name: "Yellow",
+          colorHex: "#FFFF00",
+          order: 1,
+          requiredTrainings: 1,
+        },
+      }),
+    ]);
+    const extraDiscipline = await prisma.discipline.create({
+      data: { name: `Portal E2E Kobudo ${suffix}` },
+    });
+    extraDisciplineId = extraDiscipline.id;
+    const black = await prisma.beltRangeEntry.create({
+      data: {
+        disciplineId: extraDiscipline.id,
+        name: "Black",
+        colorHex: "#111111",
+        order: 0,
+        requiredTrainings: 0,
+      },
+    });
+    await prisma.studentDiscipline.createMany({
+      data: [
+        { studentId: student.id, disciplineId: discipline.id },
+        { studentId: student.id, disciplineId: extraDiscipline.id },
+      ],
+    });
+    await prisma.studentBelt.createMany({
+      data: [
+        {
+          studentId: student.id,
+          beltRangeEntryId: white.id,
+          beltName: "White",
+          colorHex: "#FFFFFF",
+          awardedAt: new Date(),
+        },
+        {
+          studentId: student.id,
+          beltRangeEntryId: black.id,
+          beltName: "Black",
+          colorHex: "#111111",
+          awardedAt: new Date(),
+        },
+      ],
+    });
+    const tomorrow = new Date();
+    tomorrow.setUTCHours(0, 0, 0, 0);
+    tomorrow.setUTCDate(tomorrow.getUTCDate() + 1);
+    await prisma.gradingEvent.create({
+      data: {
+        disciplineId: discipline.id,
+        name: `E2E Grading ${suffix}`,
+        date: tomorrow,
+      },
+    });
 
     const rawToken = generateAccessToken();
     await prisma.portalToken.create({
@@ -44,8 +124,89 @@ test.describe("member portal", () => {
       page.getByRole("heading", { name: `E2E Portal Kid ${suffix}` }),
     ).toBeVisible();
     await expect(page.getByText("Your progress")).toBeVisible();
-    await expect(page.getByText("Upcoming classes")).toBeVisible();
+    const progressCard = page.locator("#progress");
+    await expect(progressCard).toContainText(`Portal E2E Karate ${suffix}`);
+    await expect(progressCard).toContainText("White → Yellow");
+    await expect(progressCard).toContainText("classes trained in total");
+    await expect(progressCard).toContainText("Highest rank reached");
+    await expect(progressCard).toContainText(`E2E Grading ${suffix}`);
+    await expect(progressCard).not.toContainText("Eligible for");
+    await expect(progressCard).not.toContainText("trainings");
+    await expect(progressCard).not.toContainText("%");
+    await expect(progressCard.getByRole("progressbar")).toHaveCount(0);
+    await expect(
+      progressCard.locator('span[aria-hidden="true"][style]'),
+    ).toHaveCount(3);
+    const tabNav = page.getByRole("navigation", { name: "Portal sections" });
+    await expect(
+      tabNav.getByRole("link", { name: /Overview/ }),
+    ).toHaveAttribute("aria-current", "page");
+    await expect(tabNav.getByRole("link", { name: /Classes/ })).toHaveAttribute(
+      "href",
+      "/portal?tab=classes",
+    );
+    await expect(
+      tabNav.getByRole("link", { name: /Overview.*needs? attention/ }),
+    ).toBeVisible();
+    await expect(
+      tabNav.getByRole("link", { name: /Documents.*needs? attention/ }),
+    ).toBeVisible();
     await expect(page.getByText("Your account")).toBeVisible();
+    await expect(page.getByText("Upcoming classes")).toHaveCount(0);
+
+    await tabNav.getByRole("link", { name: /Classes/ }).click();
+    await page.waitForURL("**/portal?tab=classes");
+    await expect(page.getByText("Upcoming classes")).toBeVisible();
+    await expect(tabNav.getByRole("link", { name: /Classes/ })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    await expect(page.locator("#next-class")).toBeVisible();
+
+    await tabNav.getByRole("link", { name: /Progress/ }).click();
+    await page.waitForURL("**/portal?tab=progress");
+    await expect(page.locator("#progress")).toBeVisible();
+    await expect(page.locator("#attendance")).toBeVisible();
+
+    await tabNav.getByRole("link", { name: /Billing/ }).click();
+    await page.waitForURL("**/portal?tab=billing");
+    await expect(page.locator("#account")).toBeVisible();
+
+    await tabNav.getByRole("link", { name: /Documents/ }).click();
+    await page.waitForURL("**/portal?tab=documents");
+    await expect(page.locator("#documents")).toContainText(
+      "Documents & consent",
+    );
+
+    await tabNav.getByRole("link", { name: /Details/ }).click();
+    await page.waitForURL("**/portal?tab=details");
+    await expect(page.locator("#details")).toContainText("Your details");
+    await expect(page.locator("#details")).toContainText("Your record");
+
+    // Legacy section hashes redirect to the matching tab.
+    for (const [hash, tab, selector] of [
+      ["#documents", "documents", "#documents"],
+      ["#account", "billing", "#account"],
+      ["#details", "details", "#details"],
+      ["#attendance", "progress", "#attendance"],
+    ] as const) {
+      await page.goto(`/portal${hash}`);
+      await page.waitForURL(`**/portal?tab=${tab}`);
+      await expect(page.locator(selector)).toBeVisible();
+    }
+
+    // Unknown or repeated tab values fall back to the first valid value.
+    await page.goto("/portal?tab=unknown");
+    await expect(
+      tabNav.getByRole("link", { name: /Overview/ }),
+    ).toHaveAttribute("aria-current", "page");
+    await page.goto("/portal?tab=billing&tab=details");
+    await expect(page.locator("#account")).toBeVisible();
+    await expect(tabNav.getByRole("link", { name: /Billing/ })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+
     const portalHeader = page.getByRole("banner");
     await expect(
       portalHeader.getByRole("link", { name: "Member portal" }),
@@ -95,6 +256,7 @@ test.describe("member portal", () => {
 
     await page.goto(`http://localhost:3000/portal/welcome?token=${rawToken}`);
     await page.waitForURL("**/portal");
+    await page.goto("/portal?tab=documents");
     // The portal page is heavy — interacting pre-hydration loses the
     // form action entirely (known React 19 native-submit race).
     await page.waitForLoadState("networkidle");
@@ -199,11 +361,39 @@ test.describe("member portal", () => {
         page.getByRole("heading", { name: `E2E Second Child ${suffix}` }),
       ).toBeVisible();
 
+      // Switching tabs keeps the explicit child, and switching child keeps the tab.
+      await page
+        .getByRole("navigation", { name: "Portal sections" })
+        .getByRole("link", { name: /Details/ })
+        .click();
+      await page.waitForURL(`**/portal?tab=details&child=${second.id}`);
+      await page
+        .getByRole("link", { name: `E2E First Child ${suffix}` })
+        .click();
+      await page.waitForURL(`**/portal?tab=details&child=${first.id}`);
+      await expect(
+        page.getByRole("heading", { name: `E2E First Child ${suffix}` }),
+      ).toBeVisible();
+      await page
+        .getByRole("link", { name: `E2E Second Child ${suffix}` })
+        .click();
+      await page.waitForURL(`**/portal?tab=details&child=${second.id}`);
+
       // Visiting the bare portal URL restores the remembered child cookie.
       await page.goto("/portal");
       await expect(
         page.getByRole("heading", { name: `E2E Second Child ${suffix}` }),
       ).toBeVisible();
+      // Switching tabs with only the cookie selected keeps that child.
+      await page
+        .getByRole("navigation", { name: "Portal sections" })
+        .getByRole("link", { name: /Details/ })
+        .click();
+      await page.waitForURL("**/portal?tab=details");
+      await expect(
+        page.getByRole("heading", { name: `E2E Second Child ${suffix}` }),
+      ).toBeVisible();
+      await expect(page.locator("#details")).toBeVisible();
 
       // A query child always wins over the cookie.
       await page.goto(`/portal?child=${first.id}`);
@@ -234,6 +424,13 @@ test.afterAll(async () => {
     await prisma.location
       .delete({ where: { id: locationId } })
       .catch(() => undefined);
+  }
+  for (const id of [disciplineId, extraDisciplineId]) {
+    if (!id) continue;
+    await prisma.gradingEvent
+      .deleteMany({ where: { disciplineId: id } })
+      .catch(() => undefined);
+    await prisma.discipline.delete({ where: { id } }).catch(() => undefined);
   }
   await prisma.$disconnect();
 });

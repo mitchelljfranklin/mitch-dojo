@@ -64,7 +64,7 @@
 - Public trial-booking page at `/book` — for yourself or a child (guardian details captured), rate-limited, honeypot-protected and pending-state safe, creates a trial student with a chosen class
 - A lead pipeline (New → Contacted → First class → Converted/Lost) in List or Board view with guarded transitions, quick stage actions and live stage filters; the Convert sheet can enroll into a plan and create the first invoice
 - Follow-up due callout for stale First class leads, automated follow-up emails, booking confirmations, and conversion stats
-- Staff-emailed magic links (hashed tokens, 30-day expiry) to a member portal: **next class**, an actionable **needs attention** checklist, progress/belts, upcoming classes, attendance, invoices, and balance — plus digital signing, PDF downloads, self-service contact updates, email preferences, and a household child switcher that remembers the last child viewed
+- Staff-emailed magic links (hashed tokens, 30-day expiry) to a member portal with six URL-backed tabs: **Overview** (next class, actionable **needs attention** checklist, simplified progress, account summary), **Classes** (next class detail, upcoming classes and calendar download), **Progress** (belts and recent attendance), **Billing**, **Documents** and **Details** - plus digital signing, PDF downloads, self-service contact updates, email preferences, and a household child switcher that remembers the last child viewed
 
 ## Learning portal
 

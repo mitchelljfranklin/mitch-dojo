@@ -366,12 +366,30 @@ test.describe("trials", () => {
     const dialog = page.getByRole("alertdialog");
     await dialog.getByRole("button", { name: "Mark lost" }).click();
     await expect(page.getByRole("row", { name: rowPattern })).toHaveCount(0);
+    await expect
+      .poll(async () => {
+        const student = await prisma.student.findFirst({
+          where: { email: bookerEmail },
+          select: { trialStage: true },
+        });
+        return student?.trialStage ?? null;
+      })
+      .toBe("LOST");
 
     await page.goto("/trials?stage=LOST");
     const lostRow = page.getByRole("row", { name: rowPattern }).first();
     await expect(lostRow).toBeVisible();
     await lostRow.getByRole("button", { name: "Reopen" }).click();
     await expect(page.getByRole("row", { name: rowPattern })).toHaveCount(0);
+    await expect
+      .poll(async () => {
+        const student = await prisma.student.findFirst({
+          where: { email: bookerEmail },
+          select: { trialStage: true },
+        });
+        return student?.trialStage ?? null;
+      })
+      .toBe("CONTACTED");
 
     await page.goto("/trials?stage=CONTACTED");
     await expect(

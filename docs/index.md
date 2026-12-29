@@ -30,7 +30,7 @@ features:
   - title: Communication
     details: Scheduler-driven class, payment, birthday, and trial follow-up emails with editable templates, an email log, and one-click retry.
   - title: Trials & Member Portal
-    details: A public trial-booking page with a full lead pipeline, plus a read-only member portal your students access via magic links.
+    details: A public trial-booking page with a full lead pipeline, plus a tabbed member portal (overview, classes, progress, billing, documents, details) your students access via magic links or member accounts.
   - title: White-label branding
     details: Your school name, light and dark logos, colours, layout, booking copy, email identity, and branded PDFs — configured under Admin → General, Appearance, and Email, not in files.
   - title: SSO & RBAC

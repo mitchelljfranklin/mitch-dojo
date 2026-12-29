@@ -3869,7 +3869,23 @@
       "showDetails": "प्रदर्शन का विवरण",
       "hideDetails": "विवरण छुपाओ",
       "detailsFor": "के लिए विवरण {user} · {action}",
-      "noDetails": "—"
+      "noDetails": "—",
+      "operational": {
+        "agreementReminders": "अनुबंध अनुस्मारक",
+        "attendanceImport": "उपस्थिति इतिहास आयात",
+        "trainerVerification": "प्रशिक्षक सत्यापन",
+        "bulkStudentStatus": "{count, plural, one {# विद्यार्थी} other {# छात्र}} करने के लिए सेट {status}",
+        "bulkStudentDisciplines": "{count, plural, one {# विद्यार्थी} other {# छात्र}} — {disciplines}",
+        "disciplinesUpdated": "अनुशासन अद्यतन किया गया",
+        "studentStatus": {
+          "TRIAL": "परीक्षण",
+          "ACTIVE": "सक्रिय",
+          "INACTIVE": "निष्क्रिय",
+          "ALUMNI": "पूर्व छात्रों"
+        },
+        "bulkEnrollment": "{count, plural, one {# उपस्थिति पंजी} other {# नामांकन}}",
+        "generatedInvoices": "{count, plural, one {# चालान जनरेट हुआ} other {# चालान जनरेट हुए}}"
+      }
     },
     "signIn": {
       "metaTitle": "[object Object] — साइन-इन और SSO",
@@ -5508,12 +5524,8 @@
       "title": "आपकी प्रगति",
       "classes": "{count, plural, one {# कक्षा} other {# कक्षाओं}} कुल मिलाकर प्रशिक्षित किया गया।",
       "none": "अभी तक कोई ग्रेडिंग नहीं - आपकी पहली बेल्ट आपका इंतज़ार कर रही है!",
-      "since": "तब से {date}",
       "nextBelt": "{current} → {next}",
       "unranked": "बिना श्रेणी के",
-      "trainings": "{done} का {required} प्रशिक्षण",
-      "percent": "{percent}%",
-      "eligible": "के लिए पात्र {belt}",
       "maxRank": "सर्वोच्च पद पर पहुँचे",
       "nextGrading": "अगली ग्रेडिंग: {name} · {date}"
     },
@@ -5667,17 +5679,6 @@
       "actionBalance": "चालान देखें",
       "actionContact": "विवरण अद्यतन करें"
     },
-    "sectionNav": {
-      "label": "पोर्टल अनुभाग",
-      "nextClass": "अगली कक्षा",
-      "attention": "ध्यान देने की जरूरत है",
-      "progress": "प्रगति",
-      "account": "चालान",
-      "upcoming": "आगामी",
-      "documents": "दस्तावेज़",
-      "details": "विवरण",
-      "attendance": "उपस्थिति"
-    },
     "record": {
       "title": "आपका रिकॉर्ड",
       "description": "डोजो से केवल पढ़ने योग्य विवरण।",
@@ -5689,6 +5690,21 @@
       "note": "पहचान, अनुशासन या चिकित्सा विवरण बदलने के लिए डोजो से संपर्क करें।"
     },
     "signInTitle": "सदस्य पोर्टल पर साइन इन करें",
-    "signInDescription": "अपने सदस्य खाते के ईमेल और पासवर्ड या नीचे दिए गए साइन-इन विकल्प का उपयोग करें। स्टाफ खाते मुख्य लॉगिन पर साइन इन करते हैं।"
+    "signInDescription": "अपने सदस्य खाते के ईमेल और पासवर्ड या नीचे दिए गए साइन-इन विकल्प का उपयोग करें। स्टाफ खाते मुख्य लॉगिन पर साइन इन करते हैं।",
+    "tabs": {
+      "label": "पोर्टल अनुभाग",
+      "overview": "सिंहावलोकन",
+      "classes": "कक्षाओं",
+      "progress": "प्रगति",
+      "billing": "बिलिंग",
+      "documents": "दस्तावेज़",
+      "details": "विवरण",
+      "attentionCount": "{count, plural, one {# आइटम पर ध्यान देने की जरूरत है} other {# आइटम पर ध्यान देने की जरूरत है}}",
+      "upcomingCount": "{count, plural, one {# आगामी क्लास} other {# आगामी कक्षाएँ}}"
+    },
+    "overview": {
+      "classesAction": "कक्षाएं देखें",
+      "billingAction": "चालान देखें"
+    }
   }
 }

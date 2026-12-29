@@ -32,7 +32,12 @@ import { Pagination } from "@/components/pagination";
 import { AutoSubmitSelect } from "@/components/auto-submit-select";
 import { requirePermission } from "@/lib/auth";
 import { PERMISSIONS, hasPermission } from "@/lib/permissions";
-import { parseIdParam, parsePageParam } from "@/lib/query-params";
+import {
+  firstQueryParam,
+  normalizeSearchParams,
+  parseIdParam,
+  parsePageParam,
+} from "@/lib/query-params";
 import { isValidIsoDateString } from "@/lib/utils";
 import {
   calendarDateUtcStart,
@@ -63,7 +68,7 @@ const DEFAULT_TO_DAYS = 14;
 const NEEDS_MARKING_LOOKBACK_DAYS = -29;
 
 type AttendancePageProps = {
-  searchParams: Promise<Record<string, string | undefined>>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
 
 function isoDaysFromToday(days: number): string {
@@ -85,14 +90,14 @@ export default async function AttendancePage({
 
   await ensureUpcomingSessions();
 
-  const query = await searchParams;
-  const presetKey = parseAttendancePreset(query.preset);
+  const query = normalizeSearchParams(await searchParams);
+  const presetKey = parseAttendancePreset(firstQueryParam(query.preset));
   const presetRange = presetKey
     ? getAttendancePresetRange(presetKey)
     : undefined;
-  const needsMarking = query.needsMarking === "1";
-  const fromParam = query.from?.trim() ?? "";
-  const toParam = query.to?.trim() ?? "";
+  const needsMarking = firstQueryParam(query.needsMarking) === "1";
+  const fromParam = firstQueryParam(query.from).trim();
+  const toParam = firstQueryParam(query.to).trim();
   const from =
     !presetRange && isValidIsoDateString(fromParam)
       ? fromParam
@@ -114,17 +119,16 @@ export default async function AttendancePage({
     locations.some((entry) => entry.id === requestedLocationId)
       ? requestedLocationId
       : "";
+  const rawStatus = firstQueryParam(query.status);
   const statusInput =
-    query.status === "SCHEDULED" || query.status === "CANCELLED"
-      ? query.status
-      : "";
+    rawStatus === "SCHEDULED" || rawStatus === "CANCELLED" ? rawStatus : "";
   const statusFilter = statusInput || undefined;
   const page = parsePageParam(query.page);
   const requestedCourseId = parseIdParam(query.courseId);
   const scopedCourse = requestedCourseId
     ? await getCourse(requestedCourseId)
     : null;
-  const courseName = query.course?.trim() ?? "";
+  const courseName = firstQueryParam(query.course).trim();
   const courseId = courseName ? undefined : (scopedCourse?.id ?? undefined);
 
   const todayIso = isoDaysFromToday(0);
@@ -357,7 +361,7 @@ export default async function AttendancePage({
                   ? translate("filters.courseOverridePlaceholder")
                   : translate("filters.coursePlaceholder")
               }
-              defaultValue={query.course ?? ""}
+              defaultValue={courseName}
               className="w-44"
             />
           </FilterField>

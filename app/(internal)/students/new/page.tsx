@@ -13,6 +13,7 @@ import { listHouseholdOptions } from "@/lib/db/households";
 import { prisma } from "@/lib/prisma";
 import { getOrganizationSettings } from "@/lib/settings";
 
+import { normalizeSearchParams } from "@/lib/query-params";
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -27,7 +28,7 @@ export default async function NewStudentPage({
 }) {
   const user = await requirePermission(PERMISSIONS.STUDENTS_CREATE);
   const translate = await getTranslations("Students");
-  const query = await searchParams;
+  const query = normalizeSearchParams(await searchParams);
   const defaultStatus =
     query.status === "ACTIVE" ||
     query.status === "TRIAL" ||

@@ -11,6 +11,7 @@ import {
   createVerificationType,
   deleteTrainerVerification,
   deleteVerificationType,
+  getVerificationType,
   saveTrainerVerification,
   setVerificationTypeActive,
   updateVerificationType,
@@ -100,6 +101,7 @@ export async function updateVerificationTypeAction(
       AUDIT_ACTIONS.UPDATE_VERIFICATION_TYPE,
       "VerificationType",
       typeId,
+      { name: parsed.data.name },
     );
   } catch (error: unknown) {
     if (isUniqueNameError(error)) {
@@ -116,13 +118,17 @@ export async function toggleVerificationTypeAction(
   const actor = await requirePermission(PERMISSIONS.SETTINGS_MANAGE);
   const typeId = getField(formData, "typeId");
   const isActive = getField(formData, "isActive") === "true";
+  const existingType = await getVerificationType(typeId);
   await setVerificationTypeActive(typeId, isActive);
   await logAudit(
     actor.id,
     AUDIT_ACTIONS.UPDATE_VERIFICATION_TYPE,
     "VerificationType",
     typeId,
-    { isActive },
+    {
+      isActive,
+      ...(existingType?.name ? { name: existingType.name } : {}),
+    },
   );
   revalidatePath("/admin/verifications");
 }
@@ -132,6 +138,7 @@ export async function deleteVerificationTypeAction(
 ): Promise<void> {
   const actor = await requirePermission(PERMISSIONS.SETTINGS_MANAGE);
   const typeId = getField(formData, "typeId");
+  const existingType = await getVerificationType(typeId);
   try {
     await deleteVerificationType(typeId);
   } catch (error: unknown) {
@@ -149,6 +156,7 @@ export async function deleteVerificationTypeAction(
     AUDIT_ACTIONS.DELETE_VERIFICATION_TYPE,
     "VerificationType",
     typeId,
+    existingType?.name ? { name: existingType.name } : undefined,
   );
   revalidatePath("/admin/verifications");
 }
@@ -236,7 +244,8 @@ export async function deleteTrainerVerificationAction(
   const translate = await getTranslations("Trainers.verifications");
   const verificationId = getField(formData, "verificationId");
 
-  const { documentKey } = await deleteTrainerVerification(verificationId);
+  const { documentKey, trainerId, trainerName } =
+    await deleteTrainerVerification(verificationId);
   if (documentKey) {
     await storage.delete(documentKey).catch(() => undefined);
   }
@@ -244,8 +253,12 @@ export async function deleteTrainerVerificationAction(
     actor.id,
     AUDIT_ACTIONS.DELETE_VERIFICATION,
     "Trainer",
-    undefined,
-    { verificationId },
+    trainerId ?? undefined,
+    {
+      verificationId,
+      ...(trainerName ? { trainerName } : {}),
+      ...(!trainerId ? { operational: "trainerVerification" } : {}),
+    },
   );
   return { ok: true, message: translate("removed") };
 }

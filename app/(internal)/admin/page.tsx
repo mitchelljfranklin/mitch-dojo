@@ -29,7 +29,7 @@ import {
 } from "@/lib/admin-nav";
 import { buildSetupChecklist } from "@/lib/admin-home";
 import { listAuditLogs } from "@/lib/db/audit";
-import { AUDIT_ACTION_LABELS } from "@/lib/db/audit-types";
+import { getAuditActionLabel, getAuditEntityLabel } from "@/lib/audit-labels";
 import { listDocuments } from "@/lib/db/agreements";
 import { listVerificationTypes } from "@/lib/db/verifications";
 import { listAdminLearningPages } from "@/lib/db/learning";
@@ -436,9 +436,7 @@ export default async function AdminIndexPage() {
                   >
                     <span className="flex flex-wrap items-center justify-between gap-2">
                       <span className="text-sm font-medium" dir="auto">
-                        {translateAudit.has(`actions.${entry.action}`)
-                          ? translateAudit(`actions.${entry.action}`)
-                          : (AUDIT_ACTION_LABELS[entry.action] ?? entry.action)}
+                        {getAuditActionLabel(entry.action, translateAudit)}
                       </span>
                       <span className="text-muted-foreground text-xs tabular-nums">
                         {formatter.relativeTime(entry.createdAt, new Date())}
@@ -446,11 +444,13 @@ export default async function AdminIndexPage() {
                     </span>
                     <span className="text-muted-foreground text-xs">
                       <span dir="auto">{entry.user.name}</span>
-                      {entry.entityName || entry.entityType ? (
+                      {entry.entityName ||
+                      entry.entityType ||
+                      entry.entityId ? (
                         <>
                           {" · "}
                           <span dir="auto">
-                            {entry.entityName ?? entry.entityType}
+                            {getAuditEntityLabel(entry, translateAudit)}
                           </span>
                         </>
                       ) : null}

@@ -214,6 +214,7 @@ describe("sendAgreementRemindersAction", () => {
         skippedDuplicate: 0,
         skippedOptOut: 1,
         skippedNoRecipient: 0,
+        operational: "agreementReminders",
       },
     );
   });

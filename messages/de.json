@@ -3869,7 +3869,23 @@
       "showDetails": "Details anzeigen",
       "hideDetails": "Details ausblenden",
       "detailsFor": "Details für {user} · {action}",
-      "noDetails": "—"
+      "noDetails": "—",
+      "operational": {
+        "agreementReminders": "Vereinbarungserinnerungen",
+        "attendanceImport": "Import der Anwesenheitshistorie",
+        "trainerVerification": "Überprüfung des Trainers",
+        "bulkStudentStatus": "{count, plural, one {# Student} other {# Studenten}} eingestellt auf {status}",
+        "bulkStudentDisciplines": "{count, plural, one {# Student} other {# Studenten}} — {disciplines}",
+        "disciplinesUpdated": "Disziplinen aktualisiert",
+        "studentStatus": {
+          "TRIAL": "Versuch",
+          "ACTIVE": "Aktiv",
+          "INACTIVE": "Inaktiv",
+          "ALUMNI": "Alumni"
+        },
+        "bulkEnrollment": "{count, plural, one {# Anmeldung} other {# Anmeldungen}}",
+        "generatedInvoices": "{count, plural, one {# Rechnung generiert} other {# Rechnungen generiert}}"
+      }
     },
     "signIn": {
       "metaTitle": "[object Object] — Anmeldung & SSO",
@@ -5508,12 +5524,8 @@
       "title": "Ihr Fortschritt",
       "classes": "{count, plural, one {# Klasse} other {# Klassen}} insgesamt ausgebildet.",
       "none": "Noch keine Einstufungen – Ihr erster Gürtel wartet auf Sie!",
-      "since": "seit {date}",
       "nextBelt": "{current} → {next}",
       "unranked": "Ohne Rang",
-      "trainings": "{done} von {required} Schulungen",
-      "percent": "{percent}%",
-      "eligible": "Berechtigt für {belt}",
       "maxRank": "Höchster erreichter Rang",
       "nextGrading": "Nächste Benotung: {name} · {date}"
     },
@@ -5667,17 +5679,6 @@
       "actionBalance": "Rechnungen ansehen",
       "actionContact": "Details aktualisieren"
     },
-    "sectionNav": {
-      "label": "Portalabschnitte",
-      "nextClass": "Nächste Klasse",
-      "attention": "Braucht Aufmerksamkeit",
-      "progress": "Fortschritt",
-      "account": "Rechnungen",
-      "upcoming": "Demnächst",
-      "documents": "Dokumente",
-      "details": "Einzelheiten",
-      "attendance": "Anwesenheit"
-    },
     "record": {
       "title": "Ihre Akte",
       "description": "Schreibgeschützte Details aus dem Dojo.",
@@ -5689,6 +5690,21 @@
       "note": "Kontaktieren Sie das Dojo, um Identität, Disziplin oder medizinische Details zu ändern."
     },
     "signInTitle": "Melden Sie sich beim Mitgliederportal an",
-    "signInDescription": "Verwenden Sie die E-Mail-Adresse und das Passwort Ihres Mitgliedskontos oder eine der unten aufgeführten Anmeldeoptionen. Mitarbeiterkonten melden sich beim Haupt-Login an."
+    "signInDescription": "Verwenden Sie die E-Mail-Adresse und das Passwort Ihres Mitgliedskontos oder eine der unten aufgeführten Anmeldeoptionen. Mitarbeiterkonten melden sich beim Haupt-Login an.",
+    "tabs": {
+      "label": "Portalabschnitte",
+      "overview": "Überblick",
+      "classes": "Klassen",
+      "progress": "Fortschritt",
+      "billing": "Abrechnung",
+      "documents": "Unterlagen",
+      "details": "Einzelheiten",
+      "attentionCount": "{count, plural, one {# Artikel erfordert Aufmerksamkeit} other {# Elemente erfordern Aufmerksamkeit}}",
+      "upcomingCount": "{count, plural, one {# bevorstehender Kurs} other {# kommende Kurse}}"
+    },
+    "overview": {
+      "classesAction": "Klassen ansehen",
+      "billingAction": "Rechnungen ansehen"
+    }
   }
 }

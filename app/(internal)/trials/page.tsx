@@ -56,6 +56,7 @@ import {
 import { cn, trialStageTintClass } from "@/lib/utils";
 import { ConvertTrialSheet } from "./convert-trial-sheet";
 
+import { normalizeSearchParams } from "@/lib/query-params";
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -82,7 +83,7 @@ export default async function TrialsPage({ searchParams }: TrialsPageProps) {
   const user = await requirePermission(PERMISSIONS.STUDENTS_VIEW);
   const canEdit = hasPermission(user.permissions, PERMISSIONS.STUDENTS_EDIT);
   const canBill = hasPermission(user.permissions, PERMISSIONS.MEMBERSHIPS_EDIT);
-  const query = await searchParams;
+  const query = normalizeSearchParams(await searchParams);
   const translate = await getTranslations("Trials");
   const formatter = await getFormatter();
   const [membershipsSettings, communications] = await Promise.all([

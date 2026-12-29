@@ -8,6 +8,14 @@ describe("getAuditEntityHref", () => {
     expect(getAuditEntityHref("Invoice", "inv9")).toBe(
       "/memberships/invoices/inv9",
     );
+    expect(getAuditEntityHref("Invoice", "#1042")).toBeNull();
+    expect(getAuditEntityHref("Payment", "inv9")).toBe("/memberships/invoices");
+    expect(getAuditEntityHref("VerificationType", "vt1")).toBe(
+      "/admin/verifications",
+    );
+    expect(getAuditEntityHref("EmailCampaign", "camp1")).toBe(
+      "/admin/campaigns/camp1",
+    );
     expect(getAuditEntityHref("Discipline", "d1")).toBe("/belts");
     expect(getAuditEntityHref("LearningPage", "p1")).toBe("/admin/learning/p1");
     expect(getAuditEntityHref("Household", "h1")).toBe("/students/households");

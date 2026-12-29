@@ -58,7 +58,7 @@ Below the rules, **Specific students** grants the page to named students regardl
 
 - A granted student opens the page even when a rule would lock or hide it.
 - Rank rules still apply to every other learner, and rules on parent pages still apply.
-- The student must already have (or later receive) a learner account; grants without an account are harmless.
+- The student must already have (or later receive) a member account; grants without an account are harmless.
 - Use the filter box to find a student quickly; each row shows the student's disciplines and, for staff with `students:view`, their email as a subtitle (and the filter searches them) so duplicate names are easy to tell apart. Selection is saved with the page.
 
 ## Preview
@@ -136,7 +136,7 @@ of the page uses theme tokens.
 
 ## Version history
 
-Saving a page clears the **Unsaved changes** badge and the leave-warning once the save completes (unless further edits were made while it was saving). Every saved page edit is recorded in **Version history** at the bottom of the page editor (the most recent 20 are shown; up to 50 are kept). Each entry names the version, page title, who saved it (when recorded) and when; the latest entry is marked **Current**. Staff who can edit the page can **Restore** an earlier version: restoring applies that saved content, rules, student grants and saved menu position as a new version (the current version stays in history), validates that referenced parents, belts, slugs, students and the four-level tree depth still allow it, and is audited. The confirmation notes that unsaved editor changes will be discarded, and restoring an old body cannot bring back image files removed later. Read-only viewers can see the history but cannot restore. Deleting a page removes its history with it.
+Saving a page clears the **Unsaved changes** badge and the leave-warning once the save completes (unless further edits were made while it was saving); the editor's initial mount or Markdown normalisation never re-marks a freshly saved or restored page as dirty. Every saved page edit is recorded in **Version history** at the bottom of the page editor (the most recent 20 are shown; up to 50 are kept). Each entry names the version, page title, who saved it (when recorded) and when; the latest entry is marked **Current**. Staff who can edit the page can **Restore** an earlier version: restoring applies that saved content, rules, student grants and saved menu position as a new version (the current version stays in history), validates that referenced parents, belts, slugs, students and the four-level tree depth still allow it, and is audited. The confirmation notes that unsaved editor changes will be discarded, and restoring an old body cannot bring back image files removed later. Read-only viewers can see the history but cannot restore. Deleting a page removes its history with it.
 
 ## Unused images
 
@@ -152,7 +152,7 @@ Admin → Learning shows structural warnings above the tree: a published page un
 |---|---|
 | `learning:view` | Open Admin → Learning, preview pages and view version history; with `students:view`, open the **Learners** tab and see student emails in the grant picker |
 | `learning:author` | Create and edit drafts and restore draft versions |
-| `learning:manage` | Publish, reorder, delete, restore published versions, set the home page, edit published pages, disable/delete learner accounts |
+| `learning:manage` | Publish, reorder, delete, restore published versions, set the home page, edit published pages, disable/delete member accounts |
 
 ## Home and empty states
 
