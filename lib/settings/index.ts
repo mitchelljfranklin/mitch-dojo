@@ -537,83 +537,184 @@ export async function getSsoSecret(
 }
 
 const BREAK_GLASS_KEY = "sso.breakGlassHash";
-const BREAK_GLASS_TTL_MS = 24 * 60 * 60 * 1000;
-
-type BreakGlassRecord = {
-  hash: string;
-  expiresAt: string;
-  consumed: boolean;
-};
-
-export async function setBreakGlassHash(hash: string): Promise<void> {
-  const record: BreakGlassRecord = {
-    hash,
-    expiresAt: new Date(Date.now() + BREAK_GLASS_TTL_MS).toISOString(),
-    consumed: false,
-  };
-  await prisma.appSetting.upsert({
-    where: { key: BREAK_GLASS_KEY },
-    update: { value: record, category: "sso" },
-    create: { key: BREAK_GLASS_KEY, category: "sso", value: record },
-  });
-}
-
-// Returns the stored record only while it is unconsumed and unexpired —
-// expired/consumed tokens read exactly like "no break glass configured".
-export async function getBreakGlassHash(): Promise<string | null> {
-  const row = await prisma.appSetting.findUnique({
-    where: { key: BREAK_GLASS_KEY },
-  });
-  if (!row || typeof row.value !== "object" || row.value === null) {
-    return null;
-  }
-  const record = row.value as Partial<BreakGlassRecord>;
-  if (record.consumed || typeof record.hash !== "string") {
-    return null;
-  }
-  const expiresAt = Date.parse(record.expiresAt ?? "");
-  if (Number.isNaN(expiresAt) || expiresAt < Date.now()) {
-    return null;
-  }
-  return record.hash;
-}
-
-// Atomically marks the token consumed. Returns true only for the caller that
-// actually flipped it, so two concurrent requests can't both "use" one token.
-export async function consumeBreakGlassHash(): Promise<boolean> {
-  const affected = await prisma.$executeRaw`
-    UPDATE app_settings
-    SET value = jsonb_set(value, '{consumed}', 'true')
-    WHERE key = ${BREAK_GLASS_KEY}
-      AND (value->>'consumed')::boolean IS NOT TRUE
-  `;
-  return affected > 0;
-}
-
-// A short-lived grant minted when a valid break-glass token is consumed: it
-// lets the credentials callback accept local sign-in for a few minutes even
-// in SSO-only mode. Server-side and time-boxed, so it can't be forged by a
-// client (unlike a cookie).
 const BREAK_GLASS_GRANT_KEY = "sso.breakGlassGrantUntil";
 const BREAK_GLASS_GRANT_TTL_MS = 15 * 60 * 1000;
 
-export async function setBreakGlassGrant(): Promise<void> {
-  const until = new Date(Date.now() + BREAK_GLASS_GRANT_TTL_MS).toISOString();
-  await prisma.appSetting.upsert({
-    where: { key: BREAK_GLASS_GRANT_KEY },
-    update: { value: until, category: "sso" },
-    create: { key: BREAK_GLASS_GRANT_KEY, category: "sso", value: until },
+type BreakGlassRecord = {
+  hash: string;
+  createdAt?: string;
+  // Older records stored a 24-hour expiry from generation; honour it so
+  // upgrading never resurrects an already-expired URL.
+  expiresAt?: string;
+  consumed?: boolean;
+};
+
+type BreakGlassGrantRecord = {
+  until: string;
+  keyHash: string;
+};
+
+export type BreakGlassStatus = {
+  active: boolean;
+  createdAt: string | null;
+  expiresAt: string | null;
+};
+
+function parseActiveBreakGlassRecord(
+  value: unknown,
+): (BreakGlassRecord & { hash: string }) | null {
+  if (!value || typeof value !== "object") return null;
+  const record = value as Partial<BreakGlassRecord>;
+  if (record.consumed === true || typeof record.hash !== "string") {
+    return null;
+  }
+  if (record.expiresAt !== undefined) {
+    const expiresAt =
+      typeof record.expiresAt === "string"
+        ? Date.parse(record.expiresAt)
+        : Number.NaN;
+    if (Number.isNaN(expiresAt) || expiresAt < Date.now()) {
+      return null;
+    }
+  }
+  return {
+    hash: record.hash,
+    ...(typeof record.createdAt === "string"
+      ? { createdAt: record.createdAt }
+      : {}),
+    ...(typeof record.expiresAt === "string"
+      ? { expiresAt: record.expiresAt }
+      : {}),
+  };
+}
+
+function parseActiveBreakGlassGrant(
+  value: unknown,
+): BreakGlassGrantRecord | null {
+  if (!value || typeof value !== "object") return null;
+  const record = value as Partial<BreakGlassGrantRecord>;
+  if (typeof record.until !== "string" || typeof record.keyHash !== "string") {
+    return null;
+  }
+  const until = Date.parse(record.until);
+  if (Number.isNaN(until) || until <= Date.now()) return null;
+  return { until: record.until, keyHash: record.keyHash };
+}
+
+async function readActiveBreakGlassRecord() {
+  const row = await prisma.appSetting.findUnique({
+    where: { key: BREAK_GLASS_KEY },
+  });
+  return parseActiveBreakGlassRecord(row?.value);
+}
+
+// Generates a recovery-key record that remains valid until a successful local
+// sign-in in SSO-only mode or replacement. Replacing it revokes the old hash
+// and clears any active grant atomically. Returns the creation timestamp.
+export async function setBreakGlassHash(hash: string): Promise<string> {
+  const createdAt = new Date().toISOString();
+  const record = { hash, createdAt, consumed: false };
+  await prisma.$transaction([
+    prisma.appSetting.upsert({
+      where: { key: BREAK_GLASS_KEY },
+      update: { value: record, category: "sso" },
+      create: { key: BREAK_GLASS_KEY, category: "sso", value: record },
+    }),
+    prisma.appSetting.deleteMany({ where: { key: BREAK_GLASS_GRANT_KEY } }),
+  ]);
+  return createdAt;
+}
+
+// Returns the stored hash while the recovery URL is unconsumed and not a
+// legacy record past its old expiry.
+export async function getBreakGlassHash(): Promise<string | null> {
+  const record = await readActiveBreakGlassRecord();
+  return record?.hash ?? null;
+}
+
+export async function getBreakGlassStatus(): Promise<BreakGlassStatus> {
+  const record = await readActiveBreakGlassRecord();
+  if (!record) {
+    return { active: false, createdAt: null, expiresAt: null };
+  }
+  return {
+    active: true,
+    createdAt: record.createdAt ?? null,
+    expiresAt: record.expiresAt ?? null,
+  };
+}
+
+// Mints a short-lived grant when a valid break-glass URL is opened in
+// SSO-only mode. The grant is bound to the recovery key revision (bcrypt
+// hash); replacing the key makes it unusable. Server-side and time-boxed, so
+// it can't be forged by a client (unlike a cookie).
+export async function setBreakGlassGrant(
+  expectedKeyHash: string,
+): Promise<boolean> {
+  return prisma.$transaction(async (tx) => {
+    const row = await tx.appSetting.findUnique({
+      where: { key: BREAK_GLASS_KEY },
+    });
+    const active = parseActiveBreakGlassRecord(row?.value);
+    if (!active || active.hash !== expectedKeyHash) {
+      return false;
+    }
+    const record: BreakGlassGrantRecord = {
+      until: new Date(Date.now() + BREAK_GLASS_GRANT_TTL_MS).toISOString(),
+      keyHash: expectedKeyHash,
+    };
+    await tx.appSetting.upsert({
+      where: { key: BREAK_GLASS_GRANT_KEY },
+      update: { value: record, category: "sso" },
+      create: { key: BREAK_GLASS_GRANT_KEY, category: "sso", value: record },
+    });
+    return true;
   });
 }
 
-export async function getBreakGlassGrant(): Promise<boolean> {
+// Returns the key revision bound to the current unexpired grant, only while it
+// still matches the active recovery key. Returns null otherwise.
+export async function getBreakGlassGrant(): Promise<string | null> {
   const row = await prisma.appSetting.findUnique({
     where: { key: BREAK_GLASS_GRANT_KEY },
   });
-  const raw = row?.value;
-  if (typeof raw !== "string") return false;
-  const until = Date.parse(raw);
-  return !Number.isNaN(until) && until > Date.now();
+  const grant = parseActiveBreakGlassGrant(row?.value);
+  if (!grant) return null;
+  const active = await readActiveBreakGlassRecord();
+  if (!active || active.hash !== grant.keyHash) return null;
+  return grant.keyHash;
+}
+
+// Atomically consumes the active recovery URL and closes its grant after a
+// successful SSO-only local sign-in. The update is conditional on the exact
+// key revision that was verified, so rotation or a concurrent login can never
+// burn a replacement key or reuse a burned one.
+export async function consumeBreakGlassHash(
+  expectedKeyHash: string,
+): Promise<boolean> {
+  return prisma.$transaction(async (tx) => {
+    const grantRow = await tx.appSetting.findUnique({
+      where: { key: BREAK_GLASS_GRANT_KEY },
+    });
+    const grant = parseActiveBreakGlassGrant(grantRow?.value);
+    if (!grant || grant.keyHash !== expectedKeyHash) {
+      await tx.appSetting.deleteMany({
+        where: { key: BREAK_GLASS_GRANT_KEY },
+      });
+      return false;
+    }
+    const affected = await tx.$executeRaw`
+      UPDATE app_settings
+      SET value = jsonb_set(value, '{consumed}', 'true')
+      WHERE key = ${BREAK_GLASS_KEY}
+        AND value->>'hash' = ${expectedKeyHash}
+        AND (value->>'consumed')::boolean IS NOT TRUE
+    `;
+    await tx.appSetting.deleteMany({
+      where: { key: BREAK_GLASS_GRANT_KEY },
+    });
+    return affected > 0;
+  });
 }
 
 export async function clearBreakGlassGrant(): Promise<void> {

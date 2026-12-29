@@ -96,32 +96,81 @@ test.describe("sso login page", () => {
     await expect(page.getByLabel("Password")).toBeVisible();
   });
 
-  test("a break-glass URL restores the local form once, then is consumed", async ({
+  test("a break-glass recovery URL survives opens and failures, then burns on successful sign-in", async ({
     page,
   }) => {
     await seedGoogleSso();
     await seedSsoSetting("sso.disableLocalAuth", true);
 
     const { generateBreakGlassToken } = await import("@/lib/break-glass");
-    const { setBreakGlassHash } = await import("@/lib/settings");
+    const { getBreakGlassGrant, getBreakGlassHash, setBreakGlassHash } =
+      await import("@/lib/settings");
     const token = generateBreakGlassToken();
-    // Store through the real accessor so the record shape (hash + expiry +
-    // consumed flag) matches what the login page reads.
-    await setBreakGlassHash(await hashBreakGlassToken(token));
+    const storedHash = await hashBreakGlassToken(token);
+    // Store through the real accessor so the record shape matches what the
+    // login page reads.
+    await setBreakGlassHash(storedHash);
 
     await page.goto(`/login?breakGlass=${token}`);
     await expect(page.getByLabel("Password")).toBeVisible();
     await expect(page.getByText("Break-glass URL active.")).toBeVisible();
+    await expect(
+      page.getByText(
+        "Local sign-in is shown for this one-time visit; the URL is consumed after a successful local sign-in.",
+      ),
+    ).toBeVisible();
+    // Opening the URL mints the short-lived grant but does not consume it.
+    await expect(getBreakGlassHash()).resolves.toBe(storedHash);
 
-    // The break-glass grant also unlocks the credentials callback — SSO-only
-    // mode would otherwise reject this local sign-in.
+    await page.goto(`/login?breakGlass=${token}`);
+    await expect(page.getByLabel("Password")).toBeVisible();
+
+    // A failed sign-in leaves the recovery URL active for another try.
+    await page.getByLabel("Email").fill(E2E_ADMIN_EMAIL);
+    await page.getByLabel("Password").fill("definitely-wrong-password");
+    await page.getByRole("button", { name: "Sign in", exact: true }).click();
+    await expect(page.getByText("Invalid email or password.")).toBeVisible();
+    await expect(getBreakGlassHash()).resolves.toBe(storedHash);
+
+    // The break-glass grant unlocks the credentials callback — SSO-only mode
+    // would otherwise reject this local sign-in — and a successful sign-in
+    // consumes the recovery URL.
+    await page.getByLabel("Email").fill(E2E_ADMIN_EMAIL);
+    await page.getByLabel("Password").fill(E2E_ADMIN_PASSWORD);
+    await page.getByRole("button", { name: "Sign in", exact: true }).click();
+    await page.waitForURL("**/dashboard");
+    await expect(getBreakGlassHash()).resolves.toBeNull();
+    await expect(getBreakGlassGrant()).resolves.toBeNull();
+
+    // Signed out again: SSO-only blocks the local form, and the burned URL no
+    // longer restores it.
+    await page.context().clearCookies();
+    await page.goto("/login");
+    await expect(page.getByLabel("Password")).toHaveCount(0);
+    await page.goto(`/login?breakGlass=${token}`);
+    await expect(page.getByLabel("Password")).toHaveCount(0);
+  });
+
+  test("normal local sign-in does not consume a stored recovery URL", async ({
+    page,
+  }) => {
+    await seedSsoSetting("sso.disableLocalAuth", false);
+    const { generateBreakGlassToken } = await import("@/lib/break-glass");
+    const { getBreakGlassHash, setBreakGlassHash } =
+      await import("@/lib/settings");
+    const token = generateBreakGlassToken();
+    const storedHash = await hashBreakGlassToken(token);
+    await setBreakGlassHash(storedHash);
+
+    await page.goto(`/login?breakGlass=${token}`);
+    await expect(page.getByLabel("Password")).toBeVisible();
+    await expect(page.getByText("Break-glass URL active.")).toHaveCount(0);
+
     await page.getByLabel("Email").fill(E2E_ADMIN_EMAIL);
     await page.getByLabel("Password").fill(E2E_ADMIN_PASSWORD);
     await page.getByRole("button", { name: "Sign in", exact: true }).click();
     await page.waitForURL("**/dashboard");
 
-    // Second visit without a token: SSO-only again (single-use consumed).
-    await page.goto("/login");
-    await expect(page.getByLabel("Password")).toHaveCount(0);
+    await expect(getBreakGlassHash()).resolves.toBe(storedHash);
   });
 });

@@ -2,10 +2,14 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { prisma } from "@/lib/prisma";
 import {
+  clearBreakGlassGrant,
   consumeBreakGlassHash,
+  getBreakGlassGrant,
   getBreakGlassHash,
+  getBreakGlassStatus,
   getSsoSecret,
   getSsoSettings,
+  setBreakGlassGrant,
   setBreakGlassHash,
   updateSsoSettings,
 } from "@/lib/settings";
@@ -19,6 +23,7 @@ const SSO_KEYS = [
   "sso.googleClientSecret",
   "sso.oidcClientSecret",
   "sso.breakGlassHash",
+  "sso.breakGlassGrantUntil",
 ];
 
 beforeAll(async () => {
@@ -84,34 +89,145 @@ describe.skipIf(!hasTestDatabase)("sso settings", () => {
 
 describe.skipIf(!hasTestDatabase)("break-glass storage", () => {
   it("round-trips until consumed, then reads as absent", async () => {
+    await clearBreakGlassGrant();
+    await prisma.appSetting.deleteMany({
+      where: { key: "sso.breakGlassHash" },
+    });
+    await expect(getBreakGlassStatus()).resolves.toEqual({
+      active: false,
+      createdAt: null,
+      expiresAt: null,
+    });
+
     await setBreakGlassHash("$2a$12$hashplaceholder");
 
     const before = await getBreakGlassHash();
     expect(before).toBe("$2a$12$hashplaceholder");
 
-    await consumeBreakGlassHash();
+    await expect(setBreakGlassGrant("$2a$12$hashplaceholder")).resolves.toBe(
+      true,
+    );
+    await expect(getBreakGlassGrant()).resolves.toBe("$2a$12$hashplaceholder");
+    await expect(consumeBreakGlassHash("$2a$12$hashplaceholder")).resolves.toBe(
+      true,
+    );
     await expect(getBreakGlassHash()).resolves.toBeNull();
+    await expect(getBreakGlassGrant()).resolves.toBeNull();
+    await expect(getBreakGlassStatus()).resolves.toEqual({
+      active: false,
+      createdAt: null,
+      expiresAt: null,
+    });
   });
 
-  it("reads an expired token as absent", async () => {
-    await setBreakGlassHash("$2a$12$hashplaceholder2");
+  it("does not time-limit newly generated recovery keys by age", async () => {
+    const createdAt = await setBreakGlassHash("$2a$12$recovery-key");
+    expect(Date.parse(createdAt)).not.toBeNaN();
+
+    const row = await prisma.appSetting.findUnique({
+      where: { key: "sso.breakGlassHash" },
+    });
+    const stored = row?.value as Record<string, unknown>;
+    expect(stored.createdAt).toBe(createdAt);
+    expect(stored.expiresAt).toBeUndefined();
+
+    const oldCreatedAt = new Date(Date.now() - 400 * 86_400_000).toISOString();
+    await prisma.appSetting.update({
+      where: { key: "sso.breakGlassHash" },
+      data: {
+        value: {
+          hash: "$2a$12$recovery-key",
+          createdAt: oldCreatedAt,
+          consumed: false,
+        },
+      },
+    });
+    await expect(getBreakGlassHash()).resolves.toBe("$2a$12$recovery-key");
+    await expect(getBreakGlassStatus()).resolves.toEqual({
+      active: true,
+      createdAt: oldCreatedAt,
+      expiresAt: null,
+    });
+  });
+
+  it("honours the legacy expiry on records written by earlier versions", async () => {
+    const expiredAt = new Date(Date.now() - 1000).toISOString();
     await prisma.appSetting.update({
       where: { key: "sso.breakGlassHash" },
       data: {
         value: {
           hash: "$2a$12$hashplaceholder2",
-          expiresAt: new Date(Date.now() - 1000).toISOString(),
+          expiresAt: expiredAt,
           consumed: false,
         },
       },
     });
     await expect(getBreakGlassHash()).resolves.toBeNull();
+    await expect(getBreakGlassStatus()).resolves.toEqual({
+      active: false,
+      createdAt: null,
+      expiresAt: null,
+    });
+
+    const futureExpiry = new Date(Date.now() + 60_000).toISOString();
+    await prisma.appSetting.update({
+      where: { key: "sso.breakGlassHash" },
+      data: {
+        value: {
+          hash: "$2a$12$legacy-future",
+          expiresAt: futureExpiry,
+          consumed: false,
+        },
+      },
+    });
+    await expect(getBreakGlassHash()).resolves.toBe("$2a$12$legacy-future");
+    await expect(getBreakGlassStatus()).resolves.toEqual({
+      active: true,
+      createdAt: null,
+      expiresAt: futureExpiry,
+    });
   });
 
-  it("revokes the previous token when a new one is generated", async () => {
+  it("revokes the previous token and active grant when a new one is generated", async () => {
     await setBreakGlassHash("$2a$12$old");
+    await expect(setBreakGlassGrant("$2a$12$old")).resolves.toBe(true);
+    await expect(getBreakGlassGrant()).resolves.toBe("$2a$12$old");
+
     await setBreakGlassHash("$2a$12$new");
+
     await expect(getBreakGlassHash()).resolves.toBe("$2a$12$new");
+    await expect(getBreakGlassGrant()).resolves.toBeNull();
+  });
+
+  it("binds grants and consumption to the verified key revision", async () => {
+    await setBreakGlassHash("$2a$12$revision-a");
+    await expect(setBreakGlassGrant("$2a$12$revision-b")).resolves.toBe(false);
+    await expect(getBreakGlassGrant()).resolves.toBeNull();
+
+    await expect(setBreakGlassGrant("$2a$12$revision-a")).resolves.toBe(true);
+    await setBreakGlassHash("$2a$12$revision-b");
+
+    // The old grant was revoked with the old key and cannot burn the new key.
+    await expect(getBreakGlassGrant()).resolves.toBeNull();
+    await expect(consumeBreakGlassHash("$2a$12$revision-a")).resolves.toBe(
+      false,
+    );
+    await expect(getBreakGlassHash()).resolves.toBe("$2a$12$revision-b");
+
+    await expect(setBreakGlassGrant("$2a$12$revision-b")).resolves.toBe(true);
+    const expiredGrant = {
+      until: new Date(Date.now() - 1000).toISOString(),
+      keyHash: "$2a$12$revision-b",
+    };
+    await prisma.appSetting.update({
+      where: { key: "sso.breakGlassGrantUntil" },
+      data: { value: expiredGrant },
+    });
+    await expect(getBreakGlassGrant()).resolves.toBeNull();
+    await expect(consumeBreakGlassHash("$2a$12$revision-b")).resolves.toBe(
+      false,
+    );
+    await expect(getBreakGlassHash()).resolves.toBe("$2a$12$revision-b");
   });
 
   it("stores only the bcrypt hash — never the raw token", async () => {

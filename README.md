@@ -228,7 +228,7 @@ Mitch‑Dojo is designed to run as **your school's platform**, not ours. Brandin
 - 28 granular `resource:action` permissions
 - UI controls hidden (not greyed) — a Viewer sees a clean read-only screen
 - Single sign-on via Microsoft Entra ID, Google, or any OpenID Connect provider, with just-in-time provisioning
-- SSO-only mode with anti-lock-out and a single-use **break-glass** URL for emergencies
+- SSO-only mode with anti-lock-out and a single-use **break-glass** recovery URL that stays valid until used or replaced
 
 ### Security
 - bcryptjs at 12 rounds for passwords and break-glass tokens

@@ -52,6 +52,13 @@ export type SsoFormProps = {
     google: string;
     oidc: string;
   };
+  breakGlassStatus: {
+    active: boolean;
+    createdAt: string | null;
+    createdAtLabel: string | null;
+    expiresAt: string | null;
+    expiresAtLabel: string | null;
+  };
 };
 
 function SecretInput({
@@ -197,13 +204,35 @@ export function SsoForm(props: SsoFormProps) {
     generateBreakGlassUrlAction,
     BREAK_GLASS_INITIAL,
   );
+  useActionFeedback(breakGlassState);
+  const breakGlassStateRef = useRef(breakGlassState);
+  useEffect(() => {
+    breakGlassStateRef.current = breakGlassState;
+  }, [breakGlassState]);
+  const [dismissedBreakGlassAt, setDismissedBreakGlassAt] = useState<
+    string | null
+  >(null);
+  useEffect(() => {
+    const state = breakGlassStateRef.current;
+    if (!state?.ok) return;
+    const matchesServer =
+      props.breakGlassStatus.active &&
+      !props.breakGlassStatus.expiresAt &&
+      props.breakGlassStatus.createdAt === state.createdAt;
+    setDismissedBreakGlassAt(matchesServer ? null : state.createdAt);
+  }, [props.breakGlassStatus]);
+  const visibleBreakGlassState =
+    breakGlassState?.ok === true &&
+    breakGlassState.createdAt !== dismissedBreakGlassAt
+      ? breakGlassState
+      : undefined;
   return (
     <SsoFormInner
       key={persistedFingerprint}
       {...props}
       selectedProvider={selectedProvider}
       onSelectProvider={setSelectedProvider}
-      breakGlassState={breakGlassState}
+      breakGlassState={visibleBreakGlassState}
       breakGlassAction={breakGlassAction}
       breakGlassPending={breakGlassPending}
     />
@@ -216,6 +245,7 @@ function SsoFormInner({
   breakGlassState,
   breakGlassAction,
   breakGlassPending,
+  breakGlassStatus,
   ...props
 }: SsoFormProps & {
   selectedProvider: ProviderKey;
@@ -246,6 +276,15 @@ function SsoFormInner({
     google: props.googleEnabled,
     oidc: props.oidcEnabled,
   });
+
+  const breakGlassActive =
+    breakGlassState?.ok === true || breakGlassStatus.active;
+  const breakGlassCreatedLabel =
+    breakGlassState?.ok === true
+      ? breakGlassState.createdAtLabel
+      : breakGlassStatus.createdAtLabel;
+  const breakGlassLegacyExpiryLabel =
+    breakGlassState?.ok === true ? null : breakGlassStatus.expiresAtLabel;
 
   const providerOptions: {
     value: ProviderKey;
@@ -537,6 +576,19 @@ function SsoFormInner({
           </Badge>
         </div>
         <InfoCallout tone="warning">{translate("breakGlassHint")}</InfoCallout>
+        <p className="text-muted-foreground text-xs" role="status">
+          {!breakGlassActive
+            ? translate("breakGlassStatusNone")
+            : breakGlassLegacyExpiryLabel
+              ? translate("breakGlassStatusLegacy", {
+                  date: breakGlassLegacyExpiryLabel,
+                })
+              : breakGlassCreatedLabel
+                ? translate("breakGlassStatusActive", {
+                    date: breakGlassCreatedLabel,
+                  })
+                : translate("breakGlassStatusActiveNoDate")}
+        </p>
         <ActionForm
           action={breakGlassAction}
           className="flex items-center gap-3"
@@ -551,7 +603,7 @@ function SsoFormInner({
           >
             {breakGlassPending
               ? translate("generating")
-              : breakGlassState?.ok
+              : breakGlassActive
                 ? translate("regenerate")
                 : translate("generate")}
           </SubmitButton>

@@ -3924,7 +3924,7 @@
         "saving": "保存...",
         "save": "节省",
         "breakGlassTitle": "Break-glass 登录 URL",
-        "breakGlassHint": "生成一次性 URL，即使在仅 SSO 模式下，也会显示 24 小时的本地登录表单。将其存储在安全的地方（密码管理器、密封信封）——它显示一次并生成新的会撤销旧的。",
+        "breakGlassHint": "即使在仅 SSO 模式下，也会生成显示本地登录表单的恢复 URL。它一直有效，直到成功的本地登录使用它或您替换它；将其存储在安全的地方（密码管理器、密封信封）——它显示一次，生成一个新的会撤销旧的。",
         "generating": "生成…",
         "regenerate": "重新生成网址",
         "generate": "生成网址",
@@ -3937,9 +3937,13 @@
         "provisioningTitle": "配置和访问",
         "provisioningDescription": "控制谁可以登录以及新 SSO 用户接收哪些内容。",
         "antiLockoutTitle": "防锁定保护",
-        "antiLockoutBody": "如果没有完全配置 SSO 提供程序（使用客户端 ID 和存储的密钥启用），则禁用本地登录将被忽略，并且拒绝在没有现成提供程序的情况下保存仅 SSO 模式。有效的 Break-glass URL 始终会在 24 小时内恢复本地登录表单。",
+        "antiLockoutBody": "如果没有完全配置 SSO 提供程序（使用客户端 ID 和存储的密钥启用），则禁用本地登录将被忽略，并且拒绝在没有现成提供程序的情况下保存仅 SSO 模式。有效的break-glass URL 始终会恢复本地登录表单，直到它被使用或替换为止。",
         "providerLegend": "单点登录提供商",
-        "providerHint": "选择一个提供商来配置它。可以同时启用多个提供程序；仅显示所选提供商的设置。"
+        "providerHint": "选择一个提供商来配置它。可以同时启用多个提供程序；仅显示所选提供商的设置。",
+        "breakGlassStatusNone": "没有活动的打破玻璃 URL。",
+        "breakGlassStatusActive": "Break-glass URL 活动 — 已生成 {date}。在使用或更换之前有效。",
+        "breakGlassStatusActiveNoDate": "Break-glass URL 有效 — 在使用或更换之前有效。",
+        "breakGlassStatusLegacy": "Break-glass URL 有效 — 将于 {date} 过期。生成一个新的恢复密钥以切换到不过期的恢复密钥。"
       },
       "sessions": {
         "loginRateLimit": "登录速率限制（每分钟）",
@@ -4885,7 +4889,7 @@
       "resetSuccess": "密码已重置。请使用新密码登录。",
       "updatedSuccess": "账户已更新。请重新登录。",
       "breakGlassTitle": "Break-glass URL 已激活。",
-      "breakGlassNotice": "仅此一次性访问显示本地登录；该链接在使用后被消耗。"
+      "breakGlassNotice": "此一次性访问将显示本地登录；成功本地登录后将使用该 URL。"
     },
     "forgot": {
       "title": "忘记密码",

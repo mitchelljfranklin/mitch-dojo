@@ -3924,7 +3924,7 @@
         "saving": "Économie...",
         "save": "Sauvegarder",
         "breakGlassTitle": "URL de connexion pour briser la vitre",
-        "breakGlassHint": "Génère une URL à usage unique qui affiche le formulaire de connexion local pendant 24 heures, même en mode SSO uniquement. Conservez-le dans un endroit sûr (gestionnaire de mots de passe, enveloppe scellée) — il s'affiche une fois et en générer un nouveau révoque l'ancien.",
+        "breakGlassHint": "Génère une URL de récupération qui affiche le formulaire de connexion local même en mode SSO uniquement. Il reste valide jusqu'à ce qu'une connexion locale réussie l'utilise ou que vous le remplaciez ; stockez-le dans un endroit sûr (gestionnaire de mots de passe, enveloppe scellée) — il est affiché une fois et en générer un nouveau révoque l'ancien.",
         "generating": "Générateur…",
         "regenerate": "Régénérer l'URL",
         "generate": "Générer une URL",
@@ -3937,9 +3937,13 @@
         "provisioningTitle": "Approvisionnement et accès",
         "provisioningDescription": "Contrôle qui peut se connecter et ce que les nouveaux utilisateurs SSO reçoivent.",
         "antiLockoutTitle": "Protection anti-blocage",
-        "antiLockoutBody": "La désactivation de la connexion locale est ignorée tant qu'aucun fournisseur SSO n'est entièrement configuré (activé avec un ID client et un secret stocké), et l'enregistrement du mode SSO uniquement sans fournisseur prêt est refusé. Une URL brisée valide restaure toujours le formulaire de connexion local pendant 24 heures.",
+        "antiLockoutBody": "La désactivation de la connexion locale est ignorée tant qu'aucun fournisseur SSO n'est entièrement configuré (activé avec un ID client et un secret stocké), et l'enregistrement du mode SSO uniquement sans fournisseur prêt est refusé. Une URL brisée valide restaure toujours le formulaire de connexion local jusqu'à ce qu'il soit utilisé ou remplacé.",
         "providerLegend": "Fournisseur d'authentification unique",
-        "providerHint": "Choisissez un fournisseur pour le configurer. Plusieurs fournisseurs peuvent être activés à la fois ; seuls les paramètres du fournisseur sélectionné sont affichés."
+        "providerHint": "Choisissez un fournisseur pour le configurer. Plusieurs fournisseurs peuvent être activés à la fois ; seuls les paramètres du fournisseur sélectionné sont affichés.",
+        "breakGlassStatusNone": "Aucune URL bris de verre n’est active.",
+        "breakGlassStatusActive": "URL de bris de verre active – générée {date}. Valable jusqu'à utilisation ou remplacement.",
+        "breakGlassStatusActiveNoDate": "URL de bris de verre active – valide jusqu'à ce qu'elle soit utilisée ou remplacée.",
+        "breakGlassStatusLegacy": "URL de bris de verre active – expire {date}. Générez-en une nouvelle pour passer à une clé de récupération qui n’expire pas."
       },
       "sessions": {
         "loginRateLimit": "Limite de taux de connexion (par minute)",
@@ -4885,7 +4889,7 @@
       "resetSuccess": "Mot de passe réinitialisé. Connectez-vous avec le nouveau mot de passe.",
       "updatedSuccess": "Compte mis à jour. Reconnectez-vous.",
       "breakGlassTitle": "URL de bris de verre active.",
-      "breakGlassNotice": "La connexion locale est affichée pour cette visite unique uniquement ; le lien est consommé après utilisation."
+      "breakGlassNotice": "La connexion locale est affichée pour cette visite unique ; l'URL est utilisée après une connexion locale réussie."
     },
     "forgot": {
       "title": "Mot de passe oublié",

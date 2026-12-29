@@ -3924,7 +3924,7 @@
         "saving": "Salvando...",
         "save": "Salvar",
         "breakGlassTitle": "URL de login de acesso rápido",
-        "breakGlassHint": "Gera um URL de uso único que mostra o formulário de login local por 24 horas, mesmo no modo somente SSO. Guarde-o em algum lugar seguro (gerenciador de senhas, envelope lacrado) — ele é mostrado uma vez e gerar um novo revoga o antigo.",
+        "breakGlassHint": "Gera uma URL de recuperação que mostra o formulário de login local mesmo no modo somente SSO. Ele permanece válido até que um login local bem-sucedido o utilize ou você o substitua; guarde-o em algum lugar seguro (gerenciador de senhas, envelope lacrado) - ele é mostrado uma vez e gerar um novo revoga o antigo.",
         "generating": "Gerando…",
         "regenerate": "Gerar URL novamente",
         "generate": "Gerar URL",
@@ -3937,9 +3937,13 @@
         "provisioningTitle": "Provisionamento e acesso",
         "provisioningDescription": "Controla quem pode fazer login e quais novos usuários de SSO recebem.",
         "antiLockoutTitle": "Proteção anti-bloqueio",
-        "antiLockoutBody": "A desativação do login local é ignorada enquanto nenhum provedor de SSO estiver totalmente configurado (habilitado com um ID de cliente e segredo armazenado) e o salvamento do modo somente SSO sem um provedor pronto será recusado. Um URL de segurança válido sempre restaura o formulário de login local por 24 horas.",
+        "antiLockoutBody": "A desativação do login local é ignorada enquanto nenhum provedor de SSO estiver totalmente configurado (habilitado com um ID de cliente e segredo armazenado) e o salvamento do modo somente SSO sem um provedor pronto será recusado. Um URL de segurança válido sempre restaura o formulário de login local até que ele seja usado ou substituído.",
         "providerLegend": "Provedor de logon único",
-        "providerHint": "Escolha um provedor para configurá-lo. Vários provedores podem ser habilitados ao mesmo tempo; apenas as configurações do provedor selecionado são mostradas."
+        "providerHint": "Escolha um provedor para configurá-lo. Vários provedores podem ser habilitados ao mesmo tempo; apenas as configurações do provedor selecionado são mostradas.",
+        "breakGlassStatusNone": "Nenhum URL de segurança está ativo.",
+        "breakGlassStatusActive": "URL de segurança ativo - gerado {date}. Válido até ser usado ou substituído.",
+        "breakGlassStatusActiveNoDate": "URL de segurança ativo – válido até ser usado ou substituído.",
+        "breakGlassStatusLegacy": "URL de segurança ativo – expira {date}. Gere uma nova para mudar para uma chave de recuperação que não expira."
       },
       "sessions": {
         "loginRateLimit": "Limite de taxa de login (por minuto)",
@@ -4885,7 +4889,7 @@
       "resetSuccess": "Senha redefinida. Entre com sua nova senha.",
       "updatedSuccess": "Conta atualizada. Entre novamente.",
       "breakGlassTitle": "URL de segurança ativo.",
-      "breakGlassNotice": "O login local é mostrado apenas para esta visita única; o link é consumido após o uso."
+      "breakGlassNotice": "O login local é mostrado para esta visita única; o URL é consumido após um login local bem-sucedido."
     },
     "forgot": {
       "title": "Esqueceu sua senha",

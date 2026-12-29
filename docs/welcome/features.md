@@ -120,7 +120,7 @@
 
 - **Admin home** — a permission-filtered landing page with a searchable settings directory, live status hints, setup checklist, health summary, and recent activity; **Health** adds diagnostics, storage/DB/SMTP/scheduler checks, and copyable support details
 - **Global navigation** — header **Create** menu, `Ctrl/⌘+K` or `?` command palette (pages, admin sections, create actions), and single-key create shortcuts **S / C / P / I**, safely ignored while typing or inside dialogs/sheets
-- **Single sign-on** — Microsoft Entra ID, Google, or any OpenID Connect provider; first sign-ins auto-provision passwordless accounts; SSO-only mode with a single-use break-glass URL for emergencies
+- **Single sign-on** — Microsoft Entra ID, Google, or any OpenID Connect provider; first sign-ins auto-provision passwordless accounts; SSO-only mode with a break-glass recovery URL that stays valid until used or replaced
 - **RBAC** — three seeded system roles (Admin, Trainer, Viewer) plus custom roles over 28 fine-grained permissions (incl. learning portal and PHI-gated medical visibility); gated controls are hidden, never greyed out
 - **Staff profile** — separate **Account** and **Password** cards plus read-only **Role & access** and **Session** cards
 - **Audit log** — every state-changing admin action logged, with retention pruning

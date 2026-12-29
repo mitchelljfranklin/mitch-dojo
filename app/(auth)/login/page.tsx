@@ -16,12 +16,9 @@ import {
   verifyBreakGlassToken,
   shouldShowLocalAuth,
   countConfiguredSsoProviders,
+  isSsoOnlyActive,
 } from "@/lib/break-glass";
-import {
-  consumeBreakGlassHash,
-  getBreakGlassHash,
-  setBreakGlassGrant,
-} from "@/lib/settings";
+import { getBreakGlassHash, setBreakGlassGrant } from "@/lib/settings";
 
 import { LoginForm } from "./login-form";
 import { SsoButtons, type SsoButton } from "./sso-buttons";
@@ -71,9 +68,10 @@ async function enabledSsoButtons(): Promise<SsoButton[]> {
   return buttons;
 }
 
-// Verifies a break-glass token (when present) against the stored hash.
-// Success consumes the token server-side — single use, 24h expiry enforced
-// by the accessor. Rate-limited per IP like every other public auth surface.
+// Verifies a break-glass token (when present) against the stored hash and
+// mints a short-lived grant bound to that key revision. The recovery URL
+// itself is consumed only after a successful local credentials sign-in, so
+// opening or retrying the link does not burn it. Rate-limited per IP.
 async function verifyBreakGlassParam(
   token: string | undefined,
 ): Promise<boolean> {
@@ -95,16 +93,7 @@ async function verifyBreakGlassParam(
   if (!valid) {
     return false;
   }
-  // Atomic consume: only the request that actually flips the flag proceeds,
-  // so a scanner/prefetch racing a real use can't both win.
-  const consumed = await consumeBreakGlassHash();
-  if (!consumed) {
-    return false;
-  }
-  // Mint a short-lived grant so the credentials callback accepts the local
-  // sign-in this token just unlocked (SSO-only mode otherwise rejects it).
-  await setBreakGlassGrant();
-  return true;
+  return setBreakGlassGrant(storedHash);
 }
 
 export default async function LoginPage({ searchParams }: LoginPageProps) {
@@ -117,13 +106,21 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
 
   const query = normalizeSearchParams(await searchParams);
   const ssoSettings = await getSsoSettings();
+  const ssoProviderCount = countConfiguredSsoProviders(ssoSettings);
+  const ssoOnlyActive = isSsoOnlyActive(
+    ssoSettings.disableLocalAuth,
+    ssoProviderCount,
+  );
   const ssoButtons = await enabledSsoButtons();
   const translate = await getTranslations("Auth.login");
 
-  const breakGlassValid = await verifyBreakGlassParam(query.breakGlass);
+  const breakGlassValid =
+    ssoOnlyActive && query.breakGlass
+      ? await verifyBreakGlassParam(query.breakGlass)
+      : false;
   const showLocalAuth = shouldShowLocalAuth({
     disableLocalAuth: ssoSettings.disableLocalAuth,
-    ssoProviderCount: countConfiguredSsoProviders(ssoSettings),
+    ssoProviderCount,
     breakGlassValid,
   });
 

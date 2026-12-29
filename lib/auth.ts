@@ -18,6 +18,7 @@ import {
   hasPermission as permissionInList,
 } from "@/lib/permissions";
 import {
+  consumeBreakGlassHash,
   getBreakGlassGrant,
   getOperationsSettings,
   getSsoSecret,
@@ -25,6 +26,7 @@ import {
 } from "@/lib/settings";
 import {
   countConfiguredSsoProviders,
+  isSsoOnlyActive,
   shouldAllowLocalCredentials,
 } from "@/lib/break-glass";
 import { computeSessionExpiry } from "@/lib/session";
@@ -148,17 +150,23 @@ export const { handlers, auth, signIn, signOut } = NextAuth(async () => {
 
           // SSO-only enforcement: hiding the form is not enough — the raw
           // credentials callback must reject local sign-in too. A valid
-          // break-glass grant (minted by a one-time token) is the only way
-          // through; anti-lock-out keeps local auth when no provider is
-          // actually usable.
+          // break-glass grant (minted by a recovery URL and bound to the active
+          // key revision) is the only way through; anti-lock-out keeps local
+          // auth when no provider is actually usable.
           const ssoSettings = await getSsoSettings();
           const providerCount = countConfiguredSsoProviders(ssoSettings);
-          const grantValid = await getBreakGlassGrant();
+          const ssoOnlyActive = isSsoOnlyActive(
+            ssoSettings.disableLocalAuth,
+            providerCount,
+          );
+          const breakGlassKeyHash = ssoOnlyActive
+            ? await getBreakGlassGrant()
+            : null;
           if (
             !shouldAllowLocalCredentials(
               ssoSettings.disableLocalAuth,
               providerCount,
-              grantValid,
+              breakGlassKeyHash !== null,
             )
           ) {
             return null;
@@ -170,6 +178,17 @@ export const { handlers, auth, signIn, signOut } = NextAuth(async () => {
           );
           if (!user || user.disabled) {
             return null;
+          }
+
+          // A successful SSO-only local sign-in atomically consumes the
+          // recovery URL and closes its grant; failed attempts leave the URL
+          // active for another try. If rotation or a concurrent sign-in won
+          // the race, reject rather than reuse a stale grant.
+          if (breakGlassKeyHash) {
+            const consumed = await consumeBreakGlassHash(breakGlassKeyHash);
+            if (!consumed) {
+              return null;
+            }
           }
 
           return {

@@ -198,11 +198,24 @@ test.describe("admin programs & platform screens", () => {
   }) => {
     const originalSso = await getSsoSettings();
     try {
+      await prisma.appSetting.deleteMany({
+        where: {
+          key: {
+            in: ["sso.breakGlassHash", "sso.breakGlassGrantUntil"],
+          },
+        },
+      });
       await loginAsAdmin(page);
       await page.goto("/admin/sign-in");
+      await expect(
+        page.getByText("No break-glass URL is active."),
+      ).toBeVisible();
       await page.getByRole("button", { name: "Generate URL" }).click();
       await expect(
         page.getByRole("button", { name: "Regenerate URL" }),
+      ).toBeVisible();
+      await expect(
+        page.getByText(/Break-glass URL active — generated/),
       ).toBeVisible();
       const breakGlassInput = page.getByLabel("Break-glass sign-in URL");
       await expect(breakGlassInput).toBeVisible();
@@ -223,6 +236,72 @@ test.describe("admin programs & platform screens", () => {
       await expect(page.getByLabel("Break-glass sign-in URL")).toHaveValue(
         breakGlassUrl,
       );
+      await expect(
+        page.getByRole("button", { name: "Regenerate URL" }),
+      ).toBeVisible();
+
+      // If the key is consumed or rotated elsewhere, the next server refresh
+      // drops the stale generated URL and reports the current inactive state.
+      await prisma.appSetting.deleteMany({
+        where: {
+          key: {
+            in: ["sso.breakGlassHash", "sso.breakGlassGrantUntil"],
+          },
+        },
+      });
+      await page.locator("#allowedDomain").fill("breakglass-e2e-2.test");
+      await ssoForm.getByRole("button", { name: "Save", exact: true }).click();
+      await expect(page.getByText("SSO settings saved.").first()).toBeVisible();
+      await expect(
+        page.getByText("No break-glass URL is active."),
+      ).toBeVisible();
+      await expect(
+        page.getByRole("button", { name: "Generate URL" }),
+      ).toBeVisible();
+      await expect(page.getByLabel("Break-glass sign-in URL")).toHaveCount(0);
+
+      // The active recovery URL status persists across a fresh page load; the
+      // URL itself stays shown-once.
+      await page.getByRole("button", { name: "Generate URL" }).click();
+      const regeneratedUrl = await page
+        .getByLabel("Break-glass sign-in URL")
+        .inputValue();
+      expect(regeneratedUrl).not.toBe(breakGlassUrl);
+      await page.reload();
+      await expect(
+        page.getByText(/Break-glass URL active — generated/),
+      ).toBeVisible();
+      await expect(
+        page.getByRole("button", { name: "Regenerate URL" }),
+      ).toBeVisible();
+      await expect(page.getByLabel("Break-glass sign-in URL")).toHaveCount(0);
+
+      // Legacy expiring records keep their original expiry and show it.
+      const legacyExpiry = new Date(Date.now() + 60 * 60 * 1000).toISOString();
+      await prisma.appSetting.upsert({
+        where: { key: "sso.breakGlassHash" },
+        update: {
+          category: "sso",
+          value: {
+            hash: "$2a$12$legacy-placeholder",
+            expiresAt: legacyExpiry,
+            consumed: false,
+          },
+        },
+        create: {
+          key: "sso.breakGlassHash",
+          category: "sso",
+          value: {
+            hash: "$2a$12$legacy-placeholder",
+            expiresAt: legacyExpiry,
+            consumed: false,
+          },
+        },
+      });
+      await page.reload();
+      await expect(
+        page.getByText(/Break-glass URL active — expires/),
+      ).toBeVisible();
       await expect(
         page.getByRole("button", { name: "Regenerate URL" }),
       ).toBeVisible();

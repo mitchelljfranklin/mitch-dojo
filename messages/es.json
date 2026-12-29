@@ -3924,7 +3924,7 @@
         "saving": "Guardando...",
         "save": "Guardar",
         "breakGlassTitle": "URL de inicio de sesión de emergencia",
-        "breakGlassHint": "Genera una URL de un solo uso que muestra el formulario de inicio de sesión local durante 24 horas, incluso en modo solo SSO. Guárdala en un lugar seguro (gestor de contraseñas, sobre sellado) — se muestra una vez y generar otra revoca la anterior.",
+        "breakGlassHint": "Genera una URL de recuperación que muestra el formulario de inicio de sesión local incluso en modo SSO únicamente. Permanece válido hasta que un inicio de sesión local exitoso lo utilice o usted lo reemplace; guárdelo en un lugar seguro (administrador de contraseñas, sobre sellado): se muestra una vez y al generar uno nuevo se revoca el anterior.",
         "generating": "Generando…",
         "regenerate": "Regenerar URL",
         "generate": "Generar URL",
@@ -3937,9 +3937,13 @@
         "provisioningTitle": "Aprovisionamiento y acceso",
         "provisioningDescription": "Controla quién puede iniciar sesión y qué reciben los nuevos usuarios de SSO.",
         "antiLockoutTitle": "Protección antibloqueo",
-        "antiLockoutBody": "La desactivación del inicio de sesión local se ignora mientras no haya ningún proveedor de SSO completamente configurado (habilitado con un ID de cliente y un secreto almacenado), y se rechaza guardar el modo solo SSO sin un proveedor listo. Una URL definitiva válida siempre restaura el formulario de inicio de sesión local durante 24 horas.",
+        "antiLockoutBody": "La desactivación del inicio de sesión local se ignora mientras no haya ningún proveedor de SSO completamente configurado (habilitado con un ID de cliente y un secreto almacenado), y se rechaza guardar el modo solo SSO sin un proveedor listo. Una URL de emergencia válida siempre restaura el formulario de inicio de sesión local hasta que se utiliza o reemplaza.",
         "providerLegend": "Proveedor de inicio de sesión único",
-        "providerHint": "Elija un proveedor para configurarlo. Se pueden habilitar varios proveedores a la vez; sólo se muestran las configuraciones del proveedor seleccionado."
+        "providerHint": "Elija un proveedor para configurarlo. Se pueden habilitar varios proveedores a la vez; sólo se muestran las configuraciones del proveedor seleccionado.",
+        "breakGlassStatusNone": "No hay ninguna URL de emergencia activa.",
+        "breakGlassStatusActive": "URL rompecristales activa: generada {date}. Válido hasta su uso o reemplazo.",
+        "breakGlassStatusActiveNoDate": "URL rompecristales activa: válida hasta su uso o reemplazo.",
+        "breakGlassStatusLegacy": "URL rompecristales activa: caduca {date}. Genere una nueva para cambiar a una clave de recuperación que no caduque."
       },
       "sessions": {
         "loginRateLimit": "Límite de inicios de sesión (por minuto)",
@@ -4885,7 +4889,7 @@
       "resetSuccess": "Contraseña restablecida. Inicia sesión con tu nueva contraseña.",
       "updatedSuccess": "Cuenta actualizada. Vuelve a iniciar sesión.",
       "breakGlassTitle": "URL rompecristales activa.",
-      "breakGlassNotice": "El inicio de sesión local se muestra solo para esta visita única; el enlace se consume después de su uso."
+      "breakGlassNotice": "El inicio de sesión local se muestra para esta visita única; la URL se consume después de un inicio de sesión local exitoso."
     },
     "forgot": {
       "title": "Recuperar contraseña",

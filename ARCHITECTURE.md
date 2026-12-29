@@ -39,7 +39,7 @@ principles:
 | 11 | **White-label**: organization name across public/member surfaces, login, staff UI, PDFs, and email tokens; light/dark logos with an email logo choice; runtime primary/secondary colours, radius, content width, and booking copy in Admin → Appearance; email From identity under Admin → Email | Done |
 | 11b | **Student address details**: structured address (line/city/postcode) on the student record, form, detail view, and CSV import/export; saving an edit returns to the student's display page with a flash toast | Done |
 | — | **Admin area**: sidebar regrouping (Overview/Operations/People/Management) and the settings area restructured into 20 sections across 7 groups (Workspace, Storage, Programs, Email, Locations, Access & security, Platform) at `/admin/*` with a `/settings` compatibility shim | Done |
-| 11c | **SSO + break glass** (ported from mitch-risk): Microsoft Entra ID / Google / generic OIDC sign-in with DB-backed encrypted client secrets, email-match linking, JIT provisioning with a default role, allowed-domain restriction, SSO-only mode with anti-lock-out, and single-use break-glass URLs (24h, bcrypt-hashed, rate-limited) | Done |
+| 11c | **SSO + break glass** (ported from mitch-risk): Microsoft Entra ID / Google / generic OIDC sign-in with DB-backed encrypted client secrets, email-match linking, JIT provisioning with a default role, allowed-domain restriction, SSO-only mode with anti-lock-out, and single-use break-glass recovery URLs (valid until consumed by a successful SSO-only local sign-in or replaced; legacy 24h expiry honored; bcrypt-hashed, rate-limited) | Done |
 | 11d | **Compliance**: permission-gated health & medical PHI, school-managed versioned agreements (add/rename/disable/delete, versioned from v0), Markdown-rendered printable agreement PDF (signed downloads reproduce the signed version), member-portal digital signing (confirm + typed name) and staff-recorded paper fallback | Done |
 | 11e | **Learning portal**: invite-only member accounts (password, SSO, magic-link sign-in), student and guardian/household links, a separate learner Auth.js session, portal access for accounts and legacy links, standalone `/portal/sign-in`, a General settings switch that disables curriculum content while preserving member accounts/portal access, `learning:*` permissions and invitations from student/household records; a managed page tree/menu (maximum four levels) with draft/publish, Markdown images, unlisted YouTube video (page-level or inline), per-student access grants, unused-image cleanup and menu-health checks, and any-of discipline/rank gating (locked links + hidden pages); a derived class schedule page (weekly timetable, upcoming sessions, `.ics` download) filtered by the learner's disciplines and locations | Done |
 | 12 | Stripe/SEPA/PayPal gateways, REST API + Swagger | Planned |
@@ -389,8 +389,10 @@ keys, and learning-asset storage keys as referenced keys.
   DB-backed settings with AES-256-GCM client secrets: identity → email-match
   linking → just-in-time provisioning (passwordless user, default role from
   `sso.autoProvisionRoleId`, Viewer fallback), allowed-domain restriction
-  enforced server-side, single-use break-glass URLs restore local sign-in in
-  SSO-only mode (see `lib/break-glass.ts` for the anti-lock-out rules).
+  enforced server-side, single-use break-glass recovery URLs restore local
+  sign-in in SSO-only mode until a successful SSO-only local sign-in consumes
+  them or they are replaced (legacy 24h expiry honored; see
+  `lib/break-glass.ts` for the anti-lock-out rules).
 - **RBAC:** 28-permission catalog in `lib/permissions.ts` (groups: students,
   incidents, locations, classes, attendance, belts, memberships, analytics,
   communications, learning, administration, profile), three seeded system

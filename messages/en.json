@@ -3924,7 +3924,7 @@
         "saving": "Saving...",
         "save": "Save",
         "breakGlassTitle": "Break-glass sign-in URL",
-        "breakGlassHint": "Generates a single-use URL that shows the local sign-in form for 24 hours, even in SSO-only mode. Store it somewhere safe (password manager, sealed envelope) — it is shown once and generating a new one revokes the old.",
+        "breakGlassHint": "Generates a recovery URL that shows the local sign-in form even in SSO-only mode. It stays valid until a successful local sign-in uses it or you replace it; store it somewhere safe (password manager, sealed envelope) — it is shown once, and generating a new one revokes the old.",
         "generating": "Generating…",
         "regenerate": "Regenerate URL",
         "generate": "Generate URL",
@@ -3937,9 +3937,13 @@
         "provisioningTitle": "Provisioning & access",
         "provisioningDescription": "Controls who can sign in and what new SSO users receive.",
         "antiLockoutTitle": "Anti-lock-out protection",
-        "antiLockoutBody": "Disabling local sign-in is ignored while no SSO provider is fully configured (enabled with a client ID and stored secret), and saving SSO-only mode without a ready provider is refused. A valid break-glass URL always restores the local sign-in form for 24 hours.",
+        "antiLockoutBody": "Disabling local sign-in is ignored while no SSO provider is fully configured (enabled with a client ID and stored secret), and saving SSO-only mode without a ready provider is refused. A valid break-glass URL always restores the local sign-in form until it is used or replaced.",
         "providerLegend": "Single sign-on provider",
-        "providerHint": "Choose a provider to configure it. Multiple providers can be enabled at once; only the selected provider's settings are shown."
+        "providerHint": "Choose a provider to configure it. Multiple providers can be enabled at once; only the selected provider's settings are shown.",
+        "breakGlassStatusNone": "No break-glass URL is active.",
+        "breakGlassStatusActive": "Break-glass URL active — generated {date}. Valid until used or replaced.",
+        "breakGlassStatusActiveNoDate": "Break-glass URL active — valid until used or replaced.",
+        "breakGlassStatusLegacy": "Break-glass URL active — expires {date}. Generate a new one to switch to a non-expiring recovery key."
       },
       "sessions": {
         "loginRateLimit": "Login rate limit (per minute)",
@@ -4885,7 +4889,7 @@
       "resetSuccess": "Password reset. Sign in with your new password.",
       "updatedSuccess": "Account updated. Sign in again.",
       "breakGlassTitle": "Break-glass URL active.",
-      "breakGlassNotice": "Local sign-in is shown for this one-time visit only; the link is consumed after use."
+      "breakGlassNotice": "Local sign-in is shown for this one-time visit; the URL is consumed after a successful local sign-in."
     },
     "forgot": {
       "title": "Forgot password",

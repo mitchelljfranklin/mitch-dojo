@@ -3924,7 +3924,7 @@
         "saving": "Risparmio...",
         "save": "Salva",
         "breakGlassTitle": "URL di accesso Break-glass",
-        "breakGlassHint": "Genera un URL monouso che mostra il modulo di accesso locale per 24 ore, anche in modalità solo SSO. Conservalo in un posto sicuro (gestore password, busta sigillata): viene mostrato una volta e generarne uno nuovo revoca quello vecchio.",
+        "breakGlassHint": "Genera un URL di ripristino che mostra il modulo di accesso locale anche in modalità solo SSO. Rimane valido fino a quando un accesso locale riuscito non lo utilizza o lo sostituisci; conservalo in un posto sicuro (gestore password, busta sigillata): viene mostrato una volta e generarne uno nuovo revoca quello vecchio.",
         "generating": "Generazione…",
         "regenerate": "Rigenera URL",
         "generate": "Genera URL",
@@ -3937,9 +3937,13 @@
         "provisioningTitle": "Fornitura e accesso",
         "provisioningDescription": "Controlla chi può accedere e cosa ricevono i nuovi utenti SSO.",
         "antiLockoutTitle": "Protezione antibloccaggio",
-        "antiLockoutBody": "La disabilitazione dell'accesso locale viene ignorata mentre nessun provider SSO è completamente configurato (abilitato con un ID client e un segreto archiviato) e il salvataggio della modalità solo SSO senza un provider pronto viene rifiutato. Un URL break-glass valido ripristina sempre il modulo di accesso locale per 24 ore.",
+        "antiLockoutBody": "La disabilitazione dell'accesso locale viene ignorata mentre nessun provider SSO è completamente configurato (abilitato con un ID client e un segreto archiviato) e il salvataggio della modalità solo SSO senza un provider pronto viene rifiutato. Un URL break-glass valido ripristina sempre il modulo di accesso locale finché non viene utilizzato o sostituito.",
         "providerLegend": "Fornitore di accesso singolo",
-        "providerHint": "Scegli un provider per configurarlo. È possibile abilitare più provider contemporaneamente; vengono visualizzate solo le impostazioni del provider selezionato."
+        "providerHint": "Scegli un provider per configurarlo. È possibile abilitare più provider contemporaneamente; vengono visualizzate solo le impostazioni del provider selezionato.",
+        "breakGlassStatusNone": "Nessun URL break-glass attivo.",
+        "breakGlassStatusActive": "URL break-glass attivo: generato {date}. Valido fino all'utilizzo o alla sostituzione.",
+        "breakGlassStatusActiveNoDate": "URL break-glass attivo: valido fino all'utilizzo o alla sostituzione.",
+        "breakGlassStatusLegacy": "URL break-glass attivo: scade {date}. Generarne una nuova per passare a una chiave di ripristino senza scadenza."
       },
       "sessions": {
         "loginRateLimit": "Limite di velocità di accesso (al minuto)",
@@ -4885,7 +4889,7 @@
       "resetSuccess": "Password reimpostata. Accedi con la nuova password.",
       "updatedSuccess": "Account aggiornato. Accedi di nuovo.",
       "breakGlassTitle": "URL di rottura vetro attivo.",
-      "breakGlassNotice": "L'accesso locale viene mostrato solo per questa visita una tantum; il collegamento viene consumato dopo l'uso."
+      "breakGlassNotice": "Per questa visita una tantum viene visualizzato l'accesso locale; l'URL viene utilizzato dopo un accesso locale riuscito."
     },
     "forgot": {
       "title": "Ha dimenticato la password",

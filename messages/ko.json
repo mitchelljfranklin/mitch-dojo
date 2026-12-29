@@ -3924,7 +3924,7 @@
         "saving": "절약...",
         "save": "구하다",
         "breakGlassTitle": "투명 로그인 URL",
-        "breakGlassHint": "SSO 전용 모드에서도 24시간 동안 로컬 로그인 양식을 표시하는 일회용 URL을 생성합니다. 안전한 곳에 보관하세요(비밀번호 관리자, 봉인된 봉투). 한 번 표시되고 새 항목을 생성하면 이전 항목이 취소됩니다.",
+        "breakGlassHint": "SSO 전용 모드에서도 로컬 로그인 양식을 표시하는 복구 URL을 생성합니다. 로컬 로그인에 성공하여 사용하거나 교체할 때까지 유효합니다. 안전한 곳에 보관하세요(비밀번호 관리자, 봉인된 봉투). 한 번 표시되고 새 항목을 생성하면 이전 항목이 취소됩니다.",
         "generating": "생성 중…",
         "regenerate": "URL 재생성",
         "generate": "URL 생성",
@@ -3937,9 +3937,13 @@
         "provisioningTitle": "프로비저닝 및 액세스",
         "provisioningDescription": "로그인할 수 있는 사람과 새로운 SSO 사용자가 받는 내용을 제어합니다.",
         "antiLockoutTitle": "잠금 방지 보호",
-        "antiLockoutBody": "SSO 제공자가 완전히 구성되지 않은 경우(클라이언트 ID 및 저장된 비밀번호로 활성화됨) 로컬 로그인 비활성화는 무시되며, 준비된 제공자가 없는 SSO 전용 모드 저장은 거부됩니다. 유효한 Break Glass URL은 항상 24시간 동안 로컬 로그인 양식을 복원합니다.",
+        "antiLockoutBody": "SSO 제공자가 완전히 구성되지 않은 경우(클라이언트 ID 및 저장된 비밀번호로 활성화됨) 로컬 로그인 비활성화는 무시되며, 준비된 제공자가 없는 SSO 전용 모드 저장은 거부됩니다. 유효한 Break Glass URL은 사용되거나 교체될 때까지 항상 로컬 로그인 양식을 복원합니다.",
         "providerLegend": "싱글 사인온(SSO) 제공업체",
-        "providerHint": "구성할 제공업체를 선택하세요. 여러 공급자를 한 번에 활성화할 수 있습니다. 선택한 공급자의 설정만 표시됩니다."
+        "providerHint": "구성할 제공업체를 선택하세요. 여러 공급자를 한 번에 활성화할 수 있습니다. 선택한 공급자의 설정만 표시됩니다.",
+        "breakGlassStatusNone": "활성 상태의 Break Glass URL이 없습니다.",
+        "breakGlassStatusActive": "Break Glass URL 활성 — 생성됨 {date}. 사용하거나 교체할 때까지 유효합니다.",
+        "breakGlassStatusActiveNoDate": "Break Glass URL 활성 — 사용되거나 교체될 때까지 유효합니다.",
+        "breakGlassStatusLegacy": "Break Glass URL 활성 — 만료 {date}. 만료되지 않는 복구 키로 전환하려면 새 키를 생성하세요."
       },
       "sessions": {
         "loginRateLimit": "로그인 속도 제한(분당)",
@@ -4885,7 +4889,7 @@
       "resetSuccess": "비밀번호가 재설정되었습니다. 새 비밀번호로 로그인하세요.",
       "updatedSuccess": "계정이 업데이트되었습니다. 다시 로그인하세요.",
       "breakGlassTitle": "Break Glass URL이 활성화되었습니다.",
-      "breakGlassNotice": "이번 일회 방문에 대해서만 로컬 로그인이 표시됩니다. 링크는 사용 후 소모됩니다."
+      "breakGlassNotice": "이번 일회 방문에는 로컬 로그인이 표시됩니다. URL은 로컬 로그인에 성공한 후에 사용됩니다."
     },
     "forgot": {
       "title": "비밀번호를 잊으셨나요?",

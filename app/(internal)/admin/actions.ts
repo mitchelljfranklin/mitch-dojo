@@ -3,7 +3,7 @@
 import { randomBytes } from "node:crypto";
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
-import { getTranslations } from "next-intl/server";
+import { getFormatter, getTranslations } from "next-intl/server";
 
 import { env } from "@/lib/env";
 import { requirePermission, getCurrentUser } from "@/lib/auth";
@@ -1052,11 +1052,13 @@ export async function saveSsoSettings(
 }
 
 export type BreakGlassUrlState =
-  { ok: true; url: string } | { ok: false; message: string } | undefined;
+  | { ok: true; url: string; createdAt: string; createdAtLabel: string }
+  | { ok: false; message: string }
+  | undefined;
 
-// Generates a fresh break-glass sign-in URL. Regenerating revokes the
-// previous token (single stored hash); the URL is returned exactly once —
-// only its bcrypt hash is persisted.
+// Generates a fresh break-glass recovery URL. Regenerating revokes the
+// previous token and clears any active local-sign-in grant; the URL is
+// returned exactly once — only its bcrypt hash is persisted.
 export async function generateBreakGlassUrlAction(
   _previousState: BreakGlassUrlState,
   _formData: FormData,
@@ -1064,7 +1066,12 @@ export async function generateBreakGlassUrlAction(
   await requirePermission(PERMISSIONS.SETTINGS_MANAGE);
 
   const token = generateBreakGlassToken();
-  await setBreakGlassHash(await hashBreakGlassToken(token));
+  const createdAt = await setBreakGlassHash(await hashBreakGlassToken(token));
+  const formatter = await getFormatter();
+  const createdAtLabel = formatter.dateTime(new Date(createdAt), {
+    dateStyle: "medium",
+    timeStyle: "short",
+  });
 
   const user = await getCurrentUser();
   if (user) {
@@ -1076,5 +1083,10 @@ export async function generateBreakGlassUrlAction(
     );
   }
 
-  return { ok: true, url: `${env.APP_URL}/login?breakGlass=${token}` };
+  return {
+    ok: true,
+    url: `${env.APP_URL}/login?breakGlass=${token}`,
+    createdAt,
+    createdAtLabel,
+  };
 }

@@ -3924,7 +3924,7 @@
         "saving": "Sparen...",
         "save": "Speichern",
         "breakGlassTitle": "Break-Glass-Anmelde-URL",
-        "breakGlassHint": "Erzeugt eine Einweg-URL, die das lokale Anmeldeformular 24 Stunden lang anzeigt, auch im reinen SSO-Modus. Bewahren Sie es an einem sicheren Ort auf (Passwort-Manager, versiegelter Umschlag) – es wird einmal angezeigt und durch die Erstellung eines neuen wird das alte widerrufen.",
+        "breakGlassHint": "Erstellt eine Wiederherstellungs-URL, die das lokale Anmeldeformular auch im Nur-SSO-Modus anzeigt. Es bleibt gültig, bis es bei einer erfolgreichen lokalen Anmeldung verwendet wird oder Sie es ersetzen. Bewahren Sie es an einem sicheren Ort auf (Passwort-Manager, versiegelter Umschlag) – es wird einmal angezeigt und durch die Erstellung eines neuen wird das alte widerrufen.",
         "generating": "Generieren…",
         "regenerate": "URL neu generieren",
         "generate": "URL generieren",
@@ -3937,9 +3937,13 @@
         "provisioningTitle": "Bereitstellung und Zugriff",
         "provisioningDescription": "Steuert, wer sich anmelden kann und was neue SSO-Benutzer erhalten.",
         "antiLockoutTitle": "Anti-Blockier-Schutz",
-        "antiLockoutBody": "Das Deaktivieren der lokalen Anmeldung wird ignoriert, solange kein SSO-Anbieter vollständig konfiguriert ist (aktiviert mit einer Client-ID und einem gespeicherten Geheimnis), und das Speichern des Nur-SSO-Modus ohne einen bereitstehenden Anbieter wird abgelehnt. Eine gültige Break-Glass-URL stellt das lokale Anmeldeformular immer für 24 Stunden wieder her.",
+        "antiLockoutBody": "Das Deaktivieren der lokalen Anmeldung wird ignoriert, solange kein SSO-Anbieter vollständig konfiguriert ist (aktiviert mit einer Client-ID und einem gespeicherten Geheimnis), und das Speichern des Nur-SSO-Modus ohne einen bereitstehenden Anbieter wird abgelehnt. Eine gültige Break-Glass-URL stellt immer das lokale Anmeldeformular wieder her, bis es verwendet oder ersetzt wird.",
         "providerLegend": "Single-Sign-On-Anbieter",
-        "providerHint": "Wählen Sie einen Anbieter aus, um ihn zu konfigurieren. Es können mehrere Anbieter gleichzeitig aktiviert werden; es werden nur die Einstellungen des ausgewählten Anbieters angezeigt."
+        "providerHint": "Wählen Sie einen Anbieter aus, um ihn zu konfigurieren. Es können mehrere Anbieter gleichzeitig aktiviert werden; es werden nur die Einstellungen des ausgewählten Anbieters angezeigt.",
+        "breakGlassStatusNone": "Es ist keine Break-Glass-URL aktiv.",
+        "breakGlassStatusActive": "Break-Glass-URL aktiv – generiert {date}. Gültig bis zur Verwendung oder zum Ersatz.",
+        "breakGlassStatusActiveNoDate": "Break-Glass-URL aktiv – gültig, bis sie verwendet oder ersetzt wird.",
+        "breakGlassStatusLegacy": "Break-Glass-URL aktiv – läuft ab {date}. Generieren Sie einen neuen, um zu einem nicht ablaufenden Wiederherstellungsschlüssel zu wechseln."
       },
       "sessions": {
         "loginRateLimit": "Limit für die Anmelderate (pro Minute)",
@@ -4885,7 +4889,7 @@
       "resetSuccess": "Passwort zurückgesetzt. Melden Sie sich mit dem neuen Passwort an.",
       "updatedSuccess": "Konto aktualisiert. Bitte erneut anmelden.",
       "breakGlassTitle": "Break-Glass-URL aktiv.",
-      "breakGlassNotice": "Die lokale Anmeldung wird nur für diesen einmaligen Besuch angezeigt; Der Link wird nach der Verwendung verbraucht."
+      "breakGlassNotice": "Für diesen einmaligen Besuch wird die lokale Anmeldung angezeigt; Die URL wird nach einer erfolgreichen lokalen Anmeldung verbraucht."
     },
     "forgot": {
       "title": "Passwort vergessen",

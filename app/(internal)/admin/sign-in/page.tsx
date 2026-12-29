@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { getTranslations } from "next-intl/server";
+import { getFormatter, getTranslations } from "next-intl/server";
 import { PageHeader } from "@/components/page-header";
 import { SettingsSection } from "@/components/settings-section";
 import { Gauge, ShieldCheck } from "lucide-react";
@@ -8,7 +8,11 @@ import { requirePermission } from "@/lib/auth";
 import { env } from "@/lib/env";
 import { PERMISSIONS } from "@/lib/permissions";
 import { listRoles } from "@/lib/db/roles";
-import { getOperationsSettings, getSsoSettings } from "@/lib/settings";
+import {
+  getBreakGlassStatus,
+  getOperationsSettings,
+  getSsoSettings,
+} from "@/lib/settings";
 
 import { SignInSecurityForm } from "../sign-in-security-form";
 import { SsoForm } from "../sso-form";
@@ -23,13 +27,31 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function AdminSignInPage() {
   await requirePermission(PERMISSIONS.SETTINGS_MANAGE);
   const translate = await getTranslations("Admin.signIn");
-  const operations = await getOperationsSettings();
-  const sso = await getSsoSettings();
-  const roles = await listRoles();
+  const [operations, sso, roles, breakGlassStatus] = await Promise.all([
+    getOperationsSettings(),
+    getSsoSettings(),
+    listRoles(),
+    getBreakGlassStatus(),
+  ]);
   const callbackUrls = {
     entra: `${env.APP_URL}/api/auth/callback/microsoft-entra-id`,
     google: `${env.APP_URL}/api/auth/callback/google`,
     oidc: `${env.APP_URL}/api/auth/callback/oidc`,
+  };
+  const formatter = await getFormatter();
+  const formatBreakGlassDate = (value: string | null): string | null => {
+    if (!value) return null;
+    const date = new Date(value);
+    return Number.isNaN(date.getTime())
+      ? value
+      : formatter.dateTime(date, { dateStyle: "medium", timeStyle: "short" });
+  };
+  const breakGlassStatusLabels = {
+    active: breakGlassStatus.active,
+    createdAt: breakGlassStatus.createdAt,
+    createdAtLabel: formatBreakGlassDate(breakGlassStatus.createdAt),
+    expiresAt: breakGlassStatus.expiresAt,
+    expiresAtLabel: formatBreakGlassDate(breakGlassStatus.expiresAt),
   };
 
   return (
@@ -64,6 +86,7 @@ export default async function AdminSignInPage() {
               allowedDomain={sso.allowedDomain}
               disableLocalAuth={sso.disableLocalAuth}
               callbackUrls={callbackUrls}
+              breakGlassStatus={breakGlassStatusLabels}
             />
           </SettingsSection>
         </div>
