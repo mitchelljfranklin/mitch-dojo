@@ -39,7 +39,13 @@
     "@prisma/client": "^7.10.1",
     "@radix-ui/react-alert-dialog": "^1.2.1",
     "@radix-ui/react-slot": "^1.5.0",
-    "@react-email/components": "^1.0.12",
+    "@react-email/body": "^0.3.0",
+    "@react-email/container": "^0.0.16",
+    "@react-email/head": "^0.0.13",
+    "@react-email/heading": "^0.0.16",
+    "@react-email/html": "^0.0.12",
+    "@react-email/img": "^0.0.12",
+    "@react-email/text": "^0.1.6",
     "@react-pdf/renderer": "^4.9.2",
     "@tailwindcss/typography": "^0.5.20",
     "@tanstack/react-table": "^9.3.1",
@@ -104,6 +110,9 @@
   "overrides": {
     "effect": "3.22.1",
     "postcss-selector-parser": "6.1.5",
+    "prisma": {
+      "mysql2": "3.26.1"
+    },
     "vitepress": {
       "vite": "6.4.6"
     }

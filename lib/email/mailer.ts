@@ -1,10 +1,10 @@
-import { render } from "@react-email/components";
 import { type Prisma } from "../../prisma/generated/prisma/client";
 import { marked } from "marked";
 import { getTranslations } from "next-intl/server";
 import nodemailer, { type Transporter } from "nodemailer";
 
 import { DynamicEmail } from "@/emails/dynamic";
+import { renderEmail } from "@/lib/email/render";
 import {
   getEmailSecret,
   getEmailSettings,
@@ -279,7 +279,7 @@ export async function sendEmail(
     "noreply@mitch-dojo.local";
 
   try {
-    const html = await render(
+    const html = await renderEmail(
       DynamicEmail({
         heading: resolvedSubject,
         body: resolvedBody,
@@ -384,7 +384,7 @@ export async function sendSystemEmail(
     "noreply@mitch-dojo.local";
 
   try {
-    const html = await render(
+    const html = await renderEmail(
       DynamicEmail({
         heading: subject,
         body,
