@@ -13,6 +13,7 @@ import { CleanupLearningAssetsButton } from "@/components/learning/cleanup-learn
 import { DeleteLearningPageButton } from "@/components/learning/delete-learning-page-button";
 import { LearningEditorSaveProvider } from "@/components/learning/learning-editor-save-state";
 import { LearningPageEditor } from "@/components/learning/learning-page-editor";
+import { LearningPageHistory } from "@/components/learning/learning-page-history";
 import { LearningPageStatusButton } from "@/components/learning/learning-page-status-button";
 import { LearningHeaderSaveButton } from "@/components/learning/learning-header-save-button";
 import { setLearningHomePageAction } from "@/lib/actions/learning";
@@ -20,8 +21,10 @@ import { hasPermission, PERMISSIONS } from "@/lib/permissions";
 import { requirePermission } from "@/lib/auth";
 import {
   getAdminLearningPage,
+  hasLearningSchedulePage,
   listDisciplinesWithBelts,
   listLearningGrantStudents,
+  listLearningPageRevisions,
   listLearningParentOptions,
   listUnusedLearningAssets,
 } from "@/lib/db/learning";
@@ -60,12 +63,25 @@ export default async function AdminLearningEditorPage({ params }: PageProps) {
   const canAuthor =
     canManage || hasPermission(user.permissions, PERMISSIONS.LEARNING_AUTHOR);
   const canEdit = canManage || (canAuthor && page.status === "DRAFT");
+  const canViewStudentEmails = hasPermission(
+    user.permissions,
+    PERMISSIONS.STUDENTS_VIEW,
+  );
 
-  const [disciplines, parents, unusedAssets, students] = await Promise.all([
+  const [
+    disciplines,
+    parents,
+    unusedAssets,
+    students,
+    revisions,
+    otherSchedule,
+  ] = await Promise.all([
     listDisciplinesWithBelts(),
     listLearningParentOptions(),
     listUnusedLearningAssets(page.id),
-    listLearningGrantStudents(),
+    listLearningGrantStudents({ includeEmail: canViewStudentEmails }),
+    listLearningPageRevisions(page.id),
+    hasLearningSchedulePage(page.id),
   ]);
 
   return (
@@ -161,6 +177,12 @@ export default async function AdminLearningEditorPage({ params }: PageProps) {
             (parent) => parent.id !== page.id && parent.kind !== "SCHEDULE",
           )}
           students={students}
+          canEdit={canEdit}
+          hasOtherSchedulePage={otherSchedule}
+        />
+        <LearningPageHistory
+          pageId={page.id}
+          revisions={revisions}
           canEdit={canEdit}
         />
       </div>

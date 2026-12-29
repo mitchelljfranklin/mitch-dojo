@@ -5009,7 +5009,14 @@
       "colorSelectionBlock": "文字颜色仅应用于单个段落内。",
       "colorSelectionBrackets": "文本颜色无法包裹包含不匹配方括号的选区。",
       "colorInvalid": "请输入 3 位或 6 位十六进制颜色，例如 #c81e1e。",
-      "colorSelectionEmpty": "请先选择要着色的文本。"
+      "colorSelectionEmpty": "请先选择要着色的文本。",
+      "kindHints": {
+        "content": "包含 Markdown、图像和可选访问规则的内容页面。",
+        "group": "没有自己页面的菜单标题。",
+        "schedule": "/learn/schedule 中的派生时间表。只能存在一个时间表页面。"
+      },
+      "kindScheduleTaken": "时间表页面（已存在）",
+      "scheduleDisabledHint": "计划页面已存在，因此该选项被禁用。"
     },
     "rulesTitle": "谁可以打开此页面",
     "rulesDescription": "只要符合任一列出的学科/级别规则即可访问。没有规则表示所有已登录学员都可访问。学习该学科但级别不足的学员会看到锁定的链接。",
@@ -5035,7 +5042,8 @@
       "slugRequired": "页面发布前需要先设置 URL 标识。",
       "scheduleExists": "已存在时间表页面。请改为编辑现有页面。",
       "video": "请使用不公开的 YouTube 链接或视频 ID（不支持自托管视频）。",
-      "hasChildren": "请先移动或删除子页面。"
+      "hasChildren": "请先移动或删除子页面。",
+      "missingParent": "选择现有的父页面。"
     },
     "backToEditor": "返回编辑器",
     "health": {
@@ -5049,7 +5057,8 @@
         "duplicateSchedule": "存在多个时间表页面",
         "homeMissing": "未选择首页",
         "homeUnpublished": "首页尚未发布",
-        "missingRuleBelt": "有规则引用了已删除的级别"
+        "missingRuleBelt": "有规则引用了已删除的级别",
+        "scheduleNoLinkedStudents": "没有学员与课程表关联"
       },
       "fix": "使固定",
       "offendingPages": "需要解决的页面：",
@@ -5060,7 +5069,8 @@
         "duplicateSchedule": "打开页面",
         "homeMissing": "选择主页",
         "homeUnpublished": "打开主页",
-        "missingRuleBelt": "编辑规则"
+        "missingRuleBelt": "编辑规则",
+        "scheduleNoLinkedStudents": "开放学生"
       },
       "guidance": {
         "publishedUnderDraft": "发布父页面或将此页面移动到已发布的父页面下。",
@@ -5069,7 +5079,8 @@
         "duplicateSchedule": "保留一个时间表页面并更改或删除其他页面。",
         "homeMissing": "发布内容页面，然后使用“设置主页”，以便学习者登陆主页。",
         "homeUnpublished": "发布主页或将已发布的内容页设置为主页。",
-        "missingRuleBelt": "规则指向不再存在的等级 - 选择新的最低等级或删除规则。"
+        "missingRuleBelt": "规则指向不再存在的等级 - 选择新的最低等级或删除规则。",
+        "scheduleNoLinkedStudents": "时间表页面已发布，但没有活跃或试用学生同时链接学科和地点，因此尚无法为他们导出时间表。链接学生记录中的至少一门学科和地点。"
       }
     },
     "previewTitle": "预览：{title}",
@@ -5125,7 +5136,77 @@
     "previewRankEnrolled": "已注册",
     "previewNoRanks": "无学科",
     "unsavedLeaveTitle": "放弃未保存的更改？",
-    "unsavedLeaveConfirm": "离开页面"
+    "unsavedLeaveConfirm": "离开页面",
+    "setup": {
+      "title": "开始使用",
+      "description": "只需几个步骤即可为您的学生准备好学习门户。",
+      "progress": "{done} 的 {total} 完全的",
+      "optional": "选修的",
+      "done": "完毕",
+      "todo": "要做的事",
+      "items": {
+        "publishPage": "发布您的第一个学习页面",
+        "homePage": "设置主页",
+        "schedulePage": "添加日程页面",
+        "studentLinks": "链接学生的学科和地点",
+        "smtp": "配置电子邮件",
+        "firstLearner": "邀请您的第一位学习者"
+      },
+      "hints": {
+        "publishPage": "在上面创建一个页面，添加内容，然后发布。",
+        "homePage": "选择要在 /learn 打开的已发布页面。",
+        "schedulePage": "可选：为学习者提供每周的时间表和即将举行的课程。",
+        "studentLinks": "时间表和排名规则使用学生的学科、腰带和地点。",
+        "smtp": "学员邀请和登录链接需要 SMTP 电子邮件设置。",
+        "firstLearner": "打开学习者选项卡或学生记录并发送学习门户邀请。"
+      }
+    },
+    "tabs": {
+      "label": "学习部分",
+      "pages": "页数",
+      "learners": "学习者"
+    },
+    "learners": {
+      "metaTitle": "管理员 - 学习者",
+      "title": "学习者",
+      "description": "查看学习帐户、待处理的邀请以及活跃学生和试用学生的访问权限。",
+      "listTitle": "学习者访问",
+      "listDescription": "显示中 {shown} 的 {total} 活跃或试用的学生。",
+      "searchLabel": "搜索",
+      "searchPlaceholder": "学生、家庭或电子邮件",
+      "filterLabel": "使用权",
+      "filter": "筛选",
+      "filterAll": "所有访问状态",
+      "filters": {
+        "linked": "账户已关联",
+        "pending": "邀请待定",
+        "none": "没有帐户或邀请",
+        "disabled": "禁用帐户"
+      },
+      "clearFilters": "清除过滤器",
+      "emptyTitle": "还没有活跃或试用的学生",
+      "emptyDescription": "首先添加学生，然后邀请他们访问学习门户。",
+      "filteredEmpty": "没有学习者匹配这些过滤器。",
+      "noAccess": "没有帐户或邀请",
+      "noEmail": "没有记录电子邮件"
+    },
+    "previewSavedOnlyHint": "预览显示最后保存的版本。",
+    "history": {
+      "title": "版本历史",
+      "description": "每个保存的编辑都记录在这里。恢复早期版本会保留当前历史记录并创建新版本。",
+      "version": "版本 {revision}",
+      "current": "当前的",
+      "created": "已保存 {date}",
+      "createdBy": "保存者 {name} · {date}",
+      "empty": "尚未保存版本。保存此页面将记录一个版本。",
+      "restore": "恢复",
+      "restoring": "正在恢复...",
+      "restoreTitle": "恢复版本 {revision}?",
+      "restoreDescription": "用版本替换当前页面内容（包括任何未保存的编辑器更改） {revision} 保存于 {date}。当前版本留在历史中。",
+      "restoreConfirm": "恢复版本",
+      "restored": "恢复版本 {revision}.",
+      "restoreAria": "恢复版本 {revision}"
+    }
   },
   "LearningUI": {
     "nav": {
@@ -5162,7 +5243,9 @@
       "lockedCurrentRank": "您目前的排名： {rank}",
       "lockedCurrentRankNone": "您目前的排名：尚未排名",
       "lockedAskInstructor": "询问您的老师您下一次评分需要什么才能解锁此页面。",
-      "lockedUnlockedTitle": "现已上市"
+      "lockedUnlockedTitle": "现已上市",
+      "tocTitle": "在此页面上",
+      "tocLabel": "页面内容"
     },
     "schedule": {
       "weeklyTitle": "每周时间表",
@@ -5195,13 +5278,24 @@
       "noRanks": "尚未记录排名。",
       "noRank": "还没有排名",
       "continueTitle": "继续",
-      "continueDescription": "学习菜单中的下一个解锁页面。",
+      "continueDescription": "从上次停下的地方继续，或开始下一个未锁定的课程。",
       "openPage": "打开页面",
       "scheduleTitle": "你的日程安排",
       "scheduleDescription": "这位学生的下一堂课。",
       "nextClass": "下一堂课： {course}",
       "noUpcoming": "接下来两周没有安排课程。",
       "viewTimetable": "查看时间表"
+    },
+    "search": {
+      "title": "搜索学习",
+      "description": "在您可以打开的内容中查找课程。",
+      "label": "搜索学习页面",
+      "placeholder": "搜索课程",
+      "submit": "搜索",
+      "resultsCount": "{count, plural, one {# 课时} other {# 课时}} 找到了“{query}\"",
+      "emptyQuery": "输入一个单词来搜索您的课程。",
+      "emptyTitle": "没有找到课程",
+      "emptyHint": "尝试不同的单词或浏览学习菜单。"
     }
   },
   "Learner": {
@@ -5335,9 +5429,7 @@
     "sending": "正在发送...",
     "sent": "邀请已发送至 {email}。",
     "missingScope": "请选择学生或家庭。",
-    "smtp": "发送邀请前请先设置电子邮件。",
     "noRecipient": "此记录没有电子邮件地址。请先添加。",
-    "failed": "无法发送邀请。请重试。",
     "missingInvite": "未找到邀请。",
     "revokeFailed": "无法撤销邀请。",
     "revoked": "邀请已撤销。",
@@ -5360,7 +5452,26 @@
     "deleteAccount": "删除账户",
     "deleteAccountTitle": "删除学习账户？",
     "deleteAccountDescription": "这将永久删除 {email} 的学习账户，包括关联和登录链接。此操作无法撤销。",
-    "accountDeleted": "已删除 {email} 的学习账户。"
+    "accountDeleted": "已删除 {email} 的学习账户。",
+    "sheetTitle": "邀请学习",
+    "sheetDescription": "选择谁应该接收邀请，然后发送或复制邀请链接。",
+    "scopeLabel": "邀请",
+    "recipient": "发送邀请至",
+    "recipientKinds": {
+      "student": "学生邮箱",
+      "guardian": "监护人邮箱",
+      "household": "家庭联系方式"
+    },
+    "loading": "正在加载邀请详细信息...",
+    "loadFailed": "无法加载邀请详细信息。再试一次。",
+    "smtpTitle": "电子邮件未配置",
+    "smtpFallback": "您仍然可以创建邀请并复制链接发送给自己。",
+    "createLink": "创建邀请链接",
+    "linkCreated": "邀请创建于 {email}。复制下面的链接来发送。",
+    "emailFailed": "邀请创建于 {email}，但电子邮件无法发送。而是复制下面的链接。",
+    "inviteLinkLabel": "邀请链接",
+    "creatingLink": "创造...",
+    "retry": "再试一次"
   },
   "Portal": {
     "metaTitle": "会员门户",

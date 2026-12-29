@@ -119,4 +119,19 @@ describe("MarkdownContent", () => {
     expect(html).toContain("text");
     expect(html).not.toContain("background");
   });
+
+  it("adds deterministic unique ids to h2/h3 headings for the table of contents", () => {
+    const html = render(
+      "## **Core** stances\n\n### Balance :color[drills]{#c81e1e}\n\n## Core stances",
+    );
+    expect(html).toContain(
+      '<h2 id="user-content-core-stances"><strong>Core</strong> stances</h2>',
+    );
+    expect(html).toContain(
+      '<h3 id="user-content-balance-drills">Balance <span data-color="#c81e1e" style="color:#c81e1e">drills</span></h3>',
+    );
+    expect(html).toContain(
+      '<h2 id="user-content-core-stances-2">Core stances</h2>',
+    );
+  });
 });

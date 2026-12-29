@@ -156,6 +156,37 @@ describe("evaluateLearningHealth", () => {
     });
   });
 
+  it("flags a published schedule page when no active/trial student is linked to it", () => {
+    expect(
+      evaluateLearningHealth(healthy, { linkedScheduleStudents: 0 }),
+    ).toContainEqual({
+      code: "scheduleNoLinkedStudents",
+      pageId: "schedule",
+      title: "Schedule",
+      fixHref: "/students",
+    });
+
+    expect(
+      evaluateLearningHealth(healthy, { linkedScheduleStudents: 2 }).some(
+        (issue) => issue.code === "scheduleNoLinkedStudents",
+      ),
+    ).toBe(false);
+    expect(
+      evaluateLearningHealth(
+        [
+          page({ id: "home", title: "Welcome", isHome: true }),
+          page({
+            id: "draftSchedule",
+            title: "Draft schedule",
+            kind: "SCHEDULE",
+            status: "DRAFT",
+          }),
+        ],
+        { linkedScheduleStudents: 0 },
+      ).some((issue) => issue.code === "scheduleNoLinkedStudents"),
+    ).toBe(false);
+  });
+
   it("flags a rule that lost its rank", () => {
     const issues = evaluateLearningHealth([
       ...healthy,

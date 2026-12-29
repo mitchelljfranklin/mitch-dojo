@@ -448,3 +448,17 @@ commits.
   `max-w-6xl` (learning, locked constrained), `max-w-5xl` (member portal) and
   `max-w-4xl` (account). Peer-reviewed with findings resolved; precheck, unit/
   integration tests, build, docs build and E2E re-verified.
+- [x] Learning-module improvement programme (2026-12-29): seven review-gated
+  batches, each peer-reviewed with findings resolved — setup checklist;
+  Learners tab/access overview; deliberate invite sheet with recipient choice
+  and copy-link fallback; preview-saved hint + version history with validated
+  restore (new `LearningPageRevision` migration, keep 50); Schedule option
+  polish; learner resume cookie, `/learn/search` (reserved slug migration),
+  and shared-AST TOC; grant-picker email/discipline subtitle and schedule
+  readiness warning. Final comprehensive peer review found no blockers/high
+  issues; its findings were fixed (portal sign-out clears the resume cookie,
+  mobile nav closes on search, restore/pruning/sign-out/permission tests,
+  permission and feature docs, restore-order note, stale comment/mock).
+  Precheck, full unit + integration tests on a fresh test database, build,
+  docs build and full E2E suite passed; all 12 locale catalogs updated
+  (machine-assisted, pending native review).

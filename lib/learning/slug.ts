@@ -7,6 +7,7 @@ export const RESERVED_LEARNING_SLUGS: readonly string[] = [
   "invite",
   "auth",
   "schedule",
+  "search",
 ];
 
 export function isReservedLearningSlug(slug: string): boolean {

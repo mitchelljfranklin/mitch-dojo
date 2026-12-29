@@ -9,12 +9,18 @@ import { requirePermission } from "@/lib/auth";
 import { parseIdParam } from "@/lib/query-params";
 import {
   getLearningHealth,
+  getLearningSetupState,
+  hasLearningSchedulePage,
   listAdminLearningPages,
   listLearningParentOptions,
 } from "@/lib/db/learning";
 import { LearningHealthPanel } from "@/components/learning/learning-health-panel";
 import { LearningPageTree } from "@/components/learning/learning-page-tree";
+import { LearningSetupChecklist } from "@/components/learning/learning-setup-checklist";
+import { LearningTabs } from "@/components/learning/learning-tabs";
 import { NewLearningPageForm } from "@/components/learning/new-learning-page-form";
+import { buildLearningSetupChecklist } from "@/lib/learning/setup";
+import { getEmailSettings } from "@/lib/settings";
 
 export const dynamic = "force-dynamic";
 
@@ -37,12 +43,37 @@ export default async function AdminLearningPage({
   );
   const canAuthor =
     canManage || hasPermission(user.permissions, PERMISSIONS.LEARNING_AUTHOR);
+  const canViewLearners = hasPermission(
+    user.permissions,
+    PERMISSIONS.STUDENTS_VIEW,
+  );
+  const canEditStudents =
+    canViewLearners &&
+    hasPermission(user.permissions, PERMISSIONS.STUDENTS_EDIT);
 
-  const [pages, parentOptions, healthIssues] = await Promise.all([
+  const [
+    pages,
+    parentOptions,
+    healthIssues,
+    setupState,
+    emailSettings,
+    hasSchedulePage,
+  ] = await Promise.all([
     listAdminLearningPages(),
     listLearningParentOptions(),
     getLearningHealth(),
+    getLearningSetupState(),
+    getEmailSettings(),
+    hasLearningSchedulePage(),
   ]);
+  const setupItems = buildLearningSetupChecklist({
+    ...setupState,
+    smtpConfigured: emailSettings.smtpHost.trim().length > 0,
+  }).filter((item) =>
+    item.permissions.every((permission) =>
+      hasPermission(user.permissions, permission),
+    ),
+  );
   const parentChoices = parentOptions.filter(
     (page) => page.kind === "GROUP" || page.kind === "CONTENT",
   );
@@ -61,7 +92,15 @@ export default async function AdminLearningPage({
         description={translate("subtitle")}
       />
 
-      <LearningHealthPanel issues={healthIssues} canAuthor={canAuthor} />
+      <LearningTabs active="pages" showLearners={canViewLearners} />
+
+      <LearningSetupChecklist items={setupItems} />
+
+      <LearningHealthPanel
+        issues={healthIssues}
+        canAuthor={canAuthor}
+        canEditStudents={canEditStudents}
+      />
 
       {canAuthor ? (
         <SectionCard
@@ -74,6 +113,7 @@ export default async function AdminLearningPage({
             key={defaultParentId || "root"}
             parents={parentChoices}
             defaultParentId={defaultParentId}
+            hasSchedulePage={hasSchedulePage}
           />
         </SectionCard>
       ) : null}

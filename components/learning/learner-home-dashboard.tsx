@@ -22,7 +22,8 @@ type LearnerHomeDashboardProps = {
 
 // Learner dashboard strip shown above the editable home page content. It reads
 // only real learner data: current ranks, the next class (only when the
-// SCHEDULE page is visible/unlocked) and the first unlocked content page.
+// SCHEDULE page is visible/unlocked), and Continue (the last viewed lesson,
+// falling back to the first unlocked content page).
 export async function LearnerHomeDashboard({
   studentName,
   ranks,

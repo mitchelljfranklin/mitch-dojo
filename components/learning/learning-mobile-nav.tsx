@@ -38,6 +38,9 @@ export function LearningMobileNav({ children }: { children: ReactNode }) {
           onClick={(event) => {
             if ((event.target as HTMLElement).closest("a")) setOpen(false);
           }}
+          onSubmit={(event) => {
+            if ((event.target as HTMLElement).closest("form")) setOpen(false);
+          }}
         >
           {children}
         </div>

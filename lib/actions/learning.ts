@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { getTranslations } from "next-intl/server";
+import type { Prisma } from "../../prisma/generated/prisma/client";
 
 import { requireAnyPermission, requirePermission } from "@/lib/auth";
 import { PERMISSIONS, hasPermission } from "@/lib/permissions";
@@ -15,9 +16,22 @@ import { listAccessibleStudents } from "@/lib/db/learners";
 import {
   uniqueLearningSlug,
   listUnusedLearningAssets,
+  getLearningMenu,
+  hasLearningSchedulePage,
 } from "@/lib/db/learning";
+import { getLearningContext } from "@/lib/learning/context";
+import { flattenVisibleContent } from "@/lib/learning/tree";
+import {
+  LEARNING_LAST_PAGE_COOKIE,
+  withLearningLastPage,
+} from "@/lib/learning/resume";
 import { isReservedLearningSlug } from "@/lib/learning/slug";
 import { parseYouTubeVideoId } from "@/lib/learning/video";
+import {
+  buildLearningPageRevisionSnapshot,
+  parseLearningPageRevisionSnapshot,
+} from "@/lib/learning/revisions";
+import { parseIdParam } from "@/lib/query-params";
 import {
   learningPageCreateSchema,
   learningPageUpdateSchema,
@@ -31,10 +45,56 @@ export type LearningActionState =
 
 const MAX_TREE_DEPTH = 3;
 
+async function recordLearningPageRevision(
+  tx: Prisma.TransactionClient,
+  pageId: string,
+  userId: string,
+): Promise<void> {
+  const page = await tx.learningPage.findUnique({
+    where: { id: pageId },
+    select: {
+      title: true,
+      menuLabel: true,
+      slug: true,
+      summary: true,
+      bodyMarkdown: true,
+      videoId: true,
+      kind: true,
+      parentId: true,
+      sortOrder: true,
+      showInMenu: true,
+      rules: { select: { disciplineId: true, minimumBeltId: true } },
+      studentGrants: { select: { studentId: true } },
+    },
+  });
+  if (!page) return;
+  const latest = await tx.learningPageRevision.findFirst({
+    where: { pageId },
+    orderBy: { revision: "desc" },
+    select: { revision: true },
+  });
+  const revision = (latest?.revision ?? 0) + 1;
+  await tx.learningPageRevision.create({
+    data: {
+      pageId,
+      revision,
+      title: page.title,
+      snapshot: buildLearningPageRevisionSnapshot(page),
+      createdById: userId,
+    },
+  });
+  const oldestKept = revision - 49;
+  if (oldestKept > 1) {
+    await tx.learningPageRevision.deleteMany({
+      where: { pageId, revision: { lt: oldestKept } },
+    });
+  }
+}
+
 async function validateParent(
   pageId: string | null,
   parentId: string | null,
-): Promise<"cycle" | "depth" | "scheduleParent" | null> {
+): Promise<"cycle" | "depth" | "scheduleParent" | "missingParent" | null> {
   if (!parentId) return null;
   if (pageId && parentId === pageId) return "cycle";
 
@@ -46,6 +106,7 @@ async function validateParent(
     where: { id: parentId },
     select: { id: true, parentId: true, kind: true },
   });
+  if (!current) return "missingParent";
 
   let depth = 1;
   while (current) {
@@ -53,18 +114,57 @@ async function validateParent(
     if (!current.parentId) break;
     if (pageId && current.parentId === pageId) return "cycle";
 
-    const nextParentId = current.parentId;
+    const nextParentId: string = current.parentId;
     current = await prisma.learningPage.findUnique({
       where: { id: nextParentId },
       select: { id: true, parentId: true, kind: true },
     });
-    if (!current) return "cycle";
+    if (!current) return "missingParent";
 
     depth += 1;
     if (depth > MAX_TREE_DEPTH) return "depth";
   }
 
   return depth > MAX_TREE_DEPTH - 1 ? "depth" : null;
+}
+
+async function parentDepth(parentId: string | null): Promise<number> {
+  let depth = 0;
+  let currentId = parentId;
+  const seen = new Set<string>();
+  while (currentId) {
+    if (seen.has(currentId)) return MAX_TREE_DEPTH + 1;
+    seen.add(currentId);
+    const parent = await prisma.learningPage.findUnique({
+      where: { id: currentId },
+      select: { parentId: true },
+    });
+    if (!parent) return MAX_TREE_DEPTH + 1;
+    depth += 1;
+    currentId = parent.parentId;
+    if (depth > MAX_TREE_DEPTH) return depth;
+  }
+  return depth;
+}
+
+async function descendantHeight(pageId: string): Promise<number> {
+  let height = 0;
+  let frontier = [pageId];
+  const seen = new Set([pageId]);
+  while (frontier.length > 0 && height <= MAX_TREE_DEPTH) {
+    const children = await prisma.learningPage.findMany({
+      where: { parentId: { in: frontier } },
+      select: { id: true },
+    });
+    const next = children
+      .map((child) => child.id)
+      .filter((id) => !seen.has(id));
+    if (next.length === 0) break;
+    for (const id of next) seen.add(id);
+    height += 1;
+    frontier = next;
+  }
+  return height;
 }
 
 async function resolveRules(
@@ -152,36 +252,34 @@ export async function createLearningPageAction(
     return { error: translate(`errors.${parentError}`) };
   }
 
-  if (parsed.data.kind === "SCHEDULE") {
-    const existing = await prisma.learningPage.findFirst({
-      where: { kind: "SCHEDULE" },
-      select: { id: true },
-    });
-    if (existing) {
-      return { error: translate("errors.scheduleExists") };
-    }
+  if (parsed.data.kind === "SCHEDULE" && (await hasLearningSchedulePage())) {
+    return { error: translate("errors.scheduleExists") };
   }
 
   const slug =
     parsed.data.kind === "CONTENT"
       ? await uniqueLearningSlug(parsed.data.title)
       : null;
-  const siblingMax = await prisma.learningPage.aggregate({
-    where: { parentId: parsed.data.parentId },
-    _max: { sortOrder: true },
-  });
-  const page = await prisma.learningPage.create({
-    data: {
-      kind: parsed.data.kind,
-      title: parsed.data.title,
-      slug,
-      parentId: parsed.data.parentId,
-      sortOrder: (siblingMax._max.sortOrder ?? -10) + 10,
-      createdById: user.id,
-      updatedById: user.id,
-      status: "DRAFT",
-    },
-    select: { id: true },
+  const page = await prisma.$transaction(async (tx) => {
+    const siblingMax = await tx.learningPage.aggregate({
+      where: { parentId: parsed.data.parentId },
+      _max: { sortOrder: true },
+    });
+    const created = await tx.learningPage.create({
+      data: {
+        kind: parsed.data.kind,
+        title: parsed.data.title,
+        slug,
+        parentId: parsed.data.parentId,
+        sortOrder: (siblingMax._max.sortOrder ?? -10) + 10,
+        createdById: user.id,
+        updatedById: user.id,
+        status: "DRAFT",
+      },
+      select: { id: true },
+    });
+    await recordLearningPageRevision(tx, created.id, user.id);
+    return created;
   });
 
   await logAudit(
@@ -249,16 +347,19 @@ export async function updateLearningPageAction(
   if (parentError) {
     return { error: translate(`errors.${parentError}`) };
   }
+  const totalDepth =
+    (await parentDepth(parsed.data.parentId)) +
+    1 +
+    (await descendantHeight(pageId));
+  if (totalDepth > MAX_TREE_DEPTH) {
+    return { error: translate("errors.depth") };
+  }
 
   if (parsed.data.kind === "SCHEDULE") {
     if (page._count.children > 0) {
       return { error: translate("errors.hasChildren") };
     }
-    const existingSchedule = await prisma.learningPage.findFirst({
-      where: { kind: "SCHEDULE", id: { not: pageId } },
-      select: { id: true },
-    });
-    if (existingSchedule) {
+    if (await hasLearningSchedulePage(pageId)) {
       return { error: translate("errors.scheduleExists") };
     }
   }
@@ -350,6 +451,7 @@ export async function updateLearningPageAction(
         data: grantedStudentIds.map((studentId) => ({ pageId, studentId })),
       });
     }
+    await recordLearningPageRevision(tx, pageId, user.id);
   });
 
   await logAudit(
@@ -364,6 +466,157 @@ export async function updateLearningPageAction(
   );
 
   return { ok: true, message: translate("saved") };
+}
+
+export async function restoreLearningPageRevisionAction(
+  _previousState: LearningActionState,
+  formData: FormData,
+): Promise<LearningActionState> {
+  const user = await requireAnyPermission([
+    PERMISSIONS.LEARNING_AUTHOR,
+    PERMISSIONS.LEARNING_MANAGE,
+  ]);
+  const translate = await getTranslations("AdminLearning");
+  const translateHistory = await getTranslations("AdminLearning.history");
+  const canManage = hasPermission(
+    user.permissions,
+    PERMISSIONS.LEARNING_MANAGE,
+  );
+  const pageId = parseIdParam(String(formData.get("pageId") ?? ""));
+  const revisionId = parseIdParam(String(formData.get("revisionId") ?? ""));
+  if (!pageId || !revisionId) {
+    return { error: translate("errors.notFound") };
+  }
+  const page = await prisma.learningPage.findUnique({
+    where: { id: pageId },
+    select: {
+      id: true,
+      status: true,
+      _count: { select: { children: true } },
+    },
+  });
+  if (!page) return { error: translate("errors.notFound") };
+  if (page.status === "PUBLISHED" && !canManage) {
+    return { error: translate("errors.publishedLocked") };
+  }
+
+  const revision = await prisma.learningPageRevision.findFirst({
+    where: { id: revisionId, pageId },
+    select: { revision: true, snapshot: true },
+  });
+  if (!revision) return { error: translate("errors.notFound") };
+  const snapshot = parseLearningPageRevisionSnapshot(revision.snapshot);
+  if (!snapshot) return { error: translate("errors.invalid") };
+
+  const parentError = await validateParent(pageId, snapshot.parentId);
+  if (parentError) {
+    return { error: translate(`errors.${parentError}`) };
+  }
+  const totalDepth =
+    (await parentDepth(snapshot.parentId)) +
+    1 +
+    (await descendantHeight(pageId));
+  if (totalDepth > MAX_TREE_DEPTH) {
+    return { error: translate("errors.depth") };
+  }
+  if (snapshot.kind === "SCHEDULE") {
+    if (page._count.children > 0) {
+      return { error: translate("errors.hasChildren") };
+    }
+    if (await hasLearningSchedulePage(pageId)) {
+      return { error: translate("errors.scheduleExists") };
+    }
+  }
+
+  let slug: string | null;
+  try {
+    slug = await resolveSlug(
+      snapshot.kind,
+      snapshot.title,
+      snapshot.slug ?? "",
+      pageId,
+    );
+  } catch (error) {
+    return {
+      error: translate(
+        error instanceof Error && error.message === "SLUG_RESERVED"
+          ? "errors.slugReserved"
+          : "errors.slugTaken",
+      ),
+    };
+  }
+
+  const resolvedRules = await resolveRules(JSON.stringify(snapshot.rules));
+  if ("error" in resolvedRules) {
+    return { error: translate(`errors.${resolvedRules.error}`) };
+  }
+
+  let videoId: string | null = null;
+  if (snapshot.kind === "CONTENT" && snapshot.videoId) {
+    videoId = parseYouTubeVideoId(snapshot.videoId);
+    if (!videoId) return { error: translate("errors.video") };
+  }
+
+  const grantedStudentIds = [...new Set(snapshot.studentIds)];
+  if (grantedStudentIds.length > 0) {
+    const existingStudents = await prisma.student.findMany({
+      where: { id: { in: grantedStudentIds } },
+      select: { id: true },
+    });
+    if (existingStudents.length !== grantedStudentIds.length) {
+      return { error: translate("errors.invalid") };
+    }
+  }
+
+  await prisma.$transaction(async (tx) => {
+    await tx.learningPage.update({
+      where: { id: pageId },
+      data: {
+        title: snapshot.title,
+        menuLabel: snapshot.menuLabel,
+        slug,
+        summary: snapshot.summary,
+        bodyMarkdown: snapshot.bodyMarkdown,
+        videoId,
+        kind: snapshot.kind,
+        parentId: snapshot.parentId,
+        sortOrder: snapshot.sortOrder,
+        showInMenu: snapshot.showInMenu,
+        ...(snapshot.kind === "CONTENT" ? {} : { isHome: false }),
+        updatedById: user.id,
+      },
+    });
+    await tx.learningPageRule.deleteMany({ where: { pageId } });
+    if (resolvedRules.rules.length > 0) {
+      await tx.learningPageRule.createMany({
+        data: resolvedRules.rules.map((rule) => ({
+          pageId,
+          disciplineId: rule.disciplineId,
+          minimumBeltId: rule.minimumBeltId,
+        })),
+      });
+    }
+    await tx.learningPageStudentAccess.deleteMany({ where: { pageId } });
+    if (grantedStudentIds.length > 0) {
+      await tx.learningPageStudentAccess.createMany({
+        data: grantedStudentIds.map((studentId) => ({ pageId, studentId })),
+      });
+    }
+    await recordLearningPageRevision(tx, pageId, user.id);
+  });
+
+  await logAudit(
+    user.id,
+    AUDIT_ACTIONS.UPDATE_LEARNING_PAGE,
+    "LearningPage",
+    pageId,
+    { restoredFromRevision: revision.revision },
+  );
+
+  return {
+    ok: true,
+    message: translateHistory("restored", { revision: revision.revision }),
+  };
 }
 
 export async function publishLearningPageAction(
@@ -594,6 +847,37 @@ export async function moveLearningPageAction(
   );
   revalidatePath("/admin/learning");
   revalidatePath("/learn");
+}
+
+export async function recordLearningPageVisitAction(
+  pageId: string,
+): Promise<void> {
+  const context = await getLearningContext();
+  if (!context?.activeStudentId) return;
+  const parsedPageId = parseIdParam(
+    typeof pageId === "string" ? pageId : undefined,
+  );
+  if (!parsedPageId) return;
+
+  const menu = await getLearningMenu(context.activeStudentId);
+  const page = flattenVisibleContent(menu).find(
+    (node) => node.id === parsedPageId && node.slug,
+  );
+  if (!page) return;
+
+  const cookieStore = await cookies();
+  const next = withLearningLastPage(
+    cookieStore.get(LEARNING_LAST_PAGE_COOKIE)?.value,
+    context.activeStudentId,
+    page.id,
+  );
+  cookieStore.set(LEARNING_LAST_PAGE_COOKIE, next, {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: learnerCookieSecure,
+    path: "/learn",
+    maxAge: 60 * 60 * 24 * 365,
+  });
 }
 
 export async function setLearningChildAction(

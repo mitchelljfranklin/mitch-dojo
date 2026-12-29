@@ -40,6 +40,22 @@ test.describe("learner authentication", () => {
       await page.getByRole("button", { name: "Sign in" }).click();
       await page.waitForURL("**/dashboard");
 
+      await page.goto(
+        `/admin/learning/learners?q=${encodeURIComponent(staffEmail)}`,
+      );
+      await expect(
+        page.getByRole("link", { name: "Learners", exact: true }),
+      ).toHaveAttribute("aria-current", "page");
+      await expect(
+        page.getByRole("link", {
+          name: `E2E Invite Kid ${suffix}`,
+          exact: true,
+        }),
+      ).toBeVisible();
+      await expect(
+        page.getByText(`Invite pending for ${staffEmail}`),
+      ).toBeVisible();
+
       await page.goto(`/students/${student.id}`);
       await expect(page.getByText("Learning portal")).toBeVisible();
       await expect(
@@ -53,6 +69,23 @@ test.describe("learner authentication", () => {
       await expect(
         page.getByText(`Invite pending for ${staffEmail}`),
       ).toHaveCount(0);
+
+      await page.goto(
+        `/admin/learning/learners?q=${encodeURIComponent(staffEmail)}&access=none`,
+      );
+      await expect(
+        page
+          .getByRole("link", {
+            name: `E2E Invite Kid ${suffix}`,
+            exact: true,
+          })
+          .first(),
+      ).toBeVisible();
+      await expect(
+        page.getByText(`Invite pending for ${staffEmail}`),
+      ).toHaveCount(0);
+
+      await page.goto(`/students/${student.id}`);
 
       // An accepted account can be disabled and re-enabled from the record.
       const account = await createLearnerAccount({
@@ -79,6 +112,77 @@ test.describe("learner authentication", () => {
         .catch(() => undefined);
       await prisma.learnerInvite
         .deleteMany({ where: { email: staffEmail } })
+        .catch(() => undefined);
+      await prisma.student
+        .delete({ where: { id: student.id } })
+        .catch(() => undefined);
+    }
+  });
+
+  test("invite sheet lets staff choose the recipient and create a copyable link without SMTP", async ({
+    page,
+  }) => {
+    const email = `e2e-invite-sheet-${suffix}@example.test`;
+    const guardianEmail = `e2e-invite-sheet-guardian-${suffix}@example.test`;
+    const student = await prisma.student.create({
+      data: {
+        firstName: "E2E",
+        lastName: `Sheet Kid ${suffix}`,
+        email,
+        guardianName: "Sheet Guardian",
+        guardianEmail,
+        status: "ACTIVE",
+      },
+    });
+
+    try {
+      await page.goto("/login");
+      await page.getByLabel("Email").fill(E2E_ADMIN_EMAIL);
+      await page.getByLabel("Password").fill(E2E_ADMIN_PASSWORD);
+      await page.getByRole("button", { name: "Sign in" }).click();
+      await page.waitForURL("**/dashboard");
+
+      await page.goto(
+        `/admin/learning/learners?q=${encodeURIComponent(`Sheet Kid ${suffix}`)}&access=none`,
+      );
+      await page
+        .getByRole("button", { name: "Invite to learning" })
+        .first()
+        .click();
+      const sheet = page.getByRole("dialog");
+      await expect(
+        sheet.getByRole("heading", { name: "Invite to learning" }),
+      ).toBeVisible();
+      await expect(sheet.getByText("Email is not configured")).toBeVisible();
+      await sheet.getByLabel("Send invite to").selectOption("student");
+      await sheet.getByRole("button", { name: "Create invite link" }).click();
+
+      await expect(
+        sheet.getByText(
+          `Invite created for ${email}. Copy the link below to send it.`,
+        ),
+      ).toBeVisible();
+      const linkInput = sheet.getByLabel("Invite link");
+      await expect(linkInput).toBeVisible();
+      expect(await linkInput.inputValue()).toContain("/learn/invite/");
+
+      const invite = await prisma.learnerInvite.findFirst({
+        where: { email, studentId: student.id, acceptedAt: null },
+        orderBy: { createdAt: "desc" },
+      });
+      expect(invite).not.toBeNull();
+
+      await sheet.getByRole("button", { name: "Done" }).click();
+      await expect(sheet).toHaveCount(0);
+      await expect(
+        page.getByRole("link", {
+          name: `E2E Sheet Kid ${suffix}`,
+          exact: true,
+        }),
+      ).toHaveCount(0);
+    } finally {
+      await prisma.learnerInvite
+        .deleteMany({ where: { email: { contains: suffix } } })
         .catch(() => undefined);
       await prisma.student
         .delete({ where: { id: student.id } })

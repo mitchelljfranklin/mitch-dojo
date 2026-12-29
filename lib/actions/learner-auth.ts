@@ -1,6 +1,6 @@
 "use server";
 
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { AuthError } from "next-auth";
 import { getTranslations } from "next-intl/server";
@@ -10,6 +10,7 @@ import { getClientIp } from "@/lib/client-ip";
 import { rateLimit } from "@/lib/rate-limit";
 import { getSsoSettings } from "@/lib/settings";
 import { logSystemAudit, AUDIT_ACTIONS } from "@/lib/db/audit";
+import { LEARNING_LAST_PAGE_COOKIE } from "@/lib/learning/resume";
 import {
   acceptLearnerInvite,
   createLearnerMagicToken,
@@ -347,6 +348,11 @@ export async function changeLearnerPasswordAction(
 }
 
 export async function learnerSignOutAction(formData?: FormData): Promise<void> {
+  const cookieStore = await cookies();
+  cookieStore.set(LEARNING_LAST_PAGE_COOKIE, "", {
+    path: "/learn",
+    maxAge: 0,
+  });
   await signOut({ redirect: false }).catch(() => undefined);
   const next = formData?.get("next");
   const destination =

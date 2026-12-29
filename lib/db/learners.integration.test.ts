@@ -19,8 +19,10 @@ import {
   findLearnerInviteByToken,
   getHouseholdsLearnerAccess,
   getLearnerAccountScope,
+  getLearnerInviteTarget,
   getStudentLearnerAccess,
   listAccessibleStudents,
+  listLearnerAccessOverview,
   resolveSsoLearner,
   setLearnerPassword,
   verifyLearnerCredentials,
@@ -303,20 +305,142 @@ describe.skipIf(!hasTestDatabase)("learner accounts", () => {
     ).toBe(0);
   });
 
-  it("replaces an older pending invite when resending", async () => {
+  it("replaces an older pending invite for the same scope even when the recipient changes", async () => {
     const first = await createLearnerInvite({
       email: `resend-${suffix}@example.com`,
       studentId: studentAId,
       createdById: null,
     });
     const second = await createLearnerInvite({
-      email: `resend-${suffix}@example.com`,
+      email: `resend-other-${suffix}@example.com`,
       studentId: studentAId,
       createdById: null,
     });
 
     expect(await findLearnerInviteByToken(first.rawToken)).toBeNull();
     expect(await findLearnerInviteByToken(second.rawToken)).not.toBeNull();
+    expect(
+      await prisma.learnerInvite.count({
+        where: { studentId: studentAId, acceptedAt: null },
+      }),
+    ).toBe(1);
+  });
+
+  it("builds invite recipient choices for student and household scopes", async () => {
+    const email = `choices-${suffix}@example.com`;
+    const guardianEmail = `choices-guardian-${suffix}@example.com`;
+    const student = await prisma.student.create({
+      data: {
+        firstName: "Choice",
+        lastName: "Kid",
+        email,
+        guardianName: "Guardian Choice",
+        guardianEmail,
+        status: "ACTIVE",
+      },
+      select: { id: true },
+    });
+    try {
+      const target = await getLearnerInviteTarget({ studentId: student.id });
+      expect(target).toEqual({
+        scope: "student",
+        scopeLabel: "Choice Kid",
+        recipients: [
+          {
+            value: "guardian",
+            kind: "guardian",
+            email: guardianEmail,
+            name: "Guardian Choice",
+          },
+          {
+            value: "student",
+            kind: "student",
+            email,
+            name: "Choice Kid",
+          },
+        ],
+      });
+
+      const householdTarget = await getLearnerInviteTarget({ householdId });
+      expect(householdTarget?.scope).toBe("household");
+      expect(householdTarget?.scopeLabel).toBe(`Learner Family ${suffix}`);
+      expect(householdTarget?.recipients[0]).toMatchObject({
+        value: "household-contact",
+        kind: "household",
+        email: familyEmail,
+      });
+      expect(
+        householdTarget?.recipients.map((recipient) => recipient.email),
+      ).toContain(studentAEmail);
+      expect(
+        householdTarget?.recipients.find(
+          (recipient) => recipient.email === studentAEmail,
+        )?.value,
+      ).toBe(`student-${studentAId}`);
+    } finally {
+      await prisma.student.delete({ where: { id: student.id } });
+    }
+    expect(
+      await getLearnerInviteTarget({ studentId: studentAId, householdId }),
+    ).toBeNull();
+  });
+
+  it("lists active and trial students with household scope and pending invites", async () => {
+    const email = `overview-${suffix}@example.com`;
+    await createLearnerInvite({
+      email,
+      name: "Overview Invite",
+      studentId: studentBId,
+      createdById: null,
+    });
+
+    const rows = await listLearnerAccessOverview();
+    const row = rows.find((candidate) => candidate.id === studentBId);
+    expect(row).toMatchObject({
+      firstName: "Bobby",
+      household: { id: householdId, name: `Learner Family ${suffix}` },
+      pendingInvite: { email },
+    });
+    expect(row?.accounts.map((account) => account.email)).toContain(
+      familyEmail,
+    );
+    expect(
+      row?.accounts.find((account) => account.email === familyEmail)
+        ?.relationship,
+    ).toBe("GUARDIAN");
+    expect(row?.household?.contactEmail).toBe(familyEmail);
+
+    // Expired invites are ignored, and inactive students are omitted.
+    const expiredInvite = await prisma.learnerInvite.findFirst({
+      where: { email, studentId: studentBId },
+      select: { id: true },
+    });
+    await prisma.learnerInvite.update({
+      where: { id: expiredInvite!.id },
+      data: { expiresAt: new Date(Date.now() - 60_000) },
+    });
+    const inactive = await prisma.student.create({
+      data: {
+        firstName: "Inactive",
+        lastName: `Overview${suffix}`,
+        status: "INACTIVE",
+      },
+      select: { id: true },
+    });
+    try {
+      const afterExpiry = await listLearnerAccessOverview();
+      expect(
+        afterExpiry.some((candidate) => candidate.id === inactive.id),
+      ).toBe(false);
+      expect(
+        afterExpiry.find((candidate) => candidate.id === studentBId)
+          ?.pendingInvite,
+      ).toBeNull();
+    } finally {
+      await prisma.student
+        .delete({ where: { id: inactive.id } })
+        .catch(() => undefined);
+    }
   });
 
   it("resolves SSO only for an existing account or a pending invite", async () => {

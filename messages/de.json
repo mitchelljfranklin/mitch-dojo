@@ -5009,7 +5009,14 @@
       "colorSelectionBlock": "Die Textfarbe gilt nur innerhalb eines Absatzes.",
       "colorSelectionBrackets": "Die Textfarbe kann keine Auswahl mit unpaarigen Klammern umfassen.",
       "colorInvalid": "Geben Sie eine 3- oder 6-stellige Hex-Farbe ein, zum Beispiel #c81e1e.",
-      "colorSelectionEmpty": "Wählen Sie zuerst den Text aus, den Sie einfärben möchten."
+      "colorSelectionEmpty": "Wählen Sie zuerst den Text aus, den Sie einfärben möchten.",
+      "kindHints": {
+        "content": "Eine Inhaltsseite mit Markdown, Bildern und optionalen Zugriffsregeln.",
+        "group": "Eine Menüüberschrift ohne eigene Seite.",
+        "schedule": "Ein abgeleiteter Stundenplan unter /learn/schedule. Es kann nur eine Zeitplanseite vorhanden sein."
+      },
+      "kindScheduleTaken": "Zeitplanseite (existiert bereits)",
+      "scheduleDisabledHint": "Da bereits eine Zeitplanseite vorhanden ist, ist diese Option deaktiviert."
     },
     "rulesTitle": "Wer diese Seite öffnen darf",
     "rulesDescription": "Jede aufgeführte Disziplin-/Rang-Regel gewährt Zugriff. Ohne Regeln ist die Seite für alle angemeldeten Lernenden sichtbar. Lernende, die die Disziplin trainieren, aber unter dem Rang liegen, sehen einen gesperrten Link.",
@@ -5035,7 +5042,8 @@
       "slugRequired": "Eine Seite benötigt einen URL-Slug, bevor sie veröffentlicht werden kann.",
       "scheduleExists": "Es gibt bereits eine Stundenplan-Seite. Bearbeiten Sie stattdessen die vorhandene.",
       "video": "Verwenden Sie einen nicht gelisteten YouTube-Link oder eine Video-ID (selbst gehostete Videos werden nicht unterstützt).",
-      "hasChildren": "Verschieben oder löschen Sie zuerst die Unterseiten."
+      "hasChildren": "Verschieben oder löschen Sie zuerst die Unterseiten.",
+      "missingParent": "Wählen Sie eine vorhandene übergeordnete Seite."
     },
     "backToEditor": "Zurück zum Editor",
     "health": {
@@ -5049,7 +5057,8 @@
         "duplicateSchedule": "Mehr als eine Stundenplan-Seite",
         "homeMissing": "Keine Startseite ausgewählt",
         "homeUnpublished": "Startseite ist nicht veröffentlicht",
-        "missingRuleBelt": "Eine Regel verweist auf einen gelöschten Rang"
+        "missingRuleBelt": "Eine Regel verweist auf einen gelöschten Rang",
+        "scheduleNoLinkedStudents": "Keine Lernenden mit dem Stundenplan verknüpft"
       },
       "fix": "Beheben",
       "offendingPages": "Zu lösende Seiten:",
@@ -5060,7 +5069,8 @@
         "duplicateSchedule": "Seite öffnen",
         "homeMissing": "Wählen Sie eine Startseite",
         "homeUnpublished": "Startseite öffnen",
-        "missingRuleBelt": "Regeln bearbeiten"
+        "missingRuleBelt": "Regeln bearbeiten",
+        "scheduleNoLinkedStudents": "Offene Studenten"
       },
       "guidance": {
         "publishedUnderDraft": "Veröffentlichen Sie die übergeordnete Seite oder verschieben Sie diese Seite unter eine veröffentlichte übergeordnete Seite.",
@@ -5069,7 +5079,8 @@
         "duplicateSchedule": "Behalten Sie eine Zeitplanseite bei und ändern oder entfernen Sie die anderen.",
         "homeMissing": "Veröffentlichen Sie eine Inhaltsseite und verwenden Sie dann „Startseite festlegen“ darauf, damit die Lernenden auf einer Startseite landen.",
         "homeUnpublished": "Veröffentlichen Sie die Startseite oder legen Sie eine veröffentlichte Inhaltsseite als Startseite fest.",
-        "missingRuleBelt": "Eine Regel weist auf einen Rang hin, der nicht mehr existiert – wählen Sie einen neuen Mindestrang oder entfernen Sie die Regel."
+        "missingRuleBelt": "Eine Regel weist auf einen Rang hin, der nicht mehr existiert – wählen Sie einen neuen Mindestrang oder entfernen Sie die Regel.",
+        "scheduleNoLinkedStudents": "Die Stundenplanseite ist veröffentlicht, aber kein aktiver oder Probestudent hat sowohl eine Disziplin als auch einen Standort verknüpft, sodass für ihn noch kein Stundenplan abgeleitet werden kann. Verknüpfen Sie mindestens eine Disziplin und einen Standort in den Studierendenakten."
       }
     },
     "previewTitle": "Vorschau: {title}",
@@ -5125,7 +5136,77 @@
     "previewRankEnrolled": "eingeschrieben",
     "previewNoRanks": "Keine Disziplinen",
     "unsavedLeaveTitle": "Nicht gespeicherte Änderungen verwerfen?",
-    "unsavedLeaveConfirm": "Seite verlassen"
+    "unsavedLeaveConfirm": "Seite verlassen",
+    "setup": {
+      "title": "Fangen Sie an",
+      "description": "In wenigen Schritten bereiten Sie das Lernportal für Ihre Studierenden vor.",
+      "progress": "{done} von {total} vollständig",
+      "optional": "Optional",
+      "done": "Erledigt",
+      "todo": "Zu tun",
+      "items": {
+        "publishPage": "Veröffentlichen Sie Ihre erste Lernseite",
+        "homePage": "Legen Sie eine Startseite fest",
+        "schedulePage": "Fügen Sie eine Zeitplanseite hinzu",
+        "studentLinks": "Verknüpfen Sie die Disziplinen und Standorte eines Studenten",
+        "smtp": "E-Mail konfigurieren",
+        "firstLearner": "Laden Sie Ihren ersten Lernenden ein"
+      },
+      "hints": {
+        "publishPage": "Erstellen Sie oben eine Seite, fügen Sie Inhalte hinzu und veröffentlichen Sie sie dann.",
+        "homePage": "Wählen Sie eine veröffentlichte Seite aus, die unter /learn geöffnet werden soll.",
+        "schedulePage": "Optional: Zeigt den Lernenden ihren wöchentlichen Stundenplan und bevorstehende Kurse an.",
+        "studentLinks": "Die Zeitplan- und Rangordnungsregeln basieren auf den Disziplinen, Gürteln und Standorten des Schülers.",
+        "smtp": "Für Lernendeneinladungen und Anmeldelinks sind SMTP-E-Mail-Einstellungen erforderlich.",
+        "firstLearner": "Öffnen Sie die Registerkarte „Lernende“ oder einen Schülerdatensatz und senden Sie eine Einladung zum Lernportal."
+      }
+    },
+    "tabs": {
+      "label": "Lernabschnitte",
+      "pages": "Seiten",
+      "learners": "Lernende"
+    },
+    "learners": {
+      "metaTitle": "Admin – Lernende",
+      "title": "Lernende",
+      "description": "Überprüfen Sie Lernkonten, ausstehende Einladungen und den Zugriff für aktive und Probeschüler.",
+      "listTitle": "Zugang für Lernende",
+      "listDescription": "Zeigt {shown} von {total} Aktiv- oder Probeschüler.",
+      "searchLabel": "Suchen",
+      "searchPlaceholder": "Student, Haushalt oder E-Mail",
+      "filterLabel": "Zugang",
+      "filter": "Filter",
+      "filterAll": "Alle Zugriffszustände",
+      "filters": {
+        "linked": "Konto verknüpft",
+        "pending": "Einladung ausstehend",
+        "none": "Kein Konto oder Einladung",
+        "disabled": "Deaktiviertes Konto"
+      },
+      "clearFilters": "Filter löschen",
+      "emptyTitle": "Noch keine aktiven oder Probeschüler",
+      "emptyDescription": "Fügen Sie zuerst einen Schüler hinzu und laden Sie ihn dann zum Lernportal ein.",
+      "filteredEmpty": "Kein Lernender entspricht diesen Filtern.",
+      "noAccess": "Kein Konto oder Einladung",
+      "noEmail": "Keine E-Mail gespeichert"
+    },
+    "previewSavedOnlyHint": "Die Vorschau zeigt die zuletzt gespeicherte Version.",
+    "history": {
+      "title": "Versionsgeschichte",
+      "description": "Jede gespeicherte Bearbeitung wird hier aufgezeichnet. Beim Wiederherstellen einer früheren Version bleibt der aktuelle Verlauf erhalten und es wird eine neue Version erstellt.",
+      "version": "Version {revision}",
+      "current": "Aktuell",
+      "created": "Gespeichert {date}",
+      "createdBy": "Gespeichert von {name} · {date}",
+      "empty": "Noch keine gespeicherten Versionen. Beim Speichern dieser Seite wird eine Version aufgezeichnet.",
+      "restore": "Wiederherstellen",
+      "restoring": "Wiederherstellung...",
+      "restoreTitle": "Version wiederherstellen {revision}?",
+      "restoreDescription": "Ersetzen Sie den aktuellen Seiteninhalt (einschließlich aller nicht gespeicherten Editoränderungen) durch die Version {revision} gespeichert {date}. Die aktuelle Version bleibt im Verlauf.",
+      "restoreConfirm": "Version wiederherstellen",
+      "restored": "Restaurierte Version {revision}.",
+      "restoreAria": "Version wiederherstellen {revision}"
+    }
   },
   "LearningUI": {
     "nav": {
@@ -5162,7 +5243,9 @@
       "lockedCurrentRank": "Ihr aktueller Rang: {rank}",
       "lockedCurrentRankNone": "Ihr aktueller Rang: noch nicht gerankt",
       "lockedAskInstructor": "Fragen Sie Ihren Dozenten, was Sie für Ihre nächste Benotung benötigen, um diese Seite freizuschalten.",
-      "lockedUnlockedTitle": "Jetzt verfügbar"
+      "lockedUnlockedTitle": "Jetzt verfügbar",
+      "tocTitle": "Auf dieser Seite",
+      "tocLabel": "Seiteninhalte"
     },
     "schedule": {
       "weeklyTitle": "Wochenstundenplan",
@@ -5195,13 +5278,24 @@
       "noRanks": "Es sind noch keine Ränge erfasst.",
       "noRank": "Noch kein Rang",
       "continueTitle": "Weiter",
-      "continueDescription": "Nächste freigeschaltete Seite in Ihrem Lernmenü.",
+      "continueDescription": "Machen Sie dort weiter, wo Sie aufgehört haben, oder beginnen Sie mit der nächsten freigeschalteten Lektion.",
       "openPage": "Seite öffnen",
       "scheduleTitle": "Ihr Zeitplan",
       "scheduleDescription": "Nächste Unterrichtsstunde für diesen Schüler.",
       "nextClass": "Nächste Klasse: {course}",
       "noUpcoming": "In den nächsten zwei Wochen sind keine Kurse geplant.",
       "viewTimetable": "Fahrplan ansehen"
+    },
+    "search": {
+      "title": "Suchen Sie nach Lernen",
+      "description": "Finden Sie Lektionen im gesamten Inhalt, den Sie öffnen können.",
+      "label": "Lernseiten durchsuchen",
+      "placeholder": "Lektionen suchen",
+      "submit": "Suchen",
+      "resultsCount": "{count, plural, one {# Lektion} other {# Unterricht}} gefunden für „{query}\"",
+      "emptyQuery": "Geben Sie ein Wort ein, um Ihre Lektionen zu durchsuchen.",
+      "emptyTitle": "Keine Lektionen gefunden",
+      "emptyHint": "Probieren Sie ein anderes Wort aus oder stöbern Sie im Lernmenü."
     }
   },
   "Learner": {
@@ -5335,9 +5429,7 @@
     "sending": "Wird gesendet...",
     "sent": "Einladung an {email} gesendet.",
     "missingScope": "Wählen Sie einen Schüler oder einen Haushalt.",
-    "smtp": "Richten Sie E-Mail ein, bevor Sie Einladungen senden.",
     "noRecipient": "Dieser Eintrag hat keine E-Mail-Adresse. Fügen Sie zuerst eine hinzu.",
-    "failed": "Die Einladung konnte nicht gesendet werden. Bitte versuchen Sie es erneut.",
     "missingInvite": "Einladung nicht gefunden.",
     "revokeFailed": "Die Einladung konnte nicht widerrufen werden.",
     "revoked": "Einladung widerrufen.",
@@ -5360,7 +5452,26 @@
     "deleteAccount": "Konto löschen",
     "deleteAccountTitle": "Lernkonto löschen?",
     "deleteAccountDescription": "Dadurch wird das Lernkonto von {email} dauerhaft gelöscht, einschließlich Verknüpfungen und Anmeldelinks. Dies kann nicht rückgängig gemacht werden.",
-    "accountDeleted": "Lernkonto von {email} gelöscht."
+    "accountDeleted": "Lernkonto von {email} gelöscht.",
+    "sheetTitle": "Zum Lernen einladen",
+    "sheetDescription": "Wählen Sie aus, wer die Einladung erhalten soll, und senden Sie sie dann ab oder kopieren Sie den Einladungslink.",
+    "scopeLabel": "Einladend",
+    "recipient": "Einladung senden an",
+    "recipientKinds": {
+      "student": "Studenten-E-Mail",
+      "guardian": "E-Mail des Erziehungsberechtigten",
+      "household": "Haushaltskontakt"
+    },
+    "loading": "Einladungsdetails werden geladen...",
+    "loadFailed": "Einladungsdetails konnten nicht geladen werden. Versuchen Sie es erneut.",
+    "smtpTitle": "E-Mail ist nicht konfiguriert",
+    "smtpFallback": "Sie können weiterhin die Einladung erstellen und den Link kopieren, um ihn sich selbst zu senden.",
+    "createLink": "Einladungslink erstellen",
+    "linkCreated": "Einladung erstellt für {email}. Kopieren Sie den Link unten, um ihn zu senden.",
+    "emailFailed": "Einladung erstellt für {email}, aber die E-Mail konnte nicht gesendet werden. Kopieren Sie stattdessen den Link unten.",
+    "inviteLinkLabel": "Einladungslink",
+    "creatingLink": "Erstellen...",
+    "retry": "Versuchen Sie es erneut"
   },
   "Portal": {
     "metaTitle": "Mitgliederportal",

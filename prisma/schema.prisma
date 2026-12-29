@@ -47,6 +47,7 @@ model User {
   createdLearnerInvites    LearnerInvite[]       @relation("LearnerInviteCreatedBy")
   createdLearningPages     LearningPage[]        @relation("LearningPageCreatedBy")
   updatedLearningPages     LearningPage[]        @relation("LearningPageUpdatedBy")
+  createdLearningRevisions LearningPageRevision[] @relation("LearningPageRevisionCreatedBy")
   createdLearningAssets    LearningAsset[]       @relation("LearningAssetCreatedBy")
   createdAgreementVersions AgreementVersion[]    @relation("AgreementVersionCreatedBy")
   recordedAgreements       StudentAgreement[]    @relation("AgreementRecordedBy")
@@ -297,13 +298,32 @@ model LearningPage {
   createdAt    DateTime            @default(now())
   updatedAt    DateTime            @updatedAt
 
-  rules  LearningPageRule[]
-  assets LearningAsset[]
+  rules     LearningPageRule[]
+  assets    LearningAsset[]
   studentGrants LearningPageStudentAccess[]
+  revisions LearningPageRevision[]
 
   @@index([parentId, sortOrder])
   @@index([status])
   @@map("learning_pages")
+}
+
+// Immutable snapshot of a learning page on create and after each saved edit.
+// Restoring a revision applies the snapshot as a new edit (history is kept).
+model LearningPageRevision {
+  id          String         @id @default(cuid())
+  pageId      String
+  page        LearningPage   @relation(fields: [pageId], references: [id], onDelete: Cascade)
+  revision    Int
+  title       String
+  snapshot    Json
+  createdById String?
+  createdBy   User?          @relation("LearningPageRevisionCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt   DateTime       @default(now())
+
+  @@unique([pageId, revision])
+  @@index([pageId, createdAt])
+  @@map("learning_page_revisions")
 }
 
 // Explicit per-student access grant. A granted learner sees the page even when

@@ -204,6 +204,7 @@ LearningPage (self-referencing tree; optional unlisted `videoId`)
                        └──> BeltRangeEntry
 LearningPage ──< LearningAsset (private storage key)
 LearningPage ──< LearningPageStudentAccess >── Student
+LearningPage ──< LearningPageRevision (immutable JSON content snapshot, retained 50)
 ```
 
 ### Learning portal (Phases 1–3)
@@ -234,9 +235,15 @@ unused uploads can be cleaned from the editor, and the orphan sweep treats
 their storage keys as live. Content may embed unlisted YouTube videos
 (`videoId` above the body, or a standalone YouTube link anywhere in the body;
 privacy-enhanced `youtube-nocookie.com`; self-hosted media is unsupported) and
-CSP allows only that frame origin. The admin tree reports structural health
+CSP allows only that frame origin. Each save records a `LearningPageRevision` snapshot (content, rules, grants)
+and the editor can restore an earlier snapshot as a new validated version while
+keeping the current 50 versions. The admin tree reports structural health
 warnings (draft parents, empty groups, over-deep nesting, duplicate schedule
-pages, a missing home page, broken rules). Layout directives (`:::center` and
+pages, a missing home page, broken rules, and a published schedule with no
+active/trial student linked to both a discipline and a location). Learners can
+search visible unlocked lessons (`/learn/search`), resume the last viewed
+lesson from the home **Continue** card, and use an in-page table of contents on
+longer articles. Layout directives (`:::center` and
 inline `:color[text]{color="#..."}`) round-trip through MDXEditor and render
 without raw HTML; colours are validated hex values.
 

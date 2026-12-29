@@ -44,6 +44,8 @@ type StudentOption = {
   id: string;
   firstName: string;
   lastName: string;
+  email: string | null;
+  disciplines: string[];
 };
 
 export function LearningPageEditor({
@@ -52,12 +54,14 @@ export function LearningPageEditor({
   parents,
   students,
   canEdit,
+  hasOtherSchedulePage,
 }: {
   page: AdminLearningPage;
   disciplines: DisciplineOption[];
   parents: ParentOption[];
   students: StudentOption[];
   canEdit: boolean;
+  hasOtherSchedulePage: boolean;
 }) {
   const translate = useTranslations("AdminLearning");
   const router = useRouter();
@@ -87,6 +91,18 @@ export function LearningPageEditor({
   const [showInMenu, setShowInMenu] = useState(page.showInMenu);
   const [videoUrl, setVideoUrl] = useState(page.videoId ?? "");
   const [dirty, setDirty] = useState(false);
+  const kindHint = translate(
+    kind === "GROUP"
+      ? "form.kindHints.group"
+      : kind === "SCHEDULE"
+        ? "form.kindHints.schedule"
+        : "form.kindHints.content",
+  );
+  const scheduleTaken =
+    hasOtherSchedulePage ||
+    (state !== undefined &&
+      "error" in state &&
+      state.error === translate("errors.scheduleExists"));
 
   function markDirty() {
     setDirty(true);
@@ -162,9 +178,14 @@ export function LearningPageEditor({
           aria-live="polite"
         >
           {dirty ? (
-            <Badge className="bg-warning/10 text-warning-text">
-              {translate("unsavedChanges")}
-            </Badge>
+            <>
+              <Badge className="bg-warning/10 text-warning-text">
+                {translate("unsavedChanges")}
+              </Badge>
+              <span className="text-muted-foreground text-xs">
+                {translate("previewSavedOnlyHint")}
+              </span>
+            </>
           ) : (
             <span className="text-muted-foreground text-xs">
               {translate("savedChangesNote")}
@@ -218,7 +239,18 @@ export function LearningPageEditor({
                 maxLength={80}
               />
             </FormField>
-            <FormField label={translate("form.kind")} htmlFor="page-kind">
+            <FormField
+              label={translate("form.kind")}
+              htmlFor="page-kind"
+              helpText={
+                <span className="flex flex-col gap-0.5">
+                  <span>{kindHint}</span>
+                  {scheduleTaken ? (
+                    <span>{translate("form.scheduleDisabledHint")}</span>
+                  ) : null}
+                </span>
+              }
+            >
               <select
                 id="page-kind"
                 name="kind"
@@ -233,8 +265,12 @@ export function LearningPageEditor({
               >
                 <option value="CONTENT">{translate("form.kindContent")}</option>
                 <option value="GROUP">{translate("form.kindGroup")}</option>
-                <option value="SCHEDULE">
-                  {translate("form.kindSchedule")}
+                <option value="SCHEDULE" disabled={scheduleTaken}>
+                  {translate(
+                    scheduleTaken
+                      ? "form.kindScheduleTaken"
+                      : "form.kindSchedule",
+                  )}
                 </option>
               </select>
             </FormField>

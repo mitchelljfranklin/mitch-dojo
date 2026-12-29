@@ -5009,7 +5009,14 @@
       "colorSelectionBlock": "Text color applies within one paragraph.",
       "colorSelectionBrackets": "Text color cannot wrap a selection with unmatched brackets.",
       "colorInvalid": "Enter a 3- or 6-digit hex colour, for example #c81e1e.",
-      "colorSelectionEmpty": "Select the text you want to color first."
+      "colorSelectionEmpty": "Select the text you want to color first.",
+      "kindHints": {
+        "content": "A content page with Markdown, images and optional access rules.",
+        "group": "A menu heading with no page of its own.",
+        "schedule": "A derived timetable at /learn/schedule. Only one schedule page can exist."
+      },
+      "kindScheduleTaken": "Schedule page (already exists)",
+      "scheduleDisabledHint": "A schedule page already exists, so that option is disabled."
     },
     "rulesTitle": "Who can open this page",
     "rulesDescription": "Any listed discipline/rank rule grants access. No rules means every signed-in learner. Learners who train the discipline but are below the rank see a locked link.",
@@ -5035,7 +5042,8 @@
       "slugRequired": "A page needs a URL slug before it can be published.",
       "scheduleExists": "A schedule page already exists. Edit the existing one instead.",
       "video": "Use an unlisted YouTube link or video id (self-hosted video is not supported).",
-      "hasChildren": "Move or delete the child pages first."
+      "hasChildren": "Move or delete the child pages first.",
+      "missingParent": "Choose an existing parent page."
     },
     "health": {
       "title": "Menu health",
@@ -5048,7 +5056,8 @@
         "duplicateSchedule": "More than one schedule page",
         "homeMissing": "No home page selected",
         "homeUnpublished": "Home page is not published",
-        "missingRuleBelt": "A rule references a deleted rank"
+        "missingRuleBelt": "A rule references a deleted rank",
+        "scheduleNoLinkedStudents": "No learners linked to the schedule"
       },
       "fix": "Fix",
       "offendingPages": "Pages to resolve:",
@@ -5059,7 +5068,8 @@
         "duplicateSchedule": "Open page",
         "homeMissing": "Choose a home page",
         "homeUnpublished": "Open home page",
-        "missingRuleBelt": "Edit rules"
+        "missingRuleBelt": "Edit rules",
+        "scheduleNoLinkedStudents": "Open students"
       },
       "guidance": {
         "publishedUnderDraft": "Publish the parent page or move this page under a published parent.",
@@ -5068,7 +5078,8 @@
         "duplicateSchedule": "Keep one schedule page and change or remove the others.",
         "homeMissing": "Publish a content page, then use Set home on it so learners land on a home page.",
         "homeUnpublished": "Publish the home page or set a published content page as home.",
-        "missingRuleBelt": "A rule points at a rank that no longer exists — choose a new minimum rank or remove the rule."
+        "missingRuleBelt": "A rule points at a rank that no longer exists — choose a new minimum rank or remove the rule.",
+        "scheduleNoLinkedStudents": "The schedule page is published, but no active or trial student has both a discipline and a location linked, so no timetable can be derived for them yet. Link at least one discipline and location on student records."
       }
     },
     "backToEditor": "Back to editor",
@@ -5125,7 +5136,77 @@
     "previewRankEnrolled": "enrolled",
     "previewNoRanks": "No disciplines",
     "unsavedLeaveTitle": "Discard unsaved changes?",
-    "unsavedLeaveConfirm": "Leave page"
+    "unsavedLeaveConfirm": "Leave page",
+    "setup": {
+      "title": "Get started",
+      "description": "A few steps to make the learning portal ready for your students.",
+      "progress": "{done} of {total} complete",
+      "optional": "Optional",
+      "done": "Done",
+      "todo": "To do",
+      "items": {
+        "publishPage": "Publish your first learning page",
+        "homePage": "Set a home page",
+        "schedulePage": "Add a schedule page",
+        "studentLinks": "Link a student's disciplines and locations",
+        "smtp": "Configure email",
+        "firstLearner": "Invite your first learner"
+      },
+      "hints": {
+        "publishPage": "Create a page above, add content, then publish it.",
+        "homePage": "Choose a published page to open at /learn.",
+        "schedulePage": "Optional: gives learners their weekly timetable and upcoming classes.",
+        "studentLinks": "The schedule and rank rules use the student's disciplines, belts and locations.",
+        "smtp": "Learner invites and sign-in links need SMTP email settings.",
+        "firstLearner": "Open the Learners tab or a student record and send a learning portal invite."
+      }
+    },
+    "tabs": {
+      "label": "Learning sections",
+      "pages": "Pages",
+      "learners": "Learners"
+    },
+    "learners": {
+      "metaTitle": "Admin - Learning learners",
+      "title": "Learners",
+      "description": "Review learning accounts, pending invites and access for active and trial students.",
+      "listTitle": "Learner access",
+      "listDescription": "Showing {shown} of {total} active or trial students.",
+      "searchLabel": "Search",
+      "searchPlaceholder": "Student, household or email",
+      "filterLabel": "Access",
+      "filter": "Filter",
+      "filterAll": "All access states",
+      "filters": {
+        "linked": "Account linked",
+        "pending": "Invite pending",
+        "none": "No account or invite",
+        "disabled": "Disabled account"
+      },
+      "clearFilters": "Clear filters",
+      "emptyTitle": "No active or trial students yet",
+      "emptyDescription": "Add a student first, then invite them to the learning portal.",
+      "filteredEmpty": "No learners match these filters.",
+      "noAccess": "No account or invite",
+      "noEmail": "No email on record"
+    },
+    "previewSavedOnlyHint": "Preview shows the last saved version.",
+    "history": {
+      "title": "Version history",
+      "description": "Every saved edit is recorded here. Restoring an earlier version keeps the current history and creates a new version.",
+      "version": "Version {revision}",
+      "current": "Current",
+      "created": "Saved {date}",
+      "createdBy": "Saved by {name} · {date}",
+      "empty": "No saved versions yet. Saving this page will record a version.",
+      "restore": "Restore",
+      "restoring": "Restoring...",
+      "restoreTitle": "Restore version {revision}?",
+      "restoreDescription": "Replace the current page content (including any unsaved editor changes) with version {revision} saved on {date}. The current version stays in history.",
+      "restoreConfirm": "Restore version",
+      "restored": "Restored version {revision}.",
+      "restoreAria": "Restore version {revision}"
+    }
   },
   "LearningUI": {
     "nav": {
@@ -5162,7 +5243,9 @@
       "lockedCurrentRank": "Your current rank: {rank}",
       "lockedCurrentRankNone": "Your current rank: not ranked yet",
       "lockedAskInstructor": "Ask your instructor what you need for your next grading to unlock this page.",
-      "lockedUnlockedTitle": "Available now"
+      "lockedUnlockedTitle": "Available now",
+      "tocTitle": "On this page",
+      "tocLabel": "Page contents"
     },
     "schedule": {
       "weeklyTitle": "Weekly timetable",
@@ -5195,13 +5278,24 @@
       "noRanks": "No ranks recorded yet.",
       "noRank": "No rank yet",
       "continueTitle": "Continue",
-      "continueDescription": "Next unlocked page in your learning menu.",
+      "continueDescription": "Pick up where you left off, or start the next unlocked lesson.",
       "openPage": "Open page",
       "scheduleTitle": "Your schedule",
       "scheduleDescription": "Next class for this student.",
       "nextClass": "Next class: {course}",
       "noUpcoming": "No classes scheduled in the next two weeks.",
       "viewTimetable": "View timetable"
+    },
+    "search": {
+      "title": "Search learning",
+      "description": "Find lessons across the content you can open.",
+      "label": "Search learning pages",
+      "placeholder": "Search lessons",
+      "submit": "Search",
+      "resultsCount": "{count, plural, one {# lesson} other {# lessons}} found for \"{query}\"",
+      "emptyQuery": "Enter a word to search your lessons.",
+      "emptyTitle": "No lessons found",
+      "emptyHint": "Try a different word or browse the learning menu."
     }
   },
   "Learner": {
@@ -5335,9 +5429,7 @@
     "sending": "Sending...",
     "sent": "Invite sent to {email}.",
     "missingScope": "Choose a student or household.",
-    "smtp": "Set up email before sending invites.",
     "noRecipient": "This record has no email address. Add one first.",
-    "failed": "The invite could not be sent. Please try again.",
     "missingInvite": "Invite not found.",
     "revokeFailed": "The invite could not be revoked.",
     "revoked": "Invite revoked.",
@@ -5360,7 +5452,26 @@
     "deleteAccount": "Delete account",
     "deleteAccountTitle": "Delete learner account?",
     "deleteAccountDescription": "This permanently deletes the learning account for {email}, including its links and sign-in links. It cannot be undone.",
-    "accountDeleted": "Learning account for {email} deleted."
+    "accountDeleted": "Learning account for {email} deleted.",
+    "sheetTitle": "Invite to learning",
+    "sheetDescription": "Choose who should receive the invite, then send it or copy the invitation link.",
+    "scopeLabel": "Inviting",
+    "recipient": "Send invite to",
+    "recipientKinds": {
+      "student": "Student email",
+      "guardian": "Guardian email",
+      "household": "Household contact"
+    },
+    "loading": "Loading invite details...",
+    "loadFailed": "Could not load invite details. Try again.",
+    "smtpTitle": "Email is not configured",
+    "smtpFallback": "You can still create the invite and copy the link to send yourself.",
+    "createLink": "Create invite link",
+    "linkCreated": "Invite created for {email}. Copy the link below to send it.",
+    "emailFailed": "Invite created for {email}, but the email could not be sent. Copy the link below instead.",
+    "inviteLinkLabel": "Invite link",
+    "creatingLink": "Creating...",
+    "retry": "Try again"
   },
   "Portal": {
     "metaTitle": "Member portal",

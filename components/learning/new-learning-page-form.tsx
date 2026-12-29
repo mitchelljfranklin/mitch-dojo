@@ -23,9 +23,11 @@ type ParentOption = {
 export function NewLearningPageForm({
   parents,
   defaultParentId,
+  hasSchedulePage,
 }: {
   parents: ParentOption[];
   defaultParentId: string;
+  hasSchedulePage: boolean;
 }) {
   const translate = useTranslations("AdminLearning");
   const [state, formAction, isPending] = useActionState<
@@ -37,6 +39,17 @@ export function NewLearningPageForm({
   const [title, setTitle] = useState("");
   const [kind, setKind] = useState("CONTENT");
   const [parentId, setParentId] = useState(defaultParentId);
+  const kindHintKey =
+    kind === "GROUP"
+      ? "form.kindHints.group"
+      : kind === "SCHEDULE"
+        ? "form.kindHints.schedule"
+        : "form.kindHints.content";
+  const scheduleTaken =
+    hasSchedulePage ||
+    (state !== undefined &&
+      "error" in state &&
+      state.error === translate("errors.scheduleExists"));
 
   return (
     <ActionForm
@@ -56,7 +69,18 @@ export function NewLearningPageForm({
           placeholder={translate("form.titlePlaceholder")}
         />
       </FormField>
-      <FormField label={translate("form.kind")} htmlFor="new-page-kind">
+      <FormField
+        label={translate("form.kind")}
+        htmlFor="new-page-kind"
+        helpText={
+          <span className="flex flex-col gap-0.5">
+            <span>{translate(kindHintKey)}</span>
+            {scheduleTaken ? (
+              <span>{translate("form.scheduleDisabledHint")}</span>
+            ) : null}
+          </span>
+        }
+      >
         <select
           id="new-page-kind"
           name="kind"
@@ -66,7 +90,11 @@ export function NewLearningPageForm({
         >
           <option value="CONTENT">{translate("form.kindContent")}</option>
           <option value="GROUP">{translate("form.kindGroup")}</option>
-          <option value="SCHEDULE">{translate("form.kindSchedule")}</option>
+          <option value="SCHEDULE" disabled={scheduleTaken}>
+            {translate(
+              scheduleTaken ? "form.kindScheduleTaken" : "form.kindSchedule",
+            )}
+          </option>
         </select>
       </FormField>
       <FormField label={translate("form.parent")} htmlFor="new-page-parent">

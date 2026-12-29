@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
 import { LearningPageView } from "@/components/learning/learning-page-view";
+import { LearningVisitRecorder } from "@/components/learning/learning-visit-recorder";
 import { LockedPage } from "@/components/learning/locked-page";
 import {
   getLearningPageBySlug,
@@ -86,6 +87,13 @@ export default async function LearningContentPage({
     getLearnerRankSummaries(studentId),
   ]);
   return (
-    <LearningPageView page={page} neighbors={neighbors} currentRanks={ranks} />
+    <>
+      <LearningVisitRecorder pageId={page.id} />
+      <LearningPageView
+        page={page}
+        neighbors={neighbors}
+        currentRanks={ranks}
+      />
+    </>
   );
 }

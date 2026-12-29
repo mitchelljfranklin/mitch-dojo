@@ -5,10 +5,11 @@ import remarkDirective from "remark-directive";
 import remarkGfm from "remark-gfm";
 import { highlightMarkFromMarkdown } from "mdast-util-highlight-mark";
 import { highlightMark } from "micromark-extension-highlight-mark";
-import type { Link, Paragraph, Root } from "mdast";
+import type { Heading, Link, Paragraph, Root } from "mdast";
 import type { ContainerDirective, TextDirective } from "mdast-util-directive";
 import type { Processor } from "unified";
 import { visit } from "unist-util-visit";
+import { toString as mdastToString } from "mdast-util-to-string";
 
 import { LearningVideo } from "@/components/learning/learning-video";
 import {
@@ -16,8 +17,31 @@ import {
   readDirectiveColor,
 } from "@/lib/learning/directives";
 import { parseYouTubeVideoId } from "@/lib/learning/video";
+import { uniqueHeadingId } from "@/lib/learning/toc";
 
 const CALLOUTS = new Set(["note", "tip", "info", "caution", "danger"]);
+
+function headingText(node: Heading): string {
+  return mdastToString(node).replace(/\s+/g, " ").trim();
+}
+
+function remarkHeadingIds() {
+  return (tree: Root) => {
+    const seen = new Map<string, number>();
+    visit(tree, "heading", (node) => {
+      const heading = node as Heading;
+      if (heading.depth !== 2 && heading.depth !== 3) return;
+      const text = headingText(heading);
+      if (!text) return;
+      const id = uniqueHeadingId(text, seen);
+      const properties = {
+        ...(heading.data?.hProperties ?? {}),
+        id,
+      };
+      heading.data = { ...heading.data, hProperties: properties };
+    });
+  };
+}
 
 // remark plugins receive an attacher; passing the transformer itself would run
 // it during freeze and crash. Keep this as a factory.
@@ -114,6 +138,8 @@ const sanitizeSchema = {
     aside: [...(defaultSchema.attributes?.aside ?? []), "data*"],
     div: [...(defaultSchema.attributes?.div ?? []), "data*"],
     span: [...(defaultSchema.attributes?.span ?? []), "data*"],
+    h2: [...(defaultSchema.attributes?.h2 ?? []), "id"],
+    h3: [...(defaultSchema.attributes?.h3 ?? []), "id"],
     img: ["src", "alt", "title", "width", "height"],
   },
 };
@@ -163,6 +189,8 @@ const components: Components = {
     }
     return <div {...props}>{children}</div>;
   },
+  h2: ({ node: _node, ...props }) => <h2 {...props} />,
+  h3: ({ node: _node, ...props }) => <h3 {...props} />,
   mark: ({ children }) => (
     <mark
       className="rounded-sm px-0.5"
@@ -226,6 +254,7 @@ export function MarkdownContent({ markdown }: { markdown: string }) {
           remarkHighlightMark,
           remarkGfm,
           remarkDirective,
+          remarkHeadingIds,
           remarkCallouts,
           remarkLayoutDirectives,
           remarkYouTubeEmbeds,

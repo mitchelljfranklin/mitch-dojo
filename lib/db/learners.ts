@@ -375,6 +375,125 @@ export type LearnerInviteDetails = {
   householdName: string | null;
 };
 
+export type LearnerInviteRecipientKind = "student" | "guardian" | "household";
+
+export type LearnerInviteRecipientOption = {
+  value: string;
+  kind: LearnerInviteRecipientKind;
+  email: string;
+  name: string;
+};
+
+export type LearnerInviteTarget = {
+  scope: "student" | "household";
+  scopeLabel: string;
+  recipients: LearnerInviteRecipientOption[];
+};
+
+function addInviteRecipient(
+  recipients: LearnerInviteRecipientOption[],
+  seen: Set<string>,
+  recipient: LearnerInviteRecipientOption,
+) {
+  const email = recipient.email.trim();
+  const key = email.toLowerCase();
+  if (!email || seen.has(key)) return;
+  seen.add(key);
+  recipients.push({ ...recipient, email });
+}
+
+export async function getLearnerInviteTarget(input: {
+  studentId?: string;
+  householdId?: string;
+}): Promise<LearnerInviteTarget | null> {
+  if (Boolean(input.studentId) === Boolean(input.householdId)) return null;
+  const recipients: LearnerInviteRecipientOption[] = [];
+  const seen = new Set<string>();
+
+  if (input.studentId) {
+    const student = await prisma.student.findUnique({
+      where: { id: input.studentId },
+      select: {
+        firstName: true,
+        lastName: true,
+        email: true,
+        guardianName: true,
+        guardianEmail: true,
+      },
+    });
+    if (!student) return null;
+    const fullName = `${student.firstName} ${student.lastName}`;
+    if (student.guardianEmail) {
+      addInviteRecipient(recipients, seen, {
+        value: "guardian",
+        kind: "guardian",
+        email: student.guardianEmail,
+        name: student.guardianName?.trim() || fullName,
+      });
+    }
+    if (student.email) {
+      addInviteRecipient(recipients, seen, {
+        value: "student",
+        kind: "student",
+        email: student.email,
+        name: fullName,
+      });
+    }
+    if (recipients.length === 0) return null;
+    return { scope: "student", scopeLabel: fullName, recipients };
+  }
+
+  const household = await prisma.household.findUnique({
+    where: { id: input.householdId },
+    select: {
+      name: true,
+      contactName: true,
+      contactEmail: true,
+      students: {
+        orderBy: [{ lastName: "asc" }, { firstName: "asc" }],
+        select: {
+          id: true,
+          firstName: true,
+          lastName: true,
+          email: true,
+          guardianName: true,
+          guardianEmail: true,
+        },
+      },
+    },
+  });
+  if (!household) return null;
+  if (household.contactEmail) {
+    addInviteRecipient(recipients, seen, {
+      value: "household-contact",
+      kind: "household",
+      email: household.contactEmail,
+      name: household.contactName?.trim() || household.name,
+    });
+  }
+  household.students.forEach((student) => {
+    const fullName = `${student.firstName} ${student.lastName}`;
+    if (student.email) {
+      addInviteRecipient(recipients, seen, {
+        value: `student-${student.id}`,
+        kind: "student",
+        email: student.email,
+        name: fullName,
+      });
+    }
+    if (student.guardianEmail) {
+      addInviteRecipient(recipients, seen, {
+        value: `guardian-${student.id}`,
+        kind: "guardian",
+        email: student.guardianEmail,
+        name: student.guardianName?.trim() || fullName,
+      });
+    }
+  });
+  if (recipients.length === 0) return null;
+  return { scope: "household", scopeLabel: household.name, recipients };
+}
+
 export async function createLearnerInvite(input: {
   email: string;
   name?: string | null;
@@ -388,30 +507,32 @@ export async function createLearnerInvite(input: {
 
   const email = normalizeLearnerEmail(input.email);
 
-  // A resend replaces any pending invite for the same scope, so an old email
-  // link cannot outlive the new one.
-  await prisma.learnerInvite.deleteMany({
-    where: {
-      email,
-      studentId: input.studentId ?? null,
-      householdId: input.householdId ?? null,
-      acceptedAt: null,
-    },
-  });
-
+  // A new invite replaces any pending invite for the same scope regardless of
+  // recipient email, so an old link cannot outlive the new one. Delete and
+  // create are one transaction so a failed create never leaves no invite.
   const rawToken = generateAccessToken();
   const expiresAt = expiryFromNow(LEARNER_INVITE_TTL_DAYS);
-  const invite = await prisma.learnerInvite.create({
-    data: {
-      email,
-      name: input.name?.trim() || null,
-      studentId: input.studentId ?? null,
-      householdId: input.householdId ?? null,
-      tokenHash: hashToken(rawToken),
-      expiresAt,
-      createdById: input.createdById,
-    },
-    select: { id: true },
+  const invite = await prisma.$transaction(async (tx) => {
+    await tx.learnerInvite.deleteMany({
+      where: {
+        ...(input.studentId
+          ? { studentId: input.studentId }
+          : { householdId: input.householdId }),
+        acceptedAt: null,
+      },
+    });
+    return tx.learnerInvite.create({
+      data: {
+        email,
+        name: input.name?.trim() || null,
+        studentId: input.studentId ?? null,
+        householdId: input.householdId ?? null,
+        tokenHash: hashToken(rawToken),
+        expiresAt,
+        createdById: input.createdById,
+      },
+      select: { id: true },
+    });
   });
 
   return { rawToken, expiresAt, inviteId: invite.id };
@@ -637,6 +758,143 @@ export async function getHouseholdsLearnerAccess(
     };
   }
   return result;
+}
+
+export type LearnerAccessOverviewRow = {
+  id: string;
+  firstName: string;
+  lastName: string;
+  email: string | null;
+  guardianEmail: string | null;
+  status: "TRIAL" | "ACTIVE";
+  household: { id: string; name: string; contactEmail: string | null } | null;
+  accounts: LearnerAccessSummary["accounts"];
+  pendingInvite: LearnerAccessSummary["pendingInvite"];
+};
+
+export async function listLearnerAccessOverview(): Promise<
+  LearnerAccessOverviewRow[]
+> {
+  const students = await prisma.student.findMany({
+    where: { status: { in: ["ACTIVE", "TRIAL"] } },
+    orderBy: [{ lastName: "asc" }, { firstName: "asc" }],
+    select: {
+      id: true,
+      firstName: true,
+      lastName: true,
+      email: true,
+      guardianEmail: true,
+      status: true,
+      householdId: true,
+      household: { select: { id: true, name: true, contactEmail: true } },
+    },
+  });
+  if (students.length === 0) return [];
+
+  const studentIds = students.map((student) => student.id);
+  const householdIds = [
+    ...new Set(
+      students
+        .map((student) => student.householdId)
+        .filter((id): id is string => Boolean(id)),
+    ),
+  ];
+  const now = new Date();
+  const [directLinks, householdLinks, invites] = await Promise.all([
+    prisma.learnerAccountStudent.findMany({
+      where: { studentId: { in: studentIds } },
+      orderBy: { createdAt: "asc" },
+      select: {
+        studentId: true,
+        relationship: true,
+        account: {
+          select: { id: true, email: true, name: true, disabled: true },
+        },
+      },
+    }),
+    householdIds.length > 0
+      ? prisma.learnerAccountHousehold.findMany({
+          where: { householdId: { in: householdIds } },
+          orderBy: { createdAt: "asc" },
+          select: {
+            householdId: true,
+            account: {
+              select: { id: true, email: true, name: true, disabled: true },
+            },
+          },
+        })
+      : Promise.resolve([]),
+    prisma.learnerInvite.findMany({
+      where: {
+        acceptedAt: null,
+        expiresAt: { gt: now },
+        OR: [
+          { studentId: { in: studentIds } },
+          ...(householdIds.length > 0
+            ? [{ householdId: { in: householdIds } }]
+            : []),
+        ],
+      },
+      orderBy: { createdAt: "desc" },
+      select: {
+        id: true,
+        email: true,
+        expiresAt: true,
+        studentId: true,
+        householdId: true,
+      },
+    }),
+  ]);
+
+  const directAccountsByStudent = new Map<
+    string,
+    LearnerAccessSummary["accounts"]
+  >();
+  for (const link of directLinks) {
+    const accounts = directAccountsByStudent.get(link.studentId) ?? [];
+    accounts.push({ ...link.account, relationship: link.relationship });
+    directAccountsByStudent.set(link.studentId, accounts);
+  }
+
+  const householdAccounts = new Map<string, LearnerAccessSummary["accounts"]>();
+  for (const link of householdLinks) {
+    const accounts = householdAccounts.get(link.householdId) ?? [];
+    accounts.push({ ...link.account, relationship: "GUARDIAN" });
+    householdAccounts.set(link.householdId, accounts);
+  }
+
+  return students.map((student) => {
+    const accountsById = new Map<
+      string,
+      LearnerAccessSummary["accounts"][number]
+    >();
+    for (const account of directAccountsByStudent.get(student.id) ?? []) {
+      accountsById.set(account.id, account);
+    }
+    for (const account of student.householdId
+      ? (householdAccounts.get(student.householdId) ?? [])
+      : []) {
+      if (!accountsById.has(account.id)) accountsById.set(account.id, account);
+    }
+    const pendingInvite =
+      invites.find(
+        (invite) =>
+          invite.studentId === student.id ||
+          (student.householdId !== null &&
+            invite.householdId === student.householdId),
+      ) ?? null;
+    return {
+      id: student.id,
+      firstName: student.firstName,
+      lastName: student.lastName,
+      email: student.email,
+      guardianEmail: student.guardianEmail,
+      status: student.status === "TRIAL" ? "TRIAL" : "ACTIVE",
+      household: student.household,
+      accounts: [...accountsById.values()],
+      pendingInvite,
+    };
+  });
 }
 
 // --------------- one-time tokens ---------------

@@ -3,6 +3,7 @@ import { getTranslations } from "next-intl/server";
 
 import { LearningMenuGroup } from "@/components/learning/learning-menu-group";
 import { LearningNavLink } from "@/components/learning/learning-nav-link";
+import { LearningSearchForm } from "@/components/learning/learning-search-form";
 import type { LearningMenuNode } from "@/lib/db/learning";
 
 async function MenuNode({
@@ -97,6 +98,7 @@ export async function LearningNav({
   const translate = await getTranslations("LearningUI.nav");
   return (
     <nav aria-label={translate("menu")} className="flex flex-col gap-1">
+      {!preview ? <LearningSearchForm /> : null}
       <LearningNavLink
         href="/learn"
         className="font-semibold"

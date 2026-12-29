@@ -8,6 +8,7 @@ import {
   getHomeLearningPage,
   getLearnerRankSummaries,
   getLearningMenu,
+  listLearningGrantStudents,
   getLearningPageAccess,
   getLearningPageBySlug,
   getLearningPageNeighbors,
@@ -332,6 +333,38 @@ describe.skipIf(!hasTestDatabase)("learning content access", () => {
     const home = await getHomeLearningPage(studentId);
     expect(home?.id).toBe(homePageId);
     expect(home?.access.state).toBe("VISIBLE");
+  });
+
+  it("lists grant students with discipline context and gates email on permission", async () => {
+    const email = `grant-picker-${suffix}@example.test`;
+    const extra = await prisma.student.create({
+      data: {
+        firstName: "Grant",
+        lastName: `Picker${suffix}`,
+        email,
+        status: "ACTIVE",
+        disciplines: { create: { disciplineId: karateId } },
+      },
+      select: { id: true },
+    });
+    try {
+      const restricted = await listLearningGrantStudents();
+      const restrictedRow = restricted.find((row) => row.id === extra.id);
+      expect(restrictedRow).toEqual({
+        id: extra.id,
+        firstName: "Grant",
+        lastName: `Picker${suffix}`,
+        email: null,
+        disciplines: [`Learning Karate ${suffix}`],
+      });
+
+      const withEmail = await listLearningGrantStudents({ includeEmail: true });
+      expect(withEmail.find((row) => row.id === extra.id)?.email).toBe(email);
+    } finally {
+      await prisma.student
+        .delete({ where: { id: extra.id } })
+        .catch(() => undefined);
+    }
   });
 
   it("computes access and ranks for the whole preview roster from batched data", async () => {

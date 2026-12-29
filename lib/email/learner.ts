@@ -12,6 +12,10 @@ function appUrl(path: string): string {
   return `${env.APP_URL.replace(/\/$/, "")}${path}`;
 }
 
+export function buildLearnerInviteUrl(rawToken: string): string {
+  return appUrl(`/learn/invite/${encodeURIComponent(rawToken)}`);
+}
+
 function escapeHtml(value: string): string {
   return value
     .replace(/&/g, "&amp;")
@@ -43,9 +47,7 @@ export async function sendLearnerInviteEmail(input: {
     1,
     Math.ceil((input.expiresAt.getTime() - Date.now()) / 86_400_000),
   );
-  const inviteUrl = appUrl(
-    `/learn/invite/${encodeURIComponent(input.rawToken)}`,
-  );
+  const inviteUrl = buildLearnerInviteUrl(input.rawToken);
 
   const subject = translate("learnerInviteSubject", {
     appName: organization.name,

@@ -156,8 +156,9 @@ Ideal for a Raspberry Pi or a small VPS. Both modes share one schema and one mig
 - Staff-emailed magic links (hashed tokens, 30-day expiry); single-student or whole-household links
 - Invite-only learner accounts with local passwords, SSO, and one-time email sign-in links; guardian household accounts; separate learner sessions
 - Rank-gated curriculum pages with a managed menu; locked and hidden pages; private images
-- Staff page **Preview** as a selected student with **Why visible?** explanations and **Try other states**; learner **Previous / Next** navigation between visible unlocked pages in menu order
-- Optional unlisted YouTube video per page, including embeds placed anywhere in the body (privacy-enhanced; no self-hosted media), per-student access grants, center/text-colour layout directives, menu-health checks, and unused-image cleanup
+- Staff page **Preview** as a selected student with **Why visible?** explanations and **Try other states**; learner **Previous / Next** navigation between visible unlocked pages in menu order, **Continue** resume per child, in-page table of contents on long articles, and search across visible unlocked lessons
+- Page **Version history** with validated restore (including rules/student grants), plus a **Learners** onboarding tab with account/invite filters and a guided **Get started** checklist; invite sheet with recipient choice and copyable invite links when email is unavailable or fails
+- Optional unlisted YouTube video per page, including embeds placed anywhere in the body (privacy-enhanced; no self-hosted media), per-student access grants, center/text-colour layout directives, menu-health and schedule-readiness checks, and unused-image cleanup
 - **Class schedule** page with the learner's weekly timetable, upcoming classes, and an `.ics` download, derived from their disciplines and locations
 - Portal leads with **Next class** and a **Needs attention** checklist (documents, balance, missing contact details), plus progress and belts, upcoming classes, recent attendance, invoices and balance
 - Household child switcher remembers the **last child viewed** in a cookie (`?child=` always wins)

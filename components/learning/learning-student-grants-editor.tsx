@@ -11,6 +11,8 @@ type StudentOption = {
   id: string;
   firstName: string;
   lastName: string;
+  email: string | null;
+  disciplines: string[];
 };
 
 export function LearningStudentGrantsEditor({
@@ -32,7 +34,14 @@ export function LearningStudentGrantsEditor({
     const term = filter.trim().toLowerCase();
     if (!term) return students;
     return students.filter((student) =>
-      `${student.firstName} ${student.lastName}`.toLowerCase().includes(term),
+      [
+        `${student.firstName} ${student.lastName}`,
+        student.email ?? "",
+        student.disciplines.join(" "),
+      ]
+        .join(" ")
+        .toLowerCase()
+        .includes(term),
     );
   }, [students, filter]);
 
@@ -90,8 +99,20 @@ export function LearningStudentGrantsEditor({
                     toggle(student.id, checked === true)
                   }
                 />
-                <span dir="auto">
-                  {student.firstName} {student.lastName}
+                <span className="flex min-w-0 flex-col">
+                  <span dir="auto">
+                    {student.firstName} {student.lastName}
+                  </span>
+                  {student.email || student.disciplines.length > 0 ? (
+                    <span
+                      className="text-muted-foreground text-xs break-words"
+                      dir="auto"
+                    >
+                      {[student.email, student.disciplines.join(", ")]
+                        .filter(Boolean)
+                        .join(" · ")}
+                    </span>
+                  ) : null}
                 </span>
               </label>
             </li>

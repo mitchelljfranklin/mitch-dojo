@@ -5009,7 +5009,14 @@
       "colorSelectionBlock": "La couleur du texte s'applique à un seul paragraphe.",
       "colorSelectionBrackets": "La couleur du texte ne peut pas englober une sélection contenant des crochets non appariés.",
       "colorInvalid": "Saisissez une couleur hexadécimale de 3 ou 6 chiffres, par exemple #c81e1e.",
-      "colorSelectionEmpty": "Sélectionnez d'abord le texte à colorer."
+      "colorSelectionEmpty": "Sélectionnez d'abord le texte à colorer.",
+      "kindHints": {
+        "content": "Une page de contenu avec Markdown, des images et des règles d'accès facultatives.",
+        "group": "Un titre de menu sans page propre.",
+        "schedule": "Un horaire dérivé dans /learn/schedule. Une seule page de planification peut exister."
+      },
+      "kindScheduleTaken": "Page de planning (existe déjà)",
+      "scheduleDisabledHint": "Une page de planification existe déjà, cette option est donc désactivée."
     },
     "rulesTitle": "Qui peut ouvrir cette page",
     "rulesDescription": "Toute règle discipline/rang listée accorde l'accès. Sans règle, la page est ouverte à tous les apprenants connectés. Les apprenants qui pratiquent la discipline mais sont en dessous du rang requis voient un lien verrouillé.",
@@ -5035,7 +5042,8 @@
       "slugRequired": "Une page doit avoir un slug d'URL avant de pouvoir être publiée.",
       "scheduleExists": "Une page de planning existe déjà. Modifiez plutôt la page existante.",
       "video": "Utilisez un lien YouTube non répertorié ou un identifiant de vidéo (les vidéos auto-hébergées ne sont pas prises en charge).",
-      "hasChildren": "Déplacez ou supprimez d'abord les sous-pages."
+      "hasChildren": "Déplacez ou supprimez d'abord les sous-pages.",
+      "missingParent": "Choisissez une page parent existante."
     },
     "backToEditor": "Retour à l'éditeur",
     "health": {
@@ -5049,7 +5057,8 @@
         "duplicateSchedule": "Plus d'une page de planning",
         "homeMissing": "Aucune page d'accueil sélectionnée",
         "homeUnpublished": "La page d'accueil n'est pas publiée",
-        "missingRuleBelt": "Une règle référence un rang supprimé"
+        "missingRuleBelt": "Une règle référence un rang supprimé",
+        "scheduleNoLinkedStudents": "Aucun apprenant lié au planning"
       },
       "fix": "Corriger",
       "offendingPages": "Pages à résoudre :",
@@ -5060,7 +5069,8 @@
         "duplicateSchedule": "Ouvrir la page",
         "homeMissing": "Choisissez une page d'accueil",
         "homeUnpublished": "Ouvrir la page d'accueil",
-        "missingRuleBelt": "Modifier les règles"
+        "missingRuleBelt": "Modifier les règles",
+        "scheduleNoLinkedStudents": "Étudiants ouverts"
       },
       "guidance": {
         "publishedUnderDraft": "Publiez la page parent ou déplacez cette page sous un parent publié.",
@@ -5069,7 +5079,8 @@
         "duplicateSchedule": "Conservez une page de planning et modifiez ou supprimez les autres.",
         "homeMissing": "Publiez une page de contenu, puis utilisez Définir la page d'accueil dessus pour que les apprenants accèdent à une page d'accueil.",
         "homeUnpublished": "Publiez la page d'accueil ou définissez une page de contenu publié comme page d'accueil.",
-        "missingRuleBelt": "Une règle pointe vers un rang qui n’existe plus : choisissez un nouveau rang minimum ou supprimez la règle."
+        "missingRuleBelt": "Une règle pointe vers un rang qui n’existe plus : choisissez un nouveau rang minimum ou supprimez la règle.",
+        "scheduleNoLinkedStudents": "La page d'horaire est publiée, mais aucun étudiant actif ou d'essai n'a à la fois une discipline et un lieu liés, donc aucun emploi du temps ne peut encore être dérivé pour eux. Liez au moins une discipline et un lieu dans les dossiers des étudiants."
       }
     },
     "previewTitle": "Aperçu : {title}",
@@ -5125,7 +5136,77 @@
     "previewRankEnrolled": "inscrit",
     "previewNoRanks": "Aucune discipline",
     "unsavedLeaveTitle": "Supprimer les modifications non enregistrées ?",
-    "unsavedLeaveConfirm": "Quitter la page"
+    "unsavedLeaveConfirm": "Quitter la page",
+    "setup": {
+      "title": "Commencer",
+      "description": "Quelques étapes pour préparer le portail d'apprentissage pour vos étudiants.",
+      "progress": "{done} de {total} complet",
+      "optional": "Facultatif",
+      "done": "Fait",
+      "todo": "Faire",
+      "items": {
+        "publishPage": "Publiez votre première page d'apprentissage",
+        "homePage": "Définir une page d'accueil",
+        "schedulePage": "Ajouter une page de planning",
+        "studentLinks": "Relier les disciplines et les lieux d'un étudiant",
+        "smtp": "Configurer la messagerie",
+        "firstLearner": "Invitez votre premier apprenant"
+      },
+      "hints": {
+        "publishPage": "Créez une page ci-dessus, ajoutez du contenu, puis publiez-le.",
+        "homePage": "Choisissez une page publiée à ouvrir sur /learn.",
+        "schedulePage": "Facultatif : donne aux apprenants leur emploi du temps hebdomadaire et les cours à venir.",
+        "studentLinks": "Les règles d'horaire et de classement utilisent les disciplines, les ceintures et les emplacements de l'élève.",
+        "smtp": "Les invitations d'apprenants et les liens de connexion nécessitent des paramètres de messagerie SMTP.",
+        "firstLearner": "Ouvrez l'onglet Apprenants ou un dossier d'élève et envoyez une invitation au portail d'apprentissage."
+      }
+    },
+    "tabs": {
+      "label": "Sections d'apprentissage",
+      "pages": "Pages",
+      "learners": "Apprenants"
+    },
+    "learners": {
+      "metaTitle": "Administrateur - Apprentissage des apprenants",
+      "title": "Apprenants",
+      "description": "Examinez les comptes d'apprentissage, les invitations en attente et l'accès pour les étudiants actifs et à l'essai.",
+      "listTitle": "Accès apprenant",
+      "listDescription": "Affichage {shown} de {total} étudiants actifs ou d’essai.",
+      "searchLabel": "Recherche",
+      "searchPlaceholder": "Étudiant, foyer ou email",
+      "filterLabel": "Accéder",
+      "filter": "Filtre",
+      "filterAll": "Tous les états d'accès",
+      "filters": {
+        "linked": "Compte lié",
+        "pending": "Invitation en attente",
+        "none": "Pas de compte ni d'invitation",
+        "disabled": "Compte désactivé"
+      },
+      "clearFilters": "Effacer les filtres",
+      "emptyTitle": "Aucun étudiant actif ou à l'essai pour l'instant",
+      "emptyDescription": "Ajoutez d’abord un étudiant, puis invitez-le sur le portail d’apprentissage.",
+      "filteredEmpty": "Aucun apprenant ne correspond à ces filtres.",
+      "noAccess": "Pas de compte ni d'invitation",
+      "noEmail": "Aucun e-mail enregistré"
+    },
+    "previewSavedOnlyHint": "L'aperçu affiche la dernière version enregistrée.",
+    "history": {
+      "title": "Historique des versions",
+      "description": "Chaque modification enregistrée est enregistrée ici. La restauration d'une version antérieure conserve l'historique actuel et crée une nouvelle version.",
+      "version": "Version {revision}",
+      "current": "Actuel",
+      "created": "Enregistré {date}",
+      "createdBy": "Enregistré par {name} · {date}",
+      "empty": "Aucune version enregistrée pour l'instant. Enregistrer cette page enregistrera une version.",
+      "restore": "Restaurer",
+      "restoring": "Restauration...",
+      "restoreTitle": "Restaurer la version {revision}?",
+      "restoreDescription": "Remplacez le contenu de la page actuelle (y compris toutes les modifications de l'éditeur non enregistrées) par la version {revision} enregistré sur {date}. La version actuelle reste dans l'historique.",
+      "restoreConfirm": "Restaurer la version",
+      "restored": "Version restaurée {revision}.",
+      "restoreAria": "Restaurer la version {revision}"
+    }
   },
   "LearningUI": {
     "nav": {
@@ -5162,7 +5243,9 @@
       "lockedCurrentRank": "Votre rang actuel : {rank}",
       "lockedCurrentRankNone": "Votre classement actuel : pas encore classé",
       "lockedAskInstructor": "Demandez à votre instructeur ce dont vous avez besoin pour votre prochaine note afin de déverrouiller cette page.",
-      "lockedUnlockedTitle": "Disponible maintenant"
+      "lockedUnlockedTitle": "Disponible maintenant",
+      "tocTitle": "Sur cette page",
+      "tocLabel": "Contenu des pages"
     },
     "schedule": {
       "weeklyTitle": "Emploi du temps hebdomadaire",
@@ -5195,13 +5278,24 @@
       "noRanks": "Aucun classement enregistré pour l'instant.",
       "noRank": "Pas encore de classement",
       "continueTitle": "Continuer",
-      "continueDescription": "Page suivante déverrouillée dans votre menu d'apprentissage.",
+      "continueDescription": "Reprenez là où vous vous êtes arrêté ou commencez la prochaine leçon déverrouillée.",
       "openPage": "Ouvrir la page",
       "scheduleTitle": "Votre emploi du temps",
       "scheduleDescription": "Prochain cours pour cet élève.",
       "nextClass": "Prochain cours : {course}",
       "noUpcoming": "Aucun cours prévu dans les deux prochaines semaines.",
       "viewTimetable": "Voir l'horaire"
+    },
+    "search": {
+      "title": "Apprentissage par recherche",
+      "description": "Trouvez des leçons dans le contenu que vous pouvez ouvrir.",
+      "label": "Rechercher des pages d'apprentissage",
+      "placeholder": "Rechercher des cours",
+      "submit": "Recherche",
+      "resultsCount": "{count, plural, one {# leçon} other {# leçons}} trouvé pour \"{query}\"",
+      "emptyQuery": "Entrez un mot pour rechercher vos leçons.",
+      "emptyTitle": "Aucune leçon trouvée",
+      "emptyHint": "Essayez un mot différent ou parcourez le menu d'apprentissage."
     }
   },
   "Learner": {
@@ -5335,9 +5429,7 @@
     "sending": "Envoi...",
     "sent": "Invitation envoyée à {email}.",
     "missingScope": "Choisissez un élève ou un foyer.",
-    "smtp": "Configurez l'e-mail avant d'envoyer des invitations.",
     "noRecipient": "Cette fiche n'a pas d'adresse e-mail. Ajoutez-en une d'abord.",
-    "failed": "L'invitation n'a pas pu être envoyée. Veuillez réessayer.",
     "missingInvite": "Invitation introuvable.",
     "revokeFailed": "L'invitation n'a pas pu être révoquée.",
     "revoked": "Invitation révoquée.",
@@ -5360,7 +5452,26 @@
     "deleteAccount": "Supprimer le compte",
     "deleteAccountTitle": "Supprimer le compte d'apprentissage ?",
     "deleteAccountDescription": "Cela supprime définitivement le compte d'apprentissage de {email}, y compris ses liens et liens de connexion. Action irréversible.",
-    "accountDeleted": "Compte d'apprentissage de {email} supprimé."
+    "accountDeleted": "Compte d'apprentissage de {email} supprimé.",
+    "sheetTitle": "Inviter à apprendre",
+    "sheetDescription": "Choisissez qui doit recevoir l'invitation, puis envoyez-la ou copiez le lien d'invitation.",
+    "scopeLabel": "Attrayant",
+    "recipient": "Envoyer une invitation à",
+    "recipientKinds": {
+      "student": "Courriel de l'étudiant",
+      "guardian": "E-mail du tuteur",
+      "household": "Contact familial"
+    },
+    "loading": "Chargement des détails de l'invitation...",
+    "loadFailed": "Impossible de charger les détails de l'invitation. Essayer à nouveau.",
+    "smtpTitle": "L'e-mail n'est pas configuré",
+    "smtpFallback": "Vous pouvez toujours créer l’invitation et copier le lien pour vous l’envoyer.",
+    "createLink": "Créer un lien d'invitation",
+    "linkCreated": "Invitation créée pour {email}. Copiez le lien ci-dessous pour l'envoyer.",
+    "emailFailed": "Invitation créée pour {email}, mais l'e-mail n'a pas pu être envoyé. Copiez plutôt le lien ci-dessous.",
+    "inviteLinkLabel": "Lien d'invitation",
+    "creatingLink": "Création...",
+    "retry": "Essayer à nouveau"
   },
   "Portal": {
     "metaTitle": "Portail des membres",

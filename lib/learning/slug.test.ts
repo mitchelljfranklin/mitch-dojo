@@ -24,6 +24,7 @@ describe("slugifyLearningTitle", () => {
   it("avoids system route segments", () => {
     expect(slugifyLearningTitle("Schedule")).toBe("schedule-page");
     expect(slugifyLearningTitle("Account")).toBe("account-page");
+    expect(slugifyLearningTitle("Search")).toBe("search-page");
   });
 
   it("caps the slug at 80 characters without a trailing hyphen", () => {

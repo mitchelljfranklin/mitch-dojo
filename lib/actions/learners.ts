@@ -2,108 +2,115 @@
 
 import { getTranslations } from "next-intl/server";
 
+import { redirect } from "next/navigation";
+
 import { requirePermission } from "@/lib/auth";
-import { PERMISSIONS } from "@/lib/permissions";
+import { PERMISSIONS, hasPermission } from "@/lib/permissions";
+import { isSmtpConfigured } from "@/lib/settings/email-status";
 import { prisma } from "@/lib/prisma";
 import {
   createLearnerInvite,
   deleteLearnerAccount,
+  getLearnerInviteTarget,
   revokeLearnerInvite,
+  type LearnerInviteTarget,
 } from "@/lib/db/learners";
 import { logAudit, AUDIT_ACTIONS } from "@/lib/db/audit";
-import { sendLearnerInviteEmail } from "@/lib/email/learner";
+import {
+  buildLearnerInviteUrl,
+  sendLearnerInviteEmail,
+} from "@/lib/email/learner";
 import { getEmailSettings } from "@/lib/settings";
+import { parseIdParam } from "@/lib/query-params";
 
 export type LearnerInviteState =
   { error: string } | { ok: true; message: string } | undefined;
 
-type InviteRecipient = {
-  email: string;
-  name: string;
-  scopeLabel: string;
-};
+export type LearnerInviteSendState =
+  | {
+      ok: true;
+      emailed: boolean;
+      message: string;
+      email: string;
+      inviteUrl: string;
+      expiresAt: string;
+    }
+  | { error: string }
+  | undefined;
 
-async function resolveStudentRecipient(
-  studentId: string,
-): Promise<InviteRecipient | null> {
-  const student = await prisma.student.findUnique({
-    where: { id: studentId },
-    select: {
-      firstName: true,
-      lastName: true,
-      email: true,
-      guardianName: true,
-      guardianEmail: true,
-    },
-  });
-  if (!student) return null;
+export type LearnerInviteTargetState =
+  | {
+      ok: true;
+      target: LearnerInviteTarget;
+      smtpConfigured: boolean;
+    }
+  | { error: string };
 
-  // Guardian-first: the guardian usually owns the inbox for a junior member.
-  const email = student.guardianEmail?.trim() || student.email?.trim() || "";
-  if (!email) return null;
-
-  const fullName = `${student.firstName} ${student.lastName}`;
-  return {
-    email,
-    name: student.guardianName?.trim() || fullName,
-    scopeLabel: fullName,
-  };
+async function requireInviteAccess() {
+  const user = await requirePermission(PERMISSIONS.LEARNING_INVITE);
+  if (!hasPermission(user.permissions, PERMISSIONS.STUDENTS_VIEW)) {
+    redirect("/dashboard");
+  }
+  return user;
 }
 
-async function resolveHouseholdRecipient(
-  householdId: string,
-): Promise<InviteRecipient | null> {
-  const household = await prisma.household.findUnique({
-    where: { id: householdId },
-    select: {
-      name: true,
-      contactName: true,
-      contactEmail: true,
-      students: {
-        select: { email: true, guardianEmail: true },
-      },
-    },
+export async function loadLearnerInviteTargetAction(
+  studentId: string | null,
+  householdId: string | null,
+): Promise<LearnerInviteTargetState> {
+  await requireInviteAccess();
+  const translate = await getTranslations("LearningInvite");
+  const parsedStudentId = parseIdParam(
+    typeof studentId === "string" ? studentId : undefined,
+  );
+  const parsedHouseholdId = parseIdParam(
+    typeof householdId === "string" ? householdId : undefined,
+  );
+  if (Boolean(parsedStudentId) === Boolean(parsedHouseholdId)) {
+    return { error: translate("missingScope") };
+  }
+  const target = await getLearnerInviteTarget({
+    studentId: parsedStudentId,
+    householdId: parsedHouseholdId,
   });
-  if (!household) return null;
-
-  const email =
-    household.contactEmail?.trim() ||
-    household.students
-      .map((student) => student.email?.trim() || student.guardianEmail?.trim())
-      .find((value): value is string => Boolean(value)) ||
-    "";
-  if (!email) return null;
-
+  if (!target) {
+    return { error: translate("noRecipient") };
+  }
+  const { smtpHost } = await getEmailSettings();
   return {
-    email,
-    name: household.contactName?.trim() || household.name,
-    scopeLabel: household.name,
+    ok: true,
+    target,
+    smtpConfigured: isSmtpConfigured(smtpHost),
   };
 }
 
 // Staff-triggered learner invite. State-fed (no revalidatePath); the caller
-// shows a toast and stays on the record.
+// shows a toast and stays on the record. When email is unavailable or fails,
+// the invite is still created and its one-time link is returned for copying.
 export async function sendLearnerInviteAction(
-  _previousState: LearnerInviteState,
+  _previousState: LearnerInviteSendState,
   formData: FormData,
-): Promise<LearnerInviteState> {
-  const user = await requirePermission(PERMISSIONS.LEARNING_INVITE);
+): Promise<LearnerInviteSendState> {
+  const user = await requireInviteAccess();
   const translate = await getTranslations("LearningInvite");
 
-  const studentId = String(formData.get("studentId") ?? "");
-  const householdId = String(formData.get("householdId") ?? "");
+  const studentId = parseIdParam(String(formData.get("studentId") ?? ""));
+  const householdId = parseIdParam(String(formData.get("householdId") ?? ""));
   if (Boolean(studentId) === Boolean(householdId)) {
     return { error: translate("missingScope") };
   }
 
-  const { smtpHost } = await getEmailSettings();
-  if (!smtpHost) {
-    return { error: translate("smtp") };
+  const target = await getLearnerInviteTarget({
+    studentId,
+    householdId,
+  });
+  if (!target) {
+    return { error: translate("noRecipient") };
   }
-
-  const recipient = studentId
-    ? await resolveStudentRecipient(studentId)
-    : await resolveHouseholdRecipient(householdId);
+  const recipientKey = String(formData.get("recipientKey") ?? "");
+  const recipient =
+    target.recipients.find((option) => option.value === recipientKey) ??
+    target.recipients[0];
   if (!recipient) {
     return { error: translate("noRecipient") };
   }
@@ -115,30 +122,47 @@ export async function sendLearnerInviteAction(
     householdId: householdId || null,
     createdById: user.id,
   });
-
-  const result = await sendLearnerInviteEmail({
-    to: recipient.email,
-    rawToken: invite.rawToken,
-    expiresAt: invite.expiresAt,
-    recipientName: recipient.name,
-    scopeLabel: recipient.scopeLabel,
-    sentById: user.id,
-  });
+  const inviteUrl = buildLearnerInviteUrl(invite.rawToken);
+  const { smtpHost } = await getEmailSettings();
+  let emailed = false;
+  let emailFailed = false;
+  if (isSmtpConfigured(smtpHost)) {
+    try {
+      const result = await sendLearnerInviteEmail({
+        to: recipient.email,
+        rawToken: invite.rawToken,
+        expiresAt: invite.expiresAt,
+        recipientName: recipient.name,
+        scopeLabel: target.scopeLabel,
+        sentById: user.id,
+      });
+      emailed = result.ok;
+      emailFailed = !result.ok;
+    } catch {
+      emailFailed = true;
+    }
+  }
 
   await logAudit(
     user.id,
     AUDIT_ACTIONS.SEND_LEARNER_INVITE,
     studentId ? "Student" : "Household",
     studentId || householdId,
-    { email: recipient.email, emailed: result.ok },
+    { email: recipient.email, emailed, emailFailed },
   );
 
-  return result.ok
-    ? {
-        ok: true,
-        message: translate("sent", { email: recipient.email }),
-      }
-    : { error: translate("failed") };
+  return {
+    ok: true,
+    emailed,
+    message: emailed
+      ? translate("sent", { email: recipient.email })
+      : emailFailed
+        ? translate("emailFailed", { email: recipient.email })
+        : translate("linkCreated", { email: recipient.email }),
+    email: recipient.email,
+    inviteUrl,
+    expiresAt: invite.expiresAt.toISOString(),
+  };
 }
 
 export async function setLearnerAccountDisabledAction(

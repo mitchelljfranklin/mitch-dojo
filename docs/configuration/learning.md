@@ -10,18 +10,22 @@ Accounts are invite-only. Staff invite a student or a household from the record;
 - A household account is linked to the household and can switch between its children.
 - Staff accounts are separate; learner sessions cannot reach the staff dashboard.
 
-Invite expiry is 14 days and sign-in links are valid for 15 minutes. Pending invites can be revoked from the student's **Learning portal** card.
+Invite expiry is 14 days and sign-in links are valid for 15 minutes. Pending invites can be revoked from the student's **Learning portal** card or from **Admin → Learning → Learners**, which lists active/trial students with their linked accounts, disabled state and pending invites, with search and access-state filters.
 
 ## Content and menus
 
 Pages, group headings, ordering, draft/publish and rank rules are managed in **Admin → Learning**. The page tree is the learner menu; the full authoring guide is [Learning Content & Menus](../user-guides/learning-content).
+
+The top of **Admin → Learning** shows a **Get started** checklist until the core setup is complete: publish a page, set a home page, optionally add a schedule page, link a student's disciplines and locations, configure email, and invite the first learner. Each step links to the relevant page; items the current user cannot manage are hidden. The checklist disappears once the required steps are done.
 
 - A page can require one or more `(discipline, minimum rank)` pairs. Any passing rule grants access.
 - A learner who trains the discipline but is below the rank sees a locked menu link and a gate; a learner who trains none of the listed disciplines does not see the page at all.
 - **Specific students** can be granted any page directly, ahead of their rank (useful for briefing selected students about upcoming gradings). Rank and parent-page rules still apply to everyone else.
 - Images are stored privately and served through an authenticated route.
 - Two learners in one guardian account can have different menus; the active child controls the page tree.
-- The staff **Preview** renders the learner chrome with the selected student's real menu; menu links are inert there so staff cannot navigate out of admin into the learner sign-in.
+- The staff **Preview** renders the learner chrome with the selected student's real menu; menu links are inert there so staff cannot navigate out of admin into the learner sign-in. Preview shows the last saved version, so unsaved editor changes show a reminder to save first.
+- **Version history** records every saved edit (create and update) with title, editor and timestamp; staff with edit rights can restore an earlier snapshot, which is validated and recorded as a new version rather than erasing history.
+- Learners get in-sidebar **search** across their visible unlocked content (`/learn/search`), a per-child **Continue** resume marker based on the last viewed lesson, and an in-page table of contents on longer articles.
 
 ## Schedule
 
@@ -33,18 +37,18 @@ Content pages can embed one **unlisted YouTube** video above the body (the priva
 
 ## Health and media
 
-Admin → Learning shows structural warnings for the tree (draft parents, empty groups, over-deep nesting, duplicate schedule pages, a missing home page, broken rules). Each warning carries plain-language guidance and a targeted **Fix** link for authors: an empty group opens the new-page form with that group preselected as parent, a missing home page points to the page tree with Set home guidance, duplicate schedule pages list every offending page, and page-level issues open the relevant page (or its rules section). Page tree rows show a student-grant count badge when specific-student grants exist and a **Preview** link that opens the learner preview for that page. The page editor can remove uploaded images that the saved body no longer references, and page deletion removes its images automatically. The editor toolbar also adds **center block** and **text color** directives (hex colours only) for occasional layout emphasis.
+Admin → Learning shows structural warnings for the tree (draft parents, empty groups, over-deep nesting, duplicate schedule pages, a missing home page, broken rules, and a published schedule page with no active/trial student having both a discipline and location linked). Each warning carries plain-language guidance and a targeted **Fix** link for authors where a direct fix exists: an empty group opens the new-page form with that group preselected as parent, a missing home page points to the page tree with Set home guidance, duplicate schedule pages list every offending page, page-level issues open the relevant page (or its rules section), and a schedule page with no linked students opens Students when the user has student edit access (otherwise only the guidance and page link are shown). Page tree rows show a student-grant count badge when specific-student grants exist and a **Preview** link that opens the learner preview for that page. The page editor can remove uploaded images that the saved body no longer references, and page deletion removes its images automatically. The editor toolbar also adds **center block** and **text color** directives (hex colours only) for occasional layout emphasis.
 
 ## Permissions
 
 | Permission | Purpose |
 |---|---|
-| `learning:view` | View learning pages and use **Preview as learner** |
-| `learning:author` | Create and edit drafts; cannot publish |
-| `learning:manage` | Publish, reorder, and delete pages |
-| `learning:invite` | Send and revoke learner invites |
+| `learning:view` | View learning pages, **Preview as learner**, and **Version history**; with `students:view`, open the **Learners** tab, see setup steps that need student access, and see student emails in the grant picker |
+| `learning:author` | Create and edit drafts and restore earlier versions of drafts; cannot publish |
+| `learning:manage` | Publish, reorder, and delete pages, restore versions of published pages, and send/revoke learner invites; can disable or delete learner accounts with `students:view` + `students:edit` via the Learners tab |
+| `learning:invite` | Invite learners (requires `students:view` to list recipients and open the invite sheet) |
 
-Trainers receive view and author by default. Admin has all permissions; custom roles can grant any subset (for example, `learning:invite` to a front-desk role).
+Trainers receive view and author by default. Admin has all permissions; custom roles can grant any subset (for example, `learning:invite` + `students:view` to a front-desk role).
 
 ## SSO
 
@@ -62,4 +66,4 @@ The learner portal has its own Auth.js instance at `/api/learner-auth` with its 
 
 ## Email
 
-Invite, sign-in-link and password-reset emails use the school's default language and branding, and are recorded in the email log. SMTP must be configured before invitations can be sent.
+Invite, sign-in-link and password-reset emails use the school's default language and branding, and are recorded in the email log. With SMTP configured, invitations are emailed; if SMTP is missing or sending fails, the invite is created and its one-time link is shown for staff to copy and share directly.

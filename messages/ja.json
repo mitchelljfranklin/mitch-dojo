@@ -5009,7 +5009,14 @@
       "colorSelectionBlock": "テキストの色は1つの段落内に適用されます。",
       "colorSelectionBrackets": "対応する角かっこがない選択範囲にはテキストの色を適用できません。",
       "colorInvalid": "3桁または6桁の16進数の色を入力してください（例: #c81e1e）。",
-      "colorSelectionEmpty": "色を付けるテキストを先に選択してください。"
+      "colorSelectionEmpty": "色を付けるテキストを先に選択してください。",
+      "kindHints": {
+        "content": "マークダウン、画像、およびオプションのアクセス ルールを含むコンテンツ ページ。",
+        "group": "独自のページを持たないメニュー見出し。",
+        "schedule": "/learn/schedule にある派生タイムテーブル。存在できるスケジュール ページは 1 つだけです。"
+      },
+      "kindScheduleTaken": "スケジュールページ（すでに存在します）",
+      "scheduleDisabledHint": "スケジュール ページがすでに存在するため、そのオプションは無効になっています。"
     },
     "rulesTitle": "このページを開ける人",
     "rulesDescription": "一覧のいずれかの分野・階級ルールに当てはまればアクセスできます。ルールがない場合は、サインインしているすべての学習者が対象です。分野を稽古していても階級が満たない学習者には、ロックされたリンクが表示されます。",
@@ -5035,7 +5042,8 @@
       "slugRequired": "ページを公開するにはURLスラッグが必要です。",
       "scheduleExists": "スケジュールページはすでに存在します。既存のページを編集してください。",
       "video": "限定公開のYouTubeリンクまたは動画IDを使用してください（自前ホスティングの動画には対応していません）。",
-      "hasChildren": "先に子ページを移動または削除してください。"
+      "hasChildren": "先に子ページを移動または削除してください。",
+      "missingParent": "既存の親ページを選択します。"
     },
     "backToEditor": "エディターに戻る",
     "health": {
@@ -5049,7 +5057,8 @@
         "duplicateSchedule": "スケジュールページが複数ある",
         "homeMissing": "ホームページが選択されていません",
         "homeUnpublished": "ホームページが公開されていません",
-        "missingRuleBelt": "削除された階級を参照しているルールがあります"
+        "missingRuleBelt": "削除された階級を参照しているルールがあります",
+        "scheduleNoLinkedStudents": "スケジュールにリンクされている学習者はいません"
       },
       "fix": "修正",
       "offendingPages": "解決するページ:",
@@ -5060,7 +5069,8 @@
         "duplicateSchedule": "ページを開く",
         "homeMissing": "ホームページを選択してください",
         "homeUnpublished": "ホームページを開く",
-        "missingRuleBelt": "ルールの編集"
+        "missingRuleBelt": "ルールの編集",
+        "scheduleNoLinkedStudents": "オープンな学生"
       },
       "guidance": {
         "publishedUnderDraft": "親ページを公開するか、このページを公開された親の下に移動します。",
@@ -5069,7 +5079,8 @@
         "duplicateSchedule": "1 つのスケジュール ページを保持し、他のページを変更または削除します。",
         "homeMissing": "コンテンツ ページを公開し、そのページで [ホームを設定] を使用すると、学習者がホームページにアクセスできるようになります。",
         "homeUnpublished": "ホーム ページを公開するか、公開されたコンテンツ ページをホームとして設定します。",
-        "missingRuleBelt": "ルールは存在しないランクを指しています。新しい最小ランクを選択するか、ルールを削除してください。"
+        "missingRuleBelt": "ルールは存在しないランクを指しています。新しい最小ランクを選択するか、ルールを削除してください。",
+        "scheduleNoLinkedStudents": "スケジュール ページは公開されていますが、現役生またはトライアル生には分野と場所の両方がリンクされていないため、まだタイムテーブルを導き出すことができません。少なくとも 1 つの分野と所在地を学生記録にリンクします。"
       }
     },
     "previewTitle": "プレビュー: {title}",
@@ -5125,7 +5136,77 @@
     "previewRankEnrolled": "登録済み",
     "previewNoRanks": "規律なし",
     "unsavedLeaveTitle": "保存されていない変更を破棄しますか?",
-    "unsavedLeaveConfirm": "ページを離れる"
+    "unsavedLeaveConfirm": "ページを離れる",
+    "setup": {
+      "title": "始めましょう",
+      "description": "学習ポータルを生徒向けに準備するには、いくつかの手順を実行します。",
+      "progress": "{done} の {total} 完了",
+      "optional": "オプション",
+      "done": "終わり",
+      "todo": "やること",
+      "items": {
+        "publishPage": "最初の学習ページを公開する",
+        "homePage": "ホームページを設定する",
+        "schedulePage": "スケジュールページを追加",
+        "studentLinks": "学生の専門分野と所在地をリンクする",
+        "smtp": "電子メールを設定する",
+        "firstLearner": "最初の学習者を招待する"
+      },
+      "hints": {
+        "publishPage": "上記のページを作成し、コンテンツを追加して公開します。",
+        "homePage": "/learn で開く公開ページを選択します。",
+        "schedulePage": "オプション: 学習者に週の時間割と今後のクラスを提供します。",
+        "studentLinks": "スケジュールとランクのルールでは、学生の分野、ベルト、および場所が使用されます。",
+        "smtp": "学習者の招待とサインイン リンクには SMTP 電子メール設定が必要です。",
+        "firstLearner": "[学習者] タブまたは生徒の記録を開いて、学習ポータルの招待を送信します。"
+      }
+    },
+    "tabs": {
+      "label": "学習セクション",
+      "pages": "ページ",
+      "learners": "学習者"
+    },
+    "learners": {
+      "metaTitle": "管理者 - 学習者の学習",
+      "title": "学習者",
+      "description": "学習アカウント、保留中の招待、アクティブな生徒とトライアル生徒のアクセスを確認します。",
+      "listTitle": "学習者のアクセス",
+      "listDescription": "表示中 {shown} の {total} 現役生またはトライアル生。",
+      "searchLabel": "検索",
+      "searchPlaceholder": "学生、世帯、または電子メール",
+      "filterLabel": "アクセス",
+      "filter": "フィルター",
+      "filterAll": "すべてのアクセス状態",
+      "filters": {
+        "linked": "アカウントがリンクされました",
+        "pending": "招待保留中",
+        "none": "アカウントも招待もありません",
+        "disabled": "無効なアカウント"
+      },
+      "clearFilters": "フィルターをクリアする",
+      "emptyTitle": "アクティブな生徒やトライアル生徒はまだいません",
+      "emptyDescription": "まず学生を追加してから、学習ポータルに招待します。",
+      "filteredEmpty": "これらのフィルターに一致する学習者はいません。",
+      "noAccess": "アカウントも招待もありません",
+      "noEmail": "記録にメールはありません"
+    },
+    "previewSavedOnlyHint": "プレビューには最後に保存されたバージョンが表示されます。",
+    "history": {
+      "title": "バージョン履歴",
+      "description": "保存された編集内容はすべてここに記録されます。以前のバージョンを復元すると、現在の履歴が保持され、新しいバージョンが作成されます。",
+      "version": "バージョン {revision}",
+      "current": "現在",
+      "created": "保存されました {date}",
+      "createdBy": "保存したユーザー： {name} · {date}",
+      "empty": "保存されたバージョンはまだありません。このページを保存するとバージョンが記録されます。",
+      "restore": "復元する",
+      "restoring": "復元中...",
+      "restoreTitle": "バージョンを復元する {revision}?",
+      "restoreDescription": "現在のページのコンテンツ (未保存のエディターの変更を含む) をバージョンに置き換えます。 {revision} に保存されました {date}。現在のバージョンは履歴に残ります。",
+      "restoreConfirm": "バージョンを復元する",
+      "restored": "復元版 {revision}.",
+      "restoreAria": "バージョンを復元する {revision}"
+    }
   },
   "LearningUI": {
     "nav": {
@@ -5162,7 +5243,9 @@
       "lockedCurrentRank": "現在のランク: {rank}",
       "lockedCurrentRankNone": "現在のランク: まだランクされていません",
       "lockedAskInstructor": "このページのロックを解除するには、次回の採点に必要なものを講師に尋ねてください。",
-      "lockedUnlockedTitle": "今すぐ利用可能"
+      "lockedUnlockedTitle": "今すぐ利用可能",
+      "tocTitle": "このページでは",
+      "tocLabel": "ページ内容"
     },
     "schedule": {
       "weeklyTitle": "週間タイムテーブル",
@@ -5195,13 +5278,24 @@
       "noRanks": "まだランクは記録されていません。",
       "noRank": "まだランクがありません",
       "continueTitle": "続ける",
-      "continueDescription": "学習メニューの次のロック解除されたページ。",
+      "continueDescription": "中断したところから再開するか、ロック解除された次のレッスンを開始します。",
       "openPage": "ページを開く",
       "scheduleTitle": "あなたのスケジュール",
       "scheduleDescription": "この生徒の次のクラス。",
       "nextClass": "次のクラス: {course}",
       "noUpcoming": "今後 2 週間以内に予定されているクラスはありません。",
       "viewTimetable": "時刻表を見る"
+    },
+    "search": {
+      "title": "学習を検索する",
+      "description": "開くことができるコンテンツ全体からレッスンを見つけます。",
+      "label": "学習ページを検索する",
+      "placeholder": "レッスンを検索する",
+      "submit": "検索",
+      "resultsCount": "{count, plural, one {＃ レッスン} other {# レッスン}} 「」で見つかりました{query}\"",
+      "emptyQuery": "単語を入力してレッスンを検索します。",
+      "emptyTitle": "レッスンが見つかりませんでした",
+      "emptyHint": "別の単語を試すか、学習メニューを参照してください。"
     }
   },
   "Learner": {
@@ -5335,9 +5429,7 @@
     "sending": "送信中...",
     "sent": "{email} に招待を送信しました。",
     "missingScope": "生徒または世帯を選択してください。",
-    "smtp": "招待を送信する前にメールを設定してください。",
     "noRecipient": "この記録にはメールアドレスがありません。先に追加してください。",
-    "failed": "招待を送信できませんでした。もう一度お試しください。",
     "missingInvite": "招待が見つかりません。",
     "revokeFailed": "招待を取り消せませんでした。",
     "revoked": "招待を取り消しました。",
@@ -5360,7 +5452,26 @@
     "deleteAccount": "アカウントを削除",
     "deleteAccountTitle": "学習アカウントを削除しますか？",
     "deleteAccountDescription": "{email} の学習アカウント（リンクとサインインリンクを含む）を完全に削除します。元に戻せません。",
-    "accountDeleted": "{email} の学習アカウントを削除しました。"
+    "accountDeleted": "{email} の学習アカウントを削除しました。",
+    "sheetTitle": "学習に招待する",
+    "sheetDescription": "招待状を受け取る人を選択し、招待状を送信するか、招待状のリンクをコピーします。",
+    "scopeLabel": "招待する",
+    "recipient": "招待状を送信する",
+    "recipientKinds": {
+      "student": "学生のメールアドレス",
+      "guardian": "保護者のメールアドレス",
+      "household": "世帯連絡先"
+    },
+    "loading": "招待の詳細を読み込んでいます...",
+    "loadFailed": "招待の詳細を読み込めませんでした。もう一度やり直してください。",
+    "smtpTitle": "電子メールが設定されていません",
+    "smtpFallback": "招待状を作成し、リンクをコピーして自分自身に送信することもできます。",
+    "createLink": "招待リンクを作成する",
+    "linkCreated": "招待状が作成されました {email}。以下のリンクをコピーして送信してください。",
+    "emailFailed": "招待状が作成されました {email}, しかしメールは送信できませんでした。代わりに以下のリンクをコピーしてください。",
+    "inviteLinkLabel": "招待リンク",
+    "creatingLink": "作成...",
+    "retry": "もう一度やり直してください"
   },
   "Portal": {
     "metaTitle": "メンバーポータル",

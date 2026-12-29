@@ -17,6 +17,14 @@ import {
   type PreviewRuleAssessment,
 } from "@/lib/learning/explain";
 import {
+  evaluateLearningSetupState,
+  type LearningSetupState,
+} from "@/lib/learning/setup";
+import {
+  searchLearningContent,
+  type LearningSearchResult,
+} from "@/lib/learning/search";
+import {
   HIDDEN,
   VISIBLE,
   evaluateLearningRules,
@@ -197,6 +205,18 @@ export async function getLearningHealth(): Promise<LearningHealthIssue[]> {
     orderBy: [{ sortOrder: "asc" }, { title: "asc" }],
   });
 
+  const hasPublishedSchedule = pages.some(
+    (page) => page.kind === "SCHEDULE" && page.status === "PUBLISHED",
+  );
+  const linkedScheduleStudents = hasPublishedSchedule
+    ? await prisma.student.count({
+        where: {
+          status: { in: ["ACTIVE", "TRIAL"] },
+          disciplines: { some: {} },
+          locations: { some: {} },
+        },
+      })
+    : undefined;
   return evaluateLearningHealth(
     pages.map((page) => ({
       id: page.id,
@@ -209,7 +229,98 @@ export async function getLearningHealth(): Promise<LearningHealthIssue[]> {
         (rule) => rule.minimumBeltId !== null && rule.minimumBelt === null,
       ),
     })),
+    { linkedScheduleStudents },
   );
+}
+
+export async function getLearningSetupState(): Promise<LearningSetupState> {
+  const now = new Date();
+  const [pages, linkedStudent, activeLearnerAccounts, pendingInvites] =
+    await Promise.all([
+      prisma.learningPage.findMany({
+        select: { kind: true, status: true, isHome: true },
+      }),
+      prisma.student.count({
+        where: {
+          status: { in: ["ACTIVE", "TRIAL"] },
+          disciplines: { some: {} },
+          locations: { some: {} },
+        },
+      }),
+      prisma.learnerAccount.count({
+        where: {
+          disabled: false,
+          OR: [
+            {
+              students: {
+                some: {
+                  student: { is: { status: { in: ["ACTIVE", "TRIAL"] } } },
+                },
+              },
+            },
+            {
+              households: {
+                some: {
+                  household: {
+                    is: {
+                      students: {
+                        some: { status: { in: ["ACTIVE", "TRIAL"] } },
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          ],
+        },
+      }),
+      prisma.learnerInvite.count({
+        where: {
+          acceptedAt: null,
+          expiresAt: { gt: now },
+          OR: [
+            {
+              student: { is: { status: { in: ["ACTIVE", "TRIAL"] } } },
+            },
+            {
+              household: {
+                is: {
+                  students: { some: { status: { in: ["ACTIVE", "TRIAL"] } } },
+                },
+              },
+            },
+          ],
+        },
+      }),
+    ]);
+  return evaluateLearningSetupState({
+    publishedContent: pages.filter(
+      (page) => page.kind === "CONTENT" && page.status === "PUBLISHED",
+    ).length,
+    home: pages.filter(
+      (page) =>
+        page.kind === "CONTENT" && page.status === "PUBLISHED" && page.isHome,
+    ).length,
+    publishedSchedule: pages.filter(
+      (page) => page.kind === "SCHEDULE" && page.status === "PUBLISHED",
+    ).length,
+    linkedStudent,
+    activeLearnerAccounts,
+    pendingInvites,
+  });
+}
+
+export async function hasLearningSchedulePage(
+  excludePageId?: string,
+): Promise<boolean> {
+  const existing = await prisma.learningPage.findFirst({
+    where: {
+      kind: "SCHEDULE",
+      ...(excludePageId ? { id: { not: excludePageId } } : {}),
+    },
+    select: { id: true },
+  });
+  return Boolean(existing);
 }
 
 export async function getAdminLearningPage(
@@ -220,6 +331,39 @@ export async function getAdminLearningPage(
     include: adminInclude,
   });
   return row ? mapAdminPage(row) : null;
+}
+
+export type LearningPageRevisionSummary = {
+  id: string;
+  revision: number;
+  title: string;
+  createdByName: string | null;
+  createdAt: Date;
+};
+
+export async function listLearningPageRevisions(
+  pageId: string,
+  limit = 20,
+): Promise<LearningPageRevisionSummary[]> {
+  const rows = await prisma.learningPageRevision.findMany({
+    where: { pageId },
+    orderBy: { revision: "desc" },
+    take: limit,
+    select: {
+      id: true,
+      revision: true,
+      title: true,
+      createdAt: true,
+      createdBy: { select: { name: true } },
+    },
+  });
+  return rows.map((row) => ({
+    id: row.id,
+    revision: row.revision,
+    title: row.title,
+    createdByName: row.createdBy?.name ?? null,
+    createdAt: row.createdAt,
+  }));
 }
 
 // Uploaded images that are no longer referenced by the page's Markdown. The
@@ -365,14 +509,42 @@ export async function getLearningPreviewRoster(targetPageId: string): Promise<{
   };
 }
 
-// Single-dojo scale: the grant picker returns every active/trial student (names
-// and ids only) and filters in the browser, so nobody silently falls off a cap.
-export async function listLearningGrantStudents() {
-  return prisma.student.findMany({
+// Single-dojo scale: the grant picker returns every active/trial student with
+// display context (and email only when the caller has students:view) and
+// filters in the browser, so nobody silently falls off a cap.
+export type LearningGrantStudent = {
+  id: string;
+  firstName: string;
+  lastName: string;
+  email: string | null;
+  disciplines: string[];
+};
+
+export async function listLearningGrantStudents(options?: {
+  includeEmail?: boolean;
+}): Promise<LearningGrantStudent[]> {
+  const includeEmail = options?.includeEmail ?? false;
+  const students = await prisma.student.findMany({
     where: { status: { in: ["ACTIVE", "TRIAL"] } },
     orderBy: [{ lastName: "asc" }, { firstName: "asc" }],
-    select: { id: true, firstName: true, lastName: true },
+    select: {
+      id: true,
+      firstName: true,
+      lastName: true,
+      email: true,
+      disciplines: {
+        orderBy: { discipline: { name: "asc" } },
+        select: { discipline: { select: { name: true } } },
+      },
+    },
   });
+  return students.map((student) => ({
+    id: student.id,
+    firstName: student.firstName,
+    lastName: student.lastName,
+    email: includeEmail ? student.email : null,
+    disciplines: student.disciplines.map((link) => link.discipline.name),
+  }));
 }
 
 // --------------- learner access ---------------
@@ -688,6 +860,43 @@ export type PreviewStudent = {
   lastName: string;
   ranks: PreviewStudentRank[];
 };
+
+export async function searchLearningPages(
+  studentId: string,
+  rawQuery: string,
+): Promise<LearningSearchResult[]> {
+  const query = rawQuery.trim();
+  if (!query) return [];
+  const snapshot = await getLearningAccessSnapshot(studentId);
+  const visible = snapshot.pages.filter(
+    (page) =>
+      page.kind === "CONTENT" &&
+      page.status === "PUBLISHED" &&
+      page.slug !== null &&
+      snapshot.effective.get(page.id)?.state === "VISIBLE",
+  );
+  if (visible.length === 0) return [];
+
+  const rows = await prisma.learningPage.findMany({
+    where: { id: { in: visible.map((page) => page.id) } },
+    select: { id: true, bodyMarkdown: true },
+  });
+  const bodies = new Map(
+    rows.map((row) => [row.id, row.bodyMarkdown] as const),
+  );
+  return searchLearningContent(
+    visible.map((page) => ({
+      id: page.id,
+      title: page.title,
+      menuLabel: page.menuLabel,
+      summary: page.summary,
+      slug: page.slug as string,
+      isHome: page.isHome,
+      bodyMarkdown: bodies.get(page.id) ?? "",
+    })),
+    query,
+  );
+}
 
 export type LearningPageLink = {
   id: string;

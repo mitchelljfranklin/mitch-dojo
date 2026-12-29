@@ -11,9 +11,11 @@ import type { LearningHealthIssue } from "@/lib/learning/health";
 export async function LearningHealthPanel({
   issues,
   canAuthor = true,
+  canEditStudents = false,
 }: {
   issues: LearningHealthIssue[];
   canAuthor?: boolean;
+  canEditStudents?: boolean;
 }) {
   const translate = await getTranslations("AdminLearning.health");
 
@@ -69,7 +71,9 @@ export async function LearningHealthPanel({
                   </div>
                 ) : null}
               </div>
-              {canAuthor && issue.fixHref ? (
+              {canAuthor &&
+              issue.fixHref &&
+              (issue.code !== "scheduleNoLinkedStudents" || canEditStudents) ? (
                 <Link
                   href={issue.fixHref}
                   className="text-primary-text inline-flex items-center gap-1 text-xs font-medium underline-offset-4 hover:underline"

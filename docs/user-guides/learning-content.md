@@ -2,6 +2,12 @@
 
 Staff build the learning portal from **Admin → Learning**. The page tree is the menu: groups, pages, ordering, and rank rules are all edited in one place.
 
+## Getting started
+
+When the portal is still being set up, **Admin → Learning** shows a **Get started** checklist above the health panel and page tree. It tracks publishing the first page, setting a home page, optionally adding a schedule page, linking a student's disciplines and locations, configuring email, and inviting the first learner. Each row links to the place to complete it (the schedule step is marked **Optional**) and the checklist disappears once the required steps are complete. Only items permitted for the signed-in staff member are shown.
+
+The **Pages** and **Learners** tabs split authoring from onboarding: **Pages** holds the checklist, health panel, new-page form and page tree; **Learners** shows active/trial students, their linked accounts and pending invites, with search and access-state filters.
+
 ## Building the tree
 
 - **Page** — a real content page at `/learn/<slug>`.
@@ -17,7 +23,7 @@ Staff build the learning portal from **Admin → Learning**. The page tree is th
 - `learning:author` (Trainers by default) can create and edit draft pages.
 - `learning:manage` (Admin, or a custom role) publishes, unpublishes, reorders, deletes, and can edit published pages.
 - A published page cannot sit under a draft parent; publish the parent first.
-- URLs are stable when a page moves. Slugs are generated from the title on creation and can be edited. Route names used by the portal (`login`, `account`, `invite`, `auth`, `schedule`) are reserved; an auto-generated slug adds `-page` (for example "Schedule" becomes `schedule-page`) and a manually entered reserved slug is refused.
+- URLs are stable when a page moves. Slugs are generated from the title on creation and can be edited. Route names used by the portal (`login`, `account`, `invite`, `auth`, `schedule`, `search`) are reserved; an auto-generated slug adds `-page` (for example "Schedule" becomes `schedule-page`) and a manually entered reserved slug is refused.
 
 ## Schedule page
 
@@ -29,7 +35,7 @@ Add a **Schedule page** once (Type: *Schedule page*). It takes the fixed route `
 
 The timetable is derived from the learner's record, not from a separate enrollment: every active course in the **disciplines** they train at the **locations** they attend appears. To add a learner to a class, assign the discipline and location on the student record. Adding a discipline or location is how a learner "joins" a class; a future per-course enrollment feature can tighten this.
 
-- Only one schedule page can exist; the form refuses a second one.
+- Only one schedule page can exist; once one exists the Schedule option is disabled in the new-page form and on every other page's editor, with a note that a schedule page already exists. The existing schedule page keeps its type, and the server still refuses a second one.
 - A schedule page cannot contain other pages; move or delete its children first before converting a page into one.
 - Rank rules, drafts, publishing and "show in menu" work exactly as for content pages.
 - The schedule page title and summary appear above the timetable; add the explanation to the summary rather than the body.
@@ -53,11 +59,11 @@ Below the rules, **Specific students** grants the page to named students regardl
 - A granted student opens the page even when a rule would lock or hide it.
 - Rank rules still apply to every other learner, and rules on parent pages still apply.
 - The student must already have (or later receive) a learner account; grants without an account are harmless.
-- Use the filter box to find a student quickly. Selection is saved with the page.
+- Use the filter box to find a student quickly; each row shows the student's disciplines and, for staff with `students:view`, their email as a subtitle (and the filter searches them) so duplicate names are easy to tell apart. Selection is saved with the page.
 
 ## Preview
 
-The page editor and preview use the standard page header with breadcrumbs/back links, status badges, and icon-led actions such as **Preview**, **Publish**, and **Set as home** (shown only when it applies). The editor header is sticky and carries a **Save page** action alongside the page status actions; the form is split into **Page details**, **Page body**, **Who can open this page** and **Specific students** cards, with Save also available at the bottom of the form. Editing any field, the Markdown body, rules or student grants shows an **Unsaved changes** badge and warns before leaving the page (reload, tab close or in-app navigation). Read-only viewers see a callout explaining why the page cannot be edited instead of disabled fields. **Preview** opens the page as a selected active student and shows whether it is visible, locked, or hidden. The student picker shows the selected student's current ranks (discipline and belt, or "enrolled" with no belt yet), and a **Why visible?** card explains the outcome from real data: draft status, specific student grants, each rank rule with the student's current belt and whether it passes, the required rank for locked pages, and any blocking parent page. A **Try other states** section links to real active students whose access produces a different state (Visible / Locked / Hidden) when such students exist. The page renders inside the learner shell and navigation built from the selected student's real menu, clearly marked as a staff-only preview (draft pages are labelled as not visible to learners). The editor warns about limited YouTube embeds with a callout, and **Remove unused images** asks for confirmation before cleaning up uploads.
+The page editor and preview use the standard page header with breadcrumbs/back links, status badges, and icon-led actions such as **Preview**, **Publish**, and **Set as home** (shown only when it applies). The editor header is sticky and carries a **Save page** action alongside the page status actions; the form is split into **Page details**, **Page body**, **Who can open this page** and **Specific students** cards, with Save also available at the bottom of the form. Editing any field, the Markdown body, rules or student grants shows an **Unsaved changes** badge with a note that **Preview** shows the last saved version, and warns before leaving the page (reload, tab close or in-app navigation). Read-only viewers see a callout explaining why the page cannot be edited instead of disabled fields. **Preview** opens the page as a selected active student and shows whether it is visible, locked, or hidden. The student picker shows the selected student's current ranks (discipline and belt, or "enrolled" with no belt yet), and a **Why visible?** card explains the outcome from real data: draft status, specific student grants, each rank rule with the student's current belt and whether it passes, the required rank for locked pages, and any blocking parent page. A **Try other states** section links to real active students whose access produces a different state (Visible / Locked / Hidden) when such students exist. The page renders inside the learner shell and navigation built from the selected student's real menu, clearly marked as a staff-only preview (draft pages are labelled as not visible to learners). The editor warns about limited YouTube embeds with a callout, and **Remove unused images** asks for confirmation before cleaning up uploads.
 
 ## Images
 
@@ -127,21 +133,25 @@ of the page uses theme tokens.
   repeated key presses, so typing in the editor never navigates away. **Ctrl/⌘+K**
   still toggles the command palette from ordinary inputs.
 
+## Version history
+
+Every saved page edit is recorded in **Version history** at the bottom of the page editor (the most recent 20 are shown; up to 50 are kept). Each entry names the version, page title, who saved it (when recorded) and when; the latest entry is marked **Current**. Staff who can edit the page can **Restore** an earlier version: restoring applies that saved content, rules, student grants and saved menu position as a new version (the current version stays in history), validates that referenced parents, belts, slugs, students and the three-level tree depth still allow it, and is audited. The confirmation notes that unsaved editor changes will be discarded, and restoring an old body cannot bring back image files removed later. Read-only viewers can see the history but cannot restore. Deleting a page removes its history with it.
+
 ## Unused images
 
 If an uploaded image is never inserted, or is later removed from the body, it stays in storage. The editor shows **Remove N unused images** when the saved body no longer references an upload; confirm to delete those files. Deleting a page removes all of its images automatically, and the scheduled orphan sweep is the backstop.
 
 ## Menu health
 
-Admin → Learning shows structural warnings above the tree: a published page under a draft parent, an empty published group, a tree deeper than three levels, more than one schedule page, a missing or unpublished home page, or a rule whose rank no longer exists. Each warning links to the page to fix; warnings do not block publishing.
+Admin → Learning shows structural warnings above the tree: a published page under a draft parent, an empty published group, a tree deeper than three levels, more than one schedule page, a missing or unpublished home page, a rule whose rank no longer exists, or a published Schedule page when no active/trial student has both a discipline and a location linked (meaning no timetable can be derived yet). Each warning links to the page to fix where a direct fix exists (the missing-student-links schedule warning opens Students only for roles with student edit access); warnings do not block publishing.
 
 ## Permissions
 
 | Permission | What it allows |
 |---|---|
-| `learning:view` | Open Admin → Learning and preview pages |
-| `learning:author` | Create and edit drafts |
-| `learning:manage` | Publish, reorder, delete, set the home page, edit published pages |
+| `learning:view` | Open Admin → Learning, preview pages and view version history; with `students:view`, open the **Learners** tab and see student emails in the grant picker |
+| `learning:author` | Create and edit drafts and restore draft versions |
+| `learning:manage` | Publish, reorder, delete, restore published versions, set the home page, edit published pages, disable/delete learner accounts |
 
 ## Home and empty states
 
@@ -150,7 +160,7 @@ If no home page is set, `/learn` uses the first visible published page. If nothi
 The home page keeps its editable content and constrained layout, with a learner dashboard strip placed directly under the page header:
 
 - **Greeting and current ranks** — the active student's name and their current belt per enrolled discipline (from the same learner-rank helper that evaluates page rules).
-- **Continue** — the first unlocked content page in visible menu-tree order (the portal does not track per-page progress).
+- **Continue** — picks up the last viewed unlocked content page for the active child (remembered in a per-student cookie) and falls back to the first unlocked content page in visible menu-tree order when there is no recent page or it is no longer available. This is a resume marker, not completion tracking.
 - **Your schedule** — the next upcoming class and a link to `/learn/schedule`, shown only when the Schedule page is published and unlocked for the active student. It is hidden when no schedule page is visible, and never bypasses the schedule page's rank rules.
 
 Locked menu items show the lock icon plus a visible line naming the rank they need (for example "Available at Red Belt (Karate)"), so the requirement is readable without hovering; the mobile menu uses the same rule.
@@ -162,4 +172,9 @@ Each `/learn/<slug>` page keeps the calm reading layout (the Markdown renderer a
 - **Header context** — the page header shows an estimated read time (about 200 words per minute) and badges for the page's access state: *All levels* for open pages, or the required belt/discipline for each rule. Pages with rules also show a **Who this is for** callout naming the requirements, the "selected students may be granted early access" note, and the learner's current rank.
 - **Video** — an optional top video sits in a figure with a caption noting that captions can be turned on in the YouTube player; its iframe title carries the page title.
 - **Previous / Next** - a bottom navigation moves between the current page's visible, unlocked content pages in rendered menu order (skipping unlisted pages with **Show in menu** off, and following children promoted out of the home page) so learners can progress without returning to the menu.
+- **On this page** — longer articles (at least 4 minutes estimated read and two or more h2/h3 headings) show an in-page table of contents linking to deterministic heading anchors; headings keep their IDs in both the learner view and staff preview.
 - **Locked page** — when a page is locked the gate states the required rank and discipline, the learner's current rank, guidance to ask an instructor what they need for the next grading, and quick links to unlocked pages that are available now, plus the link back to learning.
+
+## Searching lessons
+
+The learner sidebar includes a search box linking to `/learn/search?q=...` (also available inside the mobile menu). Search covers only published, visible, unlocked content pages for the active child — title, menu label, summary and body text — and shows matching excerpts with links; locked, hidden and draft pages never appear. A page titled "Search" gets the `search-page` slug because `search` is reserved for this route.

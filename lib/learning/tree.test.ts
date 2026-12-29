@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   findFirstVisibleContent,
+  findVisibleContentById,
   orderLearningPageOptions,
   type LearningPageOption,
   type NavigationNode,
@@ -86,5 +87,21 @@ describe("findFirstVisibleContent", () => {
         node({ id: "group", kind: "GROUP", slug: null }),
       ]),
     ).toBeNull();
+  });
+
+  it("finds only visible unlocked content by page id", () => {
+    const nodes = [
+      node({ id: "locked", state: "LOCKED" }),
+      node({
+        id: "group",
+        kind: "GROUP",
+        slug: null,
+        children: [node({ id: "open-child" })],
+      }),
+    ];
+    expect(findVisibleContentById(nodes, "open-child")?.id).toBe("open-child");
+    expect(findVisibleContentById(nodes, "locked")).toBeNull();
+    expect(findVisibleContentById(nodes, "missing")).toBeNull();
+    expect(findVisibleContentById(nodes, null)).toBeNull();
   });
 });

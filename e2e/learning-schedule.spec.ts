@@ -155,17 +155,44 @@ test.describe("learning schedule", () => {
     await page.waitForURL("**/dashboard");
 
     await page.goto("/admin/learning");
-    await page.locator("#new-page-title").fill(`Second schedule ${suffix}`);
-    await page.locator("#new-page-kind").selectOption("SCHEDULE");
-    await page.getByRole("button", { name: "Add page" }).click();
-
+    const scheduleOption = page.locator(
+      '#new-page-kind option[value="SCHEDULE"]',
+    );
+    await expect(scheduleOption).toBeDisabled();
     await expect(
-      page.getByText("A schedule page already exists."),
+      page.getByText(/A schedule page already exists/),
     ).toBeVisible();
     await expect(page).toHaveURL(/\/admin\/learning$/);
 
     await page.getByRole("link", { name: scheduleTitle, exact: true }).click();
     await page.waitForURL(/\/admin\/learning\/[a-z0-9]+$/);
+    await expect(
+      page.locator('#page-kind option[value="SCHEDULE"]'),
+    ).toBeEnabled();
+
+    const otherPage = await prisma.learningPage.create({
+      data: {
+        kind: "CONTENT",
+        title: `Schedule Editor Other ${suffix}`,
+        slug: `schedule-editor-other-${suffix}`,
+        status: "DRAFT",
+      },
+      select: { id: true },
+    });
+    try {
+      await page.goto(`/admin/learning/${otherPage.id}`);
+      await expect(
+        page.locator('#page-kind option[value="SCHEDULE"]'),
+      ).toBeDisabled();
+      await expect(
+        page.getByText(/A schedule page already exists/),
+      ).toBeVisible();
+    } finally {
+      await prisma.learningPage
+        .delete({ where: { id: otherPage.id } })
+        .catch(() => undefined);
+    }
+    await page.goto(`/admin/learning/${schedulePageId}`);
     await page.getByRole("link", { name: "Preview" }).click();
     await page.waitForURL(/\/admin\/learning\/preview\//);
     await page

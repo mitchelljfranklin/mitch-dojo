@@ -1,3 +1,4 @@
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { BookOpen } from "lucide-react";
@@ -16,7 +17,14 @@ import {
 import { getLearnerUpcomingSessions } from "@/lib/db/schedule";
 import { getLearningContext } from "@/lib/learning/context";
 import { formatLearnerRanks } from "@/lib/learning/ranks";
-import { findFirstVisibleContent } from "@/lib/learning/tree";
+import {
+  getLearningLastPage,
+  LEARNING_LAST_PAGE_COOKIE,
+} from "@/lib/learning/resume";
+import {
+  findFirstVisibleContent,
+  findVisibleContentById,
+} from "@/lib/learning/tree";
 
 export const dynamic = "force-dynamic";
 
@@ -62,13 +70,20 @@ export default async function LearningHomePage() {
   }
 
   const scheduleVisible = schedulePage?.access.state === "VISIBLE";
-  const [menu, nextSessions] = await Promise.all([
+  const [menu, nextSessions, cookieStore] = await Promise.all([
     getLearningMenu(studentId),
     scheduleVisible
       ? getLearnerUpcomingSessions(studentId, { limit: 1 })
       : Promise.resolve([]),
+    cookies(),
   ]);
-  const nextContent = findFirstVisibleContent(menu);
+  const lastViewedPageId = getLearningLastPage(
+    cookieStore.get(LEARNING_LAST_PAGE_COOKIE)?.value,
+    studentId,
+  );
+  const nextContent =
+    findVisibleContentById(menu, lastViewedPageId) ??
+    findFirstVisibleContent(menu);
 
   return (
     <LearningPageView

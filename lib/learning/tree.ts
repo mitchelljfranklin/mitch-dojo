@@ -78,3 +78,13 @@ export function flattenVisibleContent(
   }
   return result;
 }
+
+export function findVisibleContentById(
+  nodes: readonly NavigationNode[],
+  pageId: string | null,
+): NavigationNode | null {
+  if (!pageId) return null;
+  return (
+    flattenVisibleContent(nodes).find((node) => node.id === pageId) ?? null
+  );
+}

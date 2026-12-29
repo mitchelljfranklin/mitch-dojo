@@ -71,10 +71,10 @@ Mitch‑Dojo uses **permission-based** access control, not "is authenticated" ga
 
 | Permission Key | Description |
 |---------------|-------------|
-| `learning:view` | View learning pages, menus, and the staff preview in Admin → Learning |
-| `learning:author` | Create and edit draft learning pages (cannot publish) |
-| `learning:manage` | Publish, reorder, and delete learning pages, set the home page, and edit published pages |
-| `learning:invite` | Send, manage, and revoke learner portal invitations |
+| `learning:view` | View learning pages, menus, preview and version history in Admin → Learning; with `students:view`, also open the **Learners** tab and see student emails in the grant picker |
+| `learning:author` | Create and edit draft learning pages, and restore draft revisions (cannot publish) |
+| `learning:manage` | Publish, reorder, delete, restore published revisions, set the home page, edit published pages, and disable/delete learner accounts |
+| `learning:invite` | Send, manage, copy/revoke learner portal invitations (also needs `students:view` for recipient data) |
 
 ### Administration (5)
 

@@ -17,7 +17,12 @@ export type LearningHealthIssueCode =
   | "duplicateSchedule"
   | "homeMissing"
   | "homeUnpublished"
-  | "missingRuleBelt";
+  | "missingRuleBelt"
+  | "scheduleNoLinkedStudents";
+
+export type LearningHealthOptions = {
+  linkedScheduleStudents?: number;
+};
 
 export type LearningHealthIssue = {
   code: LearningHealthIssueCode;
@@ -70,6 +75,7 @@ function depthOf(
 
 export function evaluateLearningHealth(
   pages: readonly LearningHealthPage[],
+  options: LearningHealthOptions = {},
 ): LearningHealthIssue[] {
   const byId = pagesById([...pages]);
   const children = new Map<string, LearningHealthPage[]>();
@@ -135,6 +141,18 @@ export function evaluateLearningHealth(
         id: page.id,
         title: page.title,
       })),
+    });
+  } else if (
+    schedulePages.length === 1 &&
+    schedulePages[0]?.status === "PUBLISHED" &&
+    options.linkedScheduleStudents === 0
+  ) {
+    const schedule = schedulePages[0];
+    issues.push({
+      code: "scheduleNoLinkedStudents",
+      pageId: schedule.id,
+      title: schedule.title,
+      fixHref: "/students",
     });
   }
 

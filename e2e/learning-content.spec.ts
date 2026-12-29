@@ -236,6 +236,7 @@ test.describe("learning content", () => {
   test("learner menu hides, locks and reveals pages by rank", async ({
     page,
     request,
+    context,
   }) => {
     const anonymousAsset = await request.get(whiteAssetUrl);
     expect(anonymousAsset.status()).toBe(404);
@@ -292,6 +293,39 @@ test.describe("learning content", () => {
     await page.goto("/learn");
     await page.getByText(`Your Journey ${suffix}`).click();
     await expect(page.getByRole("link", { name: "Red Belt" })).toBeVisible();
+
+    // Viewing a lesson records it per active child, so Continue resumes there.
+    const whitePage = await prisma.learningPage.findUnique({
+      where: { slug: `white-${suffix}` },
+      select: { id: true },
+    });
+    await page.goto(`/learn/white-${suffix}`);
+    await expect
+      .poll(async () => {
+        const cookies = await context.cookies();
+        const raw = cookies.find(
+          (cookie) => cookie.name === "learning_last_page",
+        )?.value;
+        return raw ? decodeURIComponent(raw) : "";
+      })
+      .toContain(whitePage!.id);
+    await page.goto("/learn");
+    await expect(page.getByRole("link", { name: "Open page" })).toHaveAttribute(
+      "href",
+      `/learn/white-${suffix}`,
+    );
+
+    // Search covers only accessible content pages.
+    await page.goto("/learn/search");
+    const main = page.locator("#main-content");
+    await main.getByLabel("Search learning pages").fill("White");
+    await main.getByRole("button", { name: "Search" }).click();
+    await expect(
+      main.getByRole("link", { name: "White Belt", exact: true }),
+    ).toBeVisible();
+    await main.getByLabel("Search learning pages").fill("Jujitsu");
+    await main.getByRole("button", { name: "Search" }).click();
+    await expect(main.getByText("No lessons found")).toBeVisible();
 
     const robots = await page.request.get("/robots.txt");
     expect(robots.status()).toBe(200);
@@ -376,10 +410,15 @@ test.describe("learning content", () => {
     // Image upload and authenticated delivery.
     const pageId = page.url().split("/").pop()!;
 
-    // Grant the page to a specific student ahead of rank.
+    // Grant the page to a specific student ahead of rank. The picker shows
+    // email + disciplines as context and searches them too.
     const grantCheckbox = page.getByRole("checkbox", {
       name: `Content Kid${suffix}`,
     });
+    await page.locator("#grants-filter").fill(learnerEmail);
+    await expect(grantCheckbox).toBeVisible();
+    await expect(page.locator("#grants").getByText(learnerEmail)).toBeVisible();
+    await page.locator("#grants-filter").fill("");
     await grantCheckbox.check();
     await expect(grantCheckbox).toBeChecked();
     await expect(page.locator('input[name="studentIds"]')).toHaveValue(
@@ -442,6 +481,42 @@ test.describe("learning content", () => {
     expect(previewResponse?.headers()["content-security-policy"]).toContain(
       "frame-src https://www.youtube-nocookie.com",
     );
+  });
+
+  test("page history lists saved versions and restores an earlier one", async ({
+    page,
+  }) => {
+    await page.goto("/login");
+    await page.getByLabel("Email").fill(E2E_ADMIN_EMAIL);
+    await page.getByLabel("Password").fill(E2E_ADMIN_PASSWORD);
+    await page.getByRole("button", { name: "Sign in" }).click();
+    await page.waitForURL("**/dashboard");
+
+    const originalTitle = `History E2E ${suffix}`;
+    await page.goto("/admin/learning");
+    await page.locator("#new-page-title").fill(originalTitle);
+    await page.getByRole("button", { name: "Add page" }).click();
+    await page.waitForURL(/\/admin\/learning\/[a-z0-9]+$/);
+
+    await page.locator("#page-title").fill(`History E2E Updated ${suffix}`);
+    await page.getByRole("button", { name: "Save page" }).first().click();
+    await expect(page.getByText("Page saved.").first()).toBeVisible();
+
+    const history = page.locator("#history");
+    await expect(history.getByText("Version 2")).toBeVisible();
+    await expect(history.getByText("Version 1")).toBeVisible();
+    const oldRow = history
+      .locator("li")
+      .filter({ hasText: "Version 1" })
+      .first();
+    await oldRow.getByRole("button", { name: "Restore" }).click();
+    await page
+      .getByRole("alertdialog")
+      .getByRole("button", { name: "Restore version" })
+      .click();
+    await expect(page.getByText("Restored version 1.").first()).toBeVisible();
+    await expect(page.locator("#page-title")).toHaveValue(originalTitle);
+    await expect(history.getByText("Version 3")).toBeVisible();
   });
 
   test("editor wraps selections and maps formatting shortcuts", async ({

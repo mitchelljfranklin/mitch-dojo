@@ -69,9 +69,10 @@
 ## Learning portal
 
 - Invite-only learner accounts (password, SSO, magic link) with a separate learner session, linked to a student or household
-- A managed, rank-gated page tree/menu with draft/publish, images, unlisted YouTube videos, per-student grants, and menu-health warnings
+- A managed, rank-gated page tree/menu with draft/publish, images, unlisted YouTube videos, per-student grants, menu-health and schedule-readiness warnings, and a guided **Get started** checklist
+- Page **Version history** with validated restore of content, rules and grants; a **Learners** onboarding tab with batched access overview, search/filters, account actions and a deliberate invite sheet (recipient choice, copyable link when SMTP is missing or fails)
 - Staff **Preview** opens a page as a selected student and explains visible/locked/hidden status from real data; **Why visible?** and **Try other states** help authors verify access
-- Learner **Previous / Next** navigation between visible unlocked pages in menu order
+- Learner **Previous / Next** navigation between visible unlocked pages in menu order, a per-child **Continue** resume card, search across visible unlocked lessons, and an in-page table of contents on long articles
 - A derived class schedule page with weekly timetable, upcoming sessions, and `.ics` download
 
 ## Analytics

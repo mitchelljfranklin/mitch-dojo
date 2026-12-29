@@ -15,6 +15,11 @@ import type {
 } from "@/lib/db/learning";
 import { formatLearnerRanks } from "@/lib/learning/ranks";
 import { estimateReadMinutes } from "@/lib/learning/read-time";
+import {
+  extractLearningHeadings,
+  learningHeadingAnchorId,
+  shouldShowLearningToc,
+} from "@/lib/learning/toc";
 
 function pageHref(link: { slug: string; isHome: boolean }): string {
   return link.isHome ? "/learn" : `/learn/${link.slug}`;
@@ -33,6 +38,8 @@ export async function LearningPageView({
 }) {
   const translate = await getTranslations("LearningUI.page");
   const readMinutes = estimateReadMinutes(page.bodyMarkdown);
+  const headings = extractLearningHeadings(page.bodyMarkdown);
+  const showToc = shouldShowLearningToc(headings, readMinutes);
 
   const ruleRequirements = page.rules.map((rule) =>
     rule.minimumBelt
@@ -107,6 +114,29 @@ export async function LearningPageView({
         </InfoCallout>
       ) : null}
       {beforeContent}
+      {showToc ? (
+        <nav
+          aria-label={translate("tocLabel")}
+          className="bg-muted/30 rounded-xl border p-4 text-sm"
+        >
+          <p className="mb-2 font-semibold">{translate("tocTitle")}</p>
+          <ul className="flex flex-col gap-1">
+            {headings.map((heading) => (
+              <li
+                key={heading.id}
+                className={heading.level === 3 ? "ps-4" : undefined}
+              >
+                <a
+                  href={`#${learningHeadingAnchorId(heading.id)}`}
+                  className="text-muted-foreground hover:text-foreground underline-offset-4 hover:underline"
+                >
+                  {heading.text}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      ) : null}
       {page.videoId ? (
         <figure className="flex flex-col gap-1.5">
           <LearningVideo videoId={page.videoId} title={page.title} />

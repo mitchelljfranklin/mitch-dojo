@@ -5009,7 +5009,14 @@
       "colorSelectionBlock": "텍스트 색상은 한 문단 안에만 적용됩니다.",
       "colorSelectionBrackets": "짝이 맞지 않는 대괄호가 있는 선택 범위에는 텍스트 색상을 적용할 수 없습니다.",
       "colorInvalid": "3자리 또는 6자리 16진수 색상을 입력하세요(예: #c81e1e).",
-      "colorSelectionEmpty": "색상을 적용할 텍스트를 먼저 선택하세요."
+      "colorSelectionEmpty": "색상을 적용할 텍스트를 먼저 선택하세요.",
+      "kindHints": {
+        "content": "마크다운, 이미지 및 선택적 액세스 규칙이 포함된 콘텐츠 페이지입니다.",
+        "group": "자체 페이지가 없는 메뉴 제목입니다.",
+        "schedule": "/learn/schedule에서 파생된 시간표입니다. 일정 페이지는 하나만 존재할 수 있습니다."
+      },
+      "kindScheduleTaken": "일정 페이지(이미 존재함)",
+      "scheduleDisabledHint": "일정 페이지가 이미 존재하므로 해당 옵션이 비활성화되어 있습니다."
     },
     "rulesTitle": "이 페이지를 열 수 있는 사람",
     "rulesDescription": "목록에 있는 종목/단(급) 규칙 중 하나라도 해당하면 접근할 수 있습니다. 규칙이 없으면 로그인한 모든 학습자에게 공개됩니다. 해당 종목을 수련하지만 단(급)이 낮은 학습자에게는 잠긴 링크가 표시됩니다.",
@@ -5035,7 +5042,8 @@
       "slugRequired": "페이지를 게시하려면 URL 슬러그가 필요합니다.",
       "scheduleExists": "일정 페이지가 이미 있습니다. 기존 페이지를 편집하세요.",
       "video": "비공개(목록 미등록) YouTube 링크 또는 동영상 ID를 사용하세요(자체 호스팅 동영상은 지원되지 않습니다).",
-      "hasChildren": "하위 페이지를 먼저 이동하거나 삭제하세요."
+      "hasChildren": "하위 페이지를 먼저 이동하거나 삭제하세요.",
+      "missingParent": "기존 상위 페이지를 선택합니다."
     },
     "backToEditor": "편집기로 돌아가기",
     "health": {
@@ -5049,7 +5057,8 @@
         "duplicateSchedule": "일정 페이지가 2개 이상",
         "homeMissing": "홈 페이지가 선택되지 않음",
         "homeUnpublished": "홈 페이지가 게시되지 않음",
-        "missingRuleBelt": "삭제된 단(급)을 참조하는 규칙이 있음"
+        "missingRuleBelt": "삭제된 단(급)을 참조하는 규칙이 있음",
+        "scheduleNoLinkedStudents": "일정에 연결된 학습자가 없습니다."
       },
       "fix": "고치다",
       "offendingPages": "해결할 페이지:",
@@ -5060,7 +5069,8 @@
         "duplicateSchedule": "페이지 열기",
         "homeMissing": "홈페이지를 선택하세요",
         "homeUnpublished": "홈페이지 열기",
-        "missingRuleBelt": "규칙 편집"
+        "missingRuleBelt": "규칙 편집",
+        "scheduleNoLinkedStudents": "열린 학생"
       },
       "guidance": {
         "publishedUnderDraft": "상위 페이지를 게시하거나 이 페이지를 게시된 상위 페이지 아래로 이동하세요.",
@@ -5069,7 +5079,8 @@
         "duplicateSchedule": "일정 페이지 하나만 유지하고 나머지 페이지는 변경하거나 제거하세요.",
         "homeMissing": "콘텐츠 페이지를 게시한 다음 거기에 Set home을 사용하여 학습자가 홈 페이지에 접속하도록 합니다.",
         "homeUnpublished": "홈 페이지를 게시하거나 게시된 콘텐츠 페이지를 홈으로 설정합니다.",
-        "missingRuleBelt": "규칙은 더 이상 존재하지 않는 순위를 가리킵니다. 새로운 최소 순위를 선택하거나 규칙을 제거하세요."
+        "missingRuleBelt": "규칙은 더 이상 존재하지 않는 순위를 가리킵니다. 새로운 최소 순위를 선택하거나 규칙을 제거하세요.",
+        "scheduleNoLinkedStudents": "일정 페이지가 게시되었지만 활동 중인 학생이나 시험 학생은 훈련과 위치가 모두 연결되어 있지 않으므로 아직 시간표를 도출할 수 없습니다. 학생 기록에 최소한 하나의 분야와 위치를 연결하십시오."
       }
     },
     "previewTitle": "미리보기: {title}",
@@ -5125,7 +5136,77 @@
     "previewRankEnrolled": "등록됨",
     "previewNoRanks": "학문 없음",
     "unsavedLeaveTitle": "저장되지 않은 변경사항을 삭제하시겠습니까?",
-    "unsavedLeaveConfirm": "페이지 나가기"
+    "unsavedLeaveConfirm": "페이지 나가기",
+    "setup": {
+      "title": "시작하기",
+      "description": "학생들을 위한 학습 포털을 준비하는 몇 가지 단계입니다.",
+      "progress": "{done} ~의 {total} 완벽한",
+      "optional": "선택 과목",
+      "done": "완료",
+      "todo": "해야 할 일",
+      "items": {
+        "publishPage": "첫 번째 학습 페이지 게시",
+        "homePage": "홈 페이지 설정",
+        "schedulePage": "일정 페이지 추가",
+        "studentLinks": "학생의 학문 분야와 위치를 연결하세요.",
+        "smtp": "이메일 구성",
+        "firstLearner": "첫 번째 학습자를 초대하세요"
+      },
+      "hints": {
+        "publishPage": "위에서 페이지를 만들고 콘텐츠를 추가한 후 게시하세요.",
+        "homePage": "/learn에서 열려면 게시된 페이지를 선택하세요.",
+        "schedulePage": "선택 사항: 학습자에게 주간 시간표와 예정된 수업을 제공합니다.",
+        "studentLinks": "일정과 순위 규칙은 학생의 분야, 벨트 및 위치를 사용합니다.",
+        "smtp": "학습자 초대 및 로그인 링크에는 SMTP 이메일 설정이 필요합니다.",
+        "firstLearner": "학습자 탭이나 학생 기록을 열고 학습 포털 초대를 보냅니다."
+      }
+    },
+    "tabs": {
+      "label": "학습 섹션",
+      "pages": "페이지",
+      "learners": "학습자"
+    },
+    "learners": {
+      "metaTitle": "관리자 - 학습 학습자",
+      "title": "학습자",
+      "description": "학습 계정, 보류 중인 초대 및 활성 학생과 평가판 학생의 액세스를 검토합니다.",
+      "listTitle": "학습자 접근",
+      "listDescription": "전시 {shown} ~의 {total} 활성 또는 시험 학생.",
+      "searchLabel": "찾다",
+      "searchPlaceholder": "학생, 가족 또는 이메일",
+      "filterLabel": "입장",
+      "filter": "필터",
+      "filterAll": "모든 액세스 상태",
+      "filters": {
+        "linked": "계정이 연결됨",
+        "pending": "초대 대기 중",
+        "none": "계정이나 초대가 없습니다.",
+        "disabled": "비활성화된 계정"
+      },
+      "clearFilters": "필터 지우기",
+      "emptyTitle": "아직 활동 중인 학생이나 체험 학생이 없습니다.",
+      "emptyDescription": "먼저 학생을 추가한 후 학습 포털에 초대하세요.",
+      "filteredEmpty": "이 필터와 일치하는 학습자가 없습니다.",
+      "noAccess": "계정이나 초대가 없습니다.",
+      "noEmail": "이메일 기록이 없습니다"
+    },
+    "previewSavedOnlyHint": "미리보기에는 마지막으로 저장된 버전이 표시됩니다.",
+    "history": {
+      "title": "버전 기록",
+      "description": "저장된 모든 편집 내용은 여기에 기록됩니다. 이전 버전을 복원하면 현재 기록이 유지되고 새 버전이 생성됩니다.",
+      "version": "버전 {revision}",
+      "current": "현재의",
+      "created": "저장됨 {date}",
+      "createdBy": "저장한 사람 {name} · {date}",
+      "empty": "아직 저장된 버전이 없습니다. 이 페이지를 저장하면 버전이 기록됩니다.",
+      "restore": "복원하다",
+      "restoring": "복원 중...",
+      "restoreTitle": "버전 복원 {revision}?",
+      "restoreDescription": "현재 페이지 콘텐츠(저장되지 않은 편집기 변경 사항 포함)를 버전으로 바꿉니다. {revision} 에 저장됨 {date}. 현재 버전은 기록에 남아 있습니다.",
+      "restoreConfirm": "버전 복원",
+      "restored": "복원된 버전 {revision}.",
+      "restoreAria": "버전 복원 {revision}"
+    }
   },
   "LearningUI": {
     "nav": {
@@ -5162,7 +5243,9 @@
       "lockedCurrentRank": "현재 순위: {rank}",
       "lockedCurrentRankNone": "귀하의 현재 순위: 아직 순위가 매겨지지 않았습니다",
       "lockedAskInstructor": "이 페이지를 잠금 해제하려면 다음 채점에 필요한 것이 무엇인지 강사에게 문의하세요.",
-      "lockedUnlockedTitle": "지금 이용 가능"
+      "lockedUnlockedTitle": "지금 이용 가능",
+      "tocTitle": "이 페이지에서",
+      "tocLabel": "페이지 내용"
     },
     "schedule": {
       "weeklyTitle": "주간 시간표",
@@ -5195,13 +5278,24 @@
       "noRanks": "아직 기록된 순위가 없습니다.",
       "noRank": "아직 순위가 없습니다",
       "continueTitle": "계속하다",
-      "continueDescription": "학습 메뉴의 다음 잠금 해제 페이지입니다.",
+      "continueDescription": "중단한 부분부터 시작하거나 잠금 해제된 다음 레슨을 시작하세요.",
       "openPage": "페이지 열기",
       "scheduleTitle": "귀하의 일정",
       "scheduleDescription": "이 학생의 다음 수업입니다.",
       "nextClass": "다음 수업: {course}",
       "noUpcoming": "앞으로 2주 동안 예정된 수업이 없습니다.",
       "viewTimetable": "시간표 보기"
+    },
+    "search": {
+      "title": "학습 검색",
+      "description": "열 수 있는 콘텐츠 전반에서 강의를 찾아보세요.",
+      "label": "학습 페이지 검색",
+      "placeholder": "레슨 검색",
+      "submit": "찾다",
+      "resultsCount": "{count, plural, one {# 수업} other {# 레슨}} \"를 찾았습니다.{query}\"",
+      "emptyQuery": "수업을 검색하려면 단어를 입력하세요.",
+      "emptyTitle": "강의를 찾을 수 없습니다.",
+      "emptyHint": "다른 단어를 시도해 보거나 학습 메뉴를 찾아보세요."
     }
   },
   "Learner": {
@@ -5335,9 +5429,7 @@
     "sending": "보내는 중...",
     "sent": "{email}에게 초대를 보냈습니다.",
     "missingScope": "수련생 또는 가구를 선택하세요.",
-    "smtp": "초대를 보내기 전에 이메일을 설정하세요.",
     "noRecipient": "이 기록에는 이메일 주소가 없습니다. 먼저 추가하세요.",
-    "failed": "초대를 보낼 수 없습니다. 다시 시도하세요.",
     "missingInvite": "초대를 찾을 수 없습니다.",
     "revokeFailed": "초대를 취소할 수 없습니다.",
     "revoked": "초대를 취소했습니다.",
@@ -5360,7 +5452,26 @@
     "deleteAccount": "계정 삭제",
     "deleteAccountTitle": "학습 계정을 삭제할까요?",
     "deleteAccountDescription": "{email}의 학습 계정과 연결 및 로그인 링크를 영구적으로 삭제합니다. 되돌릴 수 없습니다.",
-    "accountDeleted": "{email}의 학습 계정을 삭제했습니다."
+    "accountDeleted": "{email}의 학습 계정을 삭제했습니다.",
+    "sheetTitle": "학습에 초대",
+    "sheetDescription": "초대를 받을 사람을 선택한 다음 보내거나 초대 링크를 복사하세요.",
+    "scopeLabel": "초대 중",
+    "recipient": "초대 보내기",
+    "recipientKinds": {
+      "student": "학생 이메일",
+      "guardian": "보호자 이메일",
+      "household": "가족 연락처"
+    },
+    "loading": "초대 세부정보 로드 중...",
+    "loadFailed": "초대 세부정보를 로드할 수 없습니다. 다시 시도해 보세요.",
+    "smtpTitle": "이메일이 구성되지 않았습니다.",
+    "smtpFallback": "여전히 초대를 만들고 링크를 복사하여 자신에게 보낼 수 있습니다.",
+    "createLink": "초대 링크 만들기",
+    "linkCreated": "다음에 대한 초대가 생성되었습니다. {email}. 아래 링크를 복사해서 보내주세요.",
+    "emailFailed": "다음에 대한 초대가 생성되었습니다. {email}, 이메일을 보낼 수 없습니다. 대신 아래 링크를 복사하세요.",
+    "inviteLinkLabel": "초대 링크",
+    "creatingLink": "만드는 중...",
+    "retry": "다시 시도하세요"
   },
   "Portal": {
     "metaTitle": "회원 포털",

@@ -12,16 +12,16 @@ The learning pages and rank-gated menus are covered in [Learning Content & Menus
 
 ## Inviting someone
 
-Invites are sent from the student or household record:
+Invites are sent from the student or household record or from **Admin → Learning → Learners**:
 
-1. Open a student (or **Students → Households** for a family).
-2. Select **Invite to learning**.
-3. The invite goes to the student's email, or the guardian email when one is recorded. For a household it goes to the household contact.
+1. Open a student (or **Students → Households** for a family), or find them on the **Learners** tab.
+2. Select **Invite to learning**. The sheet shows the scope (student or household) and the recipient choices from the record — for a student, the guardian email and/or the student's own email when present; for a household, the household contact and member emails.
+3. Choose the recipient and select **Invite to learning** to send the email, or **Create invite link** when SMTP is not configured. If email delivery fails, the invite is still created and the sheet shows the one-time link to copy and share instead.
 4. The recipient opens the link, sets a password, and lands in the learning portal. The member portal is one click away in the header.
 
-The button only appears with the `learning:invite` permission. If the record has no email address, add one first. Sending a new invite replaces the previous pending link for the same member.
+The button only appears with the `learning:invite` permission (and recipient details require `students:view`). If the record has no email address, add one first. Sending a new invite replaces any previous pending invite for the same student or household scope, even if the chosen recipient email changed.
 
-Invites expire after 14 days. A pending invite can be revoked from the student's **Learning portal** card, and the status shows any linked accounts.
+Invites expire after 14 days. A pending invite can be revoked from the student's **Learning portal** card or from **Admin → Learning → Learners**, and the status shows any linked accounts.
 
 ## Sign-in options
 
@@ -54,6 +54,10 @@ The **Learning portal** card on a student (or household) record lists linked acc
 - **Disable access** blocks sign-in immediately and can be reversed; the account and its links stay in place.
 - **Delete account** permanently removes the account, its student/household links and any outstanding one-time sign-in or reset links, and writes an audit entry. Use it when a learner should be fully cleared rather than paused. A deleted account can be recreated by sending a new invite.
 
+## Reviewing learner access
+
+**Admin → Learning** has two tabs: **Pages** (content and menus) and **Learners**. The **Learners** tab requires `learning:view` and `students:view`; it lists active and trial students with their household, contact emails, linked learning accounts (direct or household), disabled state and any pending invite expiry. Search by student, household or email, and filter by access state (**Account linked**, **Invite pending**, **No account or invite**, **Disabled account**). Actions are permission-gated: `learning:invite` can invite/revoke, while `learning:manage` can disable, re-enable and delete accounts. Use the **No account or invite** filter to find students still to onboard; sending an invite leaves the sheet open with the copyable link until closed, then the refreshed list updates.
+
 ## Member portal
 
 Once signed in, the member portal behaves exactly as before — progress, upcoming classes, invoices, agreements, contact details, and the calendar download. A guardian account can switch between the children in the household with the child selector.
@@ -66,10 +70,10 @@ Invitation links and the existing emailed portal links both continue to work, so
 
 | Permission | What it allows |
 |---|---|
-| `learning:view` | View learning pages and preview them (Learning module) |
-| `learning:author` | Create and edit draft learning pages |
-| `learning:manage` | Publish and manage learning pages |
-| `learning:invite` | Send and revoke learner invitations |
+| `learning:view` | View learning pages, previews and version history; with `students:view`, open the Learners tab and see student emails in the grant picker |
+| `learning:author` | Create and edit draft learning pages and restore draft versions |
+| `learning:manage` | Publish/delete learning pages, restore published versions, disable/delete learner accounts |
+| `learning:invite` | Send, copy and revoke learner invitations (recipient data also requires `students:view`) |
 
 Admin has every permission. Trainers get view and author by default; invitations are an admin responsibility unless a custom role is granted `learning:invite` in **Admin → Users & Roles** (for example, a front-desk role).
 
