@@ -52,78 +52,76 @@ export function NewLearningPageForm({
       state.error === translate("errors.scheduleExists"));
 
   return (
-    <ActionForm
-      action={formAction}
-      className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_10rem_minmax(0,1fr)_auto] sm:items-end"
-    >
-      <FormField label={translate("form.title")} htmlFor="new-page-title">
-        <Input
-          id="new-page-title"
-          name="title"
-          dir="auto"
-          required
-          maxLength={160}
-          value={title}
-          onChange={(event) => setTitle(event.target.value)}
-          autoFocus={Boolean(defaultParentId)}
-          placeholder={translate("form.titlePlaceholder")}
-        />
-      </FormField>
-      <FormField
-        label={translate("form.kind")}
-        htmlFor="new-page-kind"
-        helpText={
-          <span className="flex flex-col gap-0.5">
-            <span>{translate(kindHintKey)}</span>
-            {scheduleTaken ? (
-              <span>{translate("form.scheduleDisabledHint")}</span>
-            ) : null}
-          </span>
-        }
-      >
-        <select
-          id="new-page-kind"
-          name="kind"
-          className="border-input bg-background focus-visible:border-ring focus-visible:ring-ring/50 h-9 w-full rounded-md border px-2 text-sm outline-none focus-visible:ring-2"
-          value={kind}
-          onChange={(event) => setKind(event.target.value)}
-        >
-          <option value="CONTENT">{translate("form.kindContent")}</option>
-          <option value="GROUP">{translate("form.kindGroup")}</option>
-          <option value="SCHEDULE" disabled={scheduleTaken}>
-            {translate(
-              scheduleTaken ? "form.kindScheduleTaken" : "form.kindSchedule",
-            )}
-          </option>
-        </select>
-      </FormField>
-      <FormField label={translate("form.parent")} htmlFor="new-page-parent">
-        <select
-          id="new-page-parent"
-          name="parentId"
-          className="border-input bg-background focus-visible:border-ring focus-visible:ring-ring/50 h-9 w-full rounded-md border px-2 text-sm outline-none focus-visible:ring-2"
-          value={parentId}
-          onChange={(event) => setParentId(event.target.value)}
-        >
-          <option value="">{translate("form.parentNone")}</option>
-          {parents.map((parent) => (
-            <option key={parent.id} value={parent.id} dir="auto">
-              {"— ".repeat(parent.depth)}
-              {parent.title}
+    <ActionForm action={formAction} className="flex flex-col gap-3">
+      <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,13rem)_minmax(0,1fr)_auto] sm:items-end">
+        <FormField label={translate("form.title")} htmlFor="new-page-title">
+          <Input
+            id="new-page-title"
+            name="title"
+            dir="auto"
+            required
+            maxLength={160}
+            value={title}
+            onChange={(event) => setTitle(event.target.value)}
+            autoFocus={Boolean(defaultParentId)}
+            placeholder={translate("form.titlePlaceholder")}
+          />
+        </FormField>
+        <FormField label={translate("form.kind")} htmlFor="new-page-kind">
+          <select
+            id="new-page-kind"
+            name="kind"
+            aria-describedby="new-page-kind-hint"
+            className="border-input bg-background focus-visible:border-ring focus-visible:ring-ring/50 h-9 w-full rounded-md border px-2 text-sm outline-none focus-visible:ring-2"
+            value={kind}
+            onChange={(event) => setKind(event.target.value)}
+          >
+            <option value="CONTENT">{translate("form.kindContent")}</option>
+            <option value="GROUP">{translate("form.kindGroup")}</option>
+            <option value="SCHEDULE" disabled={scheduleTaken}>
+              {translate(
+                scheduleTaken ? "form.kindScheduleTaken" : "form.kindSchedule",
+              )}
             </option>
-          ))}
-        </select>
-      </FormField>
-      <SubmitButton
-        type="submit"
-        pending={isPending}
-        disabled={isPending}
-        icon={<Plus className="size-4" aria-hidden="true" />}
-      >
-        {isPending ? translate("form.creating") : translate("newPage")}
-      </SubmitButton>
+          </select>
+        </FormField>
+        <FormField label={translate("form.parent")} htmlFor="new-page-parent">
+          <select
+            id="new-page-parent"
+            name="parentId"
+            className="border-input bg-background focus-visible:border-ring focus-visible:ring-ring/50 h-9 w-full rounded-md border px-2 text-sm outline-none focus-visible:ring-2"
+            value={parentId}
+            onChange={(event) => setParentId(event.target.value)}
+          >
+            <option value="">{translate("form.parentNone")}</option>
+            {parents.map((parent) => (
+              <option key={parent.id} value={parent.id} dir="auto">
+                {"— ".repeat(parent.depth)}
+                {parent.title}
+              </option>
+            ))}
+          </select>
+        </FormField>
+        <SubmitButton
+          type="submit"
+          pending={isPending}
+          disabled={isPending}
+          icon={<Plus className="size-4" aria-hidden="true" />}
+        >
+          {isPending ? translate("form.creating") : translate("newPage")}
+        </SubmitButton>
+        <p
+          id="new-page-kind-hint"
+          className="text-muted-foreground flex flex-col gap-0.5 text-xs sm:col-span-3 sm:col-start-2"
+        >
+          <span>{translate(kindHintKey)}</span>
+          {scheduleTaken ? (
+            <span>{translate("form.scheduleDisabledHint")}</span>
+          ) : null}
+        </p>
+      </div>
       {state && "error" in state ? (
-        <p className="text-destructive-text text-sm sm:col-span-4" role="alert">
+        <p className="text-destructive-text text-sm" role="alert">
           {state.error}
         </p>
       ) : null}
