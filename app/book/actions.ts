@@ -34,9 +34,12 @@ const bookingFormSchema = z.object({
     .optional()
     .transform((value) => value ?? ""),
   email: z
-    .union([z.literal(""), z.email()])
+    .string()
+    .trim()
     .optional()
-    .transform((value) => value ?? ""),
+    .default("")
+    .refine((value) => value === "" || z.email().safeParse(value).success)
+    .transform((value) => value.toLowerCase()),
   phone: z
     .string()
     .trim()

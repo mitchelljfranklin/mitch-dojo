@@ -127,6 +127,22 @@ describe("submitBookingAction", () => {
     );
   });
 
+  it("normalizes the booking email to lowercase before storing or emailing", async () => {
+    await expect(
+      submitBookingAction(bookingForm("session-1", "  Prospect@Example.TEST ")),
+    ).rejects.toThrow("NEXT_REDIRECT");
+
+    expect(mocks.createTrialBooking).toHaveBeenCalledWith(
+      expect.objectContaining({ email: "prospect@example.test" }),
+    );
+    expect(mocks.sendEmail).toHaveBeenCalledWith(
+      "prospect@example.test",
+      "booking",
+      expect.any(Object),
+      expect.any(Object),
+    );
+  });
+
   it("still redirects successfully when post-booking side effects fail", async () => {
     mocks.logSystemAudit.mockRejectedValue(new Error("audit down"));
     mocks.sendBookingStaffAlert.mockRejectedValue(new Error("staff mail down"));

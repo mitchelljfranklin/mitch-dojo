@@ -224,6 +224,57 @@ describe.skipIf(!hasTestDatabase)("website booking", () => {
     await prisma.student.delete({ where: { id: result.studentId } });
   });
 
+  it("lowercases booking emails for adults and guardians", async () => {
+    const adult = await createTrialBooking({
+      bookingFor: "adult",
+      firstName: "Mixed",
+      lastName: `Case${suffix}`,
+      guardianName: null,
+      guardianRelationship: null,
+      email: `  Mixed-Adult-${suffix}@Example.COM  `,
+      phone: null,
+      locationId,
+      disciplineId,
+      sessionDate: null,
+      sessionCourseName: null,
+    });
+    expect(adult.outcome).toBe("created");
+    if (adult.outcome !== "created") throw new Error("expected created");
+    const adultStudent = await prisma.student.findUnique({
+      where: { id: adult.studentId },
+    });
+    expect(adultStudent?.email).toBe(
+      `mixed-adult-${suffix}@example.com`.toLowerCase(),
+    );
+
+    const child = await createTrialBooking({
+      bookingFor: "child",
+      firstName: "Mixed",
+      lastName: `Guardian${suffix}`,
+      guardianName: `Guardian ${suffix}`,
+      guardianRelationship: "Mother",
+      email: `  Mixed-Guardian-${suffix}@Example.COM  `,
+      phone: null,
+      locationId,
+      disciplineId,
+      sessionDate: null,
+      sessionCourseName: null,
+    });
+    expect(child.outcome).toBe("created");
+    if (child.outcome !== "created") throw new Error("expected created");
+    const childStudent = await prisma.student.findUnique({
+      where: { id: child.studentId },
+    });
+    expect(childStudent?.guardianEmail).toBe(
+      `mixed-guardian-${suffix}@example.com`,
+    );
+    expect(childStudent?.email).toBeNull();
+
+    await prisma.student.deleteMany({
+      where: { id: { in: [adult.studentId, child.studentId] } },
+    });
+  });
+
   it("lets one guardian book several children with the same email", async () => {
     const guardianEmail = `parent-${suffix}@example.com`;
     const first = await createTrialBooking({

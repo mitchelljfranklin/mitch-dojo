@@ -285,25 +285,28 @@ export async function createTrialBooking(
   input: BookingInput,
 ): Promise<BookingResult> {
   const isChild = input.bookingFor === "child";
+  const normalizedEmail = input.email?.trim().toLowerCase() || null;
   // Duplicate guard. Adult bookings match on the entered email (Student.email
   // is unique). Child bookings carry the GUARDIAN's email — that must never
   // block a sibling (a parent with two kids reuses one address), so the
   // guard matches the child's identity instead: same name booked twice with
   // the same guardian email is a rebooking of the same child.
   const existing = isChild
-    ? input.email
+    ? normalizedEmail
       ? await prisma.student.findFirst({
           where: {
             firstName: { equals: input.firstName.trim(), mode: "insensitive" },
             lastName: { equals: input.lastName.trim(), mode: "insensitive" },
-            guardianEmail: { equals: input.email, mode: "insensitive" },
+            guardianEmail: { equals: normalizedEmail, mode: "insensitive" },
           },
           select: { id: true },
         })
       : null
-    : input.email
+    : normalizedEmail
       ? await prisma.student.findFirst({
-          where: { email: { equals: input.email, mode: "insensitive" } },
+          where: {
+            email: { equals: normalizedEmail, mode: "insensitive" },
+          },
           select: { id: true },
         })
       : null;
@@ -343,13 +346,13 @@ export async function createTrialBooking(
     // guardian's address onto every child would block a second sibling
     // booking. Reminders and portal links fall back to the guardian, so the
     // family stays reachable either way.
-    email: isChild ? null : input.email?.trim() || null,
+    email: isChild ? null : normalizedEmail,
     phone: isChild ? null : input.phone?.trim() || null,
     guardianName: isChild ? input.guardianName?.trim() || null : null,
     guardianRelationship: isChild
       ? input.guardianRelationship?.trim() || null
       : null,
-    guardianEmail: isChild ? input.email?.trim() || null : null,
+    guardianEmail: isChild ? normalizedEmail : null,
     guardianPhone: isChild ? input.phone?.trim() || null : null,
     country: defaultCountry || null,
     status: "TRIAL" as const,
