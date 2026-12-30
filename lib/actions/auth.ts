@@ -1,5 +1,6 @@
 "use server";
 
+import { headers } from "next/headers";
 import { signOut } from "@/lib/auth";
 import { getTranslations } from "next-intl/server";
 import {
@@ -12,6 +13,7 @@ import {
 import { sendEmail } from "@/lib/email/mailer";
 import { env } from "@/lib/env";
 import { logAudit, AUDIT_ACTIONS } from "@/lib/db/audit";
+import { getClientIp } from "@/lib/client-ip";
 import { rateLimit } from "@/lib/rate-limit";
 import { forgotPasswordSchema, resetPasswordSchema } from "@/lib/schemas/auth";
 import { getOperationsSettings, getOrganizationSettings } from "@/lib/settings";
@@ -41,7 +43,8 @@ export async function sendResetEmailAction(
   const { email } = parsed.data;
 
   const { passwordResetPerMin } = await getOperationsSettings();
-  if (!rateLimit("resetPassword", email.toLowerCase(), passwordResetPerMin)) {
+  const clientIp = getClientIp(await headers());
+  if (!rateLimit("resetPassword", clientIp, passwordResetPerMin)) {
     return {
       ok: true,
       message: translate("rateLimited"),
