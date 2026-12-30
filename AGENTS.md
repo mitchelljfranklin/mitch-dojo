@@ -222,7 +222,9 @@ proxy.ts             # Next.js 16 proxy (CSP nonce + security headers; policy in
 - **Container boot = migrate → seed once → serve** (`scripts/docker-entrypoint.sh`;
   the seed marker is `/app/.storage/.seeded` or `SEED_MARKER_PATH`, `SKIP_SEED=true`
   skips it; a migration or seed failure aborts startup instead of serving). The
-  PGlite path runs `migrate-pglite.mjs` instead of `prisma migrate deploy`.
+  PGlite path runs `migrate-pglite.mjs`; server mode calls the local
+  `node_modules/.bin/prisma` CLI because the runtime image removes global
+  npm/npx/corepack. The Docker base stage applies Debian security updates.
 - **Release flow:** CI (`.github/workflows/ci.yml`) runs on pushes/PRs to
   `master`. Pushing a `v*` tag publishes the GHCR image
   (`docker-publish.yml`) with `BUILD_COMMIT=${{ github.sha }}` so the image's

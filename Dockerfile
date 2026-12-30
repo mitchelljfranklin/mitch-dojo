@@ -40,7 +40,9 @@ COPY --from=build /app/lib ./lib
 COPY --from=build /app/scripts ./scripts
 COPY --from=deps /app/node_modules ./node_modules
 COPY --from=deps /app/package.json ./package.json
-RUN npm prune --production --legacy-peer-deps
+RUN npm prune --production --legacy-peer-deps \
+  && rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \
+  && rm -f /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack
 # /app/.data/backups must exist in the image (owned by node) so the named
 # volume mounted there inherits usable ownership on first run. Pre-migration
 # database backups land in this volume (see migrate-pglite.mjs).

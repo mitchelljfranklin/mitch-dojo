@@ -14,6 +14,7 @@ fail() {
 DATABASE_PROVIDER="${DATABASE_PROVIDER:-postgres}"
 SKIP_SEED="${SKIP_SEED:-false}"
 SEED_MARKER_PATH="${SEED_MARKER_PATH:-/app/.storage/.seeded}"
+PRISMA_CLI="./node_modules/.bin/prisma"
 
 echo "Entrypoint: starting (DATABASE_PROVIDER=${DATABASE_PROVIDER})..."
 
@@ -25,7 +26,7 @@ if [ "${DATABASE_PROVIDER}" = "pglite" ]; then
   node scripts/migrate-pglite.mjs || fail "embedded migration failed"
 else
   echo "Entrypoint: applying prisma migrations..."
-  npx prisma migrate deploy || fail "prisma migrate deploy failed"
+  "${PRISMA_CLI}" migrate deploy || fail "prisma migrate deploy failed"
 fi
 
 # --- seed (once, marker-file guarded) ---
@@ -35,7 +36,7 @@ elif [ -f "${SEED_MARKER_PATH}" ]; then
   echo "Entrypoint: seed already applied."
 else
   echo "Entrypoint: seeding default settings and system roles..."
-  if npx prisma db seed; then
+  if "${PRISMA_CLI}" db seed; then
     touch "${SEED_MARKER_PATH}" || fail "could not write the seed marker at ${SEED_MARKER_PATH}"
     echo "Entrypoint: seed complete."
   else

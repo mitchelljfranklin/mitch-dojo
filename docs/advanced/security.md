@@ -63,7 +63,7 @@ Server actions re-check posted record IDs before writing and turn stale or forei
 - Where an advisory is patched upstream but the direct dependency has not yet widened its version range, `package.json` carries a narrow `overrides` entry instead of a fork. Each override names a patched release, is scoped to the relying package where possible (`vitepress.vite`, `prisma.mysql2`), and is removed once the parent dependency ships the fix. Overrides are reviewed on every dependency pass; the current set is `effect`, `postcss-selector-parser`, `prisma.mysql2`, and VitePress's `vite`.
 - Dependabot tracks npm packages, GitHub Actions, and Docker base images.
 - Dependabot alerts, security updates, secret scanning, push protection, CodeQL, and private vulnerability reporting are enabled on the public repository.
-- The Docker image is built from the pinned Node.js release and the committed lockfile; stable releases are tagged.
+- The Docker image is built from the pinned Node.js release and the committed lockfile, applies Debian security updates during the build, and removes the global npm/npx/corepack tooling from the runtime image (container migrations and seeding run through the local pinned Prisma CLI). Stable releases are tagged.
 - See the repository [Security Policy](https://github.com/mitchelljfranklin/mitch-dojo/blob/master/SECURITY.md) for supported versions and disclosure guidance.
 
 ## Reporting

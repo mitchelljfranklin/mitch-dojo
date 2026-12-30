@@ -51,16 +51,18 @@ function makeAppRoot(): {
   const root = mkdtempSync(join(tmpdir(), "docker-entrypoint-"));
   workDirs.push(root);
   const binDir = join(root, "bin");
+  const prismaBinDir = join(root, "node_modules", ".bin");
   const storageDir = join(root, ".storage");
   mkdirSync(binDir, { recursive: true });
+  mkdirSync(prismaBinDir, { recursive: true });
   mkdirSync(storageDir, { recursive: true });
   writeFileSync(
-    join(binDir, "npx"),
+    join(prismaBinDir, "prisma"),
     [
       "#!/bin/sh",
       'case "$*" in',
-      '  "prisma migrate deploy") exit 0 ;;',
-      '  "prisma db seed")',
+      '  "migrate deploy") exit 0 ;;',
+      '  "db seed")',
       '    if [ "${FAKE_SEED_FAIL:-0}" = "1" ]; then',
       '      echo "simulated seed failure" >&2',
       "      exit 1",
@@ -68,8 +70,18 @@ function makeAppRoot(): {
       "    exit 0",
       "    ;;",
       "esac",
-      'echo "unexpected npx invocation: $*" >&2',
+      'echo "unexpected prisma invocation: $*" >&2',
       "exit 2",
+      "",
+    ].join("\n"),
+    { encoding: "utf8", mode: 0o755 },
+  );
+  writeFileSync(
+    join(binDir, "npx"),
+    [
+      "#!/bin/sh",
+      'echo "npx must not be called in the runtime image" >&2',
+      "exit 1",
       "",
     ].join("\n"),
     { encoding: "utf8", mode: 0o755 },

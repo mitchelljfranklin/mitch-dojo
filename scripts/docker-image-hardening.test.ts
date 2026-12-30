@@ -31,4 +31,30 @@ describe("Docker image hardening", () => {
     expect(installIndex).toBeGreaterThan(upgradeIndex);
     expect(base).toContain("rm -rf /var/lib/apt/lists/*");
   });
+
+  it("removes the bundled npm tooling from the runtime image", () => {
+    const runner = stage("runner");
+    const pruneIndex = runner.indexOf(
+      "npm prune --production --legacy-peer-deps",
+    );
+    const removeIndex = runner.indexOf(
+      "rm -rf /usr/local/lib/node_modules/npm",
+    );
+    expect(pruneIndex).toBeGreaterThan(-1);
+    expect(removeIndex).toBeGreaterThan(pruneIndex);
+    expect(runner).toContain("/usr/local/lib/node_modules/corepack");
+    expect(runner).toContain("rm -f /usr/local/bin/npm /usr/local/bin/npx");
+    expect(runner).toContain("/usr/local/bin/corepack");
+  });
+
+  it("runs container migrations and seeding through the local Prisma CLI", () => {
+    const entrypoint = readFileSync(
+      resolve(ROOT, "scripts/docker-entrypoint.sh"),
+      "utf8",
+    );
+    expect(entrypoint).toContain('PRISMA_CLI="./node_modules/.bin/prisma"');
+    expect(entrypoint).toContain('"${PRISMA_CLI}" migrate deploy');
+    expect(entrypoint).toContain('"${PRISMA_CLI}" db seed');
+    expect(entrypoint).not.toMatch(/\bnpx\b/);
+  });
 });
