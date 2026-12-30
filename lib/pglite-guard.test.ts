@@ -11,12 +11,17 @@ async function importGuard(healthUrl: string) {
   return import("../scripts/pglite-guard.mjs");
 }
 
-function listenOnRandomPort(): Promise<ServerHandle> {
+function listenOnRandomPort(
+  handler: (
+    request: http.IncomingMessage,
+    response: http.ServerResponse,
+  ) => void = (_request, response) => {
+    response.writeHead(200, { "Content-Type": "application/json" });
+    response.end('{"status":"ok"}');
+  },
+): Promise<ServerHandle> {
   return new Promise((resolve) => {
-    const server = http.createServer((_request, response) => {
-      response.writeHead(200, { "Content-Type": "application/json" });
-      response.end('{"status":"ok"}');
-    });
+    const server = http.createServer(handler);
     server.listen(0, "127.0.0.1", () => {
       const address = server.address();
       const port = typeof address === "object" && address ? address.port : 0;
@@ -26,6 +31,7 @@ function listenOnRandomPort(): Promise<ServerHandle> {
 }
 
 function closeServer(handle: ServerHandle): Promise<void> {
+  handle.server.closeAllConnections();
   return new Promise((resolve) => {
     handle.server.close(() => resolve());
   });
@@ -57,8 +63,22 @@ describe("pglite guard", () => {
     await expect(guard.isPortInUse()).resolves.toBe(false);
   });
 
-  it("treats an unreachable URL as a free port", async () => {
+  it("stays conservative on fetch errors that are not connection refusals", async () => {
+    // Port 1 is rejected by fetch before connecting; we cannot prove the port
+    // is free, so the guard treats it as occupied instead of risking the data.
     const guard = await importGuard("http://127.0.0.1:1/api/health");
-    await expect(guard.isPortInUse()).resolves.toBe(false);
+    await expect(guard.isPortInUse()).resolves.toBe(true);
+  });
+
+  it("treats a request timeout as occupied instead of free", async () => {
+    const hanging = await listenOnRandomPort(() => {
+      // Never respond so the probe times out.
+    });
+    try {
+      const guard = await importGuard(hanging.url);
+      await expect(guard.isPortInUse()).resolves.toBe(true);
+    } finally {
+      await closeServer(hanging);
+    }
   });
 });

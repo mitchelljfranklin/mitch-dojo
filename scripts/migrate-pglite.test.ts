@@ -7,15 +7,36 @@ import {
   rmSync,
   writeFileSync,
 } from "node:fs";
+import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { afterAll, describe, expect, it, vi } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 vi.setConfig({ testTimeout: 180_000 });
 
 const ROOT = resolve(import.meta.dirname, "..");
 const MIGRATE_SCRIPT = join(ROOT, "scripts", "migrate-pglite.mjs");
 const workDirs: string[] = [];
+let guardHealthUrl = "";
+
+function getClosedPortUrl(): Promise<string> {
+  return new Promise((resolvePort, reject) => {
+    const server = createServer();
+    server.once("error", reject);
+    server.listen(0, "127.0.0.1", () => {
+      const address = server.address();
+      const port = typeof address === "object" && address ? address.port : 0;
+      server.close((error) => {
+        if (error) reject(error);
+        else resolvePort(`http://127.0.0.1:${port}/api/health`);
+      });
+    });
+  });
+}
+
+beforeAll(async () => {
+  guardHealthUrl = await getClosedPortUrl();
+});
 
 afterAll(() => {
   for (const dir of workDirs) {
@@ -47,7 +68,7 @@ function runMigrate(env: Record<string, string>) {
     env: {
       ...process.env,
       DATABASE_PROVIDER: "pglite",
-      PGLITE_GUARD_HEALTH_URL: "http://127.0.0.1:1/api/health",
+      PGLITE_GUARD_HEALTH_URL: guardHealthUrl,
       ...env,
     },
   });

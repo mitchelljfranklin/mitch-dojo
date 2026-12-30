@@ -15,6 +15,16 @@ const HEALTH_URL =
   process.env.PGLITE_GUARD_HEALTH_URL ?? "http://localhost:3000/api/health";
 const PROBE_TIMEOUT_MS = 1_500;
 
+function isConnectionRefused(error) {
+  if (!error || typeof error !== "object") return false;
+  if (Array.isArray(error.errors) && error.errors.length > 0) {
+    return error.errors.every(isConnectionRefused);
+  }
+  if (error.code === "ECONNREFUSED") return true;
+  if (error.cause) return isConnectionRefused(error.cause);
+  return false;
+}
+
 export async function isPortInUse() {
   try {
     const response = await fetch(HEALTH_URL, {
@@ -24,9 +34,11 @@ export async function isPortInUse() {
     // is occupied and something could be holding the data directory.
     void response;
     return true;
-  } catch {
-    // Connection refused / timeout → nothing listening on the port.
-    return false;
+  } catch (error) {
+    // Only a definite connection-refused (every address tried refused) proves
+    // nothing is listening. Timeouts and any other failure stay conservative:
+    // refusing to open the single-process data directory is always safe.
+    return !isConnectionRefused(error);
   }
 }
 
