@@ -124,63 +124,71 @@ export async function runScheduledJobs(
   // Every storage writer must be reflected here (AGENTS.md storage-writer
   // rule): brand logos (primary + dark variant), student photos, student
   // attachments, trainer-verification documents, and learning images.
-  const [
-    storedFiles,
-    appearance,
-    darkAppearance,
-    students,
-    attachments,
-    trainerVerifications,
-    learningAssets,
-  ] = await Promise.all([
-    storage.list(),
-    prisma.appSetting.findUnique({ where: { key: "appearance.logoKey" } }),
-    prisma.appSetting.findUnique({
-      where: { key: "appearance.logoDarkKey" },
-    }),
-    prisma.student.findMany({ select: { photoKey: true } }),
-    prisma.attachment.findMany({ select: { storageKey: true } }),
-    prisma.trainerVerification.findMany({ select: { documentKey: true } }),
-    prisma.learningAsset.findMany({ select: { storageKey: true } }),
-  ]);
-  const referencedKeys = new Set<string>();
-  const logoKey = appearance?.value;
-  if (typeof logoKey === "string" && logoKey.length > 0) {
-    referencedKeys.add(logoKey);
-  }
-  const logoDarkKey = darkAppearance?.value;
-  if (typeof logoDarkKey === "string" && logoDarkKey.length > 0) {
-    referencedKeys.add(logoDarkKey);
-  }
-  for (const student of students) {
-    if (student.photoKey) referencedKeys.add(student.photoKey);
-  }
-  for (const attachment of attachments) {
-    referencedKeys.add(attachment.storageKey);
-  }
-  for (const verification of trainerVerifications) {
-    if (verification.documentKey) referencedKeys.add(verification.documentKey);
-  }
-  for (const asset of learningAssets) {
-    referencedKeys.add(asset.storageKey);
-  }
-  const orphanKeys = findOrphanFileKeys({ storedFiles, referencedKeys, now });
-  const deletedFileKeys: string[] = [];
-  for (const key of orphanKeys) {
-    try {
-      await storage.delete(key);
-      deletedFileKeys.push(key);
-    } catch {
-      // Best-effort; will be retried on the next run.
+  try {
+    const [
+      storedFiles,
+      appearance,
+      darkAppearance,
+      students,
+      attachments,
+      trainerVerifications,
+      learningAssets,
+    ] = await Promise.all([
+      storage.list(),
+      prisma.appSetting.findUnique({ where: { key: "appearance.logoKey" } }),
+      prisma.appSetting.findUnique({
+        where: { key: "appearance.logoDarkKey" },
+      }),
+      prisma.student.findMany({ select: { photoKey: true } }),
+      prisma.attachment.findMany({ select: { storageKey: true } }),
+      prisma.trainerVerification.findMany({ select: { documentKey: true } }),
+      prisma.learningAsset.findMany({ select: { storageKey: true } }),
+    ]);
+    const referencedKeys = new Set<string>();
+    const logoKey = appearance?.value;
+    if (typeof logoKey === "string" && logoKey.length > 0) {
+      referencedKeys.add(logoKey);
     }
-  }
-  if (deletedFileKeys.length > 0) {
-    result.prunedFiles = deletedFileKeys.length;
-    result.prunedFileKeys = deletedFileKeys;
-    // Attributability: log every removal with its key so incidents can be
-    // reconstructed from server logs alone.
-    console.log(
-      `[cron] orphan sweep removed ${deletedFileKeys.length} file(s): ${deletedFileKeys.join(", ")}`,
+    const logoDarkKey = darkAppearance?.value;
+    if (typeof logoDarkKey === "string" && logoDarkKey.length > 0) {
+      referencedKeys.add(logoDarkKey);
+    }
+    for (const student of students) {
+      if (student.photoKey) referencedKeys.add(student.photoKey);
+    }
+    for (const attachment of attachments) {
+      referencedKeys.add(attachment.storageKey);
+    }
+    for (const verification of trainerVerifications) {
+      if (verification.documentKey)
+        referencedKeys.add(verification.documentKey);
+    }
+    for (const asset of learningAssets) {
+      referencedKeys.add(asset.storageKey);
+    }
+    const orphanKeys = findOrphanFileKeys({ storedFiles, referencedKeys, now });
+    const deletedFileKeys: string[] = [];
+    for (const key of orphanKeys) {
+      try {
+        await storage.delete(key);
+        deletedFileKeys.push(key);
+      } catch {
+        // Best-effort; will be retried on the next run.
+      }
+    }
+    if (deletedFileKeys.length > 0) {
+      result.prunedFiles = deletedFileKeys.length;
+      result.prunedFileKeys = deletedFileKeys;
+      // Attributability: log every removal with its key so incidents can be
+      // reconstructed from server logs alone.
+      console.log(
+        `[cron] orphan sweep removed ${deletedFileKeys.length} file(s): ${deletedFileKeys.join(", ")}`,
+      );
+    }
+  } catch (error: unknown) {
+    console.error(
+      "[cron] orphan file sweep failed; continuing scheduled jobs:",
+      error instanceof Error ? error.message : String(error),
     );
   }
 
