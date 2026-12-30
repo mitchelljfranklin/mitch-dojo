@@ -792,7 +792,8 @@
       "tooLarge": "Le fichier est trop volumineux (max. {mb} Mo).",
       "badType": "Type de fichier .{ext} n'est pas autorisé.",
       "mismatch": "Le contenu du fichier ne correspond pas à son extension.",
-      "added": "Pièce jointe ajoutée."
+      "added": "Pièce jointe ajoutée.",
+      "missingStudent": "Étudiant introuvable."
     },
     "households": {
       "metaTitle": "Foyers",

@@ -63,7 +63,7 @@ export function StudentAttachments({
               >
                 <div className="flex min-w-0 flex-col">
                   <a
-                    href={`/api/attachments/${attachment.id}`}
+                    href={`/api/attachments/${attachment.id}?studentId=${encodeURIComponent(studentId)}`}
                     className="focus-visible:ring-ring/50 inline-flex items-center gap-1.5 truncate text-sm hover:underline focus-visible:ring-2 focus-visible:outline-none"
                   >
                     <Paperclip

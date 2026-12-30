@@ -12,7 +12,7 @@ Each student has:
 - **Status** — `TRIAL` → `ACTIVE` → `INACTIVE` / `ALUMNI`
 - **Disciplines** — at least one (e.g. Karate, Jujitsu); progression tables only show discipline-assigned students
 - **Locations** — one or more, with exactly one **primary (home) dojo** used for reporting and eligibility
-- **Attachments** — documents (PDF, images, Word, Excel by default; limits in [Storage](../configuration/storage))
+- **Attachments** — documents (PDF, images, Word, Excel by default; limits in [Storage](../configuration/storage)). Attachment download and removal are scoped to the owning student record; adding one to a missing student is rejected.
 
 ## The list view
 

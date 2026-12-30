@@ -792,7 +792,8 @@
       "tooLarge": "Datei ist zu groß (max {mb} MB).",
       "badType": "Dateityp.{ext} ist nicht erlaubt.",
       "mismatch": "Der Dateiinhalt stimmt nicht mit seiner Erweiterung überein.",
-      "added": "Anhang hinzugefügt."
+      "added": "Anhang hinzugefügt.",
+      "missingStudent": "Schüler nicht gefunden."
     },
     "households": {
       "metaTitle": "Haushalte",

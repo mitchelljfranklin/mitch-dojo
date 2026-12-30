@@ -372,6 +372,13 @@ export async function addAttachmentAction(
   await requirePermission(PERMISSIONS.STUDENTS_EDIT);
   const translate = await getTranslations("Students.attachments");
   const studentId = getField(formData, "studentId");
+  const student = await prisma.student.findUnique({
+    where: { id: studentId },
+    select: { id: true },
+  });
+  if (!student) {
+    return { ok: false, message: translate("missingStudent") };
+  }
 
   const file = formData.get("file");
   if (!(file instanceof File) || file.size === 0) {
@@ -437,12 +444,23 @@ export async function deleteAttachmentAction(formData: FormData) {
   const attachmentId = getField(formData, "attachmentId");
   const studentId = getField(formData, "studentId");
 
-  const attachment = await prisma.attachment.findUnique({
-    where: { id: attachmentId },
+  const attachment = await prisma.attachment.findFirst({
+    where: {
+      id: attachmentId,
+      entityType: "Student",
+      entityId: studentId,
+    },
   });
   if (!attachment) return;
 
-  await prisma.attachment.delete({ where: { id: attachmentId } });
+  const deleted = await prisma.attachment.deleteMany({
+    where: {
+      id: attachmentId,
+      entityType: "Student",
+      entityId: studentId,
+    },
+  });
+  if (deleted.count === 0) return;
   await storage.delete(attachment.storageKey).catch(() => undefined);
 
   const user = await getCurrentUser();

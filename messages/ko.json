@@ -792,7 +792,8 @@
       "tooLarge": "파일이 너무 큽니다(최대 {mb} MB).",
       "badType": "파일 형식.{ext} 허용되지 않습니다.",
       "mismatch": "파일 내용이 확장자와 일치하지 않습니다.",
-      "added": "첨부파일이 추가되었습니다."
+      "added": "첨부파일이 추가되었습니다.",
+      "missingStudent": "학생을 찾을 수 없습니다."
     },
     "households": {
       "metaTitle": "가구",

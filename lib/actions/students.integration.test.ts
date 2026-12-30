@@ -33,6 +33,7 @@ const {
   bulkEnrollAction,
   bulkSetStatusAction,
   createStudentAction,
+  deleteAttachmentAction,
   updateStudentAction,
 } = await import("@/lib/actions/students");
 
@@ -144,6 +145,52 @@ afterAll(async () => {
     .deleteMany({ where: { id: actorRoleId } })
     .catch(() => undefined);
   await prisma.$disconnect();
+});
+
+describe.skipIf(!hasTestDatabase)("attachment student scoping", () => {
+  it("refuses to delete an attachment through another student's record", async () => {
+    mocks.permissions = [PERMISSIONS.STUDENTS_EDIT];
+    const first = await prisma.student.create({
+      data: { firstName: "Attach", lastName: `One${suffix}` },
+    });
+    const second = await prisma.student.create({
+      data: { firstName: "Attach", lastName: `Two${suffix}` },
+    });
+    const attachment = await prisma.attachment.create({
+      data: {
+        entityType: "Student",
+        entityId: second.id,
+        fileName: "form.pdf",
+        storageKey: `scoped-attachment-${suffix}.pdf`,
+        mimeType: "application/pdf",
+        sizeBytes: 10,
+      },
+    });
+    try {
+      const wrongForm = new FormData();
+      wrongForm.append("attachmentId", attachment.id);
+      wrongForm.append("studentId", first.id);
+      await deleteAttachmentAction(wrongForm);
+      expect(
+        await prisma.attachment.findUnique({ where: { id: attachment.id } }),
+      ).not.toBeNull();
+
+      const rightForm = new FormData();
+      rightForm.append("attachmentId", attachment.id);
+      rightForm.append("studentId", second.id);
+      await deleteAttachmentAction(rightForm);
+      expect(
+        await prisma.attachment.findUnique({ where: { id: attachment.id } }),
+      ).toBeNull();
+    } finally {
+      await prisma.attachment.deleteMany({
+        where: { id: attachment.id },
+      });
+      await prisma.student.deleteMany({
+        where: { id: { in: [first.id, second.id] } },
+      });
+    }
+  });
 });
 
 describe.skipIf(!hasTestDatabase)("student action medical-PHI gate", () => {

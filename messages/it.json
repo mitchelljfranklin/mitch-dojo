@@ -792,7 +792,8 @@
       "tooLarge": "Il file è troppo grande (max {mb} MB).",
       "badType": "Tipo di file.{ext} non è consentito.",
       "mismatch": "Il contenuto del file non corrisponde alla sua estensione.",
-      "added": "Allegato aggiunto."
+      "added": "Allegato aggiunto.",
+      "missingStudent": "Studente non trovato."
     },
     "households": {
       "metaTitle": "Nuclei familiari",

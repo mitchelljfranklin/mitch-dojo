@@ -12,7 +12,7 @@ const INLINE_SAFE_MIME_TYPES = [
 ];
 
 export async function GET(
-  _request: Request,
+  request: Request,
   { params }: { params: Promise<{ attachmentId: string }> },
 ) {
   const { attachmentId } = await params;
@@ -21,8 +21,16 @@ export async function GET(
 
   if (auth instanceof Response) return auth;
 
-  const attachment = await prisma.attachment.findUnique({
-    where: { id: attachmentId },
+  const studentId = new URL(request.url).searchParams.get("studentId")?.trim();
+  if (!studentId) {
+    return new Response("Attachment not found", { status: 404 });
+  }
+  const attachment = await prisma.attachment.findFirst({
+    where: {
+      id: attachmentId,
+      entityType: "Student",
+      entityId: studentId,
+    },
   });
   if (!attachment) {
     return new Response("Attachment not found", { status: 404 });

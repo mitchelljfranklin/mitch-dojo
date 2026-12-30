@@ -792,7 +792,8 @@
       "tooLarge": "文件太大（最大 {mb} MB）。",
       "badType": "文件类型。{ext} 是不允许的。",
       "mismatch": "文件内容与其扩展名不匹配。",
-      "added": "已添加附件。"
+      "added": "已添加附件。",
+      "missingStudent": "未找到该学生。"
     },
     "households": {
       "metaTitle": "家庭",

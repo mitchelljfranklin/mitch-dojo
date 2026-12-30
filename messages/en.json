@@ -792,7 +792,8 @@
       "tooLarge": "File is too large (max {mb} MB).",
       "badType": "File type .{ext} is not allowed.",
       "mismatch": "File content does not match its extension.",
-      "added": "Attachment added."
+      "added": "Attachment added.",
+      "missingStudent": "Student not found."
     },
     "households": {
       "metaTitle": "Households",

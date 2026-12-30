@@ -792,7 +792,8 @@
       "tooLarge": "ファイルが大きすぎます（最大 {mb} MB）。",
       "badType": "ファイルの種類。{ext} は許可されていません。",
       "mismatch": "ファイルの内容が拡張子と一致しません。",
-      "added": "添付ファイルを追加しました。"
+      "added": "添付ファイルを追加しました。",
+      "missingStudent": "生徒が見つかりません。"
     },
     "households": {
       "metaTitle": "世帯",

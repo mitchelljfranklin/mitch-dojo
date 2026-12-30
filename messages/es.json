@@ -792,7 +792,8 @@
       "tooLarge": "El archivo es demasiado grande (máx. {mb} MB).",
       "badType": "El tipo de archivo .{ext} no está permitido.",
       "mismatch": "El contenido del archivo no coincide con su extensión.",
-      "added": "Archivo adjunto añadido."
+      "added": "Archivo adjunto añadido.",
+      "missingStudent": "No se encontró el estudiante."
     },
     "households": {
       "metaTitle": "Hogares",
