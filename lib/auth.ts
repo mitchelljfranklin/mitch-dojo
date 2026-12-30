@@ -1,4 +1,4 @@
-import NextAuth from "next-auth";
+import NextAuth, { CredentialsSignin } from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import MicrosoftEntraID from "next-auth/providers/microsoft-entra-id";
 import Google from "next-auth/providers/google";
@@ -33,8 +33,13 @@ import {
   isSsoOnlyActive,
   shouldAllowLocalCredentials,
 } from "@/lib/break-glass";
+import { LOGIN_RATE_LIMITED_CODE } from "@/lib/auth-login-errors";
 import { isCurrentSessionVersion, sessionMaxAgeSeconds } from "@/lib/session";
 import { mapSsoProfileClaims, type SsoProfileClaims } from "@/lib/sso-profile";
+
+class LoginRateLimitedSignin extends CredentialsSignin {
+  code = LOGIN_RATE_LIMITED_CODE;
+}
 
 export async function getRolePermissions(
   roleId: string,
@@ -133,7 +138,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth(async () => {
           // bucket ("login") — two namespaces would double the budget.
           const { loginRateLimitPerMin } = await getOperationsSettings();
           if (!rateLimit("login", clientIp, loginRateLimitPerMin)) {
-            return null;
+            throw new LoginRateLimitedSignin();
           }
 
           const parsed = credentialsSchema.safeParse(rawCredentials);

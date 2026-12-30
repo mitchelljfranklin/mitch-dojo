@@ -1,13 +1,11 @@
 "use server";
 
-import { headers } from "next/headers";
 import { AuthError } from "next-auth";
 import { getTranslations } from "next-intl/server";
 
 import { signIn } from "@/lib/auth";
-import { getClientIp } from "@/lib/client-ip";
-import { rateLimit } from "@/lib/rate-limit";
-import { getOperationsSettings, getSsoSettings } from "@/lib/settings";
+import { LOGIN_RATE_LIMITED_CODE } from "@/lib/auth-login-errors";
+import { getSsoSettings } from "@/lib/settings";
 import {
   isEntraIdConfigured,
   isGoogleConfigured,
@@ -20,18 +18,11 @@ export async function authenticate(
   previousState: LoginState,
   formData: FormData,
 ): Promise<LoginState> {
-  const headersList = await headers();
-  const ip = getClientIp(headersList);
-
-  const settings = await getOperationsSettings();
-  const rateLimitPerMin = settings.loginRateLimitPerMin ?? 10;
   const translate = await getTranslations("Auth.login");
 
-  if (!rateLimit("login", ip, rateLimitPerMin)) {
-    return { error: translate("tooMany") };
-  }
-
   try {
+    // The credentials authorize callback owns the login rate-limit check so
+    // this form action and direct Auth.js callback posts share one budget.
     await signIn("credentials", {
       email: formData.get("email"),
       password: formData.get("password"),
@@ -40,7 +31,16 @@ export async function authenticate(
     return undefined;
   } catch (error) {
     if (error instanceof AuthError) {
-      return { error: translate("invalid") };
+      const code =
+        "code" in error && typeof error.code === "string"
+          ? error.code
+          : undefined;
+      return {
+        error:
+          code === LOGIN_RATE_LIMITED_CODE
+            ? translate("tooMany")
+            : translate("invalid"),
+      };
     }
     throw error;
   }
