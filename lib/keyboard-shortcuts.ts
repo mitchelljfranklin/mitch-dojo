@@ -29,6 +29,29 @@ export function isShortcutBlocked(state: ShortcutTargetState): boolean {
   return false;
 }
 
+export function isSidebarToggleBlocked(
+  state: Pick<
+    ShortcutTargetState,
+    | "editableTarget"
+    | "richTextTarget"
+    | "dialogOpen"
+    | "altKey"
+    | "shiftKey"
+    | "repeat"
+    | "isComposing"
+  >,
+): boolean {
+  return (
+    state.editableTarget ||
+    state.richTextTarget ||
+    state.dialogOpen ||
+    state.altKey ||
+    state.shiftKey ||
+    state.repeat ||
+    state.isComposing
+  );
+}
+
 export function isRichTextTarget(target: EventTarget | null): boolean {
   if (typeof document !== "undefined" && document.designMode === "on") {
     return true;

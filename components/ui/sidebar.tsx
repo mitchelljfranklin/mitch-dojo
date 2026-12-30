@@ -9,6 +9,12 @@ import { Slot } from "radix-ui";
 
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useSheetTriggerFocus } from "@/hooks/use-action-sheet";
+import {
+  hasOpenModal,
+  isEditableEventTarget,
+  isRichTextTarget,
+  isSidebarToggleBlocked,
+} from "@/lib/keyboard-shortcuts";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -117,12 +123,24 @@ function SidebarProvider({
   React.useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (
-        event.key === SIDEBAR_KEYBOARD_SHORTCUT &&
-        (event.metaKey || event.ctrlKey)
+        event.defaultPrevented ||
+        event.key.toLowerCase() !== SIDEBAR_KEYBOARD_SHORTCUT ||
+        !(event.metaKey || event.ctrlKey)
       ) {
-        event.preventDefault();
-        toggleSidebar();
+        return;
       }
+      const blocked = isSidebarToggleBlocked({
+        editableTarget: isEditableEventTarget(event.target),
+        richTextTarget: isRichTextTarget(event.target),
+        dialogOpen: hasOpenModal(),
+        altKey: event.altKey,
+        shiftKey: event.shiftKey,
+        repeat: event.repeat,
+        isComposing: event.isComposing,
+      });
+      if (blocked) return;
+      event.preventDefault();
+      toggleSidebar();
     };
 
     window.addEventListener("keydown", handleKeyDown);

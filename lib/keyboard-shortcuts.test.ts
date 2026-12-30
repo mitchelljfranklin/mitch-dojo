@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 
-import { isShortcutBlocked } from "@/lib/keyboard-shortcuts";
+import {
+  isShortcutBlocked,
+  isSidebarToggleBlocked,
+} from "@/lib/keyboard-shortcuts";
 
 function base(
   overrides: Partial<Parameters<typeof isShortcutBlocked>[0]> = {},
@@ -39,5 +42,22 @@ describe("isShortcutBlocked", () => {
     expect(isShortcutBlocked(base({ shiftKey: true }))).toBe(true);
     expect(isShortcutBlocked(base({ repeat: true }))).toBe(true);
     expect(isShortcutBlocked(base({ isComposing: true }))).toBe(true);
+  });
+});
+
+describe("isSidebarToggleBlocked", () => {
+  it("allows Ctrl/Cmd+B on a plain page", () => {
+    expect(isSidebarToggleBlocked(base({ ctrlKey: true }))).toBe(false);
+    expect(isSidebarToggleBlocked(base({ metaKey: true }))).toBe(false);
+  });
+
+  it("blocks Ctrl/Cmd+B in editors, modals, and with other modifiers", () => {
+    expect(isSidebarToggleBlocked(base({ editableTarget: true }))).toBe(true);
+    expect(isSidebarToggleBlocked(base({ richTextTarget: true }))).toBe(true);
+    expect(isSidebarToggleBlocked(base({ dialogOpen: true }))).toBe(true);
+    expect(isSidebarToggleBlocked(base({ altKey: true }))).toBe(true);
+    expect(isSidebarToggleBlocked(base({ shiftKey: true }))).toBe(true);
+    expect(isSidebarToggleBlocked(base({ repeat: true }))).toBe(true);
+    expect(isSidebarToggleBlocked(base({ isComposing: true }))).toBe(true);
   });
 });

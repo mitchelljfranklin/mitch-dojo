@@ -123,6 +123,34 @@ test.describe("global create menu, command palette and shortcuts", () => {
     await expect(page).toHaveURL(/\/dashboard$/);
   });
 
+  test("sidebar shortcut is ignored in editable and modal contexts", async ({
+    page,
+  }) => {
+    await signIn(page, E2E_ADMIN_EMAIL, E2E_ADMIN_PASSWORD);
+    const expandedSidebar = page.locator(
+      '[data-slot="sidebar"][data-state="expanded"]',
+    );
+
+    await page.goto("/students/new");
+    await page.getByLabel("First name").fill("Ada");
+    await expect(page.getByLabel("First name")).toBeFocused();
+    await page.keyboard.press("Control+b");
+    await expect(expandedSidebar).toHaveCount(1);
+
+    await page.goto("/dashboard");
+    await page.waitForLoadState("networkidle");
+    await page.keyboard.press("Control+k");
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await page.keyboard.press("Control+b");
+    await expect(expandedSidebar).toHaveCount(1);
+    await page.keyboard.press("Escape");
+
+    await page.keyboard.press("Control+b");
+    await expect(
+      page.locator('[data-slot="sidebar"][data-state="collapsed"]'),
+    ).toHaveCount(1);
+  });
+
   test("mobile sidebar closes after navigating", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await signIn(page, E2E_ADMIN_EMAIL, E2E_ADMIN_PASSWORD);
