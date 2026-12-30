@@ -382,6 +382,33 @@ export async function createUser(input: {
   });
 }
 
+export async function createInitialAdminGuarded(input: {
+  name: string;
+  email: string;
+  password: string;
+  roleId: string;
+}): Promise<User | null> {
+  const passwordHash = await bcrypt.hash(input.password, PASSWORD_SALT_ROUNDS);
+  return prisma.$transaction(async (tx) => {
+    // The Admin role row is a stable lock shared by concurrent first-run
+    // requests, serialising the zero-user check and admin creation.
+    await tx.$queryRaw`
+      SELECT "id" FROM "roles" WHERE "id" = ${input.roleId} FOR UPDATE
+    `;
+    if ((await tx.user.count()) > 0) {
+      return null;
+    }
+    return tx.user.create({
+      data: {
+        name: input.name,
+        email: input.email.toLowerCase(),
+        passwordHash,
+        roleId: input.roleId,
+      },
+    });
+  });
+}
+
 export type CreateUserGuardResult =
   | { ok: true; user: User }
   | { ok: false; reason: "role_not_found" | "forbidden" };

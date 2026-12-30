@@ -4,7 +4,7 @@ import { AuthError } from "next-auth";
 import { getTranslations } from "next-intl/server";
 
 import { signIn } from "@/lib/auth";
-import { countUsers, createUser } from "@/lib/db/users";
+import { countUsers, createInitialAdminGuarded } from "@/lib/db/users";
 import { ensureSystemRoles, getRoleByName } from "@/lib/db/roles";
 import { logSystemAudit, AUDIT_ACTIONS } from "@/lib/db/audit";
 import { SYSTEM_ROLE_NAMES } from "@/lib/permissions";
@@ -37,10 +37,11 @@ export async function createInitialAdmin(
     return { error: translate("roleError") };
   }
 
+  let created: Awaited<ReturnType<typeof createInitialAdminGuarded>>;
   try {
-    await createUser({ ...parsed.data, roleId: adminRole.id });
-    await logSystemAudit(AUDIT_ACTIONS.CREATE_USER, "User", undefined, {
-      bootstrap: true,
+    created = await createInitialAdminGuarded({
+      ...parsed.data,
+      roleId: adminRole.id,
     });
   } catch (error) {
     if (
@@ -51,6 +52,13 @@ export async function createInitialAdmin(
     }
     throw error;
   }
+  if (!created) {
+    return { error: translate("alreadyDone") };
+  }
+  await logSystemAudit(AUDIT_ACTIONS.CREATE_USER, "User", created.id, {
+    bootstrap: true,
+    email: created.email,
+  });
 
   try {
     await signIn("credentials", {
