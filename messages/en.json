@@ -2038,7 +2038,9 @@
           "voidBody": "This invoice is void and can no longer receive payments. It is kept for your records."
         },
         "details": "Details",
-        "enrollmentLabel": "Enrollment"
+        "enrollmentLabel": "Enrollment",
+        "paymentMissing": "That payment no longer exists.",
+        "paymentVoid": "This invoice is void — its payments cannot be deleted."
       },
       "record": {
         "title": "Record payment — #{number}",

@@ -31,6 +31,7 @@ import { sendManualPaymentReminder } from "@/lib/email/payment-reminder";
 import { rateLimit } from "@/lib/rate-limit";
 import { getMembershipsSettings } from "@/lib/settings";
 import { prisma } from "@/lib/prisma";
+import { parseIdParam } from "@/lib/query-params";
 import { getField, isValidIsoDateString } from "@/lib/utils";
 
 const PAUSE_REASON_MAX_LENGTH = 500;
@@ -658,8 +659,9 @@ export async function recordPaymentAction(
     return { error: translate("invalid") };
   }
 
+  let payment: Awaited<ReturnType<typeof recordPayment>>;
   try {
-    await recordPayment({
+    payment = await recordPayment({
       invoiceId,
       amountCents: parsed.data.amount,
       method: parsed.data.method,
@@ -684,31 +686,58 @@ export async function recordPaymentAction(
     throw error;
   }
 
-  await logAudit(user.id, AUDIT_ACTIONS.RECORD_PAYMENT, "Payment", invoiceId, {
-    amountCents: parsed.data.amount,
+  await logAudit(user.id, AUDIT_ACTIONS.RECORD_PAYMENT, "Payment", payment.id, {
+    invoiceId,
+    amountCents: payment.amountCents,
     method: parsed.data.method,
   });
   return { ok: true, message: translate("recordedPayment") };
 }
 
 export async function deletePaymentAction(formData: FormData) {
-  await requirePermission(PERMISSIONS.MEMBERSHIPS_EDIT);
+  const user = await requirePermission(PERMISSIONS.MEMBERSHIPS_EDIT);
+  const translate = await getTranslations("Memberships.invoices.detail");
   const paymentId = getField(formData, "paymentId");
-  const invoiceId = getField(formData, "invoiceId");
+  const postedInvoiceId = parseIdParam(getField(formData, "invoiceId"));
 
-  await deletePayment(paymentId);
-
-  const user = await getCurrentUser();
-  if (user) {
-    await logAudit(
-      user.id,
-      AUDIT_ACTIONS.DELETE_PAYMENT,
-      "Payment",
-      invoiceId,
-      { paymentId, invoiceId },
-    );
+  let deleted: Awaited<ReturnType<typeof deletePayment>>;
+  try {
+    deleted = await deletePayment(paymentId);
+  } catch (error: unknown) {
+    if (error instanceof Error) {
+      const errorKey = error.message.includes("Payment not found")
+        ? "paymentMissing"
+        : error.message.includes("void")
+          ? "paymentVoid"
+          : error.message.includes("Invoice not found")
+            ? "invoiceMissing"
+            : null;
+      if (errorKey) {
+        const message = encodeURIComponent(translate(errorKey));
+        redirect(
+          errorKey === "invoiceMissing" || !postedInvoiceId
+            ? `/memberships/invoices?invoiceError=${message}`
+            : `/memberships/invoices/${postedInvoiceId}?invoiceError=${message}`,
+        );
+      }
+    }
+    throw error;
   }
-  revalidatePath(`/memberships/invoices/${invoiceId}`);
+
+  await logAudit(
+    user.id,
+    AUDIT_ACTIONS.DELETE_PAYMENT,
+    "Payment",
+    deleted.paymentId,
+    {
+      invoiceId: deleted.invoiceId,
+      invoiceNumber: deleted.invoiceNumber,
+      amountCents: deleted.amountCents,
+      method: deleted.method,
+      label: `Invoice #${deleted.invoiceNumber} payment`,
+    },
+  );
+  revalidatePath(`/memberships/invoices/${deleted.invoiceId}`);
   revalidatePath("/memberships/invoices");
 }
 
@@ -1140,13 +1169,18 @@ export async function recordBulkPaymentsAction(
     recordedById: actor.id,
   });
 
-  for (const invoiceId of result.recordedInvoiceIds) {
+  for (const payment of result.recordedPayments) {
     await logAudit(
       actor.id,
       AUDIT_ACTIONS.RECORD_PAYMENT,
       "Payment",
-      invoiceId,
-      { method, bulk: true },
+      payment.paymentId,
+      {
+        invoiceId: payment.invoiceId,
+        amountCents: payment.amountCents,
+        method,
+        bulk: true,
+      },
     );
   }
 

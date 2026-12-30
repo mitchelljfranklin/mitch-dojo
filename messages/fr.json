@@ -2038,7 +2038,9 @@
           "voidBody": "Cette facture est nulle et ne peut plus recevoir de paiements. Il est conservé pour vos dossiers."
         },
         "details": "Détails",
-        "enrollmentLabel": "Inscription"
+        "enrollmentLabel": "Inscription",
+        "paymentMissing": "Ce paiement n'existe plus.",
+        "paymentVoid": "Cette facture est annulée — ses paiements ne peuvent pas être supprimés."
       },
       "record": {
         "title": "Enregistrer le paiement – #{number}",

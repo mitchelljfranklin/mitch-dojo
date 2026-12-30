@@ -2038,7 +2038,9 @@
           "voidBody": "该发票无效，无法再接收付款。它会作为您的记录保存。"
         },
         "details": "细节",
-        "enrollmentLabel": "注册"
+        "enrollmentLabel": "注册",
+        "paymentMissing": "该笔付款已不存在。",
+        "paymentVoid": "此发票已作废，无法删除其付款记录。"
       },
       "record": {
         "title": "记录付款 — #{number}",

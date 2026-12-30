@@ -2038,7 +2038,9 @@
           "voidBody": "Esta factura es nula y ya no puede recibir pagos. Se conserva para sus registros."
         },
         "details": "Detalles",
-        "enrollmentLabel": "Inscripción"
+        "enrollmentLabel": "Inscripción",
+        "paymentMissing": "Ese pago ya no existe.",
+        "paymentVoid": "Esta factura está anulada: sus pagos no se pueden eliminar."
       },
       "record": {
         "title": "Registrar pago — n.º {number}",

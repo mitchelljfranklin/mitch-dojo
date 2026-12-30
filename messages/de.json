@@ -2038,7 +2038,9 @@
           "voidBody": "Diese Rechnung ist ungültig und es können keine Zahlungen mehr entgegengenommen werden. Es wird für Ihre Unterlagen aufbewahrt."
         },
         "details": "Einzelheiten",
-        "enrollmentLabel": "Einschreibung"
+        "enrollmentLabel": "Einschreibung",
+        "paymentMissing": "Diese Zahlung existiert nicht mehr.",
+        "paymentVoid": "Diese Rechnung ist storniert — ihre Zahlungen können nicht gelöscht werden."
       },
       "record": {
         "title": "Zahlung aufzeichnen – #{number}",

@@ -2038,7 +2038,9 @@
           "voidBody": "이 인보이스는 무효이며 더 이상 지불을 받을 수 없습니다. 귀하의 기록을 위해 보관됩니다."
         },
         "details": "세부",
-        "enrollmentLabel": "등록"
+        "enrollmentLabel": "등록",
+        "paymentMissing": "해당 결제는 더 이상 존재하지 않습니다.",
+        "paymentVoid": "이 청구서는 무효화되어 결제를 삭제할 수 없습니다."
       },
       "record": {
         "title": "기록 결제 — #{number}",

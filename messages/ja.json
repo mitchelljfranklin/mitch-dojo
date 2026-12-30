@@ -2038,7 +2038,9 @@
           "voidBody": "この請求書は無効であるため、支払いを受け取ることはできません。記録のために保管されます。"
         },
         "details": "詳細",
-        "enrollmentLabel": "登録"
+        "enrollmentLabel": "登録",
+        "paymentMissing": "その支払いはすでに存在しません。",
+        "paymentVoid": "この請求書は無効化されているため、支払いを削除できません。"
       },
       "record": {
         "title": "支払いを記録します — #{number}",

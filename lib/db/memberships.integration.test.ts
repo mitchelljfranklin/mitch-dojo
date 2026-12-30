@@ -297,12 +297,65 @@ describe.skipIf(!hasTestDatabase)("invoice lifecycle", () => {
       where: { invoiceId: testInvoiceId! },
       select: { id: true },
     });
-    await deletePayment(payment!.id);
+    const before = await prisma.invoice.findUnique({
+      where: { id: testInvoiceId! },
+      select: { number: true },
+    });
+    const deleted = await deletePayment(payment!.id);
+    expect(deleted).toMatchObject({
+      paymentId: payment!.id,
+      invoiceId: testInvoiceId!,
+      invoiceNumber: before!.number,
+      amountCents: 4000,
+      method: "CASH",
+    });
 
     const invoice = await prisma.invoice.findUnique({
       where: { id: testInvoiceId! },
     });
     expect(invoice?.status).toBe("OPEN");
+  });
+
+  it("refuses to delete a payment on a void invoice", async () => {
+    const invoice = await prisma.invoice.create({
+      data: {
+        number: 970_000 + Math.floor(Math.random() * 20_000),
+        studentId: studentId!,
+        status: "OPEN",
+        issueDate: daysFromNow(-2),
+        dueDate: daysFromNow(12),
+        items: {
+          create: {
+            description: "Void payment test",
+            quantity: 1,
+            unitPriceCents: 2500,
+          },
+        },
+      },
+      select: { id: true },
+    });
+    const payment = await recordPayment({
+      invoiceId: invoice.id,
+      amountCents: 2500,
+      method: "CARD_TERMINAL",
+      paidAt: daysFromNow(-1),
+      reference: null,
+      recordedById: null,
+    });
+    await prisma.invoice.update({
+      where: { id: invoice.id },
+      data: { status: "VOID" },
+    });
+    const { deletePayment } = await import("@/lib/db/memberships");
+    try {
+      await expect(deletePayment(payment.id)).rejects.toThrow("void");
+      expect(
+        await prisma.payment.findUnique({ where: { id: payment.id } }),
+      ).not.toBeNull();
+    } finally {
+      await prisma.payment.deleteMany({ where: { invoiceId: invoice.id } });
+      await prisma.invoice.delete({ where: { id: invoice.id } });
+    }
   });
 
   it("does not void an invoice that still has payments outstanding rules intact", async () => {
@@ -2149,6 +2202,24 @@ describe.skipIf(!hasTestDatabase)("bulk payments", () => {
     });
     expect(result.recorded).toBe(2);
     expect(result.skipped).toBe(0);
+    expect(result.recordedPayments).toHaveLength(2);
+    expect(
+      result.recordedPayments.map((payment) => payment.invoiceId).sort(),
+    ).toEqual([first.id, second.id].sort());
+    const storedBulkPayments = await prisma.payment.findMany({
+      where: {
+        id: { in: result.recordedPayments.map((payment) => payment.paymentId) },
+      },
+      select: { id: true, amountCents: true, reference: true },
+    });
+    expect(storedBulkPayments).toHaveLength(2);
+    expect(
+      storedBulkPayments.every((payment) => payment.reference === "BULK"),
+    ).toBe(true);
+    expect(
+      result.recordedPayments.find((payment) => payment.invoiceId === second.id)
+        ?.amountCents,
+    ).toBe(3000);
 
     const firstAfter = await getInvoiceDetail(first.id);
     expect(firstAfter?.financials.balanceCents).toBe(0);

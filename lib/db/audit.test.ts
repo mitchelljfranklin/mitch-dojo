@@ -407,6 +407,25 @@ describe("listAuditLogs entity labels", () => {
     ]);
   });
 
+  it("uses the payment snapshot label after a payment is deleted", async () => {
+    mocks.auditLog.findMany.mockResolvedValue([
+      {
+        id: "log-deleted-payment",
+        action: "DELETE_PAYMENT",
+        entityType: "Payment",
+        entityId: "pay-deleted",
+        meta: { label: "Invoice #1042 payment", invoiceId: "invoice-1" },
+        createdAt: new Date("2026-12-29T00:00:00.000Z"),
+        user: { id: "staff-1", name: "Staff" },
+      },
+    ]);
+    const result = await listAuditLogs();
+    expect(result.entries[0]).toMatchObject({
+      entityName: "Invoice #1042 payment",
+      entityExists: false,
+    });
+  });
+
   it("resolves legacy name/number identifiers and previously unhandled record types", async () => {
     mocks.auditLog.findMany.mockResolvedValue([
       {

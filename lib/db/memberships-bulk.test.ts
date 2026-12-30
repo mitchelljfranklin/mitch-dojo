@@ -40,7 +40,9 @@ beforeEach(() => {
     items: [{ quantity: 1, unitPriceCents: 1000 }],
     payments: [],
   });
-  mocks.paymentCreate.mockResolvedValue({ id: "payment-1" });
+  mocks.paymentCreate
+    .mockResolvedValueOnce({ id: "payment-a", amountCents: 1000 })
+    .mockResolvedValueOnce({ id: "payment-b", amountCents: 1000 });
   mocks.invoiceUpdate.mockResolvedValue({ id: "invoice" });
 });
 
@@ -55,6 +57,10 @@ describe("recordBulkPayments", () => {
     });
     expect(result.recorded).toBe(2);
     expect(result.skipped).toBe(0);
+    expect(result.recordedPayments).toEqual([
+      { paymentId: "payment-a", invoiceId: "invoice-a", amountCents: 1000 },
+      { paymentId: "payment-b", invoiceId: "invoice-b", amountCents: 1000 },
+    ]);
     const lockedIds = mocks.queryRaw.mock.calls.map(
       (call: unknown[]) => call[1],
     );

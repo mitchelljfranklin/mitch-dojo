@@ -1065,6 +1065,12 @@ export async function recordPayment(input: RecordPaymentInput) {
 // Runs in one transaction so a failure on any invoice rolls the batch back
 // rather than leaving a partial set recorded. Invoices that are already
 // settled (or VOID/missing) are skipped.
+export type RecordedPaymentSummary = {
+  paymentId: string;
+  invoiceId: string;
+  amountCents: number;
+};
+
 export async function recordBulkPayments(input: {
   invoiceIds: string[];
   method: PaymentMethodValue;
@@ -1075,12 +1081,14 @@ export async function recordBulkPayments(input: {
   recorded: number;
   skipped: number;
   recordedInvoiceIds: string[];
+  recordedPayments: RecordedPaymentSummary[];
 }> {
   // Deterministic lock order (sorted ids) prevents deadlocks when two bulk
   // payments contain the same invoices in a different order.
   const uniqueInvoiceIds = [...new Set(input.invoiceIds)].sort();
   return prisma.$transaction(async (tx) => {
     const recordedInvoiceIds: string[] = [];
+    const recordedPayments: RecordedPaymentSummary[] = [];
     for (const invoiceId of uniqueInvoiceIds) {
       const locked = await tx.$queryRaw<{ id: string }[]>`
         SELECT id FROM invoices WHERE id = ${invoiceId} FOR UPDATE
@@ -1096,7 +1104,7 @@ export async function recordBulkPayments(input: {
       if (!invoice || invoice.status !== "OPEN") continue;
       const { balanceCents } = computeInvoiceFinancials(invoice);
       if (balanceCents <= 0) continue;
-      await recordPaymentInTransaction(tx, {
+      const payment = await recordPaymentInTransaction(tx, {
         invoiceId,
         amountCents: balanceCents,
         method: input.method,
@@ -1105,45 +1113,95 @@ export async function recordBulkPayments(input: {
         recordedById: input.recordedById,
       });
       recordedInvoiceIds.push(invoiceId);
+      recordedPayments.push({
+        paymentId: payment.id,
+        invoiceId,
+        amountCents: payment.amountCents,
+      });
     }
 
     return {
       recorded: recordedInvoiceIds.length,
       skipped: uniqueInvoiceIds.length - recordedInvoiceIds.length,
       recordedInvoiceIds,
+      recordedPayments,
     };
   });
 }
 
-export async function deletePayment(paymentId: string): Promise<void> {
-  const payment = await prisma.payment.findUnique({
-    where: { id: paymentId },
-    include: {
-      invoice: {
-        include: {
-          items: { select: { quantity: true, unitPriceCents: true } },
-          payments: { select: { id: true, amountCents: true } },
-        },
+export type DeletedPaymentSummary = {
+  paymentId: string;
+  invoiceId: string;
+  invoiceNumber: number;
+  amountCents: number;
+  method: PaymentMethodValue;
+  paidAt: Date;
+  reference: string | null;
+};
+
+export async function deletePayment(
+  paymentId: string,
+): Promise<DeletedPaymentSummary> {
+  return prisma.$transaction(async (tx) => {
+    const initial = await tx.payment.findUnique({
+      where: { id: paymentId },
+      select: { invoiceId: true },
+    });
+    if (!initial) throw new Error("Payment not found.");
+
+    const locked = await tx.$queryRaw<{ id: string }[]>`
+      SELECT id FROM invoices WHERE id = ${initial.invoiceId} FOR UPDATE
+    `;
+    if (locked.length === 0) throw new Error("Invoice not found.");
+
+    const invoice = await tx.invoice.findUnique({
+      where: { id: initial.invoiceId },
+      include: {
+        items: { select: { quantity: true, unitPriceCents: true } },
+        payments: { select: { id: true, amountCents: true } },
       },
-    },
-  });
-  if (!payment) throw new Error("Payment not found.");
-  if (payment.invoice.status === "VOID") {
-    throw new Error("This invoice is void — its payments cannot be changed.");
-  }
+    });
+    if (!invoice) throw new Error("Invoice not found.");
+    if (invoice.status === "VOID") {
+      throw new Error("This invoice is void - its payments cannot be deleted.");
+    }
 
-  const remainingCents = payment.invoice.payments
-    .filter((row) => row.id !== paymentId)
-    .reduce((sum, row) => sum + row.amountCents, 0);
-  const totalCents = computeInvoiceFinancials(payment.invoice).totalCents;
+    const payment = await tx.payment.findUnique({
+      where: { id: paymentId },
+      select: {
+        id: true,
+        invoiceId: true,
+        amountCents: true,
+        method: true,
+        paidAt: true,
+        reference: true,
+      },
+    });
+    if (!payment || payment.invoiceId !== invoice.id) {
+      throw new Error("Payment not found.");
+    }
 
-  await prisma.$transaction([
-    prisma.payment.delete({ where: { id: paymentId } }),
-    prisma.invoice.update({
-      where: { id: payment.invoiceId },
+    const remainingCents = invoice.payments
+      .filter((row) => row.id !== paymentId)
+      .reduce((sum, row) => sum + row.amountCents, 0);
+    const totalCents = computeInvoiceFinancials(invoice).totalCents;
+
+    await tx.payment.delete({ where: { id: paymentId } });
+    await tx.invoice.update({
+      where: { id: invoice.id },
       data: { status: remainingCents >= totalCents ? "PAID" : "OPEN" },
-    }),
-  ]);
+    });
+
+    return {
+      paymentId: payment.id,
+      invoiceId: invoice.id,
+      invoiceNumber: invoice.number,
+      amountCents: payment.amountCents,
+      method: payment.method,
+      paidAt: payment.paidAt,
+      reference: payment.reference,
+    };
+  });
 }
 
 export async function voidInvoice(invoiceId: string): Promise<void> {
