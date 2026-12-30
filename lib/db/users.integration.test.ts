@@ -8,6 +8,7 @@ import {
   deleteUserGuarded,
   getLastStaffLoginAt,
   getStaffProfile,
+  resetUserPassword,
   resetUserPasswordGuarded,
   setUserDisabledGuarded,
 } from "@/lib/db/users";
@@ -431,6 +432,7 @@ describe.skipIf(!hasGuardTestDatabase)("user admin guards", () => {
       bcrypt.compare("old-password-12345", unchanged.passwordHash),
     ).resolves.toBe(true);
 
+    const versionBefore = unchanged.sessionVersion;
     const allowed = await resetUserPasswordGuarded({
       userId: target.id,
       password: "allowed-password-12345",
@@ -442,6 +444,29 @@ describe.skipIf(!hasGuardTestDatabase)("user admin guards", () => {
     });
     await expect(
       bcrypt.compare("allowed-password-12345", updated.passwordHash),
+    ).resolves.toBe(true);
+    expect(updated.sessionVersion).toBe(versionBefore + 1);
+  });
+
+  it("increments sessionVersion when a password is reset or changed", async () => {
+    const role = await makeRole("Guard Member", ["profile:view"]);
+    const target = await makeUser(role.id, { label: "Password User" });
+    await prisma.user.update({
+      where: { id: target.id },
+      data: {
+        passwordHash: await bcrypt.hash("old-password-12345", 4),
+        sessionVersion: 4,
+      },
+    });
+
+    await resetUserPassword(target.id, "self-service-password-12345");
+
+    const updated = await prisma.user.findUniqueOrThrow({
+      where: { id: target.id },
+    });
+    expect(updated.sessionVersion).toBe(5);
+    await expect(
+      bcrypt.compare("self-service-password-12345", updated.passwordHash),
     ).resolves.toBe(true);
   });
 });

@@ -22,37 +22,38 @@ model Role {
 }
 
 model User {
-  id           String   @id @default(cuid())
-  email        String   @unique
-  name         String
-  passwordHash String
-  roleId       String
-  role         Role     @relation(fields: [roleId], references: [id])
-  disabled     Boolean  @default(false)
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  id             String   @id @default(cuid())
+  email          String   @unique
+  name           String
+  passwordHash   String
+  roleId         String
+  role           Role     @relation(fields: [roleId], references: [id])
+  disabled       Boolean  @default(false)
+  sessionVersion Int      @default(0)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
 
   auditLogs                AuditLog[]
   passwordResetTokens      PasswordResetToken[]
-  sentNotificationLogs     NotificationLog[]     @relation("NotificationSentBy")
+  sentNotificationLogs     NotificationLog[]      @relation("NotificationSentBy")
   trainerProfile           Trainer?
-  markedAttendance         Attendance[]          @relation("AttendanceMarkedBy")
-  awardedBelts             StudentBelt[]         @relation("BeltAwardedBy")
-  createdInvoices          Invoice[]             @relation("InvoiceCreatedBy")
-  recordedPayments         Payment[]             @relation("PaymentRecordedBy")
+  markedAttendance         Attendance[]           @relation("AttendanceMarkedBy")
+  awardedBelts             StudentBelt[]          @relation("BeltAwardedBy")
+  createdInvoices          Invoice[]              @relation("InvoiceCreatedBy")
+  recordedPayments         Payment[]              @relation("PaymentRecordedBy")
   ssoIdentities            SsoIdentity[]
-  createdAgreementDocs     AgreementDocument[]   @relation("AgreementDocumentCreatedBy")
-  createdCampaigns         EmailCampaign[]       @relation("CampaignCreatedBy")
-  createdGradingEvents     GradingEvent[]        @relation("GradingEventCreatedBy")
-  createdLearnerInvites    LearnerInvite[]       @relation("LearnerInviteCreatedBy")
-  createdLearningPages     LearningPage[]        @relation("LearningPageCreatedBy")
-  updatedLearningPages     LearningPage[]        @relation("LearningPageUpdatedBy")
+  createdAgreementDocs     AgreementDocument[]    @relation("AgreementDocumentCreatedBy")
+  createdCampaigns         EmailCampaign[]        @relation("CampaignCreatedBy")
+  createdGradingEvents     GradingEvent[]         @relation("GradingEventCreatedBy")
+  createdLearnerInvites    LearnerInvite[]        @relation("LearnerInviteCreatedBy")
+  createdLearningPages     LearningPage[]         @relation("LearningPageCreatedBy")
+  updatedLearningPages     LearningPage[]         @relation("LearningPageUpdatedBy")
   createdLearningRevisions LearningPageRevision[] @relation("LearningPageRevisionCreatedBy")
-  createdLearningAssets    LearningAsset[]       @relation("LearningAssetCreatedBy")
-  createdAgreementVersions AgreementVersion[]    @relation("AgreementVersionCreatedBy")
-  recordedAgreements       StudentAgreement[]    @relation("AgreementRecordedBy")
-  reportedIncidents        Incident[]            @relation("IncidentReportedBy")
-  recordedVerifications    TrainerVerification[] @relation("VerificationRecordedBy")
+  createdLearningAssets    LearningAsset[]        @relation("LearningAssetCreatedBy")
+  createdAgreementVersions AgreementVersion[]     @relation("AgreementVersionCreatedBy")
+  recordedAgreements       StudentAgreement[]     @relation("AgreementRecordedBy")
+  reportedIncidents        Incident[]             @relation("IncidentReportedBy")
+  recordedVerifications    TrainerVerification[]  @relation("VerificationRecordedBy")
 
   @@index([roleId])
   @@map("users")
@@ -144,32 +145,33 @@ enum LearnerRelationship {
 }
 
 model LearnerAccount {
-  id           String    @id @default(cuid())
-  email        String    @unique
-  name         String?
-  passwordHash String?
-  disabled     Boolean   @default(false)
-  lastLoginAt  DateTime?
-  createdAt    DateTime  @default(now())
-  updatedAt    DateTime  @updatedAt
+  id             String    @id @default(cuid())
+  email          String    @unique
+  name           String?
+  passwordHash   String?
+  disabled       Boolean   @default(false)
+  sessionVersion Int       @default(0)
+  lastLoginAt    DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
 
   students        LearnerAccountStudent[]
   households      LearnerAccountHousehold[]
   ssoIdentities   LearnerSsoIdentity[]
   signInTokens    LearnerSignInToken[]
   resetTokens     LearnerPasswordResetToken[]
-  acceptedInvites LearnerInvite[]           @relation("LearnerInviteAcceptedBy")
+  acceptedInvites LearnerInvite[]             @relation("LearnerInviteAcceptedBy")
 
   @@map("learner_accounts")
 }
 
 model LearnerAccountStudent {
   accountId    String
-  account      LearnerAccount       @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  account      LearnerAccount      @relation(fields: [accountId], references: [id], onDelete: Cascade)
   studentId    String
-  student      Student              @relation(fields: [studentId], references: [id], onDelete: Cascade)
-  relationship LearnerRelationship  @default(SELF)
-  createdAt    DateTime             @default(now())
+  student      Student             @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  relationship LearnerRelationship @default(SELF)
+  createdAt    DateTime            @default(now())
 
   @@id([accountId, studentId])
   @@index([studentId])
@@ -273,35 +275,35 @@ enum LearningPageStatus {
 }
 
 model LearningPage {
-  id           String              @id @default(cuid())
-  kind         LearningPageKind    @default(CONTENT)
+  id           String             @id @default(cuid())
+  kind         LearningPageKind   @default(CONTENT)
   title        String
   menuLabel    String?
-  slug         String?             @unique
+  slug         String?            @unique
   summary      String?
-  bodyMarkdown String              @default("")
+  bodyMarkdown String             @default("")
   // Optional unlisted YouTube video for the page (stored as the 11-character
   // video id, never a self-hosted file: the deployment stays resource-light).
   videoId      String?
   parentId     String?
-  parent       LearningPage?       @relation("LearningTree", fields: [parentId], references: [id], onDelete: Restrict)
-  children     LearningPage[]      @relation("LearningTree")
-  sortOrder    Int                 @default(0)
-  showInMenu   Boolean             @default(true)
-  status       LearningPageStatus  @default(DRAFT)
-  isHome       Boolean             @default(false)
+  parent       LearningPage?      @relation("LearningTree", fields: [parentId], references: [id], onDelete: Restrict)
+  children     LearningPage[]     @relation("LearningTree")
+  sortOrder    Int                @default(0)
+  showInMenu   Boolean            @default(true)
+  status       LearningPageStatus @default(DRAFT)
+  isHome       Boolean            @default(false)
   publishedAt  DateTime?
   createdById  String?
-  createdBy    User?               @relation("LearningPageCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  createdBy    User?              @relation("LearningPageCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
   updatedById  String?
-  updatedBy    User?               @relation("LearningPageUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
-  createdAt    DateTime            @default(now())
-  updatedAt    DateTime            @updatedAt
+  updatedBy    User?              @relation("LearningPageUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
+  createdAt    DateTime           @default(now())
+  updatedAt    DateTime           @updatedAt
 
-  rules     LearningPageRule[]
-  assets    LearningAsset[]
+  rules         LearningPageRule[]
+  assets        LearningAsset[]
   studentGrants LearningPageStudentAccess[]
-  revisions LearningPageRevision[]
+  revisions     LearningPageRevision[]
 
   @@index([parentId, sortOrder])
   @@index([status])
@@ -311,15 +313,15 @@ model LearningPage {
 // Immutable snapshot of a learning page on create and after each saved edit.
 // Restoring a revision applies the snapshot as a new edit (history is kept).
 model LearningPageRevision {
-  id          String         @id @default(cuid())
+  id          String       @id @default(cuid())
   pageId      String
-  page        LearningPage   @relation(fields: [pageId], references: [id], onDelete: Cascade)
+  page        LearningPage @relation(fields: [pageId], references: [id], onDelete: Cascade)
   revision    Int
   title       String
   snapshot    Json
   createdById String?
-  createdBy   User?          @relation("LearningPageRevisionCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
-  createdAt   DateTime       @default(now())
+  createdBy   User?        @relation("LearningPageRevisionCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt   DateTime     @default(now())
 
   @@unique([pageId, revision])
   @@index([pageId, createdAt])
@@ -563,9 +565,9 @@ model Student {
   // Trial slot this lead booked (null unless they came from the public
   // booking page); powers the per-slot trial capacity cap.
   trialTrainingTimeId String?
-  trialTrainingTime   TrainingTime?         @relation(fields: [trialTrainingTimeId], references: [id], onDelete: SetNull)
+  trialTrainingTime   TrainingTime?               @relation(fields: [trialTrainingTimeId], references: [id], onDelete: SetNull)
   householdId         String?
-  household           Household?            @relation(fields: [householdId], references: [id], onDelete: SetNull)
+  household           Household?                  @relation(fields: [householdId], references: [id], onDelete: SetNull)
 
   @@index([lastName, firstName])
   @@index([status])
@@ -877,24 +879,24 @@ model TrainingTime {
 // locationId is denormalised at generation time so attendance history stays
 // stable even if the course later moves to a different location.
 model ClassSession {
-  id          String        @id @default(cuid())
-  courseId    String
-  course      Course        @relation(fields: [courseId], references: [id], onDelete: Cascade)
-  locationId  String
-  location    Location      @relation(fields: [locationId], references: [id])
-  date        DateTime
-  startTime   String
-  endTime     String
-  status      SessionStatus @default(SCHEDULED)
-  notes       String?
-  cancelledAt DateTime?
+  id                 String         @id @default(cuid())
+  courseId           String
+  course             Course         @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  locationId         String
+  location           Location       @relation(fields: [locationId], references: [id])
+  date               DateTime
+  startTime          String
+  endTime            String
+  status             SessionStatus  @default(SCHEDULED)
+  notes              String?
+  cancelledAt        DateTime?
   // Set when a calendar break cancelled this session, so the break can be
   // edited or removed and the session restored without touching manual
   // cancellations.
   cancelledByBreakId String?
   cancelledByBreak   CalendarBreak? @relation(fields: [cancelledByBreakId], references: [id], onDelete: SetNull)
-  createdAt   DateTime      @default(now())
-  updatedAt   DateTime      @updatedAt
+  createdAt          DateTime       @default(now())
+  updatedAt          DateTime       @updatedAt
 
   attendance Attendance[]
 
@@ -1159,8 +1161,8 @@ model Household {
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
-  students     Student[]
-  portalTokens PortalToken[]
+  students        Student[]
+  portalTokens    PortalToken[]
   learnerAccounts LearnerAccountHousehold[]
   learnerInvites  LearnerInvite[]
 

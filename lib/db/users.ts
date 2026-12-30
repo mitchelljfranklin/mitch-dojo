@@ -247,7 +247,10 @@ export async function resetUserPassword(
   password: string,
 ): Promise<void> {
   const passwordHash = await bcrypt.hash(password, PASSWORD_SALT_ROUNDS);
-  await prisma.user.update({ where: { id }, data: { passwordHash } });
+  await prisma.user.update({
+    where: { id },
+    data: { passwordHash, sessionVersion: { increment: 1 } },
+  });
 }
 
 export type ResetUserPasswordGuardResult =
@@ -282,7 +285,7 @@ export async function resetUserPasswordGuarded(input: {
     }
     await tx.user.update({
       where: { id: input.userId },
-      data: { passwordHash },
+      data: { passwordHash, sessionVersion: { increment: 1 } },
     });
     return { ok: true };
   });

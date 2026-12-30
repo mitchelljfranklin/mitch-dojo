@@ -268,10 +268,15 @@ describe.skipIf(!hasTestDatabase)("learner accounts", () => {
     );
     expect(await consumeLearnerResetToken(reset.rawToken)).toBeNull();
 
+    const versionBefore = (await findLearnerAccountByEmail(studentAEmail))!
+      .sessionVersion;
     await setLearnerPassword(account!.id, "new-password-1234");
     expect(
       await verifyLearnerCredentials(studentAEmail, "new-password-1234"),
     ).not.toBeNull();
+    expect(
+      (await findLearnerAccountByEmail(studentAEmail))?.sessionVersion,
+    ).toBe(versionBefore + 1);
 
     // A password change invalidates any outstanding one-time links.
     const pendingMagic = await createLearnerMagicToken(account!.id);
@@ -279,6 +284,9 @@ describe.skipIf(!hasTestDatabase)("learner accounts", () => {
     await setLearnerPassword(account!.id, "another-password-1234");
     expect(await consumeLearnerMagicToken(pendingMagic.rawToken)).toBeNull();
     expect(await consumeLearnerResetToken(pendingReset.rawToken)).toBeNull();
+    expect(
+      (await findLearnerAccountByEmail(studentAEmail))?.sessionVersion,
+    ).toBe(versionBefore + 2);
   });
 
   it("deletes a learner account with its links and tokens", async () => {

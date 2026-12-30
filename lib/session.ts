@@ -20,6 +20,13 @@ export function sessionDeadlineMs(input: {
   );
 }
 
+export function isCurrentSessionVersion(
+  tokenVersion: unknown,
+  accountVersion: number,
+): boolean {
+  return typeof tokenVersion === "number" && tokenVersion === accountVersion;
+}
+
 export type SessionRefreshOutcome = "refreshed" | "expired" | "error";
 
 export function classifySessionRefreshResponse(

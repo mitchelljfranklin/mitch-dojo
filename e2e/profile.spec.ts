@@ -95,6 +95,16 @@ test.describe("staff profile", () => {
         })
         .toBe(true);
 
+      // Changing the password invalidates the current session.
+      await page.goto("/profile");
+      await page.waitForURL("**/login");
+
+      await page.getByLabel("Email").fill(email);
+      await page.getByLabel("Password").fill(newPassword);
+      await page.getByRole("button", { name: "Sign in", exact: true }).click();
+      await page.waitForURL("**/dashboard");
+      await page.goto("/profile");
+
       // Changing the sign-in email requires confirming the current password.
       await page.getByLabel("Email").fill(changedEmail);
       const emailPassword = page.getByLabel("Current password to change email");

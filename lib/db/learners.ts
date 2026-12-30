@@ -31,6 +31,7 @@ export type LearnerAccountRecord = {
   name: string | null;
   passwordHash: string | null;
   disabled: boolean;
+  sessionVersion: number;
   lastLoginAt: Date | null;
 };
 
@@ -45,6 +46,7 @@ export async function findLearnerAccountByEmail(
       name: true,
       passwordHash: true,
       disabled: true,
+      sessionVersion: true,
       lastLoginAt: true,
     },
   });
@@ -61,6 +63,7 @@ export async function getLearnerAccountById(
       name: true,
       passwordHash: true,
       disabled: true,
+      sessionVersion: true,
       lastLoginAt: true,
     },
   });
@@ -103,6 +106,7 @@ export async function createLearnerAccount(input: {
       name: true,
       passwordHash: true,
       disabled: true,
+      sessionVersion: true,
       lastLoginAt: true,
     },
   });
@@ -113,12 +117,12 @@ export async function setLearnerPassword(
   password: string,
 ): Promise<void> {
   const passwordHash = await bcrypt.hash(password, PASSWORD_SALT_ROUNDS);
-  // A password change invalidates any outstanding one-time sign-in/reset
-  // tokens so a pre-existing link cannot be replayed against the account.
+  // A password change invalidates outstanding one-time tokens and existing
+  // sessions so a pre-existing link or stolen cookie cannot be replayed.
   await prisma.$transaction([
     prisma.learnerAccount.update({
       where: { id: accountId },
-      data: { passwordHash },
+      data: { passwordHash, sessionVersion: { increment: 1 } },
     }),
     prisma.learnerSignInToken.deleteMany({ where: { accountId } }),
     prisma.learnerPasswordResetToken.deleteMany({ where: { accountId } }),
@@ -1005,6 +1009,7 @@ export async function resolveSsoLearner({
           name: true,
           passwordHash: true,
           disabled: true,
+          sessionVersion: true,
           lastLoginAt: true,
         },
       },

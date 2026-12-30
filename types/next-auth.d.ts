@@ -4,6 +4,7 @@ declare module "next-auth" {
   interface Session {
     // Set only by the learner Auth.js instance; staff sessions omit it.
     learnerId?: string;
+    sessionVersion?: number;
     user: {
       id: string;
       roleId: string;
@@ -16,11 +17,13 @@ declare module "next-auth" {
     roleId: string;
     roleName?: string;
     learnerId?: string;
+    sessionVersion?: number;
   }
 }
 
 declare module "next-auth/jwt" {
   interface JWT {
     learnerId?: string;
+    sessionVersion?: number;
   }
 }

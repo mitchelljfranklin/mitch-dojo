@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import {
   SESSION_NEVER_EXPIRES_SECONDS,
   classifySessionRefreshResponse,
+  isCurrentSessionVersion,
   sessionDeadlineMs,
   sessionMaxAgeSeconds,
 } from "./session";
@@ -44,6 +45,17 @@ describe("classifySessionRefreshResponse", () => {
   it("treats non-OK responses as errors", () => {
     expect(classifySessionRefreshResponse(false, null)).toBe("error");
     expect(classifySessionRefreshResponse(false, { error: "x" })).toBe("error");
+  });
+});
+
+describe("isCurrentSessionVersion", () => {
+  it("accepts matching numeric versions only", () => {
+    expect(isCurrentSessionVersion(0, 0)).toBe(true);
+    expect(isCurrentSessionVersion(3, 3)).toBe(true);
+    expect(isCurrentSessionVersion(2, 3)).toBe(false);
+    expect(isCurrentSessionVersion(undefined, 0)).toBe(false);
+    expect(isCurrentSessionVersion("0", 0)).toBe(false);
+    expect(isCurrentSessionVersion(null, 0)).toBe(false);
   });
 });
 

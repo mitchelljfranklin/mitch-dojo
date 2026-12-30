@@ -4,7 +4,7 @@ import Credentials from "next-auth/providers/credentials";
 import { buildSsoProviders } from "@/lib/auth";
 import { getClientIp } from "@/lib/client-ip";
 import { env } from "@/lib/env";
-import { sessionMaxAgeSeconds } from "@/lib/session";
+import { isCurrentSessionVersion, sessionMaxAgeSeconds } from "@/lib/session";
 import { getOperationsSettings } from "@/lib/settings";
 import { rateLimit } from "@/lib/rate-limit";
 import {
@@ -104,6 +104,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth(async () => {
             email: account.email,
             name: account.name ?? account.email,
             roleId: "",
+            sessionVersion: account.sessionVersion,
           };
         },
       }),
@@ -132,6 +133,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth(async () => {
             email: account.email,
             name: account.name ?? account.email,
             roleId: "",
+            sessionVersion: account.sessionVersion,
           };
         },
       }),
@@ -167,18 +169,24 @@ export const { handlers, auth, signIn, signOut } = NextAuth(async () => {
         user.id = learner.id;
         user.email = learner.email;
         user.name = learner.name ?? learner.email;
+        user.sessionVersion = learner.sessionVersion;
         await recordLearnerLogin(learner.id);
         return true;
       },
       jwt: async ({ token, user }) => {
         if (user?.id) {
           token.learnerId = user.id;
+          token.sessionVersion = user.sessionVersion;
         }
         return token;
       },
       session: async ({ session, token }) => {
         session.learnerId =
           typeof token.learnerId === "string" ? token.learnerId : undefined;
+        session.sessionVersion =
+          typeof token.sessionVersion === "number"
+            ? token.sessionVersion
+            : undefined;
         return session;
       },
     },
@@ -195,10 +203,16 @@ export async function getLearnerSession(): Promise<LearnerSession | null> {
   const session = await auth();
   if (!session?.learnerId) return null;
 
-  // Re-check the account on every request so a disabled or deleted learner
-  // loses access immediately rather than at JWT expiry.
+  // Re-check the account on every request so a disabled, deleted, or
+  // password-changed learner loses access immediately rather than at JWT expiry.
   const account = await getLearnerAccountById(session.learnerId);
-  if (!account || account.disabled) return null;
+  if (
+    !account ||
+    account.disabled ||
+    !isCurrentSessionVersion(session.sessionVersion, account.sessionVersion)
+  ) {
+    return null;
+  }
 
   return {
     accountId: account.id,

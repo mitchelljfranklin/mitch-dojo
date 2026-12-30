@@ -29,7 +29,7 @@ import {
   isSsoOnlyActive,
   shouldAllowLocalCredentials,
 } from "@/lib/break-glass";
-import { sessionMaxAgeSeconds } from "@/lib/session";
+import { isCurrentSessionVersion, sessionMaxAgeSeconds } from "@/lib/session";
 
 export async function getRolePermissions(
   roleId: string,
@@ -200,6 +200,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth(async () => {
             email: user.email,
             name: user.name,
             roleId: user.roleId,
+            sessionVersion: user.sessionVersion,
           };
         },
       }),
@@ -238,6 +239,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth(async () => {
           }
           token.id = ssoUser.id;
           token.roleId = ssoUser.roleId;
+          token.sessionVersion = ssoUser.sessionVersion;
           await logAudit(ssoUser.id, AUDIT_ACTIONS.LOGIN);
           return token;
         }
@@ -245,6 +247,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth(async () => {
         if (user?.id) {
           token.id = user.id;
           token.roleId = user.roleId;
+          token.sessionVersion = user.sessionVersion;
           await logAudit(user.id, AUDIT_ACTIONS.LOGIN);
         }
 
@@ -257,29 +260,28 @@ export const { handlers, auth, signIn, signOut } = NextAuth(async () => {
 
           const dbUser = await prisma.user.findUnique({
             where: { id: token.id },
-            select: { disabled: true, roleId: true },
+            select: {
+              disabled: true,
+              roleId: true,
+              sessionVersion: true,
+            },
           });
 
-          if (dbUser) {
-            token.roleId = dbUser.roleId;
-          }
-
-          if (dbUser?.disabled) {
+          if (
+            !dbUser ||
+            dbUser.disabled ||
+            !isCurrentSessionVersion(
+              token.sessionVersion,
+              dbUser.sessionVersion,
+            )
+          ) {
             session.user.roleId = "";
             session.user.roleName = "";
             session.user.permissions = [];
             return session;
           }
 
-          // Deleted user with a stale session cookie: zero the role out so
-          // requireUser can force a clean re-login instead of rendering pages
-          // with empty permissions.
-          if (!dbUser) {
-            session.user.roleId = "";
-            session.user.roleName = "";
-            session.user.permissions = [];
-            return session;
-          }
+          token.roleId = dbUser.roleId;
         }
 
         if (typeof token.roleId === "string" && token.roleId.length > 0) {
