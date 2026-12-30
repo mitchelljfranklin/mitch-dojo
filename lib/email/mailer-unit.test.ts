@@ -10,8 +10,13 @@ const mocks = vi.hoisted(() => ({
   create: vi.fn(async () => ({ id: "log-1" })),
   update: vi.fn(async () => ({})),
   sendMail: vi.fn(
-    async (_message: { subject: string; html?: string; text?: string }) =>
-      undefined,
+    async (_message: {
+      from?: string;
+      to?: string;
+      subject: string;
+      html?: string;
+      text?: string;
+    }) => undefined,
   ),
 }));
 
@@ -124,5 +129,57 @@ describe("email subject and body contexts", () => {
     expect(mocks.sendMail.mock.calls[0]![0].subject).toBe(
       "Dojo Bcc: evil@test - SMTP test",
     );
+  });
+
+  it("never builds a test-email From header with an undefined address", async () => {
+    mocks.getEmailSettings.mockResolvedValue({
+      smtpHost: "smtp.test",
+      smtpPort: 587,
+      smtpUser: undefined,
+      smtpAuthType: "password",
+      fromName: "Dojo",
+      fromAddress: "",
+    });
+
+    const result = await sendTestEmail("staff@example.test", "staff-1");
+
+    expect(result.ok).toBe(true);
+    expect(mocks.sendMail.mock.calls[0]![0].from).toBe(
+      "Dojo <noreply@mitch-dojo.local>",
+    );
+  });
+
+  it("uses the SMTP user as the sender when the From address is blank", async () => {
+    mocks.getEmailSettings.mockResolvedValue({
+      smtpHost: "smtp.test",
+      smtpPort: 587,
+      smtpUser: "mailbox@example.test",
+      smtpAuthType: "password",
+      fromName: "Dojo",
+      fromAddress: "",
+    });
+
+    const result = await sendTestEmail("staff@example.test", "staff-1");
+
+    expect(result.ok).toBe(true);
+    expect(mocks.sendMail.mock.calls[0]![0].from).toBe(
+      "Dojo <mailbox@example.test>",
+    );
+  });
+
+  it("omits the display name when the From name is blank", async () => {
+    mocks.getEmailSettings.mockResolvedValue({
+      smtpHost: "smtp.test",
+      smtpPort: 587,
+      smtpUser: "mailbox@example.test",
+      smtpAuthType: "password",
+      fromName: "   ",
+      fromAddress: "sender@example.test",
+    });
+
+    const result = await sendTestEmail("staff@example.test", "staff-1");
+
+    expect(result.ok).toBe(true);
+    expect(mocks.sendMail.mock.calls[0]![0].from).toBe("sender@example.test");
   });
 });

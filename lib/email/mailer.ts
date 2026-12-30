@@ -16,6 +16,21 @@ import { env } from "@/lib/env";
 import { prisma } from "@/lib/prisma";
 import { normalizeSmtpHost } from "@/lib/settings/email-status";
 
+const FALLBACK_FROM_ADDRESS = "noreply@mitch-dojo.local";
+
+function formatFromHeader(settings: {
+  fromName?: string | null;
+  fromAddress?: string | null;
+  smtpUser?: string | null;
+}): string {
+  const address =
+    settings.fromAddress?.trim() ||
+    settings.smtpUser?.trim() ||
+    FALLBACK_FROM_ADDRESS;
+  const name = settings.fromName?.trim();
+  return name ? `${name} <${address}>` : address;
+}
+
 // Exported for tests: builds the SMTP transport from the current settings.
 export async function getTransporter(): Promise<Transporter | null> {
   const settings = await getEmailSettings();
@@ -260,11 +275,6 @@ export async function sendEmail(
     return { ok: false, subject: resolvedSubject, notificationLogId };
   }
 
-  const emailFrom =
-    emailSettings.fromAddress ||
-    emailSettings.smtpUser ||
-    "noreply@mitch-dojo.local";
-
   try {
     const html = await renderEmail(
       DynamicEmail({
@@ -278,7 +288,7 @@ export async function sendEmail(
       }),
     );
     await transport.sendMail({
-      from: `${emailSettings.fromName} <${emailFrom}>`,
+      from: formatFromHeader(emailSettings),
       to,
       subject: resolvedSubject,
       html,
@@ -366,11 +376,6 @@ export async function sendSystemEmail(
     return { ok: false, subject: safeSubject, notificationLogId };
   }
 
-  const emailFrom =
-    emailSettings.fromAddress ||
-    emailSettings.smtpUser ||
-    "noreply@mitch-dojo.local";
-
   try {
     const html = await renderEmail(
       DynamicEmail({
@@ -384,7 +389,7 @@ export async function sendSystemEmail(
       }),
     );
     await transport.sendMail({
-      from: `${emailSettings.fromName} <${emailFrom}>`,
+      from: formatFromHeader(emailSettings),
       to,
       subject: safeSubject,
       html,
@@ -461,7 +466,7 @@ export async function sendTestEmail(
 
   try {
     await transport.sendMail({
-      from: `${settings.fromName} <${settings.fromAddress || settings.smtpUser}>`,
+      from: formatFromHeader(settings),
       to,
       subject,
       text: translate("testBody"),
