@@ -105,6 +105,7 @@ export function ImportWizard({
       return;
     }
     setLocalError(null);
+    setCommitState(undefined);
     setIsPreviewing(true);
     startTransition(async () => {
       try {
@@ -430,8 +431,10 @@ export function ImportWizard({
             <Button
               type="button"
               variant="outline"
+              disabled={isCommitting}
               onClick={() => {
                 setLocalError(null);
+                setCommitState(undefined);
                 setStage("upload");
               }}
             >

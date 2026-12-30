@@ -93,6 +93,111 @@ test.describe("shared CSV import wizard", () => {
     }
   });
 
+  test("clears a failed commit error after Back and on a new preview", async ({
+    page,
+  }) => {
+    const suffix = Date.now().toString(36);
+    const email = `wizard-stale-${suffix}@example.test`;
+    const planName = `Wizard Stale Plan ${suffix}`;
+    const student = await prisma.student.create({
+      data: {
+        firstName: "Wizard",
+        lastName: "StaleError",
+        email,
+        status: "ACTIVE",
+      },
+      select: { id: true },
+    });
+    const plan = await prisma.membershipPlan.create({
+      data: {
+        name: planName,
+        planType: "RECURRING",
+        billingPeriod: "MONTHLY",
+        priceCents: 5000,
+        isActive: true,
+      },
+      select: { id: true },
+    });
+
+    try {
+      await signInAsAdmin(page);
+      await page.goto("/memberships/import");
+      const csvPath = join(tmpdir(), `enrollments-stale-${suffix}.csv`);
+      await writeFile(
+        csvPath,
+        [
+          "Email,FirstName,LastName,Plan,StartDate",
+          `${email},,,${planName},`,
+        ].join("\n"),
+        "utf8",
+      );
+      await page.getByLabel("Upload file").setInputFiles(csvPath);
+      await page.getByRole("button", { name: "Check preview" }).click();
+      await expect(
+        page.getByRole("heading", { name: "Validation preview" }),
+      ).toBeVisible();
+
+      await prisma.membershipPlan.delete({ where: { id: plan.id } });
+      const backButton = page.getByRole("button", { name: "Back" });
+      let releaseCommit: (() => void) | undefined;
+      let markCommitStarted: (() => void) | undefined;
+      let delayNextCommit = true;
+      const commitStarted = new Promise<void>((resolve) => {
+        markCommitStarted = resolve;
+      });
+      await page.route("**/memberships/import*", async (route) => {
+        if (route.request().method() === "POST" && delayNextCommit) {
+          delayNextCommit = false;
+          markCommitStarted?.();
+          await new Promise<void>((resolve) => {
+            releaseCommit = resolve;
+          });
+        }
+        await route.continue();
+      });
+      await page.getByRole("button", { name: "Import 1 valid row" }).click();
+      await commitStarted;
+      await expect(backButton).toBeDisabled();
+      await backButton.evaluate((button: HTMLButtonElement) => {
+        button.click();
+      });
+      await expect(
+        page.getByRole("heading", { name: "Validation preview" }),
+      ).toBeVisible();
+      releaseCommit?.();
+
+      const staleError = page
+        .getByRole("alert")
+        .filter({ hasText: /no plan named/ });
+      await expect(staleError).toBeVisible();
+      await expect(backButton).toBeEnabled();
+
+      await backButton.click();
+      await expect(
+        page.getByText(`enrollments-stale-${suffix}.csv`, { exact: true }),
+      ).toBeVisible();
+      await expect(staleError).toHaveCount(0);
+
+      await page.getByRole("button", { name: "Check preview" }).click();
+      await expect(
+        page.getByRole("heading", { name: "Validation preview" }),
+      ).toBeVisible();
+      await expect(staleError).toHaveCount(0);
+    } finally {
+      await prisma.enrollment
+        .deleteMany({
+          where: { OR: [{ studentId: student.id }, { planId: plan.id }] },
+        })
+        .catch(() => undefined);
+      await prisma.student
+        .deleteMany({ where: { id: student.id } })
+        .catch(() => undefined);
+      await prisma.membershipPlan
+        .deleteMany({ where: { id: plan.id } })
+        .catch(() => undefined);
+    }
+  });
+
   test("enrollment import previews duplicates/errors and creates one enrollment", async ({
     page,
   }) => {
