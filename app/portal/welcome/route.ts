@@ -2,12 +2,14 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
 import { getClientIp } from "@/lib/client-ip";
+import { env } from "@/lib/env";
 import { getLearnerSession } from "@/lib/learner-auth";
 import { rateLimit } from "@/lib/rate-limit";
 import { resolvePortalToken } from "@/lib/db/portal";
 import {
   PORTAL_TOKEN_COOKIE,
   PORTAL_TOKEN_COOKIE_MAX_AGE_SECONDS,
+  portalCookieSecure,
 } from "@/lib/portal-cookie";
 
 // Exchanges the emailed raw token for an httpOnly cookie, then redirects to
@@ -48,7 +50,7 @@ export async function GET(request: NextRequest) {
   response.cookies.set(PORTAL_TOKEN_COOKIE, rawToken, {
     httpOnly: true,
     sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
+    secure: portalCookieSecure(env.APP_URL),
     maxAge: PORTAL_TOKEN_COOKIE_MAX_AGE_SECONDS,
     path: "/",
   });

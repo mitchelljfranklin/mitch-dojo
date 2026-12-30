@@ -8,6 +8,9 @@ const mocks = vi.hoisted(() => ({
   getClientIp: vi.fn(() => "127.0.0.1"),
 }));
 
+vi.mock("@/lib/env", () => ({
+  env: { APP_URL: "https://dojo.example.test" },
+}));
 vi.mock("@/lib/client-ip", () => ({ getClientIp: mocks.getClientIp }));
 vi.mock("@/lib/rate-limit", () => ({ rateLimit: mocks.rateLimit }));
 vi.mock("@/lib/db/portal", () => ({
@@ -54,5 +57,6 @@ describe("portal welcome token exchange", () => {
 
     expect(response.status).toBe(307);
     expect(response.cookies.get("portal_token")?.value).toBe("raw-token");
+    expect(response.cookies.get("portal_token")?.secure).toBe(true);
   });
 });
