@@ -29,6 +29,7 @@ jobs:
       - run: npm run typecheck
       - run: npm run lint
       - run: npm run format:check
+      - run: npm run docs:build
       - run: npm run build
 
   unit-tests:
@@ -69,6 +70,48 @@ jobs:
           DATABASE_URL: "postgresql://ci:ci@localhost:5432/mitch_dojo_unit_test?schema=public"
           DATABASE_PROVIDER: postgres
       - run: npm run test
+
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: ci
+          POSTGRES_PASSWORD: ci
+          POSTGRES_DB: mitch_dojo_e2e_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ci -d mitch_dojo_e2e_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_PROVIDER: postgres
+      DATABASE_URL: "postgresql://ci:ci@localhost:5432/mitch_dojo_e2e_test?schema=public"
+      AUTH_SECRET: "ci-e2e-auth-secret-00000000000000000000"
+      APP_ENCRYPTION_KEY: "ci-e2e-app-encryption-key-000000000000"
+      CRON_SECRET: "ci-e2e-cron-secret-0123456789abcdef"
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22.23.5"
+          cache: "npm"
+      - run: npm ci --no-audit --no-fund --legacy-peer-deps
+      - run: npx prisma generate
+      - name: Apply migrations to the e2e database
+        run: npx prisma migrate deploy
+      - name: Seed the e2e database
+        run: npx prisma db seed
+      - run: npm run build
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Run Playwright e2e tests
+        run: npm run test:e2e
 
   pglite-mode:
     # Validates the embedded PGlite deployment path: generate -> apply the

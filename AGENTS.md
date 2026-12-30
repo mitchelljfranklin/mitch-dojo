@@ -213,10 +213,12 @@ proxy.ts             # Next.js 16 proxy (CSP nonce + security headers)
   before touching the database; the stub keeps integration tests exercising
   the real Prisma/business logic with the committed catalogs. Keep it and the
   `CATALOGS` map in `lib/i18n/messages.test.ts` in sync when adding a locale.
-- **CI runs typecheck + lint + format:check + build on every push** —
-  `npm run format` before pushing; Prettier failures are the top CI rejection.
+- **CI runs typecheck + lint + format:check + docs:build + build on every push**
+  — `npm run format` before pushing; Prettier failures are the top CI rejection.
   `.prettierignore` excludes `*.md` and `docs/`, so `format:check` does **not**
-  cover markdown or the docs site.
+  cover markdown or the docs site. CI also runs Vitest (Postgres integration +
+  PGlite/Postgres migration-mode smoke jobs) and Playwright e2e (`e2e` job
+  against a migrated/seeded `*test*` Postgres database) on every push and PR.
 - **Container boot = migrate → seed once → serve** (`scripts/docker-entrypoint.sh`;
   the seed marker is `/app/.storage/.seeded`, `SKIP_SEED=true` skips it). The
   PGlite path runs `migrate-pglite.mjs` instead of `prisma migrate deploy`.
