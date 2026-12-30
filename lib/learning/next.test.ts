@@ -25,4 +25,32 @@ describe("parseLearnerNext", () => {
     expect(parseLearnerNext("")).toBeNull();
     expect(parseLearnerNext(undefined)).toBeNull();
   });
+
+  it("rejects traversal, encoded traversal, and false prefix matches", () => {
+    for (const value of [
+      "/learn-evil",
+      "/learner/account",
+      "/portalfoo",
+      "/portal/../admin",
+      "/learn/account/../login",
+      "/portal/%2e%2e/admin",
+      "/portal/./account",
+      "/learn//evil",
+      "/learn\\evil",
+      "learn/account",
+      "https://learner.invalid/learn",
+      "/learn/%6cogin",
+      "/portal/%73ign-in",
+      "/learn/%00/account",
+      "/learn/%0a/account",
+    ]) {
+      expect(parseLearnerNext(value), value).toBeNull();
+    }
+  });
+
+  it("preserves normal query strings containing slashes", () => {
+    expect(parseLearnerNext("/portal?next=https://example.com")).toBe(
+      "/portal?next=https://example.com",
+    );
+  });
 });

@@ -8,16 +8,64 @@ function isBlockedLearnerNext(pathname: string): boolean {
   );
 }
 
+function hasUnsafePathSegments(pathname: string): boolean {
+  return pathname
+    .split("/")
+    .some((segment) => segment === "." || segment === "..");
+}
+
+const UNSAFE_CONTROL_CHARS = /[\u0000-\u001f\u007f]/;
+
 // Accepts only same-origin learner destinations and excludes the sign-in
 // screens themselves so a redirect can never point back at the login page.
 export function parseLearnerNext(value: unknown): string | null {
   if (typeof value !== "string") return null;
   const next = value.trim();
-  if (!next || next.startsWith("//")) return null;
-  if (!LEARNER_NEXT_PREFIXES.some((prefix) => next.startsWith(prefix))) {
+  if (!next.startsWith("/") || next.startsWith("//")) return null;
+  if (UNSAFE_CONTROL_CHARS.test(next)) return null;
+
+  const rawPath = next.split(/[?#]/)[0] ?? "";
+  if (
+    rawPath.includes("\\") ||
+    rawPath.includes("//") ||
+    hasUnsafePathSegments(rawPath)
+  ) {
     return null;
   }
-  const [pathname = ""] = next.split(/[?#]/);
-  if (isBlockedLearnerNext(pathname)) return null;
+
+  let decodedPath: string;
+  try {
+    decodedPath = decodeURIComponent(rawPath);
+  } catch {
+    return null;
+  }
+  if (
+    UNSAFE_CONTROL_CHARS.test(decodedPath) ||
+    decodedPath.includes("\\") ||
+    decodedPath.includes("//") ||
+    hasUnsafePathSegments(decodedPath)
+  ) {
+    return null;
+  }
+
+  let parsed: URL;
+  try {
+    parsed = new URL(next, "https://learner.invalid");
+  } catch {
+    return null;
+  }
+  if (parsed.origin !== "https://learner.invalid") return null;
+
+  const pathname = parsed.pathname;
+  if (
+    !LEARNER_NEXT_PREFIXES.some(
+      (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
+    )
+  ) {
+    return null;
+  }
+  if (isBlockedLearnerNext(pathname) || isBlockedLearnerNext(decodedPath)) {
+    return null;
+  }
   return next;
 }
