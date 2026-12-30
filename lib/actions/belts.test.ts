@@ -6,15 +6,21 @@ const mocks = vi.hoisted(() => ({
   getTranslations: vi.fn(async () => (key: string) => key),
   checkPromotionEligibility: vi.fn(),
   recordPromotion: vi.fn(),
+  recordHistoricalPromotion: vi.fn(),
+  findStudentForImport: vi.fn(),
   deleteDiscipline: vi.fn(),
   deleteBeltRangeEntry: vi.fn(),
   updateBeltRangeEntry: vi.fn(),
   logAudit: vi.fn(),
   revalidatePath: vi.fn(),
   redirect: vi.fn(),
+  tx: {},
+  transaction: vi.fn(),
   prisma: {
     discipline: { findUnique: vi.fn() },
-    beltRangeEntry: { findUnique: vi.fn() },
+    beltRangeEntry: { findUnique: vi.fn(), findMany: vi.fn() },
+    studentBelt: { findMany: vi.fn() },
+    $transaction: vi.fn(),
   },
 }));
 
@@ -35,11 +41,13 @@ vi.mock("@/lib/db/belts", () => ({
   deleteDiscipline: mocks.deleteDiscipline,
   deletePromotion: vi.fn(),
   getDisciplineWithBelts: vi.fn(),
-  recordHistoricalPromotion: vi.fn(),
+  recordHistoricalPromotion: mocks.recordHistoricalPromotion,
   recordPromotion: mocks.recordPromotion,
   updateBeltRangeEntry: mocks.updateBeltRangeEntry,
 }));
-vi.mock("@/lib/db/students", () => ({ findStudentForImport: vi.fn() }));
+vi.mock("@/lib/db/students", () => ({
+  findStudentForImport: mocks.findStudentForImport,
+}));
 vi.mock("@/lib/db/audit", () => ({
   logAudit: mocks.logAudit,
   AUDIT_ACTIONS: {
@@ -54,6 +62,7 @@ vi.mock("@/lib/db/audit", () => ({
 vi.mock("@/lib/prisma", () => ({ prisma: mocks.prisma }));
 
 const {
+  commitBeltHistoryImportAction,
   deleteBeltLevelAction,
   deleteDisciplineAction,
   recordPromotionAction,
@@ -72,6 +81,9 @@ beforeEach(() => {
   mocks.getCurrentUser.mockResolvedValue({ id: "staff-1" });
   mocks.recordPromotion.mockResolvedValue("belt-record-1");
   mocks.logAudit.mockResolvedValue(undefined);
+  mocks.prisma.$transaction.mockImplementation(
+    async (callback: (tx: unknown) => Promise<unknown>) => callback(mocks.tx),
+  );
 });
 
 describe("recordPromotionAction override", () => {
@@ -181,6 +193,51 @@ describe("recordPromotionAction override", () => {
       "b1",
       { name: "Old Yellow", disciplineId: "d1" },
     );
+  });
+
+  it("runs belt-history import rows in one sorted transaction and audits only success", async () => {
+    mocks.prisma.discipline.findUnique.mockResolvedValue({ id: "d1" });
+    mocks.prisma.beltRangeEntry.findMany.mockResolvedValue([
+      { id: "belt-1", name: "White" },
+    ]);
+    mocks.prisma.studentBelt.findMany.mockResolvedValue([]);
+    mocks.findStudentForImport.mockImplementation(
+      async (lookup: { email?: string }) => ({
+        status: "found" as const,
+        studentId: `student-${lookup.email?.split("@")[0] ?? "x"}`,
+      }),
+    );
+    mocks.recordHistoricalPromotion
+      .mockResolvedValueOnce("created")
+      .mockRejectedValueOnce(new Error("database failure"));
+
+    const data = new FormData();
+    data.set("disciplineId", "d1");
+    data.set(
+      "file",
+      new File(
+        [
+          "Email,Belt,AwardedAt\n" +
+            "b@example.test,White,2026-01-02\n" +
+            "a@example.test,White,2026-01-01\n",
+        ],
+        "belts.csv",
+        { type: "text/csv" },
+      ),
+    );
+
+    const result = await commitBeltHistoryImportAction(undefined, data);
+
+    expect(result).toMatchObject({ ok: false, error: "none" });
+    expect(mocks.prisma.$transaction).toHaveBeenCalledTimes(1);
+    expect(mocks.recordHistoricalPromotion).toHaveBeenCalledTimes(2);
+    expect(mocks.recordHistoricalPromotion.mock.calls[0]![0]).toMatchObject({
+      studentId: "student-a",
+    });
+    for (const call of mocks.recordHistoricalPromotion.mock.calls) {
+      expect(call[1]).toBe(mocks.tx);
+    }
+    expect(mocks.logAudit).not.toHaveBeenCalled();
   });
 
   it("redirects with translated errors when a discipline has student or grading history", async () => {

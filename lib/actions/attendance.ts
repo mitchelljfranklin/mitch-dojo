@@ -483,16 +483,31 @@ export async function commitAttendanceImportAction(
 
   let imported = 0;
   let skipped = 0;
-  for (const row of analysis.validRows) {
-    const result = await recordBackfillAttendance({
-      studentId: row.studentId,
-      courseId: row.courseId,
-      date: row.date,
-      status: row.status,
-      markedById: actor.id,
-    });
-    if (result.outcome === "created") imported++;
-    else skipped++;
+  try {
+    await prisma.$transaction(
+      async (tx) => {
+        for (const row of analysis.validRows) {
+          const result = await recordBackfillAttendance(
+            {
+              studentId: row.studentId,
+              courseId: row.courseId,
+              date: row.date,
+              status: row.status,
+              markedById: actor.id,
+            },
+            tx,
+          );
+          if (result.outcome === "created") imported++;
+          else skipped++;
+        }
+      },
+      { timeout: 60_000, maxWait: 10_000 },
+    );
+  } catch {
+    return {
+      ok: false,
+      error: translate("none", { error: translate("invalidValue") }),
+    };
   }
 
   const summary = buildImportSummary({

@@ -242,6 +242,83 @@ describe.skipIf(!hasTestDatabase)("recordBackfillAttendance", () => {
   });
 });
 
+describe.skipIf(!hasTestDatabase)("import transaction rollback", () => {
+  it("rolls back backfill attendance and created sessions on transaction failure", async () => {
+    const date = new Date("2026-06-11T00:00:00.000Z");
+    await expect(
+      prisma.$transaction(async (tx) => {
+        const result = await recordBackfillAttendance(
+          {
+            studentId: studentId!,
+            courseId: courseId!,
+            date,
+            status: "PRESENT",
+            markedById: null,
+          },
+          tx,
+        );
+        expect(result.outcome).toBe("created");
+        expect(
+          await tx.classSession.findUnique({ where: { id: result.sessionId } }),
+        ).not.toBeNull();
+        throw new Error("boom");
+      }),
+    ).rejects.toThrow("boom");
+
+    expect(
+      await prisma.attendance.count({
+        where: {
+          studentId: studentId!,
+          session: { courseId: courseId!, date },
+        },
+      }),
+    ).toBe(0);
+    expect(
+      await prisma.classSession.count({ where: { courseId: courseId!, date } }),
+    ).toBe(0);
+  });
+
+  it("rolls back imported belt history on transaction failure", async () => {
+    const studentBeltCount = () =>
+      prisma.studentBelt.count({
+        where: { studentId: studentId!, beltRangeEntryId: noviceBeltId! },
+      });
+    const before = await studentBeltCount();
+    const linkWhere = {
+      studentId_disciplineId: {
+        studentId: studentId!,
+        disciplineId: disciplineId!,
+      },
+    };
+    const beforeLink = await prisma.studentDiscipline.findUnique({
+      where: linkWhere,
+    });
+
+    await expect(
+      prisma.$transaction(async (tx) => {
+        const result = await recordHistoricalPromotion(
+          {
+            studentId: studentId!,
+            beltRangeEntryId: noviceBeltId!,
+            awardedAt: new Date("2026-06-12"),
+            notes: "Rolled back",
+          },
+          tx,
+        );
+        expect(result).toBe("created");
+        expect(
+          await tx.studentDiscipline.findUnique({ where: linkWhere }),
+        ).not.toBeNull();
+        throw new Error("boom");
+      }),
+    ).rejects.toThrow("boom");
+    expect(await studentBeltCount()).toBe(before);
+    expect(
+      await prisma.studentDiscipline.findUnique({ where: linkWhere }),
+    ).toEqual(beforeLink);
+  });
+});
+
 describe.skipIf(!hasTestDatabase)("findStudentForImport", () => {
   it("matches by email and verifies the location", async () => {
     const found = await findStudentForImport(

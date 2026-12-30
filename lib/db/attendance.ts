@@ -1,4 +1,7 @@
-import { type AttendanceStatus } from "../../prisma/generated/prisma/client";
+import {
+  type AttendanceStatus,
+  type Prisma,
+} from "../../prisma/generated/prisma/client";
 
 import { prisma } from "@/lib/prisma";
 import { ensureHistoricalSession } from "@/lib/db/sessions";
@@ -62,13 +65,16 @@ export async function setSessionAttendance(
 // session exists for the course on that date (historical backfill / imports).
 // Never overwrites: an existing row for the student+session is reported back
 // so callers can surface "already marked" instead of silently changing data.
-export async function recordBackfillAttendance(input: {
-  studentId: string;
-  courseId: string;
-  date: Date;
-  status: AttendanceStatus;
-  markedById: string | null;
-}): Promise<
+export async function recordBackfillAttendance(
+  input: {
+    studentId: string;
+    courseId: string;
+    date: Date;
+    status: AttendanceStatus;
+    markedById: string | null;
+  },
+  tx?: Prisma.TransactionClient,
+): Promise<
   | { outcome: "created"; sessionId: string }
   | {
       outcome: "already_recorded";
@@ -76,9 +82,14 @@ export async function recordBackfillAttendance(input: {
       existingStatus: AttendanceStatus;
     }
 > {
-  const sessionId = await ensureHistoricalSession(input.courseId, input.date);
+  const db = tx ?? prisma;
+  const sessionId = await ensureHistoricalSession(
+    input.courseId,
+    input.date,
+    tx,
+  );
 
-  const existing = await prisma.attendance.findUnique({
+  const existing = await db.attendance.findUnique({
     where: { sessionId_studentId: { sessionId, studentId: input.studentId } },
     select: { status: true },
   });
@@ -90,7 +101,7 @@ export async function recordBackfillAttendance(input: {
     };
   }
 
-  await prisma.attendance.create({
+  await db.attendance.create({
     data: {
       sessionId,
       studentId: input.studentId,

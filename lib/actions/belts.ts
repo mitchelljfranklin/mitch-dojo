@@ -687,10 +687,28 @@ export async function commitBeltHistoryImportAction(
 
   let created = 0;
   let skipped = 0;
-  for (const row of analysis.validRows) {
-    const result = await recordHistoricalPromotion(row);
-    if (result === "created") created++;
-    else skipped++;
+  const rowsToImport = [...analysis.validRows].sort(
+    (left, right) =>
+      left.studentId.localeCompare(right.studentId) ||
+      left.beltRangeEntryId.localeCompare(right.beltRangeEntryId) ||
+      left.awardedAt.getTime() - right.awardedAt.getTime(),
+  );
+  try {
+    await prisma.$transaction(
+      async (tx) => {
+        for (const row of rowsToImport) {
+          const result = await recordHistoricalPromotion(row, tx);
+          if (result === "created") created++;
+          else skipped++;
+        }
+      },
+      { timeout: 60_000, maxWait: 10_000 },
+    );
+  } catch {
+    return {
+      ok: false,
+      error: translate("none", { error: translate("invalidValue") }),
+    };
   }
   const summary = buildImportSummary({
     created,

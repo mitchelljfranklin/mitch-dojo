@@ -827,21 +827,24 @@ export async function checkPromotionEligibility(
 
 // --------------- historical promotion import ---------------
 
-export async function recordHistoricalPromotion(input: {
-  studentId: string;
-  beltRangeEntryId: string;
-  awardedAt: Date;
-  notes: string | null;
-}): Promise<"created" | "skipped"> {
-  return prisma.$transaction(async (tx) => {
-    const beltEntry = await tx.beltRangeEntry.findUnique({
+export async function recordHistoricalPromotion(
+  input: {
+    studentId: string;
+    beltRangeEntryId: string;
+    awardedAt: Date;
+    notes: string | null;
+  },
+  tx?: Prisma.TransactionClient,
+): Promise<"created" | "skipped"> {
+  const run = async (db: Prisma.TransactionClient) => {
+    const beltEntry = await db.beltRangeEntry.findUnique({
       where: { id: input.beltRangeEntryId },
       select: { name: true, colorHex: true, disciplineId: true },
     });
     if (!beltEntry) {
       throw new Error("Belt not found.");
     }
-    await lockDisciplineForPromotion(tx, beltEntry.disciplineId);
+    await lockDisciplineForPromotion(db, beltEntry.disciplineId);
 
     const dayStart = new Date(
       Date.UTC(
@@ -852,7 +855,7 @@ export async function recordHistoricalPromotion(input: {
     );
     const dayEnd = new Date(dayStart.getTime());
     dayEnd.setUTCDate(dayEnd.getUTCDate() + 1);
-    const duplicate = await tx.studentBelt.findFirst({
+    const duplicate = await db.studentBelt.findFirst({
       where: {
         studentId: input.studentId,
         beltRangeEntryId: input.beltRangeEntryId,
@@ -860,9 +863,9 @@ export async function recordHistoricalPromotion(input: {
       },
       select: { id: true },
     });
-    if (duplicate) return "skipped";
+    if (duplicate) return "skipped" as const;
 
-    await tx.studentBelt.create({
+    await db.studentBelt.create({
       data: {
         studentId: input.studentId,
         beltRangeEntryId: input.beltRangeEntryId,
@@ -874,7 +877,7 @@ export async function recordHistoricalPromotion(input: {
     });
     // A historical award still links the student to the belt's discipline so
     // progression/history surfaces include imported records.
-    await tx.studentDiscipline.upsert({
+    await db.studentDiscipline.upsert({
       where: {
         studentId_disciplineId: {
           studentId: input.studentId,
@@ -888,8 +891,11 @@ export async function recordHistoricalPromotion(input: {
         trainingsCredit: 0,
       },
     });
-    return "created";
-  });
+    return "created" as const;
+  };
+
+  if (tx) return run(tx);
+  return prisma.$transaction(run);
 }
 
 export type BeltHistoryRow = Awaited<

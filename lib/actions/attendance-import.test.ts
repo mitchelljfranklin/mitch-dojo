@@ -10,6 +10,8 @@ const mocks = vi.hoisted(() => ({
   recordBackfillAttendance: vi.fn(),
   logAudit: vi.fn(),
   redirect: vi.fn(),
+  tx: {},
+  transaction: vi.fn(),
 }));
 
 vi.mock("@/lib/auth", () => ({
@@ -37,6 +39,7 @@ vi.mock("@/lib/prisma", () => ({
     course: { findMany: mocks.courseFindMany },
     attendance: { findMany: mocks.attendanceFindMany },
     classSession: { findUnique: vi.fn() },
+    $transaction: mocks.transaction,
   },
 }));
 
@@ -51,6 +54,9 @@ function csvForm(csv: string): FormData {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  mocks.transaction.mockImplementation(
+    async (callback: (tx: unknown) => Promise<unknown>) => callback(mocks.tx),
+  );
   mocks.requirePermission.mockResolvedValue({ id: "staff-1" });
   mocks.courseFindMany.mockResolvedValue([
     { id: "course-1", name: "Karate Kids", locationId: "loc-1" },
@@ -99,6 +105,7 @@ describe("attendance CSV import preview", () => {
         expect.objectContaining({
           date: new Date("2026-12-27T00:00:00.000Z"),
         }),
+        mocks.tx,
       );
       expect(mocks.logAudit).toHaveBeenCalledWith(
         "staff-1",
@@ -177,5 +184,26 @@ describe("attendance CSV import preview", () => {
     );
     expect(commit).toMatchObject({ ok: false });
     expect(mocks.recordBackfillAttendance).not.toHaveBeenCalled();
+  });
+
+  it("runs every imported row in one transaction and returns an error on failure", async () => {
+    mocks.recordBackfillAttendance
+      .mockResolvedValueOnce({ outcome: "created", sessionId: "session-1" })
+      .mockRejectedValueOnce(new Error("database failure"));
+
+    const commit = await commitAttendanceImportAction(
+      undefined,
+      csvForm(
+        "date,course,email,status\n2026-12-26,Karate Kids,a@b.c,PRESENT\n2026-12-27,Karate Kids,a@b.c,PRESENT\n",
+      ),
+    );
+
+    expect(commit).toMatchObject({ ok: false, error: "none" });
+    expect(mocks.transaction).toHaveBeenCalledTimes(1);
+    expect(mocks.recordBackfillAttendance).toHaveBeenCalledTimes(2);
+    for (const call of mocks.recordBackfillAttendance.mock.calls) {
+      expect(call[1]).toBe(mocks.tx);
+    }
+    expect(mocks.logAudit).not.toHaveBeenCalled();
   });
 });

@@ -115,18 +115,20 @@ export async function ensureUpcomingSessions(
 export async function ensureHistoricalSession(
   courseId: string,
   date: Date,
+  tx?: Prisma.TransactionClient,
 ): Promise<string> {
+  const db = tx ?? prisma;
   const day = new Date(
     Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()),
   );
-  const existing = await prisma.classSession.findFirst({
+  const existing = await db.classSession.findFirst({
     where: { courseId, date: day },
     orderBy: { startTime: "asc" },
     select: { id: true },
   });
   if (existing) return existing.id;
 
-  const course = await prisma.course.findUnique({
+  const course = await db.course.findUnique({
     where: { id: courseId },
     include: { trainingTimes: true },
   });
@@ -138,7 +140,7 @@ export async function ensureHistoricalSession(
     .sort((a, b) => a.startTime.localeCompare(b.startTime));
   const slot = weekdaySlots[0] ?? null;
 
-  const created = await prisma.classSession.create({
+  const created = await db.classSession.create({
     data: {
       courseId,
       locationId: course.locationId,
