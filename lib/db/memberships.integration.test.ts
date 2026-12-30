@@ -1060,36 +1060,261 @@ describe.skipIf(!hasTestDatabase)("charge only with attendance", () => {
       disciplineIds: [],
     });
     extraStudentIds.push(studentId);
+    let planId: string | null = null;
+    try {
+      const plan = await createMembershipPlan({
+        name: `Convert Item ${suffix}`,
+        description: null,
+        planType: "ITEM",
+        billingPeriod: null,
+        priceCents: 4000,
+      });
+      planId = plan.id;
+      await enrollStudent({
+        studentId,
+        planId: plan.id,
+        startDate: daysFromNow(-30),
+      });
+
+      await updateMembershipPlan(plan.id, {
+        name: `Convert Item ${suffix}`,
+        description: null,
+        planType: "RECURRING",
+        billingPeriod: "WEEKLY",
+        priceCents: 4000,
+        chargeOnlyWithAttendance: true,
+      });
+
+      const enrollment = await prisma.enrollment.findFirst({
+        where: { studentId, planId: plan.id },
+      });
+      expect(enrollment?.gateFrom?.getTime()).toBe(daysFromNow(0).getTime());
+      expect(enrollment?.nextInvoiceDate?.getTime()).toBe(
+        daysFromNow(7).getTime(),
+      );
+
+      await generateDueInvoices(new Date(), 14);
+      expect(
+        await prisma.invoice.count({
+          where: { enrollmentId: enrollment!.id },
+        }),
+      ).toBe(0);
+    } finally {
+      if (planId) {
+        await prisma.invoice
+          .deleteMany({ where: { studentId } })
+          .catch(() => undefined);
+        await prisma.enrollment
+          .deleteMany({ where: { planId } })
+          .catch(() => undefined);
+        await deleteMembershipPlan(planId).catch(() => undefined);
+      }
+    }
+  });
+
+  it("ignores pre-switch attendance when the plan had a prior invoice", async () => {
+    const studentId = await createStudent({
+      firstName: "Convert",
+      lastName: `Prior${suffix}`,
+      email: null,
+      phone: null,
+      dateOfBirth: null,
+      emergencyContactName: null,
+      emergencyContactPhone: null,
+      guardianName: null,
+      guardianEmail: null,
+      guardianPhone: null,
+      guardianRelationship: null,
+      medicalMedications: null,
+      medicalConditions: null,
+      medicalInjuries: null,
+      addressLine: null,
+      city: null,
+      state: null,
+      postcode: null,
+      country: null,
+      status: "ACTIVE",
+      notes: null,
+      locationIds: [locationId],
+      primaryLocationId: locationId,
+      disciplineIds: [],
+    });
+    extraStudentIds.push(studentId);
+    let planId: string | null = null;
+    let sessionId: string | null = null;
+    try {
+      const plan = await createMembershipPlan({
+        name: `Convert Prior ${suffix}`,
+        description: null,
+        planType: "ITEM",
+        billingPeriod: null,
+        priceCents: 4000,
+      });
+      planId = plan.id;
+      await enrollStudent({
+        studentId,
+        planId: plan.id,
+        startDate: daysFromNow(-30),
+      });
+      const enrollment = await prisma.enrollment.findFirstOrThrow({
+        where: { studentId, planId: plan.id },
+      });
+      const priorInvoice = await createInvoice({
+        studentId,
+        planId: plan.id,
+        enrollmentId: enrollment.id,
+        issueDate: daysFromNow(-30),
+        dueDate: daysFromNow(-16),
+        notes: null,
+      });
+      const session = await prisma.classSession.create({
+        data: {
+          courseId,
+          locationId,
+          date: daysFromNow(-20),
+          startTime: "18:00",
+          endTime: "19:00",
+        },
+        select: { id: true },
+      });
+      sessionId = session.id;
+      await prisma.attendance.create({
+        data: { sessionId: session.id, studentId, status: "PRESENT" },
+      });
+
+      await updateMembershipPlan(plan.id, {
+        name: `Convert Prior ${suffix}`,
+        description: null,
+        planType: "RECURRING",
+        billingPeriod: "WEEKLY",
+        priceCents: 4000,
+        chargeOnlyWithAttendance: true,
+      });
+
+      const nextCycleInstant = new Date(
+        daysFromNow(7).getTime() + 12 * 60 * 60 * 1000,
+      );
+      await generateDueInvoices(nextCycleInstant, 14);
+      const invoices = await prisma.invoice.findMany({
+        where: { enrollmentId: enrollment.id },
+      });
+      expect(invoices.map((invoice) => invoice.id)).toEqual([priorInvoice.id]);
+      const updated = await prisma.enrollment.findUniqueOrThrow({
+        where: { id: enrollment.id },
+      });
+      expect(updated.nextInvoiceDate?.getTime()).toBe(
+        daysFromNow(14).getTime(),
+      );
+    } finally {
+      if (sessionId) {
+        await prisma.classSession
+          .delete({ where: { id: sessionId } })
+          .catch(() => undefined);
+      }
+      await prisma.invoice
+        .deleteMany({ where: { studentId } })
+        .catch(() => undefined);
+      if (planId) {
+        await prisma.enrollment
+          .deleteMany({ where: { planId } })
+          .catch(() => undefined);
+        await deleteMembershipPlan(planId).catch(() => undefined);
+      }
+    }
+  });
+
+  it("bills the first post-switch cycle once the member trains after switching", async () => {
+    const studentId = await createStudent({
+      firstName: "Convert",
+      lastName: `Trained${suffix}`,
+      email: null,
+      phone: null,
+      dateOfBirth: null,
+      emergencyContactName: null,
+      emergencyContactPhone: null,
+      guardianName: null,
+      guardianEmail: null,
+      guardianPhone: null,
+      guardianRelationship: null,
+      medicalMedications: null,
+      medicalConditions: null,
+      medicalInjuries: null,
+      addressLine: null,
+      city: null,
+      state: null,
+      postcode: null,
+      country: null,
+      status: "ACTIVE",
+      notes: null,
+      locationIds: [locationId],
+      primaryLocationId: locationId,
+      disciplineIds: [],
+    });
+    extraStudentIds.push(studentId);
     const plan = await createMembershipPlan({
-      name: `Convert Item ${suffix}`,
+      name: `Convert Trained ${suffix}`,
       description: null,
       planType: "ITEM",
       billingPeriod: null,
       priceCents: 4000,
     });
-    await enrollStudent({
-      studentId,
-      planId: plan.id,
-      startDate: daysFromNow(-30),
-    });
+    let sessionId: string | null = null;
+    try {
+      await enrollStudent({
+        studentId,
+        planId: plan.id,
+        startDate: daysFromNow(-30),
+      });
+      await updateMembershipPlan(plan.id, {
+        name: `Convert Trained ${suffix}`,
+        description: null,
+        planType: "RECURRING",
+        billingPeriod: "WEEKLY",
+        priceCents: 4000,
+        chargeOnlyWithAttendance: true,
+      });
+      const enrollment = await prisma.enrollment.findFirstOrThrow({
+        where: { studentId, planId: plan.id },
+      });
 
-    await updateMembershipPlan(plan.id, {
-      name: `Convert Item ${suffix}`,
-      description: null,
-      planType: "RECURRING",
-      billingPeriod: "WEEKLY",
-      priceCents: 4000,
-      chargeOnlyWithAttendance: true,
-    });
+      const session = await prisma.classSession.create({
+        data: {
+          courseId,
+          locationId,
+          date: daysFromNow(1),
+          startTime: "18:00",
+          endTime: "19:00",
+        },
+        select: { id: true },
+      });
+      sessionId = session.id;
+      await prisma.attendance.create({
+        data: { sessionId: session.id, studentId, status: "PRESENT" },
+      });
 
-    const enrollment = await prisma.enrollment.findFirst({
-      where: { studentId, planId: plan.id },
-    });
-    expect(enrollment?.gateFrom).not.toBeNull();
-    expect(enrollment?.nextInvoiceDate).not.toBeNull();
-
-    await prisma.enrollment.deleteMany({ where: { planId: plan.id } });
-    await deleteMembershipPlan(plan.id);
+      const nextCycleInstant = new Date(
+        daysFromNow(7).getTime() + 12 * 60 * 60 * 1000,
+      );
+      await generateDueInvoices(nextCycleInstant, 14);
+      const invoices = await prisma.invoice.findMany({
+        where: { enrollmentId: enrollment.id },
+      });
+      expect(invoices).toHaveLength(1);
+      expect(invoices[0]?.issueDate.getTime()).toBe(daysFromNow(7).getTime());
+    } finally {
+      if (sessionId) {
+        await prisma.classSession
+          .delete({ where: { id: sessionId } })
+          .catch(() => undefined);
+      }
+      await prisma.invoice
+        .deleteMany({ where: { studentId } })
+        .catch(() => undefined);
+      await prisma.enrollment
+        .deleteMany({ where: { planId: plan.id } })
+        .catch(() => undefined);
+      await deleteMembershipPlan(plan.id).catch(() => undefined);
+    }
   });
 });
 

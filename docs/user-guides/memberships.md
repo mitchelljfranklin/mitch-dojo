@@ -18,7 +18,7 @@ Some plans bill whether the member trains or not; others should only charge when
 
 - Each cycle, the invoice generates only if the member has at least one **trained session** (Present or Late) since the previous invoice.
 - No attendance â†’ the cycle is **skipped, not charged** â€” and billing simply resumes at the next cycle date once they train again.
-- The **first invoice** after enrolling always bills (the dojo chose to enroll them; there's no previous period to check). **Existing active enrollments on a one-off plan that is switched to recurring while Charge only with attendance is on are the exception** â€” their gate is anchored at the switch date, so members who haven't trained since aren't billed for the first post-switch cycle.
+- The **first invoice** after enrolling always bills (the dojo chose to enroll them; there's no previous period to check). **Existing active enrollments on a one-off plan that is switched to recurring while Charge only with attendance is on are the exception** â€” their first invoice lands on the next cycle date after the switch and their gate is anchored at the switch date, so members are billed for the first post-switch cycle only when they trained during the period since the switch.
 - Plans with the flag show an **Attendance-gated** badge on the plans table, and the student's enrollment card shows an **Only if trained** badge.
 - The setting applies to **future cycles** â€” invoices already generated are untouched. Turning it on for an existing plan starts gating from the next cycle.
 

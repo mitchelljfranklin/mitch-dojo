@@ -256,44 +256,51 @@ export async function updateMembershipPlan(
     isActive?: boolean;
   },
 ) {
-  const existing = await prisma.membershipPlan.findUnique({
-    where: { id: planId },
-    select: { planType: true },
-  });
-
-  const updated = await prisma.membershipPlan.update({
-    where: { id: planId },
-    data: {
-      name: input.name,
-      description: input.description,
-      planType: input.planType,
-      billingPeriod: input.billingPeriod,
-      priceCents: input.priceCents,
-      ...(input.isActive !== undefined ? { isActive: input.isActive } : {}),
-      chargeOnlyWithAttendance:
-        input.planType === "RECURRING"
-          ? (input.chargeOnlyWithAttendance ?? false)
-          : false,
-    },
-  });
-
-  // A plan switched to recurring gains billing for its already-active
-  // enrollments. Backfill the missing next invoice date, and anchor the gate
-  // at the switch so the first invoice after the switch is attendance-gated
-  // (rather than exempt, which would bill members who never trained).
-  if (
-    existing &&
-    existing.planType !== "RECURRING" &&
-    input.planType === "RECURRING"
-  ) {
-    const today = startOfToday();
-    await prisma.enrollment.updateMany({
-      where: { planId, status: "ACTIVE" },
-      data: { nextInvoiceDate: today, gateFrom: today },
+  return prisma.$transaction(async (tx) => {
+    const existing = await tx.membershipPlan.findUnique({
+      where: { id: planId },
+      select: { planType: true },
     });
-  }
 
-  return updated;
+    const updated = await tx.membershipPlan.update({
+      where: { id: planId },
+      data: {
+        name: input.name,
+        description: input.description,
+        planType: input.planType,
+        billingPeriod: input.billingPeriod,
+        priceCents: input.priceCents,
+        ...(input.isActive !== undefined ? { isActive: input.isActive } : {}),
+        chargeOnlyWithAttendance:
+          input.planType === "RECURRING"
+            ? (input.chargeOnlyWithAttendance ?? false)
+            : false,
+      },
+    });
+
+    // A plan switched to recurring gains billing for its already-active
+    // enrollments. Start them at the next cycle date and anchor the gate at
+    // the switch so the first post-switch cycle is evaluated against real
+    // attendance in [switchDate, firstCycleDate) instead of a zero-length
+    // window that would skip it unconditionally.
+    if (
+      existing &&
+      existing.planType !== "RECURRING" &&
+      input.planType === "RECURRING"
+    ) {
+      const today = startOfToday();
+      const firstCycleDate = advanceBillingDate(
+        today,
+        input.billingPeriod ?? "MONTHLY",
+      );
+      await tx.enrollment.updateMany({
+        where: { planId, status: "ACTIVE" },
+        data: { nextInvoiceDate: firstCycleDate, gateFrom: today },
+      });
+    }
+
+    return updated;
+  });
 }
 
 export async function setMembershipPlanActive(
@@ -1204,7 +1211,12 @@ async function processDueEnrollmentInTransaction(
     orderBy: { issueDate: "desc" },
     select: { issueDate: true },
   });
-  let gateAnchor = lastInvoice?.issueDate ?? enrollment.gateFrom ?? null;
+  const invoiceAnchor = lastInvoice?.issueDate ?? null;
+  let gateAnchor =
+    enrollment.gateFrom &&
+    (!invoiceAnchor || enrollment.gateFrom > invoiceAnchor)
+      ? enrollment.gateFrom
+      : invoiceAnchor;
 
   while (cycleDate <= today && iterations < MAX_CATCH_UP_INVOICES) {
     if (gated && gateAnchor !== null) {
