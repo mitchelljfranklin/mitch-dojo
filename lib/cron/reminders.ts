@@ -16,6 +16,7 @@ import {
   getOrganizationSettings,
 } from "@/lib/settings";
 import { formatDateUtc } from "@/lib/utils";
+import { localMidnight } from "@/lib/calendar-date";
 import { getTranslations } from "next-intl/server";
 
 // Reminder jobs for the scheduler. Each job is idempotent via NotificationLog
@@ -338,19 +339,21 @@ export async function sendTrialFollowUps(
 
   const { appName } = await getReminderContext();
   const today = startOfToday(now);
-  const cutoff = new Date(today);
-  cutoff.setUTCDate(cutoff.getUTCDate() - settings.trialFollowUpDaysAfterJoin);
+  const followUpDays = settings.trialFollowUpDaysAfterJoin;
+  const bookingCutoff = addDays(today, -followUpDays);
+  const joinCutoff = localMidnight(now, -followUpDays + 1);
 
   // Open trials whose follow-up anchor has passed the window. The anchor is
-  // the class the prospect booked (public booking page); walk-ins and
-  // manually created trials fall back to when they joined the pipeline.
+  // the class the prospect booked (date-only UTC-midnight calendar key);
+  // walk-ins and manually created trials fall back to the real joinedAt
+  // wall-clock timestamp, which needs a local-midnight cutoff.
   const trials = await prisma.student.findMany({
     where: {
       status: "TRIAL",
       trialStage: { in: ["NEW", "CONTACTED", "FIRST_CLASS"] },
       OR: [
-        { trialBookedFor: { lte: cutoff } },
-        { trialBookedFor: null, joinedAt: { lte: cutoff } },
+        { trialBookedFor: { lte: bookingCutoff } },
+        { trialBookedFor: null, joinedAt: { lt: joinCutoff } },
       ],
     },
     select: {
@@ -375,12 +378,18 @@ export async function sendTrialFollowUps(
     const recipient = resolveRecipient(trial);
     if (!recipient) continue;
 
-    const anchor = trial.trialBookedFor ?? trial.joinedAt;
+    const anchorDay = trial.trialBookedFor
+      ? new Date(
+          Date.UTC(
+            trial.trialBookedFor.getUTCFullYear(),
+            trial.trialBookedFor.getUTCMonth(),
+            trial.trialBookedFor.getUTCDate(),
+          ),
+        )
+      : utcMidnightOf(trial.joinedAt);
     const trialDays = Math.max(
       1,
-      Math.floor(
-        (today.getTime() - utcMidnightOf(anchor).getTime()) / 86_400_000,
-      ),
+      Math.floor((today.getTime() - anchorDay.getTime()) / 86_400_000),
     );
     const claim = await claimReminderSend({
       dedupKey,

@@ -555,6 +555,71 @@ describe.skipIf(!hasTestDatabase)("trial follow-up emails", () => {
     await prisma.student.delete({ where: { id: student.id } });
   });
 
+  it.each(["Asia/Tokyo", "America/New_York"])(
+    "uses local-day boundaries for real joinedAt in %s",
+    async (timezone) => {
+      await updateCommunicationsSettings({
+        trialFollowUpsEnabled: true,
+        trialFollowUpDaysAfterJoin: 3,
+      });
+      const previousTimezone = process.env.TZ;
+      process.env.TZ = timezone;
+      const now = new Date(2026, 11, 27, 1, 0);
+      const dueJoined = new Date(2026, 11, 24, 23, 30);
+      const notDueJoined = new Date(2026, 11, 25, 0, 30);
+      const dueEmail = `tz-due-${suffix}-${timezone.replace(/\W/g, "")}@example.com`;
+      const notDueEmail = `tz-notdue-${suffix}-${timezone.replace(/\W/g, "")}@example.com`;
+      const due = await prisma.student.create({
+        data: {
+          firstName: "Due",
+          lastName: `Trial${suffix}`,
+          status: "TRIAL",
+          trialStage: "FIRST_CLASS",
+          email: dueEmail,
+          joinedAt: dueJoined,
+        },
+        select: { id: true },
+      });
+      const notDue = await prisma.student.create({
+        data: {
+          firstName: "NotDue",
+          lastName: `Trial${suffix}`,
+          status: "TRIAL",
+          trialStage: "FIRST_CLASS",
+          email: notDueEmail,
+          joinedAt: notDueJoined,
+        },
+        select: { id: true },
+      });
+      try {
+        await sendTrialFollowUps(now);
+        expect(
+          await prisma.notificationLog.count({
+            where: { assessmentId: `trial-followup:${due.id}` },
+          }),
+        ).toBe(1);
+        expect(
+          await prisma.notificationLog.count({
+            where: { assessmentId: `trial-followup:${notDue.id}` },
+          }),
+        ).toBe(0);
+      } finally {
+        if (previousTimezone === undefined) delete process.env.TZ;
+        else process.env.TZ = previousTimezone;
+        await prisma.notificationLog.deleteMany({
+          where: {
+            assessmentId: {
+              in: [`trial-followup:${due.id}`, `trial-followup:${notDue.id}`],
+            },
+          },
+        });
+        await prisma.student.deleteMany({
+          where: { id: { in: [due.id, notDue.id] } },
+        });
+      }
+    },
+  );
+
   it("shows pipeline stats via listTrials", async () => {
     const { rows } = await listTrials();
     const ours = rows.find((row) => row.studentId === trialId);

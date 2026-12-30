@@ -327,9 +327,16 @@ async function regenerateEmail(
       },
     });
     if (!student) return null;
-    const anchor = student.trialBookedFor ?? student.joinedAt;
     const today = utcMidnightOf(new Date());
-    const anchorDay = utcMidnightOf(anchor);
+    const anchorDay = student.trialBookedFor
+      ? new Date(
+          Date.UTC(
+            student.trialBookedFor.getUTCFullYear(),
+            student.trialBookedFor.getUTCMonth(),
+            student.trialBookedFor.getUTCDate(),
+          ),
+        )
+      : utcMidnightOf(student.joinedAt);
     const trialDays = Math.max(
       1,
       Math.floor((today.getTime() - anchorDay.getTime()) / 86_400_000),

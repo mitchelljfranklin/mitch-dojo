@@ -45,6 +45,12 @@ function utcMidnightOf(date: Date): Date {
   );
 }
 
+function dateOnlyUtcKey(date: Date): Date {
+  return new Date(
+    Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()),
+  );
+}
+
 function addDays(date: Date, days: number): Date {
   const next = new Date(date);
   next.setUTCDate(next.getUTCDate() + days);
@@ -177,10 +183,13 @@ export function getFollowUpDueTrials(
       : trial.trialBookedFor
         ? "booked"
         : "joined";
-    const reference =
-      trial.lastAttendedAt ?? trial.trialBookedFor ?? trial.joinedAt;
+    const referenceDay = trial.lastAttendedAt
+      ? dateOnlyUtcKey(trial.lastAttendedAt)
+      : trial.trialBookedFor
+        ? dateOnlyUtcKey(trial.trialBookedFor)
+        : utcMidnightOf(trial.joinedAt);
     const daysSince = Math.floor(
-      (today.getTime() - utcMidnightOf(reference).getTime()) / 86_400_000,
+      (today.getTime() - referenceDay.getTime()) / 86_400_000,
     );
     if (daysSince >= windowDays) {
       due.push({ trial, source, daysSince });

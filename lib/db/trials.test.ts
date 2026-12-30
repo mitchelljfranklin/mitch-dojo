@@ -48,26 +48,75 @@ describe("getDirectTrialStageTransitions", () => {
   });
 });
 
+function withTimezone(timezone: string, run: () => void) {
+  const previous = process.env.TZ;
+  process.env.TZ = timezone;
+  try {
+    run();
+  } finally {
+    if (previous === undefined) delete process.env.TZ;
+    else process.env.TZ = previous;
+  }
+}
+
 describe("getFollowUpDueTrials", () => {
   const now = new Date(2026, 11, 27, 15, 0);
+
+  it.each(["America/New_York", "Asia/Tokyo"])(
+    "keeps date-only anchors and wall-clock joinedAt aligned in %s",
+    (timezone) => {
+      withTimezone(timezone, () => {
+        const localNow = new Date(2026, 11, 27, 15, 0);
+        const rows = [
+          trial({
+            studentId: "booked-date-only",
+            stage: "FIRST_CLASS",
+            joinedAt: new Date(2026, 11, 26, 12, 0),
+            trialBookedFor: new Date(Date.UTC(2026, 11, 23)),
+          }),
+          trial({
+            studentId: "joined-wall-clock",
+            stage: "FIRST_CLASS",
+            joinedAt: new Date(2026, 11, 20, 23, 30),
+          }),
+          trial({
+            studentId: "attended-date-only",
+            stage: "FIRST_CLASS",
+            lastAttendedAt: new Date(Date.UTC(2026, 11, 19)),
+            joinedAt: new Date(2026, 11, 26, 12, 0),
+          }),
+        ];
+        const due = getFollowUpDueTrials(rows, localNow, 3);
+        expect(
+          Object.fromEntries(
+            due.map((row) => [row.trial.studentId, row.daysSince]),
+          ),
+        ).toEqual({
+          "attended-date-only": 8,
+          "joined-wall-clock": 7,
+          "booked-date-only": 4,
+        });
+      });
+    },
+  );
 
   it("flags FIRST_CLASS leads past the window using attendance first", () => {
     const rows = [
       trial({
         studentId: "attended",
         stage: "FIRST_CLASS",
-        lastAttendedAt: new Date(2026, 11, 19),
-        trialBookedFor: new Date(2026, 11, 10),
+        lastAttendedAt: new Date(Date.UTC(2026, 11, 19)),
+        trialBookedFor: new Date(Date.UTC(2026, 11, 10)),
       }),
       trial({
         studentId: "fresh",
         stage: "FIRST_CLASS",
-        lastAttendedAt: new Date(2026, 11, 25),
+        lastAttendedAt: new Date(Date.UTC(2026, 11, 25)),
       }),
       trial({
         studentId: "booked-only",
         stage: "FIRST_CLASS",
-        trialBookedFor: new Date(2026, 11, 23),
+        trialBookedFor: new Date(Date.UTC(2026, 11, 23)),
       }),
       trial({
         studentId: "joined-only",

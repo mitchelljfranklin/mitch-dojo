@@ -263,12 +263,12 @@ export async function getCelebrations(
         years: year - student.dateOfBirth.getUTCFullYear(),
       });
     }
-    if (student.joinedAt.getUTCMonth() === month) {
-      const years = year - student.joinedAt.getUTCFullYear();
+    if (student.joinedAt.getMonth() === month) {
+      const years = year - student.joinedAt.getFullYear();
       if (years >= 1) {
         anniversaries.push({
           ...base,
-          day: student.joinedAt.getUTCDate(),
+          day: student.joinedAt.getDate(),
           years,
         });
       }

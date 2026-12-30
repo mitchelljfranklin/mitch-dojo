@@ -230,6 +230,7 @@ describe("retryEmailSendAction", () => {
   });
 
   it("rebuilds trial follow-up days from the booked class date", async () => {
+    const booked = daysFromNow(-5);
     mocks.getEmailLogById.mockResolvedValue(
       failedLog("TRIALFOLLOWUP", "trial-followup:student-1"),
     );
@@ -237,7 +238,9 @@ describe("retryEmailSendAction", () => {
       firstName: "Trial",
       lastName: "Prospect",
       joinedAt: daysFromNow(-100),
-      trialBookedFor: daysFromNow(-5),
+      trialBookedFor: new Date(
+        Date.UTC(booked.getFullYear(), booked.getMonth(), booked.getDate()),
+      ),
     });
 
     const result = await retryEmailSendAction(undefined, form("log-1"));
@@ -253,6 +256,36 @@ describe("retryEmailSendAction", () => {
       }),
       expect.objectContaining({ updateLogId: "log-1" }),
     );
+  });
+
+  it("computes trial-copy days from date-only booked keys in UTC-negative zones", async () => {
+    const previous = process.env.TZ;
+    process.env.TZ = "America/New_York";
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2026, 11, 27, 15, 0));
+    try {
+      mocks.getEmailLogById.mockResolvedValue(
+        failedLog("TRIALFOLLOWUP", "trial-followup:student-1"),
+      );
+      mocks.studentFindUnique.mockResolvedValue({
+        firstName: "Trial",
+        lastName: "Prospect",
+        joinedAt: new Date(2026, 11, 1, 12, 0),
+        trialBookedFor: new Date(Date.UTC(2026, 11, 20)),
+      });
+      const result = await retryEmailSendAction(undefined, form("log-1"));
+      expect(result).toEqual({ ok: true, message: "retried" });
+      expect(mocks.sendEmail).toHaveBeenCalledWith(
+        "member@example.test",
+        "trialFollowUp",
+        expect.objectContaining({ trialDays: "7" }),
+        expect.objectContaining({ updateLogId: "log-1" }),
+      );
+    } finally {
+      vi.useRealTimers();
+      if (previous === undefined) delete process.env.TZ;
+      else process.env.TZ = previous;
+    }
   });
 
   it("releases the claim when a test email cannot send", async () => {

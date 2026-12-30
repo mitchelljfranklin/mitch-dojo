@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { localMidnight } from "@/lib/calendar-date";
 import {
   TRAINED_STATUSES,
   type AttendanceStatusValue,
@@ -37,10 +38,16 @@ export async function getAnalyticsOverview(
   rangeDays = 30,
 ): Promise<AnalyticsOverview> {
   const days = Math.max(1, rangeDays);
-  const today = utcMidnightOf(now);
-  const rangeEnd = addDays(today, 1);
-  const rangeStart = addDays(rangeEnd, -days);
-  const previousStart = addDays(rangeStart, -days);
+  // joinedAt is a real wall-clock timestamp, so its day range uses real
+  // local-midnight instants. paidAt is stored as a date-only UTC-midnight
+  // calendar key (calendarDateUtcStart), so its range keeps UTC-key bounds
+  // derived from today's local calendar date.
+  const joinedRangeEnd = localMidnight(now, 1);
+  const joinedRangeStart = localMidnight(now, 1 - days);
+  const joinedPreviousStart = localMidnight(now, 1 - days * 2);
+  const paidRangeEnd = addDays(utcMidnightOf(now), 1);
+  const paidRangeStart = addDays(paidRangeEnd, -days);
+  const paidPreviousStart = addDays(paidRangeStart, -days);
   const locationStudentFilter = locationId
     ? { locations: { some: { locationId } } }
     : {};
@@ -64,14 +71,14 @@ export async function getAnalyticsOverview(
     prisma.student.count({
       where: {
         status: "ACTIVE",
-        joinedAt: { gte: rangeStart, lt: rangeEnd },
+        joinedAt: { gte: joinedRangeStart, lt: joinedRangeEnd },
         ...locationStudentFilter,
       },
     }),
     prisma.student.count({
       where: {
         status: "ACTIVE",
-        joinedAt: { gte: previousStart, lt: rangeStart },
+        joinedAt: { gte: joinedPreviousStart, lt: joinedRangeStart },
         ...locationStudentFilter,
       },
     }),
@@ -89,7 +96,7 @@ export async function getAnalyticsOverview(
       where: {
         status: "TRIAL",
         trialStage: { in: ["NEW", "CONTACTED"] },
-        joinedAt: { gte: rangeStart, lt: rangeEnd },
+        joinedAt: { gte: joinedRangeStart, lt: joinedRangeEnd },
         ...locationStudentFilter,
       },
     }),
@@ -97,7 +104,7 @@ export async function getAnalyticsOverview(
       where: {
         status: "TRIAL",
         trialStage: { in: ["NEW", "CONTACTED"] },
-        joinedAt: { gte: previousStart, lt: rangeStart },
+        joinedAt: { gte: joinedPreviousStart, lt: joinedRangeStart },
         ...locationStudentFilter,
       },
     }),
@@ -112,14 +119,14 @@ export async function getAnalyticsOverview(
     }),
     prisma.payment.findMany({
       where: {
-        paidAt: { gte: rangeStart, lt: rangeEnd },
+        paidAt: { gte: paidRangeStart, lt: paidRangeEnd },
         ...paymentLocationFilter,
       },
       select: { amountCents: true },
     }),
     prisma.payment.findMany({
       where: {
-        paidAt: { gte: previousStart, lt: rangeStart },
+        paidAt: { gte: paidPreviousStart, lt: paidRangeStart },
         ...paymentLocationFilter,
       },
       select: { amountCents: true },
