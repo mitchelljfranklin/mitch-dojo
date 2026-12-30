@@ -7,6 +7,8 @@ const mocks = vi.hoisted(() => ({
   getClientIp: vi.fn(() => "127.0.0.1"),
   rateLimit: vi.fn(() => true),
   findLearnerAccountByEmail: vi.fn(),
+  findLearnerInviteByToken: vi.fn(),
+  acceptLearnerInviteWithNewAccount: vi.fn(),
   createLearnerMagicToken: vi.fn(),
   sendLearnerMagicLinkEmail: vi.fn(),
   deleteCookie: vi.fn(),
@@ -33,16 +35,17 @@ vi.mock("@/lib/settings", () => ({
   isLearningEnabled: vi.fn(async () => true),
 }));
 vi.mock("@/lib/db/audit", () => ({
-  logSystemAudit: vi.fn(),
-  AUDIT_ACTIONS: {},
+  logSystemAudit: vi.fn(async () => undefined),
+  AUDIT_ACTIONS: { ACCEPT_LEARNER_INVITE: "ACCEPT_LEARNER_INVITE" },
 }));
 vi.mock("@/lib/db/learners", () => ({
   acceptLearnerInvite: vi.fn(),
+  acceptLearnerInviteWithNewAccount: mocks.acceptLearnerInviteWithNewAccount,
   createLearnerMagicToken: mocks.createLearnerMagicToken,
   createLearnerResetToken: vi.fn(),
   consumeLearnerResetToken: vi.fn(),
   findLearnerAccountByEmail: mocks.findLearnerAccountByEmail,
-  findLearnerInviteByToken: vi.fn(),
+  findLearnerInviteByToken: mocks.findLearnerInviteByToken,
   createLearnerAccount: vi.fn(),
   getLearnerAccountById: vi.fn(),
   setLearnerPassword: vi.fn(),
@@ -57,8 +60,11 @@ vi.mock("@/lib/email/learner", () => ({
   sendLearnerPasswordResetEmail: vi.fn(),
 }));
 
-const { learnerSsoSignInAction, requestLearnerMagicLinkAction } =
-  await import("./learner-auth");
+const {
+  acceptLearnerInviteAction,
+  learnerSsoSignInAction,
+  requestLearnerMagicLinkAction,
+} = await import("./learner-auth");
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -166,5 +172,81 @@ describe("requestLearnerMagicLinkAction", () => {
       minutes: 15,
       next: undefined,
     });
+  });
+});
+
+describe("acceptLearnerInviteAction atomicity", () => {
+  function inviteForm() {
+    const data = new FormData();
+    data.set("token", "invite-token-1234567890");
+    data.set("name", "New Member");
+    data.set("password", "correct-horse-battery");
+    data.set("confirmPassword", "correct-horse-battery");
+    return data;
+  }
+
+  it("creates the account and accepts the invite through one atomic call", async () => {
+    mocks.findLearnerInviteByToken.mockResolvedValue({
+      id: "invite-1",
+      email: "member@example.test",
+      name: "Member",
+      expiresAt: new Date(Date.now() + 60_000),
+      acceptedAt: null,
+      studentId: "student-1",
+      householdId: null,
+    });
+    mocks.findLearnerAccountByEmail.mockResolvedValue(null);
+    mocks.acceptLearnerInviteWithNewAccount.mockResolvedValue({
+      outcome: "accepted",
+      account: {
+        id: "account-1",
+        email: "member@example.test",
+        name: "New Member",
+        passwordHash: "hash",
+        disabled: false,
+        sessionVersion: 0,
+        lastLoginAt: null,
+      },
+    });
+    mocks.signIn.mockResolvedValue(undefined);
+
+    await acceptLearnerInviteAction(undefined, inviteForm());
+
+    expect(mocks.acceptLearnerInviteWithNewAccount).toHaveBeenCalledWith({
+      rawToken: "invite-token-1234567890",
+      name: "New Member",
+      password: "correct-horse-battery",
+    });
+    expect(mocks.signIn).toHaveBeenCalledWith("credentials", {
+      email: "member@example.test",
+      password: "correct-horse-battery",
+      redirectTo: "/learn",
+    });
+  });
+
+  it("returns expired/accountExists without signing in when atomic acceptance fails", async () => {
+    mocks.findLearnerInviteByToken.mockResolvedValue({
+      id: "invite-1",
+      email: "member@example.test",
+      name: "Member",
+      expiresAt: new Date(Date.now() + 60_000),
+      acceptedAt: null,
+      studentId: "student-1",
+      householdId: null,
+    });
+    mocks.findLearnerAccountByEmail.mockResolvedValue(null);
+    mocks.acceptLearnerInviteWithNewAccount.mockResolvedValueOnce({
+      outcome: "expired",
+    });
+    expect(await acceptLearnerInviteAction(undefined, inviteForm())).toEqual({
+      error: "expired",
+    });
+    mocks.acceptLearnerInviteWithNewAccount.mockResolvedValueOnce({
+      outcome: "account_exists",
+    });
+    expect(await acceptLearnerInviteAction(undefined, inviteForm())).toEqual({
+      error: "accountExists",
+    });
+    expect(mocks.signIn).not.toHaveBeenCalled();
   });
 });

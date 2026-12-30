@@ -35,7 +35,7 @@ A mode switch chooses between the password form (the default) and **Email me a s
 - **Email me a sign-in link** — explains that no password is needed, that a single-use link is emailed to the invited address, that it expires in 15 minutes, and to check the spam/junk folder if it doesn't arrive. The form only validates the email address (no password error).
 - **Single sign-on** — Microsoft, Google, or the school's custom OIDC provider, using the same provider configuration as staff SSO.
 
-The invite acceptance, forgot-password, reset-password and magic-link pages use the same constrained card and consistent success/error callouts.
+The invite acceptance, forgot-password, reset-password and magic-link pages use the same constrained card and consistent success/error callouts. Accepting an invite creates the learner account, marks the invite used and links the invited student/household in one transaction, so a used, expired or revoked invite never leaves an orphan account behind.
 
 SSO is invite-only too: an unknown email is never auto-provisioned. Signing in with an IdP only works when the email it reports matches an existing member account or a pending invite; an identity the IdP explicitly marks as unverified is rejected.
 

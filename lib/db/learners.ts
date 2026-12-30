@@ -5,6 +5,7 @@ import { type Prisma } from "../../prisma/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { expiryFromNow, generateAccessToken, hashToken } from "@/lib/tokens";
 import type { SsoProviderKey } from "@/lib/db/sso";
+import { isPrismaUniqueError } from "@/lib/prisma-errors";
 
 // Learner identities for the learning portal. Accounts are invite-only and
 // deliberately separate from staff Users: a learner never receives an admin
@@ -384,6 +385,7 @@ export async function accountCanAccessStudent(
 }
 
 async function linkInviteScope(
+  db: Prisma.TransactionClient,
   accountId: string,
   invite: {
     email: string;
@@ -394,7 +396,7 @@ async function linkInviteScope(
   const normalizedEmail = normalizeLearnerEmail(invite.email);
 
   if (invite.studentId) {
-    const student = await prisma.student.findUnique({
+    const student = await db.student.findUnique({
       where: { id: invite.studentId },
       select: { email: true },
     });
@@ -402,7 +404,7 @@ async function linkInviteScope(
       student?.email && normalizeLearnerEmail(student.email) === normalizedEmail
         ? "SELF"
         : "GUARDIAN";
-    await prisma.learnerAccountStudent.upsert({
+    await db.learnerAccountStudent.upsert({
       where: {
         accountId_studentId: { accountId, studentId: invite.studentId },
       },
@@ -412,7 +414,7 @@ async function linkInviteScope(
   }
 
   if (invite.householdId) {
-    await prisma.learnerAccountHousehold.upsert({
+    await db.learnerAccountHousehold.upsert({
       where: {
         accountId_householdId: { accountId, householdId: invite.householdId },
       },
@@ -422,27 +424,46 @@ async function linkInviteScope(
   }
 }
 
-async function acceptPendingInvitesForEmail(
+async function acceptPendingInvitesInTransaction(
+  tx: Prisma.TransactionClient,
   email: string,
   accountId: string,
+  now: Date,
 ): Promise<void> {
-  const now = new Date();
-  const invites = await prisma.learnerInvite.findMany({
+  const normalizedEmail = normalizeLearnerEmail(email);
+  const locked = await tx.$queryRaw<{ id: string }[]>`
+    SELECT "id" FROM "learner_invites"
+    WHERE "email" = ${normalizedEmail}
+      AND "acceptedAt" IS NULL
+      AND "expiresAt" > ${now}
+    FOR UPDATE
+  `;
+  if (locked.length === 0) return;
+  const invites = await tx.learnerInvite.findMany({
     where: {
-      email: normalizeLearnerEmail(email),
+      email: normalizedEmail,
       acceptedAt: null,
       expiresAt: { gt: now },
     },
     select: { id: true, email: true, studentId: true, householdId: true },
   });
-
   for (const invite of invites) {
-    await linkInviteScope(accountId, invite);
-    await prisma.learnerInvite.update({
+    await tx.learnerInvite.update({
       where: { id: invite.id },
       data: { acceptedAt: now, acceptedAccountId: accountId },
     });
+    await linkInviteScope(tx, accountId, invite);
   }
+}
+
+async function acceptPendingInvitesForEmail(
+  email: string,
+  accountId: string,
+): Promise<void> {
+  const now = new Date();
+  await prisma.$transaction((tx) =>
+    acceptPendingInvitesInTransaction(tx, email, accountId, now),
+  );
 }
 
 // --------------- invites ---------------
@@ -660,39 +681,132 @@ export async function acceptLearnerInvite(
   rawToken: string,
   accountId: string,
 ): Promise<boolean> {
-  const invite = await prisma.learnerInvite.findUnique({
-    where: { tokenHash: hashToken(rawToken) },
-    select: {
-      id: true,
-      email: true,
-      studentId: true,
-      householdId: true,
-      expiresAt: true,
-      acceptedAt: true,
-    },
-  });
-  if (!invite || invite.acceptedAt || invite.expiresAt < new Date()) {
-    return false;
-  }
+  if (!rawToken) return false;
+  const tokenHash = hashToken(rawToken);
+  const now = new Date();
+  return prisma.$transaction(async (tx) => {
+    const locked = await tx.$queryRaw<{ id: string }[]>`
+      SELECT "id" FROM "learner_invites" WHERE "tokenHash" = ${tokenHash} FOR UPDATE
+    `;
+    if (locked.length === 0) return false;
+    const invite = await tx.learnerInvite.findUnique({
+      where: { tokenHash },
+      select: {
+        id: true,
+        email: true,
+        studentId: true,
+        householdId: true,
+        expiresAt: true,
+        acceptedAt: true,
+      },
+    });
+    if (!invite || invite.acceptedAt || invite.expiresAt <= now) {
+      return false;
+    }
 
-  const account = await prisma.learnerAccount.findUnique({
-    where: { id: accountId },
-    select: { email: true, disabled: true },
-  });
-  if (
-    !account ||
-    account.disabled ||
-    normalizeLearnerEmail(account.email) !== normalizeLearnerEmail(invite.email)
-  ) {
-    return false;
-  }
+    const account = await tx.learnerAccount.findUnique({
+      where: { id: accountId },
+      select: { email: true, disabled: true },
+    });
+    if (
+      !account ||
+      account.disabled ||
+      normalizeLearnerEmail(account.email) !==
+        normalizeLearnerEmail(invite.email)
+    ) {
+      return false;
+    }
 
-  await linkInviteScope(accountId, invite);
-  await prisma.learnerInvite.update({
-    where: { id: invite.id },
-    data: { acceptedAt: new Date(), acceptedAccountId: accountId },
+    const claimed = await tx.learnerInvite.updateMany({
+      where: { id: invite.id, acceptedAt: null },
+      data: { acceptedAt: now, acceptedAccountId: accountId },
+    });
+    if (claimed.count !== 1) return false;
+    await linkInviteScope(tx, accountId, invite);
+    return true;
   });
-  return true;
+}
+
+export type AcceptLearnerInviteWithNewAccountResult =
+  | { outcome: "accepted"; account: LearnerAccountRecord }
+  | { outcome: "expired" }
+  | { outcome: "account_exists" };
+
+// Creates the learner account and accepts the invite (scope links + single-use
+// mark) in one transaction so a stale/replayed invite never leaves an orphan
+// account behind.
+export async function acceptLearnerInviteWithNewAccount(input: {
+  rawToken: string;
+  name?: string | null;
+  password: string;
+}): Promise<AcceptLearnerInviteWithNewAccountResult> {
+  if (!input.rawToken) return { outcome: "expired" };
+  const tokenHash = hashToken(input.rawToken);
+  const passwordHash = await bcrypt.hash(input.password, PASSWORD_SALT_ROUNDS);
+  const now = new Date();
+  try {
+    return await prisma.$transaction(
+      async (tx): Promise<AcceptLearnerInviteWithNewAccountResult> => {
+        const locked = await tx.$queryRaw<{ id: string }[]>`
+          SELECT "id" FROM "learner_invites" WHERE "tokenHash" = ${tokenHash} FOR UPDATE
+        `;
+        if (locked.length === 0) return { outcome: "expired" };
+        const invite = await tx.learnerInvite.findUnique({
+          where: { tokenHash },
+          select: {
+            id: true,
+            email: true,
+            name: true,
+            studentId: true,
+            householdId: true,
+            expiresAt: true,
+            acceptedAt: true,
+          },
+        });
+        if (!invite || invite.acceptedAt || invite.expiresAt <= now) {
+          return { outcome: "expired" };
+        }
+        const email = normalizeLearnerEmail(invite.email);
+        const existing = await tx.learnerAccount.findUnique({
+          where: { email },
+          select: { id: true },
+        });
+        if (existing) return { outcome: "account_exists" };
+
+        const claimed = await tx.learnerInvite.updateMany({
+          where: { id: invite.id, acceptedAt: null },
+          data: { acceptedAt: now },
+        });
+        if (claimed.count !== 1) return { outcome: "expired" };
+
+        const account = await tx.learnerAccount.create({
+          data: {
+            email,
+            name: input.name?.trim() || invite.name?.trim() || null,
+            passwordHash,
+          },
+          select: {
+            id: true,
+            email: true,
+            name: true,
+            passwordHash: true,
+            disabled: true,
+            sessionVersion: true,
+            lastLoginAt: true,
+          },
+        });
+        await tx.learnerInvite.update({
+          where: { id: invite.id },
+          data: { acceptedAccountId: account.id },
+        });
+        await linkInviteScope(tx, account.id, invite);
+        return { outcome: "accepted", account };
+      },
+    );
+  } catch (error: unknown) {
+    if (isPrismaUniqueError(error)) return { outcome: "account_exists" };
+    throw error;
+  }
 }
 
 export async function revokeLearnerInvite(
@@ -1070,6 +1184,16 @@ export type LearnerSsoSignIn = {
 // email → pending invite. Unknown emails are denied: unlike staff SSO there is
 // no just-in-time provisioning, because an account grants access to a
 // student's records.
+const SSO_ACCOUNT_SELECT = {
+  id: true,
+  email: true,
+  name: true,
+  passwordHash: true,
+  disabled: true,
+  sessionVersion: true,
+  lastLoginAt: true,
+} as const;
+
 export async function resolveSsoLearner({
   provider,
   providerId,
@@ -1079,22 +1203,15 @@ export async function resolveSsoLearner({
 }: LearnerSsoSignIn): Promise<LearnerAccountRecord | null> {
   const existing = await prisma.learnerSsoIdentity.findUnique({
     where: { provider_providerId: { provider, providerId } },
-    select: {
-      account: {
-        select: {
-          id: true,
-          email: true,
-          name: true,
-          passwordHash: true,
-          disabled: true,
-          sessionVersion: true,
-          lastLoginAt: true,
-        },
-      },
-    },
+    select: { account: { select: SSO_ACCOUNT_SELECT } },
   });
   if (existing) {
-    return existing.account.disabled ? null : existing.account;
+    if (existing.account.disabled) return null;
+    await acceptPendingInvitesForEmail(
+      existing.account.email,
+      existing.account.id,
+    );
+    return existing.account;
   }
 
   if (emailVerified !== true) return null;
@@ -1112,25 +1229,87 @@ export async function resolveSsoLearner({
     return byEmail;
   }
 
-  const invite = await prisma.learnerInvite.findFirst({
-    where: {
-      email: normalizedEmail,
-      acceptedAt: null,
-      expiresAt: { gt: new Date() },
-    },
-    select: { id: true },
-  });
-  if (!invite) return null;
+  const now = new Date();
+  try {
+    const created = await prisma.$transaction(
+      async (
+        tx,
+      ): Promise<
+        | { kind: "created" | "existing"; account: LearnerAccountRecord }
+        | { kind: "disabled" }
+        | null
+      > => {
+        const locked = await tx.$queryRaw<{ id: string }[]>`
+          SELECT "id" FROM "learner_invites"
+          WHERE "email" = ${normalizedEmail}
+            AND "acceptedAt" IS NULL
+            AND "expiresAt" > ${now}
+          FOR UPDATE
+        `;
+        if (locked.length === 0) return null;
 
-  const account = await createLearnerAccount({
-    email: normalizedEmail,
-    name: name ?? null,
-  });
-  if (!(await linkLearnerSsoIdentity(account.id, provider, providerId))) {
-    return null;
+        const existingAccount = await tx.learnerAccount.findUnique({
+          where: { email: normalizedEmail },
+          select: SSO_ACCOUNT_SELECT,
+        });
+        if (existingAccount) {
+          if (existingAccount.disabled) return { kind: "disabled" };
+          await tx.learnerSsoIdentity.create({
+            data: { accountId: existingAccount.id, provider, providerId },
+          });
+          await acceptPendingInvitesInTransaction(
+            tx,
+            normalizedEmail,
+            existingAccount.id,
+            now,
+          );
+          return { kind: "existing", account: existingAccount };
+        }
+
+        const account = await tx.learnerAccount.create({
+          data: {
+            email: normalizedEmail,
+            name: name?.trim() || null,
+            passwordHash: null,
+          },
+          select: SSO_ACCOUNT_SELECT,
+        });
+        await tx.learnerSsoIdentity.create({
+          data: { accountId: account.id, provider, providerId },
+        });
+        await acceptPendingInvitesInTransaction(
+          tx,
+          normalizedEmail,
+          account.id,
+          now,
+        );
+        return { kind: "created", account };
+      },
+    );
+    if (!created || created.kind === "disabled") return null;
+    return created.account;
+  } catch (error: unknown) {
+    if (!isPrismaUniqueError(error)) throw error;
+    const byIdentity = await prisma.learnerSsoIdentity.findUnique({
+      where: { provider_providerId: { provider, providerId } },
+      select: { account: { select: SSO_ACCOUNT_SELECT } },
+    });
+    if (byIdentity) {
+      if (byIdentity.account.disabled) return null;
+      await acceptPendingInvitesForEmail(
+        byIdentity.account.email,
+        byIdentity.account.id,
+      );
+      return byIdentity.account;
+    }
+    const raced = await findLearnerAccountByEmail(normalizedEmail);
+    if (!raced || raced.disabled) return null;
+    if (!(await linkLearnerSsoIdentity(raced.id, provider, providerId))) {
+      return null;
+    }
+    await acceptPendingInvitesForEmail(normalizedEmail, raced.id);
+    return raced;
   }
-  await acceptPendingInvitesForEmail(normalizedEmail, account.id);
-  return account;
 }
 
 async function linkLearnerSsoIdentity(

@@ -7,6 +7,7 @@ import { createLocation, deleteLocation } from "@/lib/db/locations";
 import { createDiscipline, deleteDiscipline } from "@/lib/db/belts";
 import {
   acceptLearnerInvite,
+  acceptLearnerInviteWithNewAccount,
   accountCanAccessStudent,
   consumeLearnerMagicToken,
   consumeLearnerResetToken,
@@ -168,6 +169,235 @@ describe.skipIf(!hasTestDatabase)("learner accounts", () => {
     expect(
       await verifyLearnerCredentials(studentAEmail, "wrong-password"),
     ).toBeNull();
+  });
+
+  it("accepts an invite and creates its account atomically", async () => {
+    const email = `atomic-${suffix}@example.com`;
+    const invite = await createLearnerInvite({
+      email,
+      name: "Atomic Member",
+      studentId: studentAId,
+      createdById: null,
+    });
+
+    const result = await acceptLearnerInviteWithNewAccount({
+      rawToken: invite.rawToken,
+      name: "Atomic Member",
+      password: "correct-horse-battery",
+    });
+    expect(result.outcome).toBe("accepted");
+    if (result.outcome !== "accepted") return;
+    expect(await accountCanAccessStudent(result.account.id, studentAId)).toBe(
+      true,
+    );
+    expect(
+      await verifyLearnerCredentials(email, "correct-horse-battery"),
+    ).not.toBeNull();
+    const storedInvite = await findLearnerInviteByToken(invite.rawToken);
+    expect(storedInvite?.acceptedAt).not.toBeNull();
+
+    // Replaying the same invite does not create or link anything else.
+    expect(
+      await acceptLearnerInviteWithNewAccount({
+        rawToken: invite.rawToken,
+        name: "Replay",
+        password: "correct-horse-battery",
+      }),
+    ).toEqual({ outcome: "expired" });
+    expect(await prisma.learnerAccount.count({ where: { email } })).toBe(1);
+  });
+
+  it("rolls back the new account when the invite is expired or already used", async () => {
+    const email = `expired-atomic-${suffix}@example.com`;
+    const invite = await createLearnerInvite({
+      email,
+      studentId: studentAId,
+      createdById: null,
+    });
+    await prisma.learnerInvite.update({
+      where: { id: invite.inviteId },
+      data: { expiresAt: new Date(Date.now() - 60_000) },
+    });
+
+    expect(
+      await acceptLearnerInviteWithNewAccount({
+        rawToken: invite.rawToken,
+        name: "Expired",
+        password: "correct-horse-battery",
+      }),
+    ).toEqual({ outcome: "expired" });
+    expect(await findLearnerAccountByEmail(email)).toBeNull();
+
+    const existingEmail = `exists-atomic-${suffix}@example.com`;
+    await createLearnerAccount({
+      email: existingEmail,
+      name: "Existing",
+      password: "correct-horse-battery",
+    });
+    const secondInvite = await createLearnerInvite({
+      email: existingEmail,
+      studentId: studentAId,
+      createdById: null,
+    });
+    expect(
+      await acceptLearnerInviteWithNewAccount({
+        rawToken: secondInvite.rawToken,
+        name: "Duplicate",
+        password: "correct-horse-battery",
+      }),
+    ).toEqual({ outcome: "account_exists" });
+    const stillPending = await findLearnerInviteByToken(secondInvite.rawToken);
+    expect(stillPending?.acceptedAt).toBeNull();
+  });
+
+  it("marks an invite single-use when accepting with an existing account", async () => {
+    const email = `single-use-${suffix}@example.com`;
+    const invite = await createLearnerInvite({
+      email,
+      studentId: studentBId,
+      createdById: null,
+    });
+    const account = await createLearnerAccount({
+      email,
+      name: "Single Use",
+      password: "correct-horse-battery",
+    });
+    expect(await acceptLearnerInvite(invite.rawToken, account.id)).toBe(true);
+    expect(await acceptLearnerInvite(invite.rawToken, account.id)).toBe(false);
+    expect(
+      await prisma.learnerAccountStudent.count({
+        where: { accountId: account.id },
+      }),
+    ).toBe(1);
+  });
+
+  it("lets only one concurrent new-account acceptance win per invite", async () => {
+    const email = `race-invite-${suffix}@example.com`;
+    const invite = await createLearnerInvite({
+      email,
+      studentId: studentAId,
+      createdById: null,
+    });
+    const results = await Promise.all([
+      acceptLearnerInviteWithNewAccount({
+        rawToken: invite.rawToken,
+        name: "First",
+        password: "correct-horse-battery",
+      }),
+      acceptLearnerInviteWithNewAccount({
+        rawToken: invite.rawToken,
+        name: "Second",
+        password: "correct-horse-battery",
+      }),
+    ]);
+    const outcomes = results.map((result) => result.outcome).sort();
+    expect(outcomes).toEqual(["accepted", "expired"]);
+    expect(await prisma.learnerAccount.count({ where: { email } })).toBe(1);
+    const stored = await findLearnerInviteByToken(invite.rawToken);
+    expect(stored?.acceptedAt).not.toBeNull();
+  });
+
+  it("rolls back a claimed invite when a concurrent account email wins", async () => {
+    const email = `race-account-${suffix}@example.com`;
+    const firstInvite = await createLearnerInvite({
+      email,
+      studentId: studentAId,
+      createdById: null,
+    });
+    const secondInvite = await createLearnerInvite({
+      email,
+      studentId: studentBId,
+      createdById: null,
+    });
+    const results = await Promise.all([
+      acceptLearnerInviteWithNewAccount({
+        rawToken: firstInvite.rawToken,
+        name: "First",
+        password: "correct-horse-battery",
+      }),
+      acceptLearnerInviteWithNewAccount({
+        rawToken: secondInvite.rawToken,
+        name: "Second",
+        password: "correct-horse-battery",
+      }),
+    ]);
+    expect(results.map((result) => result.outcome).sort()).toEqual([
+      "accepted",
+      "account_exists",
+    ]);
+    const accounts = await prisma.learnerAccount.findMany({
+      where: { email },
+      select: { id: true },
+    });
+    expect(accounts).toHaveLength(1);
+    const invites = await Promise.all([
+      findLearnerInviteByToken(firstInvite.rawToken),
+      findLearnerInviteByToken(secondInvite.rawToken),
+    ]);
+    expect(invites.filter((row) => row?.acceptedAt !== null)).toHaveLength(1);
+  });
+
+  it("accepts pending invites for an existing linked SSO identity on retry", async () => {
+    const email = `sso-retry-${suffix}@example.com`;
+    const providerId = `google-retry-${suffix}`;
+    const existing = await createLearnerAccount({
+      email,
+      name: "Existing SSO",
+      password: "correct-horse-battery",
+    });
+    await prisma.learnerSsoIdentity.create({
+      data: { accountId: existing.id, provider: "google", providerId },
+    });
+    const invite = await createLearnerInvite({
+      email,
+      studentId: studentBId,
+      createdById: null,
+    });
+    const resolved = await resolveSsoLearner({
+      provider: "google",
+      providerId,
+      email,
+      name: "Existing SSO",
+      emailVerified: true,
+    });
+    expect(resolved?.id).toBe(existing.id);
+    expect(
+      (await findLearnerInviteByToken(invite.rawToken))?.acceptedAt,
+    ).not.toBeNull();
+    expect(await accountCanAccessStudent(existing.id, studentBId)).toBe(true);
+  });
+
+  it("keeps one account when concurrent first SSO sign-ins race", async () => {
+    const email = `sso-race-${suffix}@example.com`;
+    const providerId = `google-race-${suffix}`;
+    const invite = await createLearnerInvite({
+      email,
+      studentId: studentBId,
+      createdById: null,
+    });
+    const results = await Promise.all([
+      resolveSsoLearner({
+        provider: "google",
+        providerId,
+        email,
+        name: "SSO Race",
+        emailVerified: true,
+      }),
+      resolveSsoLearner({
+        provider: "google",
+        providerId,
+        email,
+        name: "SSO Race",
+        emailVerified: true,
+      }),
+    ]);
+    const accounts = results.filter((account) => account !== null);
+    expect(accounts.length).toBeGreaterThanOrEqual(1);
+    expect(accounts.every((account) => account.email === email)).toBe(true);
+    expect(await prisma.learnerAccount.count({ where: { email } })).toBe(1);
+    expect(
+      (await findLearnerInviteByToken(invite.rawToken))?.acceptedAt,
+    ).not.toBeNull();
   });
 
   it("links a household account to every sibling", async () => {
@@ -709,6 +939,11 @@ describe.skipIf(!hasTestDatabase)("learner accounts", () => {
       studentId: studentBId,
       createdById: null,
     });
+    const secondInvite = await createLearnerInvite({
+      email: ssoEmail,
+      studentId: studentAId,
+      createdById: null,
+    });
 
     const account = await resolveSsoLearner({
       provider: "google",
@@ -719,7 +954,13 @@ describe.skipIf(!hasTestDatabase)("learner accounts", () => {
     });
     expect(account?.email).toBe(ssoEmail);
     expect(await accountCanAccessStudent(account!.id, studentBId)).toBe(true);
-    expect(await findLearnerInviteByToken(invite.rawToken)).not.toBeNull();
+    expect(await accountCanAccessStudent(account!.id, studentAId)).toBe(true);
+    expect(
+      (await findLearnerInviteByToken(invite.rawToken))?.acceptedAt,
+    ).not.toBeNull();
+    expect(
+      (await findLearnerInviteByToken(secondInvite.rawToken))?.acceptedAt,
+    ).not.toBeNull();
 
     const again = await resolveSsoLearner({
       provider: "google",

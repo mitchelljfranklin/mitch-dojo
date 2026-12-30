@@ -20,12 +20,12 @@ import { LEARNING_LAST_PAGE_COOKIE } from "@/lib/learning/resume";
 import { PORTAL_TOKEN_COOKIE } from "@/lib/portal-cookie";
 import {
   acceptLearnerInvite,
+  acceptLearnerInviteWithNewAccount,
   createLearnerMagicToken,
   createLearnerResetToken,
   consumeLearnerResetToken,
   findLearnerAccountByEmail,
   findLearnerInviteByToken,
-  createLearnerAccount,
   getLearnerAccountById,
   setLearnerPassword,
   verifyLearnerCredentials,
@@ -219,15 +219,19 @@ export async function acceptLearnerInviteAction(
     return { error: translate("invalidPassword") };
   }
 
-  const account = await createLearnerAccount({
-    email: invite.email,
+  const accepted = await acceptLearnerInviteWithNewAccount({
+    rawToken,
     name: parsed.data.name || invite.name,
     password: parsed.data.password,
   });
-  const accepted = await acceptLearnerInvite(rawToken, account.id);
-  if (!accepted) {
-    return { error: translate("failed") };
+  if (accepted.outcome !== "accepted") {
+    return {
+      error: translate(
+        accepted.outcome === "account_exists" ? "accountExists" : "expired",
+      ),
+    };
   }
+  const account = accepted.account;
   await logSystemAudit(
     AUDIT_ACTIONS.ACCEPT_LEARNER_INVITE,
     "LearnerInvite",
