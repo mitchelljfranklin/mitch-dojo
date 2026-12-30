@@ -230,6 +230,118 @@ test.describe("attendance", () => {
     ).toBeVisible();
   });
 
+  test("reconciles optimistic check-in overrides with fresh server props", async ({
+    page,
+  }) => {
+    const token = (await readFile("e2e/.checkin-token", "utf8")).trim();
+    const kid = await prisma.student.findFirst({
+      where: { firstName: "E2E", lastName: "Attend Kid" },
+      select: { id: true },
+    });
+    if (!kid) throw new Error("Missing E2E Attend Kid student");
+    const deleteAttendance = () =>
+      prisma.attendance.deleteMany({
+        where: {
+          studentId: kid.id,
+          session: { course: { name: "E2E Attend Course" } },
+        },
+      });
+
+    await deleteAttendance();
+    try {
+      await page.goto(`/checkin/${token}`);
+      await page.getByRole("button", { name: "E2E Attend Kid" }).click();
+      await expect(
+        page.getByRole("button", { name: "E2E Attend Kid \u2014 Checked in" }),
+      ).toBeVisible();
+      await expect
+        .poll(async () => {
+          return prisma.attendance.count({
+            where: {
+              studentId: kid.id,
+              session: { course: { name: "E2E Attend Course" } },
+            },
+          });
+        })
+        .toBe(1);
+
+      await deleteAttendance();
+      await page.getByRole("button", { name: "Kiosk mode" }).click();
+      await page.waitForURL("**kiosk=1**");
+      await expect(
+        page.getByRole("button", { name: "E2E Attend Kid \u2014 Checked in" }),
+      ).toHaveCount(0);
+      await expect(
+        page.getByRole("button", { name: "E2E Attend Kid", exact: true }),
+      ).toBeVisible();
+    } finally {
+      await deleteAttendance();
+    }
+  });
+
+  test("clears the optimistic check-in when suspended membership redirects", async ({
+    page,
+  }) => {
+    const token = (await readFile("e2e/.checkin-token", "utf8")).trim();
+    const kid = await prisma.student.findFirst({
+      where: { firstName: "E2E", lastName: "Attend Kid" },
+      select: { id: true },
+    });
+    if (!kid) throw new Error("Missing E2E Attend Kid student");
+    const deleteAttendance = () =>
+      prisma.attendance.deleteMany({
+        where: {
+          studentId: kid.id,
+          session: { course: { name: "E2E Attend Course" } },
+        },
+      });
+    const invoiceNumber = 1_000_000_000 + (Date.now() % 1_000_000_000);
+    const invoice = await prisma.invoice.create({
+      data: {
+        number: invoiceNumber,
+        studentId: kid.id,
+        status: "OPEN",
+        issueDate: new Date(Date.now() - 45 * 86_400_000),
+        dueDate: new Date(Date.now() - 40 * 86_400_000),
+        items: {
+          create: {
+            description: "Overdue check-in suspension test",
+            quantity: 1,
+            unitPriceCents: 5000,
+          },
+        },
+      },
+      select: { id: true },
+    });
+
+    await deleteAttendance();
+    try {
+      await page.goto(`/checkin/${token}`);
+      await page.getByRole("button", { name: "E2E Attend Kid" }).click();
+      await page.waitForURL(/error=suspended/);
+      await expect(page.getByText("Membership suspended")).toBeVisible();
+      await expect(
+        page.getByRole("button", { name: "E2E Attend Kid \u2014 Checked in" }),
+      ).toHaveCount(0);
+      await expect(
+        page.getByRole("button", { name: "E2E Attend Kid", exact: true }),
+      ).toBeVisible();
+      expect(
+        await prisma.attendance.count({
+          where: {
+            studentId: kid.id,
+            session: { course: { name: "E2E Attend Course" } },
+          },
+        }),
+      ).toBe(0);
+    } finally {
+      await deleteAttendance();
+      await prisma.invoice
+        .deleteMany({ where: { id: invoice.id } })
+        .catch(() => undefined);
+    }
+  });
+
   test("kiosk mode hides the brand chrome and enlarges the roster", async ({
     page,
   }) => {

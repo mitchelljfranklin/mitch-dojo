@@ -48,6 +48,11 @@ export function CheckinRoster({
   const translate = useTranslations("Checkin");
   const formatter = useFormatter();
   const [overrides, setOverrides] = useState<Record<string, LocalState>>({});
+  const [renderedStudents, setRenderedStudents] = useState(students);
+  if (renderedStudents !== students) {
+    setRenderedStudents(students);
+    setOverrides({});
+  }
   const [busyIds, setBusyIds] = useState<string[]>([]);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [nowMs, setNowMs] = useState<number | null>(null);
@@ -160,8 +165,8 @@ export function CheckinRoster({
         );
       }
     } catch (error) {
-      if (isRedirectError(error)) throw error;
       applyOverride(student.studentId, null);
+      if (isRedirectError(error)) throw error;
       setError(student.studentId, translate("failed"));
     } finally {
       busyRef.current.delete(student.studentId);
@@ -205,8 +210,9 @@ export function CheckinRoster({
         );
       }
     } catch (error) {
-      if (isRedirectError(error)) throw error;
       if (previous) applyOverride(student.studentId, previous);
+      else applyOverride(student.studentId, null);
+      if (isRedirectError(error)) throw error;
       setError(student.studentId, translate("failed"));
     } finally {
       busyRef.current.delete(student.studentId);
