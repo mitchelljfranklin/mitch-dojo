@@ -191,6 +191,10 @@ export async function convertTrialAction(
             planId,
             startDate,
             nextInvoiceDate: createInvoiceNow ? nextCycleDate : undefined,
+            billingAnchorDay:
+              plan.planType === "RECURRING" && plan.billingPeriod !== "WEEKLY"
+                ? startDate.getUTCDate()
+                : null,
           },
           tx,
         );

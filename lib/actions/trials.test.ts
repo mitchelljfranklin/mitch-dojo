@@ -226,6 +226,7 @@ describe("convertTrialAction", () => {
         planId: "p1",
         startDate: new Date("2026-12-27T00:00:00.000Z"),
         nextInvoiceDate: new Date("2027-01-27T00:00:00.000Z"),
+        billingAnchorDay: 27,
       },
       mocks.tx,
     );

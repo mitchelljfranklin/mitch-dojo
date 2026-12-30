@@ -8,15 +8,23 @@ export function addBillingDays(date: Date, days: number): Date {
   return next;
 }
 
-export function advanceBillingCycle(date: Date, period: BillingPeriod): Date {
+export function advanceBillingCycle(
+  date: Date,
+  period: BillingPeriod,
+  anchorDay?: number | null,
+): Date {
   const next = new Date(date);
+  const explicitAnchor =
+    anchorDay !== undefined && anchorDay !== null && Number.isFinite(anchorDay)
+      ? Math.min(Math.max(Math.trunc(anchorDay), 1), 31)
+      : null;
   switch (period) {
     case "WEEKLY":
       return addBillingDays(next, 7);
     case "MONTHLY":
     case "QUARTERLY": {
       const months = period === "MONTHLY" ? 1 : 3;
-      const originalDay = next.getUTCDate();
+      const originalDay = explicitAnchor ?? next.getUTCDate();
       next.setUTCDate(1);
       next.setUTCMonth(next.getUTCMonth() + months);
       const daysInTargetMonth = new Date(
@@ -26,17 +34,13 @@ export function advanceBillingCycle(date: Date, period: BillingPeriod): Date {
       return next;
     }
     case "YEARLY": {
-      const originalDay = next.getUTCDate();
+      const originalDay = explicitAnchor ?? next.getUTCDate();
       next.setUTCDate(1);
       next.setUTCFullYear(next.getUTCFullYear() + 1);
-      if (originalDay === 29 && next.getUTCMonth() === 1) {
-        const daysInFebruary = new Date(
-          Date.UTC(next.getUTCFullYear(), 2, 0),
-        ).getUTCDate();
-        next.setUTCDate(Math.min(originalDay, daysInFebruary));
-      } else {
-        next.setUTCDate(originalDay);
-      }
+      const daysInTargetMonth = new Date(
+        Date.UTC(next.getUTCFullYear(), next.getUTCMonth() + 1, 0),
+      ).getUTCDate();
+      next.setUTCDate(Math.min(originalDay, daysInTargetMonth));
       return next;
     }
     default:

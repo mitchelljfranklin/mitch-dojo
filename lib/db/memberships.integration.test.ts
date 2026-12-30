@@ -1918,6 +1918,87 @@ describe("billing date math", () => {
   });
 });
 
+describe.skipIf(!hasTestDatabase)("billing anchor day", () => {
+  it("keeps monthly cycles anchored to the original day after a short month", async () => {
+    const plan = await createMembershipPlan({
+      name: `Anchor Plan ${suffix}`,
+      description: null,
+      planType: "RECURRING",
+      billingPeriod: "MONTHLY",
+      priceCents: 5000,
+    });
+    const startDate = new Date(Date.UTC(2026, 0, 31));
+    const enrolled = await enrollStudent({
+      studentId,
+      planId: plan.id,
+      startDate,
+    });
+    expect(enrolled.outcome).toBe("created");
+    if (enrolled.outcome !== "created") throw new Error("expected created");
+    const enrollmentId = enrolled.enrollmentId;
+    try {
+      await generateDueInvoices(new Date(Date.UTC(2026, 2, 31, 12)), 14);
+      const invoices = await prisma.invoice.findMany({
+        where: { enrollmentId },
+        orderBy: { issueDate: "asc" },
+        select: { issueDate: true },
+      });
+      expect(
+        invoices.map((invoice) => invoice.issueDate.toISOString().slice(0, 10)),
+      ).toEqual(["2026-01-31", "2026-02-28", "2026-03-31"]);
+      const updated = await prisma.enrollment.findUniqueOrThrow({
+        where: { id: enrollmentId },
+        select: { nextInvoiceDate: true, billingAnchorDay: true },
+      });
+      expect(updated.billingAnchorDay).toBe(31);
+      expect(updated.nextInvoiceDate?.toISOString().slice(0, 10)).toBe(
+        "2026-04-30",
+      );
+    } finally {
+      await prisma.invoice.deleteMany({ where: { enrollmentId } });
+      await prisma.enrollment
+        .delete({ where: { id: enrollmentId } })
+        .catch(() => undefined);
+      await prisma.membershipPlan
+        .delete({ where: { id: plan.id } })
+        .catch(() => undefined);
+    }
+  });
+});
+
+describe.skipIf(!hasTestDatabase)("billing anchor day weekly plans", () => {
+  it("does not persist a day-of-month anchor for weekly enrollments", async () => {
+    const plan = await createMembershipPlan({
+      name: `Weekly Anchor Plan ${suffix}`,
+      description: null,
+      planType: "RECURRING",
+      billingPeriod: "WEEKLY",
+      priceCents: 3000,
+    });
+    const enrolled = await enrollStudent({
+      studentId,
+      planId: plan.id,
+      startDate: new Date(Date.UTC(2026, 0, 31)),
+    });
+    expect(enrolled.outcome).toBe("created");
+    if (enrolled.outcome !== "created") throw new Error("expected created");
+    try {
+      const enrollment = await prisma.enrollment.findUniqueOrThrow({
+        where: { id: enrolled.enrollmentId },
+        select: { billingAnchorDay: true },
+      });
+      expect(enrollment.billingAnchorDay).toBeNull();
+    } finally {
+      await prisma.enrollment
+        .delete({ where: { id: enrolled.enrollmentId } })
+        .catch(() => undefined);
+      await prisma.membershipPlan
+        .delete({ where: { id: plan.id } })
+        .catch(() => undefined);
+    }
+  });
+});
+
 describe("invoice financials", () => {
   it("computes totals, paid, and balance", () => {
     const financials = computeInvoiceFinancials({

@@ -35,8 +35,9 @@ export function addDays(date: Date, days: number): Date {
 export function advanceBillingDate(
   date: Date,
   period: BillingPeriodValue,
+  anchorDay?: number | null,
 ): Date {
-  return advanceBillingCycle(date, period);
+  return advanceBillingCycle(date, period, anchorDay);
 }
 
 // ---- plans --------------------------------------------------------------
@@ -290,13 +291,15 @@ export async function updateMembershipPlan(
       input.planType === "RECURRING"
     ) {
       const today = startOfToday();
-      const firstCycleDate = advanceBillingDate(
-        today,
-        input.billingPeriod ?? "MONTHLY",
-      );
+      const period = input.billingPeriod ?? "MONTHLY";
+      const firstCycleDate = advanceBillingDate(today, period);
       await tx.enrollment.updateMany({
         where: { planId, status: "ACTIVE" },
-        data: { nextInvoiceDate: firstCycleDate, gateFrom: today },
+        data: {
+          nextInvoiceDate: firstCycleDate,
+          billingAnchorDay: period === "WEEKLY" ? null : today.getUTCDate(),
+          gateFrom: today,
+        },
       });
     }
 
@@ -340,6 +343,7 @@ export async function enrollStudent(
     planId: string;
     startDate: Date;
     nextInvoiceDate?: Date | null;
+    billingAnchorDay?: number | null;
   },
   tx?: Prisma.TransactionClient,
 ): Promise<
@@ -373,15 +377,20 @@ export async function enrollStudent(
       return { outcome: "already_enrolled" as const };
     }
 
+    const recurringNextInvoiceDate =
+      plan.planType === "RECURRING"
+        ? (input.nextInvoiceDate ?? input.startDate)
+        : null;
     const enrollment = await db.enrollment.create({
       data: {
         studentId: input.studentId,
         planId: plan.id,
         startDate: input.startDate,
-        nextInvoiceDate:
-          plan.planType === "RECURRING"
-            ? (input.nextInvoiceDate ?? input.startDate)
-            : null,
+        nextInvoiceDate: recurringNextInvoiceDate,
+        billingAnchorDay:
+          recurringNextInvoiceDate === null || plan.billingPeriod === "WEEKLY"
+            ? null
+            : (input.billingAnchorDay ?? recurringNextInvoiceDate.getUTCDate()),
       },
       select: { id: true },
     });
@@ -458,7 +467,8 @@ export async function resumeEnrollment(
           studentId: true,
           planId: true,
           nextInvoiceDate: true,
-          plan: { select: { planType: true } },
+          billingAnchorDay: true,
+          plan: { select: { planType: true, billingPeriod: true } },
         },
       });
       if (!enrollment) throw new Error("Enrollment not found.");
@@ -483,10 +493,20 @@ export async function resumeEnrollment(
       const today = startOfToday(resumeDate);
       // No back-billing: the next cycle is the later of the saved date and the
       // resume date (a hold that spanned a due date simply skips that cycle).
-      const nextInvoiceDate =
-        enrollment.nextInvoiceDate && enrollment.nextInvoiceDate > today
-          ? enrollment.nextInvoiceDate
-          : today;
+      const keepsScheduledCycle =
+        enrollment.nextInvoiceDate !== null &&
+        enrollment.nextInvoiceDate > today;
+      const nextInvoiceDate = keepsScheduledCycle
+        ? enrollment.nextInvoiceDate!
+        : today;
+      const recurring = enrollment.plan.planType === "RECURRING";
+      const usesAnchor =
+        recurring && enrollment.plan.billingPeriod !== "WEEKLY";
+      const billingAnchorDay = !usesAnchor
+        ? null
+        : keepsScheduledCycle
+          ? (enrollment.billingAnchorDay ?? nextInvoiceDate.getUTCDate())
+          : today.getUTCDate();
 
       await tx.enrollment.update({
         where: { id: enrollmentId },
@@ -495,8 +515,8 @@ export async function resumeEnrollment(
           pausedAt: null,
           pauseReason: null,
           resumeAt: null,
-          nextInvoiceDate:
-            enrollment.plan.planType === "RECURRING" ? nextInvoiceDate : null,
+          nextInvoiceDate: recurring ? nextInvoiceDate : null,
+          billingAnchorDay,
         },
       });
     });
@@ -557,7 +577,12 @@ export async function endEnrollment(enrollmentId: string, endDate: Date) {
     if (enrollment.status === "ENDED") return;
     await tx.enrollment.update({
       where: { id: enrollmentId },
-      data: { status: "ENDED", endDate, nextInvoiceDate: null },
+      data: {
+        status: "ENDED",
+        endDate,
+        nextInvoiceDate: null,
+        billingAnchorDay: null,
+      },
     });
   });
 }
@@ -1196,6 +1221,7 @@ async function processDueEnrollmentInTransaction(
 
   const period = enrollment.plan.billingPeriod ?? "MONTHLY";
   let cycleDate = new Date(enrollment.nextInvoiceDate ?? today);
+  const anchorDay = enrollment.billingAnchorDay ?? cycleDate.getUTCDate();
   let iterations = 0;
   let generated = 0;
   let skipped = 0;
@@ -1235,7 +1261,7 @@ async function processDueEnrollmentInTransaction(
         // No attendance since the last invoice — skip the charge, but
         // keep the cycle moving so a later training still bills.
         skipped++;
-        cycleDate = advanceBillingDate(cycleDate, period);
+        cycleDate = advanceBillingDate(cycleDate, period, anchorDay);
         iterations++;
         continue;
       }
@@ -1274,13 +1300,16 @@ async function processDueEnrollmentInTransaction(
       generated++;
     }
     gateAnchor = cycleDate;
-    cycleDate = advanceBillingDate(cycleDate, period);
+    cycleDate = advanceBillingDate(cycleDate, period, anchorDay);
     iterations++;
   }
 
   await tx.enrollment.update({
     where: { id: enrollment.id },
-    data: { nextInvoiceDate: cycleDate },
+    data: {
+      nextInvoiceDate: cycleDate,
+      billingAnchorDay: period === "WEEKLY" ? null : anchorDay,
+    },
   });
   return { generated, skipped };
 }

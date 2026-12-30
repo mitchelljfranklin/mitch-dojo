@@ -968,6 +968,10 @@ model Enrollment {
   startDate       DateTime
   endDate         DateTime?
   nextInvoiceDate DateTime?
+  // Original day-of-month anchor for MONTHLY/QUARTERLY/YEARLY cycles so an
+  // end-of-month clamp (Jan 31 -> Feb 28) returns to the anchor day (Mar 31)
+  // instead of drifting permanently to the 28th.
+  billingAnchorDay Int?
   // Set when an existing plan is switched to recurring (and for its active
   // enrollments), so the first invoice after the switch is attendance-gated
   // from this date rather than exempt. Null for brand-new enrollments, whose
