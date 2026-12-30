@@ -3937,7 +3937,7 @@
         "generate": "URLの生成",
         "sensitive": "機密",
         "displayNamePlaceholder": "Okta",
-        "callbackLabel": "コールバック URL",
+        "callbackLabel": "スタッフ用コールバック URL",
         "callbackHint": "この正確な URL を ID プロバイダーに登録します。",
         "on": "オン",
         "off": "オフ",
@@ -3950,7 +3950,9 @@
         "breakGlassStatusNone": "アクティブなブレークグラス URL はありません。",
         "breakGlassStatusActive": "ブレークグラス URL アクティブ — 生成 {date}。使用または交換するまで有効です。",
         "breakGlassStatusActiveNoDate": "ブレークグラス URL アクティブ — 使用されるか置き換えられるまで有効です。",
-        "breakGlassStatusLegacy": "ブレークグラス URL アクティブ — 有効期限 {date}。無期限の回復キーに切り替えるには、新しく生成してください。"
+        "breakGlassStatusLegacy": "ブレークグラス URL アクティブ — 有効期限 {date}。無期限の回復キーに切り替えるには、新しく生成してください。",
+        "learnerCallbackLabel": "会員ポータル用コールバック URL",
+        "learnerCallbackHint": "会員が同じプロバイダーでサインインできるよう、この URL も登録してください。"
       },
       "sessions": {
         "loginRateLimit": "ログイン速度制限 (1 分あたり)",

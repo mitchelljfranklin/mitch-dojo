@@ -3937,7 +3937,7 @@
         "generate": "Generar URL",
         "sensitive": "Sensible",
         "displayNamePlaceholder": "Okta",
-        "callbackLabel": "URL de devolución de llamada",
+        "callbackLabel": "URL de devolución de llamada del personal",
         "callbackHint": "Registre esta URL exacta en su proveedor de identidad.",
         "on": "encendido",
         "off": "Apagado",
@@ -3950,7 +3950,9 @@
         "breakGlassStatusNone": "No hay ninguna URL de emergencia activa.",
         "breakGlassStatusActive": "URL rompecristales activa: generada {date}. Válido hasta su uso o reemplazo.",
         "breakGlassStatusActiveNoDate": "URL rompecristales activa: válida hasta su uso o reemplazo.",
-        "breakGlassStatusLegacy": "URL rompecristales activa: caduca {date}. Genere una nueva para cambiar a una clave de recuperación que no caduque."
+        "breakGlassStatusLegacy": "URL rompecristales activa: caduca {date}. Genere una nueva para cambiar a una clave de recuperación que no caduque.",
+        "learnerCallbackLabel": "URL de devolución de llamada del portal de miembros",
+        "learnerCallbackHint": "Registre también esta URL para que los miembros puedan iniciar sesión con el mismo proveedor."
       },
       "sessions": {
         "loginRateLimit": "Límite de inicios de sesión (por minuto)",

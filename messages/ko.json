@@ -3937,7 +3937,7 @@
         "generate": "URL 생성",
         "sensitive": "민감",
         "displayNamePlaceholder": "Okta",
-        "callbackLabel": "콜백 URL",
+        "callbackLabel": "직원용 콜백 URL",
         "callbackHint": "ID 공급자에 이 정확한 URL을 등록하세요.",
         "on": "~에",
         "off": "끄다",
@@ -3950,7 +3950,9 @@
         "breakGlassStatusNone": "활성 상태의 Break Glass URL이 없습니다.",
         "breakGlassStatusActive": "Break Glass URL 활성 — 생성됨 {date}. 사용하거나 교체할 때까지 유효합니다.",
         "breakGlassStatusActiveNoDate": "Break Glass URL 활성 — 사용되거나 교체될 때까지 유효합니다.",
-        "breakGlassStatusLegacy": "Break Glass URL 활성 — 만료 {date}. 만료되지 않는 복구 키로 전환하려면 새 키를 생성하세요."
+        "breakGlassStatusLegacy": "Break Glass URL 활성 — 만료 {date}. 만료되지 않는 복구 키로 전환하려면 새 키를 생성하세요.",
+        "learnerCallbackLabel": "회원 포털 콜백 URL",
+        "learnerCallbackHint": "회원이 동일한 공급자로 로그인할 수 있도록 이 URL도 등록하세요."
       },
       "sessions": {
         "loginRateLimit": "로그인 속도 제한(분당)",

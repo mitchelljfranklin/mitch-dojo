@@ -8,6 +8,7 @@ import { requirePermission } from "@/lib/auth";
 import { env } from "@/lib/env";
 import { PERMISSIONS } from "@/lib/permissions";
 import { listRoles } from "@/lib/db/roles";
+import { buildSsoCallbackUrls } from "@/lib/sso-callback-urls";
 import {
   getBreakGlassStatus,
   getOperationsSettings,
@@ -33,11 +34,7 @@ export default async function AdminSignInPage() {
     listRoles(),
     getBreakGlassStatus(),
   ]);
-  const callbackUrls = {
-    entra: `${env.APP_URL}/api/auth/callback/microsoft-entra-id`,
-    google: `${env.APP_URL}/api/auth/callback/google`,
-    oidc: `${env.APP_URL}/api/auth/callback/oidc`,
-  };
+  const callbackUrls = buildSsoCallbackUrls(env.APP_URL);
   const formatter = await getFormatter();
   const formatBreakGlassDate = (value: string | null): string | null => {
     if (!value) return null;

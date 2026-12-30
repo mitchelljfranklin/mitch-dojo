@@ -3937,7 +3937,7 @@
         "generate": "Gerar URL",
         "sensitive": "Sensível",
         "displayNamePlaceholder": "Okta",
-        "callbackLabel": "URL de retorno de chamada",
+        "callbackLabel": "URL de retorno de chamada da equipe",
         "callbackHint": "Registre este URL exato em seu provedor de identidade.",
         "on": "Ligado",
         "off": "Desligado",
@@ -3950,7 +3950,9 @@
         "breakGlassStatusNone": "Nenhum URL de segurança está ativo.",
         "breakGlassStatusActive": "URL de segurança ativo - gerado {date}. Válido até ser usado ou substituído.",
         "breakGlassStatusActiveNoDate": "URL de segurança ativo – válido até ser usado ou substituído.",
-        "breakGlassStatusLegacy": "URL de segurança ativo – expira {date}. Gere uma nova para mudar para uma chave de recuperação que não expira."
+        "breakGlassStatusLegacy": "URL de segurança ativo – expira {date}. Gere uma nova para mudar para uma chave de recuperação que não expira.",
+        "learnerCallbackLabel": "URL de retorno de chamada do portal de membros",
+        "learnerCallbackHint": "Registre também este URL para que os membros possam iniciar sessão com o mesmo provedor."
       },
       "sessions": {
         "loginRateLimit": "Limite de taxa de login (por minuto)",

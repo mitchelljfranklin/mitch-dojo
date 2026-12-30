@@ -3937,7 +3937,7 @@
         "generate": "إنشاء عنوان URL",
         "sensitive": "حساس",
         "displayNamePlaceholder": "Okta",
-        "callbackLabel": "عنوان URL لرد الاتصال",
+        "callbackLabel": "عنوان URL لرد الاتصال للموظفين",
         "callbackHint": "سجل عنوان URL الدقيق هذا في موفر الهوية الخاص بك.",
         "on": "على",
         "off": "عن",
@@ -3950,7 +3950,9 @@
         "breakGlassStatusNone": "لا يوجد عنوان URL نشط.",
         "breakGlassStatusActive": "عنوان URL لكسر الزجاج نشط — تم إنشاؤه {date}. صالحة حتى استخدامها أو استبدالها.",
         "breakGlassStatusActiveNoDate": "عنوان URL للكسر الزجاجي نشط — صالح حتى يتم استخدامه أو استبداله.",
-        "breakGlassStatusLegacy": "عنوان URL للكسر الزجاجي نشط — تنتهي صلاحيته {date}. أنشئ واحدًا جديدًا للتبديل إلى مفتاح استرداد غير منتهي الصلاحية."
+        "breakGlassStatusLegacy": "عنوان URL للكسر الزجاجي نشط — تنتهي صلاحيته {date}. أنشئ واحدًا جديدًا للتبديل إلى مفتاح استرداد غير منتهي الصلاحية.",
+        "learnerCallbackLabel": "عنوان URL لرد الاتصال لبوابة الأعضاء",
+        "learnerCallbackHint": "سجّل عنوان URL هذا أيضًا حتى يتمكن الأعضاء من تسجيل الدخول عبر نفس المزود."
       },
       "sessions": {
         "loginRateLimit": "حد معدل تسجيل الدخول (في الدقيقة)",

@@ -3937,7 +3937,7 @@
         "generate": "Genera URL",
         "sensitive": "Riservato",
         "displayNamePlaceholder": "Okta",
-        "callbackLabel": "URL di richiamata",
+        "callbackLabel": "URL di richiamata per lo staff",
         "callbackHint": "Registra questo URL esatto nel tuo provider di identità.",
         "on": "Su",
         "off": "Spento",
@@ -3950,7 +3950,9 @@
         "breakGlassStatusNone": "Nessun URL break-glass attivo.",
         "breakGlassStatusActive": "URL break-glass attivo: generato {date}. Valido fino all'utilizzo o alla sostituzione.",
         "breakGlassStatusActiveNoDate": "URL break-glass attivo: valido fino all'utilizzo o alla sostituzione.",
-        "breakGlassStatusLegacy": "URL break-glass attivo: scade {date}. Generarne una nuova per passare a una chiave di ripristino senza scadenza."
+        "breakGlassStatusLegacy": "URL break-glass attivo: scade {date}. Generarne una nuova per passare a una chiave di ripristino senza scadenza.",
+        "learnerCallbackLabel": "URL di richiamata del portale membri",
+        "learnerCallbackHint": "Registra anche questo URL affinché i membri possano accedere tramite lo stesso provider."
       },
       "sessions": {
         "loginRateLimit": "Limite di velocità di accesso (al minuto)",

@@ -28,6 +28,8 @@ import {
 import { useActionFeedback } from "@/hooks/use-action-feedback";
 import { cn } from "@/lib/utils";
 
+import type { SsoCallbackUrls } from "@/lib/sso-callback-urls";
+
 type RoleOption = { id: string; name: string };
 type ProviderKey = "entra" | "google" | "oidc";
 
@@ -47,11 +49,7 @@ export type SsoFormProps = {
   roles: RoleOption[];
   allowedDomain: string;
   disableLocalAuth: boolean;
-  callbackUrls: {
-    entra: string;
-    google: string;
-    oidc: string;
-  };
+  callbackUrls: SsoCallbackUrls;
   breakGlassStatus: {
     active: boolean;
     createdAt: string | null;
@@ -86,6 +84,7 @@ function ProviderFields({
   secretName,
   secretConfigured,
   callbackUrl,
+  learnerCallbackUrl,
   onEnabledChange,
   children,
 }: {
@@ -98,6 +97,7 @@ function ProviderFields({
   secretName: string;
   secretConfigured: boolean;
   callbackUrl: string;
+  learnerCallbackUrl: string;
   onEnabledChange: (enabled: boolean) => void;
   children?: ReactNode;
 }) {
@@ -162,6 +162,18 @@ function ProviderFields({
         />
         <p className="text-muted-foreground text-xs">
           {translate("callbackHint")}
+        </p>
+      </div>
+      <div className="grid gap-1.5">
+        <p className="text-sm font-medium">
+          {translate("learnerCallbackLabel")}
+        </p>
+        <CopyLink
+          value={learnerCallbackUrl}
+          ariaLabel={`${title} ${translate("learnerCallbackLabel")}`}
+        />
+        <p className="text-muted-foreground text-xs">
+          {translate("learnerCallbackHint")}
         </p>
       </div>
     </div>
@@ -403,7 +415,8 @@ function SsoFormInner({
               clientName="entraIdClientId"
               secretName="entraIdClientSecret"
               secretConfigured={props.entraIdSecretConfigured}
-              callbackUrl={props.callbackUrls.entra}
+              callbackUrl={props.callbackUrls.entra.staff}
+              learnerCallbackUrl={props.callbackUrls.entra.learner}
             />
           </div>
 
@@ -424,7 +437,8 @@ function SsoFormInner({
               clientName="googleClientId"
               secretName="googleClientSecret"
               secretConfigured={props.googleSecretConfigured}
-              callbackUrl={props.callbackUrls.google}
+              callbackUrl={props.callbackUrls.google.staff}
+              learnerCallbackUrl={props.callbackUrls.google.learner}
             />
           </div>
 
@@ -445,7 +459,8 @@ function SsoFormInner({
               clientName="oidcClientId"
               secretName="oidcClientSecret"
               secretConfigured={props.oidcSecretConfigured}
-              callbackUrl={props.callbackUrls.oidc}
+              callbackUrl={props.callbackUrls.oidc.staff}
+              learnerCallbackUrl={props.callbackUrls.oidc.learner}
             >
               <FormField label={translate("displayName")} htmlFor="oidcName">
                 <Input

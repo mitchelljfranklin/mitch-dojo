@@ -3937,7 +3937,7 @@
         "generate": "Generate URL",
         "sensitive": "Sensitive",
         "displayNamePlaceholder": "Okta",
-        "callbackLabel": "Callback URL",
+        "callbackLabel": "Staff callback URL",
         "callbackHint": "Register this exact URL in your identity provider.",
         "on": "On",
         "off": "Off",
@@ -3950,7 +3950,9 @@
         "breakGlassStatusNone": "No break-glass URL is active.",
         "breakGlassStatusActive": "Break-glass URL active — generated {date}. Valid until used or replaced.",
         "breakGlassStatusActiveNoDate": "Break-glass URL active — valid until used or replaced.",
-        "breakGlassStatusLegacy": "Break-glass URL active — expires {date}. Generate a new one to switch to a non-expiring recovery key."
+        "breakGlassStatusLegacy": "Break-glass URL active — expires {date}. Generate a new one to switch to a non-expiring recovery key.",
+        "learnerCallbackLabel": "Member portal callback URL",
+        "learnerCallbackHint": "Register this URL too so members can sign in through the same provider."
       },
       "sessions": {
         "loginRateLimit": "Login rate limit (per minute)",

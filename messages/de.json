@@ -3937,7 +3937,7 @@
         "generate": "URL generieren",
         "sensitive": "Vertraulich",
         "displayNamePlaceholder": "Okta",
-        "callbackLabel": "Rückruf-URL",
+        "callbackLabel": "Rückruf-URL für Mitarbeitende",
         "callbackHint": "Registrieren Sie genau diese URL bei Ihrem Identitätsanbieter.",
         "on": "Auf",
         "off": "Aus",
@@ -3950,7 +3950,9 @@
         "breakGlassStatusNone": "Es ist keine Break-Glass-URL aktiv.",
         "breakGlassStatusActive": "Break-Glass-URL aktiv – generiert {date}. Gültig bis zur Verwendung oder zum Ersatz.",
         "breakGlassStatusActiveNoDate": "Break-Glass-URL aktiv – gültig, bis sie verwendet oder ersetzt wird.",
-        "breakGlassStatusLegacy": "Break-Glass-URL aktiv – läuft ab {date}. Generieren Sie einen neuen, um zu einem nicht ablaufenden Wiederherstellungsschlüssel zu wechseln."
+        "breakGlassStatusLegacy": "Break-Glass-URL aktiv – läuft ab {date}. Generieren Sie einen neuen, um zu einem nicht ablaufenden Wiederherstellungsschlüssel zu wechseln.",
+        "learnerCallbackLabel": "Rückruf-URL für das Mitgliederportal",
+        "learnerCallbackHint": "Registrieren Sie auch diese URL, damit Mitglieder sich über denselben Anbieter anmelden können."
       },
       "sessions": {
         "loginRateLimit": "Limit für die Anmelderate (pro Minute)",

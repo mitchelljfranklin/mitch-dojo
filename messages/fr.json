@@ -3937,7 +3937,7 @@
         "generate": "Générer une URL",
         "sensitive": "Sensible",
         "displayNamePlaceholder": "Okta",
-        "callbackLabel": "URL de rappel",
+        "callbackLabel": "URL de rappel du personnel",
         "callbackHint": "Enregistrez cette URL exacte dans votre fournisseur d'identité.",
         "on": "Sur",
         "off": "Désactivé",
@@ -3950,7 +3950,9 @@
         "breakGlassStatusNone": "Aucune URL bris de verre n’est active.",
         "breakGlassStatusActive": "URL de bris de verre active – générée {date}. Valable jusqu'à utilisation ou remplacement.",
         "breakGlassStatusActiveNoDate": "URL de bris de verre active – valide jusqu'à ce qu'elle soit utilisée ou remplacée.",
-        "breakGlassStatusLegacy": "URL de bris de verre active – expire {date}. Générez-en une nouvelle pour passer à une clé de récupération qui n’expire pas."
+        "breakGlassStatusLegacy": "URL de bris de verre active – expire {date}. Générez-en une nouvelle pour passer à une clé de récupération qui n’expire pas.",
+        "learnerCallbackLabel": "URL de rappel du portail des membres",
+        "learnerCallbackHint": "Enregistrez aussi cette URL pour que les membres puissent se connecter via le même fournisseur."
       },
       "sessions": {
         "loginRateLimit": "Limite de taux de connexion (par minute)",

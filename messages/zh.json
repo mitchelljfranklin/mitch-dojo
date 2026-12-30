@@ -3937,7 +3937,7 @@
         "generate": "生成网址",
         "sensitive": "敏感",
         "displayNamePlaceholder": "Okta",
-        "callbackLabel": "回调地址",
+        "callbackLabel": "员工回调地址",
         "callbackHint": "在您的身份提供商中注册这个确切的 URL。",
         "on": "在",
         "off": "离开",
@@ -3950,7 +3950,9 @@
         "breakGlassStatusNone": "没有活动的打破玻璃 URL。",
         "breakGlassStatusActive": "Break-glass URL 活动 — 已生成 {date}。在使用或更换之前有效。",
         "breakGlassStatusActiveNoDate": "Break-glass URL 有效 — 在使用或更换之前有效。",
-        "breakGlassStatusLegacy": "Break-glass URL 有效 — 将于 {date} 过期。生成一个新的恢复密钥以切换到不过期的恢复密钥。"
+        "breakGlassStatusLegacy": "Break-glass URL 有效 — 将于 {date} 过期。生成一个新的恢复密钥以切换到不过期的恢复密钥。",
+        "learnerCallbackLabel": "会员门户回调地址",
+        "learnerCallbackHint": "也请注册此 URL，以便会员通过同一身份提供商登录。"
       },
       "sessions": {
         "loginRateLimit": "登录速率限制（每分钟）",
