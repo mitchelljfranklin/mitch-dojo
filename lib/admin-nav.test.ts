@@ -147,7 +147,9 @@ describe("admin nav definition", () => {
       ...new Set(ALL_ADMIN_SECTIONS.map((section) => section.permission)),
     ];
     expect(ADMIN_AREA_PERMISSIONS).toEqual(expected);
-    expect(canAccessAdminArea([expected[0]])).toBe(true);
+    for (const permission of ADMIN_AREA_PERMISSIONS) {
+      expect(canAccessAdminArea([permission]), permission).toBe(true);
+    }
   });
 
   it("keeps group labels unique", () => {

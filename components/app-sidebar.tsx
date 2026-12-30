@@ -50,13 +50,12 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
-import { ADMIN_SECTION_GROUPS, canAccessAdminSection } from "@/lib/admin-nav";
 import {
-  type Permission,
-  PERMISSIONS,
-  hasAnyPermission,
-  hasPermission,
-} from "@/lib/permissions";
+  ADMIN_SECTION_GROUPS,
+  canAccessAdminArea,
+  canAccessAdminSection,
+} from "@/lib/admin-nav";
+import { PERMISSIONS, hasPermission } from "@/lib/permissions";
 
 // Icons per admin section href — display-only concern kept out of the
 // section registry (lib/admin-nav.ts is the permission source of truth).
@@ -90,15 +89,6 @@ type AppSidebarProps = {
   newTrialsCount: number;
   learningEnabled?: boolean;
 };
-
-const MANAGE_PERMISSIONS: Permission[] = [
-  PERMISSIONS.AUDIT_VIEW,
-  PERMISSIONS.USERS_MANAGE,
-  PERMISSIONS.ROLES_MANAGE,
-  PERMISSIONS.SETTINGS_MANAGE,
-  // api:manage is deliberately absent: there is no API admin section yet, so
-  // including it would show an Admin link that /admin then denies.
-];
 
 export function AppSidebar({
   orgName,
@@ -156,6 +146,7 @@ export function AppSidebar({
         {inAdminArea ? (
           <AdminNav
             permissions={permissions}
+            pathname={pathname}
             learningEnabled={learningEnabled}
           />
         ) : (
@@ -163,6 +154,7 @@ export function AppSidebar({
             permissions={permissions}
             pathname={pathname}
             newTrialsCount={newTrialsCount}
+            learningEnabled={learningEnabled}
           />
         )}
       </SidebarContent>
@@ -174,6 +166,7 @@ type NavProps = {
   permissions: string[];
   pathname: string;
   newTrialsCount: number;
+  learningEnabled: boolean;
 };
 
 type NavItem = {
@@ -189,9 +182,14 @@ type NavGroup = {
   items: NavItem[];
 };
 
-function WorkspaceNav({ permissions, pathname, newTrialsCount }: NavProps) {
+function WorkspaceNav({
+  permissions,
+  pathname,
+  newTrialsCount,
+  learningEnabled,
+}: NavProps) {
   const translate = useTranslations("Nav");
-  const canManage = hasAnyPermission(permissions, MANAGE_PERMISSIONS);
+  const canManage = canAccessAdminArea(permissions, { learningEnabled });
   const canStudents = hasPermission(permissions, PERMISSIONS.STUDENTS_VIEW);
   const canIncidents = hasPermission(permissions, PERMISSIONS.INCIDENTS_VIEW);
   const canClasses = hasPermission(permissions, PERMISSIONS.CLASSES_VIEW);
@@ -331,7 +329,10 @@ function WorkspaceNav({ permissions, pathname, newTrialsCount }: NavProps) {
           <SidebarMenu>
             <SidebarMenuItem>
               <SidebarMenuButton asChild isActive={dashboardActive}>
-                <Link href="/dashboard">
+                <Link
+                  href="/dashboard"
+                  aria-current={dashboardActive ? "page" : undefined}
+                >
                   <LayoutDashboard />
                   <span>{translate("dashboard")}</span>
                 </Link>
@@ -372,7 +373,10 @@ function WorkspaceNav({ permissions, pathname, newTrialsCount }: NavProps) {
                   return (
                     <SidebarMenuItem key={item.href}>
                       <SidebarMenuButton asChild isActive={isActive}>
-                        <Link href={item.href}>
+                        <Link
+                          href={item.href}
+                          aria-current={isActive ? "page" : undefined}
+                        >
                           <item.icon />
                           <span>{translate(`items.${item.key}`)}</span>
                           {item.badge ? (
@@ -399,9 +403,11 @@ function WorkspaceNav({ permissions, pathname, newTrialsCount }: NavProps) {
 
 function AdminNav({
   permissions,
+  pathname,
   learningEnabled,
 }: {
   permissions: string[];
+  pathname: string;
   learningEnabled: boolean;
 }) {
   const translate = useTranslations("Nav");
@@ -439,10 +445,16 @@ function AdminNav({
               <SidebarMenu>
                 {sections.map((section) => {
                   const Icon = SECTION_ICONS[section.href] ?? Scroll;
+                  const isActive =
+                    pathname === section.href ||
+                    pathname.startsWith(`${section.href}/`);
                   return (
                     <SidebarMenuItem key={section.href}>
-                      <SidebarMenuButton asChild>
-                        <Link href={section.href}>
+                      <SidebarMenuButton asChild isActive={isActive}>
+                        <Link
+                          href={section.href}
+                          aria-current={isActive ? "page" : undefined}
+                        >
                           <Icon />
                           <span>
                             {translateAdmin(`sections.${section.labelKey}`)}

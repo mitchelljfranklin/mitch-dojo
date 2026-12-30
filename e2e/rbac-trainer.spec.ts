@@ -56,6 +56,9 @@ test.describe("rbac trainer", () => {
     await expect(
       page.getByRole("link", { name: "Admin" }).first(),
     ).toBeVisible();
+    await expect(
+      page.locator('[data-slot="sidebar"] a[href="/admin"]'),
+    ).toBeVisible();
     await page.goto("/admin");
     await expect(
       page.getByRole("heading", { name: "Admin", exact: true }),
@@ -68,6 +71,9 @@ test.describe("rbac trainer", () => {
     await expect(page.getByText("Health summary")).toHaveCount(0);
     await page.goto("/admin/learning");
     await page.waitForURL("**/admin/learning");
+    await expect(
+      page.locator('[data-slot="sidebar"] a[href="/admin/learning"]'),
+    ).toHaveAttribute("aria-current", "page");
     await page.goto("/admin/users");
     await page.waitForURL("**/dashboard");
     await page.goto("/admin/breaks");
