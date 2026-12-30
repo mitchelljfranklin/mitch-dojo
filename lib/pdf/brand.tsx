@@ -1,6 +1,7 @@
 import { Image, StyleSheet, Text, View } from "@react-pdf/renderer";
 
 import { registerPdfFonts } from "./fonts";
+import { loadPdfImageDataUrl } from "./image-data-url";
 
 registerPdfFonts();
 
@@ -83,38 +84,16 @@ export type PdfBrand = {
 // Resolves the brand inputs for a PDF from the DB-backed settings. The logo
 // is inlined as a data URL — the PDF renderer cannot fetch relative URLs.
 export async function resolvePdfBrand(): Promise<PdfBrand> {
-  const [{ getAppearanceSettings }, { getOrganizationSettings }, { storage }] =
-    await Promise.all([
-      import("@/lib/settings"),
-      import("@/lib/settings"),
-      import("@/lib/storage"),
-    ]);
+  const [{ getAppearanceSettings }, { getOrganizationSettings }] =
+    await Promise.all([import("@/lib/settings"), import("@/lib/settings")]);
 
   const [appearance, organization] = await Promise.all([
     getAppearanceSettings(),
     getOrganizationSettings(),
   ]);
 
-  let logoDataUrl: string | null = null;
-  if (appearance.logoKey) {
-    try {
-      const file = await storage.read(appearance.logoKey);
-      if (file) {
-        const ext = appearance.logoKey.split(".").pop()?.toLowerCase() ?? "png";
-        const mime =
-          ext === "jpg" || ext === "jpeg"
-            ? "image/jpeg"
-            : ext === "gif"
-              ? "image/gif"
-              : ext === "webp"
-                ? "image/webp"
-                : "image/png";
-        logoDataUrl = `data:${mime};base64,${Buffer.from(file).toString("base64")}`;
-      }
-    } catch {
-      // A missing/unreadable logo degrades to a text-only header.
-    }
-  }
+  // A missing/unreadable logo degrades to a text-only header.
+  const logoDataUrl = await loadPdfImageDataUrl(appearance.logoKey);
 
   return {
     orgName: organization.name,

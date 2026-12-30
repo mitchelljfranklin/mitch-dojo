@@ -8,33 +8,12 @@ import { prisma } from "@/lib/prisma";
 import { getMembershipsSettings } from "@/lib/settings";
 import { TRAINED_STATUSES } from "@/lib/schemas/attendance";
 import { resolvePdfBrand } from "@/lib/pdf/brand";
+import { loadPdfImageDataUrl } from "@/lib/pdf/image-data-url";
 import { ReportCardPdfDocument, shapeReportCard } from "@/lib/pdf/report-card";
 import { getReportCardPdfLabels } from "@/lib/pdf/labels";
 import { computeInvoiceFinancials } from "@/lib/db/memberships";
 
 export const dynamic = "force-dynamic";
-
-// Student photo → data URL for the PDF renderer (it cannot fetch URLs).
-async function loadPhotoDataUrl(
-  photoKey: string | null,
-): Promise<string | null> {
-  if (!photoKey) return null;
-  const { storage } = await import("@/lib/storage");
-  try {
-    const file = await storage.read(photoKey);
-    if (!file) return null;
-    const ext = photoKey.split(".").pop()?.toLowerCase() ?? "png";
-    const mime =
-      ext === "jpg" || ext === "jpeg"
-        ? "image/jpeg"
-        : ext === "webp"
-          ? "image/webp"
-          : "image/png";
-    return `data:${mime};base64,${Buffer.from(file).toString("base64")}`;
-  } catch {
-    return null;
-  }
-}
 
 export async function GET(
   _request: Request,
@@ -79,7 +58,7 @@ export async function GET(
       : Promise.resolve(null),
     resolvePdfBrand(),
     getReportCardPdfLabels(),
-    loadPhotoDataUrl(student.photoKey),
+    loadPdfImageDataUrl(student.photoKey),
     // Generic training summary (Present + Late), not per-discipline.
     prisma.attendance.count({
       where: {

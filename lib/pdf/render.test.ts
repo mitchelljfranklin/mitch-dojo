@@ -1,6 +1,9 @@
 import { createElement, type ReactElement } from "react";
 import { renderToBuffer, type DocumentProps } from "@react-pdf/renderer";
+import sharp from "sharp";
 import { describe, expect, it } from "vitest";
+
+import { imageBufferToDataUrl } from "./image-data-url";
 
 import { AgreementPdfDocument, shapeAgreementPdf } from "./agreement";
 import {
@@ -207,6 +210,74 @@ describe("PDF documents", () => {
       }) as ReactElement<DocumentProps>,
     );
     expect(startsWithPdf(buffer)).toBe(true);
+  });
+
+  it("renders a report card with converted GIF/WebP logo and photo", async () => {
+    const makeImage = (format: "gif" | "webp") =>
+      sharp({
+        create: {
+          width: 4,
+          height: 4,
+          channels: 3,
+          background: { r: 20, g: 120, b: 200 },
+        },
+      })
+        .toFormat(format)
+        .toBuffer();
+    const logoDataUrl = await imageBufferToDataUrl(await makeImage("webp"));
+    const photoDataUrl = await imageBufferToDataUrl(await makeImage("gif"));
+    expect(logoDataUrl).toContain("data:image/png;base64,");
+    expect(photoDataUrl).toContain("data:image/png;base64,");
+
+    const data = shapeReportCard({
+      studentName: "Alumno Pdf",
+      photoDataUrl,
+      belts: [
+        {
+          disciplineName: "Karate",
+          beltName: "Yellow",
+          colorHex: "#facc15",
+          awardedAt: new Date("2026-06-01"),
+        },
+      ],
+      trainedTotal: 12,
+      trainedLast30Days: 3,
+      balanceCents: 0,
+      currency: "USD",
+      generatedAt: new Date("2026-10-21"),
+    });
+    const buffer = await renderToBuffer(
+      createElement(ReportCardPdfDocument, {
+        brand: { ...BRAND, logoDataUrl },
+        data,
+        labels: REPORT_CARD_LABELS,
+      }) as ReactElement<DocumentProps>,
+    );
+    const withoutImages = await renderToBuffer(
+      createElement(ReportCardPdfDocument, {
+        brand: BRAND,
+        data: shapeReportCard({
+          studentName: "Alumno Pdf",
+          photoDataUrl: null,
+          belts: data.belts,
+          trainedTotal: 12,
+          trainedLast30Days: 3,
+          balanceCents: 0,
+          currency: "USD",
+          generatedAt: new Date("2026-10-21"),
+        }),
+        labels: REPORT_CARD_LABELS,
+      }) as ReactElement<DocumentProps>,
+    );
+    const countImageObjects = (value: Uint8Array) =>
+      (
+        Buffer.from(value)
+          .toString("latin1")
+          .match(/\/Subtype\s*\/Image/g) ?? []
+      ).length;
+    expect(startsWithPdf(buffer)).toBe(true);
+    expect(countImageObjects(buffer)).toBeGreaterThanOrEqual(2);
+    expect(countImageObjects(withoutImages)).toBe(0);
   });
 
   it("renders grading candidate lists and certificates", async () => {

@@ -8,6 +8,7 @@ const mocks = vi.hoisted(() => ({
   attendanceCount: vi.fn(),
   getMembershipsSettings: vi.fn(),
   resolvePdfBrand: vi.fn(),
+  loadPdfImageDataUrl: vi.fn(),
   getReportCardPdfLabels: vi.fn(),
   shapeReportCard: vi.fn((input: Record<string, unknown>) => ({
     ...input,
@@ -35,6 +36,9 @@ vi.mock("@/lib/settings", () => ({
 }));
 vi.mock("@/lib/pdf/brand", () => ({
   resolvePdfBrand: mocks.resolvePdfBrand,
+}));
+vi.mock("@/lib/pdf/image-data-url", () => ({
+  loadPdfImageDataUrl: mocks.loadPdfImageDataUrl,
 }));
 vi.mock("@/lib/pdf/labels", () => ({
   getReportCardPdfLabels: mocks.getReportCardPdfLabels,
@@ -88,6 +92,7 @@ beforeEach(() => {
     logoDataUrl: null,
     accentHex: "#18181b",
   });
+  mocks.loadPdfImageDataUrl.mockResolvedValue(null);
   mocks.getReportCardPdfLabels.mockResolvedValue({});
 });
 
@@ -128,6 +133,26 @@ describe("student report card PDF permissions", () => {
     );
     expect(mocks.shapeReportCard).toHaveBeenCalledWith(
       expect.objectContaining({ balanceCents: 12_345 }),
+    );
+  });
+
+  it("loads and converts a WebP student photo for the PDF", async () => {
+    mocks.getStudent.mockResolvedValue({
+      id: "student-1",
+      firstName: "Ada",
+      lastName: "Lovelace",
+      photoKey: "student-photo.webp",
+    });
+    mocks.loadPdfImageDataUrl.mockResolvedValue("data:image/png;base64,AAAA");
+
+    const response = await request();
+
+    expect(response.status).toBe(200);
+    expect(mocks.loadPdfImageDataUrl).toHaveBeenCalledWith(
+      "student-photo.webp",
+    );
+    expect(mocks.shapeReportCard).toHaveBeenCalledWith(
+      expect.objectContaining({ photoDataUrl: "data:image/png;base64,AAAA" }),
     );
   });
 });
