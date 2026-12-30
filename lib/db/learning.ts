@@ -593,17 +593,12 @@ async function getLearnerRanksForStudents(
   for (const belt of belts) {
     const entry = belt.beltRangeEntry;
     if (!entry) continue;
-    const ranks = ranksFor(belt.studentId);
-    const existing = ranks.get(entry.disciplineId);
-    if (!existing) {
-      ranks.set(entry.disciplineId, {
-        disciplineId: entry.disciplineId,
-        enrolled: true,
-        currentOrder: entry.order,
-        currentBeltName: entry.name,
-      });
-      continue;
-    }
+    // Historical belt rows keep their snapshot name/colour, but only an
+    // active StudentDiscipline link counts as enrollment for access gating.
+    const existing = ranksByStudent
+      .get(belt.studentId)
+      ?.get(entry.disciplineId);
+    if (!existing) continue;
     if (existing.currentOrder === null) {
       existing.currentOrder = entry.order;
       existing.currentBeltName = entry.name;

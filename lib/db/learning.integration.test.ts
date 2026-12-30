@@ -414,6 +414,38 @@ describe.skipIf(!hasTestDatabase)("learning content access", () => {
     }
   });
 
+  it("does not treat a historical belt row as enrollment in that discipline", async () => {
+    const jujitsuWhite = await prisma.beltRangeEntry.findFirstOrThrow({
+      where: { disciplineId: jujitsuId, name: "White" },
+      select: { id: true },
+    });
+    const historicalBelt = await prisma.studentBelt.create({
+      data: {
+        studentId,
+        beltRangeEntryId: jujitsuWhite.id,
+        beltName: "White",
+        colorHex: "#fff",
+        awardedAt: new Date("2025-01-01"),
+      },
+      select: { id: true },
+    });
+    try {
+      const jujitsu = await getLearningPageBySlug(
+        studentId,
+        `jujitsu-${suffix}`,
+      );
+      expect(jujitsu?.access.state).toBe("HIDDEN");
+      expect(await getLearningPageAccess(studentId, jujitsuPageId)).toEqual({
+        state: "HIDDEN",
+        required: null,
+      });
+    } finally {
+      await prisma.studentBelt
+        .delete({ where: { id: historicalBelt.id } })
+        .catch(() => undefined);
+    }
+  });
+
   it("lists pages for the admin tree with rule counts", async () => {
     const pages = await listAdminLearningPages();
     const red = pages.find((page) => page.id === redPageId);
