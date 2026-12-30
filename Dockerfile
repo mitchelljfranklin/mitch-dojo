@@ -19,7 +19,7 @@ COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 RUN npx prisma generate
 RUN npm run build
-RUN node -e "const fs = require('fs'); const raw = (process.env.BUILD_COMMIT || '').trim(); const commit = /^[0-9a-f]{7,40}$/i.test(raw) ? raw.slice(0, 7) : 'unknown'; fs.writeFileSync('.next/build-info.json', JSON.stringify({ version: '0.3.0-rc.7', commit, buildTime: new Date().toISOString() }));"
+RUN node -e "const fs = require('fs'); const raw = (process.env.BUILD_COMMIT || '').trim(); const commit = /^[0-9a-f]{7,40}$/i.test(raw) ? raw.slice(0, 7) : 'unknown'; fs.writeFileSync('.next/build-info.json', JSON.stringify({ version: '0.3.0-rc.8', commit, buildTime: new Date().toISOString() }));"
 
 FROM base AS runner
 ENV NODE_ENV=production
