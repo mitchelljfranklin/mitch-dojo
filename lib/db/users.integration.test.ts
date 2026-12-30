@@ -4,8 +4,11 @@ import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import { prisma } from "@/lib/prisma";
 import {
   changeUserRoleGuarded,
+  consumeResetToken,
+  createPasswordResetToken,
   createUserGuarded,
   deleteUserGuarded,
+  findValidResetToken,
   getLastStaffLoginAt,
   getStaffProfile,
   resetUserPassword,
@@ -458,6 +461,7 @@ describe.skipIf(!hasGuardTestDatabase)("user admin guards", () => {
         sessionVersion: 4,
       },
     });
+    const resetToken = await createPasswordResetToken(target.id);
 
     await resetUserPassword(target.id, "self-service-password-12345");
 
@@ -468,5 +472,59 @@ describe.skipIf(!hasGuardTestDatabase)("user admin guards", () => {
     await expect(
       bcrypt.compare("self-service-password-12345", updated.passwordHash),
     ).resolves.toBe(true);
+    expect(await findValidResetToken(resetToken)).toBeNull();
+    expect(await consumeResetToken(resetToken)).toBeNull();
+  });
+
+  it("consumes password reset tokens atomically once", async () => {
+    const role = await makeRole("Guard Reset", ["profile:view"]);
+    const target = await makeUser(role.id, { label: "Reset User" });
+    const rawToken = await createPasswordResetToken(target.id);
+    expect(await findValidResetToken(rawToken)).not.toBeNull();
+
+    const results = await Promise.all([
+      consumeResetToken(rawToken),
+      consumeResetToken(rawToken),
+    ]);
+
+    expect(results.filter((value) => value !== null)).toEqual([target.id]);
+    expect(await consumeResetToken(rawToken)).toBeNull();
+    expect(await findValidResetToken(rawToken)).toBeNull();
+  });
+
+  it("keeps only one valid reset token when two are issued concurrently", async () => {
+    const role = await makeRole("Guard Reset", ["profile:view"]);
+    const target = await makeUser(role.id, { label: "Reset Concurrent" });
+
+    const [first, second] = await Promise.all([
+      createPasswordResetToken(target.id),
+      createPasswordResetToken(target.id),
+    ]);
+
+    const valid = await Promise.all([
+      findValidResetToken(first),
+      findValidResetToken(second),
+    ]);
+    expect(valid.filter((user) => user !== null)).toHaveLength(1);
+  });
+
+  it("invalidates prior reset tokens on reissue and admin password reset", async () => {
+    const role = await makeRole("Guard Reset", ["profile:view"]);
+    const target = await makeUser(role.id, { label: "Reset Reissue" });
+
+    const first = await createPasswordResetToken(target.id);
+    const second = await createPasswordResetToken(target.id);
+    expect(await findValidResetToken(first)).toBeNull();
+    expect(await findValidResetToken(second)).not.toBeNull();
+
+    const third = await createPasswordResetToken(target.id);
+    const allowed = await resetUserPasswordGuarded({
+      userId: target.id,
+      password: "admin-password-12345",
+      actorPermissions: ["profile:view"],
+    });
+    expect(allowed).toEqual({ ok: true });
+    expect(await findValidResetToken(third)).toBeNull();
+    expect(await consumeResetToken(third)).toBeNull();
   });
 });

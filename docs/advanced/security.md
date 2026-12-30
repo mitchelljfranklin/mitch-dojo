@@ -8,7 +8,7 @@ The model behind the platform's defences, for reviewers and the curious.
 - **SSO** — Microsoft Entra ID, Google, or any generic OIDC provider, configured in-app with encrypted-at-rest client secrets; first sign-ins auto-provision passwordless accounts with a chosen default role. See [Sign-in & SSO](../configuration/sso).
 - **SSO-only mode + break glass** — the local form can be hidden (anti-lock-out ignored while no provider is configured), and single-use break-glass recovery URLs (valid until used by a successful SSO-only local sign-in or replaced, bcrypt-hashed, rate-limited) restore it. See the [SSO page](../configuration/sso#sso-only-mode-and-break-glass).
 - **First-run setup** exists only while zero users exist; it disappears after the administrator is created.
-- **Password resets** - single-use, expiring tokens, pruned by the scheduler; per-IP rate limiting (default 1/min). SSO-only accounts are silently skipped (the IdP owns their credentials). Resetting or changing a password invalidates all existing sessions for that account.
+- **Password resets** - single-use, expiring tokens (only the newest link is valid and consumption is atomic), pruned by the scheduler; per-IP rate limiting (default 1/min). SSO-only accounts are silently skipped (the IdP owns their credentials). Resetting or changing a password invalidates all existing sessions and outstanding reset links for that account.
 - SSO domain restriction is enforced server-side before account linking; provisioned roles always come from the DB, never from IdP claims.
 
 ## Authorization

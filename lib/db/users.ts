@@ -247,10 +247,13 @@ export async function resetUserPassword(
   password: string,
 ): Promise<void> {
   const passwordHash = await bcrypt.hash(password, PASSWORD_SALT_ROUNDS);
-  await prisma.user.update({
-    where: { id },
-    data: { passwordHash, sessionVersion: { increment: 1 } },
-  });
+  await prisma.$transaction([
+    prisma.user.update({
+      where: { id },
+      data: { passwordHash, sessionVersion: { increment: 1 } },
+    }),
+    prisma.passwordResetToken.deleteMany({ where: { userId: id } }),
+  ]);
 }
 
 export type ResetUserPasswordGuardResult =
@@ -286,6 +289,9 @@ export async function resetUserPasswordGuarded(input: {
     await tx.user.update({
       where: { id: input.userId },
       data: { passwordHash, sessionVersion: { increment: 1 } },
+    });
+    await tx.passwordResetToken.deleteMany({
+      where: { userId: input.userId },
     });
     return { ok: true };
   });
@@ -437,12 +443,21 @@ export async function createPasswordResetToken(
 ): Promise<string> {
   const rawToken = generateAccessToken();
   const expiresAt = new Date(Date.now() + RESET_TOKEN_HOURS * 60 * 60 * 1000);
-  await prisma.passwordResetToken.create({
-    data: {
-      userId,
-      tokenHash: hashToken(rawToken),
-      expiresAt,
-    },
+  await prisma.$transaction(async (tx) => {
+    const rows = await tx.$queryRaw<{ id: string }[]>`
+      SELECT "id" FROM "users" WHERE "id" = ${userId} FOR UPDATE
+    `;
+    if (rows.length === 0) {
+      throw new Error("User not found.");
+    }
+    await tx.passwordResetToken.deleteMany({ where: { userId } });
+    await tx.passwordResetToken.create({
+      data: {
+        userId,
+        tokenHash: hashToken(rawToken),
+        expiresAt,
+      },
+    });
   });
   return rawToken;
 }
@@ -451,20 +466,19 @@ export async function consumeResetToken(
   rawToken: string,
 ): Promise<string | null> {
   const tokenHash = hashToken(rawToken);
+  const now = new Date();
   return prisma.$transaction(async (tx) => {
     const record = await tx.passwordResetToken.findUnique({
       where: { tokenHash },
+      select: { id: true, userId: true, used: true, expiresAt: true },
     });
-    if (!record) return null;
-    if (record.used) return null;
-    if (record.expiresAt < new Date()) return null;
+    if (!record || record.used || record.expiresAt <= now) return null;
 
-    await tx.passwordResetToken.update({
-      where: { id: record.id },
+    const consumed = await tx.passwordResetToken.updateMany({
+      where: { id: record.id, used: false, expiresAt: { gt: now } },
       data: { used: true },
     });
-
-    return record.userId;
+    return consumed.count === 1 ? record.userId : null;
   });
 }
 
