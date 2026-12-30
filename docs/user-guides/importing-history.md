@@ -29,7 +29,7 @@ Date,Course,Email,FirstName,LastName,Status
 - **Status** is `PRESENT`, `LATE`, `EXCUSED`, or `ABSENT` (blank defaults to `PRESENT`); an invalid status is a row error.
 - Dates must be valid and not in the future.
 - Missing past sessions are created automatically; already-recorded rows are skipped.
-- Unknown courses or students, ambiguous matches, and students not assigned to the course's location are reported as row errors — nothing is auto-created.
+- Unknown courses or students, ambiguous matches (including duplicate course names across locations), and students not assigned to the course's location are reported as row errors - nothing is auto-created.
 
 ## 3. Belt history CSV import
 

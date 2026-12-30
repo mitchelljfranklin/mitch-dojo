@@ -1339,7 +1339,8 @@
       "dateRequired": "날짜는 필수입니다.",
       "dateInvalid": "유효한 날짜(YYYY-MM-DD)를 입력하세요.",
       "courseRequired": "과정은 필수입니다.",
-      "invalidValue": "값을 확인한 후 다시 시도하세요."
+      "invalidValue": "값을 확인한 후 다시 시도하세요.",
+      "ambiguousCourse": "열 {row}: 코스 \"{course}\" 이름이 모호합니다. 같은 이름의 코스가 여러 개 있습니다. 중복 코스 이름을 변경하여 고유하게 만드세요."
     },
     "needsMarking": {
       "banner": "{count, plural, one {# 예약된 세션에 표시가 필요합니다.} other {# 예약된 세션에 표시가 필요함}}",

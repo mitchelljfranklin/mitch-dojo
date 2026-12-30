@@ -204,9 +204,13 @@ async function analyzeAttendanceCsv(
   const courses = await prisma.course.findMany({
     select: { id: true, name: true, locationId: true },
   });
-  const courseByName = new Map(
-    courses.map((course) => [course.name.toLowerCase(), course]),
-  );
+  const coursesByName = new Map<string, typeof courses>();
+  for (const course of courses) {
+    const key = course.name.trim().toLowerCase();
+    const matches = coursesByName.get(key) ?? [];
+    matches.push(course);
+    coursesByName.set(key, matches);
+  }
 
   const studentCache = new Map<
     string,
@@ -269,8 +273,8 @@ async function analyzeAttendanceCsv(
     }
 
     const row = parsed.data;
-    const course = courseByName.get(row.course.toLowerCase());
-    if (!course) {
+    const courseMatches = coursesByName.get(row.course.toLowerCase()) ?? [];
+    if (courseMatches.length === 0) {
       previewRows.push({
         rowNumber,
         label,
@@ -281,6 +285,21 @@ async function analyzeAttendanceCsv(
       });
       continue;
     }
+    if (courseMatches.length > 1) {
+      previewRows.push({
+        rowNumber,
+        label,
+        status: "error",
+        messages: [
+          translate("ambiguousCourse", {
+            row: rowNumber,
+            course: row.course,
+          }),
+        ],
+      });
+      continue;
+    }
+    const course = courseMatches[0]!;
 
     // Session dates are UTC midnight of the local calendar day everywhere
     // else (commit/backfill + ClassSession.date); parse the same way so

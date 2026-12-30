@@ -1339,7 +1339,8 @@
       "dateRequired": "日期为必填项。",
       "dateInvalid": "请输入有效日期（YYYY-MM-DD）。",
       "courseRequired": "课程为必填项。",
-      "invalidValue": "请检查该值后重试。"
+      "invalidValue": "请检查该值后重试。",
+      "ambiguousCourse": "第 {row} 行：课程 “{course}” 存在歧义——有多门课程使用该名称。请重命名重复课程，使名称唯一。"
     },
     "needsMarking": {
       "banner": "{count, plural, one {# 预定的会话需要标记} other {# 预定的会话需要标记}}",

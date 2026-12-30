@@ -150,4 +150,32 @@ describe("attendance CSV import preview", () => {
       expect(future.preview.errors).toBe(1);
     }
   });
+
+  it("reports duplicate course names as ambiguous instead of using the last one", async () => {
+    mocks.courseFindMany.mockResolvedValue([
+      { id: "course-1", name: "Karate Kids", locationId: "loc-1" },
+      { id: "course-2", name: "karate kids ", locationId: "loc-2" },
+    ]);
+
+    const preview = await previewAttendanceImportAction(
+      undefined,
+      csvForm(
+        "date,course,email,status\n2026-12-27,Karate Kids,a@b.c,PRESENT\n",
+      ),
+    );
+    expect(preview?.ok).toBe(true);
+    if (!preview?.ok) throw new Error("expected preview to succeed");
+    expect(preview.preview.valid).toBe(0);
+    expect(preview.preview.errors).toBe(1);
+    expect(preview.preview.errorMessages).toEqual(["ambiguousCourse"]);
+
+    const commit = await commitAttendanceImportAction(
+      undefined,
+      csvForm(
+        "date,course,email,status\n2026-12-27,Karate Kids,a@b.c,PRESENT\n",
+      ),
+    );
+    expect(commit).toMatchObject({ ok: false });
+    expect(mocks.recordBackfillAttendance).not.toHaveBeenCalled();
+  });
 });

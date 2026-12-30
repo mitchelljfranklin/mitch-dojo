@@ -1339,7 +1339,8 @@
       "dateRequired": "日付は必須です。",
       "dateInvalid": "有効な日付（YYYY-MM-DD）を入力してください。",
       "courseRequired": "コースは必須です。",
-      "invalidValue": "値を確認してもう一度お試しください。"
+      "invalidValue": "値を確認してもう一度お試しください。",
+      "ambiguousCourse": "行 {row}：コース「{course}」が曖昧です。同じ名前のコースが複数あります。重複するコース名を変更して一意にしてください。"
     },
     "needsMarking": {
       "banner": "{count, plural, one {# スケジュールされたセッションにはマーキングが必要です} other {# 個のスケジュールされたセッションにマークを付ける必要があります}}",

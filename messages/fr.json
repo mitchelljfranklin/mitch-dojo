@@ -1339,7 +1339,8 @@
       "dateRequired": "La date est requise.",
       "dateInvalid": "Saisissez une date valide (AAAA-MM-JJ).",
       "courseRequired": "Le cours est requis.",
-      "invalidValue": "Vérifiez la valeur et réessayez."
+      "invalidValue": "Vérifiez la valeur et réessayez.",
+      "ambiguousCourse": "Rangée {row} : le cours « {course} » est ambigu — plusieurs cours portent ce nom. Renommez les cours en double pour rendre le nom unique."
     },
     "needsMarking": {
       "banner": "{count, plural, one {# session planifiée doit être marquée} other {# sessions programmées doivent être notées}}",

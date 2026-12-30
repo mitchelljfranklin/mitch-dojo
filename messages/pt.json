@@ -1339,7 +1339,8 @@
       "dateRequired": "A data é obrigatória.",
       "dateInvalid": "Introduza uma data válida (AAAA-MM-DD).",
       "courseRequired": "O curso é obrigatório.",
-      "invalidValue": "Verifique o valor e tente novamente."
+      "invalidValue": "Verifique o valor e tente novamente.",
+      "ambiguousCourse": "Linha {row}: o curso \"{course}\" é ambíguo — mais de um curso tem esse nome. Renomeie os cursos duplicados para tornar o nome único."
     },
     "needsMarking": {
       "banner": "{count, plural, one {# sessão agendada precisa de marcação} other {# sessões agendadas precisam ser marcadas}}",

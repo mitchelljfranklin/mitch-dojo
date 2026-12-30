@@ -1339,7 +1339,8 @@
       "dateRequired": "Date is required.",
       "dateInvalid": "Enter a valid date (YYYY-MM-DD).",
       "courseRequired": "Course is required.",
-      "invalidValue": "Check the value and try again."
+      "invalidValue": "Check the value and try again.",
+      "ambiguousCourse": "Row {row}: course \"{course}\" is ambiguous — more than one course has that name. Rename the duplicate courses so the name is unique."
     },
     "needsMarking": {
       "banner": "{count, plural, one {# scheduled session needs marking} other {# scheduled sessions need marking}}",
