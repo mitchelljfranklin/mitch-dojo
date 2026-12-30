@@ -31,6 +31,7 @@ Injured, travelling, or taking a break? **Pause** an enrollment from the student
 - **Stops billing** â€” no invoices are generated while it's on hold.
 - Can carry an optional **reason** and a **resume date**; when that date arrives the scheduler resumes it automatically, or you can **Resume** manually.
 - **Never back-bills** â€” resuming moves the next invoice to the resume date (a hold that spanned a due date simply skips that cycle).
+- **Ended is final** â€” only paused enrollments can be resumed, and an ended membership cannot be paused or resumed.
 
 ## Importing enrollments
 

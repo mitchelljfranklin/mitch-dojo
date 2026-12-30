@@ -380,14 +380,28 @@ export async function pauseEnrollment(
   enrollmentId: string,
   input: { reason: string | null; resumeAt: Date | null },
 ): Promise<void> {
-  await prisma.enrollment.update({
-    where: { id: enrollmentId },
-    data: {
-      status: "PAUSED",
-      pausedAt: new Date(),
-      pauseReason: input.reason,
-      resumeAt: input.resumeAt,
-    },
+  await prisma.$transaction(async (tx) => {
+    const locked = await tx.$queryRaw<{ id: string }[]>`
+      SELECT id FROM enrollments WHERE id = ${enrollmentId} FOR UPDATE
+    `;
+    if (locked.length === 0) throw new Error("Enrollment not found.");
+    const enrollment = await tx.enrollment.findUnique({
+      where: { id: enrollmentId },
+      select: { status: true },
+    });
+    if (!enrollment) throw new Error("Enrollment not found.");
+    if (enrollment.status !== "ACTIVE") {
+      throw new Error("Only active enrollments can be paused.");
+    }
+    await tx.enrollment.update({
+      where: { id: enrollmentId },
+      data: {
+        status: "PAUSED",
+        pausedAt: new Date(),
+        pauseReason: input.reason,
+        resumeAt: input.resumeAt,
+      },
+    });
   });
 }
 
@@ -395,30 +409,43 @@ export async function resumeEnrollment(
   enrollmentId: string,
   resumeDate: Date = new Date(),
 ): Promise<void> {
-  const enrollment = await prisma.enrollment.findUnique({
-    where: { id: enrollmentId },
-    select: { nextInvoiceDate: true, plan: { select: { planType: true } } },
-  });
-  if (!enrollment) throw new Error("Enrollment not found.");
+  await prisma.$transaction(async (tx) => {
+    const locked = await tx.$queryRaw<{ id: string }[]>`
+      SELECT id FROM enrollments WHERE id = ${enrollmentId} FOR UPDATE
+    `;
+    if (locked.length === 0) throw new Error("Enrollment not found.");
+    const enrollment = await tx.enrollment.findUnique({
+      where: { id: enrollmentId },
+      select: {
+        status: true,
+        nextInvoiceDate: true,
+        plan: { select: { planType: true } },
+      },
+    });
+    if (!enrollment) throw new Error("Enrollment not found.");
+    if (enrollment.status !== "PAUSED") {
+      throw new Error("Only paused enrollments can be resumed.");
+    }
 
-  const today = startOfToday(resumeDate);
-  // No back-billing: the next cycle is the later of the saved date and the
-  // resume date (a hold that spanned a due date simply skips that cycle).
-  const nextInvoiceDate =
-    enrollment.nextInvoiceDate && enrollment.nextInvoiceDate > today
-      ? enrollment.nextInvoiceDate
-      : today;
+    const today = startOfToday(resumeDate);
+    // No back-billing: the next cycle is the later of the saved date and the
+    // resume date (a hold that spanned a due date simply skips that cycle).
+    const nextInvoiceDate =
+      enrollment.nextInvoiceDate && enrollment.nextInvoiceDate > today
+        ? enrollment.nextInvoiceDate
+        : today;
 
-  await prisma.enrollment.update({
-    where: { id: enrollmentId },
-    data: {
-      status: "ACTIVE",
-      pausedAt: null,
-      pauseReason: null,
-      resumeAt: null,
-      nextInvoiceDate:
-        enrollment.plan.planType === "RECURRING" ? nextInvoiceDate : null,
-    },
+    await tx.enrollment.update({
+      where: { id: enrollmentId },
+      data: {
+        status: "ACTIVE",
+        pausedAt: null,
+        pauseReason: null,
+        resumeAt: null,
+        nextInvoiceDate:
+          enrollment.plan.planType === "RECURRING" ? nextInvoiceDate : null,
+      },
+    });
   });
 }
 
@@ -432,16 +459,41 @@ export async function resumeDueEnrollments(
     where: { status: "PAUSED", resumeAt: { lte: today } },
     select: { id: true },
   });
+  let resumed = 0;
   for (const enrollment of due) {
-    await resumeEnrollment(enrollment.id, now);
+    try {
+      await resumeEnrollment(enrollment.id, now);
+      resumed += 1;
+    } catch (error: unknown) {
+      if (
+        error instanceof Error &&
+        (error.message.includes("paused enrollments") ||
+          error.message.includes("not found"))
+      ) {
+        continue;
+      }
+      throw error;
+    }
   }
-  return due.length;
+  return resumed;
 }
 
 export async function endEnrollment(enrollmentId: string, endDate: Date) {
-  await prisma.enrollment.update({
-    where: { id: enrollmentId },
-    data: { status: "ENDED", endDate, nextInvoiceDate: null },
+  await prisma.$transaction(async (tx) => {
+    const locked = await tx.$queryRaw<{ id: string }[]>`
+      SELECT id FROM enrollments WHERE id = ${enrollmentId} FOR UPDATE
+    `;
+    if (locked.length === 0) throw new Error("Enrollment not found.");
+    const enrollment = await tx.enrollment.findUnique({
+      where: { id: enrollmentId },
+      select: { status: true },
+    });
+    if (!enrollment) throw new Error("Enrollment not found.");
+    if (enrollment.status === "ENDED") return;
+    await tx.enrollment.update({
+      where: { id: enrollmentId },
+      data: { status: "ENDED", endDate, nextInvoiceDate: null },
+    });
   });
 }
 
@@ -1049,6 +1101,119 @@ export type GenerateInvoicesResult = {
   skipped: number;
 };
 
+async function processDueEnrollmentInTransaction(
+  tx: Prisma.TransactionClient,
+  enrollmentId: string,
+  today: Date,
+  issueDueDays: number,
+  taxRatePercent: number,
+  taxLabel: string | null,
+): Promise<GenerateInvoicesResult> {
+  const enrollment = await tx.enrollment.findUnique({
+    where: { id: enrollmentId },
+    include: { plan: true },
+  });
+  if (
+    !enrollment ||
+    enrollment.status !== "ACTIVE" ||
+    enrollment.plan.planType !== "RECURRING" ||
+    !enrollment.plan.isActive
+  ) {
+    return { generated: 0, skipped: 0 };
+  }
+  if (
+    enrollment.nextInvoiceDate !== null &&
+    enrollment.nextInvoiceDate > today
+  ) {
+    return { generated: 0, skipped: 0 };
+  }
+
+  const period = enrollment.plan.billingPeriod ?? "MONTHLY";
+  let cycleDate = new Date(enrollment.nextInvoiceDate ?? today);
+  let iterations = 0;
+  let generated = 0;
+  let skipped = 0;
+
+  // Attendance-gated plans bill only when the member trained since the
+  // last invoice. The window is [gateAnchor, cycleDate): in-advance billing
+  // means each invoice covers the cycle it opens, so the observable check is
+  // "did they train during the period just billed?". A brand-new enrollment
+  // has no anchor (first invoice exempt — the dojo chose to enroll them);
+  // an enrollment whose plan was switched to recurring uses gateFrom so the
+  // first invoice after the switch is gated from that date.
+  const gated = enrollment.plan.chargeOnlyWithAttendance;
+  const lastInvoice = await tx.invoice.findFirst({
+    where: { enrollmentId: enrollment.id },
+    orderBy: { issueDate: "desc" },
+    select: { issueDate: true },
+  });
+  let gateAnchor = lastInvoice?.issueDate ?? enrollment.gateFrom ?? null;
+
+  while (cycleDate <= today && iterations < MAX_CATCH_UP_INVOICES) {
+    if (gated && gateAnchor !== null) {
+      const attended = await tx.attendance.count({
+        where: {
+          studentId: enrollment.studentId,
+          status: {
+            in: TRAINED_STATUSES as unknown as AttendanceStatusValue[],
+          },
+          session: { date: { gte: gateAnchor, lt: cycleDate } },
+        },
+      });
+      if (attended === 0) {
+        // No attendance since the last invoice — skip the charge, but
+        // keep the cycle moving so a later training still bills.
+        skipped++;
+        cycleDate = advanceBillingDate(cycleDate, period);
+        iterations++;
+        continue;
+      }
+    }
+
+    // Skip cycles that already have an invoice (a crashed or overlapping
+    // previous run may not have advanced nextInvoiceDate).
+    const alreadyInvoiced = await tx.invoice.findFirst({
+      where: { enrollmentId: enrollment.id, issueDate: cycleDate },
+      select: { id: true },
+    });
+    if (!alreadyInvoiced) {
+      const taxCents = Math.round(
+        enrollment.plan.priceCents * (taxRatePercent / 100),
+      );
+      await tx.invoice.create({
+        data: {
+          number: await nextInvoiceNumber(tx),
+          studentId: enrollment.studentId,
+          enrollmentId: enrollment.id,
+          status: "OPEN",
+          issueDate: cycleDate,
+          dueDate: addDays(cycleDate, issueDueDays),
+          taxCents,
+          taxLabel: taxCents > 0 ? taxLabel : null,
+          notes: null,
+          items: {
+            create: {
+              description: enrollment.plan.name,
+              quantity: 1,
+              unitPriceCents: enrollment.plan.priceCents,
+            },
+          },
+        },
+      });
+      generated++;
+    }
+    gateAnchor = cycleDate;
+    cycleDate = advanceBillingDate(cycleDate, period);
+    iterations++;
+  }
+
+  await tx.enrollment.update({
+    where: { id: enrollment.id },
+    data: { nextInvoiceDate: cycleDate },
+  });
+  return { generated, skipped };
+}
+
 export async function generateDueInvoices(
   now: Date = new Date(),
   issueDueDays: number = 14,
@@ -1063,104 +1228,44 @@ export async function generateDueInvoices(
       OR: [{ nextInvoiceDate: { lte: today } }, { nextInvoiceDate: null }],
       plan: { planType: "RECURRING", isActive: true },
     },
-    include: { plan: true },
+    select: { id: true },
   });
 
   let generated = 0;
   let skipped = 0;
   const { taxRatePercent, taxLabel } = await getMembershipsSettings();
-  for (const enrollment of dueEnrollments) {
-    const period = enrollment.plan.billingPeriod ?? "MONTHLY";
-    let cycleDate = new Date(enrollment.nextInvoiceDate ?? today);
-    let iterations = 0;
-
-    // Attendance-gated plans bill only when the member trained since the
-    // last invoice. The window is [gateAnchor, cycleDate): in-advance billing
-    // means each invoice covers the cycle it opens, so the observable check is
-    // "did they train during the period just billed?". A brand-new enrollment
-    // has no anchor (first invoice exempt — the dojo chose to enroll them);
-    // an enrollment whose plan was switched to recurring uses gateFrom so the
-    // first invoice after the switch is gated from that date.
-    const gated = enrollment.plan.chargeOnlyWithAttendance;
-    const lastInvoice = await prisma.invoice.findFirst({
-      where: { enrollmentId: enrollment.id },
-      orderBy: { issueDate: "desc" },
-      select: { issueDate: true },
-    });
-    let gateAnchor = lastInvoice?.issueDate ?? enrollment.gateFrom ?? null;
-
-    while (cycleDate <= today && iterations < MAX_CATCH_UP_INVOICES) {
-      if (gated && gateAnchor !== null) {
-        const attended = await prisma.attendance.count({
-          where: {
-            studentId: enrollment.studentId,
-            status: {
-              in: TRAINED_STATUSES as unknown as AttendanceStatusValue[],
-            },
-            session: { date: { gte: gateAnchor, lt: cycleDate } },
-          },
+  for (const due of dueEnrollments) {
+    const MAX_ATTEMPTS = 5;
+    for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
+      try {
+        const result = await prisma.$transaction(async (tx) => {
+          // Lock the enrollment row for the full check + invoice write, so a
+          // concurrent pause/end/resume cannot bill a stopped membership.
+          const locked = await tx.$queryRaw<{ id: string }[]>`
+            SELECT id FROM enrollments WHERE id = ${due.id} FOR UPDATE
+          `;
+          if (locked.length === 0) return { generated: 0, skipped: 0 };
+          return processDueEnrollmentInTransaction(
+            tx,
+            due.id,
+            today,
+            issueDueDays,
+            taxRatePercent,
+            taxLabel,
+          );
         });
-        if (attended === 0) {
-          // No attendance since the last invoice — skip the charge, but
-          // keep the cycle moving so a later training still bills.
-          skipped++;
-          cycleDate = advanceBillingDate(cycleDate, period);
-          iterations++;
+        generated += result.generated;
+        skipped += result.skipped;
+        break;
+      } catch (error: unknown) {
+        // A unique collision on the global invoice number aborts the
+        // transaction; retry the whole enrollment with a fresh number.
+        if (isUniqueConstraintError(error) && attempt < MAX_ATTEMPTS - 1) {
           continue;
         }
+        throw error;
       }
-
-      // Skip cycles that already have an invoice (a crashed or overlapping
-      // previous run may not have advanced nextInvoiceDate). The unique
-      // (enrollmentId, issueDate) index is the hard backstop; the create is
-      // wrapped so a lost race is treated as already-invoiced rather than
-      // failing the whole run.
-      const alreadyInvoiced = await prisma.invoice.findFirst({
-        where: { enrollmentId: enrollment.id, issueDate: cycleDate },
-        select: { id: true },
-      });
-      if (!alreadyInvoiced) {
-        try {
-          const taxCents = Math.round(
-            enrollment.plan.priceCents * (taxRatePercent / 100),
-          );
-          await createInvoiceWithNumberRetry((number) =>
-            prisma.invoice.create({
-              data: {
-                number,
-                studentId: enrollment.studentId,
-                enrollmentId: enrollment.id,
-                status: "OPEN",
-                issueDate: cycleDate,
-                dueDate: addDays(cycleDate, issueDueDays),
-                taxCents,
-                taxLabel: taxCents > 0 ? taxLabel : null,
-                notes: null,
-                items: {
-                  create: {
-                    description: enrollment.plan.name,
-                    quantity: 1,
-                    unitPriceCents: enrollment.plan.priceCents,
-                  },
-                },
-              },
-            }),
-          );
-          generated++;
-        } catch (error: unknown) {
-          if (!isUniqueConstraintError(error)) throw error;
-          // Another runner created this cycle first — no double-billing.
-        }
-      }
-      gateAnchor = cycleDate;
-      cycleDate = advanceBillingDate(cycleDate, period);
-      iterations++;
     }
-
-    await prisma.enrollment.update({
-      where: { id: enrollment.id },
-      data: { nextInvoiceDate: cycleDate },
-    });
   }
 
   return { generated, skipped };

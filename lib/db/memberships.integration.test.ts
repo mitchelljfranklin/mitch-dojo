@@ -1207,6 +1207,211 @@ describe.skipIf(!hasTestDatabase)("membership hold", () => {
   });
 });
 
+describe.skipIf(!hasTestDatabase)("membership lifecycle races", () => {
+  async function createLifecycleFixture(label: string) {
+    const lifecycleStudentId = await createStudent({
+      firstName: label,
+      lastName: `Race${suffix}`,
+      email: null,
+      phone: null,
+      dateOfBirth: null,
+      emergencyContactName: null,
+      emergencyContactPhone: null,
+      guardianName: null,
+      guardianEmail: null,
+      guardianPhone: null,
+      guardianRelationship: null,
+      medicalMedications: null,
+      medicalConditions: null,
+      medicalInjuries: null,
+      addressLine: null,
+      city: null,
+      state: null,
+      postcode: null,
+      country: null,
+      status: "ACTIVE",
+      notes: null,
+      locationIds: [],
+      primaryLocationId: "",
+      disciplineIds: [],
+    });
+    const lifecyclePlan = await createMembershipPlan({
+      name: `Lifecycle ${label} ${suffix}`,
+      description: null,
+      planType: "RECURRING",
+      billingPeriod: "MONTHLY",
+      priceCents: 5000,
+    });
+    await enrollStudent({
+      studentId: lifecycleStudentId,
+      planId: lifecyclePlan.id,
+      startDate: daysFromNow(-30),
+      nextInvoiceDate: daysFromNow(0),
+    });
+    const enrollment = await prisma.enrollment.findFirstOrThrow({
+      where: { studentId: lifecycleStudentId, planId: lifecyclePlan.id },
+    });
+    return {
+      studentId: lifecycleStudentId,
+      planId: lifecyclePlan.id,
+      enrollmentId: enrollment.id,
+      cleanup: async () => {
+        await prisma.invoice.deleteMany({
+          where: { enrollmentId: enrollment.id },
+        });
+        await prisma.enrollment
+          .deleteMany({ where: { id: enrollment.id } })
+          .catch(() => undefined);
+        await deleteMembershipPlan(lifecyclePlan.id).catch(() => undefined);
+        await deleteStudent(lifecycleStudentId).catch(() => undefined);
+      },
+    };
+  }
+
+  async function waitForEnrollmentLockWaiter(): Promise<boolean> {
+    const deadline = Date.now() + 5000;
+    while (Date.now() < deadline) {
+      const waiting = await prisma.$queryRaw<{ count: number }[]>`
+        SELECT count(*)::int AS count
+        FROM pg_stat_activity
+        WHERE wait_event_type = 'Lock'
+          AND state = 'active'
+          AND query ILIKE '%FROM enrollments%'
+          AND query ILIKE '%FOR UPDATE%'
+      `;
+      if ((waiting[0]?.count ?? 0) > 0) return true;
+      await new Promise((resolve) => setTimeout(resolve, 10));
+    }
+    return false;
+  }
+
+  it("does not bill an enrollment paused while invoice generation waits on its row", async () => {
+    const fixture = await createLifecycleFixture("Paused");
+    try {
+      let signalLocked!: () => void;
+      const lockReady = new Promise<void>((resolve) => {
+        signalLocked = resolve;
+      });
+      let releasePause!: () => void;
+      const pauseGate = new Promise<void>((resolve) => {
+        releasePause = resolve;
+      });
+      const pausePromise = prisma.$transaction(async (tx) => {
+        await tx.$queryRaw`
+          SELECT id FROM enrollments WHERE id = ${fixture.enrollmentId} FOR UPDATE
+        `;
+        signalLocked();
+        await pauseGate;
+        await tx.enrollment.update({
+          where: { id: fixture.enrollmentId },
+          data: {
+            status: "PAUSED",
+            pausedAt: new Date(),
+            pauseReason: "injury",
+            resumeAt: null,
+          },
+        });
+      });
+
+      await lockReady;
+      const generation = generateDueInvoices(new Date(), 14);
+      const observedWaiter = await waitForEnrollmentLockWaiter();
+      releasePause();
+      await pausePromise;
+      await generation;
+      expect(observedWaiter).toBe(true);
+
+      const enrollment = await prisma.enrollment.findUniqueOrThrow({
+        where: { id: fixture.enrollmentId },
+      });
+      expect(enrollment.status).toBe("PAUSED");
+      expect(
+        await prisma.invoice.count({
+          where: { enrollmentId: fixture.enrollmentId },
+        }),
+      ).toBe(0);
+    } finally {
+      await fixture.cleanup();
+    }
+  });
+
+  it("does not pause or resume an ended enrollment", async () => {
+    const fixture = await createLifecycleFixture("Ended");
+    try {
+      const endDate = daysFromNow(0);
+      await endEnrollment(fixture.enrollmentId, endDate);
+
+      await expect(
+        resumeEnrollment(fixture.enrollmentId, new Date()),
+      ).rejects.toThrow(/paused enrollments/i);
+      await expect(
+        pauseEnrollment(fixture.enrollmentId, {
+          reason: null,
+          resumeAt: null,
+        }),
+      ).rejects.toThrow(/active enrollments/i);
+
+      await endEnrollment(fixture.enrollmentId, daysFromNow(5));
+      const enrollment = await prisma.enrollment.findUniqueOrThrow({
+        where: { id: fixture.enrollmentId },
+      });
+      expect(enrollment.status).toBe("ENDED");
+      expect(enrollment.endDate?.getTime()).toBe(endDate.getTime());
+    } finally {
+      await fixture.cleanup();
+    }
+  });
+
+  it("does not revive an enrollment ended while auto-resume waits on its row", async () => {
+    const fixture = await createLifecycleFixture("AutoResume");
+    try {
+      await pauseEnrollment(fixture.enrollmentId, {
+        reason: null,
+        resumeAt: daysFromNow(-1),
+      });
+      let signalLocked!: () => void;
+      const lockReady = new Promise<void>((resolve) => {
+        signalLocked = resolve;
+      });
+      let releaseEnd!: () => void;
+      const endGate = new Promise<void>((resolve) => {
+        releaseEnd = resolve;
+      });
+      const endPromise = prisma.$transaction(async (tx) => {
+        await tx.$queryRaw`
+          SELECT id FROM enrollments WHERE id = ${fixture.enrollmentId} FOR UPDATE
+        `;
+        signalLocked();
+        await endGate;
+        await tx.enrollment.update({
+          where: { id: fixture.enrollmentId },
+          data: {
+            status: "ENDED",
+            endDate: daysFromNow(0),
+            nextInvoiceDate: null,
+          },
+        });
+      });
+
+      await lockReady;
+      const autoResume = resumeDueEnrollments(new Date());
+      const observedWaiter = await waitForEnrollmentLockWaiter();
+      releaseEnd();
+      await endPromise;
+      const resumedCount = await autoResume;
+      expect(observedWaiter).toBe(true);
+      expect(resumedCount).toBe(0);
+
+      const enrollment = await prisma.enrollment.findUniqueOrThrow({
+        where: { id: fixture.enrollmentId },
+      });
+      expect(enrollment.status).toBe("ENDED");
+    } finally {
+      await fixture.cleanup();
+    }
+  });
+});
+
 describe("billing date math", () => {
   it("advances monthly across month boundaries", () => {
     const next = advanceBillingDate(new Date(Date.UTC(2026, 0, 31)), "MONTHLY");

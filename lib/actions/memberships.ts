@@ -324,7 +324,14 @@ export async function endEnrollmentAction(formData: FormData) {
   await requirePermission(PERMISSIONS.MEMBERSHIPS_EDIT);
   const enrollmentId = getField(formData, "enrollmentId");
 
-  await endEnrollment(enrollmentId, startOfToday());
+  try {
+    await endEnrollment(enrollmentId, startOfToday());
+  } catch (error: unknown) {
+    if (error instanceof Error && error.message.includes("not found")) {
+      redirect("/students");
+    }
+    throw error;
+  }
 
   const user = await getCurrentUser();
   if (user) {
@@ -360,10 +367,21 @@ export async function pauseEnrollmentAction(
   }
   const resumeAt = resumeAtRaw ? calendarDateUtcStart(resumeAtRaw) : null;
 
-  await pauseEnrollment(enrollmentId, {
-    reason: reason.length > 0 ? reason : null,
-    resumeAt,
-  });
+  try {
+    await pauseEnrollment(enrollmentId, {
+      reason: reason.length > 0 ? reason : null,
+      resumeAt,
+    });
+  } catch (error: unknown) {
+    if (
+      error instanceof Error &&
+      (error.message.includes("not found") ||
+        error.message.includes("active enrollments"))
+    ) {
+      return { error: translate("error") };
+    }
+    throw error;
+  }
 
   const user = await getCurrentUser();
   if (user) {
@@ -383,7 +401,21 @@ export async function resumeEnrollmentAction(formData: FormData) {
   const enrollmentId = getField(formData, "enrollmentId");
   const studentId = getField(formData, "studentId");
 
-  await resumeEnrollment(enrollmentId, new Date());
+  try {
+    await resumeEnrollment(enrollmentId, new Date());
+  } catch (error: unknown) {
+    if (
+      error instanceof Error &&
+      (error.message.includes("not found") ||
+        error.message.includes("paused enrollments"))
+    ) {
+      if (studentId) {
+        revalidatePath(`/students/${studentId}`);
+      }
+      return;
+    }
+    throw error;
+  }
 
   const user = await getCurrentUser();
   if (user) {
