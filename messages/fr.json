@@ -3307,7 +3307,13 @@
         "BOOKINGSTAFF": "Alerte de nouvelle réservation (personnel)",
         "CAMPAIGN": "Campagne",
         "RESET": "Réinitialisation du mot de passe",
-        "TEST": "Test SMTP"
+        "TEST": "Test SMTP",
+        "GRADINGINVITE": "Invitation à l’examen de grade",
+        "AGREEMENTREMINDER": "Rappel d’accord",
+        "VERIFICATIONREMINDER": "Rappel de vérification",
+        "LEARNER_INVITE": "Invitation au portail d’apprentissage",
+        "LEARNER_MAGIC_LINK": "Lien de connexion au portail d’apprentissage",
+        "LEARNER_PASSWORD_RESET": "Réinitialisation du mot de passe du portail d’apprentissage"
       },
       "retention": {
         "title": "Rétention",

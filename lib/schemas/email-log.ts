@@ -8,20 +8,37 @@ import { isStaleReminderClaim } from "@/lib/email/reminder-claim-state";
 export const EMAIL_LOG_STATUSES = ["SENT", "FAILED"] as const;
 export type EmailLogStatus = (typeof EMAIL_LOG_STATUSES)[number];
 
-// Every template type the mailer writes (uppercased template names).
-export const EMAIL_LOG_TYPES = [
-  "INVITE",
-  "REMINDER",
-  "CLASSREMINDER",
-  "PAYMENTREMINDER",
-  "TRIALFOLLOWUP",
-  "PORTALLINK",
-  "BIRTHDAY",
-  "BOOKING",
-  "BOOKINGSTAFF",
+// Every template type the mailer writes, mapped to its NotificationLog type.
+export const EMAIL_TEMPLATE_LOG_TYPES = {
+  invite: "INVITE",
+  reminder: "REMINDER",
+  classReminder: "CLASSREMINDER",
+  paymentReminder: "PAYMENTREMINDER",
+  birthday: "BIRTHDAY",
+  booking: "BOOKING",
+  bookingStaff: "BOOKINGSTAFF",
+  gradingInvite: "GRADINGINVITE",
+  trialFollowUp: "TRIALFOLLOWUP",
+  portalLink: "PORTALLINK",
+  agreementReminder: "AGREEMENTREMINDER",
+  verificationReminder: "VERIFICATIONREMINDER",
+  reset: "RESET",
+} as const;
+export type EmailTemplateType = keyof typeof EMAIL_TEMPLATE_LOG_TYPES;
+
+// Non-template sends (campaigns, SMTP tests, learner-portal auth emails).
+export const SYSTEM_EMAIL_LOG_TYPES = [
   "CAMPAIGN",
-  "RESET",
   "TEST",
+  "LEARNER_INVITE",
+  "LEARNER_MAGIC_LINK",
+  "LEARNER_PASSWORD_RESET",
+] as const;
+
+// Single catalog for filters, labels, and every NotificationLog writer.
+export const EMAIL_LOG_TYPES = [
+  ...Object.values(EMAIL_TEMPLATE_LOG_TYPES),
+  ...SYSTEM_EMAIL_LOG_TYPES,
 ] as const;
 export type EmailLogType = (typeof EMAIL_LOG_TYPES)[number];
 

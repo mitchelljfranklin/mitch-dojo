@@ -3307,7 +3307,13 @@
         "BOOKINGSTAFF": "新規予約アラート（スタッフ）",
         "CAMPAIGN": "キャンペーン",
         "RESET": "パスワードのリセット",
-        "TEST": "SMTPテスト"
+        "TEST": "SMTPテスト",
+        "GRADINGINVITE": "グレーディングの招待",
+        "AGREEMENTREMINDER": "同意書のリマインダー",
+        "VERIFICATIONREMINDER": "検証のリマインダー",
+        "LEARNER_INVITE": "学習ポータルへの招待",
+        "LEARNER_MAGIC_LINK": "学習ポータルのサインインリンク",
+        "LEARNER_PASSWORD_RESET": "学習ポータルのパスワードリセット"
       },
       "retention": {
         "title": "保持",

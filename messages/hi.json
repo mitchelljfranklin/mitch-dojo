@@ -3307,7 +3307,13 @@
         "BOOKINGSTAFF": "नई बुकिंग चेतावनी (कर्मचारी)",
         "CAMPAIGN": "अभियान",
         "RESET": "पासवर्ड रीसेट",
-        "TEST": "एसएमटीपी परीक्षण"
+        "TEST": "एसएमटीपी परीक्षण",
+        "GRADINGINVITE": "ग्रेडिंग आमंत्रण",
+        "AGREEMENTREMINDER": "अनुबंध अनुस्मारक",
+        "VERIFICATIONREMINDER": "सत्यापन अनुस्मारक",
+        "LEARNER_INVITE": "लर्निंग पोर्टल आमंत्रण",
+        "LEARNER_MAGIC_LINK": "लर्निंग पोर्टल साइन-इन लिंक",
+        "LEARNER_PASSWORD_RESET": "लर्निंग पोर्टल पासवर्ड रीसेट"
       },
       "retention": {
         "title": "अवधारण",

@@ -14,6 +14,11 @@ import {
 } from "@/lib/settings";
 import { env } from "@/lib/env";
 import { prisma } from "@/lib/prisma";
+import {
+  EMAIL_TEMPLATE_LOG_TYPES,
+  type EmailLogType,
+  type EmailTemplateType,
+} from "@/lib/schemas/email-log";
 import { normalizeSmtpHost } from "@/lib/settings/email-status";
 
 const FALLBACK_FROM_ADDRESS = "noreply@mitch-dojo.local";
@@ -110,20 +115,7 @@ import {
   sanitizeEmailSubjectLine,
 } from "@/lib/email/token-escaping";
 
-type TemplateType =
-  | "invite"
-  | "reminder"
-  | "classReminder"
-  | "paymentReminder"
-  | "birthday"
-  | "booking"
-  | "bookingStaff"
-  | "gradingInvite"
-  | "trialFollowUp"
-  | "portalLink"
-  | "agreementReminder"
-  | "verificationReminder"
-  | "reset";
+type TemplateType = EmailTemplateType;
 
 export type SendEmailResult = {
   ok: boolean;
@@ -255,7 +247,7 @@ export async function sendEmail(
     ? options.updateLogId
     : await createNotificationLog({
         assessmentId: options?.assessmentId,
-        type: templateType.toUpperCase(),
+        type: EMAIL_TEMPLATE_LOG_TYPES[templateType],
         sentTo: to,
         subject: resolvedSubject,
         status: "FAILED",
@@ -321,7 +313,7 @@ export async function sendEmail(
 // by the caller's assessmentId when provided.
 export async function sendSystemEmail(
   to: string,
-  type: string,
+  type: EmailLogType,
   subject: string,
   body: string,
   options?: {

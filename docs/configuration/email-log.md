@@ -4,7 +4,7 @@ Every email the platform sends, with delivery status and one-click retry.
 
 ## What's logged
 
-Each send writes a row with: type, recipient, subject, status (`SENT` / `FAILED`), and timestamps. Failed rows include the underlying SMTP error. Filter by type, recipient and date, and switch **All / Sent / Failed** tabs with live counts (kept in the URL as `emailStatus` alongside the other filters and pagination).
+Each send writes a row with: type, recipient, subject, status (`SENT` / `FAILED`), and timestamps. Failed rows include the underlying SMTP error. Filter by type, recipient and date, and switch **All / Sent / Failed** tabs with live counts (kept in the URL as `emailStatus` alongside the other filters and pagination). The type filter covers every current send type, including grading invitations, agreement and verification reminders, and learning-portal auth emails; those newer template/system types are not retryable from the log.
 
 A summary strip shows **failed in the last 24 hours**, **failed total** and **sent total**. Expanding a row reveals the full entry: recipient, type, sent by, sent at, subject, dedup key and the complete error message. The dashboard also shows a **failed-emails chip** when recent sends failed, linking here.
 

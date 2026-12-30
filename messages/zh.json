@@ -3307,7 +3307,13 @@
         "BOOKINGSTAFF": "新预订提醒（工作人员）",
         "CAMPAIGN": "活动",
         "RESET": "密码重置",
-        "TEST": "SMTP测试"
+        "TEST": "SMTP测试",
+        "GRADINGINVITE": "评分邀请",
+        "AGREEMENTREMINDER": "协议提醒",
+        "VERIFICATIONREMINDER": "验证提醒",
+        "LEARNER_INVITE": "学习门户邀请",
+        "LEARNER_MAGIC_LINK": "学习门户登录链接",
+        "LEARNER_PASSWORD_RESET": "学习门户密码重置"
       },
       "retention": {
         "title": "保留",

@@ -3307,7 +3307,13 @@
         "BOOKINGSTAFF": "신규 예약 알림(직원)",
         "CAMPAIGN": "운동",
         "RESET": "비밀번호 재설정",
-        "TEST": "SMTP 테스트"
+        "TEST": "SMTP 테스트",
+        "GRADINGINVITE": "등급 심사 초대",
+        "AGREEMENTREMINDER": "동의서 알림",
+        "VERIFICATIONREMINDER": "검증 알림",
+        "LEARNER_INVITE": "학습 포털 초대",
+        "LEARNER_MAGIC_LINK": "학습 포털 로그인 링크",
+        "LEARNER_PASSWORD_RESET": "학습 포털 비밀번호 재설정"
       },
       "retention": {
         "title": "보유",

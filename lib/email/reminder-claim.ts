@@ -3,6 +3,7 @@ import { Prisma } from "../../prisma/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { CRON_REMINDER_MAX_ATTEMPTS } from "@/lib/reminder-dedupe";
 import { isStaleReminderClaim } from "@/lib/email/reminder-claim-state";
+import { type EmailLogType } from "@/lib/schemas/email-log";
 
 export { REMINDER_CLAIM_IN_FLIGHT_MS } from "@/lib/email/reminder-claim-state";
 
@@ -57,7 +58,7 @@ export async function claimReminderSend(input: {
   dedupKey: string;
   resourceKind: ReminderResourceKind;
   resourceId: string;
-  emailType: string;
+  emailType: EmailLogType;
   recipient: string;
   subject?: string | null;
   sentById?: string | null;

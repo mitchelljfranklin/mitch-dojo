@@ -1,6 +1,8 @@
 import { parse, TYPE } from "@formatjs/icu-messageformat-parser";
 import { describe, expect, it } from "vitest";
 
+import { EMAIL_LOG_TYPES } from "@/lib/schemas/email-log";
+
 import ar from "../../messages/ar.json";
 import de from "../../messages/de.json";
 import en from "../../messages/en.json";
@@ -165,6 +167,25 @@ describe("message catalogs", () => {
       const messages = flattenMessages(CATALOGS[locale]);
       for (const [key, text] of Object.entries(messages)) {
         expect(text.trim(), `${locale} ${key}`).not.toBe("");
+      }
+    }
+  });
+
+  it("keeps email log type labels in sync in every locale", () => {
+    const prefix = "Admin.emailLog.types.";
+    for (const locale of LOCALES) {
+      const messages = flattenMessages(CATALOGS[locale]);
+      const labels = Object.keys(messages)
+        .filter((key) => key.startsWith(prefix))
+        .map((key) => key.slice(prefix.length));
+      expect(new Set(labels), `${locale} email log type labels`).toEqual(
+        new Set(EMAIL_LOG_TYPES),
+      );
+      for (const type of EMAIL_LOG_TYPES) {
+        expect(
+          messages[`${prefix}${type}`]?.trim(),
+          `${locale} ${type}`,
+        ).toBeTruthy();
       }
     }
   });

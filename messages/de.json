@@ -3307,7 +3307,13 @@
         "BOOKINGSTAFF": "Benachrichtigung über neue Buchungen (Mitarbeiter)",
         "CAMPAIGN": "Kampagne",
         "RESET": "Passwort zurücksetzen",
-        "TEST": "SMTP-Test"
+        "TEST": "SMTP-Test",
+        "GRADINGINVITE": "Einladung zur Gürtelprüfung",
+        "AGREEMENTREMINDER": "Vereinbarungserinnerung",
+        "VERIFICATIONREMINDER": "Verifizierungserinnerung",
+        "LEARNER_INVITE": "Einladung zum Lernportal",
+        "LEARNER_MAGIC_LINK": "Anmeldelink für das Lernportal",
+        "LEARNER_PASSWORD_RESET": "Passwort zurücksetzen für das Lernportal"
       },
       "retention": {
         "title": "Zurückbehaltung",

@@ -3307,7 +3307,13 @@
         "BOOKINGSTAFF": "تنبيه الحجز الجديد (الموظفين)",
         "CAMPAIGN": "حملة",
         "RESET": "إعادة تعيين كلمة المرور",
-        "TEST": "اختبار SMTP"
+        "TEST": "اختبار SMTP",
+        "GRADINGINVITE": "دعوة للدرجات",
+        "AGREEMENTREMINDER": "تذكير بالاتفاقية",
+        "VERIFICATIONREMINDER": "تذكير بالتحقق",
+        "LEARNER_INVITE": "دعوة إلى بوابة التعلم",
+        "LEARNER_MAGIC_LINK": "رابط تسجيل الدخول إلى بوابة التعلم",
+        "LEARNER_PASSWORD_RESET": "إعادة تعيين كلمة مرور بوابة التعلم"
       },
       "retention": {
         "title": "حفظ",

@@ -3307,7 +3307,13 @@
         "BOOKINGSTAFF": "Оповещение о новом бронировании (персонал)",
         "CAMPAIGN": "Кампания",
         "RESET": "Сброс пароля",
-        "TEST": "SMTP-тест"
+        "TEST": "SMTP-тест",
+        "GRADINGINVITE": "Приглашение на аттестацию",
+        "AGREEMENTREMINDER": "Напоминание о соглашении",
+        "VERIFICATIONREMINDER": "Напоминание о проверке",
+        "LEARNER_INVITE": "Приглашение в учебный портал",
+        "LEARNER_MAGIC_LINK": "Ссылка для входа в учебный портал",
+        "LEARNER_PASSWORD_RESET": "Сброс пароля учебного портала"
       },
       "retention": {
         "title": "Удержание",

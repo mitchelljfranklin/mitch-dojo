@@ -1,11 +1,26 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  EMAIL_LOG_TYPES,
+  EMAIL_TEMPLATE_LOG_TYPES,
   emailLogNonRetryableReason,
   isRetryableEmailLogEntry,
   isRetryableEmailLogStatus,
   RETRYABLE_EMAIL_LOG_TYPES,
+  SYSTEM_EMAIL_LOG_TYPES,
 } from "./email-log";
+
+describe("EMAIL_LOG_TYPES", () => {
+  it("catalogues every logged email type without duplicates", () => {
+    expect(new Set(EMAIL_LOG_TYPES).size).toBe(EMAIL_LOG_TYPES.length);
+    expect(new Set(EMAIL_LOG_TYPES)).toEqual(
+      new Set([
+        ...Object.values(EMAIL_TEMPLATE_LOG_TYPES),
+        ...SYSTEM_EMAIL_LOG_TYPES,
+      ]),
+    );
+  });
+});
 
 describe("emailLogNonRetryableReason", () => {
   it("returns null for retryable types", () => {

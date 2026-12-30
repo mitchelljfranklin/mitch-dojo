@@ -3307,7 +3307,13 @@
         "BOOKINGSTAFF": "Avviso di nuova prenotazione (personale)",
         "CAMPAIGN": "Campagna",
         "RESET": "Reimpostazione della password",
-        "TEST": "Prova SMTP"
+        "TEST": "Prova SMTP",
+        "GRADINGINVITE": "Invito alla valutazione",
+        "AGREEMENTREMINDER": "Promemoria accordo",
+        "VERIFICATIONREMINDER": "Promemoria di verifica",
+        "LEARNER_INVITE": "Invito al portale di apprendimento",
+        "LEARNER_MAGIC_LINK": "Link di accesso al portale di apprendimento",
+        "LEARNER_PASSWORD_RESET": "Reimpostazione password del portale di apprendimento"
       },
       "retention": {
         "title": "Conservazione",
