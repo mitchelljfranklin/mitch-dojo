@@ -133,6 +133,9 @@ async function loadUpcomingSessions(
   const today = calendarDateUtcStart(localCalendarDateIso(now));
   const horizon = new Date(today);
   horizon.setUTCDate(horizon.getUTCDate() + days);
+  const nowTime = `${String(now.getHours()).padStart(2, "0")}:${String(
+    now.getMinutes(),
+  ).padStart(2, "0")}`;
 
   const sessions = await prisma.classSession.findMany({
     where: {
@@ -140,6 +143,10 @@ async function loadUpcomingSessions(
         ? { in: ["SCHEDULED", "CANCELLED"] }
         : "SCHEDULED",
       date: { gte: today, lte: horizon },
+      OR: [
+        { date: { gt: today } },
+        { date: today, startTime: { gt: nowTime } },
+      ],
       locationId: { in: scope.locationIds },
       course: {
         isActive: true,

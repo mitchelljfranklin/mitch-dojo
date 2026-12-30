@@ -22,7 +22,7 @@ let otherDisciplineId: string;
 let courseId: string;
 let studentId: string;
 
-const NOW = new Date(Date.UTC(2026, 0, 5, 12, 0, 0));
+const NOW = new Date(2026, 0, 5, 12, 0, 0);
 
 beforeAll(async () => {
   if (!hasTestDatabase) return;
@@ -137,6 +137,27 @@ beforeAll(async () => {
       {
         courseId,
         locationId,
+        date: new Date(Date.UTC(2026, 0, 5)),
+        startTime: "11:00",
+        endTime: "12:00",
+      },
+      {
+        courseId,
+        locationId,
+        date: new Date(Date.UTC(2026, 0, 5)),
+        startTime: "12:00",
+        endTime: "13:00",
+      },
+      {
+        courseId,
+        locationId,
+        date: new Date(Date.UTC(2026, 0, 5)),
+        startTime: "13:00",
+        endTime: "14:00",
+      },
+      {
+        courseId,
+        locationId,
         date: new Date(Date.UTC(2026, 0, 6)),
         startTime: "18:00",
         endTime: "19:30",
@@ -199,12 +220,29 @@ describe.skipIf(!hasTestDatabase)("learner schedule derivation", () => {
   it("lists upcoming scheduled sessions inside the horizon only", async () => {
     const sessions = await getLearnerUpcomingSessions(studentId, { now: NOW });
 
-    expect(sessions).toHaveLength(1);
-    expect(sessions[0]?.date.toISOString()).toBe("2026-01-06T00:00:00.000Z");
-    expect(sessions[0]?.startTime).toBe("18:00");
-    expect(sessions[0]?.status).toBe("SCHEDULED");
-    expect(sessions[0]?.courseName).toBe(`Schedule Course ${suffix}`);
-    expect(sessions[0]?.trainerName).toBe(`Schedule Sensei ${suffix}`);
+    expect(sessions).toHaveLength(2);
+    expect(sessions.map((session) => session.startTime)).toEqual([
+      "13:00",
+      "18:00",
+    ]);
+    expect(sessions[0]?.date.toISOString()).toBe("2026-01-05T00:00:00.000Z");
+    expect(sessions[1]?.date.toISOString()).toBe("2026-01-06T00:00:00.000Z");
+    expect(sessions[1]?.status).toBe("SCHEDULED");
+    expect(sessions[1]?.courseName).toBe(`Schedule Course ${suffix}`);
+    expect(sessions[1]?.trainerName).toBe(`Schedule Sensei ${suffix}`);
+  });
+
+  it("excludes today's sessions that have already started", async () => {
+    const sessions = await getLearnerUpcomingSessions(studentId, {
+      now: NOW,
+      includeCancelled: true,
+    });
+
+    expect(
+      sessions
+        .filter((session) => session.date.getTime() === Date.UTC(2026, 0, 5))
+        .map((session) => session.startTime),
+    ).toEqual(["13:00"]);
   });
 
   it("includes cancelled sessions with their status when asked", async () => {
@@ -213,8 +251,9 @@ describe.skipIf(!hasTestDatabase)("learner schedule derivation", () => {
       includeCancelled: true,
     });
 
-    expect(sessions).toHaveLength(2);
+    expect(sessions).toHaveLength(3);
     expect(sessions.map((session) => session.status)).toEqual([
+      "SCHEDULED",
       "SCHEDULED",
       "CANCELLED",
     ]);
