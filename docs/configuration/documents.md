@@ -4,7 +4,8 @@ The school's agreement documents — the policies members read and sign
 ([Compliance guide](../user-guides/compliance) covers the full signing flow).
 The set is **yours to manage**: the three seeded starters (privacy notice,
 informed consent, safety expectations) are placeholders to replace, and you
-can add, rename, disable, or delete documents freely.
+can add, rename, disable, or delete documents freely. Re-running the seed
+never recreates a renamed or deleted starter.
 
 The count is deliberately not fixed — some schools need one form, some need
 five. Each document is:

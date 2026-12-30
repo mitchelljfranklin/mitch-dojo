@@ -105,7 +105,7 @@ Open `http://localhost:3000`.
 | `npm run db:migrate` | Apply Prisma migrations (dev) |
 | `npm run db:deploy` | Apply migrations in production (Postgres mode) |
 | `npm run db:deploy:lite` | Apply migrations to an embedded PGlite database |
-| `npm run db:seed` | Seed system roles + default settings (idempotent) |
+| `npm run db:seed` | Seed system roles, default settings and first-run defaults (idempotent; preserves renamed/deleted default location and agreement starters) |
 | `npm run bump -- X.Y.Z` | Update all version spots in one step |
 
 ## Environment Variables

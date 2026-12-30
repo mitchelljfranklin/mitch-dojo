@@ -8,6 +8,12 @@ import { PGlite } from "@electric-sql/pglite";
 
 import { SYSTEM_ROLE_DEFINITIONS } from "../lib/permissions";
 import { assertPgliteEngine } from "../lib/pglite-engine-guard";
+import {
+  beginSeedBootstrap,
+  completeSeedBootstrap,
+  seedAgreementTemplates,
+  seedDefaultLocation,
+} from "../lib/seed-defaults";
 
 // Mirrors the adapter selection in lib/prisma.ts. Deliberately does not
 // import lib/env: the seed runs from the Prisma CLI (and CI) where only the
@@ -113,6 +119,8 @@ async function run(): Promise<void> {
   );
 
   try {
+    const allowCreateDefaults = await beginSeedBootstrap(prisma);
+
     console.log("Seeding system roles...");
     for (const definition of SYSTEM_ROLE_DEFINITIONS) {
       await prisma.role.upsert({
@@ -146,11 +154,7 @@ async function run(): Promise<void> {
     }
 
     console.log("Seeding default location...");
-    await prisma.location.upsert({
-      where: { name: "Main Dojo" },
-      update: {},
-      create: { name: "Main Dojo", isActive: true, sortOrder: 0 },
-    });
+    await seedDefaultLocation(prisma, { allowCreateDefaults });
 
     console.log("Seeding disciplines with belt ladders...");
     // Karate: 9-belt kyu ladder (cumulative totals, Black ~ 3 years at
@@ -206,66 +210,9 @@ async function run(): Promise<void> {
     }
 
     console.log("Seeding agreement document templates...");
-    // Three compliance documents with generic placeholder text — each school
-    // replaces the bodies in Admin → Documents (editing creates version 2).
-    const agreementTemplates = [
-      {
-        title: "Privacy information notice",
-        sortOrder: 1,
-        body:
-          "# Privacy information notice\n\n" +
-          "Replace this text with your school's privacy notice: what personal " +
-          "and health information you collect, why you collect it, who you share " +
-          "it with, and how members can access or correct their data.\n\n" +
-          "By signing, the member confirms they have read and understood this notice.",
-      },
-      {
-        sortOrder: 2,
-        title: "Informed consent — contact sport",
-        body:
-          "# Informed consent\n\n" +
-          "Replace this text with your informed-consent statement: the risks of " +
-          "participating in martial arts as a contact activity, the member's " +
-          "responsibility to declare medical conditions, and your conditions of " +
-          "participation.\n\n" +
-          "By signing, the member confirms they have read and understood this consent.",
-      },
-      {
-        sortOrder: 3,
-        title: "Safety, respect & discipline expectations",
-        body:
-          "# Safety and expectations\n\n" +
-          "Replace this text with your safety rules and expectations: what may " +
-          "and may not be worn, jewellery and grooming, respect and discipline " +
-          "on the mats, and the consequences of breaches.\n\n" +
-          "By signing, the member confirms they have read and understood these expectations.",
-      },
-    ];
-    for (const template of agreementTemplates) {
-      const existing = await prisma.agreementDocument.findFirst({
-        where: { title: template.title },
-        select: { id: true },
-      });
-      if (!existing) {
-        // Version 0 = the seeded content; the school's first edit in the app
-        // becomes version 1.
-        await prisma.agreementDocument.create({
-          data: {
-            title: template.title,
-            bodyMarkdown: template.body,
-            version: 0,
-            sortOrder: template.sortOrder,
-            versions: {
-              create: {
-                version: 0,
-                title: template.title,
-                bodyMarkdown: template.body,
-              },
-            },
-          },
-        });
-      }
-    }
+    // Starter compliance documents; each school replaces/renames/deletes
+    // them freely in Admin → Documents (seeding never resurrects them).
+    await seedAgreementTemplates(prisma, { allowCreateDefaults });
 
     const adminCount = await prisma.user.count();
     if (adminCount === 0) {
@@ -276,6 +223,7 @@ async function run(): Promise<void> {
       console.log(`Existing users: ${adminCount} (skipping admin creation).`);
     }
 
+    await completeSeedBootstrap(prisma);
     console.log("Seed complete.");
   } finally {
     await prisma.$disconnect();
