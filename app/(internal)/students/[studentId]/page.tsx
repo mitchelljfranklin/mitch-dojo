@@ -43,6 +43,10 @@ import { getStudent } from "@/lib/db/students";
 import { getStudentHousehold } from "@/lib/db/households";
 import { getStudentRecentAttendance } from "@/lib/db/attendance";
 import { getStudentBeltHistory, getStudentBeltProgress } from "@/lib/db/belts";
+import {
+  getStudentDetailAccess,
+  resolveStudentDetailTab,
+} from "@/lib/student-detail-access";
 import { listCoursesForStudent } from "@/lib/db/courses";
 import { countryName } from "@/lib/countries";
 import {
@@ -158,14 +162,10 @@ export default async function StudentDetailPage({
     user.permissions,
     PERMISSIONS.INCIDENTS_VIEW,
   );
-  const canViewAnalytics = hasPermission(
-    user.permissions,
-    PERMISSIONS.ANALYTICS_VIEW,
-  );
-  const canViewAttendance = hasPermission(
-    user.permissions,
-    PERMISSIONS.ATTENDANCE_VIEW,
-  );
+  const detailAccess = getStudentDetailAccess(user.permissions);
+  const canViewAttendance = detailAccess.canViewAttendance;
+  const canViewBelts = detailAccess.canViewBelts;
+  const canViewAttendanceRate = detailAccess.canViewAttendanceRate;
   const canViewLearning = hasPermission(
     user.permissions,
     PERMISSIONS.LEARNING_VIEW,
@@ -192,27 +192,37 @@ export default async function StudentDetailPage({
       where: { entityType: "Student", entityId: studentId },
       orderBy: { createdAt: "desc" },
     }),
-    getStudentRecentAttendance(studentId),
-    getStudentBeltHistory(studentId),
-    canMarkAttendance ? listCoursesForStudent(studentId) : Promise.resolve([]),
+    canViewAttendance
+      ? getStudentRecentAttendance(studentId)
+      : Promise.resolve([]),
+    canViewBelts ? getStudentBeltHistory(studentId) : Promise.resolve([]),
+    canMarkAttendance && canViewAttendance
+      ? listCoursesForStudent(studentId)
+      : Promise.resolve([]),
     getStudentAgreementStatuses(studentId),
     getStudentHousehold(studentId),
     canViewIncidents ? listStudentIncidents(studentId) : Promise.resolve([]),
-    canViewAnalytics
+    canViewAttendanceRate
       ? getStudentAttendanceRate(studentId, 90)
       : Promise.resolve(null),
     canInviteToLearning || canManageLearning || canViewLearning
       ? getStudentLearnerAccess(studentId)
       : Promise.resolve(null),
-    prisma.attendance.count({ where: { studentId } }),
+    canViewAttendance
+      ? prisma.attendance.count({ where: { studentId } })
+      : Promise.resolve(0),
   ]);
   if (!student) {
     notFound();
   }
+  const accessResolvedTab = resolveStudentDetailTab(requestedTab, {
+    canViewAttendance,
+    canViewBelts,
+  });
   const activeTab: StudentDetailTab =
-    requestedTab === "incidents" && !canViewIncidents
+    accessResolvedTab === "incidents" && !canViewIncidents
       ? "overview"
-      : requestedTab;
+      : accessResolvedTab;
   const now = new Date();
   const studentAge = student.dateOfBirth
     ? calculateAge(student.dateOfBirth, now)
@@ -221,7 +231,7 @@ export default async function StudentDetailPage({
     ? isAdult(student.dateOfBirth, now)
     : null;
   const [beltProgress, latestPortalLink] = await Promise.all([
-    getStudentBeltProgress(studentId),
+    canViewBelts ? getStudentBeltProgress(studentId) : Promise.resolve([]),
     prisma.portalToken.findFirst({
       where: {
         OR: household
@@ -340,16 +350,24 @@ export default async function StudentDetailPage({
     count?: string;
   }[] = [
     { value: "overview", label: translateDetail("tabs.overview") },
-    {
-      value: "attendance",
-      label: translateDetail("tabs.attendance"),
-      count: String(attendanceTotal),
-    },
-    {
-      value: "belts",
-      label: translateDetail("tabs.belts"),
-      count: String(beltHistory.length),
-    },
+    ...(canViewAttendance
+      ? [
+          {
+            value: "attendance" as const,
+            label: translateDetail("tabs.attendance"),
+            count: String(attendanceTotal),
+          },
+        ]
+      : []),
+    ...(canViewBelts
+      ? [
+          {
+            value: "belts" as const,
+            label: translateDetail("tabs.belts"),
+            count: String(beltHistory.length),
+          },
+        ]
+      : []),
     {
       value: "agreements",
       label: translateDetail("tabs.agreements"),
@@ -683,35 +701,37 @@ export default async function StudentDetailPage({
                 </div>
               </SectionCard>
 
-              <SectionCard
-                title={translateDetail("recentAttendanceTitle")}
-                description={translateDetail("recentAttendanceDescription")}
-                actions={
-                  recentAttendance.length > 0 ? (
-                    <Button asChild size="sm" variant="ghost">
-                      <Link href={tabHref("attendance")}>
-                        {translateDetail("viewAllAttendance")}
-                      </Link>
-                    </Button>
-                  ) : undefined
-                }
-              >
-                {recentAttendance.length === 0 ? (
-                  <p className="text-muted-foreground text-sm">
-                    {translateDetail("noAttendance")}
-                  </p>
-                ) : (
-                  <div className="flex flex-col gap-2">
-                    {recentAttendance
-                      .slice(0, 5)
-                      .map((row) => attendanceRow(row))}
-                  </div>
-                )}
-              </SectionCard>
+              {canViewAttendance ? (
+                <SectionCard
+                  title={translateDetail("recentAttendanceTitle")}
+                  description={translateDetail("recentAttendanceDescription")}
+                  actions={
+                    recentAttendance.length > 0 ? (
+                      <Button asChild size="sm" variant="ghost">
+                        <Link href={tabHref("attendance")}>
+                          {translateDetail("viewAllAttendance")}
+                        </Link>
+                      </Button>
+                    ) : undefined
+                  }
+                >
+                  {recentAttendance.length === 0 ? (
+                    <p className="text-muted-foreground text-sm">
+                      {translateDetail("noAttendance")}
+                    </p>
+                  ) : (
+                    <div className="flex flex-col gap-2">
+                      {recentAttendance
+                        .slice(0, 5)
+                        .map((row) => attendanceRow(row))}
+                    </div>
+                  )}
+                </SectionCard>
+              ) : null}
             </>
           ) : null}
 
-          {activeTab === "attendance" ? (
+          {activeTab === "attendance" && canViewAttendance ? (
             <SectionCard
               title={translateDetail("attendanceTitle")}
               description={translateDetail("attendanceDescription", {
@@ -760,7 +780,7 @@ export default async function StudentDetailPage({
             </SectionCard>
           ) : null}
 
-          {activeTab === "belts" ? (
+          {activeTab === "belts" && canViewBelts ? (
             <SectionCard
               title={translateDetail("beltTitle")}
               description={translateDetail("beltDescription")}
@@ -1228,7 +1248,7 @@ export default async function StudentDetailPage({
             </SectionCard>
           ) : null}
 
-          {beltProgress.length > 0 ? (
+          {canViewBelts && beltProgress.length > 0 ? (
             <SectionCard
               title={translateDetail("beltProgressTitle")}
               description={translateDetail("beltProgressDescription")}
