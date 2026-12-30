@@ -1,4 +1,4 @@
-const store = new Map<string, { count: number; resetAt: number }>();
+const store = new Map<string, { timestamps: number[] }>();
 
 const WINDOW_MS = 60_000;
 const MAX_TRACKED_KEYS = 100_000;
@@ -16,8 +16,10 @@ function sweepExpired(now: number): void {
     return;
   }
   lastSweepAt = now;
+  const cutoff = now - WINDOW_MS;
   for (const [key, entry] of store) {
-    if (now >= entry.resetAt) {
+    const latest = entry.timestamps[entry.timestamps.length - 1];
+    if (latest === undefined || latest <= cutoff) {
       store.delete(key);
     }
   }
@@ -37,25 +39,30 @@ export function rateLimit(
   identifier: string,
   limit: number,
 ): boolean {
+  if (limit <= 0) return false;
+
   const key = getKey(namespace, identifier);
   const now = Date.now();
 
   sweepExpired(now);
 
-  const entry = store.get(key);
-  if (!entry || now >= entry.resetAt) {
+  let entry = store.get(key);
+  if (!entry) {
     if (store.size >= MAX_TRACKED_KEYS) return false;
     if (namespaceCount(namespace) >= MAX_PER_NAMESPACE) return false;
-    store.set(key, { count: 1, resetAt: now + WINDOW_MS });
-    return true;
+    entry = { timestamps: [] };
+    store.set(key, entry);
   }
 
-  if (entry.count < limit) {
-    entry.count += 1;
-    return true;
+  const cutoff = now - WINDOW_MS;
+  entry.timestamps = entry.timestamps.filter((timestamp) => timestamp > cutoff);
+
+  if (entry.timestamps.length >= limit) {
+    return false;
   }
 
-  return false;
+  entry.timestamps.push(now);
+  return true;
 }
 
 export function resetRateLimitStore(): void {
