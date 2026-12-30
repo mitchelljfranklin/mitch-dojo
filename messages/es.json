@@ -95,13 +95,13 @@
       "duplicateMessage": "Ya existe: se omitirá.",
       "previewFailed": "No se pudo validar este archivo. Comprueba el formato y vuelve a intentarlo.",
       "importFailed": "No se pudo completar la importación. Por favor inténtalo de nuevo.",
-      "skippedDuplicates": ""
+      "skippedDuplicates": "Omitido (duplicados)"
     },
     "copyFailed": "No se pudo copiar; cópielo manualmente.",
-    "statTrendUp": "",
+    "statTrendUp": "Tendencia al alza",
     "statTrendDown": "Tendencia a la baja",
     "statTrendStable": "Sin cambios",
-    "ragGood": "",
+    "ragGood": "En buen camino",
     "ragWarning": "necesita atencion",
     "ragRisk": "En riesgo",
     "copyFailedShort": "Copia fallida",
@@ -877,7 +877,7 @@
       "portalAccessBody": "Una invitación al portal del hogar permite al tutor ver a todos los niños actuales y futuros del hogar.",
       "viewHouseholds": "Ver hogares",
       "errorStudents": "Uno o más estudiantes seleccionados ya no existen. Actualiza e inténtalo de nuevo.",
-      "errorName": "",
+      "errorName": "Introduce un nombre de hogar.",
       "errorContactEmail": "Ingrese una dirección de correo electrónico válida."
     },
     "import": {

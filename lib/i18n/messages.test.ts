@@ -160,6 +160,15 @@ describe("message catalogs", () => {
     }
   });
 
+  it("never leaves catalog entries empty", () => {
+    for (const locale of LOCALES) {
+      const messages = flattenMessages(CATALOGS[locale]);
+      for (const [key, text] of Object.entries(messages)) {
+        expect(text.trim(), `${locale} ${key}`).not.toBe("");
+      }
+    }
+  });
+
   it("parses every ICU message", () => {
     for (const locale of LOCALES) {
       const messages = flattenMessages(CATALOGS[locale]);

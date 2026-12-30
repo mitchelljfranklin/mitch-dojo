@@ -2086,7 +2086,7 @@
         "all": "الجميع"
       },
       "reminder": {
-        "sent": "",
+        "sent": "تم إرسال تذكير الدفع.",
         "invalid": "اختر فاتورة للتذكير.",
         "notFound": "هذه الفاتورة لم تعد موجودة.",
         "notOpen": "يمكن فقط للفواتير المفتوحة تلقي تذكير.",
@@ -2135,7 +2135,7 @@
       "mrrNote": "خطط متكررة نشطة، يتم تطبيعها شهريًا",
       "activeMembers": "الأعضاء النشطين",
       "activeMembersNote": "{count, plural, =0 {لا توجد خطط متكررة} one {عبر خطة متكررة واحدة} other {عبر # خطط متكررة}}",
-      "pausedHolds": "",
+      "pausedHolds": "فترات التعليق المتوقفة",
       "pausedResume": "{name} · {days, plural, =0 {} one {سيتم استئنافه خلال يوم واحد} other {سيتم استئنافه بعد # يومًا}}",
       "pausedNoResume": "{count, plural, one {# يمسك} other {# يحمل}} ",
       "noPaused": "لا توجد عمليات تعليق نشطة",
@@ -2143,20 +2143,20 @@
       "outstandingNote": "{count, plural, =0 {} one {#فاتورة متأخرة} other {}}"
     },
     "plans": {
-      "title": "",
+      "title": "الخطط",
       "description": "Active plans sort first; يعكس العدد النشط التسجيلات الحالية",
       "inactive": "غير نشط"
     },
     "billingRun": {
-      "title": "",
+      "title": "جولة الفوترة التالية",
       "autoTitle": "إنشاء الفواتير تلقائيًا",
       "autoOn": " {days, plural, one {# يوم} other {# أيام}} بعد الإصدار",
       "autoOff": "معطل في الإعدادات · لا يتم إنشاء الفواتير تلقائيًا",
       "on": "على",
       "off": "عن",
-      "dueSoon": "",
+      "dueSoon": "التسجيلات المستحقة قريبًا",
       "noUpcoming": "لا يوجد تسجيلات نشطة مستحقة في الدورة القادمة.",
-      "viewInvoices": ""
+      "viewInvoices": "عرض الفواتير"
     }
   },
   "Trials": {
@@ -2166,17 +2166,17 @@
     "actions": {
       "openBooking": "فتح صفحة الحجز",
       "markContacted": "تم الاتصال بمارك",
-      "markLost": "",
+      "markLost": "تحديد كمفقود",
       "markLostTitle": "هل خسرت محاكمة مارك؟",
       "markLostDescription": "{name} سيتم وضع علامة على أنها مفقودة وترك خط الأنابيب مفتوحًا. ويمكنك إعادة فتحها لاحقًا.",
-      "markLostConfirm": "",
+      "markLostConfirm": "تحديد كمفقود",
       "reopen": "إعادة فتح"
     },
     "stats": {
       "open": "المحاكمات المفتوحة",
       "converted": "تحويل هذا الشهر",
       "conversionRate": "معدل التحويل",
-      "followUp": ""
+      "followUp": "متابعة مستحقة"
     },
     "filters": {
       "all": "الجميع",
@@ -2205,7 +2205,7 @@
       "noLocation": "لا يوجد موقع",
       "days": "{count}د",
       "emptyFiltered": "لا توجد تجارب في هذه المرحلة.",
-      "bookedFor": "",
+      "bookedFor": "الحصة المحجوزة",
       "bookedLabel": "حجزت",
       "notBooked": "لم يتم حجز أي فئة",
       "lastTrained": "آخر تدريب {date}",
@@ -2233,7 +2233,7 @@
       "planCardsAria": "خيارات خطة العضوية",
       "planTypeRecurring": "يتكرر",
       "planTypeOneOff": "لمرة واحدة",
-      "attendanceGated": "",
+      "attendanceGated": "مشروط بالحضور",
       "noEnrollmentHint": "قم بتحويل الإصدار التجريبي دون إنشاء تسجيل الآن.",
       "startDate": "تاريخ البدء *",
       "startDateHint": "يستخدم تاريخ استحقاق الفاتورة الأولى الخاص بك {days}-مدة الفاتورة اليوم.",
@@ -2247,17 +2247,17 @@
       "gatedBody": "إذا كانت الخطة المختارة ملتزمة بالحضور، فستظل الفاتورة الأولى تصدر على الفور؛ يتم إصدار فاتورة الدورات اللاحقة فقط عندما يتدرب العضو في الفترة السابقة.",
       "invalidDate": "أدخل تاريخ بدء صالحًا.",
       "resultTitle": "اكتمل التحويل",
-      "resultStudent": "",
+      "resultStudent": "حالة الطالب",
       "resultActive": "نشيط",
       "resultTrial": "مرحلة المحاكمة",
       "resultConverted": "تحويلها",
       "resultEnrollment": "التسجيل",
-      "resultNoEnrollment": "",
+      "resultNoEnrollment": "لم يتم إنشاء تسجيل",
       "resultInvoice": "الفاتورة الأولى",
       "resultNoInvoice": "لم يتم إنشاء فاتورة",
       "resultInvoiceOpen": "يفتح",
       "openStudent": "فتح سجل الطالب",
-      "openInvoice": "",
+      "openInvoice": "فتح الفاتورة",
       "conversionFailed": "تعذر إكمال التحويل - لم يتم إنشاء أي تسجيل أو فاتورة. يرجى المحاولة مرة أخرى."
     },
     "channel": {
@@ -2266,15 +2266,15 @@
       "none": "لا يوجد اتصال"
     },
     "view": {
-      "aria": "",
+      "aria": "عرض الحصص التجريبية",
       "list": "قائمة",
       "board": "سبورة"
     },
     "board": {
-      "emptyColumn": ""
+      "emptyColumn": "لا يوجد عملاء محتملون في هذه المرحلة."
     },
     "followUp": {
-      "title": "",
+      "title": "متابعة مستحقة",
       "attended": "{name} حضر {days} منذ أيام وما زال في الدرجة الأولى.",
       "booked": "{name}  {days} منذ أيام دون تسجيل حضور.",
       "joined": "{name} لقد كان في الدرجة الأولى ل {days} أيام دون حضور مسجل.",
@@ -2288,7 +2288,7 @@
     "actions": {
       "viewCourses": "عرض الدورات",
       "schedule": "الجدول الأسبوعي",
-      "verificationTypes": ""
+      "verificationTypes": "أنواع التحقق"
     },
     "manager": {
       "searchAria": "بحث عن المدربين",
@@ -5108,8 +5108,8 @@
         "depth": "افتح الصفحة",
         "duplicateSchedule": "افتح الصفحة",
         "homeMissing": "اختر صفحة رئيسية",
-        "homeUnpublished": "",
-        "missingRuleBelt": "",
+        "homeUnpublished": "فتح الصفحة الرئيسية",
+        "missingRuleBelt": "تحرير القواعد",
         "scheduleNoLinkedStudents": "فتح الطلاب"
       },
       "guidance": {
@@ -5140,19 +5140,19 @@
     "grantsCount": "{count, plural, one {تم اختيار # طالب} other {تم اختيار # طلاب}}",
     "grantCount": "{count} المنح",
     "grantCountOne": "{count} منحة",
-    "sectionDetailsTitle": "",
+    "sectionDetailsTitle": "تفاصيل الصفحة",
     "sectionDetailsDescription": "عرض العنوان والموضع والقائمة لهذه الصفحة.",
-    "sectionBodyTitle": "",
+    "sectionBodyTitle": "محتوى الصفحة",
     "sectionBodyDescription": "المحتوى الرئيسي الذي قرأه المتعلمون في هذه الصفحة.",
     "unsavedChanges": "التغييرات غير المحفوظة",
     "unsavedLeave": "لديك تغييرات غير محفوظة. Leave this page anyway?",
     "readOnlyTitle": "للقراءة فقط",
     "savedChangesNote": "تم حفظ كافة التغييرات.",
-    "previewShellLabel": "",
+    "previewShellLabel": "معاينة الموظفين",
     "previewBanner": "معاينة الموظفين — هذا هو ما {name} sees. لا يرى المتعلمون شاشة المعاينة هذه.",
     "previewBannerDraft": "معاينة فريق العمل للمسودة — غير مرئية للمتعلمين حتى يتم نشرها.",
-    "whyTitle": "",
-    "whyStateVisible": "",
+    "whyTitle": "لماذا هي مرئية؟",
+    "whyStateVisible": "مرئية لهذا المتعلم",
     "whyStateLocked": "مغلق لهذا المتعلم",
     "whyStateHidden": "مخفي لهذا المتعلم",
     "whyDraft": "هذه الصفحة عبارة عن مسودة، لذا فهي مخفية عن الدارسين حتى يتم نشرها.",
@@ -5168,15 +5168,15 @@
     "whyRequired": "يتطلب {belt} في {discipline}.",
     "whyBlockedByParent": "تم حظره بواسطة الصفحة الرئيسية \"{title}\" ({state}).",
     "whyGrantedNote": "المنحة المحددة: تفتح هذه الصفحة لهذا الطالب بغض النظر عن قواعد التصنيف.",
-    "tryOtherStatesTitle": "",
+    "tryOtherStatesTitle": "جرّب حالات أخرى",
     "tryOtherStatesHint": "مستمدة من الطلاب النشطين الحقيقيين ورتبهم ومنحهم الحالية.",
     "tryOtherStatesEmpty": "لا يوجد طلاب آخرون ينتجون حاليًا حالة وصول مختلفة لهذه الصفحة.",
     "tryOtherStatesAs": " {name}",
     "previewRankSummary": " {summary}",
     "previewRankEnrolled": "المسجلين",
-    "previewNoRanks": "",
+    "previewNoRanks": "لا توجد تخصصات",
     "unsavedLeaveTitle": "هل تريد تجاهل التغييرات غير المحفوظة؟",
-    "unsavedLeaveConfirm": "",
+    "unsavedLeaveConfirm": "مغادرة الصفحة",
     "setup": {
       "title": "ابدأ",
       "description": "بعض الخطوات لجعل بوابة التعلم جاهزة لطلابك.",
@@ -5273,11 +5273,11 @@
       "emptyTitle": "لا توجد صفحات تعلّم بعد",
       "emptyBody": "لم ينشر دوجو محتوى تعليميًا بعد.",
       "readTime": "{minutes} دقيقة قراءة",
-      "allLevels": "",
+      "allLevels": "جميع المستويات",
       "ruleBadge": "{belt} · {discipline}",
       "ruleRequirement": "{belt} في {discipline}",
       "ruleRequirementNoBelt": "{discipline}",
-      "accessContextTitle": "",
+      "accessContextTitle": "لمن هذه الصفحة",
       "accessContext": " {requirements}. قد يتم منح الطلاب المختارين حق الوصول المبكر من قبل المعلم.",
       "yourRank": " {rank}",
       "rankEntry": "{discipline} · {belt}",
@@ -5289,7 +5289,7 @@
       "lockedCurrentRank": " {rank}",
       "lockedCurrentRankNone": "رتبتك الحالية: لم يتم تصنيفها بعد",
       "lockedAskInstructor": "اسأل معلمك عما تحتاجه لتقديرك التالي لفتح هذه الصفحة.",
-      "lockedUnlockedTitle": "",
+      "lockedUnlockedTitle": "متاحة الآن",
       "tocTitle": "في هذه الصفحة",
       "tocLabel": "محتويات الصفحة"
     },
@@ -5316,12 +5316,12 @@
       "contextNameOnly": "{name}",
       "statusScheduled": "المقرر",
       "statusCancelled": "تم الإلغاء",
-      "notLinkedTitle": "",
+      "notLinkedTitle": "لم يتم ربط الجدول الزمني بعد",
       "notLinkedGuidance": "اطلب من dojo ربط تخصص واحد على الأقل وموقع واحد بسجل الطالب هذا حتى تظهر فصولهم هنا."
     },
     "home": {
       "greeting": "أهلاً {name}",
-      "noRanks": "",
+      "noRanks": "لم يتم تسجيل أي رتبة بعد.",
       "noRank": "لا رتبة بعد",
       "continueTitle": "يكمل",
       "continueDescription": "تابع من حيث توقفت، أو ابدأ الدرس التالي المفتوح.",
