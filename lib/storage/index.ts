@@ -130,13 +130,24 @@ async function resolveStorage(settings: StorageSettings): Promise<FileStorage> {
 }
 
 function settingsFingerprint(settings: StorageSettings): string {
-  const raw = `${settings.provider}|${settings.s3Bucket}|${settings.s3Region}|${settings.azureContainerName}|${settings.azureConnectionString}`;
+  const raw = JSON.stringify({
+    provider: settings.provider,
+    s3Bucket: settings.s3Bucket,
+    s3Region: settings.s3Region,
+    s3AccessKeyId: settings.s3AccessKeyId,
+    s3SecretAccessKey: settings.s3SecretAccessKey,
+    azureContainerName: settings.azureContainerName,
+    azureConnectionString: settings.azureConnectionString,
+  });
   return createHash("sha256").update(raw).digest("hex").slice(0, 8);
 }
 
 let _storage: FileStorage | null = null;
 let _fingerprint: string | null = null;
-let _initPromise: Promise<FileStorage> | null = null;
+let _initPromise: {
+  fingerprint: string;
+  promise: Promise<FileStorage>;
+} | null = null;
 
 export async function getStorage(): Promise<FileStorage> {
   const { getStorageSettings } = await import("@/lib/settings/index");
@@ -144,17 +155,25 @@ export async function getStorage(): Promise<FileStorage> {
   const fp = settingsFingerprint(settings);
 
   if (_storage && _fingerprint === fp) return _storage;
+  if (_initPromise?.fingerprint === fp) return _initPromise.promise;
 
-  if (!_initPromise) {
-    _initPromise = resolveStorage(settings).then((storageSettings) => {
-      _storage = storageSettings;
-      _fingerprint = fp;
-      _initPromise = null;
-      return storageSettings;
+  const promise = resolveStorage(settings)
+    .then((resolved) => {
+      if (_initPromise?.promise === promise) {
+        _storage = resolved;
+        _fingerprint = fp;
+        _initPromise = null;
+      }
+      return resolved;
+    })
+    .catch((error: unknown) => {
+      if (_initPromise?.promise === promise) {
+        _initPromise = null;
+      }
+      throw error;
     });
-  }
-
-  return _initPromise;
+  _initPromise = { fingerprint: fp, promise };
+  return promise;
 }
 
 export const storage: FileStorage = {
