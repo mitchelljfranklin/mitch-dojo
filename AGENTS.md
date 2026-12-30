@@ -299,7 +299,8 @@ proxy.ts             # Next.js 16 proxy (CSP nonce + security headers; policy in
   protects `db:deploy:lite`/`db:seed`, not hand-rolled scripts. Dual-open
   can corrupt the dir **and every retained backup**, leaving a full rebuild
   (fresh dir → migrate → seed, dev data lost) as the only recovery. Use
-  `scripts/pglite-probe.mjs` with :3000 confirmed free, and keep it
+  `scripts/pglite-probe.mjs` (runs the port guard itself and refuses missing,
+  uninitialised, legacy, or marker-mismatched directories) and keep it
   read-only.
 - **When a migration ships, apply it to the PGlite dev database in the same
   delivery** (`db:deploy:lite` + `db:seed` while :3000 is free) — running
