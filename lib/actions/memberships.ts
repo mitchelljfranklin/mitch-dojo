@@ -1002,26 +1002,55 @@ export async function commitEnrollmentsImportAction(
 
   let created = 0;
   let skipped = 0;
-  const runtimeErrors: string[] = [];
-  for (const row of analysis.validRows) {
-    try {
-      const result = await enrollStudent({
-        studentId: row.studentId,
-        planId: row.planId,
-        startDate: row.startDate,
-      });
-      if (result.outcome === "created") created++;
-      else skipped++;
-    } catch {
-      runtimeErrors.push(translate("enrollFailed", { row: row.rowNumber }));
+  let failedRowNumber: number | null = null;
+  const rowsToEnroll = [...analysis.validRows].sort(
+    (left, right) =>
+      left.studentId.localeCompare(right.studentId) ||
+      left.planId.localeCompare(right.planId),
+  );
+  try {
+    await prisma.$transaction(
+      async (tx) => {
+        for (const row of rowsToEnroll) {
+          let result;
+          try {
+            result = await enrollStudent(
+              {
+                studentId: row.studentId,
+                planId: row.planId,
+                startDate: row.startDate,
+              },
+              tx,
+            );
+          } catch (error: unknown) {
+            failedRowNumber = row.rowNumber;
+            throw error;
+          }
+          if (result.outcome === "created") created++;
+          else skipped++;
+        }
+      },
+      { timeout: 60_000, maxWait: 10_000 },
+    );
+  } catch {
+    if (failedRowNumber === null) {
+      return { ok: false, error: translateCommon("importFailed") };
     }
+    return {
+      ok: false,
+      error: translate("problems", {
+        summary: translate("summary", { created: 0, skipped: 0 }),
+        count: 1,
+        preview: translate("enrollFailed", { row: failedRowNumber }),
+      }),
+    };
   }
 
   const summary = buildImportSummary({
     created,
     duplicates: analysis.preview.duplicates + skipped,
-    failed: analysis.preview.errors + runtimeErrors.length,
-    errors: [...analysis.preview.errorMessages, ...runtimeErrors],
+    failed: analysis.preview.errors,
+    errors: analysis.preview.errorMessages,
   });
 
   await logAudit(

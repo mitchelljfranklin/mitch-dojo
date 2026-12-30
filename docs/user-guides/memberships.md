@@ -41,7 +41,7 @@ Injured, travelling, or taking a break? **Pause** an enrollment from the student
 - **Plan** must match an existing plan name exactly.
 - **StartDate** is optional (YYYY-MM-DD); blank = today, while a non-blank invalid date is reported as a row error in both preview and commit.
 - Students already enrolled on that plan are skipped - the import never duplicates.
-- The result reports how many were created and lists the first few rows that had problems with their row numbers.
+- The result reports how many were created and lists the first few rows that had problems with their row numbers. Enrollment import is all-or-nothing: if any valid row fails during commit, the entire batch is rolled back, no enrollments are created, and the file must be corrected and retried.
 
 ## Invoices
 
