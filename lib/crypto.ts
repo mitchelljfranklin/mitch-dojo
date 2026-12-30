@@ -33,10 +33,13 @@ export function encryptSecret(plaintext: string): string {
 }
 
 export function decryptSecret(payload: string): string {
-  const [initializationVectorPart, authTagPart, ciphertextPart] =
-    payload.split(PAYLOAD_SEPARATOR);
+  const parts = payload.split(PAYLOAD_SEPARATOR);
+  if (parts.length !== 3) {
+    throw new Error("Invalid encrypted payload");
+  }
+  const [initializationVectorPart, authTagPart, ciphertextPart] = parts;
 
-  if (!initializationVectorPart || !authTagPart || !ciphertextPart) {
+  if (!initializationVectorPart || !authTagPart) {
     throw new Error("Invalid encrypted payload");
   }
 
