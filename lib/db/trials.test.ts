@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  calculateTrialConversionRate,
   getDirectTrialStageTransitions,
   getFollowUpDueTrials,
   type TrialRow,
@@ -28,6 +29,19 @@ function trial(
     ...overrides,
   };
 }
+
+describe("calculateTrialConversionRate", () => {
+  it("returns null until a trial is closed", () => {
+    expect(calculateTrialConversionRate(0, 0)).toBeNull();
+  });
+
+  it("uses all-time converted and lost counts for the rate", () => {
+    expect(calculateTrialConversionRate(0, 3)).toBe(0);
+    expect(calculateTrialConversionRate(3, 0)).toBe(100);
+    expect(calculateTrialConversionRate(2, 1)).toBe(67);
+    expect(calculateTrialConversionRate(1, 2)).toBe(33);
+  });
+});
 
 describe("getDirectTrialStageTransitions", () => {
   it("omits conversion and lost from inline dropdown options", () => {

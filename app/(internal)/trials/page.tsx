@@ -95,7 +95,8 @@ export default async function TrialsPage({ searchParams }: TrialsPageProps) {
   const stageFilter = parseTrialStage(query.stage);
   const view: TrialView = parseTrialView(query.view);
 
-  const { rows, convertedThisMonth, lostCount } = await listTrials();
+  const { rows, convertedThisMonth, lostCount, conversionRate } =
+    await listTrials();
   const plans = canBill ? await listActivePlansForSelection() : [];
   const followUpDue = getFollowUpDueTrials(
     rows,
@@ -120,9 +121,6 @@ export default async function TrialsPage({ searchParams }: TrialsPageProps) {
   }
   const openTrials =
     stageCounts.NEW + stageCounts.CONTACTED + stageCounts.FIRST_CLASS;
-  const closed = convertedThisMonth + lostCount;
-  const conversionRate =
-    closed > 0 ? Math.round((convertedThisMonth / closed) * 100) : null;
   const formatDate = (value: Date) =>
     formatter.dateTime(value, {
       day: "2-digit",

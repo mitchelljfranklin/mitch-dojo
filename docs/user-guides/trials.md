@@ -34,7 +34,7 @@ New → Contacted → First class → Converted / Lost
 - **Enriched rows and cards** — each lead shows its stage, days in the pipeline, booked class date (`trialBookedFor`), last trained date, disciplines and locations, and contact details as clickable `mailto:` / `tel:` links with the contact channel (email or phone) and a guardian marker for child bookings.
 - **Quick stage actions** — one click marks a New (or First class) lead **Contacted**, **Reopens** a Lost lead into Contacted, and **Mark lost** asks for confirmation before closing the lead; all transitions are audit-logged. The stage dropdown + Apply handles the remaining direct stage moves (between New, Contacted and First class, and reopening Lost); **Converted** and **Lost** are never dropdown options, so conversion always goes through the **Convert** sheet and losing always goes through the confirmation dialog.
 - **Follow-up due callout** — First class leads with no progress for the configured follow-up window (Communication settings → `trialFollowUpDaysAfterJoin`, default 3 days) are summarised at the top with a **Mark contacted** follow-up action that logs the call transition and audit entry. The reference date is the most recent trained attendance, else the booked class date, else the join date — derived only from stored timestamps.
-- **Conversion stats** — the side stats show open trials, follow-up due, converted this month and conversion rate.
+- **Conversion stats** — the side stats show open trials, follow-up due, converted this month and conversion rate across all closed trials (all-time converted vs lost).
 
 ## Follow-up emails
 

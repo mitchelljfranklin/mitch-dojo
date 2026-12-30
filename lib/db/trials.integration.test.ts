@@ -678,6 +678,58 @@ describe.skipIf(!hasTestDatabase)("trial follow-up emails", () => {
     expect(ours?.stage).toBe("FIRST_CLASS");
     expect(ours?.locationNames).toContain(`Trial Dojo ${suffix}`);
   });
+
+  it("calculates conversion rate from all-time converted and lost trials", async () => {
+    const before = await listTrials();
+    const convertedBefore = before.rows.filter(
+      (row) => row.stage === "CONVERTED",
+    ).length;
+    const lostBefore = before.rows.filter((row) => row.stage === "LOST").length;
+    const now = new Date();
+    const previousMonth = new Date(
+      now.getFullYear(),
+      now.getMonth() - 1,
+      15,
+      12,
+      0,
+    );
+    const oldConverted = await prisma.student.create({
+      data: {
+        firstName: "OldConverted",
+        lastName: `Trial${suffix}`,
+        status: "ACTIVE",
+        trialStage: "CONVERTED",
+        convertedAt: previousMonth,
+      },
+      select: { id: true },
+    });
+    const lost = await prisma.student.create({
+      data: {
+        firstName: "Lost",
+        lastName: `Trial${suffix}`,
+        status: "INACTIVE",
+        trialStage: "LOST",
+      },
+      select: { id: true },
+    });
+
+    const after = await listTrials();
+    expect(
+      after.rows.find((row) => row.studentId === oldConverted.id)?.stage,
+    ).toBe("CONVERTED");
+    expect(after.rows.find((row) => row.studentId === lost.id)?.stage).toBe(
+      "LOST",
+    );
+    expect(after.convertedThisMonth).toBe(before.convertedThisMonth);
+    expect(after.lostCount).toBe(lostBefore + 1);
+
+    const totalConverted = convertedBefore + 1;
+    const totalLost = lostBefore + 1;
+    const expectedRate = Math.round(
+      (totalConverted / (totalConverted + totalLost)) * 100,
+    );
+    expect(after.conversionRate).toBe(expectedRate);
+  });
 });
 
 describe.skipIf(!hasTestDatabase)("trial slot capacity", () => {

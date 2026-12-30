@@ -77,10 +77,20 @@ export type TrialRow = {
   disciplineNames: string[];
 };
 
+export function calculateTrialConversionRate(
+  convertedCount: number,
+  lostCount: number,
+): number | null {
+  const closedCount = convertedCount + lostCount;
+  if (closedCount === 0) return null;
+  return Math.round((convertedCount / closedCount) * 100);
+}
+
 export async function listTrials(now: Date = new Date()): Promise<{
   rows: TrialRow[];
   convertedThisMonth: number;
   lostCount: number;
+  conversionRate: number | null;
 }> {
   const today = utcMidnightOf(now);
   const monthStart = localMonthStart(now);
@@ -144,14 +154,20 @@ export async function listTrials(now: Date = new Date()): Promise<{
     });
   }
 
-  const [convertedThisMonth, lostCount] = await Promise.all([
+  const [convertedThisMonth, convertedCount, lostCount] = await Promise.all([
     prisma.student.count({
       where: { trialStage: "CONVERTED", convertedAt: { gte: monthStart } },
     }),
+    prisma.student.count({ where: { trialStage: "CONVERTED" } }),
     prisma.student.count({ where: { trialStage: "LOST" } }),
   ]);
 
-  return { rows, convertedThisMonth, lostCount };
+  return {
+    rows,
+    convertedThisMonth,
+    lostCount,
+    conversionRate: calculateTrialConversionRate(convertedCount, lostCount),
+  };
 }
 
 // --------------- follow-up due ---------------
