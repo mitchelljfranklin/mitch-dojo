@@ -1287,7 +1287,8 @@
       "saved": "출석이 저장되었습니다.",
       "manual": "수동",
       "notFound": "세션을 찾을 수 없습니다.",
-      "cancelledReadOnly": "이 세션은 취소되어 편집할 수 없습니다."
+      "cancelledReadOnly": "이 세션은 취소되어 편집할 수 없습니다.",
+      "notOnRoster": "이 세션 명단에 없는 학생이 포함되어 있습니다."
     },
     "past": {
       "button": "과거 출석 추가",

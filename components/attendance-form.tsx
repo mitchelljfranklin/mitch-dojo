@@ -184,6 +184,7 @@ export function AttendanceForm({
         name="studentIds"
         value={students.map((student) => student.studentId).join(",")}
       />
+      <input type="hidden" name="includeAll" value={includeAll ? "1" : "0"} />
       <div className="hidden">
         {students.map((student) => (
           <input

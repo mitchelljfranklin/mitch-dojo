@@ -1287,7 +1287,8 @@
       "saved": "Presença salva.",
       "manual": "Manuais",
       "notFound": "Sessão não encontrada.",
-      "cancelledReadOnly": "Esta sessão foi cancelada e não pode ser editada."
+      "cancelledReadOnly": "Esta sessão foi cancelada e não pode ser editada.",
+      "notOnRoster": "Um ou mais alunos não estão na lista desta sessão."
     },
     "past": {
       "button": "Adicionar presença anterior",

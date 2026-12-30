@@ -47,7 +47,11 @@ export async function saveAttendanceAction(
   const sessionId = getField(formData, "sessionId");
   const session = await prisma.classSession.findUnique({
     where: { id: sessionId },
-    select: { status: true },
+    select: {
+      status: true,
+      locationId: true,
+      course: { select: { disciplineId: true } },
+    },
   });
   if (!session) {
     return { ok: false, message: translate("notFound") };
@@ -55,6 +59,7 @@ export async function saveAttendanceAction(
   if (session.status === "CANCELLED") {
     return { ok: false, message: translate("cancelledReadOnly") };
   }
+  const includeAll = getField(formData, "includeAll") === "1";
 
   const studentIds = getField(formData, "studentIds")
     .split(",")
@@ -85,6 +90,30 @@ export async function saveAttendanceAction(
       ? parsedNotes.data
       : null
     : undefined;
+
+  const submittedIds = [
+    ...new Set(parsed.data.entries.map((entry) => entry.studentId)),
+  ];
+  if (submittedIds.length > 0) {
+    const eligibleStudents = await prisma.student.findMany({
+      where: {
+        id: { in: submittedIds },
+        status: { in: ["ACTIVE", "TRIAL"] },
+        locations: { some: { locationId: session.locationId } },
+        ...(includeAll
+          ? {}
+          : {
+              disciplines: {
+                some: { disciplineId: session.course.disciplineId },
+              },
+            }),
+      },
+      select: { id: true },
+    });
+    if (eligibleStudents.length !== submittedIds.length) {
+      return { ok: false, message: translate("notOnRoster") };
+    }
+  }
 
   await setSessionAttendance(
     sessionId,

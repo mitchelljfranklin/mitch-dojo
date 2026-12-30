@@ -26,7 +26,9 @@ let locationId = "";
 let disciplineId = "";
 let courseId = "";
 let studentId = "";
+let outsiderId = "";
 let cancelledSessionId = "";
+let scheduledSessionId = "";
 
 beforeAll(async () => {
   if (!hasTestDatabase) return;
@@ -77,6 +79,16 @@ beforeAll(async () => {
     },
   });
   studentId = student.id;
+  const outsider = await prisma.student.create({
+    data: {
+      firstName: "Inactive",
+      lastName: `Kid${suffix}`,
+      status: "INACTIVE",
+      locations: { create: { locationId, isPrimary: true } },
+      disciplines: { create: { disciplineId } },
+    },
+  });
+  outsiderId = outsider.id;
   const session = await prisma.classSession.create({
     data: {
       courseId,
@@ -89,6 +101,16 @@ beforeAll(async () => {
     },
   });
   cancelledSessionId = session.id;
+  const scheduled = await prisma.classSession.create({
+    data: {
+      courseId,
+      locationId,
+      date: new Date("2026-12-21T00:00:00.000Z"),
+      startTime: "18:00",
+      endTime: "19:00",
+    },
+  });
+  scheduledSessionId = scheduled.id;
 });
 
 afterAll(async () => {
@@ -120,6 +142,37 @@ afterAll(async () => {
 });
 
 describe.skipIf(!hasTestDatabase)("saveAttendanceAction", () => {
+  it("rejects students that are not on the session roster", async () => {
+    const form = new FormData();
+    form.set("sessionId", scheduledSessionId);
+    form.set("studentIds", outsiderId);
+    form.set(`s_${outsiderId}`, "PRESENT");
+    form.set("includeAll", "0");
+    const result = await saveAttendanceAction(undefined, form);
+    expect(result).toEqual({
+      ok: false,
+      message: "One or more students are not on this session's roster.",
+    });
+    expect(
+      await prisma.attendance.count({
+        where: { sessionId: scheduledSessionId, studentId: outsiderId },
+      }),
+    ).toBe(0);
+
+    const validForm = new FormData();
+    validForm.set("sessionId", scheduledSessionId);
+    validForm.set("studentIds", studentId);
+    validForm.set(`s_${studentId}`, "PRESENT");
+    validForm.set("includeAll", "0");
+    const saved = await saveAttendanceAction(undefined, validForm);
+    expect(saved?.ok).toBe(true);
+    expect(
+      await prisma.attendance.count({
+        where: { sessionId: scheduledSessionId, studentId },
+      }),
+    ).toBe(1);
+  });
+
   it("rejects saves and notes for cancelled sessions", async () => {
     const form = new FormData();
     form.set("sessionId", cancelledSessionId);

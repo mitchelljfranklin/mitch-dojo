@@ -1287,7 +1287,8 @@
       "notFound": "Session not found.",
       "cancelledReadOnly": "This session is cancelled and cannot be edited.",
       "saved": "Attendance saved.",
-      "manual": "Manual"
+      "manual": "Manual",
+      "notOnRoster": "One or more students are not on this session's roster."
     },
     "past": {
       "button": "Add past attendance",

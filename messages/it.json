@@ -1287,7 +1287,8 @@
       "saved": "Presenze salvate.",
       "manual": "Manuale",
       "notFound": "Sessione non trovata.",
-      "cancelledReadOnly": "Questa sessione è annullata e non può essere modificata."
+      "cancelledReadOnly": "Questa sessione è annullata e non può essere modificata.",
+      "notOnRoster": "Uno o più studenti non sono nell'elenco di questa sessione."
     },
     "past": {
       "button": "Aggiungi le presenze passate",

@@ -1287,7 +1287,8 @@
       "saved": "出勤已保存。",
       "manual": "手动的",
       "notFound": "未找到会话。",
-      "cancelledReadOnly": "此会话已取消且无法编辑。"
+      "cancelledReadOnly": "此会话已取消且无法编辑。",
+      "notOnRoster": "一名或多名学生不在本次课程的名单上。"
     },
     "past": {
       "button": "添加过去的出勤",
