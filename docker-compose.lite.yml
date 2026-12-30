@@ -1,6 +1,8 @@
 # Lite mode: a single container with an embedded PostgreSQL (PGlite).
 # No separate database service — data lives in the pglite_data volume.
 # Same image, same migrations, same app; only the connection mode differs.
+# Required secrets come from the environment or a local .env file; Compose
+# refuses to start when any required value is missing.
 services:
   app:
     build:
@@ -10,12 +12,12 @@ services:
       NODE_ENV: production
       DATABASE_PROVIDER: pglite
       DATABASE_DIR: /app/.data/pglite
-      # CHANGE THESE THREE before exposing the app publicly — each must be
-      # 32+ characters (generate with: openssl rand -hex 32). The container
-      # refuses to start if CRON_SECRET is shorter than 32.
-      AUTH_SECRET: "change-me-AUTH-SECRET-generate-with-openssl-rand-hex-32"
-      APP_ENCRYPTION_KEY: "change-me-ENCRYPTION-KEY-generate-with-openssl-rand-hex-32"
-      CRON_SECRET: "change-me-CRON-SECRET-generate-with-openssl-rand-hex-32"
+      # Each secret must be set in the environment or .env and be 32+
+      # characters (generate with: openssl rand -hex 32). Compose refuses to
+      # start when any required value is missing.
+      AUTH_SECRET: "${AUTH_SECRET:?Set AUTH_SECRET in .env or the environment}"
+      APP_ENCRYPTION_KEY: "${APP_ENCRYPTION_KEY:?Set APP_ENCRYPTION_KEY in .env or the environment}"
+      CRON_SECRET: "${CRON_SECRET:?Set CRON_SECRET in .env or the environment}"
       APP_URL: http://localhost:3000
       DATA_STORAGE_PATH: /app/.storage/files
       TRUSTED_PROXY_COUNT: 0

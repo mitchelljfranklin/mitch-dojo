@@ -8,8 +8,20 @@ The recommended production deployment: the app container plus PostgreSQL 17.
 curl -O https://raw.githubusercontent.com/mitchelljfranklin/mitch-dojo/master/docker-compose.pull.yml
 ```
 
-Edit `docker-compose.pull.yml` and change the three `change-me` secrets
-(each `openssl rand -hex 32`), then:
+Create a `.env` beside the compose file with the required credentials and
+secrets (each generated with `openssl rand -hex 32`). Compose refuses to start
+when any of these is missing:
+
+```bash
+cat > .env <<EOF
+POSTGRES_PASSWORD=$(openssl rand -hex 32)
+AUTH_SECRET=$(openssl rand -hex 32)
+APP_ENCRYPTION_KEY=$(openssl rand -hex 32)
+CRON_SECRET=$(openssl rand -hex 32)
+EOF
+```
+
+Then:
 
 ```bash
 docker compose -f docker-compose.pull.yml up -d
@@ -24,14 +36,21 @@ git clone https://github.com/mitchelljfranklin/mitch-dojo.git
 cd mitch-dojo
 ```
 
-All environment values live inline in `docker-compose.yml` — no `.env` file
-needed. Change the three `change-me` secrets (each 32+ characters):
+Generate the required values into a local `.env` (Compose reads it
+automatically; keep it private and out of version control):
 
 ```bash
-openssl rand -hex 32   # AUTH_SECRET
-openssl rand -hex 32   # APP_ENCRYPTION_KEY
-openssl rand -hex 32   # CRON_SECRET
+cat > .env <<EOF
+POSTGRES_PASSWORD=$(openssl rand -hex 32)
+AUTH_SECRET=$(openssl rand -hex 32)
+APP_ENCRYPTION_KEY=$(openssl rand -hex 32)
+CRON_SECRET=$(openssl rand -hex 32)
+EOF
 ```
+
+Use hex for `POSTGRES_PASSWORD` so it needs no URL-escaping inside `DATABASE_URL`.
+The app secrets must each be 32+ characters. Postgres is not published to the
+host — only the app container reaches it over the internal Compose network.
 
 ## 2. Start the stack
 
@@ -59,9 +78,33 @@ docker compose up -d --build
 
 Migrations apply automatically on boot. Data lives in the named Postgres volume; rebuilds don't touch it.
 
+### Upgrading from inline compose values
+
+Older compose files embedded placeholder secrets and database credentials. Before
+upgrading an existing checkout, create a local `.env` (or export the variables)
+with `POSTGRES_PASSWORD`, `AUTH_SECRET`, `APP_ENCRYPTION_KEY` and `CRON_SECRET`:
+
+- **Reuse your existing `APP_ENCRYPTION_KEY`** from the old compose file. A new
+  value makes previously stored SMTP, OAuth2 and cloud-storage secrets
+  undecryptable until they are re-entered.
+- **Keep the existing database password on first upgrade.** A `db_data` volume
+  created from the old compose file still has the `mitch` role password, so
+  either set `POSTGRES_PASSWORD=mitch` initially and rotate deliberately, or
+  rotate the role first:
+  ```bash
+  docker compose exec db psql -U mitch -d mitch_dojo \
+    -c "ALTER USER mitch WITH PASSWORD '<new-url-safe-password>';"
+  ```
+  Then set the same URL-safe/hex value as `POSTGRES_PASSWORD` in `.env` and
+  recreate the stack. Changing the `.env` password without updating the role
+  makes the app fail to authenticate.
+- **Postgres is no longer published to the host.** Connect from the host only
+  through `docker compose exec db ...` (or temporarily publish a port yourself).
+
 ## Development database only
 
-For local development against a real Postgres without running the app in Docker:
+For local development against a real Postgres without running the app in Docker
+(binds to `127.0.0.1:5432` with local dev credentials only):
 
 ```bash
 docker compose -f docker-compose.db-only.yml up -d
@@ -78,22 +121,25 @@ Back up both — see [Backups](./backups).
 
 ## Environment reference
 
-All values live inline in the compose file (edit `docker-compose.yml` or
-`docker-compose.pull.yml` directly — no `.env` file needed):
+Required values are supplied by a local `.env` file or the shell environment
+when Compose starts (there are no repository-known default secrets):
 
-| Variable | Current value | Purpose |
+| Variable | Required? | Purpose |
 |---|---|---|
-| `DATABASE_URL` | `postgresql://mitch:mitch@db:5432/mitch_dojo` | Postgres connection string |
-| `AUTH_SECRET` | `change-me-…` | Session signing secret (**min 32 chars**) |
-| `APP_ENCRYPTION_KEY` | `change-me-…` | AES-256-GCM key for secrets at rest (**min 32 chars**) |
-| `CRON_SECRET` | `change-me-…` | Protects `/api/cron/run` (**min 32 chars**, enforced) |
-| `APP_URL` | `http://localhost:3000` | Public base URL (used in emails and public pages) |
-| `DATA_STORAGE_PATH` | `/app/.storage/files` | File storage root |
-| `TRUSTED_PROXY_COUNT` | `0` | Proxy hops for client-IP resolution |
-| `TZ` | `Australia/Brisbane` | The dojo's IANA time zone — see the note below |
+| `POSTGRES_PASSWORD` | Yes | Postgres password for user `mitch` (hex recommended) |
+| `DATABASE_URL` | Derived | `postgresql://mitch:<POSTGRES_PASSWORD>@db:5432/mitch_dojo` (set by the compose file) |
+| `AUTH_SECRET` | Yes | Session signing secret (**min 32 chars**) |
+| `APP_ENCRYPTION_KEY` | Yes | AES-256-GCM key for secrets at rest (**min 32 chars**) |
+| `CRON_SECRET` | Yes | Protects `/api/cron/run` (**min 32 chars**, enforced) |
+| `APP_URL` | Compose default `http://localhost:3000` | Public base URL (used in emails and public pages) |
+| `DATA_STORAGE_PATH` | Compose default `/app/.storage/files` | File storage root |
+| `TRUSTED_PROXY_COUNT` | Compose default `0` | Proxy hops for client-IP resolution |
+| `TZ` | Compose default `Australia/Brisbane` | The dojo's IANA time zone — see the note below |
 
-> **Change the three `change-me` secrets before exposing the app publicly.**
-> The container refuses to start if `CRON_SECRET` is shorter than 32 characters.
+> **Compose refuses to start if `POSTGRES_PASSWORD`, `AUTH_SECRET`,
+> `APP_ENCRYPTION_KEY` or `CRON_SECRET` is unset.** The container also refuses
+> to start if `CRON_SECRET` is shorter than 32 characters. PostgreSQL is not
+> exposed to the host by the production compose files.
 
 ## Time zone
 

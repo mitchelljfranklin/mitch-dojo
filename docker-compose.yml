@@ -1,16 +1,17 @@
 # App + PostgreSQL 17 for production — build from source.
-# All environment values are inline: edit the three change-me secrets and
-# `docker compose up -d --build` (no .env file needed).
+# Required secrets and Postgres credentials come from the environment (or a
+# local .env file); generate each with `openssl rand -hex 32`. Compose refuses
+# to start when any required value is missing. Postgres is not published to
+# the host — only the app container reaches it on the internal network.
 services:
   db:
     image: postgres:17-alpine
     restart: unless-stopped
     environment:
       POSTGRES_USER: mitch
-      POSTGRES_PASSWORD: mitch
+      # Must be URL-safe/hex: it is interpolated unencoded into DATABASE_URL.
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env or the environment}"
       POSTGRES_DB: mitch_dojo
-    ports:
-      - "5432:5432"
     volumes:
       - db_data:/var/lib/postgresql/data
     healthcheck:
@@ -34,13 +35,13 @@ services:
     environment:
       NODE_ENV: production
       DATABASE_PROVIDER: postgres
-      DATABASE_URL: "postgresql://mitch:mitch@db:5432/mitch_dojo?schema=public"
-      # CHANGE THESE THREE before exposing the app publicly — each must be
-      # 32+ characters (generate with: openssl rand -hex 32). The container
-      # refuses to start if CRON_SECRET is shorter than 32.
-      AUTH_SECRET: "change-me-AUTH-SECRET-generate-with-openssl-rand-hex-32"
-      APP_ENCRYPTION_KEY: "change-me-ENCRYPTION-KEY-generate-with-openssl-rand-hex-32"
-      CRON_SECRET: "change-me-CRON-SECRET-generate-with-openssl-rand-hex-32"
+      # POSTGRES_PASSWORD is interpolated unencoded here — use URL-safe/hex.
+      DATABASE_URL: "postgresql://mitch:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env or the environment}@db:5432/mitch_dojo?schema=public"
+      # Each secret must be set in the environment or .env and be 32+
+      # characters (generate with: openssl rand -hex 32).
+      AUTH_SECRET: "${AUTH_SECRET:?Set AUTH_SECRET in .env or the environment}"
+      APP_ENCRYPTION_KEY: "${APP_ENCRYPTION_KEY:?Set APP_ENCRYPTION_KEY in .env or the environment}"
+      CRON_SECRET: "${CRON_SECRET:?Set CRON_SECRET in .env or the environment}"
       APP_URL: http://localhost:3000
       DATA_STORAGE_PATH: /app/.storage/files
       TRUSTED_PROXY_COUNT: 0

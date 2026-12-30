@@ -49,8 +49,9 @@ No build tools required — just Docker. Use the pre-built image from
 
 ```bash
 curl -O https://raw.githubusercontent.com/mitchelljfranklin/mitch-dojo/master/docker-compose.pull.yml
-# Edit docker-compose.pull.yml — change the three change-me secrets
-# (openssl rand -hex 32 for each)
+# Create a local .env with required values (openssl rand -hex 32 for each):
+# POSTGRES_PASSWORD, AUTH_SECRET, APP_ENCRYPTION_KEY, CRON_SECRET
+# (Compose refuses to start when any required value is missing.)
 
 docker compose -f docker-compose.pull.yml up -d
 # Open http://localhost:3000 — first visit walks you through admin setup
@@ -61,20 +62,29 @@ docker compose -f docker-compose.pull.yml up -d
 ```bash
 git clone https://github.com/mitchelljfranklin/mitch-dojo.git
 cd mitch-dojo
-# Edit docker-compose.yml — change the three change-me secrets.
-# The container refuses to start if CRON_SECRET is shorter than 32 characters.
+# Create a local .env with required values (openssl rand -hex 32 for each):
+# POSTGRES_PASSWORD, AUTH_SECRET, APP_ENCRYPTION_KEY, CRON_SECRET
+# (Compose refuses to start when any required value is missing; the container
+# also refuses CRON_SECRET shorter than 32 characters.)
 
 docker compose up -d --build
 # Open http://localhost:3000 — first visit walks you through admin setup
 ```
 
-> All environment values live inline in the compose files — no `.env` file
-> needed. The Compose stack defaults to database credentials `mitch`/`mitch`
-> and DB `mitch_dojo`; edit those values in the compose file directly.
+> Production compose files have no default secrets or database password:
+> supply `POSTGRES_PASSWORD`, `AUTH_SECRET`, `APP_ENCRYPTION_KEY` and
+> `CRON_SECRET` via a local `.env` or the shell environment. `POSTGRES_PASSWORD`
+> must be URL-safe/hex because it is interpolated unencoded into `DATABASE_URL`.
+> PostgreSQL is not published to the host by these files — only the app
+> container reaches it. Upgrading an existing checkout? Create `.env` first and
+> reuse your existing `APP_ENCRYPTION_KEY` (and DB password) — see the
+> [Docker Compose upgrade notes](docs/deployment/docker.md#upgrading-from-inline-compose-values).
 
 ### Lite mode (single container, embedded database)
 
-No external database required — an embedded PostgreSQL 18 (PGlite) lives in a volume:
+No external database required — an embedded PostgreSQL 18 (PGlite) lives in a volume.
+Create a local `.env` with `AUTH_SECRET`, `APP_ENCRYPTION_KEY` and `CRON_SECRET`
+(each `openssl rand -hex 32`); Compose refuses to start if any is missing:
 
 ```bash
 docker compose -f docker-compose.lite.yml up -d --build
@@ -318,7 +328,7 @@ server {
 Jobs run inside the app by default — every five minutes, no external scheduler needed. Check **Admin → Scheduling** for the last run time; disable the built-in scheduler there if you'd rather trigger externally:
 
 ```bash
-curl -H "x-cron-secret: <your CRON_SECRET from the compose file>" http://localhost:3000/api/cron/run
+curl -H "x-cron-secret: <your CRON_SECRET>" http://localhost:3000/api/cron/run
 ```
 
 Triggers: class/payment/birthday/trial follow-up/agreement reminders, queued email campaigns, membership-hold auto-resume, recurring invoice generation, session generation, audit log pruning, email log pruning, password-reset and portal-token pruning, and the orphaned file sweep.

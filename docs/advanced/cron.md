@@ -36,7 +36,7 @@ Each reminder job also caps how many emails it sends **per tick** (50), so a lar
 ## External trigger details
 
 ```bash
-curl -H "x-cron-secret: <your CRON_SECRET from the compose file>" https://your-dojo.example.com/api/cron/run
+curl -H "x-cron-secret: <your CRON_SECRET>" https://your-dojo.example.com/api/cron/run
 ```
 
 - The secret is **required in production** (the app refuses to boot without it) and compared in constant time.

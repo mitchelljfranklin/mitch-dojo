@@ -12,20 +12,27 @@ Get Mitch‑Dojo running in minutes with Docker Compose.
 
 ### Postgres mode (recommended)
 
-All environment values live inline in the compose files — no `.env` needed.
+The production compose stacks require `POSTGRES_PASSWORD`, `AUTH_SECRET`,
+`APP_ENCRYPTION_KEY` and `CRON_SECRET` from a local `.env` (or shell
+environment); Compose refuses to start if any is missing. Generate each with
+`openssl rand -hex 32`. Keep `POSTGRES_PASSWORD` URL-safe/hex — it is
+interpolated unencoded into `DATABASE_URL`. Upgrading an existing checkout?
+Create `.env` first and reuse your existing `APP_ENCRYPTION_KEY` and database
+password; see the [Docker Compose upgrade notes](./deployment/docker#upgrading-from-inline-compose-values).
 
 ```bash
 git clone https://github.com/mitchelljfranklin/mitch-dojo.git
 cd mitch-dojo
-```
-
-Edit `docker-compose.yml` and change the three `change-me` secrets (each 32+
-characters — generate with `openssl rand -hex 32`), then start the stack:
-
-```bash
+cat > .env <<EOF
+POSTGRES_PASSWORD=$(openssl rand -hex 32)
+AUTH_SECRET=$(openssl rand -hex 32)
+APP_ENCRYPTION_KEY=$(openssl rand -hex 32)
+CRON_SECRET=$(openssl rand -hex 32)
+EOF
 docker compose up -d --build
 ```
 
+Postgres stays on the internal Compose network and is not published to the host.
 The container applies migrations, seeds the default settings and system roles, and starts serving.
 
 ### Pre-built image (no build tools needed)
@@ -34,7 +41,8 @@ The container applies migrations, seeds the default settings and system roles, a
 curl -O https://raw.githubusercontent.com/mitchelljfranklin/mitch-dojo/master/docker-compose.pull.yml
 ```
 
-Edit `docker-compose.pull.yml` and change the three `change-me` secrets, then:
+Create a `.env` with the same four required values (`POSTGRES_PASSWORD`,
+`AUTH_SECRET`, `APP_ENCRYPTION_KEY`, `CRON_SECRET`; see the snippet above), then:
 
 ```bash
 docker compose -f docker-compose.pull.yml up -d
@@ -43,7 +51,8 @@ docker compose -f docker-compose.pull.yml up -d
 ### Lite mode (single container, embedded database)
 
 No external database required — data lives in a volume-mounted embedded
-PostgreSQL (PGlite):
+PostgreSQL (PGlite). Create a `.env` with `AUTH_SECRET`, `APP_ENCRYPTION_KEY`
+and `CRON_SECRET` (each `openssl rand -hex 32`), then:
 
 ```bash
 docker compose -f docker-compose.lite.yml up -d --build
@@ -104,6 +113,7 @@ Open `http://localhost:3000`.
 | Variable | Required | Description |
 |----------|----------|-------------|
 | `DATABASE_PROVIDER` | Yes | `postgres` (server) or `pglite` (embedded) |
+| `POSTGRES_PASSWORD` | Postgres compose | Postgres password for user `mitch` (hex recommended) |
 | `DATABASE_URL` | Postgres mode | PostgreSQL connection string |
 | `DATABASE_DIR` | Lite mode | Path for the embedded data directory (must be a mounted volume) |
 | `AUTH_SECRET` | Yes | Auth.js JWT signing secret (min 32 chars) |

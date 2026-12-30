@@ -4,13 +4,22 @@ A **single container** with an embedded PostgreSQL (PGlite) — no external data
 
 ## Start
 
+Create a `.env` (or export the variables) with `AUTH_SECRET`,
+`APP_ENCRYPTION_KEY` and `CRON_SECRET`, each generated with
+`openssl rand -hex 32`; Compose refuses to start when any is missing:
+
 ```bash
+cat > .env <<EOF
+AUTH_SECRET=$(openssl rand -hex 32)
+APP_ENCRYPTION_KEY=$(openssl rand -hex 32)
+CRON_SECRET=$(openssl rand -hex 32)
+EOF
 docker compose -f docker-compose.lite.yml up -d --build
 # … or the pre-built image (no build tools needed):
 docker compose -f docker-compose.lite-pull.yml up -d
 ```
 
-One container, embedded database, data in the `pglite_data` volume (which **must** remain a mounted volume — it's your entire database). All environment values are inline in the compose file — edit the three `change-me` secrets before exposing the app publicly.
+One container, embedded database, data in the `pglite_data` volume (which **must** remain a mounted volume — it's your entire database).
 
 ## Startup sequence
 
@@ -31,6 +40,13 @@ Updates are safe — stop, pull/rebuild, start:
 docker compose -f docker-compose.lite.yml pull   # or git pull
 docker compose -f docker-compose.lite.yml up -d --build
 ```
+
+Existing checkouts from before the required-secret change must create a `.env`
+(or export values) with `AUTH_SECRET`, `APP_ENCRYPTION_KEY` and `CRON_SECRET`
+before starting; Compose refuses to start when any is missing. **Reuse your
+existing `APP_ENCRYPTION_KEY`** from the old compose file — changing it makes
+previously stored SMTP, OAuth2 and cloud-storage secrets undecryptable until
+they are re-entered.
 
 If an update fails midway, restore the newest pre-migration snapshot:
 
