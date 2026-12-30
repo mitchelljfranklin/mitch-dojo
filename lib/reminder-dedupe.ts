@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { isStaleReminderClaim } from "@/lib/email/reminder-claim-state";
 
 // Shared dedupe semantics for reminder emails keyed by NotificationLog
 // assessmentId. A SENT row always suppresses further sends. A FAILED row does
@@ -21,6 +22,7 @@ export type ReminderDedupeMode = "manual" | "cron";
 
 export async function loadReminderDedupeStates(
   dedupKeys: readonly string[],
+  now: Date = new Date(),
 ): Promise<Map<string, ReminderDedupeState>> {
   const states = new Map<string, ReminderDedupeState>();
   const keys = [...new Set(dedupKeys)];
@@ -28,10 +30,11 @@ export async function loadReminderDedupeStates(
 
   const rows = await prisma.notificationLog.findMany({
     where: { assessmentId: { in: keys } },
-    select: { assessmentId: true, status: true },
+    select: { assessmentId: true, status: true, sentAt: true },
   });
   for (const row of rows) {
     if (!row.assessmentId) continue;
+    if (isStaleReminderClaim(row.status, row.sentAt, now)) continue;
     const state = states.get(row.assessmentId) ?? {
       sent: false,
       attempts: 0,

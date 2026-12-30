@@ -7,6 +7,8 @@ const hasTestDatabase = Boolean(process.env.TEST_DATABASE_URL);
 const suffix = Date.now().toString(36);
 
 let studentId = "";
+let staffUserId = "";
+let roleId = "";
 const keyPrefix = `claim-test:${suffix}:`;
 
 async function updateLatestLog(key: string, status: "FAILED" | "SENT") {
@@ -32,6 +34,21 @@ beforeAll(async () => {
     select: { id: true },
   });
   studentId = student.id;
+  const role = await prisma.role.create({
+    data: { name: `Claim Role ${suffix}`, permissions: [] },
+    select: { id: true },
+  });
+  roleId = role.id;
+  const staff = await prisma.user.create({
+    data: {
+      name: "Claim Staff",
+      email: `claim-staff-${suffix}@example.test`,
+      passwordHash: "",
+      roleId,
+    },
+    select: { id: true },
+  });
+  staffUserId = staff.id;
 });
 
 afterAll(async () => {
@@ -41,6 +58,12 @@ afterAll(async () => {
   });
   await prisma.student
     .deleteMany({ where: { id: studentId } })
+    .catch(() => undefined);
+  await prisma.user
+    .deleteMany({ where: { id: staffUserId } })
+    .catch(() => undefined);
+  await prisma.role
+    .deleteMany({ where: { id: roleId } })
     .catch(() => undefined);
   await prisma.$disconnect();
 });
@@ -69,6 +92,63 @@ describe.skipIf(!hasTestDatabase)("claimReminderSend", () => {
     await updateLatestLog(dedupKey, "SENT");
     const afterSent = await claimReminderSend(input);
     expect(afterSent.outcome).toBe("already_sent");
+  });
+
+  it("reclaims a stale SENDING claim without consuming the cron retry budget", async () => {
+    const staleKey = `${keyPrefix}stale`;
+    const now = new Date();
+    const stale = await prisma.notificationLog.create({
+      data: {
+        assessmentId: staleKey,
+        type: "PAYMENTREMINDER",
+        sentTo: `old-${suffix}@example.test`,
+        subject: "Old subject",
+        sentById: staffUserId,
+        status: "SENDING",
+        sentAt: new Date(now.getTime() - 10 * 60_000),
+      },
+    });
+    const staleClaim = await claimReminderSend({
+      dedupKey: staleKey,
+      resourceKind: "student",
+      resourceId: studentId,
+      emailType: "PAYMENTREMINDER",
+      recipient: `claim-${suffix}@example.test`,
+      mode: "cron",
+      maxAttempts: 1,
+      now,
+    });
+    expect(staleClaim).toEqual({ outcome: "claimed", logId: stale.id });
+    const reclaimed = await prisma.notificationLog.findUnique({
+      where: { id: stale.id },
+    });
+    expect(reclaimed?.status).toBe("SENDING");
+    expect(reclaimed?.sentAt.getTime()).toBe(now.getTime());
+    expect(reclaimed?.sentTo).toBe(`claim-${suffix}@example.test`);
+    expect(reclaimed?.subject).toBeNull();
+    expect(reclaimed?.sentById).toBeNull();
+
+    const freshKey = `${keyPrefix}fresh`;
+    await prisma.notificationLog.create({
+      data: {
+        assessmentId: freshKey,
+        type: "PAYMENTREMINDER",
+        sentTo: `fresh-${suffix}@example.test`,
+        status: "SENDING",
+        sentAt: new Date(now.getTime() - 10_000),
+      },
+    });
+    const freshClaim = await claimReminderSend({
+      dedupKey: freshKey,
+      resourceKind: "student",
+      resourceId: studentId,
+      emailType: "PAYMENTREMINDER",
+      recipient: `claim-${suffix}@example.test`,
+      mode: "cron",
+      maxAttempts: 1,
+      now,
+    });
+    expect(freshClaim.outcome).toBe("in_flight");
   });
 
   it("bounds cron attempts and reuses a failed row for manual retries", async () => {

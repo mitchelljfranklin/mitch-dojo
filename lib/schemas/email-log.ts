@@ -3,6 +3,8 @@
 // importing the db module from a client component pulls Prisma into the
 // browser bundle.
 
+import { isStaleReminderClaim } from "@/lib/email/reminder-claim-state";
+
 export const EMAIL_LOG_STATUSES = ["SENT", "FAILED"] as const;
 export type EmailLogStatus = (typeof EMAIL_LOG_STATUSES)[number];
 
@@ -34,6 +36,25 @@ export const RETRYABLE_EMAIL_LOG_TYPES = new Set<string>([
 ]);
 
 export type EmailLogNonRetryableReason = "reset" | "booking" | "unsupported";
+
+export function isRetryableEmailLogStatus(
+  log: { status: string; sentAt: Date | string },
+  now: Date = new Date(),
+): boolean {
+  return (
+    log.status === "FAILED" || isStaleReminderClaim(log.status, log.sentAt, now)
+  );
+}
+
+export function isRetryableEmailLogEntry(
+  log: Pick<EmailLogEntry, "type" | "status" | "sentAt">,
+  now: Date = new Date(),
+): boolean {
+  return (
+    isRetryableEmailLogStatus(log, now) &&
+    RETRYABLE_EMAIL_LOG_TYPES.has(log.type)
+  );
+}
 
 export function emailLogNonRetryableReason(
   type: string,

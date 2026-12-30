@@ -19,11 +19,11 @@ import { formatDateUtc } from "@/lib/utils";
 import { getTranslations } from "next-intl/server";
 
 // Reminder jobs for the scheduler. Each job is idempotent via NotificationLog
-// dedup keys stored in the assessmentId column: once a key has a log row it is
-// treated as handled - "once per period", safe across scheduler restarts
-// (agreement reminders use the shared bounded-retry helper in
-// lib/reminder-dedupe so transient failures retry up to 3 attempts). Failed
-// sends stay visible in the audit/email log for manual follow-up.
+// dedup keys stored in the assessmentId column: claimReminderSend decides
+// whether a key may send (SENT suppresses forever, fresh SENDING is in flight,
+// stale SENDING claims are reclaimed, FAILED retries respect the per-job
+// attempt budget) so crashed workers never suppress a reminder. Failed sends
+// stay visible in the email log for manual retry.
 
 // Cap the number of sends (attempts) each reminder job performs per tick so a
 // large dojo can't outrun the 5-minute scheduler interval. Unhandled
@@ -69,17 +69,6 @@ function addDays(date: Date, days: number): Date {
   const next = new Date(date);
   next.setUTCDate(next.getUTCDate() + days);
   return next;
-}
-
-// True when the key has never been attempted (no log row). Keys are
-// namespaced per reminder variant, so the type column (which always reflects
-// the email template) is not part of the lookup.
-async function notYetSent(dedupKey: string): Promise<boolean> {
-  const existing = await prisma.notificationLog.findFirst({
-    where: { assessmentId: dedupKey },
-    select: { id: true },
-  });
-  return existing === null;
 }
 
 // Student email, falling back to the guardian; null when neither exists.
@@ -159,7 +148,6 @@ export async function sendClassReminders(
     for (const student of students) {
       if (handled >= MAX_REMINDER_SENDS_PER_TICK) break;
       const dedupKey = `class-reminder:${session.id}:${student.id}`;
-      if (!(await notYetSent(dedupKey))) continue;
       if (student.emailOptOut) continue;
 
       const recipient = resolveRecipient(student);
@@ -235,7 +223,6 @@ export async function sendPaymentReminders(
 
     const variant = overdue ? "payment-overdue" : "payment-due";
     const dedupKey = `${variant}:${invoice.id}`;
-    if (!(await notYetSent(dedupKey))) continue;
 
     const recipient = resolveRecipient(invoice.student);
     if (!recipient) continue;
@@ -310,7 +297,6 @@ export async function sendBirthdayEmails(
     if (student.emailOptOut) continue;
 
     const dedupKey = `birthday:${student.id}:${year}`;
-    if (!(await notYetSent(dedupKey))) continue;
 
     const recipient = resolveRecipient(student);
     if (!recipient) continue;
@@ -384,7 +370,6 @@ export async function sendTrialFollowUps(
   for (const trial of trials) {
     if (handled >= MAX_REMINDER_SENDS_PER_TICK) break;
     const dedupKey = `trial-followup:${trial.id}`;
-    if (!(await notYetSent(dedupKey))) continue;
     if (trial.emailOptOut) continue;
 
     const recipient = resolveRecipient(trial);
@@ -483,13 +468,14 @@ export async function sendAgreementReminders(): Promise<number> {
   }
   if (candidates.length === 0) return 0;
 
+  const claimNow = new Date();
   const dedupeStates = await loadReminderDedupeStates(
     candidates.map((candidate) => candidate.dedupKey),
+    claimNow,
   );
 
   let sent = 0;
   let handled = 0;
-  const claimNow = new Date();
   for (const candidate of candidates) {
     if (handled >= MAX_REMINDER_SENDS_PER_TICK) break;
     if (!shouldAttemptReminder(dedupeStates.get(candidate.dedupKey), "cron")) {
@@ -568,7 +554,6 @@ export async function sendVerificationReminders(
     for (const recipient of recipients) {
       if (handled >= MAX_REMINDER_SENDS_PER_TICK) break;
       const dedupKey = `verification-reminder:${record.id}:${expiry}:${weekBucket}:${recipient}`;
-      if (!(await notYetSent(dedupKey))) continue;
 
       const claim = await claimReminderSend({
         dedupKey,

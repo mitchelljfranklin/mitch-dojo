@@ -2,11 +2,13 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { prisma } from "@/lib/prisma";
 import {
+  claimEmailLogRetry,
   getEmailLogById,
   getEmailLogStatusCounts,
   getEmailLogSummary,
   getFailedEmailCount,
   listEmailLogs,
+  releaseEmailLogRetry,
 } from "@/lib/db/email-log";
 
 // Integration suite: requires TEST_DATABASE_URL (see vitest.setup.ts).
@@ -182,6 +184,51 @@ describe.skipIf(!hasTestDatabase)("failed email count", () => {
     const count = await getFailedEmailCount();
     // bob (1.5h ago, FAILED) counts; carol (48h ago, FAILED) does not.
     expect(count).toBeGreaterThanOrEqual(1);
+  });
+
+  it("atomically claims failed and stale rows exactly once", async () => {
+    const failed = await track(
+      seedLog({
+        type: "BIRTHDAY",
+        sentTo: `claim-${suffix}@example.com`,
+        status: "FAILED",
+      }),
+    );
+    const claims = await Promise.all([
+      claimEmailLogRetry({ id: failed.id }),
+      claimEmailLogRetry({ id: failed.id }),
+    ]);
+    expect(claims.filter(Boolean)).toHaveLength(1);
+
+    const fresh = await track(
+      seedLog({
+        type: "BIRTHDAY",
+        sentTo: `fresh-claim-${suffix}@example.com`,
+        status: "SENDING",
+        sentAt: new Date(),
+      }),
+    );
+    expect(await claimEmailLogRetry({ id: fresh.id })).toBe(false);
+
+    const stale = await track(
+      seedLog({
+        type: "BIRTHDAY",
+        sentTo: `stale-claim-${suffix}@example.com`,
+        status: "SENDING",
+        sentAt: new Date(Date.now() - 10 * 60_000),
+      }),
+    );
+    expect(await claimEmailLogRetry({ id: stale.id })).toBe(true);
+    await releaseEmailLogRetry(stale.id, "missing record");
+    const released = await prisma.notificationLog.findUnique({
+      where: { id: stale.id },
+    });
+    expect(released?.status).toBe("FAILED");
+    expect(released?.errorMessage).toBe("missing record");
+
+    await prisma.notificationLog.deleteMany({
+      where: { id: { in: [failed.id, fresh.id, stale.id] } },
+    });
   });
 
   it("builds the summary strip and status tab counts", async () => {

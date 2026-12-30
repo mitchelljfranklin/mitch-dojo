@@ -3256,7 +3256,8 @@
         "from": "From",
         "to": "To",
         "filter": "Filter",
-        "clear": "Clear"
+        "clear": "Clear",
+        "sending": "Sending"
       },
       "empty": "No emails match these filters.",
       "columns": {
@@ -3272,7 +3273,8 @@
       "page": "Page {page} of {totalPages} · {total, plural, one {# email} other {# emails}}",
       "detail": {
         "sendFailed": "Send failed",
-        "accepted": "Accepted by SMTP server"
+        "accepted": "Accepted by SMTP server",
+        "sending": "Sending in progress"
       },
       "retry": "Retry",
       "retrying": "Retrying…",

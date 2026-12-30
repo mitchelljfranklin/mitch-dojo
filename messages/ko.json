@@ -3256,7 +3256,8 @@
         "from": "에서",
         "to": "에게",
         "filter": "필터",
-        "clear": "분명한"
+        "clear": "분명한",
+        "sending": "전송 중"
       },
       "empty": "이 필터와 일치하는 이메일이 없습니다.",
       "columns": {
@@ -3272,7 +3273,8 @@
       "page": "페이지 {page} ~의 {totalPages} · {total, plural, one {# 이메일} other {# 이메일}}",
       "detail": {
         "sendFailed": "보내기 실패",
-        "accepted": "SMTP 서버에서 승인됨"
+        "accepted": "SMTP 서버에서 승인됨",
+        "sending": "전송 중"
       },
       "retry": "다시 해 보다",
       "retrying": "재시도 중…",

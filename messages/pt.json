@@ -3256,7 +3256,8 @@
         "from": "De",
         "to": "Para",
         "filter": "Filtro",
-        "clear": "Claro"
+        "clear": "Claro",
+        "sending": "Enviando"
       },
       "empty": "Nenhum e-mail corresponde a esses filtros.",
       "columns": {
@@ -3272,7 +3273,8 @@
       "page": "Página {page} de {totalPages} · {total, plural, one {# e-mail} other {# e-mails}}",
       "detail": {
         "sendFailed": "Falha no envio",
-        "accepted": "Aceito pelo servidor SMTP"
+        "accepted": "Aceito pelo servidor SMTP",
+        "sending": "Envio em andamento"
       },
       "retry": "Tentar novamente",
       "retrying": "Tentando novamente…",

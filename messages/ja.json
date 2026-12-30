@@ -3256,7 +3256,8 @@
         "from": "から",
         "to": "に",
         "filter": "フィルター",
-        "clear": "クリア"
+        "clear": "クリア",
+        "sending": "送信中"
       },
       "empty": "これらのフィルターに一致するメールはありません。",
       "columns": {
@@ -3272,7 +3273,8 @@
       "page": "ページ {page} の {totalPages} · {total, plural, one {# 電子メール} other {# 電子メール}}",
       "detail": {
         "sendFailed": "送信に失敗しました",
-        "accepted": "SMTPサーバーによって受け入れられました"
+        "accepted": "SMTPサーバーによって受け入れられました",
+        "sending": "送信中"
       },
       "retry": "リトライ",
       "retrying": "再試行中…",

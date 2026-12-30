@@ -31,7 +31,7 @@ Every send writes a log row whose key enforces **once-per-period** semantics: a 
 
 **Admin → Email log** opens with a summary strip (failed in the last 24 hours, failed total, sent total) and **All / Sent / Failed** tabs with counts, alongside type, recipient and date filters. Each row can be expanded to show the recipient, type, sent by, sent at, subject, dedup key and full error; the dashboard shows a chip when recent sends failed.
 
-- **Retry** — re-send a failed email with one click. Tokens are regenerated from current data, so a retried class reminder reflects the session's latest time. Types that cannot be rebuilt (reset links, booking confirmations, campaigns, invites) show an explicit **Not retryable here** reason instead.
+- **Retry** — re-send a failed email (or one whose sending claim was abandoned for over two minutes) with one click. Tokens are regenerated from current data, so a retried class reminder reflects the session's latest time. Fresh in-flight sends show as **Sending**; types that cannot be rebuilt (reset links, booking confirmations, campaigns, invites, agreement and verification reminders) show an explicit **Not retryable here** reason instead.
 - **Retention** — log rows are pruned by the scheduler (default 14 days; see [Email Log](../configuration/email-log)).
 
 ## Permissions

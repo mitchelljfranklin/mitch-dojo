@@ -3256,7 +3256,8 @@
         "from": "Depuis",
         "to": "À",
         "filter": "Filtre",
-        "clear": "Clair"
+        "clear": "Clair",
+        "sending": "Envoi en cours"
       },
       "empty": "Aucun e-mail ne correspond à ces filtres.",
       "columns": {
@@ -3272,7 +3273,8 @@
       "page": "Page {page} de {totalPages} · {total, plural, one {# e-mail} other {# e-mails}}",
       "detail": {
         "sendFailed": "Échec de l'envoi",
-        "accepted": "Accepté par le serveur SMTP"
+        "accepted": "Accepté par le serveur SMTP",
+        "sending": "Envoi en cours"
       },
       "retry": "Réessayer",
       "retrying": "Nouvelle tentative…",

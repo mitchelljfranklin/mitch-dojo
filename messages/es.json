@@ -3256,7 +3256,8 @@
         "from": "Desde",
         "to": "Hasta",
         "filter": "Filtrar",
-        "clear": "Limpiar"
+        "clear": "Limpiar",
+        "sending": "Enviando"
       },
       "empty": "Ningún correo coincide con estos filtros.",
       "columns": {
@@ -3272,7 +3273,8 @@
       "page": "Página {page} de {totalPages} · {total, plural, one {# correo} other {# correos}}",
       "detail": {
         "sendFailed": "Envío fallido",
-        "accepted": "Aceptado por el servidor SMTP"
+        "accepted": "Aceptado por el servidor SMTP",
+        "sending": "Envío en curso"
       },
       "retry": "Reintentar",
       "retrying": "Reintentando…",

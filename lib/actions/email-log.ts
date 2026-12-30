@@ -3,7 +3,15 @@
 import { requirePermission } from "@/lib/auth";
 import { PERMISSIONS } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
-import { getEmailLogById } from "@/lib/db/email-log";
+import {
+  claimEmailLogRetry,
+  getEmailLogById,
+  releaseEmailLogRetry,
+} from "@/lib/db/email-log";
+import {
+  emailLogNonRetryableReason,
+  isRetryableEmailLogStatus,
+} from "@/lib/schemas/email-log";
 import { logAudit, AUDIT_ACTIONS } from "@/lib/db/audit";
 import { sendEmail, sendTestEmail } from "@/lib/email/mailer";
 import { createHouseholdPortalLink, createPortalLink } from "@/lib/db/portal";
@@ -53,23 +61,91 @@ export async function retryEmailSendAction(
   if (!log) {
     return { error: translate("missingLog") };
   }
-  if (log.status !== "FAILED") {
+  if (!isRetryableEmailLogStatus(log)) {
     return { error: translate("onlyFailed") };
   }
-  if (log.type === "RESET") {
+  const nonRetryableReason = emailLogNonRetryableReason(log.type);
+  if (nonRetryableReason === "reset") {
     return {
       error: translate("reset"),
     };
   }
-  if (log.type === "BOOKING") {
+  if (nonRetryableReason === "booking") {
     return {
       error: translate("booking"),
     };
   }
+  if (nonRetryableReason) {
+    return { error: translate("missingRecord") };
+  }
 
   // SMTP test emails bypass templates entirely and reuse the log row.
   if (log.type === "TEST") {
-    const result = await sendTestEmail(log.sentTo, user.id, logId);
+    if (!(await claimEmailLogRetry({ id: logId, sentById: user.id }))) {
+      return { error: translate("onlyFailed") };
+    }
+    let testResult: Awaited<ReturnType<typeof sendTestEmail>>;
+    try {
+      testResult = await sendTestEmail(log.sentTo, user.id, logId);
+      if (!testResult.ok) {
+        await releaseEmailLogRetry(
+          logId,
+          testResult.message || translate("retryFailed"),
+        );
+      }
+      await logAudit(
+        user.id,
+        AUDIT_ACTIONS.RETRY_EMAIL_SEND,
+        "NotificationLog",
+        logId,
+        { emailed: testResult.ok },
+      );
+    } catch (error: unknown) {
+      await releaseEmailLogRetry(logId, translate("retryFailed"));
+      throw error;
+    }
+    return testResult.ok
+      ? { ok: true, message: translate("testSent") }
+      : { error: translate("retryFailed") };
+  }
+
+  if (!(await claimEmailLogRetry({ id: logId, sentById: user.id }))) {
+    return { error: translate("onlyFailed") };
+  }
+
+  let result: Awaited<ReturnType<typeof sendEmail>>;
+  try {
+    const { name: appName, defaultLocale } = await getOrganizationSettings();
+    const translateEmail = await getTranslations({
+      locale: defaultLocale,
+      namespace: "Email",
+    });
+    const payload = await regenerateEmail(
+      log.type,
+      log.dedupKey,
+      log.sentTo,
+      appName,
+      defaultLocale,
+      translateEmail("at"),
+    );
+    if (!payload) {
+      await releaseEmailLogRetry(logId, translate("missingRecord"));
+      return {
+        error: translate("missingRecord"),
+      };
+    }
+
+    result = await sendEmail(
+      payload.recipient,
+      payload.templateType,
+      payload.tokens,
+      {
+        assessmentId: log.dedupKey ?? undefined,
+        sentById: user.id,
+        updateLogId: logId,
+      },
+    );
+
     await logAudit(
       user.id,
       AUDIT_ACTIONS.RETRY_EMAIL_SEND,
@@ -77,48 +153,10 @@ export async function retryEmailSendAction(
       logId,
       { emailed: result.ok },
     );
-    return result.ok
-      ? { ok: true, message: translate("testSent") }
-      : { error: translate("retryFailed") };
+  } catch (error: unknown) {
+    await releaseEmailLogRetry(logId, translate("retryFailed"));
+    throw error;
   }
-
-  const { name: appName, defaultLocale } = await getOrganizationSettings();
-  const translateEmail = await getTranslations({
-    locale: defaultLocale,
-    namespace: "Email",
-  });
-  const payload = await regenerateEmail(
-    log.type,
-    log.dedupKey,
-    log.sentTo,
-    appName,
-    defaultLocale,
-    translateEmail("at"),
-  );
-  if (!payload) {
-    return {
-      error: translate("missingRecord"),
-    };
-  }
-
-  const result = await sendEmail(
-    payload.recipient,
-    payload.templateType,
-    payload.tokens,
-    {
-      assessmentId: log.dedupKey ?? undefined,
-      sentById: user.id,
-      updateLogId: logId,
-    },
-  );
-
-  await logAudit(
-    user.id,
-    AUDIT_ACTIONS.RETRY_EMAIL_SEND,
-    "NotificationLog",
-    logId,
-    { emailed: result.ok },
-  );
 
   return result.ok
     ? { ok: true, message: translate("retried") }

@@ -3256,7 +3256,8 @@
         "from": "Da",
         "to": "A",
         "filter": "Filtro",
-        "clear": "Chiaro"
+        "clear": "Chiaro",
+        "sending": "Invio in corso"
       },
       "empty": "Nessuna email corrisponde a questi filtri.",
       "columns": {
@@ -3272,7 +3273,8 @@
       "page": "Pagina {page} Di {totalPages} · {total, plural, one {# e-mail} other {# e-mail}}",
       "detail": {
         "sendFailed": "Invio non riuscito",
-        "accepted": "Accettato dal server SMTP"
+        "accepted": "Accettato dal server SMTP",
+        "sending": "Invio in corso"
       },
       "retry": "Riprova",
       "retrying": "Nuovo tentativo…",

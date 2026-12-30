@@ -32,7 +32,8 @@ import { useActionFeedback } from "@/hooks/use-action-feedback";
 import {
   EMAIL_LOG_TYPES,
   emailLogNonRetryableReason,
-  RETRYABLE_EMAIL_LOG_TYPES,
+  isRetryableEmailLogEntry,
+  isRetryableEmailLogStatus,
   type EmailLogEntry,
   type EmailLogType,
 } from "@/lib/schemas/email-log";
@@ -44,7 +45,7 @@ import { cn } from "@/lib/utils";
 // exist in the prospect's free-text notes, so a retry would re-send with
 // blank class details.
 function isRetryable(log: EmailLogEntry): boolean {
-  return log.status === "FAILED" && RETRYABLE_EMAIL_LOG_TYPES.has(log.type);
+  return isRetryableEmailLogEntry(log);
 }
 
 type EmailLogFormProps = {
@@ -317,17 +318,24 @@ function EmailLogRow({
   const typeLabel = EMAIL_LOG_TYPES.includes(log.type as EmailLogType)
     ? translate(`types.${log.type as EmailLogType}`)
     : log.type;
+  const retryableStatus = isRetryableEmailLogStatus(log);
+  const sendingInFlight = log.status === "SENDING" && !retryableStatus;
   const statusLabel =
     log.status === "SENT"
       ? translate("filters.sent")
-      : translate("filters.failed");
-  const nonRetryableReason =
-    log.status === "FAILED" ? emailLogNonRetryableReason(log.type) : null;
+      : sendingInFlight
+        ? translate("filters.sending")
+        : translate("filters.failed");
+  const nonRetryableReason = retryableStatus
+    ? emailLogNonRetryableReason(log.type)
+    : null;
   const detailId = `email-log-detail-${log.id}`;
   const errorText =
-    log.status === "FAILED"
-      ? (log.errorMessage ?? translate("detail.sendFailed"))
-      : translate("detail.accepted");
+    log.status === "SENT"
+      ? translate("detail.accepted")
+      : sendingInFlight
+        ? translate("detail.sending")
+        : (log.errorMessage ?? translate("detail.sendFailed"));
 
   return (
     <>
@@ -386,7 +394,9 @@ function EmailLogRow({
             className={
               log.status === "SENT"
                 ? "bg-success/10 text-success-text"
-                : "bg-destructive/10 text-destructive-text"
+                : sendingInFlight
+                  ? "bg-warning/10 text-warning-text"
+                  : "bg-destructive/10 text-destructive-text"
             }
           >
             {statusLabel}

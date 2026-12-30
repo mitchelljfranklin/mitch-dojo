@@ -17,6 +17,7 @@ Failed sends get a **Retry** action (`settings:manage`). A **Retry policy** call
 - Password-reset emails are **never** retried — reset links are single-use by design; the row explains it is not retryable here.
 - Booking confirmations are **never** retried either — the class details only exist in the booking itself; contact the prospect directly instead.
 - Other non-rebuildable types (campaigns, invites, staff booking alerts) show **Not retryable here** with the reason instead of a Retry button. The callout summarizes this policy so operators know before sending bulk mail that campaigns cannot be retried from the log.
+- A claim left in `SENDING` by an interrupted worker is treated as abandoned after two minutes: the scheduler reclaims it, and for retryable template types (portal links, class/payment reminders, birthdays, trial follow-ups, test emails) the row becomes retryable here too. Fresh in-flight claims show as **Sending** and are left alone to prevent double sends; agreement and verification reminder rows still show **Not retryable here**.
 
 ## Retention
 

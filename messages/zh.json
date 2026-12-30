@@ -3256,7 +3256,8 @@
         "from": "从",
         "to": "到",
         "filter": "筛选",
-        "clear": "清除"
+        "clear": "清除",
+        "sending": "发送中"
       },
       "empty": "没有电子邮件与这些过滤器匹配。",
       "columns": {
@@ -3272,7 +3273,8 @@
       "page": "页 {page} 的 {totalPages} · {total, plural, one {# 电子邮件} other {# 电子邮件}}",
       "detail": {
         "sendFailed": "发送失败",
-        "accepted": "SMTP 服务器接受"
+        "accepted": "SMTP 服务器接受",
+        "sending": "正在发送"
       },
       "retry": "重试",
       "retrying": "正在重试...",

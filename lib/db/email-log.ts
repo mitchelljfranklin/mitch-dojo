@@ -1,6 +1,7 @@
 import { type Prisma } from "../../prisma/generated/prisma/client";
 
 import { prisma } from "@/lib/prisma";
+import { REMINDER_CLAIM_IN_FLIGHT_MS } from "@/lib/email/reminder-claim-state";
 import {
   parseDateParam,
   parsePageParam,
@@ -143,6 +144,44 @@ export async function getEmailLogSummary(
     prisma.notificationLog.count({ where: { status: "SENT" } }),
   ]);
   return { failedLast24h, failedTotal, sentTotal };
+}
+
+// Atomically takes ownership of a retryable log row (FAILED, or a SENDING
+// claim abandoned by a crashed worker) before regenerating tokens or sending.
+// Returns false when another retry/scheduler already owns the row.
+export async function claimEmailLogRetry(input: {
+  id: string;
+  sentById?: string;
+  now?: Date;
+}): Promise<boolean> {
+  const now = input.now ?? new Date();
+  const staleBefore = new Date(now.getTime() - REMINDER_CLAIM_IN_FLIGHT_MS);
+  const result = await prisma.notificationLog.updateMany({
+    where: {
+      id: input.id,
+      OR: [
+        { status: "FAILED" },
+        { status: "SENDING", sentAt: { lte: staleBefore } },
+      ],
+    },
+    data: {
+      status: "SENDING",
+      errorMessage: null,
+      sentAt: now,
+      sentById: input.sentById ?? null,
+    },
+  });
+  return result.count === 1;
+}
+
+export async function releaseEmailLogRetry(
+  id: string,
+  errorMessage: string,
+): Promise<void> {
+  await prisma.notificationLog.updateMany({
+    where: { id, status: "SENDING" },
+    data: { status: "FAILED", errorMessage },
+  });
 }
 
 export type EmailLogStatusCounts = {

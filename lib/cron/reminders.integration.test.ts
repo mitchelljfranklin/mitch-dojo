@@ -500,6 +500,43 @@ describe.skipIf(!hasTestDatabase)("agreement reminders", () => {
       .catch(() => undefined);
   });
 
+  it("reclaims a stale SENDING agreement claim instead of suppressing the reminder", async () => {
+    await updateCommunicationsSettings({ agreementRemindersEnabled: true });
+    await prisma.student.update({
+      where: { id: studentId },
+      data: { email: `agreement-stale-${suffix}@example.com` },
+    });
+    const document = await createDocument({
+      title: `Stale Claim Agreement ${suffix}`,
+      bodyMarkdown: "Please sign.",
+      createdById: null,
+    });
+    const key = `agreement-reminder:${studentId}:${document.id}:0`;
+    const now = new Date();
+    const stale = await prisma.notificationLog.create({
+      data: {
+        assessmentId: key,
+        type: "AGREEMENTREMINDER",
+        sentTo: `agreement-stale-${suffix}@example.com`,
+        status: "SENDING",
+        sentAt: new Date(now.getTime() - 10 * 60_000),
+      },
+    });
+
+    await sendAgreementReminders();
+
+    const logs = await prisma.notificationLog.findMany({
+      where: { assessmentId: key },
+    });
+    expect(logs).toHaveLength(1);
+    expect(logs[0]!.id).toBe(stale.id);
+    expect(logs[0]!.status).toBe("FAILED");
+
+    await prisma.agreementDocument
+      .delete({ where: { id: document.id } })
+      .catch(() => undefined);
+  });
+
   it("skips students who opted out of non-essential emails", async () => {
     await updateCommunicationsSettings({ agreementRemindersEnabled: true });
     await prisma.student.update({

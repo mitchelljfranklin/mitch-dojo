@@ -2,11 +2,9 @@ import { Prisma } from "../../prisma/generated/prisma/client";
 
 import { prisma } from "@/lib/prisma";
 import { CRON_REMINDER_MAX_ATTEMPTS } from "@/lib/reminder-dedupe";
+import { isStaleReminderClaim } from "@/lib/email/reminder-claim-state";
 
-// A fresh SENDING claim older than this is treated as abandoned (crashed
-// worker) and may be retried. Fresh claims block concurrent ticks so a
-// check-then-send race can never send the same reminder twice.
-export const REMINDER_CLAIM_IN_FLIGHT_MS = 2 * 60_000;
+export { REMINDER_CLAIM_IN_FLIGHT_MS } from "@/lib/email/reminder-claim-state";
 
 export type ReminderResourceKind =
   "invoice" | "student" | "classSession" | "trainerVerification";
@@ -69,7 +67,6 @@ export async function claimReminderSend(input: {
   now?: Date;
 }): Promise<ReminderClaimResult> {
   const now = input.now ?? new Date();
-  const staleBefore = new Date(now.getTime() - REMINDER_CLAIM_IN_FLIGHT_MS);
   const maxAttempts =
     input.mode === "cron"
       ? (input.maxAttempts ?? CRON_REMINDER_MAX_ATTEMPTS)
@@ -92,29 +89,40 @@ export async function claimReminderSend(input: {
       if (logs.some((log) => log.status === "SENT")) {
         return { outcome: "already_sent" };
       }
-      const inFlight = logs.some(
-        (log) =>
-          log.status === "SENDING" &&
-          log.sentAt.getTime() > staleBefore.getTime(),
-      );
-      if (inFlight) return { outcome: "in_flight" };
+      if (
+        logs.some(
+          (log) =>
+            log.status === "SENDING" &&
+            !isStaleReminderClaim(log.status, log.sentAt, now),
+        )
+      ) {
+        return { outcome: "in_flight" };
+      }
 
-      const attempts = logs.filter(
-        (log) => log.status === "FAILED" || log.status === "SENDING",
-      ).length;
+      const staleSending = logs.find((log) =>
+        isStaleReminderClaim(log.status, log.sentAt, now),
+      );
+      // Stale SENDING rows are abandoned claims, not completed attempts, so
+      // they do not consume the cron retry budget and can be reclaimed.
+      const attempts = logs.filter((log) => log.status === "FAILED").length;
       if (attempts >= maxAttempts) return { outcome: "max_attempts" };
 
-      if (input.reuseFailedRow) {
-        const failed = logs.find(
-          (log) => log.status === "FAILED" || log.status === "SENDING",
-        );
-        if (failed) {
-          await tx.notificationLog.update({
-            where: { id: failed.id },
-            data: { status: "SENDING", errorMessage: null, sentAt: now },
-          });
-          return { outcome: "claimed", logId: failed.id };
-        }
+      const reusable = input.reuseFailedRow
+        ? (staleSending ?? logs.find((log) => log.status === "FAILED"))
+        : staleSending;
+      if (reusable) {
+        await tx.notificationLog.update({
+          where: { id: reusable.id },
+          data: {
+            status: "SENDING",
+            errorMessage: null,
+            sentAt: now,
+            sentTo: input.recipient,
+            subject: input.subject ?? null,
+            sentById: input.sentById ?? null,
+          },
+        });
+        return { outcome: "claimed", logId: reusable.id };
       }
 
       const created = await tx.notificationLog.create({
