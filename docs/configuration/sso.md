@@ -33,12 +33,13 @@ A provider only appears on the login page when it is enabled **and** fully confi
 |---|---|
 | SSO identity already linked | Signs in as that user |
 | Email matches an existing account | **Links** the identity to that account (passwordless link; local password untouched) |
-| No match | **Auto-provisions** a passwordless account with the configured default role |
+| No match, default role selected | **Auto-provisions** a passwordless account with the configured default role |
+| No match, no default role selected (“No provisioning”) | Sign-in is denied; existing identity/email matches still sign in |
 
 - Provisioned users have **no local password** — they can't use the email/password path or self-reset.
 - The Users manager shows an **SSO** or **Local** badge per user; password reset is only offered for local accounts.
 - Provisioning uses an atomic upsert, so two concurrent first sign-ins can't create duplicate accounts.
-- If the configured default role was deleted, provisioning **falls back to Viewer**; if no valid role exists at all, sign-in is denied.
+- If a configured default role was deleted, provisioning **falls back to Viewer**; if no default role is selected, or no valid fallback role exists, sign-in is denied.
 - Sign-ins are audit-logged (`LOGIN`) like every other authentication.
 
 ## SSO-only mode and break glass

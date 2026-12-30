@@ -2,6 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { prisma } from "@/lib/prisma";
 import { resolveSsoUser } from "@/lib/db/sso";
+import { getSsoSettings, updateSsoSettings } from "@/lib/settings";
 
 // Integration suite: requires TEST_DATABASE_URL (see vitest.setup.ts).
 const hasTestDatabase = Boolean(process.env.TEST_DATABASE_URL);
@@ -24,6 +25,7 @@ async function makeUser(email: string, roleId: string): Promise<string> {
 }
 
 let roleId: string;
+let originalAutoProvisionRoleId = "";
 
 beforeAll(async () => {
   if (!hasTestDatabase) return;
@@ -35,10 +37,14 @@ beforeAll(async () => {
     create: { name: "Viewer", permissions: [] },
   });
   roleId = role.id;
+  originalAutoProvisionRoleId = (await getSsoSettings()).autoProvisionRoleId;
 });
 
 afterAll(async () => {
   if (!hasTestDatabase) return;
+  await updateSsoSettings({
+    autoProvisionRoleId: originalAutoProvisionRoleId,
+  });
   if (emails.length > 0) {
     await prisma.user.deleteMany({ where: { email: { in: emails } } });
   }
@@ -98,5 +104,40 @@ describe.skipIf(!hasTestDatabase)("resolveSsoUser email verification", () => {
 
     expect(result).toBeNull();
     expect(await prisma.user.count({ where: { email } })).toBe(0);
+  });
+
+  it("refuses to auto-provision when no default role is selected", async () => {
+    await updateSsoSettings({ autoProvisionRoleId: "" });
+    const email = `sso-provision-disabled-${suffix}@example.com`;
+
+    const result = await resolveSsoUser({
+      provider: "google",
+      providerId: `p-prov-disabled-${suffix}`,
+      email,
+      name: "Newcomer",
+      emailVerified: true,
+    });
+
+    expect(result).toBeNull();
+    expect(await prisma.user.count({ where: { email } })).toBe(0);
+  });
+
+  it("falls back to Viewer when the configured default role no longer exists", async () => {
+    await updateSsoSettings({
+      autoProvisionRoleId: `missing-role-${suffix}`,
+    });
+    const email = `sso-provision-fallback-${suffix}@example.com`;
+    emails.push(email);
+
+    const result = await resolveSsoUser({
+      provider: "google",
+      providerId: `p-prov-fallback-${suffix}`,
+      email,
+      name: "Newcomer",
+      emailVerified: true,
+    });
+
+    expect(result?.roleId).toBe(roleId);
+    expect(await prisma.user.count({ where: { email } })).toBe(1);
   });
 });

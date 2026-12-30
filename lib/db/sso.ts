@@ -45,16 +45,21 @@ function fallbackName(email: string): string {
 async function resolveProvisionRoleId(
   autoProvisionRoleId: string,
 ): Promise<string | null> {
-  if (autoProvisionRoleId) {
-    const role = await prisma.role.findUnique({
-      where: { id: autoProvisionRoleId },
-    });
-    if (role) {
-      return role.id;
-    }
+  const configuredRoleId = autoProvisionRoleId.trim();
+  // Empty means "no provisioning (existing accounts only)" — never fall back
+  // to a default role here.
+  if (configuredRoleId.length === 0) {
+    return null;
   }
-  // Fall back to the seeded read-only role so a mis-deleted custom default
-  // role degrades to least privilege instead of blocking every new sign-in.
+
+  const role = await prisma.role.findUnique({
+    where: { id: configuredRoleId },
+  });
+  if (role) {
+    return role.id;
+  }
+  // A configured role that was deleted degrades to the seeded read-only role
+  // (least privilege) rather than blocking every new sign-in.
   const viewer = await prisma.role.findFirst({ where: { name: "Viewer" } });
   return viewer?.id ?? null;
 }
