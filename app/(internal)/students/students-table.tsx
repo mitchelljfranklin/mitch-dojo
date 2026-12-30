@@ -36,6 +36,7 @@ import type { StudentSort } from "@/lib/db/students";
 import type { ListView } from "@/lib/view-preference";
 import { updateQueryString } from "@/lib/query-string";
 import { cn, ScoreThresholds } from "@/lib/utils";
+import { pruneSelection, toggleSelection } from "@/lib/selection";
 import {
   bulkAssignDisciplinesAction,
   bulkEnrollAction,
@@ -136,7 +137,10 @@ export function StudentsTable({
   const translate = useTranslations("Students");
   const translateCommon = useTranslations("Common");
   const formatter = useFormatter();
-  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+  const selectableIds = students.map((student) => student.id);
+  const selectableKey = selectableIds.join("\u0000");
+  const [selectedState, setSelectedState] = useState<Set<string>>(new Set());
+  const [selectionKey, setSelectionKey] = useState(selectableKey);
   const [statusState, statusAction, statusPending] = useActionState<
     BulkActionState,
     FormData
@@ -175,8 +179,20 @@ export function StudentsTable({
       disciplines: disciplinesOk,
       enroll: enrollOk,
     });
-    setSelectedIds(new Set());
+    setSelectedState(new Set());
   }
+
+  // Reconcile the stored selection whenever pagination, filters or sorting
+  // change the visible rows, so hidden students cannot remain selected or
+  // reappear later.
+  if (selectionKey !== selectableKey) {
+    setSelectionKey(selectableKey);
+    setSelectedState((previous) => {
+      const pruned = pruneSelection(previous, selectableIds);
+      return pruned.size === previous.size ? previous : pruned;
+    });
+  }
+  const selectedIds = pruneSelection(selectedState, selectableIds);
 
   const start = (page - 1) * pageSize + 1;
   const end = Math.min(page * pageSize, totalCount);
@@ -206,22 +222,16 @@ export function StudentsTable({
 
   function toggleAll() {
     if (allPageSelected) {
-      setSelectedIds(new Set());
+      setSelectedState(new Set());
     } else {
-      setSelectedIds(new Set(students.map((student) => student.id)));
+      setSelectedState(new Set(selectableIds));
     }
   }
 
   function toggleOne(id: string) {
-    setSelectedIds((current) => {
-      const next = new Set(current);
-      if (next.has(id)) {
-        next.delete(id);
-      } else {
-        next.add(id);
-      }
-      return next;
-    });
+    setSelectedState((current) =>
+      toggleSelection(current, selectableIds, id, !current.has(id)),
+    );
   }
 
   return (
@@ -806,7 +816,7 @@ export function StudentsTable({
               type="button"
               size="sm"
               variant="ghost"
-              onClick={() => setSelectedIds(new Set())}
+              onClick={() => setSelectedState(new Set())}
             >
               <RotateCcw aria-hidden="true" className="size-4" />
               {translate("table.clear")}

@@ -25,6 +25,7 @@ import {
 } from "@/lib/actions/agreements";
 import { useActionFeedback } from "@/hooks/use-action-feedback";
 import { cn } from "@/lib/utils";
+import { pruneSelection, toggleSelection } from "@/lib/selection";
 import type { StudentStatus } from "@/lib/schemas/student";
 
 export type ComplianceMatrixViewDocument = {
@@ -87,7 +88,12 @@ export function ComplianceMatrix({
   const translate = useTranslations("Compliance");
   const translateStudents = useTranslations("Students");
   const formatter = useFormatter();
-  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+  const selectableIds = rows
+    .filter((row) => row.reSignCount + row.unsignedCount > 0)
+    .map((row) => row.studentId);
+  const selectableKey = selectableIds.join("\u0000");
+  const [selectedState, setSelectedState] = useState<Set<string>>(new Set());
+  const [selectionKey, setSelectionKey] = useState(selectableKey);
   const [reminderState, reminderAction, reminderPending] = useActionState<
     AgreementReminderState,
     FormData
@@ -97,12 +103,16 @@ export function ComplianceMatrix({
     useState<AgreementReminderState>(undefined);
   if (reminderState?.ok && reminderState !== clearedState) {
     setClearedState(reminderState);
-    setSelectedIds(new Set());
+    setSelectedState(new Set());
   }
-
-  const selectableIds = rows
-    .filter((row) => row.reSignCount + row.unsignedCount > 0)
-    .map((row) => row.studentId);
+  if (selectionKey !== selectableKey) {
+    setSelectionKey(selectableKey);
+    setSelectedState((previous) => {
+      const pruned = pruneSelection(previous, selectableIds);
+      return pruned.size === previous.size ? previous : pruned;
+    });
+  }
+  const selectedIds = pruneSelection(selectedState, selectableIds);
   const allSelected =
     selectableIds.length > 0 &&
     selectableIds.every((id) => selectedIds.has(id));
@@ -111,19 +121,21 @@ export function ComplianceMatrix({
 
   function toggleAll() {
     if (allSelected) {
-      setSelectedIds(new Set());
+      setSelectedState(new Set());
     } else {
-      setSelectedIds(new Set(selectableIds));
+      setSelectedState(new Set(selectableIds));
     }
   }
 
   function toggleOne(studentId: string) {
-    setSelectedIds((current) => {
-      const next = new Set(current);
-      if (next.has(studentId)) next.delete(studentId);
-      else next.add(studentId);
-      return next;
-    });
+    setSelectedState((current) =>
+      toggleSelection(
+        current,
+        selectableIds,
+        studentId,
+        !current.has(studentId),
+      ),
+    );
   }
 
   function formatSignedDate(value: string): string {
@@ -196,7 +208,7 @@ export function ComplianceMatrix({
             type="button"
             size="sm"
             variant="ghost"
-            onClick={() => setSelectedIds(new Set())}
+            onClick={() => setSelectedState(new Set())}
           >
             <X aria-hidden="true" className="size-4" />
             {translate("remind.clear")}
