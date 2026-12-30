@@ -1,5 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
+import { prisma } from "@/lib/prisma";
+
 import { E2E_ADMIN_EMAIL, E2E_ADMIN_PASSWORD } from "./global-setup";
 
 // List filters are plain URLs: they get bookmarked, shared, and hand-edited.
@@ -20,6 +22,10 @@ async function expectPageRendered(page: Page) {
 }
 
 test.describe("filter hardening", () => {
+  test.afterAll(async () => {
+    await prisma.$disconnect();
+  });
+
   test("attendance falls back to the default range for non-dates", async ({
     page,
   }) => {
@@ -34,6 +40,54 @@ test.describe("filter hardening", () => {
     await expect(page.locator("#attendance-to")).toHaveValue(
       /^\d{4}-\d{2}-\d{2}$/,
     );
+  });
+
+  test("attendance scope and needs-marking links keep date filters", async ({
+    page,
+  }) => {
+    await signIn(page);
+    const course = await prisma.course.findFirst({
+      where: { name: "E2E Attend Course" },
+      select: { id: true },
+    });
+    expect(course).not.toBeNull();
+
+    await page.goto(
+      `/attendance?courseId=${course!.id}&from=2026-01-01&to=2026-01-31&status=SCHEDULED`,
+    );
+    const clearScope = page.getByRole("link", { name: "Clear course scope" });
+    const clearScopeHref = (await clearScope.getAttribute("href")) ?? "";
+    const clearScopeParams = new URL(clearScopeHref, "http://localhost")
+      .searchParams;
+    expect(clearScopeParams.get("courseId")).toBeNull();
+    expect(clearScopeParams.get("from")).toBe("2026-01-01");
+    expect(clearScopeParams.get("to")).toBe("2026-01-31");
+    expect(clearScopeParams.get("status")).toBe("SCHEDULED");
+
+    await clearScope.click();
+    await expect(page).not.toHaveURL(/courseId=/);
+    await expect(page.locator("#attendance-from")).toHaveValue("2026-01-01");
+    await expect(page.locator("#attendance-to")).toHaveValue("2026-01-31");
+
+    await page.goto(
+      "/attendance?needsMarking=1&from=2026-01-01&to=2026-01-31&status=SCHEDULED",
+    );
+    const clearNeedsMarking = page.getByRole("link", { name: "Clear filter" });
+    const clearNeedsMarkingHref =
+      (await clearNeedsMarking.getAttribute("href")) ?? "";
+    const clearNeedsMarkingParams = new URL(
+      clearNeedsMarkingHref,
+      "http://localhost",
+    ).searchParams;
+    expect(clearNeedsMarkingParams.get("needsMarking")).toBeNull();
+    expect(clearNeedsMarkingParams.get("from")).toBe("2026-01-01");
+    expect(clearNeedsMarkingParams.get("to")).toBe("2026-01-31");
+    expect(clearNeedsMarkingParams.get("status")).toBe("SCHEDULED");
+
+    await clearNeedsMarking.click();
+    await expect(page).not.toHaveURL(/needsMarking=/);
+    await expect(page.locator("#attendance-from")).toHaveValue("2026-01-01");
+    await expect(page.locator("#attendance-to")).toHaveValue("2026-01-31");
   });
 
   test("audit log survives a non-numeric page and an oversized page size", async ({

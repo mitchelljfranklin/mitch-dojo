@@ -53,6 +53,7 @@ import {
   getAttendancePresetRange,
   parseAttendancePreset,
 } from "@/lib/attendance-presets";
+import { buildAttendanceFilterLinks } from "@/lib/attendance-links";
 import { ensureUpcomingSessions, listSessions } from "@/lib/db/sessions";
 import { listAssignableLocations } from "@/lib/db/locations";
 import { getCourse } from "@/lib/db/courses";
@@ -191,48 +192,17 @@ export default async function AttendancePage({
     );
   };
 
-  const baseFilterParams = () => {
-    const params = new URLSearchParams();
-    if (location) params.set("location", location);
-    if (courseName) params.set("course", courseName);
-    if (courseId) params.set("courseId", courseId);
-    if (statusInput) params.set("status", statusInput);
-    return params;
-  };
-  const clearCourseScopeHref = () => {
-    const params = baseFilterParams();
-    params.delete("courseId");
-    params.delete("course");
-    if (presetKey) params.set("preset", presetKey);
-    if (needsMarking) params.set("needsMarking", "1");
-    const search = params.toString();
-    return search ? `/attendance?${search}` : "/attendance";
-  };
-  const presetHref = (key: string) => {
-    const params = baseFilterParams();
-    params.set("preset", key);
-    if (needsMarking) params.set("needsMarking", "1");
-    return `/attendance?${params.toString()}`;
-  };
-  const needsMarkingHref = () => {
-    const params = baseFilterParams();
-    if (needsMarking) {
-      if (presetKey) params.set("preset", presetKey);
-      else {
-        if (fromParam && isValidIsoDateString(fromParam)) {
-          params.set("from", fromParam);
-        }
-        if (toParam && isValidIsoDateString(toParam)) {
-          params.set("to", toParam);
-        }
-      }
-    } else {
-      params.set("needsMarking", "1");
-    }
-    return params.toString()
-      ? `/attendance?${params.toString()}`
-      : "/attendance";
-  };
+  const { clearCourseScopeHref, presetHref, needsMarkingHref } =
+    buildAttendanceFilterLinks({
+      location,
+      courseName,
+      courseId,
+      status: statusInput,
+      presetKey,
+      fromParam,
+      toParam,
+      needsMarking,
+    });
 
   return (
     <div className="flex flex-col gap-6">
@@ -270,7 +240,7 @@ export default async function AttendancePage({
               })}
             </span>
             <Button asChild size="sm" variant="outline">
-              <Link href={needsMarkingHref()}>
+              <Link href={needsMarkingHref}>
                 <ClipboardCheck aria-hidden="true" className="size-4" />
                 {translate("needsMarking.show")}
               </Link>
@@ -283,7 +253,7 @@ export default async function AttendancePage({
           <div className="flex flex-wrap items-center justify-between gap-3">
             <span>{translate("needsMarking.active")}</span>
             <Button asChild size="sm" variant="outline">
-              <Link href={needsMarkingHref()}>
+              <Link href={needsMarkingHref}>
                 <RotateCcw aria-hidden="true" className="size-4" />
                 {translate("needsMarking.clear")}
               </Link>
@@ -310,7 +280,7 @@ export default async function AttendancePage({
               })}
             </Badge>
             <Button asChild size="sm" variant="ghost">
-              <Link href={clearCourseScopeHref()}>
+              <Link href={clearCourseScopeHref}>
                 <RotateCcw aria-hidden="true" className="size-3.5" />
                 {translate("filters.clearCourseScope")}
               </Link>
