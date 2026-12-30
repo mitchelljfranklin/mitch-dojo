@@ -18,7 +18,7 @@ export type ReportCardInput = {
   belts: ReportCardBelt[];
   trainedTotal: number;
   trainedLast30Days: number;
-  balanceCents: number;
+  balanceCents: number | null;
   currency: string;
   generatedAt: Date;
 };
@@ -119,12 +119,14 @@ export function ReportCardPdfDocument({
           <Text style={{ flex: 1 }}>{labels.sessionsLast30}</Text>
           <Text style={{ fontWeight: "bold" }}>{data.trainedLast30Days}</Text>
         </View>
-        <View style={pdfStyles.tableRow}>
-          <Text style={{ flex: 1 }}>{labels.balanceDue}</Text>
-          <Text style={{ fontWeight: "bold" }}>
-            {formatMoney(data.balanceCents, data.currency, labels.locale)}
-          </Text>
-        </View>
+        {data.balanceCents !== null ? (
+          <View style={pdfStyles.tableRow}>
+            <Text style={{ flex: 1 }}>{labels.balanceDue}</Text>
+            <Text style={{ fontWeight: "bold" }}>
+              {formatMoney(data.balanceCents, data.currency, labels.locale)}
+            </Text>
+          </View>
+        ) : null}
 
         <Text style={pdfStyles.sectionTitle}>{labels.beltHistory}</Text>
         {data.belts.length === 0 ? (

@@ -1,7 +1,7 @@
 import { renderToBuffer } from "@react-pdf/renderer";
 
 import { requirePermission } from "@/lib/auth";
-import { PERMISSIONS } from "@/lib/permissions";
+import { PERMISSIONS, hasPermission } from "@/lib/permissions";
 import { getStudent } from "@/lib/db/students";
 import { getStudentBeltHistory } from "@/lib/db/belts";
 import { prisma } from "@/lib/prisma";
@@ -40,7 +40,11 @@ export async function GET(
   _request: Request,
   { params }: { params: Promise<{ studentId: string }> },
 ) {
-  await requirePermission(PERMISSIONS.STUDENTS_VIEW);
+  const user = await requirePermission(PERMISSIONS.STUDENTS_VIEW);
+  const canViewMemberships = hasPermission(
+    user.permissions,
+    PERMISSIONS.MEMBERSHIPS_VIEW,
+  );
   const { studentId } = await params;
 
   const student = await getStudent(studentId);
@@ -53,8 +57,7 @@ export async function GET(
 
   const [
     belts,
-    openInvoices,
-    settings,
+    membershipData,
     brand,
     labels,
     photoDataUrl,
@@ -62,14 +65,18 @@ export async function GET(
     trainedLast30Days,
   ] = await Promise.all([
     getStudentBeltHistory(studentId),
-    prisma.invoice.findMany({
-      where: { studentId, status: "OPEN" },
-      include: {
-        items: { select: { quantity: true, unitPriceCents: true } },
-        payments: { select: { amountCents: true } },
-      },
-    }),
-    getMembershipsSettings(),
+    canViewMemberships
+      ? Promise.all([
+          prisma.invoice.findMany({
+            where: { studentId, status: "OPEN" },
+            include: {
+              items: { select: { quantity: true, unitPriceCents: true } },
+              payments: { select: { amountCents: true } },
+            },
+          }),
+          getMembershipsSettings(),
+        ])
+      : Promise.resolve(null),
     resolvePdfBrand(),
     getReportCardPdfLabels(),
     loadPhotoDataUrl(student.photoKey),
@@ -88,10 +95,14 @@ export async function GET(
       },
     }),
   ]);
-  const balanceCents = openInvoices.reduce(
-    (sum, invoice) => sum + computeInvoiceFinancials(invoice).balanceCents,
-    0,
-  );
+  const openInvoices = membershipData ? membershipData[0] : [];
+  const settings = membershipData ? membershipData[1] : null;
+  const balanceCents = canViewMemberships
+    ? openInvoices.reduce(
+        (sum, invoice) => sum + computeInvoiceFinancials(invoice).balanceCents,
+        0,
+      )
+    : null;
 
   const data = shapeReportCard({
     studentName: `${student.firstName} ${student.lastName}`,
@@ -111,7 +122,7 @@ export async function GET(
     trainedTotal,
     trainedLast30Days,
     balanceCents,
-    currency: settings.currency,
+    currency: settings?.currency ?? "USD",
     generatedAt: today,
   });
 

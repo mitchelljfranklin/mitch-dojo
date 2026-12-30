@@ -120,7 +120,7 @@ Ideal for a Raspberry Pi or a small VPS. Both modes share one schema and one mig
 - Threshold per belt with instructor override for make-up gradings
 - **Grading events** — snapshot the eligible students, email invitations with failed-send retry, record outcomes in bulk, guard closing while candidates are pending, and download candidate-list and promoted-certificate PDFs
 - Full promotion history that stays readable through ladder reorganisations
-- Printable student report card (rank, training summary, balance) for parents
+- Printable student report card (rank, training summary, and balance for roles with `memberships:view`) for parents
 
 ### CSV Imports
 - Shared **3-step import wizard** (Upload → Validation preview → Import result) for students, attendance history, belt history, and enrollments

@@ -57,4 +57,9 @@ describe("shapeReportCard", () => {
     expect(data.trainedLast30Days).toBe(6);
     expect(data.balanceCents).toBe(9500);
   });
+
+  it("preserves a hidden balance for viewers without memberships permission", () => {
+    const data = shapeReportCard({ ...BASE_INPUT, balanceCents: null });
+    expect(data.balanceCents).toBeNull();
+  });
 });
