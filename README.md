@@ -100,7 +100,7 @@ Ideal for a Raspberry Pi or a small VPS. Both modes share one schema and one mig
 - Trainer roster with optional login accounts, enriched cards, status/verification filters, a readiness banner (active trainers, required credentials only) and a direct verifications action — guest instructors never need one
 - **Trainer verifications** — school-defined credential types (e.g. working-with-children checks, first aid, insurance) with numbers, expiry tracking, document scans, active-type status chips, optional vs required semantics, and expiry reminders
 - Courses tied to exactly one location and one discipline, with recurring weekly times
-- Per-slot **trial capacity** limiting public bookings onto a weekly class
+- Per-session-date **trial capacity** limiting public bookings onto a weekly class (other dates of the same slot remain bookable)
 - Sessions auto-generated two weeks ahead, idempotently; weekly timetable view per location
 - **Calendar breaks** — close a location, or all locations, for a date range; sessions inside the break are not generated and already-scheduled ones are cancelled
 - Location moves keep attendance history intact
@@ -147,7 +147,7 @@ Ideal for a Raspberry Pi or a small VPS. Both modes share one schema and one mig
 - Email log with statuses, failure errors, and one-click retry
 
 ### Trials & Leads
-- Public trial-booking page at `/book` — for yourself or a child (guardian contact captured), pending submit state, rate-limited, honeypot-protected, branded; respects per-slot capacity
+- Public trial-booking page at `/book` — for yourself or a child (guardian contact captured), pending submit state, rate-limited, honeypot-protected, branded; respects per-session-date capacity
 - Lead pipeline (New → Contacted → First class → Converted/Lost) in List or Board view with guarded stage transitions, quick stage actions (mark contacted, reopen, mark lost), enriched lead rows/cards and live stage filters; the convert sheet can enroll and create the first invoice in one step
 - Follow-up due callout for stale First class leads, automated follow-up emails, and booking confirmations to prospects
 - Conversion stats (open, follow-up due, converted this month, conversion rate) and one-click conversion to an active student

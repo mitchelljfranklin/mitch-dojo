@@ -357,6 +357,11 @@ export async function updateCourse(
 
   await prisma.$transaction(async (tx) => {
     await tx.course.update({ where: { id: courseId }, data: fields });
+    await tx.$queryRaw<{ id: string }[]>`
+      SELECT id FROM class_sessions
+      WHERE "courseId" = ${courseId} AND date >= ${today}
+      FOR UPDATE
+    `;
 
     const existingSlots = await tx.trainingTime.findMany({
       where: { courseId },

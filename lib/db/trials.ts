@@ -311,106 +311,145 @@ export async function createTrialBooking(
     throw new Error("A child booking needs guardian contact details.");
   }
 
-  let classNote = `Booked via website (${discipline.name} at ${location.name}).`;
-  let resolvedCourseName: string | null = null;
-  let resolvedDate: string | null = null;
-  let resolvedStartTime: string | null = null;
-  let trialTrainingTimeId: string | null = null;
-  let trialBookedFor: Date | null = null;
+  const buildStudentData = (booking: {
+    classNote: string;
+    trialTrainingTimeId: string | null;
+    trialBookedFor: Date | null;
+  }) => ({
+    firstName: input.firstName.trim(),
+    lastName: input.lastName.trim(),
+    // Child mode: the entered contact is the GUARDIAN's — it lives only on
+    // the guardian fields. Student.email is unique, and copying the
+    // guardian's address onto every child would block a second sibling
+    // booking. Reminders and portal links fall back to the guardian, so the
+    // family stays reachable either way.
+    email: isChild ? null : input.email?.trim() || null,
+    phone: isChild ? null : input.phone?.trim() || null,
+    guardianName: isChild ? input.guardianName?.trim() || null : null,
+    guardianRelationship: isChild
+      ? input.guardianRelationship?.trim() || null
+      : null,
+    guardianEmail: isChild ? input.email?.trim() || null : null,
+    guardianPhone: isChild ? input.phone?.trim() || null : null,
+    country: defaultCountry || null,
+    status: "TRIAL" as const,
+    trialStage: "NEW" as const,
+    trialTrainingTimeId: booking.trialTrainingTimeId,
+    trialBookedFor: booking.trialBookedFor,
+    notes: isChild
+      ? `${booking.classNote} Booked by the guardian.`
+      : booking.classNote,
+    locations: {
+      create: { locationId: input.locationId, isPrimary: true },
+    },
+    disciplines: {
+      create: { disciplineId: input.disciplineId },
+    },
+  });
+
   if (input.sessionId) {
-    const now = new Date();
-    const today = utcMidnightOf(now);
-    const session = await prisma.classSession.findUnique({
-      where: { id: input.sessionId },
-      select: {
-        courseId: true,
-        date: true,
-        startTime: true,
-        locationId: true,
-        status: true,
-        course: {
-          select: { name: true, disciplineId: true, isActive: true },
-        },
+    const sessionId = input.sessionId;
+    return prisma.$transaction(
+      async (tx) => {
+        // Lock the session row so concurrent bookings for this date are
+        // serialized before the capacity check + student insert.
+        const locked = await tx.$queryRaw<{ id: string }[]>`
+        SELECT id FROM class_sessions WHERE id = ${sessionId} FOR UPDATE
+      `;
+        if (locked.length === 0) {
+          throw new Error("That class is no longer available.");
+        }
+        const now = new Date();
+        const today = utcMidnightOf(now);
+        const session = await tx.classSession.findUnique({
+          where: { id: sessionId },
+          select: {
+            courseId: true,
+            date: true,
+            startTime: true,
+            locationId: true,
+            status: true,
+            course: {
+              select: { name: true, disciplineId: true, isActive: true },
+            },
+          },
+        });
+        if (
+          !session ||
+          session.status !== "SCHEDULED" ||
+          session.locationId !== input.locationId ||
+          session.course.disciplineId !== input.disciplineId ||
+          !session.course.isActive ||
+          session.date < today ||
+          sessionStartsAt(session.date, session.startTime) <= now
+        ) {
+          throw new Error("That class is no longer available.");
+        }
+        const slot = await tx.trainingTime.findFirst({
+          where: {
+            courseId: session.courseId,
+            weekday: session.date.getUTCDay(),
+            startTime: session.startTime,
+            trialBookable: true,
+          },
+          select: { id: true, capacity: true },
+        });
+        if (!slot) {
+          throw new Error("That class is no longer available.");
+        }
+        const resolvedCourseName = session.course.name;
+        const resolvedDate = session.date.toISOString().slice(0, 10);
+        const resolvedStartTime = session.startTime;
+        const classNote = `Booked via website for ${resolvedCourseName} on ${resolvedDate} at ${location.name}.`;
+        if (slot.capacity !== null) {
+          const booked = await tx.student.count({
+            where: {
+              status: "TRIAL",
+              trialTrainingTimeId: slot.id,
+              trialBookedFor: session.date,
+            },
+          });
+          if (booked >= slot.capacity) {
+            return { outcome: "full" as const };
+          }
+        }
+
+        const student = await tx.student.create({
+          data: buildStudentData({
+            classNote,
+            trialTrainingTimeId: slot.id,
+            trialBookedFor: session.date,
+          }),
+          select: { id: true },
+        });
+
+        return {
+          outcome: "created" as const,
+          studentId: student.id,
+          sessionCourseName: resolvedCourseName,
+          sessionDate: resolvedDate,
+          sessionStartTime: resolvedStartTime,
+        };
       },
-    });
-    if (
-      !session ||
-      session.status !== "SCHEDULED" ||
-      session.locationId !== input.locationId ||
-      session.course.disciplineId !== input.disciplineId ||
-      !session.course.isActive ||
-      session.date < today ||
-      sessionStartsAt(session.date, session.startTime) <= now
-    ) {
-      throw new Error("That class is no longer available.");
-    }
-    const slot = await prisma.trainingTime.findFirst({
-      where: {
-        courseId: session.courseId,
-        weekday: session.date.getUTCDay(),
-        startTime: session.startTime,
-        trialBookable: true,
-      },
-      select: { id: true, capacity: true },
-    });
-    if (!slot) {
-      throw new Error("That class is no longer available.");
-    }
-    trialTrainingTimeId = slot.id;
-    trialBookedFor = session.date;
-    resolvedCourseName = session.course.name;
-    resolvedDate = session.date.toISOString().slice(0, 10);
-    resolvedStartTime = session.startTime;
-    classNote = `Booked via website for ${resolvedCourseName} on ${resolvedDate} at ${location.name}.`;
-    if (slot.capacity !== null) {
-      const booked = await prisma.student.count({
-        where: { status: "TRIAL", trialTrainingTimeId: slot.id },
-      });
-      if (booked >= slot.capacity) {
-        return { outcome: "full" };
-      }
-    }
+      { timeout: 10_000 },
+    );
   }
 
   const student = await prisma.student.create({
-    data: {
-      firstName: input.firstName.trim(),
-      lastName: input.lastName.trim(),
-      // Child mode: the entered contact is the GUARDIAN's — it lives only on
-      // the guardian fields. Student.email is unique, and copying the
-      // guardian's address onto every child would block a second sibling
-      // booking. Reminders and portal links fall back to the guardian, so
-      // the family stays reachable either way.
-      email: isChild ? null : input.email?.trim() || null,
-      phone: isChild ? null : input.phone?.trim() || null,
-      guardianName: isChild ? input.guardianName?.trim() || null : null,
-      guardianRelationship: isChild
-        ? input.guardianRelationship?.trim() || null
-        : null,
-      guardianEmail: isChild ? input.email?.trim() || null : null,
-      guardianPhone: isChild ? input.phone?.trim() || null : null,
-      country: defaultCountry || null,
-      status: "TRIAL",
-      trialStage: "NEW",
-      trialTrainingTimeId,
-      trialBookedFor,
-      notes: isChild ? `${classNote} Booked by the guardian.` : classNote,
-      locations: {
-        create: { locationId: input.locationId, isPrimary: true },
-      },
-      disciplines: {
-        create: { disciplineId: input.disciplineId },
-      },
-    },
+    data: buildStudentData({
+      classNote: `Booked via website (${discipline.name} at ${location.name}).`,
+      trialTrainingTimeId: null,
+      trialBookedFor: null,
+    }),
     select: { id: true },
   });
 
   return {
     outcome: "created",
     studentId: student.id,
-    sessionCourseName: resolvedCourseName,
-    sessionDate: resolvedDate,
-    sessionStartTime: resolvedStartTime,
+    sessionCourseName: null,
+    sessionDate: null,
+    sessionStartTime: null,
   };
 }
 
@@ -451,7 +490,7 @@ export type BookableSession = {
   trainerName: string | null;
   // Null when the weekly slot has no trial capacity limit.
   remainingSpots: number | null;
-  // True when the weekly slot is at capacity for trial bookings.
+  // True when this session date is at capacity for trial bookings.
   full: boolean;
 };
 
@@ -500,14 +539,21 @@ export async function listBookableSessions(
       take: 200,
     }),
     prisma.student.groupBy({
-      by: ["trialTrainingTimeId"],
-      where: { status: "TRIAL", trialTrainingTimeId: { not: null } },
+      by: ["trialTrainingTimeId", "trialBookedFor"],
+      where: {
+        status: "TRIAL",
+        trialTrainingTimeId: { not: null },
+        trialBookedFor: { not: null },
+      },
       _count: { _all: true },
     }),
   ]);
 
-  const bookedBySlot = new Map(
-    bookedCounts.map((row) => [row.trialTrainingTimeId, row._count._all]),
+  const bookedBySlotDate = new Map(
+    bookedCounts.map((row) => [
+      `${row.trialTrainingTimeId}|${row.trialBookedFor?.toISOString() ?? ""}`,
+      row._count._all,
+    ]),
   );
   const slotByKey = new Map(
     bookableSlots.map((slot) => [
@@ -527,7 +573,13 @@ export async function listBookableSessions(
     const remainingSpots =
       slot.capacity === null
         ? null
-        : Math.max(0, slot.capacity - (bookedBySlot.get(slot.id) ?? 0));
+        : Math.max(
+            0,
+            slot.capacity -
+              (bookedBySlotDate.get(
+                `${slot.id}|${session.date.toISOString()}`,
+              ) ?? 0),
+          );
     result.push({
       id: session.id,
       trainingTimeId: slot.id,

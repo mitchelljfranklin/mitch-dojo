@@ -641,5 +641,154 @@ describe.skipIf(!hasTestDatabase)("trial slot capacity", () => {
 
     const second = await book(session.id, `cap-2-${suffix}@example.com`);
     expect(second.outcome).toBe("full");
+
+    // The same weekly slot on another date has its own capacity.
+    const nextWeek = new Date(day);
+    nextWeek.setUTCDate(nextWeek.getUTCDate() + 7);
+    const nextSession = await prisma.classSession.create({
+      data: {
+        courseId: capacityCourseId,
+        locationId,
+        date: nextWeek,
+        startTime: "07:00",
+        endTime: "08:00",
+      },
+      select: { id: true },
+    });
+    const nextBookable = (await listBookableSessions()).find(
+      (entry) => entry.id === nextSession.id,
+    );
+    expect(nextBookable?.remainingSpots).toBe(1);
+    expect(nextBookable?.full).toBe(false);
+    const nextWeekBooking = await book(
+      nextSession.id,
+      `cap-next-${suffix}@example.com`,
+    );
+    expect(nextWeekBooking.outcome).toBe("created");
+    const nextBookableAfter = (await listBookableSessions()).find(
+      (entry) => entry.id === nextSession.id,
+    );
+    expect(nextBookableAfter?.full).toBe(true);
+  });
+
+  it("serializes concurrent bookings against per-date capacity", async () => {
+    const now = new Date();
+    const day = new Date(
+      Date.UTC(now.getFullYear(), now.getMonth(), now.getDate() + 2),
+    );
+    const weekday = day.getUTCDay();
+    let raceCourseId: string | null = null;
+    const lockControl = { release: () => {} };
+    let blocker: Promise<unknown> | null = null;
+    let first: ReturnType<typeof book> | null = null;
+    let second: ReturnType<typeof book> | null = null;
+    try {
+      raceCourseId = await createCourse({
+        name: `Capacity Race Course ${suffix}`,
+        description: null,
+        locationId,
+        disciplineId,
+        trainerId: null,
+        isActive: true,
+        trainingTimes: [
+          {
+            weekday,
+            startTime: "09:00",
+            endTime: "10:00",
+            trialBookable: true,
+            capacity: 1,
+          },
+        ],
+      });
+      const session = await prisma.classSession.create({
+        data: {
+          courseId: raceCourseId,
+          locationId,
+          date: day,
+          startTime: "09:00",
+          endTime: "10:00",
+        },
+        select: { id: true },
+      });
+      let signalLocked!: () => void;
+      const lockReady = new Promise<void>((resolve) => {
+        signalLocked = resolve;
+      });
+      const lockGate = new Promise<void>((resolve) => {
+        lockControl.release = resolve;
+      });
+      blocker = prisma.$transaction(
+        async (tx) => {
+          await tx.$queryRaw`
+            SELECT id FROM class_sessions WHERE id = ${session.id} FOR UPDATE
+          `;
+          signalLocked();
+          await lockGate;
+        },
+        { timeout: 15_000 },
+      );
+      await lockReady;
+
+      first = book(session.id, `race-1-${suffix}@example.com`);
+      second = book(session.id, `race-2-${suffix}@example.com`);
+      const deadline = Date.now() + 5000;
+      let bothWaiting = false;
+      while (!bothWaiting && Date.now() < deadline) {
+        const waiting = await prisma.$queryRaw<{ count: number }[]>`
+          SELECT count(*)::int AS count
+          FROM pg_stat_activity
+          WHERE wait_event_type = 'Lock'
+            AND state = 'active'
+            AND query ILIKE '%FROM class_sessions%'
+            AND query ILIKE '%FOR UPDATE%'
+        `;
+        bothWaiting = (waiting[0]?.count ?? 0) >= 2;
+        if (!bothWaiting) {
+          await new Promise((resolve) => setTimeout(resolve, 10));
+        }
+      }
+      lockControl.release();
+      await blocker;
+      blocker = null;
+      expect(bothWaiting).toBe(true);
+
+      const results = await Promise.all([first, second]);
+      const outcomes = results.map((result) => result.outcome).sort();
+      expect(outcomes).toEqual(["created", "full"]);
+      expect(
+        await prisma.student.count({
+          where: {
+            status: "TRIAL",
+            trialBookedFor: day,
+            trialTrainingTime: {
+              courseId: raceCourseId,
+              weekday,
+              startTime: "09:00",
+            },
+          },
+        }),
+      ).toBe(1);
+    } finally {
+      lockControl.release();
+      if (blocker) await blocker.catch(() => undefined);
+      if (first || second) {
+        await Promise.allSettled([first, second]);
+      }
+      await prisma.student.deleteMany({
+        where: {
+          email: {
+            in: [
+              `race-1-${suffix}@example.com`,
+              `race-2-${suffix}@example.com`,
+            ],
+          },
+        },
+      });
+      if (raceCourseId) {
+        await prisma.course
+          .delete({ where: { id: raceCourseId } })
+          .catch(() => undefined);
+      }
+    }
   });
 });

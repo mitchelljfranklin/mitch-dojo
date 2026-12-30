@@ -864,7 +864,8 @@ model TrainingTime {
   startTime     String
   endTime       String
   trialBookable Boolean  @default(true)
-  // Optional cap on trial bookings for this weekly slot (null = unlimited).
+  // Optional cap on trial bookings for each session date of this weekly slot
+  // (null = unlimited).
   capacity      Int?
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
