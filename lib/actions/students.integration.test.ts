@@ -37,7 +37,6 @@ const {
   deleteStudentAction,
   deleteAttachmentAction,
   updateStudentAction,
-  updateStudentStatusAction,
 } = await import("@/lib/actions/students");
 
 const hasTestDatabase = Boolean(process.env.TEST_DATABASE_URL);
@@ -262,13 +261,6 @@ describe.skipIf(!hasTestDatabase)("stale student id handling", () => {
     expect(await updateStudentAction(undefined, staleUpdate)).toEqual({
       error: "Check the value and try again.",
     });
-
-    const statusForm = new FormData();
-    statusForm.set("studentId", `missing-student-${suffix}`);
-    statusForm.set("status", "ACTIVE");
-    await expect(
-      updateStudentStatusAction(statusForm),
-    ).resolves.toBeUndefined();
 
     expect(
       await bulkSetStatusAction(

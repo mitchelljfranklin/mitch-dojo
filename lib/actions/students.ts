@@ -14,7 +14,6 @@ import {
   getStudentBeltHistoryDisciplineIds,
   setStudentPhoto,
   updateStudent,
-  updateStudentStatus,
   updateStudentsStatus,
 } from "@/lib/db/students";
 import { listLocations } from "@/lib/db/locations";
@@ -375,32 +374,6 @@ export async function deleteStudentAction(formData: FormData) {
     );
   }
   redirect("/students");
-}
-
-export async function updateStudentStatusAction(formData: FormData) {
-  await requirePermission(PERMISSIONS.STUDENTS_EDIT);
-  const studentId = getField(formData, "studentId");
-  const status = getField(formData, "status");
-  if (!STUDENT_STATUSES.includes(status as StudentStatus)) {
-    return;
-  }
-  try {
-    await updateStudentStatus(studentId, status as StudentStatus);
-  } catch (error: unknown) {
-    if (isPrismaNotFoundError(error)) return;
-    throw error;
-  }
-  const user = await getCurrentUser();
-  if (user) {
-    await logAudit(
-      user.id,
-      AUDIT_ACTIONS.UPDATE_STUDENT_STATUS,
-      "Student",
-      studentId,
-      { status },
-    );
-  }
-  revalidatePath(`/students/${studentId}`);
 }
 
 export async function addAttachmentAction(
