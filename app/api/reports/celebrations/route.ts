@@ -19,36 +19,65 @@ export async function GET(request: Request) {
   );
 
   const url = new URL(request.url);
-  const variant = url.searchParams.get("variant");
+  const rawVariant = url.searchParams.get("variant");
+  const variant =
+    rawVariant === "all"
+      ? "all"
+      : rawVariant === "anniversaries"
+        ? "anniversaries"
+        : "birthdays";
   const locationId =
     parseIdParam(url.searchParams.get("location") ?? undefined) ?? undefined;
   const celebrations = await getCelebrations(new Date(), locationId);
-  const rows =
-    variant === "anniversaries"
-      ? celebrations.anniversaries
-      : celebrations.birthdays;
+  const entries =
+    variant === "all"
+      ? [
+          ...celebrations.birthdays.map((row) => ({
+            kind: "Birthday",
+            row,
+          })),
+          ...celebrations.anniversaries.map((row) => ({
+            kind: "Anniversary",
+            row,
+          })),
+        ]
+      : variant === "anniversaries"
+        ? celebrations.anniversaries.map((row) => ({
+            kind: "Anniversary",
+            row,
+          }))
+        : celebrations.birthdays.map((row) => ({ kind: "Birthday", row }));
 
+  const baseColumns =
+    variant === "all" ? ["Student", "Type", "Day", "Years"] : BASE_COLUMNS;
   const columns = canViewStudents
-    ? [...BASE_COLUMNS, ...GUARDIAN_COLUMNS, FINAL_COLUMN]
-    : [...BASE_COLUMNS, FINAL_COLUMN];
+    ? [...baseColumns, ...GUARDIAN_COLUMNS, FINAL_COLUMN]
+    : [...baseColumns, FINAL_COLUMN];
   const lines = [columns.join(",")];
-  for (const row of rows) {
+  for (const { kind, row } of entries) {
+    const baseCells =
+      variant === "all"
+        ? [row.name, kind, row.day, row.years]
+        : [row.name, row.day, row.years];
     const cells = canViewStudents
       ? [
-          row.name,
-          row.day,
-          row.years,
+          ...baseCells,
           row.guardianName ?? "",
           row.guardianEmail ?? "",
           row.guardianPhone ?? "",
           row.locationNames.join("; "),
         ]
-      : [row.name, row.day, row.years, row.locationNames.join("; ")];
+      : [...baseCells, row.locationNames.join("; ")];
     lines.push(cells.map(csvEscape).join(","));
   }
 
   const csv = "\uFEFF" + lines.join("\r\n");
   const date = new Date().toISOString().slice(0, 10);
-  const label = variant === "anniversaries" ? "anniversaries" : "birthdays";
+  const label =
+    variant === "all"
+      ? "celebrations"
+      : variant === "anniversaries"
+        ? "anniversaries"
+        : "birthdays";
   return csvResponse(csv, `${label}-${date}.csv`);
 }

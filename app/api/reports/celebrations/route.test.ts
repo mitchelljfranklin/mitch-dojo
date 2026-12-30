@@ -68,6 +68,58 @@ describe("celebrations CSV export", () => {
     expect(anniversaryLines).toHaveLength(1);
   });
 
+  it("exports both lists on demand for the header celebration export", async () => {
+    mocks.getCelebrations.mockResolvedValueOnce({
+      birthdays: [
+        {
+          studentId: "s1",
+          name: "Ada Kid",
+          day: 15,
+          years: 10,
+          guardianName: "Pat",
+          guardianEmail: "pat@example.test",
+          guardianPhone: "555",
+          studentEmail: null,
+          locationNames: ["North"],
+          wishSent: false,
+        },
+      ],
+      anniversaries: [
+        {
+          studentId: "s2",
+          name: "Ben Member",
+          day: 3,
+          years: 4,
+          guardianName: null,
+          guardianEmail: null,
+          guardianPhone: null,
+          studentEmail: "ben@example.test",
+          locationNames: ["South"],
+          wishSent: false,
+        },
+      ],
+    });
+    const response = await GET(
+      new Request(
+        "http://localhost/api/reports/celebrations?variant=all&location=loc-2",
+      ),
+    );
+    expect(response.headers.get("cache-control")).toBe("no-store");
+    expect(response.headers.get("content-disposition")).toContain(
+      'filename="celebrations-',
+    );
+    const lines = (await response.text()).replace(/^\uFEFF/, "").split("\r\n");
+    expect(lines[0]).toBe(
+      "Student,Type,Day,Years,Guardian,GuardianEmail,GuardianPhone,Locations",
+    );
+    expect(lines[1]).toContain('"Ada Kid","Birthday","15","10","Pat"');
+    expect(lines[2]).toContain('"Ben Member","Anniversary","3","4"');
+    expect(mocks.getCelebrations).toHaveBeenLastCalledWith(
+      expect.any(Date),
+      "loc-2",
+    );
+  });
+
   it("omits guardian contact columns without students:view", async () => {
     mocks.requirePermission.mockResolvedValueOnce({
       permissions: [PERMISSIONS.ANALYTICS_VIEW],

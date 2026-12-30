@@ -100,8 +100,12 @@ test.describe("reports", () => {
     const exportLink = page.getByRole("link", { name: "Export CSV" }).first();
     await expect(exportLink).toHaveAttribute(
       "href",
-      /\/api\/reports\/celebrations\?variant=birthdays/,
+      /\/api\/reports\/celebrations\?variant=all/,
     );
+    const exportHref = await exportLink.getAttribute("href");
+    const exportResponse = await page.request.get(exportHref ?? "");
+    expect(exportResponse.status()).toBe(200);
+    expect(await exportResponse.text()).toContain("Student,Type,Day,Years");
   });
 
   test("invalid report query params fall back to safe defaults", async ({

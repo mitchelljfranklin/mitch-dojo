@@ -170,7 +170,7 @@ export default async function ReportsPage({ searchParams }: ReportsPageProps) {
     tab === "revenue"
       ? `/api/reports/revenue${scopeQuery(new URLSearchParams({ months: String(months) }))}`
       : tab === "celebrations"
-        ? `/api/reports/celebrations${scopeQuery(new URLSearchParams({ variant: "birthdays" }))}`
+        ? `/api/reports/celebrations${scopeQuery(new URLSearchParams({ variant: "all" }))}`
         : `/api/reports/attendance-rates${scopeQuery(new URLSearchParams({ days: String(days) }))}`;
 
   const tabs = [

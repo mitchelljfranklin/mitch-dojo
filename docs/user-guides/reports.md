@@ -11,8 +11,9 @@ counts and deep links. The control bar sets the report window (30 / 90 / 365
 days for attendance; 3 / 6 / 12 months for revenue) and an optional location
 filter. The page header and filter bar show the active window and a last-updated
 time, and the header **Export CSV** action downloads the active tab with the
-same window and location scope. **Print** prints the current tab and hides
-navigation, tabs and action chrome.
+same window and location scope (on **Celebrations** it exports both birthdays
+and training anniversaries, with a `Type` column distinguishing the rows).
+**Print** prints the current tab and hides navigation, tabs and action chrome.
 
 ## Attendance rate
 
@@ -63,6 +64,7 @@ Use the **Print** button in the page header for a print-friendly browser printou
 | Attendance rates | `/api/reports/attendance-rates?days=30&location=<id>` |
 | Birthdays | `/api/reports/celebrations?variant=birthdays&location=<id>` |
 | Anniversaries | `/api/reports/celebrations?variant=anniversaries&location=<id>` |
+| Celebrations (both lists, header export) | `/api/reports/celebrations?variant=all&location=<id>` |
 | Revenue (collected + recurring + outstanding) | `/api/reports/revenue?months=6&location=<id>` |
 
 All routes validate the window/location params and filter by them. CSVs are
