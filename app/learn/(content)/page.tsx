@@ -16,6 +16,7 @@ import {
 } from "@/lib/db/learning";
 import { getLearnerUpcomingSessions } from "@/lib/db/schedule";
 import { getLearningContext } from "@/lib/learning/context";
+import { requireLearningContentEnabled } from "@/lib/learning/enabled";
 import { formatLearnerRanks } from "@/lib/learning/ranks";
 import {
   getLearningLastPage,
@@ -29,6 +30,7 @@ import {
 export const dynamic = "force-dynamic";
 
 export default async function LearningHomePage() {
+  await requireLearningContentEnabled();
   const context = await getLearningContext();
   if (!context) redirect("/learn/login");
   if (!context.activeStudentId) redirect("/learn/account");

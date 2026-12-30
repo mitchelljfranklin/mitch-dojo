@@ -14,13 +14,18 @@ import {
   getLearnerScheduleContext,
 } from "@/lib/db/schedule";
 import { getLearningContext } from "@/lib/learning/context";
+import { requireLearningContentEnabled } from "@/lib/learning/enabled";
 import { formatLearnerRanks } from "@/lib/learning/ranks";
+import { isLearningEnabled } from "@/lib/settings";
 
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata(): Promise<Metadata> {
   const translate = await getTranslations("LearningUI.page");
   const robots = { index: false, follow: false };
+  if (!(await isLearningEnabled())) {
+    return { title: translate("metaTitle"), robots };
+  }
   const context = await getLearningContext();
   if (!context?.activeStudentId) {
     return { title: translate("metaTitle"), robots };
@@ -39,6 +44,7 @@ export async function generateMetadata(): Promise<Metadata> {
 // System route for the single SCHEDULE page in the tree. Rules on that page
 // decide whether the learner sees the timetable, a gate, or a 404.
 export default async function LearningSchedulePage() {
+  await requireLearningContentEnabled();
   const context = await getLearningContext();
   if (!context) redirect("/learn/login");
   if (!context.activeStudentId) redirect("/learn/account");

@@ -13,7 +13,9 @@ import {
   listUnlockedLearningPages,
 } from "@/lib/db/learning";
 import { getLearningContext } from "@/lib/learning/context";
+import { requireLearningContentEnabled } from "@/lib/learning/enabled";
 import { formatLearnerRanks } from "@/lib/learning/ranks";
+import { isLearningEnabled } from "@/lib/settings";
 
 export const dynamic = "force-dynamic";
 
@@ -29,6 +31,9 @@ export async function generateMetadata({
   const { slug } = await params;
   const translate = await getTranslations("LearningUI.page");
   const robots = { index: false, follow: false };
+  if (!(await isLearningEnabled())) {
+    return { title: translate("metaTitle"), robots };
+  }
   const context = await getLearningContext();
   if (!context?.activeStudentId) {
     return { title: translate("metaTitle"), robots };
@@ -48,6 +53,7 @@ export default async function LearningContentPage({
   params,
 }: LearningPageProps) {
   const { slug } = await params;
+  await requireLearningContentEnabled();
   const context = await getLearningContext();
   if (!context) {
     return notFound();

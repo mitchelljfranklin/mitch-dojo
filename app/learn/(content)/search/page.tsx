@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Link } from "@/components/ui/link";
 import { searchLearningPages } from "@/lib/db/learning";
 import { getLearningContext } from "@/lib/learning/context";
+import { requireLearningContentEnabled } from "@/lib/learning/enabled";
 import { firstQueryParam, normalizeSearchParams } from "@/lib/query-params";
 
 export const dynamic = "force-dynamic";
@@ -24,6 +25,7 @@ type PageProps = {
 };
 
 export default async function LearningSearchPage({ searchParams }: PageProps) {
+  await requireLearningContentEnabled();
   const context = await getLearningContext();
   if (!context) redirect("/learn/login");
   if (!context.activeStudentId) redirect("/learn/account");

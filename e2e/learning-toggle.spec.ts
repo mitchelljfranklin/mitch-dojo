@@ -135,6 +135,10 @@ test.describe("learning content toggle", () => {
       await page.waitForURL("**/portal");
       await page.goto("/learn/search");
       await page.waitForURL("**/portal");
+      await page.goto("/learn/schedule");
+      await page.waitForURL("**/portal");
+      await page.goto("/learn/any-lesson");
+      await page.waitForURL("**/portal");
       await page.goto("/learn/login?error=magic");
       await page.waitForURL("**/portal/sign-in?error=magic");
       await expect(
