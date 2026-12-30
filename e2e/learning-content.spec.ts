@@ -704,6 +704,74 @@ test.describe("learning content", () => {
     await page.waitForURL("**/admin/learning");
   });
 
+  test("kind switches preserve unsaved body and video edits", async ({
+    page,
+  }) => {
+    await page.goto("/login");
+    await page.getByLabel("Email").fill(E2E_ADMIN_EMAIL);
+    await page.getByLabel("Password").fill(E2E_ADMIN_PASSWORD);
+    await page.getByRole("button", { name: "Sign in" }).click();
+    await page.waitForURL("**/dashboard");
+
+    const title = `Kind Switch E2E ${suffix}`;
+    await page.goto("/admin/learning");
+    await page.locator("#new-page-title").fill(title);
+    await page.getByRole("button", { name: "Add page" }).click();
+    await page.waitForURL(/\/admin\/learning\/[a-z0-9]+$/);
+    const pageId = page.url().split("/").pop()!;
+    const body = page.locator('input[name="bodyMarkdown"]');
+    const videoUrl = "https://youtu.be/dQw4w9WgXcQ";
+
+    await page.locator('[contenteditable="true"]').click();
+    await page.keyboard.type("Unsaved kind body");
+    await expect(body).toHaveValue(/Unsaved kind body/);
+    await page.locator("#page-video").fill(videoUrl);
+
+    await page.locator("#page-kind").selectOption("GROUP");
+    await expect(body).toHaveValue(/Unsaved kind body/);
+    await page.locator("#page-kind").selectOption("CONTENT");
+    await expect(body).toHaveValue(/Unsaved kind body/);
+    await expect(page.locator("#page-video")).toHaveValue(videoUrl);
+
+    await page.getByRole("button", { name: "Save page" }).first().click();
+    await expect(page.getByText("Page saved.").first()).toBeVisible();
+    await expect
+      .poll(async () => {
+        const saved = await prisma.learningPage.findUnique({
+          where: { id: pageId },
+          select: { bodyMarkdown: true, videoId: true, kind: true },
+        });
+        return saved
+          ? `${saved.kind}|${saved.videoId ?? ""}|${saved.bodyMarkdown}`
+          : "";
+      })
+      .toContain("CONTENT|dQw4w9WgXcQ|");
+    await expect(page.locator("#history").getByText("Version 2")).toBeVisible();
+
+    await page.locator('[contenteditable="true"]').click();
+    await page.keyboard.press("Control+End");
+    await page.keyboard.type(" second edit");
+    await expect(body).toHaveValue(/Unsaved kind body second edit/);
+
+    await page.locator("#page-kind").selectOption("GROUP");
+    await page.getByRole("button", { name: "Save page" }).first().click();
+    await expect(page.getByText("Page saved.").first()).toBeVisible();
+    await expect
+      .poll(async () => {
+        const saved = await prisma.learningPage.findUnique({
+          where: { id: pageId },
+          select: { bodyMarkdown: true, kind: true },
+        });
+        return saved ? `${saved.kind}|${saved.bodyMarkdown}` : "";
+      })
+      .toContain("GROUP|Unsaved kind body second edit");
+
+    await page.locator("#page-kind").selectOption("CONTENT");
+    await expect(page.locator('input[name="bodyMarkdown"]')).toHaveValue(
+      /Unsaved kind body second edit/,
+    );
+  });
+
   test("returning to Add child after creating a page scrolls and focuses the form", async ({
     page,
   }) => {

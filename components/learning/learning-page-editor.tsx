@@ -95,6 +95,7 @@ export function LearningPageEditor({
   const [sortOrder, setSortOrder] = useState(String(page.sortOrder));
   const [summary, setSummary] = useState(page.summary ?? "");
   const [showInMenu, setShowInMenu] = useState(page.showInMenu);
+  const [bodyMarkdown, setBodyMarkdown] = useState(page.bodyMarkdown);
   const [videoUrl, setVideoUrl] = useState(page.videoId ?? "");
   const [dirty, setDirty] = useState(false);
   const [syncKey, setSyncKey] = useState(page.updatedAt.toISOString());
@@ -164,6 +165,7 @@ export function LearningPageEditor({
     setSortOrder(String(page.sortOrder));
     setSummary(page.summary ?? "");
     setShowInMenu(page.showInMenu);
+    setBodyMarkdown(page.bodyMarkdown);
     setVideoUrl(page.videoId ?? "");
     setSyncKey(nextUpdatedAt);
     setDirty(false);
@@ -466,7 +468,7 @@ export function LearningPageEditor({
               </InfoCallout>
             </div>
           ) : (
-            <input type="hidden" name="videoUrl" value={page.videoId ?? ""} />
+            <input type="hidden" name="videoUrl" value={videoUrl} />
           )}
         </div>
       </SectionCard>
@@ -486,10 +488,13 @@ export function LearningPageEditor({
                 key={`body-${syncKey}`}
                 pageId={page.id}
                 name="bodyMarkdown"
-                defaultValue={page.bodyMarkdown}
+                defaultValue={bodyMarkdown}
                 ariaLabel={translate("form.body")}
                 ariaDescribedBy={controlProps["aria-describedby"]}
-                onChange={() => markDirty()}
+                onChange={(nextMarkdown) => {
+                  setBodyMarkdown(nextMarkdown);
+                  markDirty();
+                }}
               />
             )}
           </FormField>
@@ -498,14 +503,10 @@ export function LearningPageEditor({
             <p className="text-muted-foreground rounded-md border p-3 text-sm">
               {translate("form.scheduleNote")}
             </p>
-            <input
-              type="hidden"
-              name="bodyMarkdown"
-              value={page.bodyMarkdown}
-            />
+            <input type="hidden" name="bodyMarkdown" value={bodyMarkdown} />
           </div>
         ) : (
-          <input type="hidden" name="bodyMarkdown" value={page.bodyMarkdown} />
+          <input type="hidden" name="bodyMarkdown" value={bodyMarkdown} />
         )}
       </SectionCard>
 
