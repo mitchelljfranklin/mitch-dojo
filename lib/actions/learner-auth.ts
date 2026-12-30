@@ -17,6 +17,7 @@ import {
 import { logSystemAudit, AUDIT_ACTIONS } from "@/lib/db/audit";
 import { parseLearnerNext } from "@/lib/learning/next";
 import { LEARNING_LAST_PAGE_COOKIE } from "@/lib/learning/resume";
+import { PORTAL_TOKEN_COOKIE } from "@/lib/portal-cookie";
 import {
   acceptLearnerInvite,
   createLearnerMagicToken,
@@ -51,6 +52,11 @@ function safeNext(value: FormDataEntryValue | null): string {
   return parseLearnerNext(value) ?? "/learn";
 }
 
+async function clearPortalTokenCookie(): Promise<void> {
+  const cookieStore = await cookies();
+  cookieStore.delete(PORTAL_TOKEN_COOKIE);
+}
+
 export async function learnerLoginAction(
   _previousState: LearnerAuthState,
   formData: FormData,
@@ -69,6 +75,7 @@ export async function learnerLoginAction(
     return { error: translate("invalid") };
   }
 
+  await clearPortalTokenCookie();
   try {
     await signIn("credentials", {
       email: parsed.data.email,
@@ -100,6 +107,7 @@ export async function learnerSsoSignInAction(
   ].filter((id): id is string => id !== null);
   if (!enabled.includes(providerId)) return;
 
+  await clearPortalTokenCookie();
   await signIn(providerId, {
     redirectTo: safeNext(formData.get("next")),
   });
@@ -151,6 +159,7 @@ export async function learnerMagicSignInAction(
     redirect(errorHref);
   }
 
+  await clearPortalTokenCookie();
   try {
     await signIn("magic", {
       token: parsed.data.token,
@@ -227,6 +236,7 @@ export async function acceptLearnerInviteAction(
   ).catch(() => undefined);
 
   const learningEnabled = await isLearningEnabled();
+  await clearPortalTokenCookie();
   try {
     await signIn("credentials", {
       email: account.email,
@@ -368,6 +378,7 @@ export async function learnerSignOutAction(formData?: FormData): Promise<void> {
     path: "/learn",
     maxAge: 0,
   });
+  cookieStore.delete(PORTAL_TOKEN_COOKIE);
   await signOut({ redirect: false }).catch(() => undefined);
   const learningEnabled = await isLearningEnabled();
   const rawNext = formData?.get("next");

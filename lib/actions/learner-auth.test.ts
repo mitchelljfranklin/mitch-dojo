@@ -9,10 +9,11 @@ const mocks = vi.hoisted(() => ({
   findLearnerAccountByEmail: vi.fn(),
   createLearnerMagicToken: vi.fn(),
   sendLearnerMagicLinkEmail: vi.fn(),
+  deleteCookie: vi.fn(),
 }));
 
 vi.mock("next/headers", () => ({
-  cookies: vi.fn(),
+  cookies: vi.fn(async () => ({ delete: mocks.deleteCookie })),
   headers: vi.fn(async () => new Headers()),
 }));
 vi.mock("next/navigation", () => ({ redirect: vi.fn() }));
@@ -89,6 +90,7 @@ describe("learnerSsoSignInAction", () => {
     google.set("provider", "google");
     google.set("next", "/portal");
     await learnerSsoSignInAction(google);
+    expect(mocks.deleteCookie).toHaveBeenCalledWith("portal_token");
     expect(mocks.signIn).toHaveBeenCalledWith("google", {
       redirectTo: "/portal",
     });

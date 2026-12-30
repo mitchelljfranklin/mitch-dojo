@@ -62,7 +62,8 @@ beforeEach(() => {
 describe("sign-out actions clear the learner resume cookie", () => {
   it("clears it on learner sign-out and redirects to the next learn route", async () => {
     const set = vi.fn();
-    mocks.cookies.mockResolvedValue({ set, delete: vi.fn() });
+    const remove = vi.fn();
+    mocks.cookies.mockResolvedValue({ set, delete: remove });
     const next = new FormData();
     next.set("next", "/learn/white-belt");
     await learnerSignOutAction(next);
@@ -70,6 +71,7 @@ describe("sign-out actions clear the learner resume cookie", () => {
       path: "/learn",
       maxAge: 0,
     });
+    expect(remove).toHaveBeenCalledWith("portal_token");
     expect(mocks.redirect).toHaveBeenCalledWith(
       "/learn/login?next=%2Flearn%2Fwhite-belt",
     );
