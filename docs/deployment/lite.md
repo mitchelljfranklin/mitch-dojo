@@ -63,7 +63,7 @@ docker compose -f docker-compose.lite.yml up -d
 
 PGlite major releases change the embedded PostgreSQL version, and the data directory cannot be opened across that boundary. PGlite 0.4 also moved the application database from `template1` (0.3) to `postgres`, so the engine can open a directory and see an **empty** database even though the data is still there.
 
-The runtime ships **PostgreSQL 18**. A lite install created on PostgreSQL 17 (0.3 or 0.4) must be migrated once: the container refuses to start until you add `PGLITE_AUTO_MIGRATE: pg18` to the compose file. See [Migrating Lite Mode to PostgreSQL 18](./pglite-pg18-migration).
+The runtime ships **PostgreSQL 18**. A lite install created on PostgreSQL 17 (0.3 or 0.4) must be migrated once: the container refuses to start until you add `PGLITE_AUTO_MIGRATE: pg18` to the compose file. A data directory whose engine marker names a different PGlite series or PostgreSQL major is also refused rather than opened. See [Migrating Lite Mode to PostgreSQL 18](./pglite-pg18-migration).
 
 As a second safety net, the container also refuses to start when it finds an empty database on a deployment that has already been seeded (`ALLOW_EMPTY_DATABASE=1` overrides this if an empty database is genuinely intended). If that happens, stop the container, check that `DATABASE_DIR` points at the volume holding your database, and restore the newest pre-upgrade snapshot from `pglite_backups` if needed — see [Backups](./backups).
 

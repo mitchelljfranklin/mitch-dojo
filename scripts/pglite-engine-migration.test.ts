@@ -116,6 +116,54 @@ function makeCase(database?: string) {
   return { root, dataDir, backupDir, stateDir, database };
 }
 
+describe("pglite engine gate marker refusal", () => {
+  it("reports and refuses a marker from an incompatible engine", () => {
+    const context = makeCase();
+    writeFileSync(join(context.dataDir, "PG_VERSION"), "18\n", "utf8");
+    writeFileSync(
+      join(context.dataDir, ".mitch-dojo-db.json"),
+      JSON.stringify({
+        schemaVersion: 1,
+        engine: "0.4.6",
+        postgresMajor: 18,
+      }),
+      "utf8",
+    );
+    const env = {
+      DATABASE_DIR: context.dataDir,
+      PGLITE_BACKUP_DIR: context.backupDir,
+      PGLITE_STATE_DIR: context.stateDir,
+    };
+
+    const check = runEngine(["--check"], env);
+    expect(check.status, check.stderr).toBe(0);
+    expect(JSON.parse(check.stdout).plan).toBe("refuse-marker");
+
+    const gate = runEngine(["--gate"], env);
+    expect(gate.status).toBe(1);
+    expect(gate.stderr).toContain("engine marker");
+    expect(gate.stderr).toContain("PGlite 0.4.6");
+  });
+
+  it("refuses an unreadable marker", () => {
+    const context = makeCase();
+    writeFileSync(join(context.dataDir, "PG_VERSION"), "18\n", "utf8");
+    writeFileSync(
+      join(context.dataDir, ".mitch-dojo-db.json"),
+      "{not json",
+      "utf8",
+    );
+
+    const result = runEngine(["--gate"], {
+      DATABASE_DIR: context.dataDir,
+      PGLITE_BACKUP_DIR: context.backupDir,
+      PGLITE_STATE_DIR: context.stateDir,
+    });
+    expect(result.status).toBe(1);
+    expect(result.stderr).toContain("unreadable");
+  });
+});
+
 describe.skipIf(onWindows)("pglite engine migration", () => {
   it("migrates a 0.3-style database (template1) to PostgreSQL 18", async () => {
     const context = makeCase("template1");

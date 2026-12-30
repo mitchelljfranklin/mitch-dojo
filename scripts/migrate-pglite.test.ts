@@ -4,6 +4,7 @@ import {
   mkdirSync,
   mkdtempSync,
   readdirSync,
+  readFileSync,
   rmSync,
   writeFileSync,
 } from "node:fs";
@@ -128,5 +129,74 @@ describe("migrate-pglite backups", () => {
     expect(fourth.status, fourth.stderr).toBe(0);
     expect(fourth.stdout).not.toContain("Backed up database");
     expect(backupNames(backupDir)).toHaveLength(1);
+  });
+});
+
+describe("migrate-pglite engine marker", () => {
+  it("refuses an incompatible marker before opening the directory", () => {
+    const root = makeWorkDir();
+    const dataDir = join(root, "pglite");
+    const migrationsDir = join(root, "migrations");
+    mkdirSync(dataDir, { recursive: true });
+    writeMigration(
+      migrationsDir,
+      "001_init",
+      "CREATE TABLE sample (id text primary key);",
+    );
+    writeFileSync(join(dataDir, "PG_VERSION"), "18\n", "utf8");
+    const markerPath = join(dataDir, ".mitch-dojo-db.json");
+    const marker = JSON.stringify(
+      {
+        schemaVersion: 1,
+        engine: "0.4.6",
+        postgresMajor: 18,
+        database: "postgres",
+      },
+      null,
+      2,
+    );
+    writeFileSync(markerPath, `${marker}\n`, "utf8");
+
+    const result = runMigrate({
+      DATABASE_DIR: dataDir,
+      PGLITE_MIGRATIONS_DIR: migrationsDir,
+      SEED_MARKER_PATH: join(root, "not-seeded"),
+    });
+
+    expect(result.status).toBe(1);
+    expect(result.stderr).toContain("engine marker");
+    expect(result.stderr).toContain("0.4.6");
+    expect(readdirSync(dataDir).sort()).toEqual([
+      ".mitch-dojo-db.json",
+      "PG_VERSION",
+    ]);
+    expect(readFileSync(markerPath, "utf8")).toBe(`${marker}\n`);
+  });
+
+  it("refuses an unreadable marker before opening the directory", () => {
+    const root = makeWorkDir();
+    const dataDir = join(root, "pglite");
+    const migrationsDir = join(root, "migrations");
+    mkdirSync(dataDir, { recursive: true });
+    writeMigration(
+      migrationsDir,
+      "001_init",
+      "CREATE TABLE sample (id text primary key);",
+    );
+    writeFileSync(join(dataDir, "PG_VERSION"), "18\n", "utf8");
+    writeFileSync(join(dataDir, ".mitch-dojo-db.json"), "{not json", "utf8");
+
+    const result = runMigrate({
+      DATABASE_DIR: dataDir,
+      PGLITE_MIGRATIONS_DIR: migrationsDir,
+      SEED_MARKER_PATH: join(root, "not-seeded"),
+    });
+
+    expect(result.status).toBe(1);
+    expect(result.stderr).toContain("unreadable");
+    expect(readdirSync(dataDir).sort()).toEqual([
+      ".mitch-dojo-db.json",
+      "PG_VERSION",
+    ]);
   });
 });

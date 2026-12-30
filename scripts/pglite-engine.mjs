@@ -45,12 +45,15 @@ import { fileURLToPath } from "node:url";
 import {
   FAILURE_FILE,
   MARKER_FILE,
+  MARKER_SCHEMA_VERSION,
   TARGET_POSTGRES_MAJOR,
   formatFailure,
+  formatMarkerRefusal,
   gateInstructions,
   parseAutoMigrate,
   planStartup,
-  readMarker,
+  readInstalledEngineVersion,
+  readMarkerState,
   readPgVersion,
   writeMarker,
 } from "./pglite-engine-helpers.mjs";
@@ -252,7 +255,7 @@ async function performMigration(dataDir, context) {
   );
 
   writeMarker(targetDir, {
-    schemaVersion: 1,
+    schemaVersion: MARKER_SCHEMA_VERSION,
     engine: engineVersion("@electric-sql/pglite"),
     postgresMajor: targetCounts.pgMajor,
     database: targetCounts.database,
@@ -284,12 +287,17 @@ async function performMigration(dataDir, context) {
   return backupPath;
 }
 
+function markerReportState(markerState) {
+  return markerState.status === "present" ? markerState.marker : null;
+}
+
 function printPlan() {
   const dataDir = resolveDataDir();
-  const marker = readMarker(dataDir);
+  const markerState = readMarkerState(dataDir);
   const pgVersion = readPgVersion(dataDir);
   const autoMigrate = parseAutoMigrate(process.env.PGLITE_AUTO_MIGRATE);
   const failure = readFailure();
+  const installed = readInstalledEngineVersion();
 
   console.log(
     JSON.stringify(
@@ -297,12 +305,19 @@ function printPlan() {
         ok: true,
         dataDir,
         pgVersion,
-        marker,
+        marker: markerReportState(markerState),
         autoMigrate,
         failure,
-        plan: planStartup({ marker, pgVersion, autoMigrate }),
+        plan: planStartup({
+          marker:
+            markerState.status === "present" ? markerState.marker : undefined,
+          markerUnreadable: markerState.status === "unreadable",
+          pgVersion,
+          autoMigrate,
+          installedEngine: installed,
+        }),
         installed: {
-          target: engineVersion("@electric-sql/pglite"),
+          target: installed,
           targetPostgresMajor: TARGET_POSTGRES_MAJOR,
           legacy: engineVersion("pglite-legacy"),
         },
@@ -315,7 +330,7 @@ function printPlan() {
 
 async function gate({ forceMigrate }) {
   const dataDir = resolveDataDir();
-  const marker = readMarker(dataDir);
+  const markerState = readMarkerState(dataDir);
   const pgVersion = readPgVersion(dataDir);
   const autoMigrate = forceMigrate
     ? "pg18"
@@ -327,7 +342,26 @@ async function gate({ forceMigrate }) {
     process.exit(1);
   }
 
-  const plan = planStartup({ marker, pgVersion, autoMigrate });
+  const installedEngine = readInstalledEngineVersion();
+  const plan = planStartup({
+    marker: markerState.status === "present" ? markerState.marker : undefined,
+    markerUnreadable: markerState.status === "unreadable",
+    pgVersion,
+    autoMigrate,
+    installedEngine,
+  });
+
+  if (plan === "refuse-marker") {
+    console.error(
+      formatMarkerRefusal({
+        dataDir,
+        marker: markerReportState(markerState),
+        markerUnreadable: markerState.status === "unreadable",
+        installedEngine,
+      }),
+    );
+    process.exit(1);
+  }
 
   if (plan === "refuse-newer") {
     console.error(

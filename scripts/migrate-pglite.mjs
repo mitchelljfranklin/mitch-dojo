@@ -5,8 +5,12 @@ import { join } from "node:path";
 
 import { assertNoDevServer } from "./pglite-guard.mjs";
 import {
+  MARKER_SCHEMA_VERSION,
   TARGET_POSTGRES_MAJOR,
-  readMarker,
+  formatMarkerRefusal,
+  markerMismatchReason,
+  readInstalledEngineVersion,
+  readMarkerState,
   readPgVersion,
   writeMarker,
 } from "./pglite-engine-helpers.mjs";
@@ -86,6 +90,32 @@ async function main() {
         "Run the one-time engine migration (PGLITE_AUTO_MIGRATE=pg18 or node scripts/pglite-engine.mjs --migrate) first.",
     );
   }
+
+  const installedEngine = readInstalledEngineVersion();
+  const markerState = readMarkerState(dataDir);
+  const marker =
+    markerState.status === "present" ? markerState.marker : undefined;
+  const markerUnreadable = markerState.status === "unreadable";
+  if (
+    markerUnreadable ||
+    markerMismatchReason(marker, installedEngine) !== null
+  ) {
+    throw new Error(
+      formatMarkerRefusal({
+        dataDir,
+        marker,
+        markerUnreadable,
+        installedEngine,
+      }),
+    );
+  }
+  const existingMarker =
+    markerState.status === "present" &&
+    marker !== null &&
+    typeof marker === "object" &&
+    !Array.isArray(marker)
+      ? marker
+      : null;
 
   const migrations = loadMigrations();
 
@@ -200,19 +230,6 @@ async function main() {
     const currentDatabase = await client.query(
       "select current_database() as d",
     );
-    const installedEngine = JSON.parse(
-      readFileSync(
-        join(
-          process.cwd(),
-          "node_modules",
-          "@electric-sql",
-          "pglite",
-          "package.json",
-        ),
-        "utf8",
-      ),
-    ).version;
-    const existingMarker = readMarker(dataDir);
     const postgresMajor = Math.floor(engineInfo.rows[0].num / 10000);
     const database = currentDatabase.rows[0].d;
 
@@ -224,7 +241,7 @@ async function main() {
     ) {
       writeMarker(dataDir, {
         ...(existingMarker ?? {}),
-        schemaVersion: 1,
+        schemaVersion: MARKER_SCHEMA_VERSION,
         engine: installedEngine,
         postgresMajor,
         database,

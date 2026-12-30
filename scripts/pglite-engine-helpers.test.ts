@@ -6,10 +6,13 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
   TARGET_POSTGRES_MAJOR,
   formatFailure,
+  formatMarkerRefusal,
   gateInstructions,
+  markerMismatchReason,
   parseAutoMigrate,
   planStartup,
   readMarker,
+  readMarkerState,
   readPgVersion,
   writeMarker,
 } from "../scripts/pglite-engine-helpers.mjs";
@@ -41,11 +44,21 @@ describe("parseAutoMigrate", () => {
 });
 
 describe("planStartup", () => {
-  const targetMarker = { engine: "0.5.17", postgresMajor: 18 };
+  const installedEngine = "0.5.17";
+  const targetMarker = {
+    schemaVersion: 1,
+    engine: installedEngine,
+    postgresMajor: 18,
+  };
 
   it("allows a first run with no database yet", () => {
     expect(
-      planStartup({ marker: null, pgVersion: null, autoMigrate: null }),
+      planStartup({
+        marker: undefined,
+        pgVersion: null,
+        autoMigrate: null,
+        installedEngine,
+      }),
     ).toBe("fresh");
   });
 
@@ -55,37 +68,110 @@ describe("planStartup", () => {
         marker: targetMarker,
         pgVersion: String(TARGET_POSTGRES_MAJOR),
         autoMigrate: null,
+        installedEngine,
       }),
     ).toBe("ok");
     expect(
       planStartup({
-        marker: null,
+        marker: targetMarker,
         pgVersion: String(TARGET_POSTGRES_MAJOR),
         autoMigrate: null,
+        installedEngine: "0.5.18",
+      }),
+    ).toBe("ok");
+    expect(
+      planStartup({
+        marker: undefined,
+        pgVersion: String(TARGET_POSTGRES_MAJOR),
+        autoMigrate: null,
+        installedEngine,
       }),
     ).toBe("ok");
   });
 
   it("refuses a legacy database until the migration is authorised", () => {
     expect(
-      planStartup({ marker: null, pgVersion: "17", autoMigrate: null }),
+      planStartup({
+        marker: undefined,
+        pgVersion: "17",
+        autoMigrate: null,
+        installedEngine,
+      }),
     ).toBe("refuse-legacy");
   });
 
   it("migrates a legacy database when pg18 is authorised", () => {
     expect(
-      planStartup({ marker: null, pgVersion: "17", autoMigrate: "pg18" }),
+      planStartup({
+        marker: undefined,
+        pgVersion: "17",
+        autoMigrate: "pg18",
+        installedEngine,
+      }),
     ).toBe("migrate");
   });
 
   it("refuses a database from a newer PostgreSQL", () => {
     expect(
       planStartup({
-        marker: null,
+        marker: undefined,
         pgVersion: String(TARGET_POSTGRES_MAJOR + 1),
         autoMigrate: "pg18",
+        installedEngine,
       }),
     ).toBe("refuse-newer");
+  });
+
+  it("refuses markers with unknown schema, wrong major, or incompatible engine", () => {
+    const pgVersion = String(TARGET_POSTGRES_MAJOR);
+    for (const marker of [
+      { ...targetMarker, schemaVersion: 2 },
+      { ...targetMarker, postgresMajor: 17 },
+      { ...targetMarker, engine: "0.4.6" },
+      { ...targetMarker, engine: "garbage" },
+      null,
+      [],
+      false,
+    ]) {
+      expect(
+        planStartup({
+          marker,
+          pgVersion,
+          autoMigrate: null,
+          installedEngine,
+        }),
+      ).toBe("refuse-marker");
+    }
+    expect(
+      planStartup({
+        marker: targetMarker,
+        pgVersion: null,
+        autoMigrate: null,
+        installedEngine: "0.4.6",
+      }),
+    ).toBe("refuse-marker");
+    expect(
+      planStartup({
+        marker: targetMarker,
+        pgVersion,
+        autoMigrate: null,
+        installedEngine,
+        markerUnreadable: true,
+      }),
+    ).toBe("refuse-marker");
+  });
+
+  it("explains a marker refusal", () => {
+    expect(markerMismatchReason(undefined, installedEngine)).toBeNull();
+    expect(markerMismatchReason(targetMarker, installedEngine)).toBeNull();
+    const text = formatMarkerRefusal({
+      dataDir: "/app/.data/pglite",
+      marker: { ...targetMarker, engine: "0.4.6" },
+      installedEngine,
+    });
+    expect(text).toContain("/app/.data/pglite");
+    expect(text).toContain("PGlite 0.4.6");
+    expect(text).toContain("Installed:");
   });
 });
 
@@ -114,11 +200,13 @@ describe("marker and version files", () => {
     expect(readPgVersion(dir)).toBe("17");
   });
 
-  it("treats a corrupt marker as absent", () => {
+  it("distinguishes an unreadable marker from an absent one", () => {
     const dir = join(workDir, "corrupt");
     rmSync(dir, { recursive: true, force: true });
     mkdirSync(dir, { recursive: true });
+    expect(readMarkerState(dir)).toEqual({ status: "absent" });
     writeFileSync(join(dir, ".mitch-dojo-db.json"), "{not json", "utf8");
+    expect(readMarkerState(dir)).toEqual({ status: "unreadable" });
     expect(readMarker(dir)).toBeNull();
   });
 });

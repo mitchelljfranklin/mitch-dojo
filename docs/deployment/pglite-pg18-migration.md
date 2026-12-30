@@ -72,6 +72,18 @@ PGLITE_MIGRATE_RETRY: "1"
 
 Start again and remove the variable after it succeeds. Deleting the failure marker has the same effect.
 
+## If the container refuses the engine marker
+
+After a successful migration (and on every newly initialised lite install), the data directory records which engine owns it in `.mitch-dojo-db.json`. The boot gate compares that marker with the image it is running: the PostgreSQL major and the PGlite `major.minor` series must match, while patch releases within the same series are compatible. A missing marker on a PostgreSQL 18 directory is allowed for databases created before the marker existed.
+
+If the image and the marker disagree, the container logs **"has an engine marker that does not match this image"**, reports the recorded and installed versions, and refuses to start. The gate and the migration runner do not open the directory or rewrite the marker, so the data stays intact. This normally means the volume was last used by a different PGlite series or a different major image:
+
+- **Restore the matching image** for the data directory and start it again, or
+- **restore a backup** taken with this image (see [Backups](./backups) and the snapshot in `pglite_backups` for an engine migration rollback), or
+- if you are moving from PostgreSQL 17, follow the **Authorise it** steps above; the one-time migration writes a fresh marker for the current engine.
+
+Do not edit or delete the marker by hand to get past the gate: doing so lets an incompatible engine open the directory and can make it start with an apparently empty database. `node scripts/pglite-engine.mjs --check` reports the current versions and shows `refuse-marker` when the marker does not match.
+
 ## Disk space and downtime
 
 The migration needs roughly **2.2× the database size** free in the `pglite_data` volume, plus the snapshot in `pglite_backups`. Expect downtime from a few seconds to a few minutes depending on size; the container is not serving during the migration.
