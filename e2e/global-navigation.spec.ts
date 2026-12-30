@@ -168,6 +168,16 @@ test.describe("global create menu, command palette and shortcuts", () => {
     ).toHaveCount(1);
   });
 
+  test("staff pages expose a single main landmark", async ({ page }) => {
+    await signIn(page, E2E_ADMIN_EMAIL, E2E_ADMIN_PASSWORD);
+    await expect(page.locator("main")).toHaveCount(1);
+    await expect(page.locator("main#main-content")).toHaveCount(1);
+
+    await page.goto("/students");
+    await expect(page.locator("main")).toHaveCount(1);
+    await expect(page.locator("main#main-content")).toHaveCount(1);
+  });
+
   test("desktop sidebar mirrors to the inline start in RTL", async ({
     page,
   }) => {
