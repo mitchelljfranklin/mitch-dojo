@@ -110,6 +110,7 @@ export async function getMembershipProgrammeSummary(
         where: { status: "OPEN" },
         select: {
           dueDate: true,
+          taxCents: true,
           items: { select: { quantity: true, unitPriceCents: true } },
           payments: { select: { amountCents: true } },
         },
@@ -901,6 +902,7 @@ export async function getOverdueInvoiceBreakdown(
       number: true,
       studentId: true,
       dueDate: true,
+      taxCents: true,
       student: { select: { firstName: true, lastName: true } },
       items: { select: { quantity: true, unitPriceCents: true } },
       payments: { select: { amountCents: true } },

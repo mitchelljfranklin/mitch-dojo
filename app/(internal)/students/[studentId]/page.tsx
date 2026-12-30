@@ -54,6 +54,7 @@ import {
   resumeEnrollmentAction,
 } from "@/lib/actions/memberships";
 import {
+  computeInvoiceFinancials,
   getStudentSuspension,
   listActivePlansForSelection,
   listStudentEnrollments,
@@ -1204,15 +1205,8 @@ export default async function StudentDetailPage({
                       {translateDetail("recentInvoices")}
                     </p>
                     {studentInvoices.map((invoice) => {
-                      const totalCents = invoice.items.reduce(
-                        (sum, item) =>
-                          sum + item.unitPriceCents * item.quantity,
-                        0,
-                      );
-                      const paidCents = invoice.payments.reduce(
-                        (sum, payment) => sum + payment.amountCents,
-                        0,
-                      );
+                      const { totalCents, paidCents } =
+                        computeInvoiceFinancials(invoice);
                       return (
                         <Link
                           key={invoice.id}

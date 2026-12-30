@@ -19,6 +19,7 @@ import {
   getStudentSuspension,
   getInvoiceDetail,
   getInvoiceStatusCounts,
+  getMembershipProgrammeSummary,
   getOverdueInvoiceBreakdown,
   getOverdueInvoiceSummary,
   listInvoices,
@@ -1994,6 +1995,56 @@ describe.skipIf(!hasTestDatabase)("invoice tax", () => {
         await prisma.invoice.delete({ where: { id: invoiceId } });
       }
       await deleteMembershipPlan(plan.id);
+    }
+  });
+
+  it("includes tax in programme summary and overdue breakdown balances", async () => {
+    const { updateMembershipsSettings } = await import("@/lib/settings");
+    const taxStudent = await prisma.student.create({
+      data: {
+        firstName: "Tax",
+        lastName: `Summary${suffix}`,
+        status: "ACTIVE",
+      },
+      select: { id: true },
+    });
+    const plan = await createMembershipPlan({
+      name: `Taxed Summary Plan ${suffix}`,
+      description: null,
+      planType: "ITEM",
+      billingPeriod: null,
+      priceCents: 10000,
+    });
+    await updateMembershipsSettings({ taxRatePercent: 10, taxLabel: "GST" });
+    try {
+      const before = await getMembershipProgrammeSummary();
+      const invoice = await createInvoice({
+        studentId: taxStudent.id,
+        planId: plan.id,
+        issueDate: daysFromNow(-10),
+        dueDate: daysFromNow(-1),
+        notes: null,
+      });
+      expect(invoice.taxCents).toBe(1000);
+
+      const after = await getMembershipProgrammeSummary();
+      expect(after.outstandingCents - before.outstandingCents).toBe(11000);
+      expect(after.overdueInvoiceCount - before.overdueInvoiceCount).toBe(1);
+
+      const breakdown = await getOverdueInvoiceBreakdown({
+        studentId: taxStudent.id,
+      });
+      expect(breakdown.totalBalanceCents).toBe(11000);
+      expect(breakdown.topOverdue[0]?.balanceCents).toBe(11000);
+    } finally {
+      await updateMembershipsSettings({ taxRatePercent: 0, taxLabel: "Tax" });
+      await prisma.invoice
+        .deleteMany({ where: { studentId: taxStudent.id } })
+        .catch(() => undefined);
+      await deleteMembershipPlan(plan.id).catch(() => undefined);
+      await prisma.student
+        .delete({ where: { id: taxStudent.id } })
+        .catch(() => undefined);
     }
   });
 });
