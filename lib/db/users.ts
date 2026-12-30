@@ -452,13 +452,12 @@ export async function verifyUserCredentials(
   password: string,
 ): Promise<User | null> {
   const user = await findUserByEmail(email);
-  if (!user) {
-    await bcrypt.compare(password, DUMMY_PASSWORD_HASH);
-    return null;
-  }
-
-  const isPasswordValid = await bcrypt.compare(password, user.passwordHash);
-  if (!isPasswordValid) {
+  const passwordHash =
+    user && hasLocalPassword(user.passwordHash)
+      ? user.passwordHash
+      : DUMMY_PASSWORD_HASH;
+  const isPasswordValid = await bcrypt.compare(password, passwordHash);
+  if (!user || !hasLocalPassword(user.passwordHash) || !isPasswordValid) {
     return null;
   }
 
