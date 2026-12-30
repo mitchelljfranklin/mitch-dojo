@@ -246,19 +246,23 @@ function CourseFormFields({
                 label={translate("statusLabel")}
                 htmlFor="course-active"
               >
-                <div className="flex h-9 items-center gap-2 rounded-md border px-3 text-sm">
-                  <Checkbox
-                    id="course-active"
-                    name="isActive"
-                    checked={isActive}
-                    onCheckedChange={(checked) => setIsActive(checked === true)}
-                  />
-                  <span>
-                    {isActive
-                      ? translate("active")
-                      : translate("inactiveSuffix").trim()}
-                  </span>
-                </div>
+                {(controlProps) => (
+                  <div className="flex h-9 items-center gap-2 rounded-md border px-3 text-sm">
+                    <Checkbox
+                      {...controlProps}
+                      name="isActive"
+                      checked={isActive}
+                      onCheckedChange={(checked) =>
+                        setIsActive(checked === true)
+                      }
+                    />
+                    <span>
+                      {isActive
+                        ? translate("active")
+                        : translate("inactiveSuffix").trim()}
+                    </span>
+                  </div>
+                )}
               </FormField>
               <FormField
                 label={translate("location")}

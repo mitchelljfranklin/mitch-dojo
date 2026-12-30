@@ -21,6 +21,7 @@ test.describe("classes", () => {
 
     // Create a course with one weekly slot at the seeded Main Dojo
     await page.goto("/classes/new");
+    await expect(page.locator("#course-active")).toHaveCount(1);
     await page.getByLabel("Name").fill("E2E Course");
     await page.getByLabel("Location").click();
     await page.getByRole("option", { name: "Main Dojo" }).click();

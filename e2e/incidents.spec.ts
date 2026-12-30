@@ -37,6 +37,11 @@ test.describe("incidents", () => {
 
     await page.getByRole("button", { name: "Log incident" }).click();
     const dialog = page.getByRole("dialog");
+    await expect(dialog.locator("#incident-reported-by")).toHaveCount(1);
+    await expect(dialog.getByLabel("Reported by")).toHaveAttribute(
+      "aria-describedby",
+      /.+/,
+    );
     await dialog.getByLabel("Title").fill(incidentTitle);
     await dialog.getByLabel("Time (optional)").fill("19:42");
     await dialog.getByRole("radio", { name: /Moderate/ }).click();

@@ -20,6 +20,24 @@ type FormFieldProps = {
   children: ReactNode | ((props: ControlProps) => ReactNode);
 };
 
+const LABELABLE_ELEMENT_TYPES = new Set([
+  "button",
+  "input",
+  "meter",
+  "output",
+  "progress",
+  "select",
+  "textarea",
+]);
+
+function canAcceptControlProps(element: React.ReactElement): boolean {
+  const { type } = element;
+  if (typeof type === "string") {
+    return LABELABLE_ELEMENT_TYPES.has(type);
+  }
+  return typeof type !== "symbol";
+}
+
 export function FormField({
   label,
   htmlFor,
@@ -39,15 +57,22 @@ export function FormField({
     "aria-invalid": error ? true : undefined,
   };
 
-  const control =
-    typeof children === "function"
-      ? children(controlProps)
-      : isValidElement(children)
-        ? cloneElement(
-            children as React.ReactElement<ControlProps>,
-            controlProps,
-          )
-        : children;
+  let control: ReactNode;
+  if (typeof children === "function") {
+    control = children(controlProps);
+  } else if (isValidElement(children)) {
+    if (!canAcceptControlProps(children)) {
+      throw new Error(
+        "FormField children must be a labelable form control, or use the render-prop form for wrapper elements.",
+      );
+    }
+    control = cloneElement(
+      children as React.ReactElement<ControlProps>,
+      controlProps,
+    );
+  } else {
+    control = children;
+  }
 
   return (
     <div className={cn("grid gap-1.5", className)}>

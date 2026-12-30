@@ -368,9 +368,11 @@ function ConvertTrialForm({
                   />
                 </FormField>
                 <FormField label={translate("enrollmentStatus")}>
-                  <div className="border-input bg-muted/30 flex h-9 items-center rounded-md border px-3 text-sm">
-                    {translate("resultActive")}
-                  </div>
+                  {() => (
+                    <div className="border-input bg-muted/30 flex h-9 items-center rounded-md border px-3 text-sm">
+                      {translate("resultActive")}
+                    </div>
+                  )}
                 </FormField>
               </div>
 

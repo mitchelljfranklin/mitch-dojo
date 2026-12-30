@@ -158,18 +158,20 @@ function NewIncidentForm({
           htmlFor="incident-reported-by"
           helpText={translateForm("reportedByHelp")}
         >
-          <div className="relative">
-            <UserRound
-              aria-hidden="true"
-              className="text-muted-foreground pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2"
-            />
-            <Input
-              id="incident-reported-by"
-              readOnly
-              value={reportedByName}
-              className="ps-9"
-            />
-          </div>
+          {(controlProps) => (
+            <div className="relative">
+              <UserRound
+                aria-hidden="true"
+                className="text-muted-foreground pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2"
+              />
+              <Input
+                {...controlProps}
+                readOnly
+                value={reportedByName}
+                className="ps-9"
+              />
+            </div>
+          )}
         </FormField>
       </div>
 
