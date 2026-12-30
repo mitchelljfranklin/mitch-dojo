@@ -22,13 +22,13 @@ export default async function ImportAttendancePage() {
   const user = await requirePermission(PERMISSIONS.ATTENDANCE_MARK);
   const otherImports = otherImportLinks("attendance", user.permissions);
   const translate = await getTranslations("Attendance.import");
-  const translateClasses = await getTranslations("Classes");
+  const translateAttendance = await getTranslations("Attendance");
 
   return (
     <div className="flex flex-col gap-6">
       <Breadcrumbs
         segments={[
-          { label: translateClasses("title"), href: "/classes" },
+          { label: translateAttendance("title"), href: "/attendance" },
           { label: translate("breadcrumb") },
         ]}
       />

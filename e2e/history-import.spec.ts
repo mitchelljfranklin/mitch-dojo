@@ -62,6 +62,14 @@ test.describe("history import", () => {
     await writeFile(csvPath, csv, "utf8");
 
     await page.goto("/attendance/import");
+    const breadcrumbs = page.getByRole("navigation", { name: "Breadcrumb" });
+    await expect(
+      breadcrumbs.getByRole("link", { name: "Attendance" }),
+    ).toHaveAttribute("href", "/attendance");
+    await expect(
+      breadcrumbs.getByRole("link", { name: "Classes" }),
+    ).toHaveCount(0);
+    await expect(breadcrumbs).toContainText("Import attendance");
     await page.getByLabel("Upload file").setInputFiles(csvPath);
     await page.getByRole("button", { name: "Check preview" }).click();
     await expect(page.getByText("Validation preview")).toBeVisible();
