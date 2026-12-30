@@ -234,7 +234,6 @@ export default async function HouseholdsPage({
                     <AutoSubmitSelect
                       name="portalState"
                       defaultValue={portalState === "all" ? "" : portalState}
-                      key={`portal-${portalState}`}
                       emptyOptionLabel={translate("portalStateAll")}
                       id="household-portal-state"
                       className="w-44"

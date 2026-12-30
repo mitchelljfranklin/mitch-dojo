@@ -381,9 +381,9 @@ export default async function AttendancePage({
             <AutoSubmitSelect
               name="location"
               id="attendance-location"
-              defaultValue={location || "ALL"}
+              defaultValue={location || ""}
+              emptyOptionLabel={translate("filters.allLocations")}
               options={[
-                { value: "ALL", label: translate("filters.allLocations") },
                 ...locations.map((entry) => ({
                   value: entry.id,
                   label: entry.name,
@@ -398,9 +398,9 @@ export default async function AttendancePage({
             <AutoSubmitSelect
               name="status"
               id="attendance-status"
-              defaultValue={statusInput || "ALL"}
+              defaultValue={statusInput || ""}
+              emptyOptionLabel={translate("filters.allStatuses")}
               options={[
-                { value: "ALL", label: translate("filters.allStatuses") },
                 {
                   value: "SCHEDULED",
                   label: translate("filters.scheduled"),

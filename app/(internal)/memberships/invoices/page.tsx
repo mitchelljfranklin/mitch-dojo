@@ -295,13 +295,12 @@ export default async function InvoicesPage({
             className="w-44"
           >
             <AutoSubmitSelect
-              key={`location-${locationFilter ?? "ALL"}`}
               id="invoices-location"
               name="location"
-              defaultValue={locationFilter ?? "ALL"}
+              defaultValue={locationFilter ?? ""}
+              emptyOptionLabel={translate("filters.allLocations")}
               ariaLabel={translate("filters.locationAria")}
               options={[
-                { value: "ALL", label: translate("filters.allLocations") },
                 ...invoiceLocations.map((location) => ({
                   value: location.id,
                   label: location.name,

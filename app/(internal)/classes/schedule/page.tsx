@@ -296,10 +296,10 @@ export default async function SchedulePage({
             <AutoSubmitSelect
               name="location"
               id="schedule-location"
-              defaultValue={locationId ?? "ALL"}
+              defaultValue={locationId ?? ""}
+              emptyOptionLabel={translate("filters.allLocations")}
               className="w-44"
               options={[
-                { value: "ALL", label: translate("filters.allLocations") },
                 ...options.locations.map((location) => ({
                   value: location.id,
                   label: location.name,
@@ -314,10 +314,10 @@ export default async function SchedulePage({
             <AutoSubmitSelect
               name="trainer"
               id="schedule-trainer"
-              defaultValue={trainerId ?? "ALL"}
+              defaultValue={trainerId ?? ""}
+              emptyOptionLabel={translate("filters.allTrainers")}
               className="w-44"
               options={[
-                { value: "ALL", label: translate("filters.allTrainers") },
                 ...options.trainers.map((trainer) => ({
                   value: trainer.id,
                   label: trainer.name,
@@ -332,13 +332,10 @@ export default async function SchedulePage({
             <AutoSubmitSelect
               name="discipline"
               id="schedule-discipline"
-              defaultValue={disciplineId ?? "ALL"}
+              defaultValue={disciplineId ?? ""}
+              emptyOptionLabel={translate("filters.allDisciplines")}
               className="w-44"
               options={[
-                {
-                  value: "ALL",
-                  label: translate("filters.allDisciplines"),
-                },
                 ...options.disciplines.map((discipline) => ({
                   value: discipline.id,
                   label: discipline.name,

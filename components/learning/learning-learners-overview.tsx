@@ -69,7 +69,6 @@ export async function LearningLearnersOverview({
                 >
                   <AutoSubmitSelect
                     name="access"
-                    key={`access-${accessFilter}`}
                     defaultValue={accessFilter === "all" ? "" : accessFilter}
                     emptyOptionLabel={translate("filterAll")}
                     id="learning-learners-access"

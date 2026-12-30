@@ -240,7 +240,6 @@ export default async function ClassesPage({ searchParams }: ClassesPageProps) {
                 <AutoSubmitSelect
                   name="locationId"
                   defaultValue={locationId ?? ""}
-                  key={`location-${locationId ?? ""}`}
                   emptyOptionLabel={translate("filters.allLocations")}
                   id="locationId"
                   className="w-44"
@@ -258,7 +257,6 @@ export default async function ClassesPage({ searchParams }: ClassesPageProps) {
                 <AutoSubmitSelect
                   name="trainerId"
                   defaultValue={trainerId ?? ""}
-                  key={`trainer-${trainerId ?? ""}`}
                   emptyOptionLabel={translate("filters.anyTrainer")}
                   id="trainerId"
                   className="w-44"

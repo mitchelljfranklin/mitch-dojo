@@ -190,7 +190,6 @@ export default async function CompliancePage({
                   <AutoSubmitSelect
                     name="locationId"
                     defaultValue={locationFilter ?? ""}
-                    key={`location-${locationFilter ?? ""}`}
                     emptyOptionLabel={translate("filters.allLocations")}
                     id="compliance-location"
                     className="w-44"
@@ -208,7 +207,6 @@ export default async function CompliancePage({
                   <AutoSubmitSelect
                     name="documentId"
                     defaultValue={documentFilter ?? ""}
-                    key={`document-${documentFilter ?? ""}`}
                     emptyOptionLabel={translate("filters.allDocuments")}
                     id="compliance-document"
                     className="w-48"
@@ -226,7 +224,6 @@ export default async function CompliancePage({
                   <AutoSubmitSelect
                     name="status"
                     defaultValue={statusFilter}
-                    key={`status-${statusFilter}`}
                     id="compliance-status"
                     className="w-44"
                     ariaLabel={translate("filters.statusAria")}

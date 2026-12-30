@@ -279,7 +279,6 @@ export default async function IncidentsPage({
                 <AutoSubmitSelect
                   name="severity"
                   defaultValue={severityFilter ?? ""}
-                  key={`severity-${severityFilter ?? ""}`}
                   emptyOptionLabel={translate("filters.allSeverities")}
                   id="incident-severity-filter"
                   className="w-40"
@@ -297,7 +296,6 @@ export default async function IncidentsPage({
                 <AutoSubmitSelect
                   name="locationId"
                   defaultValue={locationFilter ?? ""}
-                  key={`location-${locationFilter ?? ""}`}
                   emptyOptionLabel={translate("filters.allLocations")}
                   id="incident-location-filter"
                   className="w-44"

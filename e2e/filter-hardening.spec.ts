@@ -132,6 +132,21 @@ test.describe("filter hardening", () => {
     await expect(search).toHaveValue("");
   });
 
+  test("auto-submit filter select follows a soft URL navigation", async ({
+    page,
+  }) => {
+    await signIn(page);
+    await page.goto("/attendance?status=SCHEDULED");
+    const statusSelect = page.locator("#attendance-status");
+    await expect(statusSelect).toContainText("Scheduled");
+
+    await page.getByRole("link", { name: "Clear" }).click();
+
+    await expect(page).toHaveURL(/\/attendance$/);
+    await expect(statusSelect).toContainText("All statuses");
+    await expect(page).not.toHaveURL(/ALL|__all__/);
+  });
+
   test("manager sheet close returns focus to its trigger", async ({ page }) => {
     await signIn(page);
     await page.goto("/admin/locations");

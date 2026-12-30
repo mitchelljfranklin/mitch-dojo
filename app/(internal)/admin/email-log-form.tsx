@@ -173,13 +173,12 @@ export function EmailLogForm({
             className="w-full sm:w-44"
           >
             <AutoSubmitSelect
-              key={`type-${filters.emailType}`}
               name="emailType"
               id="email-type"
-              defaultValue={filters.emailType || "ALL"}
+              defaultValue={filters.emailType || ""}
+              emptyOptionLabel={translate("filters.allTypes")}
               className="w-full"
               options={[
-                { value: "ALL", label: translate("filters.allTypes") },
                 ...EMAIL_LOG_TYPES.map((type) => ({
                   value: type,
                   label: translate(`types.${type}`),

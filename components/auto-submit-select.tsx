@@ -1,5 +1,7 @@
 "use client";
 
+import { useRef } from "react";
+
 import {
   Select,
   SelectContent,
@@ -7,6 +9,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import {
+  AUTO_SUBMIT_EMPTY_OPTION_VALUE,
+  getAutoSubmitDisplayValue,
+  getAutoSubmitSubmittedValue,
+} from "@/lib/auto-submit-select";
 
 type Option = { value: string; label: string };
 
@@ -26,8 +33,6 @@ type AutoSubmitSelectProps = {
   ariaLabel?: string;
 };
 
-const EMPTY_OPTION_VALUE = "__all__";
-
 /**
  * A Select that submits its enclosing <form> on change. Use inside a GET form
  * so changing sort/page-size/filters re-runs the server query while preserving
@@ -42,27 +47,30 @@ export function AutoSubmitSelect({
   className,
   ariaLabel,
 }: AutoSubmitSelectProps) {
-  const displayValue =
-    emptyOptionLabel && defaultValue === "" ? EMPTY_OPTION_VALUE : defaultValue;
+  const inputRef = useRef<HTMLInputElement>(null);
+  const displayValue = getAutoSubmitDisplayValue(
+    defaultValue,
+    Boolean(emptyOptionLabel),
+  );
+  const submittedDefaultValue = getAutoSubmitSubmittedValue(defaultValue);
 
   return (
     <>
       <input
+        ref={inputRef}
+        key={`${name}-default-${submittedDefaultValue}`}
         type="hidden"
-        id={`${name}-proxy`}
         name={name}
-        defaultValue={defaultValue}
+        defaultValue={submittedDefaultValue}
       />
       <Select
+        key={`${name}-display-${displayValue}`}
         defaultValue={displayValue}
         onValueChange={(value) => {
-          const input = document.getElementById(
-            `${name}-proxy`,
-          ) as HTMLInputElement | null;
-          if (input) {
-            input.value = value === EMPTY_OPTION_VALUE ? "" : value;
-            input.form?.requestSubmit();
-          }
+          const input = inputRef.current;
+          if (!input) return;
+          input.value = getAutoSubmitSubmittedValue(value);
+          input.form?.requestSubmit();
         }}
       >
         <SelectTrigger id={id} className={className} aria-label={ariaLabel}>
@@ -70,7 +78,7 @@ export function AutoSubmitSelect({
         </SelectTrigger>
         <SelectContent>
           {emptyOptionLabel ? (
-            <SelectItem value={EMPTY_OPTION_VALUE}>
+            <SelectItem value={AUTO_SUBMIT_EMPTY_OPTION_VALUE}>
               {emptyOptionLabel}
             </SelectItem>
           ) : null}

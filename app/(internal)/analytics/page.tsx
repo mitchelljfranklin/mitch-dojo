@@ -270,11 +270,11 @@ export default async function AnalyticsPage({
               <AutoSubmitSelect
                 name="location"
                 id="analytics-location"
-                defaultValue={locationId ?? "ALL"}
+                defaultValue={locationId ?? ""}
+                emptyOptionLabel={translate("filters.allLocations")}
                 className="w-56"
                 ariaLabel={translate("filters.locationAria")}
                 options={[
-                  { value: "ALL", label: translate("filters.allLocations") },
                   ...locations.map((location) => ({
                     value: location.id,
                     label: location.name,

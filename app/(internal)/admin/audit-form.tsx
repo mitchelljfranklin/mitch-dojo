@@ -231,7 +231,6 @@ export function AuditForm({
             <AutoSubmitSelect
               name="action"
               defaultValue={selectedAction}
-              key={`action-${selectedAction}`}
               emptyOptionLabel={translate("filters.allActions")}
               id="action"
               className="w-full"
@@ -250,7 +249,6 @@ export function AuditForm({
             <AutoSubmitSelect
               name="userId"
               defaultValue={selectedUserId}
-              key={`userId-${selectedUserId}`}
               emptyOptionLabel={translate("filters.allUsers")}
               id="userId"
               className="w-full"
@@ -295,7 +293,6 @@ export function AuditForm({
             <AutoSubmitSelect
               name="auditPageSize"
               defaultValue={String(pageSize)}
-              key={`size-${pageSize}`}
               id="auditPageSize"
               className="w-full"
               ariaLabel={translate("filters.pageSize")}

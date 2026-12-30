@@ -275,7 +275,6 @@ export default async function StudentsPage({
                 <AutoSubmitSelect
                   name="status"
                   defaultValue={statusFilter ?? ""}
-                  key={`status-${statusFilter ?? ""}`}
                   emptyOptionLabel={translate("filters.anyStatus")}
                   id="status"
                   className="w-36"
@@ -293,7 +292,6 @@ export default async function StudentsPage({
                 <AutoSubmitSelect
                   name="locationId"
                   defaultValue={locationFilter ?? ""}
-                  key={`location-${locationFilter ?? ""}`}
                   emptyOptionLabel={translate("filters.allLocations")}
                   id="locationId"
                   className="w-44"
@@ -311,7 +309,6 @@ export default async function StudentsPage({
                 <AutoSubmitSelect
                   name="disciplineId"
                   defaultValue={disciplineFilter ?? ""}
-                  key={`discipline-${disciplineFilter ?? ""}`}
                   emptyOptionLabel={translate("filters.allDisciplines")}
                   id="disciplineId"
                   className="w-44"
@@ -326,7 +323,6 @@ export default async function StudentsPage({
                 <AutoSubmitSelect
                   name="sort"
                   defaultValue={sort}
-                  key={`sort-${sort}`}
                   id="sort"
                   className="w-44"
                   ariaLabel={translate("filters.sortAria")}
