@@ -1568,7 +1568,8 @@
         "invalidTime": "Geben Sie eine gültige Uhrzeit ein (HH:MM).",
         "noEligible": "Derzeit ist kein Schüler für den nächsten Gürtel in dieser Disziplin berechtigt.",
         "nameTooLong": "Der Name der Gürtelprüfung darf höchstens 120 Zeichen lang sein.",
-        "notesTooLong": "Die Notizen dürfen höchstens 4000 Zeichen lang sein."
+        "notesTooLong": "Die Notizen dürfen höchstens 4000 Zeichen lang sein.",
+        "invalid": "Prüfen Sie die Prüfungsdetails und versuchen Sie es erneut."
       },
       "created": "Benotung erstellt.",
       "event": {
@@ -5669,7 +5670,8 @@
       "save": "E-Mail-Einstellungen speichern",
       "saving": "Sparen...",
       "invalid": "Überprüfen Sie die Auswahl und versuchen Sie es erneut.",
-      "saved": "E-Mail-Einstellungen gespeichert."
+      "saved": "E-Mail-Einstellungen gespeichert.",
+      "expired": "Ihr Portal-Link ist abgelaufen – fragen Sie uns nach einem neuen."
     },
     "sign": {
       "confirmation": "Ich habe dieses Dokument vollständig gelesen und verstanden und bin damit einverstanden.",

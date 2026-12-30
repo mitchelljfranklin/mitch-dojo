@@ -30,6 +30,11 @@ import {
   verificationRecordSchema,
 } from "@/lib/schemas/verification";
 import { Prisma } from "../../prisma/generated/prisma/client";
+import {
+  isPrismaForeignKeyError,
+  isPrismaNotFoundError,
+  isPrismaUniqueError,
+} from "@/lib/prisma-errors";
 
 export type VerificationActionState =
   { error: string } | { ok: true; message: string } | undefined;
@@ -107,6 +112,9 @@ export async function updateVerificationTypeAction(
     if (isUniqueNameError(error)) {
       return { error: translate("duplicate") };
     }
+    if (isPrismaNotFoundError(error)) {
+      return { error: translate("invalid") };
+    }
     throw error;
   }
   return { ok: true, message: translate("updated") };
@@ -119,7 +127,13 @@ export async function toggleVerificationTypeAction(
   const typeId = getField(formData, "typeId");
   const isActive = getField(formData, "isActive") === "true";
   const existingType = await getVerificationType(typeId);
-  await setVerificationTypeActive(typeId, isActive);
+  if (!existingType) return;
+  try {
+    await setVerificationTypeActive(typeId, isActive);
+  } catch (error: unknown) {
+    if (isPrismaNotFoundError(error)) return;
+    throw error;
+  }
   await logAudit(
     actor.id,
     AUDIT_ACTIONS.UPDATE_VERIFICATION_TYPE,
@@ -213,16 +227,31 @@ export async function saveTrainerVerificationAction(
     await storage.save(documentKey, buffer);
   }
 
-  const result = await saveTrainerVerification({
-    trainerId: parsed.data.trainerId,
-    typeId: parsed.data.typeId,
-    referenceNumber: parsed.data.referenceNumber,
-    issuedAt: isoToDate(parsed.data.issuedAt),
-    expiresAt: isoToDate(parsed.data.expiresAt),
-    notes: parsed.data.notes,
-    ...(documentKey !== undefined ? { documentKey } : {}),
-    recordedById: actor.id,
-  });
+  let result: Awaited<ReturnType<typeof saveTrainerVerification>>;
+  try {
+    result = await saveTrainerVerification({
+      trainerId: parsed.data.trainerId,
+      typeId: parsed.data.typeId,
+      referenceNumber: parsed.data.referenceNumber,
+      issuedAt: isoToDate(parsed.data.issuedAt),
+      expiresAt: isoToDate(parsed.data.expiresAt),
+      notes: parsed.data.notes,
+      ...(documentKey !== undefined ? { documentKey } : {}),
+      recordedById: actor.id,
+    });
+  } catch (error: unknown) {
+    if (documentKey) {
+      await storage.delete(documentKey).catch(() => undefined);
+    }
+    if (
+      isPrismaForeignKeyError(error) ||
+      isPrismaNotFoundError(error) ||
+      isPrismaUniqueError(error)
+    ) {
+      return { error: translate("invalid") };
+    }
+    throw error;
+  }
 
   // Replacing a document cleans up the previous file.
   if (documentKey && result.previousDocumentKey) {
@@ -248,8 +277,16 @@ export async function deleteTrainerVerificationAction(
   const translate = await getTranslations("Trainers.verifications");
   const verificationId = getField(formData, "verificationId");
 
-  const { documentKey, trainerId, trainerName } =
-    await deleteTrainerVerification(verificationId);
+  let deleted: Awaited<ReturnType<typeof deleteTrainerVerification>>;
+  try {
+    deleted = await deleteTrainerVerification(verificationId);
+  } catch (error: unknown) {
+    if (isPrismaNotFoundError(error)) {
+      return { error: translate("invalid") };
+    }
+    throw error;
+  }
+  const { documentKey, trainerId, trainerName } = deleted;
   if (documentKey) {
     await storage.delete(documentKey).catch(() => undefined);
   }

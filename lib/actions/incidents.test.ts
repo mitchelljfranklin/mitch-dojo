@@ -6,6 +6,8 @@ const mocks = vi.hoisted(() => ({
   getIncidentDetail: vi.fn(),
   setIncidentStatus: vi.fn(),
   createIncident: vi.fn(),
+  updateIncident: vi.fn(),
+  deleteIncident: vi.fn(),
   logAudit: vi.fn(),
   revalidatePath: vi.fn(),
   translate: vi.fn((key: string) => key),
@@ -28,8 +30,8 @@ vi.mock("@/lib/db/incidents", () => ({
   getIncidentDetail: mocks.getIncidentDetail,
   setIncidentStatus: mocks.setIncidentStatus,
   createIncident: mocks.createIncident,
-  updateIncident: vi.fn(),
-  deleteIncident: vi.fn(),
+  updateIncident: mocks.updateIncident,
+  deleteIncident: mocks.deleteIncident,
 }));
 vi.mock("@/lib/db/audit", () => ({
   logAudit: mocks.logAudit,
@@ -42,8 +44,13 @@ vi.mock("@/lib/db/audit", () => ({
   },
 }));
 
-const { closeIncidentAction, createIncidentAction, setIncidentStatusAction } =
-  await import("./incidents");
+const {
+  closeIncidentAction,
+  createIncidentAction,
+  deleteIncidentAction,
+  setIncidentStatusAction,
+  updateIncidentAction,
+} = await import("./incidents");
 
 function form(fields: Record<string, string>): FormData {
   const data = new FormData();
@@ -237,5 +244,44 @@ describe("closeIncidentAction", () => {
     expect(repeat).toEqual({ ok: false, message: "alreadyClosed" });
     expect(mocks.setIncidentStatus).toHaveBeenCalledTimes(1);
     expect(mocks.logAudit).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("incident stale foreign or missing ids", () => {
+  it("returns a safe error on stale student/location foreign keys and missing incidents", async () => {
+    mocks.createIncident.mockRejectedValueOnce(
+      new Error("Foreign key constraint failed on the field: studentId"),
+    );
+    expect(
+      await createIncidentAction(
+        undefined,
+        form({
+          title: "Ankle sprain",
+          occurredAt: "2026-12-01",
+          description: "Landed awkwardly",
+        }),
+      ),
+    ).toEqual({ error: "form.invalid" });
+
+    mocks.updateIncident.mockRejectedValueOnce(
+      new Error("Record to update not found."),
+    );
+    expect(
+      await updateIncidentAction(
+        undefined,
+        form({
+          incidentId: "gone",
+          title: "Ankle sprain",
+          occurredAt: "2026-12-01",
+          description: "Landed awkwardly",
+        }),
+      ),
+    ).toEqual({ error: "form.invalid" });
+
+    mocks.deleteIncident.mockRejectedValueOnce(
+      new Error("Record to delete not found."),
+    );
+    await deleteIncidentAction(form({ incidentId: "gone" }));
+    expect(mocks.logAudit).not.toHaveBeenCalled();
   });
 });

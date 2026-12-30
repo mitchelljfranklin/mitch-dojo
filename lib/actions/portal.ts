@@ -9,6 +9,7 @@ import { logAudit, AUDIT_ACTIONS } from "@/lib/db/audit";
 import { sendEmail } from "@/lib/email/mailer";
 import { getEmailSettings, getOrganizationSettings } from "@/lib/settings";
 import { env } from "@/lib/env";
+import { isPrismaNotFoundError } from "@/lib/prisma-errors";
 
 export type PortalLinkState =
   { error: string } | { ok: true; message: string } | undefined;
@@ -35,7 +36,15 @@ export async function sendPortalLinkAction(
     };
   }
 
-  const link = await createPortalLink(studentId, env.APP_URL);
+  let link: Awaited<ReturnType<typeof createPortalLink>>;
+  try {
+    link = await createPortalLink(studentId, env.APP_URL);
+  } catch (error: unknown) {
+    if (isPrismaNotFoundError(error)) {
+      return { error: translate("missingStudent") };
+    }
+    throw error;
+  }
   if (link.outcome === "no_recipient") {
     return {
       error: translate("noRecipient"),
@@ -111,7 +120,15 @@ export async function sendHouseholdPortalLinkAction(
     };
   }
 
-  const link = await createHouseholdPortalLink(householdId, env.APP_URL);
+  let link: Awaited<ReturnType<typeof createHouseholdPortalLink>>;
+  try {
+    link = await createHouseholdPortalLink(householdId, env.APP_URL);
+  } catch (error: unknown) {
+    if (isPrismaNotFoundError(error)) {
+      return { error: translate("missingHousehold") };
+    }
+    throw error;
+  }
   if (link.outcome === "no_recipient") {
     return {
       error: translate("householdNoRecipient"),

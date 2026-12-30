@@ -19,7 +19,10 @@ import {
   calendarBreakSchema,
 } from "@/lib/schemas/location-break";
 import { getField } from "@/lib/utils";
-import { Prisma } from "../../prisma/generated/prisma/client";
+import {
+  isPrismaForeignKeyError,
+  isPrismaNotFoundError,
+} from "@/lib/prisma-errors";
 
 export type CalendarBreakActionState =
   { error: string } | { ok: true; message: string } | undefined;
@@ -35,17 +38,11 @@ function parseBreakInput(formData: FormData) {
 }
 
 function isUnknownLocation(error: unknown): boolean {
-  return (
-    error instanceof Prisma.PrismaClientKnownRequestError &&
-    error.code === "P2003"
-  );
+  return isPrismaForeignKeyError(error);
 }
 
 function isNotFound(error: unknown): boolean {
-  return (
-    error instanceof Prisma.PrismaClientKnownRequestError &&
-    error.code === "P2025"
-  );
+  return isPrismaNotFoundError(error);
 }
 
 export type CalendarBreakImpactResult =

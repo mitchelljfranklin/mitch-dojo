@@ -44,6 +44,7 @@ import {
   saveStorageTestResult,
 } from "@/lib/settings";
 import { parseExtensionList } from "@/lib/settings/file-settings";
+import { isPrismaNotFoundError } from "@/lib/prisma-errors";
 import {
   DESCRIPTION_MAX_LENGTH,
   EMAIL_MAX_LENGTH,
@@ -839,7 +840,12 @@ export async function toggleAgreementDocumentAction(formData: FormData) {
   const documentId = String(formData.get("documentId") ?? "");
   const enabled = formData.get("enabled") === "on";
   if (!documentId) return;
-  await setDocumentEnabled(documentId, enabled);
+  try {
+    await setDocumentEnabled(documentId, enabled);
+  } catch (error: unknown) {
+    if (isPrismaNotFoundError(error)) return;
+    throw error;
+  }
   const user = await getCurrentUser();
   if (user) {
     await logAudit(
@@ -857,7 +863,13 @@ export async function deleteAgreementDocumentAction(formData: FormData) {
   const documentId = String(formData.get("documentId") ?? "");
   if (!documentId) return;
   const document = await getAgreementDocumentById(documentId);
-  await deleteDocument(documentId);
+  if (!document) return;
+  try {
+    await deleteDocument(documentId);
+  } catch (error: unknown) {
+    if (isPrismaNotFoundError(error)) return;
+    throw error;
+  }
   const user = await getCurrentUser();
   if (user && document) {
     await logAudit(

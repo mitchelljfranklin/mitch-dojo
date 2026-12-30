@@ -10,6 +10,10 @@ import { logAudit, AUDIT_ACTIONS } from "@/lib/db/audit";
 import { getField } from "@/lib/utils";
 import { trainerSchema } from "@/lib/schemas/trainer";
 import { Prisma } from "../../prisma/generated/prisma/client";
+import {
+  isPrismaForeignKeyError,
+  isPrismaNotFoundError,
+} from "@/lib/prisma-errors";
 
 export type TrainerActionState =
   { error: string } | { ok: true; message: string } | undefined;
@@ -51,6 +55,9 @@ export async function createTrainerAction(
     if (isUniqueError(error)) {
       return { error: translate("duplicate") };
     }
+    if (isPrismaForeignKeyError(error)) {
+      return { error: translate("invalid") };
+    }
     throw error;
   }
 
@@ -88,6 +95,9 @@ export async function updateTrainerAction(
     if (isUniqueError(error)) {
       return { error: translate("duplicate") };
     }
+    if (isPrismaNotFoundError(error) || isPrismaForeignKeyError(error)) {
+      return { error: translate("invalid") };
+    }
     throw error;
   }
 
@@ -103,7 +113,12 @@ export async function deleteTrainerAction(formData: FormData) {
   await requirePermission(PERMISSIONS.CLASSES_EDIT);
   const trainerId = getField(formData, "trainerId");
 
-  await deleteTrainer(trainerId);
+  try {
+    await deleteTrainer(trainerId);
+  } catch (error: unknown) {
+    if (isPrismaNotFoundError(error)) return;
+    throw error;
+  }
 
   const user = await getCurrentUser();
   if (user) {

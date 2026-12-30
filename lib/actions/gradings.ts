@@ -28,6 +28,10 @@ import {
 import { NAME_MAX_LENGTH, NOTES_MAX_LENGTH } from "@/lib/schemas/limits";
 import { getField, isValidIsoDateString } from "@/lib/utils";
 import { PROMOTION_TARGET_NOT_HIGHER_MESSAGE } from "@/lib/belts-errors";
+import {
+  isPrismaForeignKeyError,
+  isPrismaNotFoundError,
+} from "@/lib/prisma-errors";
 
 export type GradingActionState =
   { error: string } | { ok: true; message: string } | undefined;
@@ -67,16 +71,24 @@ export async function createGradingEventAction(
     return { error: translate("errors.noEligible") };
   }
 
-  const { id } = await createGradingEvent({
-    disciplineId,
-    name,
-    date: new Date(date),
-    time: time.length > 0 ? time : null,
-    locationId:
-      locationId.length > 0 && locationId !== "none" ? locationId : null,
-    notes: notes.length > 0 ? notes : null,
-    createdById: actor.id,
-  });
+  let id: string;
+  try {
+    ({ id } = await createGradingEvent({
+      disciplineId,
+      name,
+      date: new Date(date),
+      time: time.length > 0 ? time : null,
+      locationId:
+        locationId.length > 0 && locationId !== "none" ? locationId : null,
+      notes: notes.length > 0 ? notes : null,
+      createdById: actor.id,
+    }));
+  } catch (error: unknown) {
+    if (isPrismaForeignKeyError(error) || isPrismaNotFoundError(error)) {
+      return { error: translate("errors.invalid") };
+    }
+    throw error;
+  }
 
   await logAudit(
     actor.id,

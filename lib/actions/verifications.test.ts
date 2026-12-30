@@ -60,7 +60,9 @@ vi.mock("@/lib/upload-validation", () => ({
 const {
   deleteTrainerVerificationAction,
   deleteVerificationTypeAction,
+  saveTrainerVerificationAction,
   toggleVerificationTypeAction,
+  updateVerificationTypeAction,
 } = await import("./verifications");
 
 function verificationForm(
@@ -190,5 +192,66 @@ describe("verification type audit snapshots", () => {
       "verify-type-1",
       { isActive: true, name: "First aid" },
     );
+  });
+});
+
+describe("saveTrainerVerificationAction stale record races", () => {
+  it("returns invalid when the existing row disappears or a concurrent create wins", async () => {
+    const recordForm = new FormData();
+    recordForm.set("trainerId", "t1");
+    recordForm.set("typeId", "v1");
+    recordForm.set("referenceNumber", "BC-123");
+    recordForm.set("issuedAt", "2024-01-01");
+    recordForm.set("expiresAt", "2027-01-01");
+    recordForm.set("notes", "");
+
+    mocks.saveTrainerVerification.mockRejectedValueOnce(
+      new Error("Record to update not found."),
+    );
+    expect(await saveTrainerVerificationAction(undefined, recordForm)).toEqual({
+      error: "invalid",
+    });
+
+    const uniqueError = Object.assign(new Error("Unique constraint failed"), {
+      code: "P2002",
+    });
+    mocks.saveTrainerVerification.mockRejectedValueOnce(uniqueError);
+    expect(await saveTrainerVerificationAction(undefined, recordForm)).toEqual({
+      error: "invalid",
+    });
+    expect(mocks.logAudit).not.toHaveBeenCalled();
+  });
+});
+
+describe("verification stale id handling", () => {
+  it("returns invalid for a stale verification type update", async () => {
+    mocks.updateVerificationType.mockRejectedValueOnce(
+      new Error("Record to update not found."),
+    );
+    const result = await updateVerificationTypeAction(
+      undefined,
+      verificationForm("gone", { name: "First aid", sortOrder: "" }),
+    );
+    expect(result).toEqual({ error: "invalid" });
+    expect(mocks.logAudit).not.toHaveBeenCalled();
+  });
+
+  it("ignores a stale type on toggle and returns invalid when the record is gone", async () => {
+    mocks.getVerificationType.mockResolvedValueOnce(null);
+    await toggleVerificationTypeAction(
+      verificationForm("gone", { isActive: "true" }),
+    );
+    expect(mocks.setVerificationTypeActive).not.toHaveBeenCalled();
+
+    mocks.deleteTrainerVerification.mockRejectedValueOnce(
+      new Error("Record to delete not found."),
+    );
+    expect(
+      await deleteTrainerVerificationAction(
+        undefined,
+        verificationForm("gone"),
+      ),
+    ).toEqual({ error: "invalid" });
+    expect(mocks.logAudit).not.toHaveBeenCalled();
   });
 });

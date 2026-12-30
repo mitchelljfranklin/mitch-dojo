@@ -16,6 +16,7 @@ import {
   portalPreferencesSchema,
 } from "@/lib/schemas/portal";
 import { getField } from "@/lib/utils";
+import { isPrismaNotFoundError } from "@/lib/prisma-errors";
 
 export type PortalContactState = { ok: boolean; message: string } | undefined;
 
@@ -93,6 +94,9 @@ export async function updatePortalContactAction(
     ) {
       return { ok: false, message: translate("emailTaken") };
     }
+    if (isPrismaNotFoundError(error)) {
+      return { ok: false, message: translate("expired") };
+    }
     throw error;
   }
   await logSystemAudit(
@@ -120,7 +124,14 @@ export async function updatePortalPreferencesAction(
     return { ok: false, message: translate("invalid") };
   }
 
-  await updatePortalEmailPreference(studentId, parsed.data.emailOptOut);
+  try {
+    await updatePortalEmailPreference(studentId, parsed.data.emailOptOut);
+  } catch (error: unknown) {
+    if (isPrismaNotFoundError(error)) {
+      return { ok: false, message: translate("expired") };
+    }
+    throw error;
+  }
   await logSystemAudit(
     AUDIT_ACTIONS.UPDATE_EMAIL_PREFERENCE,
     "Student",

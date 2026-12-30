@@ -18,6 +18,10 @@ import { prisma } from "@/lib/prisma";
 import { parseCsvWithHeaders } from "@/lib/csv-parser";
 import { attendanceImportIssueKey } from "@/lib/imports/csv-errors";
 import {
+  isPrismaForeignKeyError,
+  isPrismaNotFoundError,
+} from "@/lib/prisma-errors";
+import {
   buildImportPreview,
   buildImportSummary,
   type ImportCommitState,
@@ -185,13 +189,21 @@ export async function addPastAttendanceAction(
     };
   }
 
-  const result = await recordBackfillAttendance({
-    studentId,
-    courseId: parsed.data.courseId,
-    date,
-    status: parsed.data.status,
-    markedById: user.id,
-  });
+  let result: Awaited<ReturnType<typeof recordBackfillAttendance>>;
+  try {
+    result = await recordBackfillAttendance({
+      studentId,
+      courseId: parsed.data.courseId,
+      date,
+      status: parsed.data.status,
+      markedById: user.id,
+    });
+  } catch (error: unknown) {
+    if (isPrismaNotFoundError(error) || isPrismaForeignKeyError(error)) {
+      return { error: translate("invalid") };
+    }
+    throw error;
+  }
   if (result.outcome === "already_recorded") {
     return {
       error: translate("already", {

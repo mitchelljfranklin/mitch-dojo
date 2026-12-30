@@ -40,6 +40,10 @@ import {
   promotionSchema,
 } from "@/lib/schemas/belt";
 import { PROMOTION_TARGET_NOT_HIGHER_MESSAGE } from "@/lib/belts-errors";
+import {
+  isPrismaForeignKeyError,
+  isPrismaNotFoundError,
+} from "@/lib/prisma-errors";
 
 export type BeltActionState =
   { error: string } | { ok: true; message: string } | undefined;
@@ -138,6 +142,10 @@ export async function deleteDisciplineAction(formData: FormData) {
         )}`,
       );
     }
+    if (isPrismaNotFoundError(error)) {
+      revalidatePath("/belts");
+      return;
+    }
     throw error;
   }
 
@@ -186,6 +194,9 @@ export async function createBeltLevelAction(
     if (isUniqueNameError(error)) {
       return { error: translate("errors.beltDuplicate") };
     }
+    if (isPrismaForeignKeyError(error)) {
+      return { error: translate("errors.beltInvalid") };
+    }
     throw error;
   }
 
@@ -226,6 +237,9 @@ export async function updateBeltLevelAction(
   } catch (error: unknown) {
     if (isUniqueNameError(error)) {
       return { error: translate("errors.beltDuplicate") };
+    }
+    if (isPrismaNotFoundError(error)) {
+      return { error: translate("errors.beltMissing") };
     }
     throw error;
   }
@@ -281,6 +295,13 @@ export async function deleteBeltLevelAction(formData: FormData) {
       redirect(
         `/belts/${disciplineId}?beltError=${encodeURIComponent(
           translate("errors.beltHasLearningRules"),
+        )}`,
+      );
+    }
+    if (isPrismaNotFoundError(error)) {
+      redirect(
+        `/belts/${disciplineId}?beltError=${encodeURIComponent(
+          translate("errors.beltMissing"),
         )}`,
       );
     }
@@ -410,7 +431,12 @@ export async function deletePromotionAction(formData: FormData) {
   await requirePermission(PERMISSIONS.BELTS_EDIT);
   const promotionId = getField(formData, "promotionId");
 
-  await deletePromotion(promotionId);
+  try {
+    await deletePromotion(promotionId);
+  } catch (error: unknown) {
+    if (isPrismaNotFoundError(error)) return;
+    throw error;
+  }
 
   const user = await getCurrentUser();
   if (user) {

@@ -18,6 +18,7 @@ import {
 } from "@/lib/db/memberships";
 import { getMembershipsSettings } from "@/lib/settings";
 import { logAudit, AUDIT_ACTIONS } from "@/lib/db/audit";
+import { isPrismaNotFoundError } from "@/lib/prisma-errors";
 import { getField } from "@/lib/utils";
 import {
   addBillingDays,
@@ -75,7 +76,12 @@ export async function setTrialStageAction(formData: FormData): Promise<void> {
     return;
   }
 
-  await setTrialStage(studentId, stage);
+  try {
+    await setTrialStage(studentId, stage);
+  } catch (error: unknown) {
+    if (isPrismaNotFoundError(error)) return;
+    throw error;
+  }
   await logAudit(
     user.id,
     AUDIT_ACTIONS.UPDATE_TRIAL_STAGE,

@@ -388,3 +388,18 @@ describe("deleteHouseholdAction", () => {
     expect(mocks.logAudit).not.toHaveBeenCalled();
   });
 });
+
+describe("deleteHouseholdAction stale household", () => {
+  it("returns without audit when the household disappears before delete", async () => {
+    mocks.getHouseholdById.mockResolvedValueOnce({
+      id: "house-1",
+      name: "Smiths",
+      notes: null,
+    });
+    mocks.deleteHousehold.mockRejectedValueOnce(
+      new Error("Record to delete not found."),
+    );
+    await deleteHouseholdAction(form({ householdId: "house-1" }));
+    expect(mocks.logAudit).not.toHaveBeenCalled();
+  });
+});

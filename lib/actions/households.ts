@@ -13,6 +13,7 @@ import {
 } from "@/lib/db/households";
 import { logAudit, AUDIT_ACTIONS } from "@/lib/db/audit";
 import { getField } from "@/lib/utils";
+import { isPrismaNotFoundError } from "@/lib/prisma-errors";
 import {
   householdSchema,
   type HouseholdInputData,
@@ -187,7 +188,12 @@ export async function deleteHouseholdAction(formData: FormData) {
   const household = await getHouseholdById(householdId);
   if (!household) return;
 
-  await deleteHousehold(householdId);
+  try {
+    await deleteHousehold(householdId);
+  } catch (error: unknown) {
+    if (isPrismaNotFoundError(error)) return;
+    throw error;
+  }
   await logAudit(
     actor.id,
     AUDIT_ACTIONS.UPDATE_STUDENT,

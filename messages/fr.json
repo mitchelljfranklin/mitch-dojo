@@ -1568,7 +1568,8 @@
         "invalidTime": "Entrez une heure valide (HH:MM).",
         "noEligible": "Aucun étudiant n'est actuellement éligible à la prochaine ceinture dans cette discipline.",
         "nameTooLong": "Limitez le nom du passage de grade à 120 caractères maximum.",
-        "notesTooLong": "Limitez les notes à 4000 caractères maximum."
+        "notesTooLong": "Limitez les notes à 4000 caractères maximum.",
+        "invalid": "Vérifiez les détails du passage de grade et réessayez."
       },
       "created": "Notation créée.",
       "event": {
@@ -5669,7 +5670,8 @@
       "save": "Enregistrer les préférences de courrier électronique",
       "saving": "Économie...",
       "invalid": "Vérifiez la sélection et réessayez.",
-      "saved": "Préférences de courrier électronique enregistrées."
+      "saved": "Préférences de courrier électronique enregistrées.",
+      "expired": "Le lien de votre portail a expiré – demandez-nous en un nouveau."
     },
     "sign": {
       "confirmation": "J'ai lu et compris ce document dans son intégralité et je l'accepte.",

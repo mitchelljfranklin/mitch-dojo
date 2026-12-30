@@ -38,6 +38,10 @@ import {
 } from "@/lib/learning/revisions";
 import { parseIdParam } from "@/lib/query-params";
 import {
+  isPrismaForeignKeyError,
+  isPrismaNotFoundError,
+} from "@/lib/prisma-errors";
+import {
   learningPageCreateSchema,
   learningPageUpdateSchema,
   learningRulesInputSchema,
@@ -269,27 +273,35 @@ export async function createLearningPageAction(
     parsed.data.kind === "CONTENT"
       ? await uniqueLearningSlug(parsed.data.title)
       : null;
-  const page = await prisma.$transaction(async (tx) => {
-    const siblingMax = await tx.learningPage.aggregate({
-      where: { parentId: parsed.data.parentId },
-      _max: { sortOrder: true },
+  let page: { id: string };
+  try {
+    page = await prisma.$transaction(async (tx) => {
+      const siblingMax = await tx.learningPage.aggregate({
+        where: { parentId: parsed.data.parentId },
+        _max: { sortOrder: true },
+      });
+      const created = await tx.learningPage.create({
+        data: {
+          kind: parsed.data.kind,
+          title: parsed.data.title,
+          slug,
+          parentId: parsed.data.parentId,
+          sortOrder: (siblingMax._max.sortOrder ?? -10) + 10,
+          createdById: user.id,
+          updatedById: user.id,
+          status: "DRAFT",
+        },
+        select: { id: true },
+      });
+      await recordLearningPageRevision(tx, created.id, user.id);
+      return created;
     });
-    const created = await tx.learningPage.create({
-      data: {
-        kind: parsed.data.kind,
-        title: parsed.data.title,
-        slug,
-        parentId: parsed.data.parentId,
-        sortOrder: (siblingMax._max.sortOrder ?? -10) + 10,
-        createdById: user.id,
-        updatedById: user.id,
-        status: "DRAFT",
-      },
-      select: { id: true },
-    });
-    await recordLearningPageRevision(tx, created.id, user.id);
-    return created;
-  });
+  } catch (error: unknown) {
+    if (isPrismaForeignKeyError(error)) {
+      return { error: translate("errors.missingParent") };
+    }
+    throw error;
+  }
 
   await logAudit(
     user.id,
@@ -429,42 +441,52 @@ export async function updateLearningPageAction(
     }
   }
 
-  await prisma.$transaction(async (tx) => {
-    await tx.learningPage.update({
-      where: { id: pageId },
-      data: {
-        title: parsed.data.title,
-        menuLabel: parsed.data.menuLabel,
-        slug,
-        summary: parsed.data.summary,
-        bodyMarkdown: parsed.data.bodyMarkdown,
-        videoId,
-        kind: parsed.data.kind,
-        parentId: parsed.data.parentId,
-        sortOrder: parsed.data.sortOrder,
-        showInMenu: parsed.data.showInMenu,
-        ...(parsed.data.kind === "CONTENT" ? {} : { isHome: false }),
-        updatedById: user.id,
-      },
+  try {
+    await prisma.$transaction(async (tx) => {
+      await tx.learningPage.update({
+        where: { id: pageId },
+        data: {
+          title: parsed.data.title,
+          menuLabel: parsed.data.menuLabel,
+          slug,
+          summary: parsed.data.summary,
+          bodyMarkdown: parsed.data.bodyMarkdown,
+          videoId,
+          kind: parsed.data.kind,
+          parentId: parsed.data.parentId,
+          sortOrder: parsed.data.sortOrder,
+          showInMenu: parsed.data.showInMenu,
+          ...(parsed.data.kind === "CONTENT" ? {} : { isHome: false }),
+          updatedById: user.id,
+        },
+      });
+      await tx.learningPageRule.deleteMany({ where: { pageId } });
+      if (resolvedRules.rules.length > 0) {
+        await tx.learningPageRule.createMany({
+          data: resolvedRules.rules.map((rule) => ({
+            pageId,
+            disciplineId: rule.disciplineId,
+            minimumBeltId: rule.minimumBeltId,
+          })),
+        });
+      }
+      await tx.learningPageStudentAccess.deleteMany({ where: { pageId } });
+      if (grantedStudentIds.length > 0) {
+        await tx.learningPageStudentAccess.createMany({
+          data: grantedStudentIds.map((studentId) => ({ pageId, studentId })),
+        });
+      }
+      await recordLearningPageRevision(tx, pageId, user.id);
     });
-    await tx.learningPageRule.deleteMany({ where: { pageId } });
-    if (resolvedRules.rules.length > 0) {
-      await tx.learningPageRule.createMany({
-        data: resolvedRules.rules.map((rule) => ({
-          pageId,
-          disciplineId: rule.disciplineId,
-          minimumBeltId: rule.minimumBeltId,
-        })),
-      });
+  } catch (error: unknown) {
+    if (isPrismaNotFoundError(error)) {
+      return { error: translate("errors.notFound") };
     }
-    await tx.learningPageStudentAccess.deleteMany({ where: { pageId } });
-    if (grantedStudentIds.length > 0) {
-      await tx.learningPageStudentAccess.createMany({
-        data: grantedStudentIds.map((studentId) => ({ pageId, studentId })),
-      });
+    if (isPrismaForeignKeyError(error)) {
+      return { error: translate("errors.missingParent") };
     }
-    await recordLearningPageRevision(tx, pageId, user.id);
-  });
+    throw error;
+  }
 
   await logAudit(
     user.id,
@@ -583,42 +605,52 @@ export async function restoreLearningPageRevisionAction(
     }
   }
 
-  await prisma.$transaction(async (tx) => {
-    await tx.learningPage.update({
-      where: { id: pageId },
-      data: {
-        title: snapshot.title,
-        menuLabel: snapshot.menuLabel,
-        slug,
-        summary: snapshot.summary,
-        bodyMarkdown: snapshot.bodyMarkdown,
-        videoId,
-        kind: snapshot.kind,
-        parentId: snapshot.parentId,
-        sortOrder: snapshot.sortOrder,
-        showInMenu: snapshot.showInMenu,
-        ...(snapshot.kind === "CONTENT" ? {} : { isHome: false }),
-        updatedById: user.id,
-      },
+  try {
+    await prisma.$transaction(async (tx) => {
+      await tx.learningPage.update({
+        where: { id: pageId },
+        data: {
+          title: snapshot.title,
+          menuLabel: snapshot.menuLabel,
+          slug,
+          summary: snapshot.summary,
+          bodyMarkdown: snapshot.bodyMarkdown,
+          videoId,
+          kind: snapshot.kind,
+          parentId: snapshot.parentId,
+          sortOrder: snapshot.sortOrder,
+          showInMenu: snapshot.showInMenu,
+          ...(snapshot.kind === "CONTENT" ? {} : { isHome: false }),
+          updatedById: user.id,
+        },
+      });
+      await tx.learningPageRule.deleteMany({ where: { pageId } });
+      if (resolvedRules.rules.length > 0) {
+        await tx.learningPageRule.createMany({
+          data: resolvedRules.rules.map((rule) => ({
+            pageId,
+            disciplineId: rule.disciplineId,
+            minimumBeltId: rule.minimumBeltId,
+          })),
+        });
+      }
+      await tx.learningPageStudentAccess.deleteMany({ where: { pageId } });
+      if (grantedStudentIds.length > 0) {
+        await tx.learningPageStudentAccess.createMany({
+          data: grantedStudentIds.map((studentId) => ({ pageId, studentId })),
+        });
+      }
+      await recordLearningPageRevision(tx, pageId, user.id);
     });
-    await tx.learningPageRule.deleteMany({ where: { pageId } });
-    if (resolvedRules.rules.length > 0) {
-      await tx.learningPageRule.createMany({
-        data: resolvedRules.rules.map((rule) => ({
-          pageId,
-          disciplineId: rule.disciplineId,
-          minimumBeltId: rule.minimumBeltId,
-        })),
-      });
+  } catch (error: unknown) {
+    if (isPrismaNotFoundError(error)) {
+      return { error: translate("errors.notFound") };
     }
-    await tx.learningPageStudentAccess.deleteMany({ where: { pageId } });
-    if (grantedStudentIds.length > 0) {
-      await tx.learningPageStudentAccess.createMany({
-        data: grantedStudentIds.map((studentId) => ({ pageId, studentId })),
-      });
+    if (isPrismaForeignKeyError(error)) {
+      return { error: translate("errors.missingParent") };
     }
-    await recordLearningPageRevision(tx, pageId, user.id);
-  });
+    throw error;
+  }
 
   await logAudit(
     user.id,
@@ -662,14 +694,21 @@ export async function publishLearningPageAction(
     return { error: translate("errors.slugRequired") };
   }
 
-  await prisma.learningPage.update({
-    where: { id: pageId },
-    data: {
-      status: "PUBLISHED",
-      publishedAt: new Date(),
-      updatedById: user.id,
-    },
-  });
+  try {
+    await prisma.learningPage.update({
+      where: { id: pageId },
+      data: {
+        status: "PUBLISHED",
+        publishedAt: new Date(),
+        updatedById: user.id,
+      },
+    });
+  } catch (error: unknown) {
+    if (isPrismaNotFoundError(error)) {
+      return { error: translate("errors.notFound") };
+    }
+    throw error;
+  }
   await logAudit(
     user.id,
     AUDIT_ACTIONS.PUBLISH_LEARNING_PAGE,
@@ -799,7 +838,14 @@ export async function deleteLearningPageAction(
     return { error: translate("errors.hasChildren") };
   }
 
-  await prisma.learningPage.delete({ where: { id: pageId } });
+  try {
+    await prisma.learningPage.delete({ where: { id: pageId } });
+  } catch (error: unknown) {
+    if (isPrismaNotFoundError(error)) {
+      return { error: translate("errors.notFound") };
+    }
+    throw error;
+  }
   const storage = await getStorage();
   for (const asset of page.assets) {
     await storage.delete(asset.storageKey).catch(() => undefined);
@@ -826,13 +872,18 @@ export async function setLearningHomePageAction(
   });
   if (!page || page.kind !== "CONTENT" || page.status !== "PUBLISHED") return;
 
-  await prisma.$transaction([
-    prisma.learningPage.updateMany({ data: { isHome: false } }),
-    prisma.learningPage.update({
-      where: { id: pageId },
-      data: { isHome: true, updatedById: user.id },
-    }),
-  ]);
+  try {
+    await prisma.$transaction([
+      prisma.learningPage.updateMany({ data: { isHome: false } }),
+      prisma.learningPage.update({
+        where: { id: pageId },
+        data: { isHome: true, updatedById: user.id },
+      }),
+    ]);
+  } catch (error: unknown) {
+    if (isPrismaNotFoundError(error)) return;
+    throw error;
+  }
   await logAudit(
     user.id,
     AUDIT_ACTIONS.SET_LEARNING_HOME,
@@ -873,14 +924,19 @@ export async function moveLearningPageAction(
     reordered[targetIndex]!,
     reordered[index]!,
   ];
-  await prisma.$transaction(
-    reordered.map((sibling, position) =>
-      prisma.learningPage.update({
-        where: { id: sibling.id },
-        data: { sortOrder: position * 10, updatedById: user.id },
-      }),
-    ),
-  );
+  try {
+    await prisma.$transaction(
+      reordered.map((sibling, position) =>
+        prisma.learningPage.update({
+          where: { id: sibling.id },
+          data: { sortOrder: position * 10, updatedById: user.id },
+        }),
+      ),
+    );
+  } catch (error: unknown) {
+    if (isPrismaNotFoundError(error)) return;
+    throw error;
+  }
   await logAudit(
     user.id,
     AUDIT_ACTIONS.MOVE_LEARNING_PAGE,

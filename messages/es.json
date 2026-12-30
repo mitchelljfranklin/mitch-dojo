@@ -1568,7 +1568,8 @@
         "invalidTime": "Introduzca una hora válida (HH:MM).",
         "noEligible": "Actualmente, ningún estudiante es elegible para el próximo cinturón en esta disciplina.",
         "nameTooLong": "Limita el nombre de la ceremonia a 120 caracteres o menos.",
-        "notesTooLong": "Limita las notas a 4000 caracteres o menos."
+        "notesTooLong": "Limita las notas a 4000 caracteres o menos.",
+        "invalid": "Revisa los datos de la ceremonia e inténtalo de nuevo."
       },
       "created": "Grado creado.",
       "event": {
@@ -5669,7 +5670,8 @@
       "save": "Guardar preferencia de correo",
       "saving": "Guardando...",
       "invalid": "Revisa la selección e inténtalo de nuevo.",
-      "saved": "Preferencias de correo guardadas."
+      "saved": "Preferencias de correo guardadas.",
+      "expired": "Tu enlace del portal ha caducado — pídenos uno nuevo."
     },
     "sign": {
       "confirmation": "He leído y entendido este documento en su totalidad y estoy de acuerdo.",

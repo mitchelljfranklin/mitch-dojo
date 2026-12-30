@@ -689,3 +689,43 @@ describe("createLearningPageAction", () => {
     expect(mocks.prisma.$transaction).not.toHaveBeenCalled();
   });
 });
+
+describe("learning stale id handling", () => {
+  it("returns notFound when the page transaction loses the row", async () => {
+    mocks.prisma.$transaction.mockRejectedValueOnce(
+      new Error("Record to update not found."),
+    );
+    const result = await updateLearningPageAction(
+      undefined,
+      form({
+        pageId: "page-1",
+        title: "White Belt",
+        menuLabel: "",
+        slug: "white-belt",
+        summary: "",
+        bodyMarkdown: "Updated body",
+        videoUrl: "",
+        kind: "CONTENT",
+        parentId: "",
+        sortOrder: "0",
+        showInMenu: "on",
+        rules: "[]",
+        studentIds: "[]",
+      }),
+    );
+    expect(result).toEqual({ error: "errors.notFound" });
+  });
+
+  it("ignores stale home and move updates", async () => {
+    mocks.prisma.$transaction.mockRejectedValueOnce(
+      new Error("Record to update not found."),
+    );
+    await expect(
+      setLearningHomePageAction(form({ pageId: "page-1" })),
+    ).resolves.toBeUndefined();
+    mocks.prisma.learningPage.findUnique.mockResolvedValueOnce(null);
+    await expect(
+      moveLearningPageAction(form({ pageId: "gone", direction: "up" })),
+    ).resolves.toBeUndefined();
+  });
+});

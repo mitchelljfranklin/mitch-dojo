@@ -32,6 +32,10 @@ import {
   validateMagicBytes,
 } from "@/lib/upload-validation";
 import { parseCsvWithHeaders } from "@/lib/csv-parser";
+import {
+  isPrismaForeignKeyError,
+  isPrismaNotFoundError,
+} from "@/lib/prisma-errors";
 import { studentImportIssueKey } from "@/lib/imports/csv-errors";
 import {
   buildImportPreview,
@@ -235,6 +239,9 @@ export async function createStudentAction(
         fieldErrors: { email: translate("duplicateEmail") },
       };
     }
+    if (isPrismaForeignKeyError(createError)) {
+      return { error: translate("invalidValue") };
+    }
     throw createError;
   }
 
@@ -270,6 +277,9 @@ export async function updateStudentAction(
     },
   });
 
+  if (!existing) {
+    return { error: translate("invalidValue") };
+  }
   if (existing) {
     const existingDisciplines = existing.disciplines.map(
       (link) => link.disciplineId,
@@ -321,6 +331,12 @@ export async function updateStudentAction(
         fieldErrors: { email: translate("duplicateEmail") },
       };
     }
+    if (
+      isPrismaNotFoundError(updateError) ||
+      isPrismaForeignKeyError(updateError)
+    ) {
+      return { error: translate("invalidValue") };
+    }
     throw updateError;
   }
 
@@ -337,7 +353,15 @@ export async function updateStudentAction(
 export async function deleteStudentAction(formData: FormData) {
   await requirePermission(PERMISSIONS.STUDENTS_DELETE);
   const studentId = getField(formData, "studentId");
-  const deleted = await deleteStudent(studentId);
+  let deleted: Awaited<ReturnType<typeof deleteStudent>>;
+  try {
+    deleted = await deleteStudent(studentId);
+  } catch (error: unknown) {
+    if (isPrismaNotFoundError(error)) {
+      redirect("/students");
+    }
+    throw error;
+  }
   const user = await getCurrentUser();
   if (user) {
     await logAudit(
@@ -360,7 +384,12 @@ export async function updateStudentStatusAction(formData: FormData) {
   if (!STUDENT_STATUSES.includes(status as StudentStatus)) {
     return;
   }
-  await updateStudentStatus(studentId, status as StudentStatus);
+  try {
+    await updateStudentStatus(studentId, status as StudentStatus);
+  } catch (error: unknown) {
+    if (isPrismaNotFoundError(error)) return;
+    throw error;
+  }
   const user = await getCurrentUser();
   if (user) {
     await logAudit(
@@ -854,7 +883,22 @@ export async function bulkSetStatusAction(
     return { ok: false, message: translate("errors.statusRequired") };
   }
 
-  await updateStudentsStatus(ids, status as StudentStatus);
+  const uniqueIds = [...new Set(ids)];
+  const existing = await prisma.student.findMany({
+    where: { id: { in: uniqueIds } },
+    select: { id: true },
+  });
+  if (existing.length !== uniqueIds.length) {
+    return { ok: false, message: translate("errors.invalidValue") };
+  }
+  try {
+    await updateStudentsStatus(uniqueIds, status as StudentStatus);
+  } catch (error: unknown) {
+    if (isPrismaNotFoundError(error)) {
+      return { ok: false, message: translate("errors.invalidValue") };
+    }
+    throw error;
+  }
   await logAudit(
     user.id,
     AUDIT_ACTIONS.UPDATE_STUDENT_STATUS,
@@ -862,7 +906,7 @@ export async function bulkSetStatusAction(
     undefined,
     {
       status,
-      count: ids.length,
+      count: uniqueIds.length,
       ids,
       operational: "bulkStudentStatus",
     },
@@ -870,7 +914,7 @@ export async function bulkSetStatusAction(
   return {
     ok: true,
     message: translate("errors.statusDone", {
-      count: ids.length,
+      count: uniqueIds.length,
       status: translate(`status.${status}`),
     }),
   };
@@ -895,19 +939,41 @@ export async function bulkAssignDisciplinesAction(
     return { ok: false, message: translate("errors.disciplineRequired") };
   }
 
-  const validDisciplines = await prisma.discipline.findMany({
-    where: { id: { in: disciplineIds } },
-    select: { id: true, name: true },
-  });
-  const added = await bulkAssignDisciplines(
-    ids,
-    validDisciplines.map((discipline) => discipline.id),
-  );
+  const uniqueIds = [...new Set(ids)];
+  const uniqueDisciplineIds = [...new Set(disciplineIds)];
+  const [existingStudents, validDisciplines] = await Promise.all([
+    prisma.student.findMany({
+      where: { id: { in: uniqueIds } },
+      select: { id: true },
+    }),
+    prisma.discipline.findMany({
+      where: { id: { in: uniqueDisciplineIds } },
+      select: { id: true, name: true },
+    }),
+  ]);
+  if (
+    existingStudents.length !== uniqueIds.length ||
+    validDisciplines.length === 0
+  ) {
+    return { ok: false, message: translate("errors.invalidValue") };
+  }
+  let added: number;
+  try {
+    added = await bulkAssignDisciplines(
+      uniqueIds,
+      validDisciplines.map((discipline) => discipline.id),
+    );
+  } catch (error: unknown) {
+    if (isPrismaForeignKeyError(error)) {
+      return { ok: false, message: translate("errors.invalidValue") };
+    }
+    throw error;
+  }
   const disciplineNames = validDisciplines.map((discipline) => discipline.name);
   await logAudit(user.id, AUDIT_ACTIONS.UPDATE_STUDENT, "Student", undefined, {
     disciplines: validDisciplines.map((discipline) => discipline.id),
     disciplineNames,
-    count: ids.length,
+    count: uniqueIds.length,
     ids,
     operational: "bulkStudentDisciplines",
   });
@@ -943,11 +1009,27 @@ export async function bulkEnrollAction(
     return { ok: false, message: translate("errors.planMissing") };
   }
 
-  const results = await Promise.all(
-    ids.map((studentId) =>
-      enrollStudent({ studentId, planId, startDate: startOfToday() }),
-    ),
-  );
+  const uniqueIds = [...new Set(ids)];
+  const existingStudents = await prisma.student.findMany({
+    where: { id: { in: uniqueIds } },
+    select: { id: true },
+  });
+  if (existingStudents.length !== uniqueIds.length) {
+    return { ok: false, message: translate("errors.invalidValue") };
+  }
+  let results: Awaited<ReturnType<typeof enrollStudent>>[];
+  try {
+    results = await Promise.all(
+      uniqueIds.map((studentId) =>
+        enrollStudent({ studentId, planId, startDate: startOfToday() }),
+      ),
+    );
+  } catch (error: unknown) {
+    if (isPrismaNotFoundError(error) || isPrismaForeignKeyError(error)) {
+      return { ok: false, message: translate("errors.invalidValue") };
+    }
+    throw error;
+  }
   const created = results.filter(
     (result) => result.outcome === "created",
   ).length;
@@ -961,11 +1043,11 @@ export async function bulkEnrollAction(
   return {
     ok: true,
     message:
-      created === ids.length
+      created === uniqueIds.length
         ? translate("errors.enrolledAll", { count: created, plan: plan.name })
         : translate("errors.enrolledSome", {
             count: created,
-            total: ids.length,
+            total: uniqueIds.length,
             plan: plan.name,
           }),
   };

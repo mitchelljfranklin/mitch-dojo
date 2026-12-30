@@ -16,6 +16,7 @@ import { regenerateCheckinToken } from "@/lib/db/checkin";
 import { logAudit, AUDIT_ACTIONS } from "@/lib/db/audit";
 import { getField } from "@/lib/utils";
 import { locationIdSchema, locationSchema } from "@/lib/schemas/location";
+import { isPrismaNotFoundError } from "@/lib/prisma-errors";
 import { Prisma } from "../../prisma/generated/prisma/client";
 
 export type LocationActionState =
@@ -197,14 +198,21 @@ export async function reactivateLocationAction(formData: FormData) {
     locationErrorRedirect(translate("notFound"));
   }
 
-  await updateLocation(existing.id, {
-    name: existing.name,
-    address: existing.address,
-    phone: existing.phone,
-    email: existing.email,
-    isActive: true,
-    sortOrder: existing.sortOrder,
-  });
+  try {
+    await updateLocation(existing.id, {
+      name: existing.name,
+      address: existing.address,
+      phone: existing.phone,
+      email: existing.email,
+      isActive: true,
+      sortOrder: existing.sortOrder,
+    });
+  } catch (error: unknown) {
+    if (isPrismaNotFoundError(error)) {
+      locationErrorRedirect(translate("notFound"));
+    }
+    throw error;
+  }
 
   await logAudit(
     actor.id,
@@ -234,7 +242,14 @@ export async function regenerateCheckinTokenAction(formData: FormData) {
     locationErrorRedirect(translate("inactive"));
   }
 
-  await regenerateCheckinToken(existing.id);
+  try {
+    await regenerateCheckinToken(existing.id);
+  } catch (error: unknown) {
+    if (isPrismaNotFoundError(error)) {
+      locationErrorRedirect(translate("notFound"));
+    }
+    throw error;
+  }
 
   await logAudit(
     actor.id,

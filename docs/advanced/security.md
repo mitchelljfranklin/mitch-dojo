@@ -51,7 +51,9 @@ Per-IP, in-memory, per process — deliberately simple for the single-container 
 
 ## Audit trail
 
-Every state-changing admin action is logged with a typed action key — append-only, survives user deletion ("Deleted user"), retention-configurable (default: forever). See [Audit Log](../configuration/audit).
+Every state-changing admin action is logged with a typed action key - append-only, survives user deletion ("Deleted user"), retention-configurable (default: forever). See [Audit Log](../configuration/audit).
+
+Server actions re-check posted record IDs before writing and turn stale or foreign IDs (deleted records, missing related rows, or an ID from another record) into a translated validation error or a safe no-op instead of an unhandled database error. Bulk student actions reject selections containing students that no longer exist.
 
 ## Dependency & supply chain
 

@@ -22,6 +22,10 @@ import {
 } from "@/lib/email/learner";
 import { getEmailSettings } from "@/lib/settings";
 import { parseIdParam } from "@/lib/query-params";
+import {
+  isPrismaForeignKeyError,
+  isPrismaNotFoundError,
+} from "@/lib/prisma-errors";
 
 export type LearnerInviteState =
   { error: string } | { ok: true; message: string } | undefined;
@@ -115,13 +119,21 @@ export async function sendLearnerInviteAction(
     return { error: translate("noRecipient") };
   }
 
-  const invite = await createLearnerInvite({
-    email: recipient.email,
-    name: recipient.name,
-    studentId: studentId || null,
-    householdId: householdId || null,
-    createdById: user.id,
-  });
+  let invite: Awaited<ReturnType<typeof createLearnerInvite>>;
+  try {
+    invite = await createLearnerInvite({
+      email: recipient.email,
+      name: recipient.name,
+      studentId: studentId || null,
+      householdId: householdId || null,
+      createdById: user.id,
+    });
+  } catch (error: unknown) {
+    if (isPrismaForeignKeyError(error) || isPrismaNotFoundError(error)) {
+      return { error: translate("noRecipient") };
+    }
+    throw error;
+  }
   const inviteUrl = buildLearnerInviteUrl(invite.rawToken);
   const { smtpHost } = await getEmailSettings();
   let emailed = false;
@@ -177,7 +189,15 @@ export async function setLearnerAccountDisabledAction(
     return { error: translate("missingAccount") };
   }
 
-  const account = await setLearnerAccountDisabled(accountId, disabled);
+  let account: Awaited<ReturnType<typeof setLearnerAccountDisabled>>;
+  try {
+    account = await setLearnerAccountDisabled(accountId, disabled);
+  } catch (error: unknown) {
+    if (isPrismaNotFoundError(error)) {
+      return { error: translate("missingAccount") };
+    }
+    throw error;
+  }
   if (!account) {
     return { error: translate("missingAccount") };
   }
@@ -211,7 +231,15 @@ export async function deleteLearnerAccountAction(
     return { error: translate("missingAccount") };
   }
 
-  const email = await deleteLearnerAccount(accountId);
+  let email: string | null;
+  try {
+    email = await deleteLearnerAccount(accountId);
+  } catch (error: unknown) {
+    if (isPrismaNotFoundError(error)) {
+      return { error: translate("missingAccount") };
+    }
+    throw error;
+  }
   if (!email) {
     return { error: translate("missingAccount") };
   }

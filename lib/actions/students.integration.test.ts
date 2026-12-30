@@ -37,6 +37,7 @@ const {
   deleteStudentAction,
   deleteAttachmentAction,
   updateStudentAction,
+  updateStudentStatusAction,
 } = await import("@/lib/actions/students");
 
 const hasTestDatabase = Boolean(process.env.TEST_DATABASE_URL);
@@ -238,6 +239,91 @@ describe.skipIf(!hasTestDatabase)("attachment student scoping", () => {
         where: { id: { in: [first.id, second.id] } },
       });
     }
+  });
+});
+
+describe.skipIf(!hasTestDatabase)("stale student id handling", () => {
+  it("returns invalidValue for stale student and foreign ids instead of throwing", async () => {
+    mocks.permissions = [
+      PERMISSIONS.STUDENTS_CREATE,
+      PERMISSIONS.STUDENTS_EDIT,
+      PERMISSIONS.MEMBERSHIPS_EDIT,
+    ];
+    const staleCreate = toFormData({ ...baseFields(), firstName: "Stale" });
+    staleCreate.delete("locationIds");
+    staleCreate.set("locationIds", "missing-location");
+    staleCreate.set("primaryLocationId", "missing-location");
+    expect(await createStudentAction(undefined, staleCreate)).toEqual({
+      error: "Check the value and try again.",
+    });
+
+    const staleUpdate = toFormData({ ...baseFields(), firstName: "Stale" });
+    staleUpdate.append("studentId", `missing-student-${suffix}`);
+    expect(await updateStudentAction(undefined, staleUpdate)).toEqual({
+      error: "Check the value and try again.",
+    });
+
+    const statusForm = new FormData();
+    statusForm.set("studentId", `missing-student-${suffix}`);
+    statusForm.set("status", "ACTIVE");
+    await expect(
+      updateStudentStatusAction(statusForm),
+    ).resolves.toBeUndefined();
+
+    expect(
+      await bulkSetStatusAction(
+        undefined,
+        (() => {
+          const data = new FormData();
+          data.set("status", "ACTIVE");
+          data.append("ids", `missing-student-${suffix}`);
+          return data;
+        })(),
+      ),
+    ).toEqual({ ok: false, message: "Check the value and try again." });
+
+    expect(
+      await bulkAssignDisciplinesAction(
+        undefined,
+        (() => {
+          const data = new FormData();
+          data.append("disciplineIds", disciplineId);
+          data.append("ids", `missing-student-${suffix}`);
+          return data;
+        })(),
+      ),
+    ).toEqual({ ok: false, message: "Check the value and try again." });
+
+    const plan = await prisma.membershipPlan.create({
+      data: {
+        name: `Stale Student Plan ${suffix}`,
+        planType: "ITEM",
+        priceCents: 1000,
+        isActive: true,
+      },
+      select: { id: true },
+    });
+    try {
+      expect(
+        await bulkEnrollAction(
+          undefined,
+          (() => {
+            const data = new FormData();
+            data.set("planId", plan.id);
+            data.append("ids", `missing-student-${suffix}`);
+            return data;
+          })(),
+        ),
+      ).toEqual({ ok: false, message: "Check the value and try again." });
+    } finally {
+      await prisma.membershipPlan.deleteMany({ where: { id: plan.id } });
+    }
+
+    const staleDelete = new FormData();
+    staleDelete.set("studentId", `missing-student-${suffix}`);
+    await expect(deleteStudentAction(staleDelete)).rejects.toThrow(
+      "NEXT_REDIRECT",
+    );
   });
 });
 

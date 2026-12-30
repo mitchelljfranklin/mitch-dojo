@@ -1568,7 +1568,8 @@
         "invalidTime": "Enter a valid time (HH:MM).",
         "noEligible": "No students are currently eligible for the next belt in this discipline.",
         "nameTooLong": "Keep the grading name to 120 characters or fewer.",
-        "notesTooLong": "Keep the notes to 4000 characters or fewer."
+        "notesTooLong": "Keep the notes to 4000 characters or fewer.",
+        "invalid": "Check the grading details and try again."
       },
       "created": "Grading created.",
       "event": {
@@ -5669,7 +5670,8 @@
       "save": "Save email preference",
       "saving": "Saving...",
       "invalid": "Check the selection and try again.",
-      "saved": "Email preferences saved."
+      "saved": "Email preferences saved.",
+      "expired": "Your portal link has expired — ask us for a fresh one."
     },
     "sign": {
       "confirmation": "I have read and understood this document in full, and I agree to it.",

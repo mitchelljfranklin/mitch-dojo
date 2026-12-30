@@ -32,6 +32,10 @@ import { rateLimit } from "@/lib/rate-limit";
 import { getMembershipsSettings } from "@/lib/settings";
 import { prisma } from "@/lib/prisma";
 import { parseIdParam } from "@/lib/query-params";
+import {
+  isPrismaForeignKeyError,
+  isPrismaNotFoundError,
+} from "@/lib/prisma-errors";
 import { getField, isValidIsoDateString } from "@/lib/utils";
 
 const PAUSE_REASON_MAX_LENGTH = 500;
@@ -188,6 +192,9 @@ export async function updateMembershipPlanAction(
       const duplicate = translate("errors.duplicate");
       return { error: duplicate, fieldErrors: { name: duplicate } };
     }
+    if (isPrismaNotFoundError(error)) {
+      return { error: translate("errors.invalid") };
+    }
     throw error;
   }
 
@@ -213,7 +220,13 @@ export async function toggleMembershipPlanActiveAction(formData: FormData) {
     select: { name: true },
   });
 
-  await setMembershipPlanActive(planId, isActive);
+  if (!plan) return;
+  try {
+    await setMembershipPlanActive(planId, isActive);
+  } catch (error: unknown) {
+    if (isPrismaNotFoundError(error)) return;
+    throw error;
+  }
 
   const user = await getCurrentUser();
   if (user) {
@@ -244,6 +257,23 @@ export async function deleteMembershipPlanAction(formData: FormData) {
       redirect(
         `/memberships?planError=${encodeURIComponent(
           translate("errors.hasEnrollments"),
+        )}`,
+      );
+    }
+    if (
+      isPrismaForeignKeyError(error) ||
+      (error instanceof Error && /foreign key constraint/i.test(error.message))
+    ) {
+      redirect(
+        `/memberships?planError=${encodeURIComponent(
+          translate("errors.hasEnrollments"),
+        )}`,
+      );
+    }
+    if (isPrismaNotFoundError(error)) {
+      redirect(
+        `/memberships?planError=${encodeURIComponent(
+          translate("errors.invalid"),
         )}`,
       );
     }
@@ -582,6 +612,15 @@ export async function createInvoiceAction(
         fieldErrors: { items: translate("amountTooLarge") },
       };
     }
+    if (
+      (error instanceof Error && error.message.includes("no longer exists")) ||
+      isPrismaForeignKeyError(error)
+    ) {
+      return {
+        error: translate("invalid"),
+        fieldErrors: { planId: translate("invalid") },
+      };
+    }
     throw error;
   }
 
@@ -610,14 +649,16 @@ export async function voidInvoiceAction(formData: FormData) {
         ? "voidPaid"
         : error.message.includes("payments recorded")
           ? "voidHasPayments"
-          : error.message.includes("not found")
+          : isPrismaNotFoundError(error)
             ? "invoiceMissing"
             : null;
       if (errorKey) {
+        const message = encodeURIComponent(translate(errorKey));
+        const safeInvoiceId = parseIdParam(invoiceId);
         redirect(
-          `/memberships/invoices/${invoiceId}?invoiceError=${encodeURIComponent(
-            translate(errorKey),
-          )}`,
+          errorKey === "invoiceMissing" || !safeInvoiceId
+            ? `/memberships/invoices?invoiceError=${message}`
+            : `/memberships/invoices/${safeInvoiceId}?invoiceError=${message}`,
         );
       }
     }

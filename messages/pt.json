@@ -1568,7 +1568,8 @@
         "invalidTime": "Insira um horário válido (HH:MM).",
         "noEligible": "Nenhum aluno está atualmente elegível para a próxima faixa nesta disciplina.",
         "nameTooLong": "Limite o nome da formatura a 120 caracteres ou menos.",
-        "notesTooLong": "Limite as notas a 4000 caracteres ou menos."
+        "notesTooLong": "Limite as notas a 4000 caracteres ou menos.",
+        "invalid": "Verifique os detalhes da formatura e tente novamente."
       },
       "created": "Classificação criada.",
       "event": {
@@ -5669,7 +5670,8 @@
       "save": "Salvar preferência de e-mail",
       "saving": "Salvando...",
       "invalid": "Verifique a seleção e tente novamente.",
-      "saved": "Preferências de e-mail salvas."
+      "saved": "Preferências de e-mail salvas.",
+      "expired": "O link do seu portal expirou – peça-nos um novo."
     },
     "sign": {
       "confirmation": "Li e compreendi este documento na íntegra e concordo com ele.",

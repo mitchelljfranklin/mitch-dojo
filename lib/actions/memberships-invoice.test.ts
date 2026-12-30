@@ -4,8 +4,10 @@ const mocks = vi.hoisted(() => ({
   requirePermission: vi.fn(),
   getTranslations: vi.fn(async () => (key: string) => key),
   createInvoice: vi.fn(),
+  voidInvoice: vi.fn(),
   sendManualPaymentReminder: vi.fn(),
   logAudit: vi.fn(),
+  redirect: vi.fn(),
   prisma: {
     student: { findUnique: vi.fn() },
     location: { findUnique: vi.fn() },
@@ -20,7 +22,7 @@ vi.mock("next-intl/server", () => ({
   getTranslations: mocks.getTranslations,
 }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
-vi.mock("next/navigation", () => ({ redirect: vi.fn() }));
+vi.mock("next/navigation", () => ({ redirect: mocks.redirect }));
 vi.mock("@/lib/prisma", () => ({ prisma: mocks.prisma }));
 vi.mock("@/lib/db/memberships", () => ({
   createMembershipPlan: vi.fn(),
@@ -36,7 +38,7 @@ vi.mock("@/lib/db/memberships", () => ({
   setMembershipPlanActive: vi.fn(),
   startOfToday: vi.fn(),
   updateMembershipPlan: vi.fn(),
-  voidInvoice: vi.fn(),
+  voidInvoice: mocks.voidInvoice,
   createInvoice: mocks.createInvoice,
   deletePayment: vi.fn(),
 }));
@@ -52,7 +54,7 @@ vi.mock("@/lib/email/payment-reminder", () => ({
 }));
 vi.mock("@/lib/db/students", () => ({ findStudentForImport: vi.fn() }));
 
-const { createInvoiceAction, sendInvoiceReminderAction } =
+const { createInvoiceAction, sendInvoiceReminderAction, voidInvoiceAction } =
   await import("./memberships");
 const { resetRateLimitStore } = await import("@/lib/rate-limit");
 
@@ -223,5 +225,41 @@ describe("createInvoiceAction", () => {
       "inv1",
       { number: 9045, studentId: "s1", planId: null, itemCount: 1 },
     );
+  });
+});
+
+describe("stale invoice handling", () => {
+  it("routes a missing invoice on void to the list page", async () => {
+    mocks.voidInvoice.mockRejectedValueOnce(new Error("Invoice not found."));
+    await expect(
+      voidInvoiceAction(form({ invoiceId: "inv_gone" }, [])),
+    ).rejects.toThrow();
+    expect(mocks.redirect).toHaveBeenCalledWith(
+      "/memberships/invoices?invoiceError=invoiceMissing",
+    );
+    expect(mocks.logAudit).not.toHaveBeenCalled();
+  });
+
+  it("returns a field error when the selected plan disappears during invoice creation", async () => {
+    mocks.createInvoice.mockRejectedValueOnce(
+      new Error("That plan no longer exists."),
+    );
+    const result = await createInvoiceAction(
+      undefined,
+      form(
+        {
+          studentId: "s1",
+          planId: "plan-gone",
+          issueDate: "2026-12-27",
+          dueDate: "2027-01-10",
+        },
+        [{ description: "Fee", quantity: "1", unitPrice: "10.00" }],
+      ),
+    );
+    expect(result).toMatchObject({
+      error: "invalid",
+      fieldErrors: { planId: "invalid" },
+    });
+    expect(mocks.logAudit).not.toHaveBeenCalled();
   });
 });

@@ -14,6 +14,7 @@ import {
 } from "@/lib/db/campaigns";
 import { logAudit, AUDIT_ACTIONS } from "@/lib/db/audit";
 import { getField } from "@/lib/utils";
+import { isPrismaNotFoundError } from "@/lib/prisma-errors";
 import {
   campaignAudiencePreviewSchema,
   campaignIdSchema,
@@ -136,7 +137,16 @@ export async function queueCampaignDraftAction(formData: FormData) {
     );
   }
 
-  const queued = await queueCampaignDraft(parsed.data.campaignId);
+  let queued: boolean;
+  try {
+    queued = await queueCampaignDraft(parsed.data.campaignId);
+  } catch (error: unknown) {
+    if (isPrismaNotFoundError(error)) {
+      queued = false;
+    } else {
+      throw error;
+    }
+  }
   if (!queued) {
     redirect(
       `/admin/campaigns?campaignError=${encodeURIComponent(translate("queueDraftFailed"))}`,

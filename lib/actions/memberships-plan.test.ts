@@ -9,6 +9,7 @@ const mocks = vi.hoisted(() => ({
   setMembershipPlanActive: vi.fn(),
   logAudit: vi.fn(),
   revalidatePath: vi.fn(),
+  redirect: vi.fn(),
   prisma: {
     membershipPlan: { findUnique: vi.fn() },
   },
@@ -22,7 +23,7 @@ vi.mock("next-intl/server", () => ({
   getTranslations: mocks.getTranslations,
 }));
 vi.mock("next/cache", () => ({ revalidatePath: mocks.revalidatePath }));
-vi.mock("next/navigation", () => ({ redirect: vi.fn() }));
+vi.mock("next/navigation", () => ({ redirect: mocks.redirect }));
 vi.mock("@/lib/prisma", () => ({ prisma: mocks.prisma }));
 vi.mock("@/lib/db/memberships", () => ({
   createMembershipPlan: mocks.createMembershipPlan,
@@ -153,6 +154,50 @@ describe("membership plan actions", () => {
       "MembershipPlan",
       "p1",
       { name: "Monthly" },
+    );
+  });
+
+  it("handles stale plan ids without throwing", async () => {
+    mocks.updateMembershipPlan.mockRejectedValueOnce(
+      new Error("Record to update not found."),
+    );
+    expect(
+      await updateMembershipPlanAction(
+        undefined,
+        form({
+          planId: "gone",
+          name: "Monthly",
+          planType: "RECURRING",
+          billingPeriod: "MONTHLY",
+          price: "50.00",
+        }),
+      ),
+    ).toEqual({ error: "errors.invalid" });
+
+    mocks.prisma.membershipPlan.findUnique.mockResolvedValueOnce(null);
+    await toggleMembershipPlanActiveAction(
+      form({ planId: "gone", isActive: "true" }),
+    );
+    expect(mocks.setMembershipPlanActive).not.toHaveBeenCalled();
+
+    mocks.deleteMembershipPlan.mockRejectedValueOnce(
+      new Error("Record to delete not found."),
+    );
+    await expect(
+      deleteMembershipPlanAction(form({ planId: "gone" })),
+    ).rejects.toThrow();
+    expect(mocks.redirect).toHaveBeenCalledWith(
+      expect.stringContaining("planError=errors.invalid"),
+    );
+
+    mocks.deleteMembershipPlan.mockRejectedValueOnce(
+      new Error("Foreign key constraint failed on the field: planId"),
+    );
+    await expect(
+      deleteMembershipPlanAction(form({ planId: "p1" })),
+    ).rejects.toThrow();
+    expect(mocks.redirect).toHaveBeenLastCalledWith(
+      expect.stringContaining("planError=errors.hasEnrollments"),
     );
   });
 

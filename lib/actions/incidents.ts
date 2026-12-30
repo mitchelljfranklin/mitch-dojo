@@ -16,6 +16,10 @@ import {
 import { logAudit, AUDIT_ACTIONS } from "@/lib/db/audit";
 import { getField } from "@/lib/utils";
 import {
+  isPrismaForeignKeyError,
+  isPrismaNotFoundError,
+} from "@/lib/prisma-errors";
+import {
   combineIncidentOccurredAt,
   incidentCloseSchema,
   incidentFormSchema,
@@ -58,14 +62,22 @@ export async function createIncidentAction(
   }
 
   const user = await getCurrentUser();
-  const incident = await createIncident({
-    ...parsed.data,
-    occurredAt: combineIncidentOccurredAt(
-      parsed.data.occurredAt,
-      parsed.data.occurredTime,
-    ),
-    reportedById: user?.id ?? null,
-  });
+  let incident: { id: string };
+  try {
+    incident = await createIncident({
+      ...parsed.data,
+      occurredAt: combineIncidentOccurredAt(
+        parsed.data.occurredAt,
+        parsed.data.occurredTime,
+      ),
+      reportedById: user?.id ?? null,
+    });
+  } catch (error: unknown) {
+    if (isPrismaForeignKeyError(error)) {
+      return { error: translate("form.invalid") };
+    }
+    throw error;
+  }
 
   if (user) {
     await logAudit(
@@ -93,13 +105,20 @@ export async function updateIncidentAction(
     return { error: translate("form.invalid") };
   }
 
-  await updateIncident(incidentId, {
-    ...parsed.data,
-    occurredAt: combineIncidentOccurredAt(
-      parsed.data.occurredAt,
-      parsed.data.occurredTime,
-    ),
-  });
+  try {
+    await updateIncident(incidentId, {
+      ...parsed.data,
+      occurredAt: combineIncidentOccurredAt(
+        parsed.data.occurredAt,
+        parsed.data.occurredTime,
+      ),
+    });
+  } catch (error: unknown) {
+    if (isPrismaNotFoundError(error) || isPrismaForeignKeyError(error)) {
+      return { error: translate("form.invalid") };
+    }
+    throw error;
+  }
 
   const user = await getCurrentUser();
   if (user) {
@@ -212,10 +231,19 @@ export async function deleteIncidentAction(formData: FormData): Promise<void> {
   await requirePermission(PERMISSIONS.INCIDENTS_MANAGE);
   const incidentId = getField(formData, "incidentId");
 
-  await deleteIncident(incidentId);
+  let deleted = true;
+  try {
+    await deleteIncident(incidentId);
+  } catch (error: unknown) {
+    if (isPrismaNotFoundError(error)) {
+      deleted = false;
+    } else {
+      throw error;
+    }
+  }
 
   const user = await getCurrentUser();
-  if (user) {
+  if (deleted && user) {
     await logAudit(
       user.id,
       AUDIT_ACTIONS.DELETE_INCIDENT,

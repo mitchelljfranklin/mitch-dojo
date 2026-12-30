@@ -240,6 +240,40 @@ describe("recordPromotionAction override", () => {
     );
   });
 
+  it("handles stale belt, discipline and promotion ids", async () => {
+    mocks.deleteDiscipline.mockRejectedValueOnce(
+      new Error("Discipline not found."),
+    );
+    await deleteDisciplineAction(form({ disciplineId: "gone" }));
+    expect(mocks.logAudit).not.toHaveBeenCalled();
+
+    mocks.updateBeltRangeEntry.mockRejectedValueOnce(
+      new Error("Record to update not found."),
+    );
+    expect(
+      await updateBeltLevelAction(
+        undefined,
+        form({
+          beltLevelId: "gone",
+          name: "Yellow",
+          colorHex: "#FFFF00",
+          order: "1",
+          requiredTrainings: "5",
+        }),
+      ),
+    ).toEqual({ error: "errors.beltMissing" });
+
+    mocks.deleteBeltRangeEntry.mockRejectedValueOnce(
+      new Error("Belt not found."),
+    );
+    await expect(
+      deleteBeltLevelAction(form({ beltLevelId: "gone", disciplineId: "d1" })),
+    ).rejects.toThrow();
+    expect(mocks.redirect).toHaveBeenCalledWith(
+      expect.stringContaining("beltError=errors.beltMissing"),
+    );
+  });
+
   it("runs belt-history import rows in one sorted transaction and audits only success", async () => {
     mocks.prisma.discipline.findUnique.mockResolvedValue({ id: "d1" });
     mocks.prisma.beltRangeEntry.findMany.mockResolvedValue([

@@ -12,6 +12,10 @@ import { logAudit, AUDIT_ACTIONS } from "@/lib/db/audit";
 import { getField } from "@/lib/utils";
 import { courseFormSchema } from "@/lib/schemas/course";
 import { Prisma } from "../../prisma/generated/prisma/client";
+import {
+  isPrismaForeignKeyError,
+  isPrismaNotFoundError,
+} from "@/lib/prisma-errors";
 
 export type CourseFormState =
   | { error: string; fieldErrors?: Record<string, string> }
@@ -118,6 +122,9 @@ export async function createCourseAction(
         fieldErrors: { trainingTimes: translate("duplicateSlot") },
       };
     }
+    if (isPrismaForeignKeyError(error)) {
+      return { error: translate("invalid") };
+    }
     throw error;
   }
 
@@ -151,6 +158,12 @@ export async function updateCourseAction(
         error: translate("duplicateSlot"),
         fieldErrors: { trainingTimes: translate("duplicateSlot") },
       };
+    }
+    if (isPrismaNotFoundError(error)) {
+      return { error: translate("notFound") };
+    }
+    if (isPrismaForeignKeyError(error)) {
+      return { error: translate("invalid") };
     }
     throw error;
   }
@@ -204,7 +217,12 @@ export async function setSessionStatusAction(formData: FormData) {
   const status =
     getField(formData, "status") === "CANCELLED" ? "CANCELLED" : "SCHEDULED";
 
-  await setSessionStatus(sessionId, status);
+  try {
+    await setSessionStatus(sessionId, status);
+  } catch (error: unknown) {
+    if (isPrismaNotFoundError(error)) return;
+    throw error;
+  }
 
   const user = await getCurrentUser();
   if (user) {
