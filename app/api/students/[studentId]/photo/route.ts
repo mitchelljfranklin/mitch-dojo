@@ -1,4 +1,4 @@
-import { requireApiPermission } from "@/lib/api-auth";
+import { requireAnyApiPermission } from "@/lib/api-auth";
 import { PERMISSIONS } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
 import { storage } from "@/lib/storage";
@@ -9,7 +9,10 @@ export async function GET(
 ) {
   const { studentId } = await params;
 
-  const auth = await requireApiPermission(PERMISSIONS.STUDENTS_VIEW);
+  const auth = await requireAnyApiPermission([
+    PERMISSIONS.STUDENTS_VIEW,
+    PERMISSIONS.ATTENDANCE_VIEW,
+  ]);
 
   if (auth instanceof Response) return auth;
 
