@@ -44,8 +44,8 @@ Per-IP, in-memory, per process — deliberately simple for the single-container 
 | Surface | Protections |
 |---|---|
 | `/book` trial booking | Per-IP rate limit + honeypot field |
-| `/checkin/[location]` | Revocable token in the URL |
-| `/portal` | Hashed, expiring (30-day) single-student tokens |
+| `/checkin/[token]` | Per-location revocable token in the URL |
+| `/portal` | Hashed, expiring (30-day) student or household tokens |
 | `/login` break-glass | Single-use (consumed by a successful SSO-only local sign-in), no time limit, bcrypt-hashed token + per-IP rate limit |
 | `/api/brand/logo` | Public by design; only serves the uploaded organization logo |
 | `/api/csp-report` | Unauthenticated report sink; caps request body bytes and log-field lengths, discards malformed payloads |

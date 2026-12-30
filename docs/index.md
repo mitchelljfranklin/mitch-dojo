@@ -28,7 +28,7 @@ features:
   - title: Memberships & Payments
     details: Plan builder, enrollments, auto-generated invoices, manual payment recording, overdue tracking, and check-in suspension.
   - title: Communication
-    details: Scheduler-driven class, payment, birthday, and trial follow-up emails with editable templates, an email log, and one-click retry.
+    details: Scheduler-driven class, payment, birthday, trial follow-up, agreement, and verification emails with editable templates, built-in system emails, an email log, and one-click retry.
   - title: Trials & Member Portal
     details: A public trial-booking page with a full lead pipeline, plus a tabbed member portal (overview, classes, progress, billing, documents, details) your students access via magic links or member accounts.
   - title: White-label branding

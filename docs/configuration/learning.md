@@ -45,8 +45,8 @@ Admin → Learning shows structural warnings for the tree (draft parents, empty 
 |---|---|
 | `learning:view` | View learning pages, **Preview as learner**, and **Version history**; with `students:view`, open the **Learners** tab, see setup steps that need student access, and see student emails in the grant picker. Admin → Learning is hidden while learning content is disabled on the General page |
 | `learning:author` | Create and edit drafts and restore earlier versions of drafts; cannot publish |
-| `learning:manage` | Publish, reorder, and delete pages, restore versions of published pages, and send/revoke member portal invites; can disable or delete member accounts with `students:view` + `students:edit` via the Learners tab |
-| `learning:invite` | Invite members (requires `students:view` to list recipients and open the invite sheet) |
+| `learning:manage` | Publish, reorder, and delete pages, restore versions of published pages, set the home page, edit published pages, and disable, re-enable or delete member accounts (the Learners tab also needs `learning:view` and `students:view` to open) |
+| `learning:invite` | Send, copy and revoke member portal invitations (requires `students:view` to list recipients and open the invite sheet) |
 
 Trainers receive view and author by default. Admin has all permissions; custom roles can be granted any subset of the acting user's permissions (for example, `learning:invite` + `students:view` to a front-desk role).
 

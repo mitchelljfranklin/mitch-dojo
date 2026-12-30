@@ -8,10 +8,12 @@ Every **5 minutes** (Node runtime only — never on edge):
 
 | Job | Purpose |
 |---|---|
-| **Reminders** | Class, payment, birthday, trial follow-up emails ([Communication](./communication)) |
+| **Reminders** | Class, payment, birthday, trial follow-up, agreement and verification emails ([Communication](./communication)) |
 | **Invoice generation** | Recurring invoices for active enrollments ([Memberships](./memberships)). Plans marked **Charge only with attendance** generate only when the member has trained since the previous invoice — skipped cycles are reported in the run result. |
-| **Retention pruning** | Audit log and email log per their retention settings |
-| **Token pruning** | Expired password-reset and portal-link tokens |
+| **Membership hold auto-resume** | Resumes paused enrollments whose scheduled resume date has arrived ([Memberships](./memberships)) |
+| **Queued campaigns** | Drains queued bulk-email batches (25 recipients per campaign, up to 500 per tick) ([Communication](./communication#campaigns-bulk-email)) |
+| **Retention pruning** | Audit log and email log when their retention setting is above 0 |
+| **Token pruning** | Expired portal-link tokens, expired learner invites, and used or expired learner sign-in and password-reset tokens; staff password-reset tokens older than 7 days |
 | **Orphan-file sweep** | Deletes storage files no longer referenced by any record |
 | **Session generation** | Keeps the next 14 days of class sessions present, so check-in and attendance always have rows even if nobody opens the schedule. Dates covered by a [calendar break](../user-guides/classes#calendar-breaks) are skipped |
 

@@ -21,9 +21,10 @@ Toggle under [Admin → Scheduling](../configuration/scheduling). Both modes run
 | **Queued campaigns** | Drained in batches (25 recipients per campaign, up to 500 per tick) |
 | **Audit-log pruning** | Entries older than the audit retention (default: keep forever) |
 | **Email-log pruning** | Non-dedupe email history rows older than the email-log retention (default 14 days); dedupe/claim rows are retained so reminders and campaigns are not re-armed |
-| **Password-reset token pruning** | Expired single-use reset tokens |
+| **Password-reset token pruning** | Staff password-reset tokens older than 7 days (used or expired) |
 | **Portal-token pruning** | Expired member-portal magic links (30-day lifetime) |
-| **Orphaned-file sweep** | Deletes storage files not referenced by any record (photos, attachments, logo) |
+| **Learner token & invite pruning** | Expired learner invites, used or expired learner sign-in links, and used or expired learner password-reset links |
+| **Orphaned-file sweep** | Deletes storage files not referenced by any record (photos, attachments, logos, trainer-verification documents, learning images) |
 
 Session generation for the timetable runs **on the clock and on view**: the scheduler generates the next 14 days every tick (so a kiosk-only dojo whose staff never open the schedule still has sessions), and the schedule/course pages generate on open for immediacy. Idempotent either way. Dates covered by a [calendar break](../user-guides/classes#calendar-breaks) are never generated — and any session already sitting inside one is cancelled when the break is saved.
 

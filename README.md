@@ -331,7 +331,7 @@ Jobs run inside the app by default — every five minutes, no external scheduler
 curl -H "x-cron-secret: <your CRON_SECRET>" http://localhost:3000/api/cron/run
 ```
 
-Triggers: class/payment/birthday/trial follow-up/agreement reminders, queued email campaigns, membership-hold auto-resume, recurring invoice generation, session generation, audit log pruning, email log pruning, password-reset and portal-token pruning, and the orphaned file sweep.
+Triggers: class/payment/birthday/trial follow-up/agreement/verification reminders, queued email campaigns, membership-hold auto-resume, recurring invoice generation, session generation, audit log pruning, email log pruning, staff password-reset pruning, portal-token and learner-token/invite pruning, and the orphaned file sweep.
 
 ### Testing
 

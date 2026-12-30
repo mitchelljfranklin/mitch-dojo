@@ -62,4 +62,4 @@ The portal, the [booking page](./trials), and check-in screens all share your br
 
 ## Templates
 
-The portal-link email is a template with `{{studentName}}`, `{{portalUrl}}`, and `{{expiryDays}}` tokens — edit it under Admin → Templates. Retry a failed portal-link send from the [Email Log](../configuration/email-log); the retry issues a **fresh** link (old tokens stay valid until expiry).
+The portal-link email is a built-in system email with `{{studentName}}`, `{{portalUrl}}`, and `{{expiryDays}}` tokens; it is not editable from Admin → Templates. Retry a failed portal-link send from the [Email Log](../configuration/email-log); the retry issues a **fresh** link (old tokens stay valid until expiry).

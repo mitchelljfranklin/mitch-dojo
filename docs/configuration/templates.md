@@ -1,24 +1,24 @@
 # Templates
 
-Every automated email's subject and body, editable with tokens. Also home of the sample-send that proves your SMTP setup works.
+Subject and body templates for the nine configurable emails, editable with tokens. System emails (portal links, password reset, invites and test sends) use built-in copy. Also home of the sample-send that proves your SMTP setup works.
 
 ## Template list
 
-| Template | Trigger |
-|---|---|
-| **Class reminder** | Scheduler, N hours before a session |
-| **Payment reminder** | Invoice enters the due-soon window / overdue threshold |
-| **Birthday** | On the student's birthday |
-| **Booking confirmation** | Public booking page submission (to the prospect) |
-| **New-booking alert** | Public booking page submission (to staff recipients) |
-| **Grading invitation** | Staff sends invites for a grading event |
-| **Trial follow-up** | Open trial past the follow-up window |
-| **Portal link** | Staff sends a member-portal magic link |
-| **Agreement reminder** | Scheduler, per outstanding agreement version |
-| **Verification reminder** | Scheduler, per trainer credential nearing expiry |
-| **Password reset** | Staff user requests a reset |
-| **Welcome** | Reserved welcome email |
-| **Test** | The sample-send |
+| Template | Trigger | Editable |
+|---|---|---|
+| **Class reminder** | Scheduler, N hours before a session | Yes |
+| **Payment reminder** | Invoice enters the due-soon window / overdue threshold | Yes |
+| **Birthday** | On the student's birthday | Yes |
+| **Booking confirmation** | Public booking page submission (to the prospect) | Yes |
+| **New-booking alert** | Public booking page submission (to staff recipients) | Yes |
+| **Grading invitation** | Staff sends invites for a grading event | Yes |
+| **Trial follow-up** | Open trial past the follow-up window | Yes |
+| **Portal link** | Staff sends a student or household member-portal magic link | No (built-in) |
+| **Agreement reminder** | Scheduler, per outstanding agreement version | Yes |
+| **Verification reminder** | Scheduler, per trainer credential nearing expiry | Yes |
+| **Password reset** | Staff user requests a reset | No (built-in) |
+| **Welcome** | Reserved welcome email | No (built-in) |
+| **Test** | The sample-send | No (built-in) |
 
 ## Tokens
 
@@ -28,8 +28,9 @@ Tokens work in both subjects and bodies and are replaced at send time. Values ar
 |---|---|---|
 | `{{appName}}` | All | Organization name |
 | `{{studentName}}` | All student emails | First + last name |
-| `{{className}}` | Class reminder | Course name |
+| `{{className}}` | Class reminder, Booking confirmation, New-booking alert | Course name |
 | `{{classTime}}` | Class reminder, Booking confirmation, New-booking alert | Date and start time (no course name) |
+| `{{invoiceNumber}}` | Payment reminder | Invoice number |
 | `{{dueDate}}` | Payment reminder | Invoice due date |
 | `{{bookingFor}}` | New-booking alert | "Adult" or "Child (guardian: …)" |
 | `{{contact}}` | New-booking alert | Email and/or phone the prospect left |
@@ -58,4 +59,4 @@ Pick a template in the picker, enter a recipient, and send — the sample uses t
 Retrying a failed send re-computes tokens from current data — a retried class reminder reflects the session's latest time, and a retried portal-link send issues a **fresh** magic link.
 :::
 
-Requires `settings:manage`. Changes are audited.
+Requires `communications:edit`. Changes are audited.
