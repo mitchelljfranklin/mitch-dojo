@@ -3,10 +3,12 @@ import path from "node:path";
 
 // The standalone server chdirs to .next/standalone, so a relative
 // DATA_STORAGE_PATH would make the server use a different storage root
-// than the specs (whose cwd is the repo root). Pin an absolute path for
-// BOTH processes — the config sets it before test files load, and the
-// webServer env passes it to the spawned server.
-process.env.DATA_STORAGE_PATH ??= path.resolve(".storage/files");
+// than the specs (whose cwd is the repo root). Force an isolated absolute
+// e2e root for BOTH processes — never the live .storage/files path, where
+// the scheduler's orphan sweep could delete real developer files. This must
+// override any ambient/.env DATA_STORAGE_PATH rather than respect it.
+export const E2E_STORAGE_PATH = path.resolve(".storage/files-e2e");
+process.env.DATA_STORAGE_PATH = E2E_STORAGE_PATH;
 
 // lib/env validates these unconditionally — also in this config process when
 // global-setup imports lib/prisma. Placeholder values are safe for e2e.
