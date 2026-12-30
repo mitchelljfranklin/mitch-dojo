@@ -359,9 +359,10 @@ and bulk campaign management live under Admin → Email/Templates/Campaigns:
   pipeline past a configurable number of days without converting (Phase 9).
 - **Agreement reminders** — once per student per unsigned or out-of-date
   document version; failed scheduler attempts retry up to three attempts.
-- **Verification reminders** — per trainer for expiring/expired required
-  credentials inside the configurable window, repeating weekly until renewed
-  and falling back to configured staff recipients.
+- **Verification reminders** — per trainer for expiring/expired credentials
+  on active verification types (disabled/retired types are skipped) inside the
+  configurable window, repeating weekly until renewed and falling back to
+  configured staff recipients.
 
 Queued email campaigns (`EmailCampaign` statuses `QUEUED`/`SENDING`/`SENT`)
 are drained in batches by the scheduler; **`DRAFT`** campaigns are stored but

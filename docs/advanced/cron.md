@@ -15,7 +15,7 @@ Toggle under [Admin → Scheduling](../configuration/scheduling). Both modes run
 
 | Job | Detail |
 |---|---|
-| **Reminder pass** | Class reminders (hours-before window), payment reminders (due-soon + overdue), birthday emails (day-of), trial follow-ups (after the booked class), agreement reminders (outstanding documents), verification reminders (expiring/expired credentials, weekly until renewed) |
+| **Reminder pass** | Class reminders (hours-before window), payment reminders (due-soon + overdue), birthday emails (day-of), trial follow-ups (after the booked class), agreement reminders (outstanding documents), verification reminders (expiring/expired credentials on active types, weekly until renewed) |
 | **Invoice generation** | Recurring invoices for active enrollments, due date from settings. Attendance-gated plans (`chargeOnlyWithAttendance`) skip a cycle when the member hasn't trained since the previous invoice; the run result carries `generatedInvoices` and `skippedInvoices` |
 | **Membership hold auto-resume** | Paused enrollments whose resume date has arrived |
 | **Queued campaigns** | Drained in batches (25 recipients per campaign, up to 500 per tick) |

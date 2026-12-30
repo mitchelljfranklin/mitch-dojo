@@ -375,4 +375,81 @@ describe.skipIf(!hasTestDatabase)("verification reminders", () => {
     });
     await updateCommunicationsSettings({ verificationReminderRecipients: [] });
   });
+
+  it("skips reminders for disabled verification types", async () => {
+    await updateCommunicationsSettings({
+      verificationRemindersEnabled: true,
+      verificationReminderRecipients: [],
+    });
+    await prisma.trainer.update({
+      where: { id: trainerId },
+      data: { email: `retired-${suffix}@example.test`, isActive: true },
+    });
+    const retiredType = await createVerificationType({
+      name: `Retired ${suffix}`,
+      description: null,
+      required: false,
+      requiresExpiry: true,
+      defaultValidityMonths: 12,
+      isActive: true,
+    });
+    await saveTrainerVerification({
+      trainerId,
+      typeId: retiredType.id,
+      referenceNumber: "RET-1",
+      issuedAt: daysFromNow(-300),
+      expiresAt: daysFromNow(5),
+      notes: null,
+      recordedById: null,
+    });
+    await setVerificationTypeActive(retiredType.id, false);
+    try {
+      const record = await prisma.trainerVerification.findUniqueOrThrow({
+        where: {
+          trainerId_typeId: { trainerId, typeId: retiredType.id },
+        },
+      });
+      const activeRecord = await prisma.trainerVerification.findUniqueOrThrow({
+        where: { trainerId_typeId: { trainerId, typeId } },
+      });
+      const now = new Date();
+      const bucket = Math.floor(now.getTime() / (7 * 86_400_000));
+      const recipient = `retired-${suffix}@example.test`;
+      const key = `verification-reminder:${record.id}:${record.expiresAt!.toISOString().slice(0, 10)}:${bucket}:${recipient}`;
+      const activeKey = `verification-reminder:${activeRecord.id}:${activeRecord.expiresAt!.toISOString().slice(0, 10)}:${bucket}:${recipient}`;
+      await prisma.notificationLog.deleteMany({
+        where: { assessmentId: { startsWith: "verification-reminder:" } },
+      });
+
+      await sendVerificationReminders(now);
+
+      expect(
+        await prisma.notificationLog.count({
+          where: { assessmentId: activeKey },
+        }),
+      ).toBe(1);
+      expect(
+        await prisma.notificationLog.count({ where: { assessmentId: key } }),
+      ).toBe(0);
+    } finally {
+      await prisma.notificationLog.deleteMany({
+        where: { assessmentId: { startsWith: "verification-reminder:" } },
+      });
+      await prisma.trainer.update({
+        where: { id: trainerId },
+        data: { email: null },
+      });
+      await deleteTrainerVerification(
+        (
+          await prisma.trainerVerification.findUnique({
+            where: {
+              trainerId_typeId: { trainerId, typeId: retiredType.id },
+            },
+            select: { id: true },
+          })
+        )?.id ?? "",
+      ).catch(() => undefined);
+      await deleteVerificationType(retiredType.id).catch(() => undefined);
+    }
+  });
 });

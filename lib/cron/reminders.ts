@@ -541,6 +541,7 @@ export async function sendVerificationReminders(
     where: {
       expiresAt: { not: null, lte: windowEnd },
       trainer: { isActive: true },
+      type: { isActive: true },
     },
     include: {
       type: { select: { name: true } },
