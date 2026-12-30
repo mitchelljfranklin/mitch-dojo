@@ -52,7 +52,7 @@ trainings, next belt, eligibility status and actions. A cumulative-rule callout
 explains that trainings count across every course of the discipline from the
 first class (including starting credit).
 
-The table filters as you type — search by name, filter by **current belt** (or unranked), or show only students **eligible for their next belt** / still **needing trainings** (the grading-day view). Eligible students can be added directly to an **open grading event** from the row actions: the server re-checks eligibility for the student's next belt in that event's discipline, rejects closed events/duplicates, and records an audit entry.
+The table filters as you type — search by name, filter by **current belt** (or unranked), or show only students **eligible for their next belt** / still **needing trainings** (the grading-day view). Eligible students can be added directly to an **open grading event** from the row actions: the server re-checks eligibility for the student's next belt in that event's discipline, rejects closed events/duplicates, serialises the add against concurrent closing so a candidate can never be added to an event that just closed, and records an audit entry.
 
 Promoting:
 

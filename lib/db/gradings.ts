@@ -1,3 +1,5 @@
+import { Prisma } from "../../prisma/generated/prisma/client";
+
 import { prisma } from "@/lib/prisma";
 import { getDisciplineProgress, recordPromotion } from "@/lib/db/belts";
 import { sendEmail } from "@/lib/email/mailer";
@@ -230,16 +232,42 @@ export async function addStudentToGradingEvent(
   const targetBelt = belts.find((belt) => belt.name === row.nextBeltName);
   if (!targetBelt) return { status: "no_target" };
 
+  class CandidateAddConflict extends Error {
+    constructor(readonly status: "not_found" | "not_open" | "already_added") {
+      super(status);
+    }
+  }
+
   try {
-    await prisma.gradingEventStudent.create({
-      data: {
-        eventId,
-        studentId,
-        targetBeltRangeEntryId: targetBelt.id,
-      },
+    await prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT "id" FROM "grading_events" WHERE "id" = ${eventId} FOR UPDATE`;
+      const current = await tx.gradingEvent.findUnique({
+        where: { id: eventId },
+        select: { status: true },
+      });
+      if (!current) throw new CandidateAddConflict("not_found");
+      if (current.status !== "OPEN") throw new CandidateAddConflict("not_open");
+      const existing = await tx.gradingEventStudent.findUnique({
+        where: { eventId_studentId: { eventId, studentId } },
+        select: { id: true },
+      });
+      if (existing) throw new CandidateAddConflict("already_added");
+      await tx.gradingEventStudent.create({
+        data: {
+          eventId,
+          studentId,
+          targetBeltRangeEntryId: targetBelt.id,
+        },
+      });
     });
   } catch (error: unknown) {
-    if (error instanceof Error && error.message.includes("Unique constraint")) {
+    if (error instanceof CandidateAddConflict) {
+      return { status: error.status };
+    }
+    if (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === "P2002"
+    ) {
       return { status: "already_added" };
     }
     throw error;

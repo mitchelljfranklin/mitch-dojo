@@ -372,6 +372,83 @@ describe.skipIf(!hasTestDatabase)("grading events", () => {
     });
   });
 
+  it("serializes adding a candidate against concurrent event close", async () => {
+    const lateStudentId = await createStudent({
+      firstName: "Racer",
+      lastName: `Add${suffix}`,
+      email: null,
+      phone: null,
+      dateOfBirth: null,
+      emergencyContactName: null,
+      emergencyContactPhone: null,
+      guardianName: null,
+      guardianEmail: null,
+      guardianPhone: null,
+      guardianRelationship: null,
+      medicalMedications: null,
+      medicalConditions: null,
+      medicalInjuries: null,
+      addressLine: null,
+      city: null,
+      state: null,
+      postcode: null,
+      country: null,
+      status: "ACTIVE",
+      notes: null,
+      locationIds: [],
+      primaryLocationId: "",
+      disciplineIds: [disciplineId],
+    });
+    const raceEvent = await prisma.gradingEvent.create({
+      data: {
+        disciplineId,
+        name: `Close race ${suffix}`,
+        date: new Date("2026-10-24"),
+      },
+      select: { id: true },
+    });
+
+    let signalLocked: () => void = () => undefined;
+    const lockAcquired = new Promise<void>((resolve) => {
+      signalLocked = resolve;
+    });
+    let releaseLock: () => void = () => undefined;
+    const holdLock = new Promise<void>((resolve) => {
+      releaseLock = resolve;
+    });
+
+    const closer = prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT "id" FROM "grading_events" WHERE "id" = ${raceEvent.id} FOR UPDATE`;
+      signalLocked();
+      await holdLock;
+      await tx.gradingEvent.update({
+        where: { id: raceEvent.id },
+        data: { status: "CLOSED" },
+      });
+    });
+
+    try {
+      await lockAcquired;
+      const addPromise = addStudentToGradingEvent(raceEvent.id, lateStudentId);
+      await new Promise((resolve) => setTimeout(resolve, 100));
+      releaseLock();
+      await closer;
+      await expect(addPromise).resolves.toEqual({ status: "not_open" });
+      expect(
+        await prisma.gradingEventStudent.count({
+          where: { eventId: raceEvent.id },
+        }),
+      ).toBe(0);
+    } finally {
+      releaseLock();
+      await closer.catch(() => undefined);
+      await prisma.gradingEvent
+        .delete({ where: { id: raceEvent.id } })
+        .catch(() => undefined);
+      await deleteStudent(lateStudentId).catch(() => undefined);
+    }
+  });
+
   it("closes the event and refuses closed-event invites", async () => {
     await closeGradingEvent(eventId);
     const detail = await getGradingEvent(eventId);
