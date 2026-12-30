@@ -168,6 +168,26 @@ test.describe("global create menu, command palette and shortcuts", () => {
     ).toHaveCount(1);
   });
 
+  test("desktop sidebar mirrors to the inline start in RTL", async ({
+    page,
+  }) => {
+    await signIn(page, E2E_ADMIN_EMAIL, E2E_ADMIN_PASSWORD);
+    await page
+      .context()
+      .addCookies([
+        { name: "NEXT_LOCALE", value: "ar", url: "http://localhost:3000" },
+      ]);
+    await page.goto("/dashboard");
+    await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+
+    const container = page.locator('[data-slot="sidebar-container"]');
+    const box = await container.boundingBox();
+    const viewport = page.viewportSize();
+    expect(box).not.toBeNull();
+    expect(viewport).not.toBeNull();
+    expect(box!.x).toBeGreaterThan(viewport!.width / 2);
+  });
+
   test("mobile sidebar closes after navigating", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await signIn(page, E2E_ADMIN_EMAIL, E2E_ADMIN_PASSWORD);
