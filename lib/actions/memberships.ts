@@ -297,6 +297,9 @@ export async function enrollStudentAction(
     if (error instanceof Error && error.message.includes("no longer exists")) {
       return { error: translate("missingPlan") };
     }
+    if (error instanceof Error && error.message.includes("Student not found")) {
+      return { error: translate("invalid") };
+    }
     throw error;
   }
 
@@ -407,7 +410,8 @@ export async function resumeEnrollmentAction(formData: FormData) {
     if (
       error instanceof Error &&
       (error.message.includes("not found") ||
-        error.message.includes("paused enrollments"))
+        error.message.includes("paused enrollments") ||
+        error.message.includes("active enrollment"))
     ) {
       if (studentId) {
         revalidatePath(`/students/${studentId}`);

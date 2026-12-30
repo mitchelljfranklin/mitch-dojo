@@ -10,6 +10,7 @@ import {
   createMembershipPlan,
   deleteMembershipPlan,
   enrollStudent,
+  setMembershipPlanActive,
   endEnrollment,
   generateDueInvoices,
   pauseEnrollment,
@@ -1406,6 +1407,284 @@ describe.skipIf(!hasTestDatabase)("membership lifecycle races", () => {
         where: { id: fixture.enrollmentId },
       });
       expect(enrollment.status).toBe("ENDED");
+    } finally {
+      await fixture.cleanup();
+    }
+  });
+});
+
+describe.skipIf(!hasTestDatabase)("concurrent enrollment", () => {
+  async function createEnrollmentFixture(label: string) {
+    let fixtureStudentId: string | null = null;
+    let fixturePlanId: string | null = null;
+    try {
+      fixtureStudentId = await createStudent({
+        firstName: label,
+        lastName: `Enroll${suffix}`,
+        email: null,
+        phone: null,
+        dateOfBirth: null,
+        emergencyContactName: null,
+        emergencyContactPhone: null,
+        guardianName: null,
+        guardianEmail: null,
+        guardianPhone: null,
+        guardianRelationship: null,
+        medicalMedications: null,
+        medicalConditions: null,
+        medicalInjuries: null,
+        addressLine: null,
+        city: null,
+        state: null,
+        postcode: null,
+        country: null,
+        status: "ACTIVE",
+        notes: null,
+        locationIds: [],
+        primaryLocationId: "",
+        disciplineIds: [],
+      });
+      const plan = await createMembershipPlan({
+        name: `Concurrent ${label} ${suffix}`,
+        description: null,
+        planType: "RECURRING",
+        billingPeriod: "MONTHLY",
+        priceCents: 5000,
+      });
+      fixturePlanId = plan.id;
+      return {
+        studentId: fixtureStudentId,
+        planId: plan.id,
+        cleanup: async () => {
+          if (fixtureStudentId) {
+            await prisma.enrollment
+              .deleteMany({ where: { studentId: fixtureStudentId } })
+              .catch(() => undefined);
+          }
+          if (fixturePlanId) {
+            await deleteMembershipPlan(fixturePlanId).catch(() => undefined);
+          }
+          if (fixtureStudentId) {
+            await deleteStudent(fixtureStudentId).catch(() => undefined);
+          }
+        },
+      };
+    } catch (error: unknown) {
+      if (fixtureStudentId) {
+        await deleteStudent(fixtureStudentId).catch(() => undefined);
+      }
+      if (fixturePlanId) {
+        await deleteMembershipPlan(fixturePlanId).catch(() => undefined);
+      }
+      throw error;
+    }
+  }
+
+  it("creates only one ACTIVE enrollment for concurrent identical requests", async () => {
+    const fixture = await createEnrollmentFixture("Concurrent");
+    const lockControl = { release: () => {} };
+    let blocker: Promise<unknown> | null = null;
+    let first: ReturnType<typeof enrollStudent> | null = null;
+    let second: ReturnType<typeof enrollStudent> | null = null;
+    try {
+      let signalLocked!: () => void;
+      const lockReady = new Promise<void>((resolve) => {
+        signalLocked = resolve;
+      });
+      const lockGate = new Promise<void>((resolve) => {
+        lockControl.release = resolve;
+      });
+      blocker = prisma.$transaction(async (tx) => {
+        await tx.$queryRaw`
+          SELECT id FROM students WHERE id = ${fixture.studentId} FOR UPDATE
+        `;
+        signalLocked();
+        await lockGate;
+      });
+      await lockReady;
+
+      first = enrollStudent({
+        studentId: fixture.studentId,
+        planId: fixture.planId,
+        startDate: daysFromNow(0),
+      });
+      second = enrollStudent({
+        studentId: fixture.studentId,
+        planId: fixture.planId,
+        startDate: daysFromNow(0),
+      });
+      const deadline = Date.now() + 5000;
+      let bothWaiting = false;
+      while (!bothWaiting && Date.now() < deadline) {
+        const waiting = await prisma.$queryRaw<{ count: number }[]>`
+          SELECT count(*)::int AS count
+          FROM pg_stat_activity
+          WHERE wait_event_type = 'Lock'
+            AND state = 'active'
+            AND query ILIKE '%FROM students%'
+            AND query ILIKE '%FOR UPDATE%'
+        `;
+        bothWaiting = (waiting[0]?.count ?? 0) >= 2;
+        if (!bothWaiting) {
+          await new Promise((resolve) => setTimeout(resolve, 10));
+        }
+      }
+      lockControl.release();
+      await blocker;
+      blocker = null;
+      expect(bothWaiting).toBe(true);
+
+      const outcomes = (await Promise.all([first, second]))
+        .map((result) => result.outcome)
+        .sort();
+      expect(outcomes).toEqual(["already_enrolled", "created"]);
+      expect(
+        await prisma.enrollment.count({
+          where: {
+            studentId: fixture.studentId,
+            planId: fixture.planId,
+            status: "ACTIVE",
+          },
+        }),
+      ).toBe(1);
+    } finally {
+      lockControl.release();
+      if (blocker) await blocker.catch(() => undefined);
+      if (first || second) {
+        await Promise.allSettled([first, second]);
+      }
+      await fixture.cleanup();
+    }
+  });
+
+  it("treats a paused enrollment as already enrolled and resumes it", async () => {
+    const fixture = await createEnrollmentFixture("Paused");
+    try {
+      const enrolled = await enrollStudent({
+        studentId: fixture.studentId,
+        planId: fixture.planId,
+        startDate: daysFromNow(-30),
+      });
+      expect(enrolled.outcome).toBe("created");
+      if (enrolled.outcome !== "created") return;
+      await pauseEnrollment(enrolled.enrollmentId, {
+        reason: "travel",
+        resumeAt: null,
+      });
+
+      const duplicate = await enrollStudent({
+        studentId: fixture.studentId,
+        planId: fixture.planId,
+        startDate: daysFromNow(0),
+      });
+      expect(duplicate.outcome).toBe("already_enrolled");
+      expect(
+        await prisma.enrollment.count({
+          where: { studentId: fixture.studentId, planId: fixture.planId },
+        }),
+      ).toBe(1);
+
+      await resumeEnrollment(enrolled.enrollmentId, new Date());
+      expect(
+        await prisma.enrollment.count({
+          where: {
+            studentId: fixture.studentId,
+            planId: fixture.planId,
+            status: "ACTIVE",
+          },
+        }),
+      ).toBe(1);
+    } finally {
+      await fixture.cleanup();
+    }
+  });
+
+  it("rejects resuming a paused enrollment when another active enrollment exists", async () => {
+    const fixture = await createEnrollmentFixture("ResumeConflict");
+    try {
+      const active = await enrollStudent({
+        studentId: fixture.studentId,
+        planId: fixture.planId,
+        startDate: daysFromNow(-30),
+      });
+      expect(active.outcome).toBe("created");
+      const paused = await prisma.enrollment.create({
+        data: {
+          studentId: fixture.studentId,
+          planId: fixture.planId,
+          status: "PAUSED",
+          startDate: daysFromNow(-60),
+          pausedAt: daysFromNow(-10),
+          pauseReason: "travel",
+        },
+        select: { id: true },
+      });
+
+      await expect(resumeEnrollment(paused.id, new Date())).rejects.toThrow(
+        /active enrollment/i,
+      );
+      const pausedAfter = await prisma.enrollment.findUniqueOrThrow({
+        where: { id: paused.id },
+      });
+      expect(pausedAfter.status).toBe("PAUSED");
+      expect(
+        await prisma.enrollment.count({
+          where: {
+            studentId: fixture.studentId,
+            planId: fixture.planId,
+            status: "ACTIVE",
+          },
+        }),
+      ).toBe(1);
+    } finally {
+      await fixture.cleanup();
+    }
+  });
+
+  it("validates the plan before rejecting a missing student", async () => {
+    const fixture = await createEnrollmentFixture("Precedence");
+    try {
+      await setMembershipPlanActive(fixture.planId, false);
+      await expect(
+        enrollStudent({
+          studentId: "missing-student-id",
+          planId: fixture.planId,
+          startDate: daysFromNow(0),
+        }),
+      ).rejects.toThrow(/plan no longer exists/i);
+
+      await setMembershipPlanActive(fixture.planId, true);
+      await expect(
+        enrollStudent({
+          studentId: "missing-student-id",
+          planId: fixture.planId,
+          startDate: daysFromNow(0),
+        }),
+      ).rejects.toThrow(/Student not found/i);
+    } finally {
+      await fixture.cleanup();
+    }
+  });
+
+  it("enforces one ACTIVE enrollment per student and plan at the database level", async () => {
+    const fixture = await createEnrollmentFixture("UniqueIndex");
+    try {
+      const active = await enrollStudent({
+        studentId: fixture.studentId,
+        planId: fixture.planId,
+        startDate: daysFromNow(-30),
+      });
+      expect(active.outcome).toBe("created");
+      await expect(
+        prisma.enrollment.create({
+          data: {
+            studentId: fixture.studentId,
+            planId: fixture.planId,
+            status: "ACTIVE",
+            startDate: daysFromNow(0),
+          },
+        }),
+      ).rejects.toMatchObject({ code: "P2002" });
     } finally {
       await fixture.cleanup();
     }

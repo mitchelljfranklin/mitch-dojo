@@ -338,39 +338,67 @@ export async function enrollStudent(
   | { outcome: "created"; enrollmentId: string; planName: string }
   | { outcome: "already_enrolled" }
 > {
-  const db = tx ?? prisma;
-  const plan = await db.membershipPlan.findUnique({
-    where: { id: input.planId },
-  });
-  if (!plan || !plan.isActive) {
-    throw new Error("That plan no longer exists or is inactive.");
-  }
+  const enroll = async (db: Prisma.TransactionClient) => {
+    // Serialise enrollment for the same student so two concurrent requests
+    // cannot both observe "not enrolled" and create duplicate ACTIVE rows.
+    const locked = await db.$queryRaw<{ id: string }[]>`
+      SELECT id FROM students WHERE id = ${input.studentId} FOR UPDATE
+    `;
 
-  const existing = await db.enrollment.findFirst({
-    where: { studentId: input.studentId, planId: plan.id, status: "ACTIVE" },
-    select: { id: true },
-  });
-  if (existing) {
-    return { outcome: "already_enrolled" };
-  }
+    const plan = await db.membershipPlan.findUnique({
+      where: { id: input.planId },
+    });
+    if (!plan || !plan.isActive) {
+      throw new Error("That plan no longer exists or is inactive.");
+    }
+    if (locked.length === 0) throw new Error("Student not found.");
 
-  const enrollment = await db.enrollment.create({
-    data: {
-      studentId: input.studentId,
-      planId: plan.id,
-      startDate: input.startDate,
-      nextInvoiceDate:
-        plan.planType === "RECURRING"
-          ? (input.nextInvoiceDate ?? input.startDate)
-          : null,
-    },
-    select: { id: true },
-  });
-  return {
-    outcome: "created",
-    enrollmentId: enrollment.id,
-    planName: plan.name,
+    const existing = await db.enrollment.findFirst({
+      where: {
+        studentId: input.studentId,
+        planId: plan.id,
+        status: { in: ["ACTIVE", "PAUSED"] },
+      },
+      select: { id: true },
+    });
+    if (existing) {
+      return { outcome: "already_enrolled" as const };
+    }
+
+    const enrollment = await db.enrollment.create({
+      data: {
+        studentId: input.studentId,
+        planId: plan.id,
+        startDate: input.startDate,
+        nextInvoiceDate:
+          plan.planType === "RECURRING"
+            ? (input.nextInvoiceDate ?? input.startDate)
+            : null,
+      },
+      select: { id: true },
+    });
+    return {
+      outcome: "created" as const,
+      enrollmentId: enrollment.id,
+      planName: plan.name,
+    };
   };
+
+  if (tx) return enroll(tx);
+  try {
+    return await prisma.$transaction((transaction) => enroll(transaction));
+  } catch (error: unknown) {
+    // The partial unique index is the hard backstop; a concurrent caller that
+    // slipped through should report the same already-enrolled outcome. This
+    // catch is outside the transaction so an aborted tx is never reused.
+    if (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === "P2002"
+    ) {
+      return { outcome: "already_enrolled" };
+    }
+    throw error;
+  }
 }
 
 // Membership hold. A paused enrollment is not billed (invoice generation only
@@ -409,44 +437,72 @@ export async function resumeEnrollment(
   enrollmentId: string,
   resumeDate: Date = new Date(),
 ): Promise<void> {
-  await prisma.$transaction(async (tx) => {
-    const locked = await tx.$queryRaw<{ id: string }[]>`
-      SELECT id FROM enrollments WHERE id = ${enrollmentId} FOR UPDATE
-    `;
-    if (locked.length === 0) throw new Error("Enrollment not found.");
-    const enrollment = await tx.enrollment.findUnique({
-      where: { id: enrollmentId },
-      select: {
-        status: true,
-        nextInvoiceDate: true,
-        plan: { select: { planType: true } },
-      },
+  try {
+    await prisma.$transaction(async (tx) => {
+      const locked = await tx.$queryRaw<{ id: string }[]>`
+        SELECT id FROM enrollments WHERE id = ${enrollmentId} FOR UPDATE
+      `;
+      if (locked.length === 0) throw new Error("Enrollment not found.");
+      const enrollment = await tx.enrollment.findUnique({
+        where: { id: enrollmentId },
+        select: {
+          status: true,
+          studentId: true,
+          planId: true,
+          nextInvoiceDate: true,
+          plan: { select: { planType: true } },
+        },
+      });
+      if (!enrollment) throw new Error("Enrollment not found.");
+      if (enrollment.status !== "PAUSED") {
+        throw new Error("Only paused enrollments can be resumed.");
+      }
+      const activeDuplicate = await tx.enrollment.findFirst({
+        where: {
+          studentId: enrollment.studentId,
+          planId: enrollment.planId,
+          status: "ACTIVE",
+          id: { not: enrollmentId },
+        },
+        select: { id: true },
+      });
+      if (activeDuplicate) {
+        throw new Error(
+          "This student already has an active enrollment in that plan.",
+        );
+      }
+
+      const today = startOfToday(resumeDate);
+      // No back-billing: the next cycle is the later of the saved date and the
+      // resume date (a hold that spanned a due date simply skips that cycle).
+      const nextInvoiceDate =
+        enrollment.nextInvoiceDate && enrollment.nextInvoiceDate > today
+          ? enrollment.nextInvoiceDate
+          : today;
+
+      await tx.enrollment.update({
+        where: { id: enrollmentId },
+        data: {
+          status: "ACTIVE",
+          pausedAt: null,
+          pauseReason: null,
+          resumeAt: null,
+          nextInvoiceDate:
+            enrollment.plan.planType === "RECURRING" ? nextInvoiceDate : null,
+        },
+      });
     });
-    if (!enrollment) throw new Error("Enrollment not found.");
-    if (enrollment.status !== "PAUSED") {
-      throw new Error("Only paused enrollments can be resumed.");
+  } catch (error: unknown) {
+    if (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === "P2002"
+    ) {
+      throw new Error(
+        "This student already has an active enrollment in that plan.",
+      );
     }
-
-    const today = startOfToday(resumeDate);
-    // No back-billing: the next cycle is the later of the saved date and the
-    // resume date (a hold that spanned a due date simply skips that cycle).
-    const nextInvoiceDate =
-      enrollment.nextInvoiceDate && enrollment.nextInvoiceDate > today
-        ? enrollment.nextInvoiceDate
-        : today;
-
-    await tx.enrollment.update({
-      where: { id: enrollmentId },
-      data: {
-        status: "ACTIVE",
-        pausedAt: null,
-        pauseReason: null,
-        resumeAt: null,
-        nextInvoiceDate:
-          enrollment.plan.planType === "RECURRING" ? nextInvoiceDate : null,
-      },
-    });
-  });
+    throw error;
+  }
 }
 
 // Auto-resumes holds whose scheduled resume date has arrived. Called by the
@@ -468,6 +524,7 @@ export async function resumeDueEnrollments(
       if (
         error instanceof Error &&
         (error.message.includes("paused enrollments") ||
+          error.message.includes("active enrollment") ||
           error.message.includes("not found"))
       ) {
         continue;

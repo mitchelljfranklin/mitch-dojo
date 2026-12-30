@@ -960,6 +960,9 @@ model Enrollment {
   planId          String
   plan            MembershipPlan   @relation(fields: [planId], references: [id], onDelete: Restrict)
   status          EnrollmentStatus @default(ACTIVE)
+  // At most one ACTIVE row per (studentId, planId) is enforced by the partial
+  // unique index enrollments_studentId_planId_active_key (see migration
+  // 20261230180000_unique_active_enrollment).
   startDate       DateTime
   endDate         DateTime?
   nextInvoiceDate DateTime?
