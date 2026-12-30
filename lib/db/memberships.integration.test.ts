@@ -377,6 +377,72 @@ describe.skipIf(!hasTestDatabase)("invoice lifecycle", () => {
     await expect(voidInvoice(invoice.id)).rejects.toThrow("payments");
   });
 
+  it("waits for a concurrent payment before refusing to void", async () => {
+    const invoice = await createInvoice({
+      studentId: studentId!,
+      planId: itemPlanId!,
+      issueDate: daysFromNow(0),
+      dueDate: daysFromNow(14),
+      notes: null,
+      createdById: null,
+    });
+    let signalLocked!: () => void;
+    const lockReady = new Promise<void>((resolve) => {
+      signalLocked = resolve;
+    });
+    let releasePayment!: () => void;
+    const paymentGate = new Promise<void>((resolve) => {
+      releasePayment = resolve;
+    });
+    const paymentPromise = prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`
+        SELECT id FROM invoices WHERE id = ${invoice.id} FOR UPDATE
+      `;
+      signalLocked();
+      await paymentGate;
+      await tx.payment.create({
+        data: {
+          invoiceId: invoice.id,
+          amountCents: 1000,
+          method: "CASH",
+          paidAt: daysFromNow(0),
+        },
+      });
+    });
+
+    await lockReady;
+    const assertion = expect(voidInvoice(invoice.id)).rejects.toThrow(
+      "payments recorded",
+    );
+    const lockWaitDeadline = Date.now() + 5000;
+    let voidIsWaiting = false;
+    while (!voidIsWaiting && Date.now() < lockWaitDeadline) {
+      const waiting = await prisma.$queryRaw<{ count: number }[]>`
+        SELECT count(*)::int AS count
+        FROM pg_stat_activity
+        WHERE wait_event_type = 'Lock'
+          AND state = 'active'
+          AND query ILIKE '%FROM invoices%'
+          AND query ILIKE '%FOR UPDATE%'
+      `;
+      voidIsWaiting = (waiting[0]?.count ?? 0) > 0;
+      if (!voidIsWaiting) {
+        await new Promise((resolve) => setTimeout(resolve, 10));
+      }
+    }
+    expect(voidIsWaiting).toBe(true);
+    releasePayment();
+    await paymentPromise;
+    await assertion;
+
+    const after = await prisma.invoice.findUnique({
+      where: { id: invoice.id },
+      include: { payments: true },
+    });
+    expect(after?.status).toBe("OPEN");
+    expect(after?.payments).toHaveLength(1);
+  });
+
   it("filters the invoice list by overdue status", async () => {
     // Recreate an open, long-overdue invoice directly.
     const plan = await prisma.membershipPlan.findUnique({

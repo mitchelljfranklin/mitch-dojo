@@ -49,7 +49,7 @@ Invoices live at **Memberships â†’ Invoices**, with a direct **Invoices** e
 - **Due date** â€” configurable window after generation (default 14 days).
 - **Tax / GST** â€” when a rate is set in [Memberships settings](../configuration/memberships), new invoices include a tax line (subtotal, tax, total). The rate is captured at creation, so later changes don't alter issued invoices.
 - **Location tagging (optional)** â€” tag an invoice to a location for per-location revenue on the Analytics page. Recurring invoices stay school-wide and count only towards "All locations".
-- **Void** â€” voided invoices stay visible with a `VOID` status; they are never deleted.
+- **Void** â€” voided invoices stay visible with a `VOID` status; they are never deleted. An invoice with recorded payments cannot be voided â€” delete its payments first.
 
 ## Invoices list
 

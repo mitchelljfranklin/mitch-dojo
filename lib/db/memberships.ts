@@ -1004,26 +1004,34 @@ export async function deletePayment(paymentId: string): Promise<void> {
 }
 
 export async function voidInvoice(invoiceId: string): Promise<void> {
-  const invoice = await prisma.invoice.findUnique({
-    where: { id: invoiceId },
-    select: { status: true, _count: { select: { payments: true } } },
-  });
-  if (!invoice) throw new Error("Invoice not found.");
-  if (invoice.status === "PAID") {
-    throw new Error(
-      "A paid invoice cannot be voided — delete its payments first.",
-    );
-  }
-  // A voided invoice keeps its payments (and they still count as revenue)
-  // with no in-app way to correct it, so require clearing payments first.
-  if (invoice._count.payments > 0) {
-    throw new Error(
-      "This invoice has payments recorded — delete them before voiding.",
-    );
-  }
-  await prisma.invoice.update({
-    where: { id: invoiceId },
-    data: { status: "VOID" },
+  await prisma.$transaction(async (tx) => {
+    // Lock the invoice row so a concurrent payment recording cannot slip in
+    // between the payment check and the status flip.
+    const locked = await tx.$queryRaw<{ id: string }[]>`
+      SELECT id FROM invoices WHERE id = ${invoiceId} FOR UPDATE
+    `;
+    if (locked.length === 0) throw new Error("Invoice not found.");
+    const invoice = await tx.invoice.findUnique({
+      where: { id: invoiceId },
+      select: { status: true, _count: { select: { payments: true } } },
+    });
+    if (!invoice) throw new Error("Invoice not found.");
+    if (invoice.status === "PAID") {
+      throw new Error(
+        "A paid invoice cannot be voided — delete its payments first.",
+      );
+    }
+    // A voided invoice keeps its payments (and they still count as revenue)
+    // with no in-app way to correct it, so require clearing payments first.
+    if (invoice._count.payments > 0) {
+      throw new Error(
+        "This invoice has payments recorded — delete them before voiding.",
+      );
+    }
+    await tx.invoice.update({
+      where: { id: invoiceId },
+      data: { status: "VOID" },
+    });
   });
 }
 
