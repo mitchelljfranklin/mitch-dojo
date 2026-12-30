@@ -310,6 +310,127 @@ test.describe("member portal", () => {
       .catch(() => undefined);
   });
 
+  test("refreshes the signing sheet when an agreement changes mid-review", async ({
+    page,
+  }) => {
+    const location = await prisma.location.create({
+      data: { name: `Portal Change Dojo ${suffix}`, isActive: true },
+    });
+    const student = await prisma.student.create({
+      data: {
+        firstName: "E2E",
+        lastName: `Change Kid ${suffix}`,
+        status: "ACTIVE",
+        locations: { create: { locationId: location.id, isPrimary: true } },
+      },
+      select: { id: true },
+    });
+    const title = `Portal Changed Agreement ${suffix}`;
+    const document = await prisma.agreementDocument.create({
+      data: {
+        title,
+        bodyMarkdown: "Original version body text.",
+        version: 1,
+        enabled: true,
+        sortOrder: 9999,
+        versions: {
+          create: {
+            version: 1,
+            title,
+            bodyMarkdown: "Original version body text.",
+          },
+        },
+      },
+      select: { id: true },
+    });
+    const rawToken = generateAccessToken();
+    await prisma.portalToken.create({
+      data: {
+        studentId: student.id,
+        tokenHash: hashToken(rawToken),
+        expiresAt: new Date(Date.now() + 86_400_000),
+      },
+    });
+
+    try {
+      await page.goto(`http://localhost:3000/portal/welcome?token=${rawToken}`);
+      await page.waitForURL("**/portal");
+      await page.goto("/portal?tab=documents");
+      await page.waitForLoadState("networkidle");
+      await page.waitForTimeout(300);
+
+      const card = page
+        .locator("#documents li")
+        .filter({ hasText: title })
+        .first();
+      await expect(card).toBeVisible();
+      await card.getByRole("button", { name: "Sign now" }).click();
+      const sheet = page.getByRole("dialog");
+      await expect(
+        sheet.getByText("Original version body text."),
+      ).toBeVisible();
+      await expect(sheet.getByText(/Version v1/)).toBeVisible();
+
+      await prisma.agreementDocument.update({
+        where: { id: document.id },
+        data: {
+          bodyMarkdown: "Updated version body text.",
+          version: 2,
+        },
+      });
+
+      await sheet.getByRole("checkbox").click();
+      await sheet.getByLabel("Type your name to sign").fill("Portal Guardian");
+      await sheet.getByRole("button", { name: "Sign agreement" }).click();
+
+      await expect(sheet.getByText("Updated version body text.")).toBeVisible();
+      await expect(sheet.getByText(/Version v2/)).toBeVisible();
+      const signatureAfterStaleAttempt =
+        await prisma.studentAgreement.findUnique({
+          where: {
+            studentId_documentId: {
+              studentId: student.id,
+              documentId: document.id,
+            },
+          },
+          select: { version: true },
+        });
+      expect(signatureAfterStaleAttempt).toBeNull();
+
+      await sheet.getByRole("checkbox").check();
+      await sheet
+        .getByLabel("Type your name to sign")
+        .fill("Portal Guardian Updated");
+      await sheet.getByRole("button", { name: "Sign agreement" }).click();
+      await expect
+        .poll(async () => {
+          const signature = await prisma.studentAgreement.findUnique({
+            where: {
+              studentId_documentId: {
+                studentId: student.id,
+                documentId: document.id,
+              },
+            },
+            select: { version: true, signedByName: true },
+          });
+          return signature
+            ? `${signature.version}|${signature.signedByName}`
+            : "";
+        })
+        .toBe("2|Portal Guardian Updated");
+    } finally {
+      await prisma.agreementDocument
+        .deleteMany({ where: { id: document.id } })
+        .catch(() => undefined);
+      await prisma.student
+        .deleteMany({ where: { id: student.id } })
+        .catch(() => undefined);
+      await prisma.location
+        .deleteMany({ where: { id: location.id } })
+        .catch(() => undefined);
+    }
+  });
+
   test("remembers the last-viewed child in a household portal cookie", async ({
     page,
     context,

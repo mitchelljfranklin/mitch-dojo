@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useCallback, useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { PenLine } from "lucide-react";
 
@@ -75,7 +76,7 @@ export function PortalAgreementSignSheet({
             <MarkdownContent markdown={bodyMarkdown} />
           </div>
           <AgreementSignFormBody
-            key={open ? "open" : "closed"}
+            key={`${open ? "open" : "closed"}-${activeVersion}`}
             documentId={documentId}
             title={title}
             activeVersion={activeVersion}
@@ -105,6 +106,7 @@ function AgreementSignFormBody({
   onSigned: () => void;
 }) {
   const translate = useTranslations("Portal.sign");
+  const router = useRouter();
   const [state, formAction, isPending] = useActionState<
     PortalSignState,
     FormData
@@ -117,6 +119,12 @@ function AgreementSignFormBody({
       closeSheet();
     }
   }, [state, closeSheet]);
+
+  useEffect(() => {
+    if (state && !state.ok && state.code === "versionChanged") {
+      router.refresh();
+    }
+  }, [state, router]);
 
   return (
     <ActionForm action={formAction} className="flex flex-col gap-3">

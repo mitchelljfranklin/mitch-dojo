@@ -13,7 +13,10 @@ import { getPortalAccess, portalAccessHasStudent } from "@/lib/portal-access";
 import { logSystemAudit, AUDIT_ACTIONS } from "@/lib/db/audit";
 import { portalAgreementSignSchema } from "@/lib/schemas/portal";
 
-export type PortalSignState = { ok: boolean; message: string } | undefined;
+export type PortalSignState =
+  | { ok: true; message: string }
+  | { ok: false; message: string; code?: "versionChanged" }
+  | undefined;
 
 const PORTAL_SIGNS_PER_MIN = 10;
 
@@ -69,7 +72,11 @@ export async function signPortalAgreementAction(
     return { ok: false, message: translate("unavailable") };
   }
   if (document.version !== activeVersion) {
-    return { ok: false, message: translate("versionChanged") };
+    return {
+      ok: false,
+      message: translate("versionChanged"),
+      code: "versionChanged",
+    };
   }
 
   let outcome: Awaited<ReturnType<typeof signAgreementViaPortal>>;
@@ -95,7 +102,11 @@ export async function signPortalAgreementAction(
     return { ok: false, message: translate("unavailable") };
   }
   if (outcome !== "signed") {
-    return { ok: false, message: translate("versionChanged") };
+    return {
+      ok: false,
+      message: translate("versionChanged"),
+      code: "versionChanged",
+    };
   }
   await logSystemAudit(AUDIT_ACTIONS.RECORD_AGREEMENT, "Student", studentId, {
     documentId,

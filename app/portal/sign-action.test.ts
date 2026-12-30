@@ -78,6 +78,7 @@ describe("signPortalAgreementAction", () => {
     expect(result).toEqual({
       ok: false,
       message: expect.stringContaining("changed"),
+      code: "versionChanged",
     });
     expect(mocks.signAgreementViaPortal).not.toHaveBeenCalled();
     expect(mocks.logSystemAudit).not.toHaveBeenCalled();
@@ -104,6 +105,7 @@ describe("signPortalAgreementAction", () => {
     expect(result).toEqual({
       ok: false,
       message: expect.stringContaining("changed"),
+      code: "versionChanged",
     });
     expect(mocks.logSystemAudit).not.toHaveBeenCalled();
   });
