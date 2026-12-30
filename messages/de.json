@@ -1121,7 +1121,7 @@
       "edit": "Bearbeiten",
       "delete": "Löschen",
       "deleteTitle": "Kurs löschen?",
-      "deleteDescription": "{name}, seine wöchentlichen Slots und seine generierten Sitzungen werden dauerhaft entfernt. Dies kann nicht rückgängig gemacht werden.",
+      "deleteDescription": "{name}, seine wöchentlichen Slots und seine generierten Sitzungen werden dauerhaft entfernt. Dies kann nicht rückgängig gemacht werden. Kurse mit erfasster Anwesenheit können nicht gelöscht werden – deaktivieren Sie sie stattdessen.",
       "deleteConfirm": "Löschen",
       "weeklyTitle": "Wöchentliche Trainingszeiten",
       "weeklyDescription": "Wiederkehrende Slots, die Sitzungen nach dem Zeitplan generieren.",
@@ -1170,7 +1170,9 @@
       "nameRequired": "Kursname ist erforderlich",
       "locationRequired": "Wählen Sie einen Standort für diesen Kurs",
       "disciplineRequired": "Wählen Sie eine Disziplin für diesen Kurs",
-      "timesInvalid": "Jede Stunde braucht eine Startzeit vor ihrer Endzeit"
+      "timesInvalid": "Jede Stunde braucht eine Startzeit vor ihrer Endzeit",
+      "hasAttendance": "Dieser Kurs hat Anwesenheitsverlauf – deaktivieren Sie ihn statt zu löschen.",
+      "notFound": "Dieser Kurs existiert nicht mehr."
     },
     "table": {
       "class": "Klasse",

@@ -37,7 +37,8 @@ distinct.
 
 The course page header shows location, discipline, trainer, active state and
 weekly cadence beside **Edit**, **Add training slot** (opens the edit form at
-the weekly times section) and **Delete** (confirmed, `classes:edit`).
+the weekly times section) and **Delete** (confirmed, `classes:edit`; blocked when
+the course has attendance history — deactivate it instead).
 
 - **Upcoming sessions** — each scheduled session shows its eligible roster size,
   marked/trained progress bar and primary **Mark attendance** label (or

@@ -1121,7 +1121,7 @@
       "edit": "Modifier",
       "delete": "Supprimer",
       "deleteTitle": "Supprimer le cours ?",
-      "deleteDescription": "{name}, ses créneaux hebdomadaires et ses sessions générées seront définitivement supprimés. Cela ne peut pas être annulé.",
+      "deleteDescription": "{name}, ses créneaux hebdomadaires et ses sessions générées seront définitivement supprimés. Cela ne peut pas être annulé. Les cours avec présence enregistrée ne peuvent pas être supprimés — désactivez-les plutôt.",
       "deleteConfirm": "Supprimer",
       "weeklyTitle": "Horaires d'entraînement hebdomadaires",
       "weeklyDescription": "Des créneaux récurrents qui génèrent des séances selon le planning.",
@@ -1170,7 +1170,9 @@
       "nameRequired": "Le nom du cours est obligatoire",
       "locationRequired": "Choisissez un lieu pour ce cours",
       "disciplineRequired": "Choisissez une discipline pour ce cours",
-      "timesInvalid": "Chaque cours doit avoir une heure de début avant son heure de fin"
+      "timesInvalid": "Chaque cours doit avoir une heure de début avant son heure de fin",
+      "hasAttendance": "Ce cours possède un historique de présence — désactivez-le au lieu de le supprimer.",
+      "notFound": "Ce cours n'existe plus."
     },
     "table": {
       "class": "Classe",

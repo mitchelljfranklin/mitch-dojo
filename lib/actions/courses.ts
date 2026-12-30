@@ -166,9 +166,29 @@ export async function updateCourseAction(
 
 export async function deleteCourseAction(formData: FormData) {
   await requirePermission(PERMISSIONS.CLASSES_EDIT);
+  const errors = await getTranslations("Classes.errors");
   const courseId = getField(formData, "courseId");
 
-  await deleteCourse(courseId);
+  try {
+    await deleteCourse(courseId);
+  } catch (error: unknown) {
+    if (
+      error instanceof Error &&
+      error.message.includes("attendance history")
+    ) {
+      redirect(
+        `/classes/${encodeURIComponent(courseId)}?courseError=${encodeURIComponent(
+          errors("hasAttendance"),
+        )}`,
+      );
+    }
+    if (error instanceof Error && error.message.includes("not found")) {
+      redirect(
+        `/classes?courseError=${encodeURIComponent(errors("notFound"))}`,
+      );
+    }
+    throw error;
+  }
 
   const user = await getCurrentUser();
   if (user) {

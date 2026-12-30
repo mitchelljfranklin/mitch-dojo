@@ -1121,7 +1121,7 @@
       "edit": "Editar",
       "delete": "Eliminar",
       "deleteTitle": "¿Eliminar curso?",
-      "deleteDescription": "{name}, sus franjas semanales y las sesiones generadas se eliminarán permanentemente. Esta acción no se puede deshacer.",
+      "deleteDescription": "{name}, sus franjas semanales y las sesiones generadas se eliminarán permanentemente. Esta acción no se puede deshacer. Los cursos con asistencia registrada no se pueden eliminar: desactívalos en su lugar.",
       "deleteConfirm": "Eliminar",
       "weeklyTitle": "Horarios semanales",
       "weeklyDescription": "Franjas recurrentes que generan sesiones en el horario.",
@@ -1170,7 +1170,9 @@
       "nameRequired": "El nombre del curso es obligatorio",
       "locationRequired": "Elige una ubicación para este curso",
       "disciplineRequired": "Elige una disciplina para este curso",
-      "timesInvalid": "Cada clase necesita una hora de inicio anterior a su hora de fin"
+      "timesInvalid": "Cada clase necesita una hora de inicio anterior a su hora de fin",
+      "hasAttendance": "Este curso tiene historial de asistencia: desactívalo en lugar de eliminarlo.",
+      "notFound": "Ese curso ya no existe."
     },
     "table": {
       "class": "clase",

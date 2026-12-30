@@ -34,6 +34,7 @@ import { Pagination } from "@/components/pagination";
 import { SectionCard } from "@/components/section-card";
 import { TableFrame } from "@/components/data-table-shell";
 import { ViewToggle } from "@/components/view-toggle";
+import { FlashToast } from "@/components/flash-toast";
 import { requirePermission } from "@/lib/auth";
 import { PERMISSIONS, hasPermission } from "@/lib/permissions";
 import {
@@ -181,6 +182,9 @@ export default async function ClassesPage({ searchParams }: ClassesPageProps) {
 
   return (
     <div className="flex flex-col gap-6">
+      {query.courseError ? (
+        <FlashToast variant="error" message={query.courseError} />
+      ) : null}
       <PageHeader
         icon={GraduationCap}
         title={translate("title")}

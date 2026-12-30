@@ -1121,7 +1121,7 @@
       "edit": "Modificare",
       "delete": "Eliminare",
       "deleteTitle": "Eliminare il corso?",
-      "deleteDescription": "{name}, i suoi slot settimanali e le sessioni generate verranno rimossi definitivamente. Questa operazione non può essere annullata.",
+      "deleteDescription": "{name}, i suoi slot settimanali e le sessioni generate verranno rimossi definitivamente. Questa operazione non può essere annullata. I corsi con presenze registrate non possono essere eliminati: disattivali invece.",
       "deleteConfirm": "Eliminare",
       "weeklyTitle": "Tempi di allenamento settimanali",
       "weeklyDescription": "Slot ricorrenti che generano sessioni in base alla pianificazione.",
@@ -1170,7 +1170,9 @@
       "nameRequired": "Il nome del corso è obbligatorio",
       "locationRequired": "Scegli una sede per questo corso",
       "disciplineRequired": "Scegli una disciplina per questo corso",
-      "timesInvalid": "Ogni lezione richiede un'ora di inizio precedente all'ora di fine"
+      "timesInvalid": "Ogni lezione richiede un'ora di inizio precedente all'ora di fine",
+      "hasAttendance": "Questo corso ha uno storico delle presenze: disattivalo invece di eliminarlo.",
+      "notFound": "Quel corso non esiste più."
     },
     "table": {
       "class": "Classe",

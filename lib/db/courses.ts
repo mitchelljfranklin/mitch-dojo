@@ -493,7 +493,24 @@ export async function updateCourse(
 }
 
 export async function deleteCourse(courseId: string): Promise<void> {
-  await prisma.course.delete({ where: { id: courseId } });
+  await prisma.$transaction(async (tx) => {
+    const locked = await tx.$queryRaw<{ id: string }[]>`
+      SELECT id FROM courses WHERE id = ${courseId} FOR UPDATE
+    `;
+    if (locked.length === 0) throw new Error("Course not found.");
+    await tx.$queryRaw<{ id: string }[]>`
+      SELECT id FROM class_sessions WHERE "courseId" = ${courseId} FOR UPDATE
+    `;
+    const attendanceCount = await tx.attendance.count({
+      where: { session: { courseId } },
+    });
+    if (attendanceCount > 0) {
+      throw new Error(
+        "This course has attendance history. Deactivate it instead of deleting.",
+      );
+    }
+    await tx.course.delete({ where: { id: courseId } });
+  });
 }
 
 // Courses a student could be backfilled against: every course at the

@@ -1121,7 +1121,7 @@
       "edit": "Edit",
       "delete": "Delete",
       "deleteTitle": "Delete course?",
-      "deleteDescription": "{name}, its weekly slots, and its generated sessions will be permanently removed. This cannot be undone.",
+      "deleteDescription": "{name}, its weekly slots, and its generated sessions will be permanently removed. This cannot be undone. Courses with recorded attendance cannot be deleted — deactivate them instead.",
       "deleteConfirm": "Delete",
       "weeklyTitle": "Weekly training times",
       "weeklyDescription": "Recurring slots that generate sessions on the schedule.",
@@ -1170,7 +1170,9 @@
       "nameRequired": "Course name is required",
       "locationRequired": "Choose a location for this course",
       "disciplineRequired": "Choose a discipline for this course",
-      "timesInvalid": "Each class needs a start time before its end time"
+      "timesInvalid": "Each class needs a start time before its end time",
+      "hasAttendance": "This course has attendance history — deactivate it instead of deleting.",
+      "notFound": "That course no longer exists."
     },
     "table": {
       "class": "Class",

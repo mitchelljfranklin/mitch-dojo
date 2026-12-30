@@ -1121,7 +1121,7 @@
       "edit": "编辑",
       "delete": "删除",
       "deleteTitle": "删除课程？",
-      "deleteDescription": "{name}、其每周时段及其生成的会话将被永久删除。此操作无法撤消。",
+      "deleteDescription": "{name}、其每周时段及其生成的会话将被永久删除。此操作无法撤消。 有出勤记录的课程无法删除——请改为停用。",
       "deleteConfirm": "删除",
       "weeklyTitle": "每周训练次数",
       "weeklyDescription": "按计划生成会话的重复时段。",
@@ -1170,7 +1170,9 @@
       "nameRequired": "课程名称为必填项",
       "locationRequired": "请为此课程选择地点",
       "disciplineRequired": "请为此课程选择项目",
-      "timesInvalid": "每节课的开始时间必须早于结束时间"
+      "timesInvalid": "每节课的开始时间必须早于结束时间",
+      "hasAttendance": "此课程有出勤记录——请将其停用而不是删除。",
+      "notFound": "该课程已不存在。"
     },
     "table": {
       "class": "班级",

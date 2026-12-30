@@ -582,6 +582,79 @@ describe.skipIf(!hasTestDatabase)("courses data layer", () => {
     }
   });
 
+  it("refuses to delete a course that has attendance history", async () => {
+    const historyCourseId = await createCourse(
+      courseInput({
+        name: `History Course ${suffix}`,
+        trainingTimes: [
+          {
+            weekday: 1,
+            startTime: "17:00",
+            endTime: "18:00",
+            trialBookable: true,
+            capacity: null,
+          },
+        ],
+      }),
+    );
+    let historyStudentId: string | null = null;
+    try {
+      const historyStudent = await prisma.student.create({
+        data: {
+          firstName: "History",
+          lastName: `Keep${suffix}`,
+          status: "ACTIVE",
+        },
+        select: { id: true },
+      });
+      historyStudentId = historyStudent.id;
+      const session = await prisma.classSession.create({
+        data: {
+          courseId: historyCourseId,
+          locationId: locationAId,
+          date: new Date("2026-01-05T00:00:00.000Z"),
+          startTime: "17:00",
+          endTime: "18:00",
+        },
+        select: { id: true },
+      });
+      const attendance = await prisma.attendance.create({
+        data: {
+          sessionId: session.id,
+          studentId: historyStudent.id,
+          status: "PRESENT",
+        },
+        select: { id: true },
+      });
+
+      await expect(deleteCourse(historyCourseId)).rejects.toThrow(
+        /attendance history/i,
+      );
+      expect(
+        await prisma.course.findUnique({ where: { id: historyCourseId } }),
+      ).not.toBeNull();
+      expect(
+        await prisma.classSession.findUnique({ where: { id: session.id } }),
+      ).not.toBeNull();
+      expect(
+        await prisma.attendance.count({ where: { sessionId: session.id } }),
+      ).toBe(1);
+
+      await prisma.attendance.delete({ where: { id: attendance.id } });
+      await deleteCourse(historyCourseId);
+      expect(
+        await prisma.course.findUnique({ where: { id: historyCourseId } }),
+      ).toBeNull();
+    } finally {
+      if (historyStudentId) {
+        await prisma.student
+          .delete({ where: { id: historyStudentId } })
+          .catch(() => undefined);
+      }
+      await deleteCourse(historyCourseId).catch(() => undefined);
+    }
+  });
+
   it("deletes a course with its slots and sessions", async () => {
     await deleteCourse(courseId);
     expect(await getCourse(courseId)).toBeNull();

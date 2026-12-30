@@ -1121,7 +1121,7 @@
       "edit": "편집하다",
       "delete": "삭제",
       "deleteTitle": "강좌를 삭제하시겠습니까?",
-      "deleteDescription": "{name}, 주간 슬롯 및 생성된 세션이 영구적으로 삭제됩니다. 이 작업은 취소할 수 없습니다.",
+      "deleteDescription": "{name}, 주간 슬롯 및 생성된 세션이 영구적으로 삭제됩니다. 이 작업은 취소할 수 없습니다. 출석이 기록된 강좌는 삭제할 수 없습니다. 대신 비활성화하세요.",
       "deleteConfirm": "삭제",
       "weeklyTitle": "주간 훈련 시간",
       "weeklyDescription": "일정에 따라 세션을 생성하는 반복 슬롯입니다.",
@@ -1170,7 +1170,9 @@
       "nameRequired": "과정 이름은 필수입니다",
       "locationRequired": "이 과정의 장소를 선택하세요",
       "disciplineRequired": "이 과정의 종목을 선택하세요",
-      "timesInvalid": "각 수업은 시작 시간이 종료 시간보다 빨라야 합니다"
+      "timesInvalid": "각 수업은 시작 시간이 종료 시간보다 빨라야 합니다",
+      "hasAttendance": "이 강좌에는 출석 기록이 있습니다. 삭제하는 대신 비활성화하세요.",
+      "notFound": "해당 강좌는 더 이상 존재하지 않습니다."
     },
     "table": {
       "class": "수업",

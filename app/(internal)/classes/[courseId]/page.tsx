@@ -136,6 +136,9 @@ export default async function CourseDetailPage({
       {query.created ? (
         <FlashToast variant="success" message={translateDetail("created")} />
       ) : null}
+      {query.courseError ? (
+        <FlashToast variant="error" message={query.courseError} />
+      ) : null}
 
       <PageHeader
         icon={GraduationCap}

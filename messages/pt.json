@@ -1121,7 +1121,7 @@
       "edit": "Editar",
       "delete": "Excluir",
       "deleteTitle": "Excluir curso?",
-      "deleteDescription": "{name}, seus slots semanais e sessões geradas serão removidos permanentemente. Isto não pode ser desfeito.",
+      "deleteDescription": "{name}, seus slots semanais e sessões geradas serão removidos permanentemente. Isto não pode ser desfeito. Cursos com presença registrada não podem ser excluídos — desative-os em vez disso.",
       "deleteConfirm": "Excluir",
       "weeklyTitle": "Tempos de treinamento semanais",
       "weeklyDescription": "Slots recorrentes que geram sessões no agendamento.",
@@ -1170,7 +1170,9 @@
       "nameRequired": "O nome do curso é obrigatório",
       "locationRequired": "Escolha um local para este curso",
       "disciplineRequired": "Escolha uma disciplina para este curso",
-      "timesInvalid": "Cada aula precisa de um horário de início anterior ao término"
+      "timesInvalid": "Cada aula precisa de um horário de início anterior ao término",
+      "hasAttendance": "Este curso tem histórico de presença — desative-o em vez de excluí-lo.",
+      "notFound": "Esse curso não existe mais."
     },
     "table": {
       "class": "Classe",
