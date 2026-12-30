@@ -92,6 +92,21 @@ test.describe("grading events", () => {
         page.getByText("E2E grading plan note").first(),
       ).toBeVisible();
 
+      // Stale event action redirects with missing error codes still show a flash.
+      const eventBaseUrl = page.url().split("?")[0]!;
+      await page.goto(`${eventBaseUrl}?inviteError=missing`);
+      await expect(
+        page.getByText("This grading event no longer exists.").first(),
+      ).toBeVisible();
+      await page.goto(`${eventBaseUrl}?closeError=missing`);
+      await expect(
+        page.getByText("This grading event no longer exists.").first(),
+      ).toBeVisible();
+      await page.goto(eventBaseUrl);
+      await expect(
+        page.getByRole("heading", { name: eventName, level: 1 }),
+      ).toBeVisible();
+
       // Candidate-list PDF is a real server-rendered PDF download.
       const candidateListHref = await page
         .locator('a[href*="/api/gradings/"][href*="/candidate-list"]')

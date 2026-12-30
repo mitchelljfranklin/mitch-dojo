@@ -1632,7 +1632,8 @@
           "retryInvalid": "Richiesta non valida.",
           "retryUnsupported": "Questo tipo di email non può essere riprovato da qui.",
           "retryOnlyFailed": "È possibile ritentare solo gli inviti non riusciti.",
-          "closed": "Questo evento di valutazione è chiuso; non è possibile inviare inviti."
+          "closed": "Questo evento di valutazione è chiuso; non è possibile inviare inviti.",
+          "missing": "Questo evento di valutazione non esiste più."
         },
         "bulkMissing": "Questo evento di valutazione non esiste più.",
         "outcomeErrors": {
@@ -1641,7 +1642,8 @@
           "promotedLocked": "Un risultato promosso non può essere modificato.",
           "noTarget": "Questo studente non ha una cintura bersaglio nell'evento.",
           "notHigher": "La cintura attuale di questo studente è già pari o superiore alla cintura obiettivo dell'evento."
-        }
+        },
+        "closeMissing": "Questo evento di valutazione non esiste più."
       },
       "addToGrading": {
         "button": "Aggiungi alla valutazione",

@@ -1632,7 +1632,8 @@
           "retryInvalid": "Solicitação inválida.",
           "retryUnsupported": "Este tipo de e-mail não pode ser repetido aqui.",
           "retryOnlyFailed": "Somente convites com falha podem ser repetidos.",
-          "closed": "Este evento de avaliação está encerrado; convites não podem ser enviados."
+          "closed": "Este evento de avaliação está encerrado; convites não podem ser enviados.",
+          "missing": "Este evento de avaliação não existe mais."
         },
         "bulkMissing": "Este evento de avaliação não existe mais.",
         "outcomeErrors": {
@@ -1641,7 +1642,8 @@
           "promotedLocked": "Um resultado promovido não pode ser alterado.",
           "noTarget": "Este aluno não possui faixa alvo no evento.",
           "notHigher": "A faixa atual deste aluno já está no nível ou acima da faixa alvo do evento."
-        }
+        },
+        "closeMissing": "Este evento de avaliação não existe mais."
       },
       "addToGrading": {
         "button": "Adicionar à avaliação",

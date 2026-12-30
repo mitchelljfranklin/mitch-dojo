@@ -1632,7 +1632,8 @@
           "retryInvalid": "无效请求。",
           "retryUnsupported": "无法从此处重试此电子邮件类型。",
           "retryOnlyFailed": "只有失败的邀请才能重试。",
-          "closed": "本次评分活动已结束；无法发送邀请。"
+          "closed": "本次评分活动已结束；无法发送邀请。",
+          "missing": "此评分活动不再存在。"
         },
         "bulkMissing": "此评分活动不再存在。",
         "outcomeErrors": {
@@ -1641,7 +1642,8 @@
           "promotedLocked": "晋级的结果无法改变。",
           "noTarget": "该学生在该赛事中没有目标带。",
           "notHigher": "该学生的当前腰带已达到或高于本次活动目标腰带。"
-        }
+        },
+        "closeMissing": "此评分活动不再存在。"
       },
       "addToGrading": {
         "button": "添加到评分",

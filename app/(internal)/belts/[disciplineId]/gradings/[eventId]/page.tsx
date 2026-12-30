@@ -147,10 +147,14 @@ export default async function GradingEventPage({
           )}
         />
       ) : null}
-      {query.inviteError === "closed" ? (
+      {query.inviteError === "closed" || query.inviteError === "missing" ? (
         <FlashToast
           variant="error"
-          message={translateEvent("invites.closed")}
+          message={translateEvent(
+            query.inviteError === "missing"
+              ? "invites.missing"
+              : "invites.closed",
+          )}
         />
       ) : null}
       {query.outcomeError === "missing" ||
@@ -265,6 +269,9 @@ export default async function GradingEventPage({
         }
       />
 
+      {query.closeError === "missing" ? (
+        <FlashToast variant="error" message={translateEvent("closeMissing")} />
+      ) : null}
       {query.closeError === "pending" ? (
         <InfoCallout tone="warning" title={translateEvent("close")}>
           <span role="alert">

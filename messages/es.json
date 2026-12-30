@@ -1632,7 +1632,8 @@
           "retryInvalid": "Solicitud no válida.",
           "retryUnsupported": "Este tipo de correo electrónico no se puede volver a intentar desde aquí.",
           "retryOnlyFailed": "Sólo se pueden volver a intentar las invitaciones fallidas.",
-          "closed": "Este evento de calificación está cerrado; No se pueden enviar invitaciones."
+          "closed": "Este evento de calificación está cerrado; No se pueden enviar invitaciones.",
+          "missing": "Este evento de calificación ya no existe."
         },
         "bulkMissing": "Este evento de calificación ya no existe.",
         "outcomeErrors": {
@@ -1641,7 +1642,8 @@
           "promotedLocked": "Un resultado promocionado no se puede cambiar.",
           "noTarget": "Este estudiante no tiene cinturón de tiro en el evento.",
           "notHigher": "El cinturón actual de este estudiante ya está al mismo nivel o por encima del cinturón objetivo del evento."
-        }
+        },
+        "closeMissing": "Este evento de calificación ya no existe."
       },
       "addToGrading": {
         "button": "Agregar a la calificación",
