@@ -356,6 +356,11 @@ describe.skipIf(!hasTestDatabase)("student action medical-PHI gate", () => {
         ids: studentIds,
         operational: "bulkStudentStatus",
       });
+      const bulkUpdated = await prisma.student.findMany({
+        where: { id: { in: studentIds } },
+        select: { trialStage: true },
+      });
+      expect(bulkUpdated.every((row) => row.trialStage === "NEW")).toBe(true);
 
       const disciplineForm = new FormData();
       disciplineForm.append("disciplineIds", disciplineId);

@@ -7,6 +7,7 @@ import { prisma } from "@/lib/prisma";
 import { storage } from "@/lib/storage";
 import { atRiskStudentWhere, AT_RISK_WINDOW_DAYS } from "@/lib/db/retention";
 import { localMonthStart } from "@/lib/calendar-date";
+import { reconcileTrialStageForStatus } from "@/lib/trial-status";
 import { type StudentInput, type StudentSegment } from "@/lib/schemas/student";
 
 export const STUDENT_SORTS = {
@@ -333,8 +334,14 @@ export async function setStudentLocations(
 }
 
 export async function createStudent(input: StudentInput): Promise<string> {
+  const initialTrialStage = reconcileTrialStageForStatus({
+    status: input.status,
+    trialStage: null,
+    convertedAt: null,
+  });
   const student = await prisma.student.create({
     data: {
+      ...initialTrialStage,
       firstName: input.firstName,
       lastName: input.lastName,
       email: input.email,
@@ -387,9 +394,19 @@ export async function updateStudent(
   } = input;
 
   await prisma.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT "id" FROM "students" WHERE "id" = ${studentId} FOR UPDATE`;
+    const current = await tx.student.findUniqueOrThrow({
+      where: { id: studentId },
+      select: { trialStage: true, convertedAt: true },
+    });
+    const trialPatch = reconcileTrialStageForStatus({
+      status: fields.status,
+      trialStage: current.trialStage,
+      convertedAt: current.convertedAt,
+    });
     await tx.student.update({
       where: { id: studentId },
-      data: { ...fields, householdId: householdId ?? null },
+      data: { ...fields, ...trialPatch, householdId: householdId ?? null },
     });
     await tx.studentLocation.deleteMany({ where: { studentId } });
     await tx.studentLocation.createMany({
@@ -446,7 +463,50 @@ export async function updateStudentStatus(
   studentId: string,
   status: StudentStatus,
 ): Promise<void> {
-  await prisma.student.update({ where: { id: studentId }, data: { status } });
+  await prisma.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT "id" FROM "students" WHERE "id" = ${studentId} FOR UPDATE`;
+    const current = await tx.student.findUniqueOrThrow({
+      where: { id: studentId },
+      select: { trialStage: true, convertedAt: true },
+    });
+    const trialPatch = reconcileTrialStageForStatus({
+      status,
+      trialStage: current.trialStage,
+      convertedAt: current.convertedAt,
+    });
+    await tx.student.update({
+      where: { id: studentId },
+      data: { status, ...trialPatch },
+    });
+  });
+}
+
+export async function updateStudentsStatus(
+  studentIds: string[],
+  status: StudentStatus,
+): Promise<void> {
+  if (studentIds.length === 0) return;
+  const sortedIds = [...new Set(studentIds)].sort();
+  await prisma.$transaction(async (tx) => {
+    for (const id of sortedIds) {
+      await tx.$queryRaw`SELECT "id" FROM "students" WHERE "id" = ${id} FOR UPDATE`;
+    }
+    const students = await tx.student.findMany({
+      where: { id: { in: sortedIds } },
+      select: { id: true, trialStage: true, convertedAt: true },
+    });
+    for (const student of students) {
+      const trialPatch = reconcileTrialStageForStatus({
+        status,
+        trialStage: student.trialStage,
+        convertedAt: student.convertedAt,
+      });
+      await tx.student.update({
+        where: { id: student.id },
+        data: { status, ...trialPatch },
+      });
+    }
+  });
 }
 
 // Bulk discipline assignment for the students list: links every given

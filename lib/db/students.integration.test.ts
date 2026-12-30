@@ -12,6 +12,8 @@ import {
   listStudents,
   setStudentLocations,
   updateStudent,
+  updateStudentStatus,
+  updateStudentsStatus,
 } from "@/lib/db/students";
 import { createLocation, deleteLocation } from "@/lib/db/locations";
 import { getDisciplineProgress } from "@/lib/db/belts";
@@ -177,6 +179,94 @@ describe.skipIf(!hasTestDatabase)("students data layer", () => {
     expect(student!.locations).toHaveLength(2);
     const primary = student!.locations.find((link) => link.isPrimary);
     expect(primary?.locationId).toBe(northDojoId);
+  });
+
+  it("reconciles trialStage when status changes manually or in bulk", async () => {
+    const base = {
+      email: null,
+      phone: null,
+      dateOfBirth: null,
+      emergencyContactName: null,
+      emergencyContactPhone: null,
+      guardianName: null,
+      guardianEmail: null,
+      guardianPhone: null,
+      guardianRelationship: null,
+      medicalMedications: null,
+      medicalConditions: null,
+      medicalInjuries: null,
+      addressLine: null,
+      city: null,
+      state: null,
+      postcode: null,
+      country: null,
+      notes: null,
+      locationIds: [mainDojoId],
+      primaryLocationId: mainDojoId,
+      disciplineIds: [],
+    };
+    const studentId = await createStudent({
+      ...base,
+      firstName: "Pipeline",
+      lastName: `Status${suffix}`,
+      status: "TRIAL",
+    });
+    const activeId = await createStudent({
+      ...base,
+      firstName: "Member",
+      lastName: `Status${suffix}`,
+      status: "ACTIVE",
+    });
+    try {
+      let student = await getStudent(studentId);
+      expect(student?.status).toBe("TRIAL");
+      expect(student?.trialStage).toBe("NEW");
+
+      await updateStudent(studentId, {
+        ...base,
+        firstName: "Pipeline",
+        lastName: `Status${suffix}`,
+        status: "ACTIVE",
+      });
+      student = await getStudent(studentId);
+      expect(student?.status).toBe("ACTIVE");
+      expect(student?.trialStage).toBe("CONVERTED");
+      expect(student?.convertedAt).not.toBeNull();
+
+      await updateStudent(activeId, {
+        ...base,
+        firstName: "Member",
+        lastName: `Status${suffix}`,
+        status: "ACTIVE",
+      });
+      let member = await getStudent(activeId);
+      expect(member?.status).toBe("ACTIVE");
+      expect(member?.trialStage).toBeNull();
+
+      await updateStudentStatus(studentId, "TRIAL");
+      student = await getStudent(studentId);
+      expect(student?.status).toBe("TRIAL");
+      expect(student?.trialStage).toBe("NEW");
+      expect(student?.convertedAt).toBeNull();
+
+      await updateStudentsStatus([studentId], "INACTIVE");
+      student = await getStudent(studentId);
+      expect(student?.status).toBe("INACTIVE");
+      expect(student?.trialStage).toBe("LOST");
+
+      member = await getStudent(activeId);
+      expect(member?.trialStage).toBeNull();
+      await updateStudentsStatus([activeId], "TRIAL");
+      member = await getStudent(activeId);
+      expect(member?.trialStage).toBe("NEW");
+      await updateStudentsStatus([activeId], "ALUMNI");
+      member = await getStudent(activeId);
+      expect(member?.status).toBe("ALUMNI");
+      expect(member?.trialStage).toBe("LOST");
+    } finally {
+      await deleteStudent(studentId);
+      await deleteStudent(activeId);
+    }
   });
 
   it("lists students filtered by location and search", async () => {

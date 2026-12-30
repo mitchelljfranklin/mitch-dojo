@@ -15,6 +15,7 @@ import {
   setStudentPhoto,
   updateStudent,
   updateStudentStatus,
+  updateStudentsStatus,
 } from "@/lib/db/students";
 import { listLocations } from "@/lib/db/locations";
 import { enrollStudent, startOfToday } from "@/lib/db/memberships";
@@ -819,10 +820,7 @@ export async function bulkSetStatusAction(
     return { ok: false, message: translate("errors.statusRequired") };
   }
 
-  await prisma.student.updateMany({
-    where: { id: { in: ids } },
-    data: { status: status as StudentStatus },
-  });
+  await updateStudentsStatus(ids, status as StudentStatus);
   await logAudit(
     user.id,
     AUDIT_ACTIONS.UPDATE_STUDENT_STATUS,

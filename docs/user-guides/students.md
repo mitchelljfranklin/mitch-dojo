@@ -54,7 +54,7 @@ Bulk onboarding: see [Importing History](./importing-history) for the CSV import
 
 - **Edit** any section from the student's page; the form shows an identity card (name, status, joined date), an **Unsaved changes** badge once you alter anything, and Cancel returns to the record without saving. Saving returns you there with the changes applied.
 - **Removing a discipline with belt history** shows an inline warning on the edit form and requires an explicit confirmation checkbox before saving; existing belt history and promotions are preserved. Medical fields stay gated by `students:medical` — editors without it see a protection note and stored PHI is preserved untouched.
-- **Status changes** reflect the lifecycle: trial students convert to active (from the [trial pipeline](./trials)), inactive students keep their history, alumni are graduated/past members.
+- **Status changes** reflect the lifecycle and reconcile the [trial pipeline](./trials) stage: setting a student to **Trial** starts/reopens an open trial stage, **Active** converts an open or lost trial (stamping converted time), and **Inactive**/**Alumni** closes an open trial as lost. Trial students created manually start at the New stage; active members without trial history stay outside the pipeline. Inactive students keep their history, alumni are graduated/past members.
 - **Deleting** a student removes their photo and attachments from storage and is permanent. Prefer `INACTIVE` for students who simply stop training.
 
 ::: tip Files are cleaned up
