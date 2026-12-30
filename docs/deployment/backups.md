@@ -15,7 +15,7 @@ Back up **both** the database and the storage mount.
 
 ### Automatic pre-migration snapshots
 
-Before every migration the container snapshots the database into the `pglite_backups` volume (last 3 kept). These protect against **failed updates** — see the restore procedure in [Lite Mode](./lite#updating-a-lite-deployment).
+When an existing database has pending migrations, the container snapshots it into the `pglite_backups` volume (last 3 kept) before applying them. First runs and up-to-date boots create no snapshot, so backups don't rotate on every start. These protect against **failed updates** — see the restore procedure in [Lite Mode](./lite#updating-a-lite-deployment).
 
 ### Scheduled snapshots (recommended, especially on an SD card)
 

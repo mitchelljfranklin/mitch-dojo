@@ -23,10 +23,10 @@ One container, embedded database, data in the `pglite_data` volume (which **must
 
 ## Startup sequence
 
-Strictly **migrate → backup → seed → serve**:
+Strictly **schema check → backup when pending → migrate → seed → serve**:
 
-1. `scripts/migrate-pglite.mjs` applies the canonical migration SQL with a checksum ledger (Prisma's migrate CLI cannot drive PGlite directly).
-2. Before every migration run, the database is snapshotted into the `pglite_backups` volume (last 3 kept).
+1. `scripts/migrate-pglite.mjs` checks the engine and applies the canonical migration SQL with a checksum ledger (Prisma's migrate CLI cannot drive PGlite directly).
+2. When an existing database has pending migrations to apply, it is first snapshotted into the `pglite_backups` volume (last 3 kept). First runs and up-to-date boots skip the snapshot, so backups are not rotated on every container start.
 3. Seeding runs once (idempotent, marker file).
 4. The app serves.
 
