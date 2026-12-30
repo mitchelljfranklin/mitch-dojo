@@ -24,7 +24,7 @@ export async function GET(
   }
 
   const [source, student, brand, labels] = await Promise.all([
-    getAgreementPdfSource(studentId, documentId),
+    getAgreementPdfSource(studentId, documentId, { requireEnabled: true }),
     getStudent(studentId),
     resolvePdfBrand(),
     getAgreementPdfLabels(),

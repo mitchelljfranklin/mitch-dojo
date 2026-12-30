@@ -239,11 +239,17 @@ export type AgreementPdfSource = {
 export async function getAgreementPdfSource(
   studentId: string,
   documentId: string,
+  options?: { requireEnabled?: boolean },
 ): Promise<AgreementPdfSource | null> {
   const [document, signature] = await Promise.all([
     prisma.agreementDocument.findUnique({
       where: { id: documentId },
-      select: { title: true, bodyMarkdown: true, version: true },
+      select: {
+        title: true,
+        bodyMarkdown: true,
+        version: true,
+        enabled: true,
+      },
     }),
     prisma.studentAgreement.findUnique({
       where: {
@@ -257,9 +263,10 @@ export async function getAgreementPdfSource(
     }),
   ]);
 
-  if (!document) return null;
+  if (!document || (options?.requireEnabled && !document.enabled)) return null;
   if (!signature) {
-    return { ...document, signature: null };
+    const { enabled: _enabled, ...content } = document;
+    return { ...content, signature: null };
   }
 
   const signedVersion = await prisma.agreementVersion.findUnique({
@@ -277,7 +284,8 @@ export async function getAgreementPdfSource(
   // once it has moved on, the signed text is unrecoverable. Do not label the
   // newer text with that signature — show it as an unsigned copy instead.
   if (!signedVersion && signature.version !== document.version) {
-    return { ...document, signature: null };
+    const { enabled: _enabled, ...content } = document;
+    return { ...content, signature: null };
   }
 
   return {

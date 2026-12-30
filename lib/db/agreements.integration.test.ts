@@ -399,6 +399,15 @@ describe.skipIf(!hasTestDatabase)("agreements", () => {
     expect(
       await getAgreementPdfSource(studentId, "missing-document"),
     ).toBeNull();
+
+    await setDocumentEnabled(unsigned.id, false);
+    expect(
+      await getAgreementPdfSource(studentId, unsigned.id, {
+        requireEnabled: true,
+      }),
+    ).toBeNull();
+    expect(await getAgreementPdfSource(studentId, unsigned.id)).not.toBeNull();
+    await setDocumentEnabled(unsigned.id, true);
   });
 
   it("does not attach a legacy signature to text it did not cover", async () => {
