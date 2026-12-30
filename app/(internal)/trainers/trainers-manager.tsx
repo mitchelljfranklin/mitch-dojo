@@ -120,6 +120,7 @@ function TrainerFields({
   const linkedUserMissing =
     Boolean(trainer?.userId) &&
     !userOptions.some((user) => user.id === trainer?.userId);
+  const accountOptionsUnavailable = linkableUsersLoading || linkableUsersError;
 
   return (
     <>
@@ -174,10 +175,18 @@ function TrainerFields({
       >
         {(controlProps) => (
           <div className="grid gap-2">
+            {accountOptionsUnavailable ? (
+              <input
+                type="hidden"
+                name="userId"
+                value={trainer?.userId ?? ""}
+                readOnly
+              />
+            ) : null}
             <Select
-              name="userId"
+              name={accountOptionsUnavailable ? undefined : "userId"}
               defaultValue={trainer?.userId ?? ""}
-              disabled={linkableUsersLoading || linkableUsersError}
+              disabled={accountOptionsUnavailable}
             >
               <SelectTrigger {...controlProps}>
                 <SelectValue placeholder={translate("noAccount")} />
@@ -284,7 +293,7 @@ function NewTrainerForm({
         <SubmitButton
           type="submit"
           pending={isPending}
-          disabled={isPending || linkableUsersLoading || linkableUsersError}
+          disabled={isPending}
           icon={<Plus aria-hidden="true" className="size-4" />}
         >
           {isPending ? translate("creating") : translate("create")}
@@ -388,7 +397,7 @@ function EditTrainerForm({
           type="submit"
           form={`edit-trainer-${trainer.id}`}
           pending={isPending}
-          disabled={isPending || linkableUsersLoading || linkableUsersError}
+          disabled={isPending}
           icon={<Save aria-hidden="true" className="size-4" />}
         >
           {isPending ? translate("saving") : translate("save")}

@@ -78,10 +78,11 @@ test.describe("trainers roster", () => {
     await page.keyboard.press("Escape");
   });
 
-  test("editor blocks save while accounts load or fail, shows relative expiry and Add/Renew", async ({
+  test("editor allows save/create when accounts fail and preserves linked account", async ({
     page,
   }) => {
     const trainerName = `Editor Sensei ${suffix}`;
+    const lookupFailureName = `Roster Sensei Lookup ${suffix}`;
     const type = await prisma.verificationType.create({
       data: {
         name: `E2E Credential ${suffix}`,
@@ -90,6 +91,10 @@ test.describe("trainers roster", () => {
         isActive: true,
         sortOrder: 999,
       },
+    });
+    const admin = await prisma.user.findUniqueOrThrow({
+      where: { email: E2E_ADMIN_EMAIL },
+      select: { id: true },
     });
     try {
       await signIn(page);
@@ -102,38 +107,92 @@ test.describe("trainers roster", () => {
         .click();
       await expect(page.getByText(trainerName).first()).toBeVisible();
 
+      const trainer = await prisma.trainer.findFirstOrThrow({
+        where: { name: trainerName },
+        select: { id: true },
+      });
+      await prisma.trainer.update({
+        where: { id: trainer.id },
+        data: { userId: admin.id },
+      });
+      await page.goto("/trainers");
+
       const card = page
         .locator('[data-slot="section-card"]')
         .filter({ hasText: trainerName })
         .first();
+      await expect(
+        card.getByText(`Linked account: ${E2E_ADMIN_EMAIL}`),
+      ).toBeVisible();
 
-      // Error loading staff accounts: block save, show Retry, keep danger copy.
+      // Error loading staff accounts: show Retry, but saving stays enabled and
+      // the hidden field preserves the currently linked account.
       await page.route("**/api/trainers/linkable-users", (route) =>
         route.fulfill({ status: 500, body: "{}" }),
       );
       await card.getByRole("button", { name: `Edit ${trainerName}` }).click();
-      const dialog = page.getByRole("dialog");
+      let dialog = page.getByRole("dialog");
       await expect(dialog.getByRole("button", { name: "Retry" })).toBeVisible();
       await expect(
-        dialog.getByRole("button", { name: "Save", exact: true }),
-      ).toBeDisabled();
+        dialog.getByText("Could not load staff accounts to link."),
+      ).toBeVisible();
+      const saveButton = dialog.getByRole("button", {
+        name: "Save",
+        exact: true,
+      });
+      await expect(saveButton).toBeEnabled();
       await expect(
         dialog.getByText(/Audit history is preserved/).first(),
       ).toBeVisible();
+      await dialog.getByLabel("Bio").fill("Saved while account lookup failed.");
+      await saveButton.click();
+      await expect(page.getByText("Trainer updated.").first()).toBeVisible();
+      await expect(
+        card.getByText("Saved while account lookup failed."),
+      ).toBeVisible();
+      await expect(
+        card.getByText(`Linked account: ${E2E_ADMIN_EMAIL}`),
+      ).toBeVisible();
 
-      // Retry while loading keeps Save disabled until options resolve.
+      // Creating an unlinked trainer still works during a lookup outage.
+      await page.getByRole("button", { name: "New trainer" }).click();
+      dialog = page.getByRole("dialog");
+      await dialog.getByLabel("Name").fill(lookupFailureName);
+      const createButton = dialog.getByRole("button", {
+        name: "Create trainer",
+      });
+      await expect(createButton).toBeEnabled();
+      await createButton.click();
+      await expect(page.getByText(lookupFailureName).first()).toBeVisible();
+      await page.unroute("**/api/trainers/linkable-users");
+
+      // Retrying while loading keeps Save enabled until options resolve.
+      await page.goto("/trainers");
+      const cardAgain = page
+        .locator('[data-slot="section-card"]')
+        .filter({ hasText: trainerName })
+        .first();
+      await page.route("**/api/trainers/linkable-users", (route) =>
+        route.fulfill({ status: 500, body: "{}" }),
+      );
+      await cardAgain
+        .getByRole("button", { name: `Edit ${trainerName}` })
+        .click();
+      dialog = page.getByRole("dialog");
+      await expect(dialog.getByRole("button", { name: "Retry" })).toBeVisible();
       await page.unroute("**/api/trainers/linkable-users");
       await page.route("**/api/trainers/linkable-users", async (route) => {
         await new Promise((resolve) => setTimeout(resolve, 400));
         await route.continue();
       });
       await dialog.getByRole("button", { name: "Retry" }).click();
+      await expect(dialog.getByText("Loading staff accounts…")).toBeVisible();
       await expect(
         dialog.getByRole("button", { name: "Save", exact: true }),
-      ).toBeDisabled();
-      await expect(
-        dialog.getByRole("button", { name: "Save", exact: true }),
-      ).toBeEnabled({ timeout: 5000 });
+      ).toBeEnabled();
+      await expect(dialog.getByText("Loading staff accounts…")).toBeHidden({
+        timeout: 5000,
+      });
       await page.unroute("**/api/trainers/linkable-users");
 
       // Verification rows show Add, then Renew with relative expiry text.
@@ -161,7 +220,9 @@ test.describe("trainers roster", () => {
         .delete({ where: { id: type.id } })
         .catch(() => undefined);
       await prisma.trainer
-        .deleteMany({ where: { name: trainerName } })
+        .deleteMany({
+          where: { name: { in: [trainerName, lookupFailureName] } },
+        })
         .catch(() => undefined);
     }
   });
