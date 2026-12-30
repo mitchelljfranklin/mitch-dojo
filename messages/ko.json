@@ -930,7 +930,8 @@
       "enrolledAll": "{count, plural, one {등록됨 # 학생 {plan}.} other {등록됨 # 학생 {plan}.}}",
       "enrolledSome": "등록됨 {count} ~의 {total} 학생 {plan} (나머지는 이미 등록되어 있습니다.)",
       "disciplineRemoval": "저장하기 전에 징계 제거를 확인하십시오. 이 학생은 제거된 징계에 벨트 이력이 있습니다.",
-      "invalidValue": "값을 확인하고 다시 시도하세요."
+      "invalidValue": "값을 확인하고 다시 시도하세요.",
+      "dateInvalid": "올바른 생년월일(YYYY-MM-DD)을 입력하세요."
     },
     "segments": {
       "aria": "학생 부문",

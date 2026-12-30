@@ -13,6 +13,7 @@ export type StudentImportIssueKey =
   | "firstNameRequired"
   | "lastNameRequired"
   | "emailInvalid"
+  | "dateInvalid"
   | "locationRequired"
   | "primaryRequired"
   | "primaryMismatch"
@@ -52,6 +53,8 @@ export function studentImportIssueKey(
     case "email":
     case "guardianEmail":
       return "emailInvalid";
+    case "dateOfBirth":
+      return "dateInvalid";
     case "locationIds":
       return "locationRequired";
     case "primaryLocationId":

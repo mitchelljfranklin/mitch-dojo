@@ -930,7 +930,8 @@
       "enrolledAll": "{count, plural, one {Inscrit # étudiant en {plan}.} other {Inscrit # étudiants en {plan}.}}",
       "enrolledSome": "Inscrit {count} de {total} étudiants en {plan} (les autres étaient déjà inscrits).",
       "disciplineRemoval": "Confirmez la suppression de la discipline avant de sauvegarder : cet élève a un historique de ceinture dans une discipline supprimée.",
-      "invalidValue": "Vérifiez la valeur et réessayez."
+      "invalidValue": "Vérifiez la valeur et réessayez.",
+      "dateInvalid": "Saisissez une date de naissance valide (AAAA-MM-JJ)."
     },
     "segments": {
       "aria": "Segments étudiants",

@@ -930,7 +930,8 @@
       "enrolledAll": "{count, plural, one {登録済み # の学生 {plan}.} other {登録済み # の学生 {plan}.}}",
       "enrolledSome": "登録済み {count} の {total} の学生 {plan} （残りはすでに登録されています）。",
       "disciplineRemoval": "保存する前に、規律の削除を確認してください。この生徒には、削除された規律のベルト履歴があります。",
-      "invalidValue": "値を確認して再試行してください。"
+      "invalidValue": "値を確認して再試行してください。",
+      "dateInvalid": "有効な生年月日（YYYY-MM-DD）を入力してください。"
     },
     "segments": {
       "aria": "学生セグメント",

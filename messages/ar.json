@@ -930,7 +930,8 @@
       "enrolledAll": "{count, plural, one {مسجل # طالب في {plan}.} other {مسجل # الطلاب في {plan}.}}",
       "enrolledSome": "مسجل {count} ل {total} الطلاب في {plan} (تم تسجيل الباقي بالفعل).",
       "disciplineRemoval": "تأكد من إزالة الانضباط قبل الحفظ: هذا الطالب لديه تاريخ الحزام في الانضباط الذي تمت إزالته.",
-      "invalidValue": "تحقق من القيمة وحاول مرة أخرى."
+      "invalidValue": "تحقق من القيمة وحاول مرة أخرى.",
+      "dateInvalid": "أدخل تاريخ ميلاد صالحًا (YYYY-MM-DD)."
     },
     "segments": {
       "aria": "شرائح الطلاب",

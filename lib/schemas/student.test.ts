@@ -178,7 +178,7 @@ describe("studentSchema", () => {
     }
   });
 
-  it("parses a valid date of birth and rejects garbage dates", () => {
+  it("parses a valid date of birth and rejects rolled, ambiguous or non-ISO dates", () => {
     const valid = studentSchema.safeParse({
       ...baseInput,
       dateOfBirth: "2012-05-14",
@@ -193,16 +193,23 @@ describe("studentSchema", () => {
       );
     }
 
-    const invalid = studentSchema.safeParse({
-      ...baseInput,
-      dateOfBirth: "not-a-date",
-      locationIds: ["loc-1"],
-      disciplineIds: ["disc-1"],
-      primaryLocationId: "loc-1",
-    });
-    expect(invalid.success).toBe(true);
-    if (invalid.success) {
-      expect(invalid.data.dateOfBirth).toBeNull();
+    for (const dateOfBirth of [
+      "not-a-date",
+      "2012-02-31",
+      "05/14/2012",
+      "2012-05-14T23:00:00-05:00",
+    ]) {
+      const invalid = studentSchema.safeParse({
+        ...baseInput,
+        dateOfBirth,
+        locationIds: ["loc-1"],
+        disciplineIds: ["disc-1"],
+        primaryLocationId: "loc-1",
+      });
+      expect(invalid.success).toBe(false);
+      if (!invalid.success) {
+        expect(invalid.error.issues[0]?.path).toEqual(["dateOfBirth"]);
+      }
     }
   });
 });
@@ -231,23 +238,52 @@ describe("studentCsvRowSchema", () => {
     }
   });
 
-  it("keeps only valid emails", () => {
+  it("rejects invalid emails and lowercases valid ones", () => {
     const good = studentCsvRowSchema.safeParse({
       firstName: "A",
       lastName: "B",
-      email: "a@example.test",
+      email: "A@Example.Test",
     });
     expect(good.success).toBe(true);
+    if (good.success) {
+      expect(good.data.email).toBe("a@example.test");
+    }
 
     const bad = studentCsvRowSchema.safeParse({
       firstName: "A",
       lastName: "B",
       email: "not-an-email",
     });
-    expect(bad.success).toBe(true);
-    if (bad.success) {
-      expect(bad.data.email).toBe("");
+    expect(bad.success).toBe(false);
+
+    const badGuardian = studentCsvRowSchema.safeParse({
+      firstName: "A",
+      lastName: "B",
+      guardianEmail: "not-an-email",
+    });
+    expect(badGuardian.success).toBe(false);
+  });
+
+  it("rejects invalid CSV date-of-birth values instead of rolling them", () => {
+    for (const dateOfBirth of [
+      "2010-02-30",
+      "14/05/2010",
+      "2010-05-14T23:00:00-05:00",
+    ]) {
+      const result = studentCsvRowSchema.safeParse({
+        firstName: "A",
+        lastName: "B",
+        dateOfBirth,
+      });
+      expect(result.success).toBe(false);
     }
+
+    const good = studentCsvRowSchema.safeParse({
+      firstName: "A",
+      lastName: "B",
+      dateOfBirth: "2010-05-14",
+    });
+    expect(good.success).toBe(true);
   });
 
   it("covers every status label", () => {

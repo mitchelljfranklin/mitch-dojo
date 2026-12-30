@@ -930,7 +930,8 @@
       "enrolledAll": "{count, plural, one {已注册 # 学生在 {plan}.} other {已注册 # 学生在 {plan}.}}",
       "enrolledSome": "已注册 {count} 的 {total} 学生在 {plan} （其余的已经被录取了）。",
       "disciplineRemoval": "保存前确认学科删除：该学生有已删除学科的腰带历史记录。",
-      "invalidValue": "检查该值并重试。"
+      "invalidValue": "检查该值并重试。",
+      "dateInvalid": "请输入有效的出生日期（YYYY-MM-DD）。"
     },
     "segments": {
       "aria": "学生部分",

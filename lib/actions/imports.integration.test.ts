@@ -154,6 +154,51 @@ describe.skipIf(!hasTestDatabase)("CSV import actions", () => {
     }
   });
 
+  it("reports invalid student emails and rolled or ambiguous birth dates as row errors", async () => {
+    const location = `Import Action Dojo ${suffix}`;
+    const lines = [
+      "FirstName,LastName,Email,DateOfBirth,Status,Locations,PrimaryLocation",
+      `ValidDate,ImportStrict${suffix},MixedCase-${suffix}@Example.Test,2010-05-14,ACTIVE,${location},${location}`,
+      `BadEmail,ImportStrict${suffix},not-an-email,,ACTIVE,${location},${location}`,
+      `Rolled,ImportStrict${suffix},rolled-${suffix}@example.test,2010-02-30,ACTIVE,${location},${location}`,
+      `Ambiguous,ImportStrict${suffix},ambiguous-${suffix}@example.test,14/05/2010,ACTIVE,${location},${location}`,
+    ];
+    const preview = await previewStudentsImportAction(
+      undefined,
+      csvFile(lines),
+    );
+    expect(preview).toMatchObject({
+      ok: true,
+      preview: { valid: 1, errors: 3, duplicates: 0 },
+    });
+    if (!preview?.ok || !("preview" in preview)) {
+      throw new Error("expected a preview");
+    }
+    const rowMessage = (rowNumber: number) =>
+      preview.preview.rows.find((row) => row.rowNumber === rowNumber)
+        ?.messages[0] ?? "";
+    expect(rowMessage(3)).toContain("valid email address");
+    expect(rowMessage(4)).toContain("valid date of birth");
+    expect(rowMessage(5)).toContain("valid date of birth");
+
+    const commit = await commitStudentsImportAction(undefined, csvFile(lines));
+    expect(commit).toMatchObject({
+      ok: true,
+      summary: { created: 1, failed: 3 },
+    });
+    const imported = await prisma.student.findMany({
+      where: { lastName: `ImportStrict${suffix}` },
+      select: { firstName: true, email: true, dateOfBirth: true },
+    });
+    expect(imported).toEqual([
+      {
+        firstName: "ValidDate",
+        email: `mixedcase-${suffix}@example.test`,
+        dateOfBirth: new Date("2010-05-14T00:00:00.000Z"),
+      },
+    ]);
+  });
+
   it("counts only already-enrolled students separately from duplicate CSV rows in the enrollment summary", async () => {
     const email = `enroll-summary-${suffix}@example.test`;
     await prisma.student.create({

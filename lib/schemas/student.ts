@@ -1,5 +1,8 @@
 import { z } from "zod";
 
+import { calendarDateUtcStart } from "@/lib/calendar-date";
+import { isValidIsoDateString } from "@/lib/utils";
+
 import { isValidCountryCode } from "../countries";
 
 export const STUDENT_STATUSES = [
@@ -100,14 +103,16 @@ const optionalEmail = z
   .transform((value) => (value.length > 0 ? value.toLowerCase() : null));
 
 const optionalDate = z
-  .union([z.literal(""), z.string()])
+  .string()
+  .trim()
   .optional()
   .default("")
-  .transform((value) => {
-    if (value.length === 0) return null;
-    const parsed = new Date(value);
-    return Number.isNaN(parsed.getTime()) ? null : parsed;
-  });
+  .refine((value) => value.length === 0 || isValidIsoDateString(value), {
+    message: "Enter a valid date (YYYY-MM-DD)",
+  })
+  .transform((value) =>
+    value.length > 0 ? calendarDateUtcStart(value) : null,
+  );
 
 export const studentBaseSchema = z.object({
   firstName: z.string().trim().min(1, "First name is required"),
@@ -228,15 +233,37 @@ export const studentCsvRowSchema = z.object({
     .trim()
     .optional()
     .default("")
-    .transform((value) =>
-      value.length > 0 && z.email().safeParse(value).success ? value : "",
-    ),
+    .refine(
+      (value) => value.length === 0 || z.email().safeParse(value).success,
+      {
+        message: "Enter a valid email address",
+      },
+    )
+    .transform((value) => value.toLowerCase()),
   phone: z.string().optional().default(""),
-  dateOfBirth: z.string().optional().default(""),
+  dateOfBirth: z
+    .string()
+    .trim()
+    .optional()
+    .default("")
+    .refine((value) => value.length === 0 || isValidIsoDateString(value), {
+      message: "Enter a valid date (YYYY-MM-DD)",
+    }),
   emergencyContactName: z.string().optional().default(""),
   emergencyContactPhone: z.string().optional().default(""),
   guardianName: z.string().optional().default(""),
-  guardianEmail: z.string().optional().default(""),
+  guardianEmail: z
+    .string()
+    .trim()
+    .optional()
+    .default("")
+    .refine(
+      (value) => value.length === 0 || z.email().safeParse(value).success,
+      {
+        message: "Enter a valid email address",
+      },
+    )
+    .transform((value) => value.toLowerCase()),
   guardianPhone: z.string().optional().default(""),
   guardianRelationship: z.string().optional().default(""),
   addressLine: z.string().optional().default(""),

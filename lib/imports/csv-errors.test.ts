@@ -57,6 +57,9 @@ describe("studentImportIssueKey", () => {
       studentImportIssueKey({ path: ["guardianEmail"], code: "custom" }),
     ).toBe("emailInvalid");
     expect(
+      studentImportIssueKey({ path: ["dateOfBirth"], code: "custom" }),
+    ).toBe("dateInvalid");
+    expect(
       studentImportIssueKey({ path: ["locationIds"], code: "too_small" }),
     ).toBe("locationRequired");
     expect(

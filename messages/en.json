@@ -930,7 +930,8 @@
       "enrolledAll": "{count, plural, one {Enrolled # student in {plan}.} other {Enrolled # students in {plan}.}}",
       "enrolledSome": "Enrolled {count} of {total} students in {plan} (the rest were already enrolled).",
       "disciplineRemoval": "Confirm the discipline removal before saving: this student has belt history in a removed discipline.",
-      "invalidValue": "Check the value and try again."
+      "invalidValue": "Check the value and try again.",
+      "dateInvalid": "Enter a valid date of birth (YYYY-MM-DD)."
     },
     "segments": {
       "aria": "Student segments",
