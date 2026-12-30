@@ -2261,7 +2261,8 @@
       "resultNoInvoice": "No invoice created",
       "resultInvoiceOpen": "Open",
       "openStudent": "Open student record",
-      "openInvoice": "Open invoice"
+      "openInvoice": "Open invoice",
+      "planUnavailable": "The selected plan is no longer available. Choose another plan or convert without enrollment."
     },
     "channel": {
       "email": "Email",

@@ -2261,7 +2261,8 @@
       "resultInvoiceOpen": "Abierto",
       "openStudent": "Abrir registro de estudiante",
       "openInvoice": "Abrir factura",
-      "conversionFailed": "No se pudo completar la conversión: no se creó ninguna inscripción ni factura. Por favor inténtalo de nuevo."
+      "conversionFailed": "No se pudo completar la conversión: no se creó ninguna inscripción ni factura. Por favor inténtalo de nuevo.",
+      "planUnavailable": "El plan seleccionado ya no está disponible. Elige otro plan o convierte sin inscripción."
     },
     "channel": {
       "email": "Correo electrónico",

@@ -2261,7 +2261,8 @@
       "resultInvoiceOpen": "Abrir",
       "openStudent": "Abrir registro do aluno",
       "openInvoice": "Fatura aberta",
-      "conversionFailed": "Não foi possível concluir a conversão – nenhuma inscrição ou fatura foi criada. Por favor, tente novamente."
+      "conversionFailed": "Não foi possível concluir a conversão – nenhuma inscrição ou fatura foi criada. Por favor, tente novamente.",
+      "planUnavailable": "O plano selecionado não está mais disponível. Escolha outro plano ou converta sem matrícula."
     },
     "channel": {
       "email": "E-mail",

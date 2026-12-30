@@ -2261,7 +2261,8 @@
       "resultInvoiceOpen": "打开",
       "openStudent": "打开学生记录",
       "openInvoice": "开具发票",
-      "conversionFailed": "转换无法完成 - 未创建注册或发票。请再试一次。"
+      "conversionFailed": "转换无法完成 - 未创建注册或发票。请再试一次。",
+      "planUnavailable": "所选方案已不可用。请选择其他方案，或不注册直接转换。"
     },
     "channel": {
       "email": "电子邮件",

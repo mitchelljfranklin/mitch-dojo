@@ -112,8 +112,11 @@ export async function convertTrialAction(
   }
 
   const canBill = hasPermission(user.permissions, PERMISSIONS.MEMBERSHIPS_EDIT);
+  if (planId.length > 0 && !canBill) {
+    return { ok: false, message: translate("planUnavailable") };
+  }
   const plan =
-    canBill && planId.length > 0
+    planId.length > 0
       ? await prisma.membershipPlan.findUnique({
           where: { id: planId },
           select: {
@@ -126,7 +129,10 @@ export async function convertTrialAction(
           },
         })
       : null;
-  const usePlan = Boolean(plan && plan.isActive);
+  if (planId.length > 0 && (!plan || !plan.isActive)) {
+    return { ok: false, message: translate("planUnavailable") };
+  }
+  const usePlan = Boolean(plan);
   const createInvoiceNow = Boolean(
     canBill && usePlan && createFirstInvoice && plan,
   );
@@ -256,6 +262,12 @@ export async function convertTrialAction(
       // other failure rolls everything back instead of leaving a partial
       // conversion behind.
       if (isInvoiceNumberConflict(error)) continue;
+      if (
+        error instanceof Error &&
+        error.message.includes("plan no longer exists or is inactive")
+      ) {
+        return { ok: false, message: translate("planUnavailable") };
+      }
       return { ok: false, message: translate("conversionFailed") };
     }
   }

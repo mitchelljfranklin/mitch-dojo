@@ -2261,7 +2261,8 @@
       "resultInvoiceOpen": "Ouvert",
       "openStudent": "Dossier étudiant ouvert",
       "openInvoice": "Facture ouverte",
-      "conversionFailed": "La conversion n'a pas pu être effectuée : aucune inscription ou facture n'a été créée. Veuillez réessayer."
+      "conversionFailed": "La conversion n'a pas pu être effectuée : aucune inscription ou facture n'a été créée. Veuillez réessayer.",
+      "planUnavailable": "Le forfait sélectionné n'est plus disponible. Choisissez un autre forfait ou convertissez sans inscription."
     },
     "channel": {
       "email": "Courriel",

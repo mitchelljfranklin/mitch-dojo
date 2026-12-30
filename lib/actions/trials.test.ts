@@ -210,6 +210,42 @@ describe("convertTrialAction", () => {
     expect(mocks.enrollStudent).not.toHaveBeenCalled();
   });
 
+  it("rejects a selected plan that is missing or inactive instead of dropping it", async () => {
+    mocks.prisma.membershipPlan.findUnique.mockResolvedValueOnce(null);
+    const missing = await convertTrialAction(
+      undefined,
+      form({ studentId: "s1", planId: "missing", startDate: "2026-12-27" }),
+    );
+    expect(missing).toEqual({ ok: false, message: "planUnavailable" });
+    expect(mocks.setTrialStage).not.toHaveBeenCalled();
+
+    mocks.prisma.membershipPlan.findUnique.mockResolvedValueOnce({
+      id: "inactive",
+      name: "Old plan",
+      planType: "RECURRING",
+      billingPeriod: "MONTHLY",
+      priceCents: 1000,
+      isActive: false,
+    });
+    const inactive = await convertTrialAction(
+      undefined,
+      form({ studentId: "s1", planId: "inactive", startDate: "2026-12-27" }),
+    );
+    expect(inactive).toEqual({ ok: false, message: "planUnavailable" });
+    expect(mocks.setTrialStage).not.toHaveBeenCalled();
+
+    mocks.hasPermission.mockReturnValue(false);
+    const withoutPermission = await convertTrialAction(
+      undefined,
+      form({ studentId: "s1", planId: "p1", startDate: "2026-12-27" }),
+    );
+    expect(withoutPermission).toEqual({
+      ok: false,
+      message: "planUnavailable",
+    });
+    expect(mocks.setTrialStage).not.toHaveBeenCalled();
+  });
+
   it("uses the start date for enrollment, first invoice due date and next cycle", async () => {
     const result = await convertTrialAction(
       undefined,

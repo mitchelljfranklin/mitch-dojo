@@ -2261,7 +2261,8 @@
       "resultInvoiceOpen": "Offen",
       "openStudent": "Studentenakte öffnen",
       "openInvoice": "Rechnung öffnen",
-      "conversionFailed": "Die Konvertierung konnte nicht abgeschlossen werden – es wurde keine Anmeldung oder Rechnung erstellt. Bitte versuchen Sie es erneut."
+      "conversionFailed": "Die Konvertierung konnte nicht abgeschlossen werden – es wurde keine Anmeldung oder Rechnung erstellt. Bitte versuchen Sie es erneut.",
+      "planUnavailable": "Der ausgewählte Tarif ist nicht mehr verfügbar. Wählen Sie einen anderen Tarif oder konvertieren Sie ohne Anmeldung."
     },
     "channel": {
       "email": "E-Mail",

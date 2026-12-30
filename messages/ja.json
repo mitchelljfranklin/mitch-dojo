@@ -2261,7 +2261,8 @@
       "resultInvoiceOpen": "開く",
       "openStudent": "生徒の記録を開く",
       "openInvoice": "オープン請求書",
-      "conversionFailed": "変換を完了できませんでした。登録または請求書が作成されませんでした。もう一度試してください。"
+      "conversionFailed": "変換を完了できませんでした。登録または請求書が作成されませんでした。もう一度試してください。",
+      "planUnavailable": "選択したプランは利用できなくなりました。別のプランを選ぶか、登録なしで変換してください。"
     },
     "channel": {
       "email": "電子メール",

@@ -2261,7 +2261,8 @@
       "resultInvoiceOpen": "열려 있는",
       "openStudent": "학생 기록 열기",
       "openInvoice": "미결제 송장",
-      "conversionFailed": "변환을 완료할 수 없습니다. 등록 또는 송장이 생성되지 않았습니다. 다시 시도해 주세요."
+      "conversionFailed": "변환을 완료할 수 없습니다. 등록 또는 송장이 생성되지 않았습니다. 다시 시도해 주세요.",
+      "planUnavailable": "선택한 요금제를 더 이상 사용할 수 없습니다. 다른 요금제를 선택하거나 등록 없이 전환하세요."
     },
     "channel": {
       "email": "이메일",
