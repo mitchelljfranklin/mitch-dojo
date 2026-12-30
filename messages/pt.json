@@ -1694,7 +1694,9 @@
       "beltHasLearningRules": "Esta faixa é usada por páginas de aprendizado - remova essas regras primeiro.",
       "promotionInvalid": "Verifique os detalhes da promoção e tente novamente.",
       "eligibility": "{belt} requer {required} treinamentos — o aluno conta {count}. Marque \"Substituir elegibilidade\" para gravar mesmo assim.",
-      "overrideReasonRequired": "Insira um motivo por escrito para substituir o requisito de treinamento."
+      "overrideReasonRequired": "Insira um motivo por escrito para substituir o requisito de treinamento.",
+      "disciplineHasProgression": "Esta disciplina tem progresso de alunos ou histórico de faixas — desative-a em vez de excluí-la.",
+      "disciplineHasGrading": "Esta disciplina tem histórico de avaliações — desative-a em vez de excluí-la."
     },
     "overview": {
       "stats": {

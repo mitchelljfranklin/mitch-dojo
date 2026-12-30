@@ -1694,7 +1694,9 @@
       "beltHasLearningRules": "Questa cintura è usata dalle pagine didattiche: rimuovi prima quelle regole.",
       "promotionInvalid": "Controlla i dettagli della promozione e riprova.",
       "eligibility": "{belt} richiede {required} corsi di formazione: lo studente conta {count}. Seleziona \"Ignora idoneità\" per registrare comunque.",
-      "overrideReasonRequired": "Inserisci un motivo scritto per ignorare il requisito di formazione."
+      "overrideReasonRequired": "Inserisci un motivo scritto per ignorare il requisito di formazione.",
+      "disciplineHasProgression": "Questa disciplina ha progressi degli studenti o storico delle cinture: disattivala invece di eliminarla.",
+      "disciplineHasGrading": "Questa disciplina ha uno storico delle valutazioni: disattivala invece di eliminarla."
     },
     "overview": {
       "stats": {

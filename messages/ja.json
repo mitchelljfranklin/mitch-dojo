@@ -1694,7 +1694,9 @@
       "beltHasLearningRules": "この帯は学習ページで使用されています。先に該当するルールを削除してください。",
       "promotionInvalid": "プロモーションの詳細を確認して、もう一度お試しください。",
       "eligibility": "{belt} 必要 {required} トレーニング — 生徒数が重要 {count}。とにかく記録するには、「資格を上書きする」にチェックを入れます。",
-      "overrideReasonRequired": "トレーニング要件を上書きする理由を書面で入力します。"
+      "overrideReasonRequired": "トレーニング要件を上書きする理由を書面で入力します。",
+      "disciplineHasProgression": "この分野には生徒の進捗または帯の履歴があります。削除する代わりに無効化してください。",
+      "disciplineHasGrading": "この分野には昇級審査の履歴があります。削除する代わりに無効化してください。"
     },
     "overview": {
       "stats": {

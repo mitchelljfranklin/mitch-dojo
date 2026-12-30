@@ -37,24 +37,62 @@ export async function createDiscipline(name: string): Promise<Discipline> {
 }
 
 export async function deleteDiscipline(id: string): Promise<void> {
-  const discipline = await prisma.discipline.findUnique({
-    where: { id },
-    include: { _count: { select: { courses: true, learningRules: true } } },
+  await prisma.$transaction(async (tx) => {
+    const locked = await tx.$queryRaw<{ id: string }[]>`
+      SELECT id FROM disciplines WHERE id = ${id} FOR UPDATE
+    `;
+    if (locked.length === 0) {
+      throw new Error("Discipline not found.");
+    }
+    await tx.$queryRaw<{ id: string }[]>`
+      SELECT id FROM belt_range_entries WHERE "disciplineId" = ${id} FOR UPDATE
+    `;
+    const discipline = await tx.discipline.findUnique({
+      where: { id },
+      include: {
+        _count: {
+          select: {
+            courses: true,
+            learningRules: true,
+            students: true,
+            gradingEvents: true,
+          },
+        },
+      },
+    });
+    if (!discipline) {
+      throw new Error("Discipline not found.");
+    }
+    if (discipline._count.courses > 0) {
+      throw new Error(
+        "This discipline has courses assigned. Reassign or delete them first.",
+      );
+    }
+    if (discipline._count.learningRules > 0) {
+      throw new Error(
+        "This discipline is used by learning pages. Remove those rules first.",
+      );
+    }
+    if (discipline._count.students > 0) {
+      throw new Error(
+        "This discipline has student progression or belt history. Deactivate it instead of deleting.",
+      );
+    }
+    const studentBeltCount = await tx.studentBelt.count({
+      where: { beltRangeEntry: { disciplineId: id } },
+    });
+    if (studentBeltCount > 0) {
+      throw new Error(
+        "This discipline has student progression or belt history. Deactivate it instead of deleting.",
+      );
+    }
+    if (discipline._count.gradingEvents > 0) {
+      throw new Error(
+        "This discipline has grading history. Deactivate it instead of deleting.",
+      );
+    }
+    await tx.discipline.delete({ where: { id } });
   });
-  if (!discipline) {
-    throw new Error("Discipline not found.");
-  }
-  if (discipline._count.courses > 0) {
-    throw new Error(
-      "This discipline has courses assigned. Reassign or delete them first.",
-    );
-  }
-  if (discipline._count.learningRules > 0) {
-    throw new Error(
-      "This discipline is used by learning pages. Remove those rules first.",
-    );
-  }
-  await prisma.discipline.delete({ where: { id } });
 }
 
 // --------------- discipline belt ladder ---------------
@@ -466,6 +504,18 @@ export async function getStudentBeltHistory(studentId: string) {
   });
 }
 
+async function lockDisciplineForPromotion(
+  tx: Prisma.TransactionClient,
+  disciplineId: string,
+): Promise<void> {
+  const locked = await tx.$queryRaw<{ id: string }[]>`
+    SELECT id FROM disciplines WHERE id = ${disciplineId} FOR KEY SHARE
+  `;
+  if (locked.length === 0) {
+    throw new Error("Discipline not found.");
+  }
+}
+
 type RecordPromotionInput = {
   studentId: string;
   beltRangeEntryId: string;
@@ -503,6 +553,7 @@ async function recordPromotionInTransaction(
   if (!beltEntry) {
     throw new Error("Belt not found.");
   }
+  await lockDisciplineForPromotion(tx, beltEntry.disciplineId);
 
   // Missing rungs below the awarded belt (first belt at a higher rank, or
   // a multi-level grading) are backfilled so the student's history shows
@@ -782,35 +833,36 @@ export async function recordHistoricalPromotion(input: {
   awardedAt: Date;
   notes: string | null;
 }): Promise<"created" | "skipped"> {
-  const beltEntry = await prisma.beltRangeEntry.findUnique({
-    where: { id: input.beltRangeEntryId },
-    select: { name: true, colorHex: true, disciplineId: true },
-  });
-  if (!beltEntry) {
-    throw new Error("Belt not found.");
-  }
+  return prisma.$transaction(async (tx) => {
+    const beltEntry = await tx.beltRangeEntry.findUnique({
+      where: { id: input.beltRangeEntryId },
+      select: { name: true, colorHex: true, disciplineId: true },
+    });
+    if (!beltEntry) {
+      throw new Error("Belt not found.");
+    }
+    await lockDisciplineForPromotion(tx, beltEntry.disciplineId);
 
-  const dayStart = new Date(
-    Date.UTC(
-      input.awardedAt.getUTCFullYear(),
-      input.awardedAt.getUTCMonth(),
-      input.awardedAt.getUTCDate(),
-    ),
-  );
-  const dayEnd = new Date(dayStart.getTime());
-  dayEnd.setUTCDate(dayEnd.getUTCDate() + 1);
-  const duplicate = await prisma.studentBelt.findFirst({
-    where: {
-      studentId: input.studentId,
-      beltRangeEntryId: input.beltRangeEntryId,
-      awardedAt: { gte: dayStart, lt: dayEnd },
-    },
-    select: { id: true },
-  });
-  if (duplicate) return "skipped";
+    const dayStart = new Date(
+      Date.UTC(
+        input.awardedAt.getUTCFullYear(),
+        input.awardedAt.getUTCMonth(),
+        input.awardedAt.getUTCDate(),
+      ),
+    );
+    const dayEnd = new Date(dayStart.getTime());
+    dayEnd.setUTCDate(dayEnd.getUTCDate() + 1);
+    const duplicate = await tx.studentBelt.findFirst({
+      where: {
+        studentId: input.studentId,
+        beltRangeEntryId: input.beltRangeEntryId,
+        awardedAt: { gte: dayStart, lt: dayEnd },
+      },
+      select: { id: true },
+    });
+    if (duplicate) return "skipped";
 
-  await prisma.$transaction([
-    prisma.studentBelt.create({
+    await tx.studentBelt.create({
       data: {
         studentId: input.studentId,
         beltRangeEntryId: input.beltRangeEntryId,
@@ -819,10 +871,10 @@ export async function recordHistoricalPromotion(input: {
         awardedAt: input.awardedAt,
         notes: input.notes,
       },
-    }),
+    });
     // A historical award still links the student to the belt's discipline so
     // progression/history surfaces include imported records.
-    prisma.studentDiscipline.upsert({
+    await tx.studentDiscipline.upsert({
       where: {
         studentId_disciplineId: {
           studentId: input.studentId,
@@ -835,9 +887,9 @@ export async function recordHistoricalPromotion(input: {
         disciplineId: beltEntry.disciplineId,
         trainingsCredit: 0,
       },
-    }),
-  ]);
-  return "created";
+    });
+    return "created";
+  });
 }
 
 export type BeltHistoryRow = Awaited<

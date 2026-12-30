@@ -1694,7 +1694,9 @@
       "beltHasLearningRules": "Dieser Gürtel wird von Lernseiten verwendet - entfernen Sie zuerst diese Regeln.",
       "promotionInvalid": "Überprüfen Sie die Aktionsdetails und versuchen Sie es erneut.",
       "eligibility": "{belt} erfordert {required} Schulungen – der Student zählt {count}. Aktivieren Sie „Berechtigung außer Kraft setzen“, um trotzdem aufzuzeichnen.",
-      "overrideReasonRequired": "Geben Sie einen schriftlichen Grund für die Aufhebung der Schulungsanforderung ein."
+      "overrideReasonRequired": "Geben Sie einen schriftlichen Grund für die Aufhebung der Schulungsanforderung ein.",
+      "disciplineHasProgression": "Diese Disziplin hat Fortschritte von Schülern oder Gürtelhistorie – deaktivieren Sie sie statt zu löschen.",
+      "disciplineHasGrading": "Diese Disziplin hat Prüfungshistorie – deaktivieren Sie sie statt zu löschen."
     },
     "overview": {
       "stats": {

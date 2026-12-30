@@ -1694,7 +1694,9 @@
       "beltHasLearningRules": "Este cinturón se usa en páginas de aprendizaje; quita primero esas reglas.",
       "promotionInvalid": "Revisa los datos del ascenso e inténtalo de nuevo.",
       "eligibility": "{belt} requiere {required} entrenamientos — el alumno cuenta {count}. Marca «Anular el requisito de elegibilidad» para registrarlo igualmente.",
-      "overrideReasonRequired": "Ingrese un motivo escrito para anular el requisito de capacitación."
+      "overrideReasonRequired": "Ingrese un motivo escrito para anular el requisito de capacitación.",
+      "disciplineHasProgression": "Esta disciplina tiene progreso de alumnos o historial de cinturones: desactívala en lugar de eliminarla.",
+      "disciplineHasGrading": "Esta disciplina tiene historial de exámenes: desactívala en lugar de eliminarla."
     },
     "overview": {
       "stats": {

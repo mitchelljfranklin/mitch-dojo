@@ -1694,7 +1694,9 @@
       "beltHasLearningRules": "此腰带被学习页面使用 - 请先移除这些规则。",
       "promotionInvalid": "检查促销详情并重试。",
       "eligibility": "{belt} 需要 {required} 培训——学生很重要 {count}。勾选“覆盖资格”即可进行记录。",
-      "overrideReasonRequired": "输入推翻培训要求的书面原因。"
+      "overrideReasonRequired": "输入推翻培训要求的书面原因。",
+      "disciplineHasProgression": "此学科有学生进度或腰带记录——请将其停用而不是删除。",
+      "disciplineHasGrading": "此学科有晋级考核记录——请将其停用而不是删除。"
     },
     "overview": {
       "stats": {

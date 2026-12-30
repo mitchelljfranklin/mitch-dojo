@@ -1694,7 +1694,9 @@
       "beltHasLearningRules": "이 띠는 학습 페이지에서 사용 중입니다. 해당 규칙을 먼저 삭제하세요.",
       "promotionInvalid": "프로모션 세부정보를 확인하고 다시 시도하세요.",
       "eligibility": "{belt} 필요하다 {required} 훈련 - 학생이 중요하다 {count}. 어쨌든 기록하려면 '자격 재정의'를 선택하세요.",
-      "overrideReasonRequired": "교육 요구 사항을 무시하는 서면 이유를 입력합니다."
+      "overrideReasonRequired": "교육 요구 사항을 무시하는 서면 이유를 입력합니다.",
+      "disciplineHasProgression": "이 분야에는 학생 진행 상황 또는 벨트 기록이 있습니다. 삭제하는 대신 비활성화하세요.",
+      "disciplineHasGrading": "이 분야에는 승급 심사 기록이 있습니다. 삭제하는 대신 비활성화하세요."
     },
     "overview": {
       "stats": {

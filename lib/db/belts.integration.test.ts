@@ -733,6 +733,103 @@ describe.skipIf(!hasTestDatabase)("first-belt trainings credit", () => {
   });
 });
 
+describe.skipIf(!hasTestDatabase)("discipline deletion guards", () => {
+  it("blocks deleting a discipline with student progression, belt history, or grading history", async () => {
+    const guardDiscipline = await createDiscipline(`Guard Karate ${suffix}`);
+    const guardStudent = await prisma.student.create({
+      data: {
+        firstName: "Guard",
+        lastName: `Student${suffix}`,
+        status: "ACTIVE",
+        disciplines: { create: { disciplineId: guardDiscipline.id } },
+      },
+      select: { id: true },
+    });
+    let beltEntryId: string | null = null;
+    let studentBeltId: string | null = null;
+    let gradingEventId: string | null = null;
+    try {
+      await expect(deleteDiscipline(guardDiscipline.id)).rejects.toThrow(
+        /student progression/i,
+      );
+
+      await prisma.studentDiscipline.deleteMany({
+        where: {
+          studentId: guardStudent.id,
+          disciplineId: guardDiscipline.id,
+        },
+      });
+      const entry = await createBeltRangeEntry(guardDiscipline.id, {
+        name: "White",
+        colorHex: "#FFFFFF",
+        order: 0,
+        requiredTrainings: 0,
+      });
+      beltEntryId = entry.id;
+      const belt = await prisma.studentBelt.create({
+        data: {
+          studentId: guardStudent.id,
+          beltRangeEntryId: entry.id,
+          beltName: "White",
+          colorHex: "#FFFFFF",
+          awardedAt: new Date("2026-01-01"),
+        },
+        select: { id: true },
+      });
+      studentBeltId = belt.id;
+      await expect(deleteDiscipline(guardDiscipline.id)).rejects.toThrow(
+        /belt history/i,
+      );
+
+      await prisma.studentBelt.delete({ where: { id: belt.id } });
+      studentBeltId = null;
+      const event = await prisma.gradingEvent.create({
+        data: {
+          disciplineId: guardDiscipline.id,
+          name: `Guard Grading ${suffix}`,
+          date: new Date("2026-06-01"),
+        },
+        select: { id: true },
+      });
+      gradingEventId = event.id;
+      await expect(deleteDiscipline(guardDiscipline.id)).rejects.toThrow(
+        /grading history/i,
+      );
+
+      await prisma.gradingEvent.delete({ where: { id: event.id } });
+      gradingEventId = null;
+      await deleteDiscipline(guardDiscipline.id);
+      expect(
+        await prisma.discipline.findUnique({
+          where: { id: guardDiscipline.id },
+        }),
+      ).toBeNull();
+    } finally {
+      if (studentBeltId) {
+        await prisma.studentBelt
+          .deleteMany({ where: { id: studentBeltId } })
+          .catch(() => undefined);
+      }
+      if (gradingEventId) {
+        await prisma.gradingEvent
+          .deleteMany({ where: { id: gradingEventId } })
+          .catch(() => undefined);
+      }
+      await prisma.student
+        .delete({ where: { id: guardStudent.id } })
+        .catch(() => undefined);
+      if (beltEntryId) {
+        await prisma.beltRangeEntry
+          .deleteMany({ where: { id: beltEntryId } })
+          .catch(() => undefined);
+      }
+      await prisma.discipline
+        .delete({ where: { id: guardDiscipline.id } })
+        .catch(() => undefined);
+    }
+  });
+});
+
 describe.skipIf(!hasTestDatabase)("student belt progress", () => {
   it("reports current and next belt progress per enrolled discipline", async () => {
     const progressDiscipline = await createDiscipline(

@@ -117,6 +117,26 @@ export async function deleteDisciplineAction(formData: FormData) {
         )}`,
       );
     }
+    if (
+      error instanceof Error &&
+      error.message.startsWith("This discipline has student progression")
+    ) {
+      redirect(
+        `/belts?disciplineError=${encodeURIComponent(
+          translate("errors.disciplineHasProgression"),
+        )}`,
+      );
+    }
+    if (
+      error instanceof Error &&
+      error.message.startsWith("This discipline has grading history")
+    ) {
+      redirect(
+        `/belts?disciplineError=${encodeURIComponent(
+          translate("errors.disciplineHasGrading"),
+        )}`,
+      );
+    }
     throw error;
   }
 

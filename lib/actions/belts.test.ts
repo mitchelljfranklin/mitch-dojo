@@ -183,6 +183,39 @@ describe("recordPromotionAction override", () => {
     );
   });
 
+  it("redirects with translated errors when a discipline has student or grading history", async () => {
+    const redirectError = new Error("NEXT_REDIRECT");
+    mocks.deleteDiscipline.mockRejectedValueOnce(
+      new Error(
+        "This discipline has student progression or belt history. Deactivate it instead of deleting.",
+      ),
+    );
+    mocks.redirect.mockImplementationOnce(() => {
+      throw redirectError;
+    });
+    await expect(
+      deleteDisciplineAction(form({ disciplineId: "d1" })),
+    ).rejects.toThrow("NEXT_REDIRECT");
+    expect(mocks.redirect).toHaveBeenCalledWith(
+      "/belts?disciplineError=errors.disciplineHasProgression",
+    );
+
+    mocks.deleteDiscipline.mockRejectedValueOnce(
+      new Error(
+        "This discipline has grading history. Deactivate it instead of deleting.",
+      ),
+    );
+    mocks.redirect.mockImplementationOnce(() => {
+      throw redirectError;
+    });
+    await expect(
+      deleteDisciplineAction(form({ disciplineId: "d1" })),
+    ).rejects.toThrow("NEXT_REDIRECT");
+    expect(mocks.redirect).toHaveBeenCalledWith(
+      "/belts?disciplineError=errors.disciplineHasGrading",
+    );
+  });
+
   it("passes a trainings credit only when the student has no belt yet", async () => {
     mocks.checkPromotionEligibility.mockResolvedValue({
       status: "eligible",

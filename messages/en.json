@@ -1694,7 +1694,9 @@
       "beltHasLearningRules": "This belt is used by learning pages - remove those rules first.",
       "promotionInvalid": "Check the promotion details and try again.",
       "eligibility": "{belt} requires {required} trainings — the student counts {count}. Tick \"Override eligibility\" to record anyway.",
-      "overrideReasonRequired": "Enter a written reason for overriding the training requirement."
+      "overrideReasonRequired": "Enter a written reason for overriding the training requirement.",
+      "disciplineHasProgression": "This discipline has student progression or belt history - deactivate it instead of deleting.",
+      "disciplineHasGrading": "This discipline has grading history - deactivate it instead of deleting."
     },
     "overview": {
       "stats": {

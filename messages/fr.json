@@ -1694,7 +1694,9 @@
       "beltHasLearningRules": "Cette ceinture est utilisée par des pages d'apprentissage - retirez d'abord ces règles.",
       "promotionInvalid": "Vérifiez les détails de la promotion et réessayez.",
       "eligibility": "{belt} nécessite {required} formations — l'étudiant compte {count}. Cochez « Remplacer l’éligibilité » pour enregistrer quand même.",
-      "overrideReasonRequired": "Entrez une raison écrite pour laquelle vous annulez l'exigence de formation."
+      "overrideReasonRequired": "Entrez une raison écrite pour laquelle vous annulez l'exigence de formation.",
+      "disciplineHasProgression": "Cette discipline comporte une progression d'élèves ou un historique de ceintures — désactivez-la au lieu de la supprimer.",
+      "disciplineHasGrading": "Cette discipline comporte un historique de passages de grade — désactivez-la au lieu de la supprimer."
     },
     "overview": {
       "stats": {

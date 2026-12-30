@@ -20,7 +20,7 @@ A school may teach several disciplines (e.g. Karate, Jujitsu). Each discipline o
 
 - A student promoted to Yellow (Karate) at one location is Yellow at **every** location teaching Karate.
 - A student in two disciplines has separate, independent ranks — Karate attendance never counts toward the Jujitsu ladder.
-- Disciplines with courses cannot be deleted (reassign courses first).
+- Disciplines with courses, learning-page rules, student progression or belt history, or grading history cannot be deleted — remove those dependencies or deactivate the discipline instead.
 
 ## Belt ladders
 
