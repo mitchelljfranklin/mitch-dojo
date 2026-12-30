@@ -172,6 +172,7 @@ export default async function StudentsPage({
   function segmentHref(nextSegment: StudentSegment): string {
     const params = new URLSearchParams();
     if (query.query) params.set("query", query.query);
+    if (statusFilter) params.set("status", statusFilter);
     if (locationFilter) params.set("locationId", locationFilter);
     if (disciplineFilter) params.set("disciplineId", disciplineFilter);
     if (sort !== "name") params.set("sort", sort);

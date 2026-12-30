@@ -120,6 +120,28 @@ test.describe("filter hardening", () => {
     await expect(page.getByText("E2E Attend Kid").first()).toBeVisible();
   });
 
+  test("student segment chips keep the active status filter", async ({
+    page,
+  }) => {
+    await signIn(page);
+    await page.goto("/students?status=ACTIVE");
+    const segments = page.getByRole("group", { name: "Student segments" });
+
+    const trialChip = segments.getByRole("link", { name: /^Trial/ });
+    await expect(trialChip).toHaveAttribute("href", /status=ACTIVE/);
+    await trialChip.click();
+    await expect(page).toHaveURL(/status=ACTIVE/);
+    await expect(page).toHaveURL(/segment=trial/);
+    await expect(page.locator("#status")).toContainText("Active");
+
+    const allChip = segments.getByRole("link", { name: /^All/ });
+    await expect(allChip).toHaveAttribute("href", /status=ACTIVE/);
+    await allChip.click();
+    await expect(page).toHaveURL(/status=ACTIVE/);
+    await expect(page).not.toHaveURL(/segment=/);
+    await expect(page.locator("#status")).toContainText("Active");
+  });
+
   test("an unknown student segment falls back to all students", async ({
     page,
   }) => {
