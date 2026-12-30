@@ -1,12 +1,17 @@
 import { z } from "zod";
 
+import { ID_MAX_LENGTH } from "@/lib/schemas/limits";
+
+const MAX_GRANT_JSON_LENGTH = 50_000;
+export const MAX_LEARNING_BODY_LENGTH = 200_000;
+
 export const learningPageKindSchema = z.enum(["CONTENT", "GROUP", "SCHEDULE"]);
 
 export const learningPageCreateSchema = z.object({
   title: z.string().trim().min(1, "Title is required").max(160),
   kind: learningPageKindSchema.default("CONTENT"),
   parentId: z
-    .preprocess((value) => value ?? "", z.string())
+    .preprocess((value) => value ?? "", z.string().max(ID_MAX_LENGTH))
     .transform((value) => (value.length > 0 ? value : null)),
 });
 
@@ -37,7 +42,7 @@ export const learningPageUpdateSchema = z.object({
   bodyMarkdown: z
     .preprocess(
       (value) => (value === null || value === undefined ? "" : value),
-      z.string().max(200_000),
+      z.string().max(MAX_LEARNING_BODY_LENGTH),
     )
     .default(""),
   videoUrl: z
@@ -48,33 +53,34 @@ export const learningPageUpdateSchema = z.object({
     .default(""),
   kind: learningPageKindSchema,
   parentId: z
-    .preprocess((value) => value ?? "", z.string())
+    .preprocess((value) => value ?? "", z.string().max(ID_MAX_LENGTH))
     .transform((value) => (value.length > 0 ? value : null)),
   sortOrder: z.coerce.number().int().min(0).max(10_000).default(0),
   showInMenu: z.boolean().default(true),
   rules: z
     .preprocess(
       (value) => (value === null || value === undefined ? "[]" : value),
-      z.string(),
+      z.string().max(MAX_GRANT_JSON_LENGTH),
     )
     .default("[]"),
   studentIds: z
     .preprocess(
       (value) => (value === null || value === undefined ? "[]" : value),
-      z.string(),
+      z.string().max(MAX_GRANT_JSON_LENGTH),
     )
     .default("[]"),
 });
 
 export const learningStudentGrantInputSchema = z
-  .array(z.string().min(1))
+  .array(z.string().min(1).max(ID_MAX_LENGTH))
   .max(500)
   .default([]);
 
 export const learningRuleInputSchema = z.object({
-  disciplineId: z.string().min(1),
+  disciplineId: z.string().min(1).max(ID_MAX_LENGTH),
   minimumBeltId: z
     .string()
+    .max(ID_MAX_LENGTH)
     .optional()
     .nullable()
     .transform((value) => (value && value.length > 0 ? value : null)),

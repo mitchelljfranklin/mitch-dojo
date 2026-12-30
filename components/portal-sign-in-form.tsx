@@ -19,6 +19,7 @@ import {
   type LearnerAuthState,
 } from "@/lib/actions/learner-auth";
 import type { LearnerSsoButton } from "@/lib/learner-sso-buttons";
+import { PASSWORD_MAX_LENGTH } from "@/lib/schemas/limits";
 
 export function PortalSignInForm({
   next,
@@ -89,6 +90,7 @@ export function PortalSignInForm({
               id="portal-password"
               name="password"
               type="password"
+              maxLength={PASSWORD_MAX_LENGTH}
               autoComplete="current-password"
               required
             />

@@ -20,6 +20,7 @@ import {
 import { getEmailSettings, getOrganizationSettings } from "@/lib/settings";
 import { complianceReminderSelectionSchema } from "@/lib/schemas/compliance";
 import { localCalendarDateIso } from "@/lib/calendar-date";
+import { NAME_MAX_LENGTH } from "@/lib/schemas/limits";
 import { isValidIsoDateString } from "@/lib/utils";
 
 export type AgreementSignatureState =
@@ -46,6 +47,9 @@ export async function recordAgreementSignatureAction(
   }
   if (!signedByName) {
     return { ok: false, message: translate("whoRequired") };
+  }
+  if (signedByName.length > NAME_MAX_LENGTH) {
+    return { ok: false, message: translate("whoTooLong") };
   }
   if (
     !isValidIsoDateString(signedAtRaw) ||

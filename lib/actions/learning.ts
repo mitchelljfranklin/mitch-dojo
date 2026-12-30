@@ -42,6 +42,7 @@ import {
   learningPageUpdateSchema,
   learningRulesInputSchema,
   learningStudentGrantInputSchema,
+  MAX_LEARNING_BODY_LENGTH,
   type LearningRuleInput,
 } from "@/lib/schemas/learning";
 
@@ -737,7 +738,10 @@ export async function cleanupLearningAssetsAction(
   }
 
   const currentBody = formData.get("bodyMarkdown");
-  if (typeof currentBody !== "string") {
+  if (
+    typeof currentBody !== "string" ||
+    currentBody.length > MAX_LEARNING_BODY_LENGTH
+  ) {
     return { error: translate("errors.invalid") };
   }
   const [unusedNow, unusedSaved] = await Promise.all([

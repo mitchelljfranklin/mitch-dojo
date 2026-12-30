@@ -732,7 +732,8 @@
       "missing": "Studente o documento mancante.",
       "whoRequired": "Inserisci chi ha firmato (studente o tutore).",
       "invalidDate": "Inserisci una data di firma valida.",
-      "recorded": "Firma registrata."
+      "recorded": "Firma registrata.",
+      "whoTooLong": "Mantieni il nome di chi firma entro 120 caratteri."
     },
     "enroll": {
       "button": "Iscriviti al piano",
@@ -777,7 +778,8 @@
       "submit": "Metti in pausa l'abbonamento",
       "cancel": "Cancellare",
       "success": "Iscrizione sospesa.",
-      "error": "Impossibile sospendere quell'iscrizione."
+      "error": "Impossibile sospendere quell'iscrizione.",
+      "reasonTooLong": "Mantieni il motivo della pausa entro 500 caratteri."
     },
     "attachments": {
       "title": "Allegati",
@@ -793,7 +795,8 @@
       "badType": "Tipo di file.{ext} non è consentito.",
       "mismatch": "Il contenuto del file non corrisponde alla sua estensione.",
       "added": "Allegato aggiunto.",
-      "missingStudent": "Studente non trovato."
+      "missingStudent": "Studente non trovato.",
+      "nameTooLong": "Mantieni il nome del file e il nome visualizzato entro 200 caratteri."
     },
     "households": {
       "metaTitle": "Nuclei familiari",
@@ -1563,7 +1566,9 @@
         "nameRequired": "Il nome della classificazione è obbligatorio.",
         "invalidDate": "Inserisci una data di classificazione valida.",
         "invalidTime": "Inserisci un'ora valida (HH:MM).",
-        "noEligible": "Nessuno studente è attualmente idoneo alla cintura successiva in questa disciplina."
+        "noEligible": "Nessuno studente è attualmente idoneo alla cintura successiva in questa disciplina.",
+        "nameTooLong": "Mantieni il nome dell'esame entro 120 caratteri.",
+        "notesTooLong": "Mantieni le note entro 4000 caratteri."
       },
       "created": "Valutazione creata.",
       "event": {
@@ -2853,10 +2858,11 @@
       "optional": "(opzionale)",
       "confirm": "Conferma la nuova password",
       "noLocal": "Questo account non ha una password locale, quindi non c'è nulla da modificare qui.",
-      "hint": "Almeno 12 caratteri.",
+      "hint": "Usa 12–200 caratteri.",
       "submit": "Aggiorna password",
       "updating": "Aggiornamento...",
-      "updated": "Password aggiornata."
+      "updated": "Password aggiornata.",
+      "invalid": "Usa una password di 12–200 caratteri."
     },
     "saving": "Risparmio...",
     "save": "Salva modifiche",
@@ -3063,7 +3069,8 @@
         "sampleSent": "E-mail di esempio inviata.",
         "invalidRecipient": "Inserisci un indirizzo email del destinatario valido.",
         "sampleFailed": "Invio non riuscito: controlla il registro della posta elettronica. Causa più comune: SMTP non configurato.",
-        "reset": "I modelli di posta elettronica vengono ripristinati ai valori predefiniti."
+        "reset": "I modelli di posta elettronica vengono ripristinati ai valori predefiniti.",
+        "tooLong": "Mantieni ogni oggetto entro 200 caratteri e ogni messaggio entro 20000 caratteri."
       },
       "recipientPlaceholder": "office@example.com",
       "pickerTitle": "Modelli di posta elettronica",
@@ -3461,7 +3468,9 @@
         "bodyRequired": "Il corpo del documento non può essere vuoto.",
         "added": "Documento aggiunto (versione 0): i membri possono firmarlo ora.",
         "saved": "Salvato come versione {version} — i membri devono firmare nuovamente la nuova versione.",
-        "notFound": "Quel documento non esiste più."
+        "notFound": "Quel documento non esiste più.",
+        "titleTooLong": "Mantieni il titolo del documento entro 200 caratteri.",
+        "bodyTooLong": "Mantieni il corpo del documento entro 20000 caratteri."
       },
       "lastUpdated": "Ultimo aggiornamento di {name} · {date}",
       "editDocument": "Modifica documento",
@@ -3978,7 +3987,8 @@
       "errors": {
         "requiresProvider": "Abilita almeno un provider SSO (con ID client e segreto) prima di disabilitare l'accesso locale.",
         "ssoSaved": "Impostazioni SSO salvate.",
-        "sessionsSaved": "Sicurezza di accesso salvata."
+        "sessionsSaved": "Sicurezza di accesso salvata.",
+        "invalid": "Controlla le impostazioni di accesso e riprova."
       }
     },
     "scheduling": {
@@ -4288,7 +4298,7 @@
         "enabled": "Utente attivato.",
         "roleChanged": "Ruolo aggiornato.",
         "deleted": "Utente eliminato.",
-        "passwordTooShort": "La password deve avere almeno 12 caratteri.",
+        "passwordTooShort": "La password deve contenere 12–200 caratteri.",
         "ssoNoPassword": "Gli account SSO non hanno una password locale da reimpostare.",
         "updateFailed": "Impossibile aggiornare l'utente. Riprova.",
         "passwordReset": "Password reimpostata.",
@@ -4939,7 +4949,7 @@
       "invalidLink": "Collegamento di reimpostazione non valido.",
       "invalidPassword": "Utilizzare una password che soddisfi i requisiti.",
       "expiredToken": "Questo collegamento di reimpostazione non è valido o è scaduto.",
-      "passwordHint": "Almeno 12 caratteri. Un mix di lettere, numeri e simboli lo rende più forte."
+      "passwordHint": "Usa 12–200 caratteri. Una combinazione di lettere, numeri e simboli lo rende più sicuro."
     },
     "setup": {
       "title": "Crea il tuo account amministratore",
@@ -4947,11 +4957,11 @@
       "fullName": "Nome e cognome",
       "email": "E-mail",
       "password": "Password",
-      "passwordHint": "Almeno 12 caratteri. Un mix di lettere, numeri e simboli lo rende più forte.",
+      "passwordHint": "Usa 12–200 caratteri. Una combinazione di lettere, numeri e simboli lo rende più sicuro.",
       "submit": "Crea amministratore e accedi",
       "submitting": "Creazione dell'account...",
       "alreadyDone": "La configurazione è già stata completata.",
-      "invalid": "Controlla il nome, l'e-mail e la password (almeno 12 caratteri).",
+      "invalid": "Controlla nome, email e password (12–200 caratteri).",
       "roleError": "Impossibile inizializzare il ruolo di amministratore. Per favore riprova.",
       "createdSignIn": "Conto creato. Per favore accedi."
     }
@@ -5408,14 +5418,14 @@
       "name": "Il tuo nome",
       "password": "Password",
       "confirmPassword": "Conferma password",
-      "passwordHint": "Almeno 12 caratteri.",
+      "passwordHint": "Usa 12–200 caratteri.",
       "accepting": "Iscrizione...",
       "accept": "Unisciti al portale membri",
       "link": "Aggiungi al mio account",
       "expired": "Questo link di invito non è valido o è scaduto.",
       "failed": "Impossibile accettare l'invito. Riprova.",
       "tooMany": "Troppi tentativi. Attendi un attimo e riprova.",
-      "invalidPassword": "Usa una password di almeno 12 caratteri."
+      "invalidPassword": "Usa una password di 12–200 caratteri."
     },
     "magic": {
       "title": "Link di accesso",
@@ -5441,11 +5451,11 @@
       "subtitle": "Scegli una nuova password per il tuo account.",
       "password": "Nuova password",
       "confirmPassword": "Conferma password",
-      "passwordHint": "Almeno 12 caratteri.",
+      "passwordHint": "Usa 12–200 caratteri.",
       "save": "Reimposta password",
       "saving": "Reimpostazione...",
       "tooMany": "Troppi tentativi. Attendi un attimo e riprova.",
-      "invalidPassword": "Usa una password di almeno 12 caratteri.",
+      "invalidPassword": "Usa una password di 12–200 caratteri.",
       "expired": "Questo link di reimpostazione non è valido o è scaduto.",
       "back": "Torna all'accesso"
     },
@@ -5463,11 +5473,11 @@
       "currentPassword": "Password attuale",
       "newPassword": "Nuova password",
       "confirmPassword": "Conferma password",
-      "passwordHint": "Almeno 12 caratteri.",
+      "passwordHint": "Usa 12–200 caratteri.",
       "savePassword": "Salva password",
       "saving": "Salvataggio...",
       "signedOut": "La tua sessione è scaduta. Accedi di nuovo.",
-      "invalidPassword": "Usa una password di almeno 12 caratteri.",
+      "invalidPassword": "Usa una password di 12–200 caratteri.",
       "wrongPassword": "La password attuale non è corretta.",
       "passwordSaved": "Password aggiornata.",
       "tooMany": "Troppi tentativi. Attendi un attimo e riprova.",

@@ -1,11 +1,19 @@
 import { z } from "zod";
 
-const optionalString = z
-  .string()
-  .trim()
-  .optional()
-  .default("")
-  .transform((value) => (value.length > 0 ? value : null));
+import {
+  EMAIL_MAX_LENGTH,
+  ID_MAX_LENGTH,
+  PHONE_MAX_LENGTH,
+} from "@/lib/schemas/limits";
+
+const optionalText = (max: number) =>
+  z
+    .string()
+    .trim()
+    .max(max)
+    .optional()
+    .default("")
+    .transform((value) => (value.length > 0 ? value : null));
 
 export const trainerSchema = z.object({
   name: z
@@ -14,16 +22,20 @@ export const trainerSchema = z.object({
     .min(1, "Trainer name is required")
     .max(80, "Trainer name must be 80 characters or fewer"),
   email: z
-    .union([z.literal(""), z.email("Enter a valid email address")])
+    .union([
+      z.literal(""),
+      z.email("Enter a valid email address").max(EMAIL_MAX_LENGTH),
+    ])
     .optional()
     .default("")
     .transform((value) => (value.length > 0 ? value : null)),
-  phone: optionalString,
-  bio: optionalString,
+  phone: optionalText(PHONE_MAX_LENGTH),
+  bio: optionalText(2000),
   isActive: z.boolean().default(true),
   userId: z
     .string()
     .trim()
+    .max(ID_MAX_LENGTH)
     .optional()
     .default("")
     .transform((value) => (value.length > 0 ? value : null)),

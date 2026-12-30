@@ -1,21 +1,30 @@
 import { z } from "zod";
 
+import {
+  EMAIL_MAX_LENGTH,
+  ID_MAX_LENGTH,
+  NAME_MAX_LENGTH,
+  PHONE_MAX_LENGTH,
+} from "@/lib/schemas/limits";
 import { isValidCountryCode } from "../countries";
 
 // Fields a member may edit for themselves from the portal. Identity fields
 // (name, date of birth, status, photo, notes, medical) are deliberately not
 // editable here — staff manage those.
 
-const optionalString = z
-  .string()
-  .trim()
-  .optional()
-  .default("")
-  .transform((value) => (value.length > 0 ? value : null));
+const optionalText = (max: number) =>
+  z
+    .string()
+    .trim()
+    .max(max)
+    .optional()
+    .default("")
+    .transform((value) => (value.length > 0 ? value : null));
 
 const optionalEmail = z
   .string()
   .trim()
+  .max(EMAIL_MAX_LENGTH, "Email address is too long")
   .optional()
   .default("")
   .refine((value) => value.length === 0 || z.email().safeParse(value).success, {
@@ -25,25 +34,26 @@ const optionalEmail = z
 
 export const portalContactSchema = z.object({
   email: optionalEmail,
-  phone: optionalString,
-  addressLine: optionalString,
-  city: optionalString,
-  state: optionalString,
-  postcode: optionalString,
+  phone: optionalText(PHONE_MAX_LENGTH),
+  addressLine: optionalText(200),
+  city: optionalText(100),
+  state: optionalText(100),
+  postcode: optionalText(20),
   country: z
     .string()
+    .max(100)
     .optional()
     .default("")
     .transform((value) => {
       const upper = value.trim().toUpperCase();
       return isValidCountryCode(upper) ? upper : null;
     }),
-  emergencyContactName: optionalString,
-  emergencyContactPhone: optionalString,
-  guardianName: optionalString,
+  emergencyContactName: optionalText(NAME_MAX_LENGTH),
+  emergencyContactPhone: optionalText(PHONE_MAX_LENGTH),
+  guardianName: optionalText(NAME_MAX_LENGTH),
   guardianEmail: optionalEmail,
-  guardianPhone: optionalString,
-  guardianRelationship: optionalString,
+  guardianPhone: optionalText(PHONE_MAX_LENGTH),
+  guardianRelationship: optionalText(NAME_MAX_LENGTH),
 });
 
 export type PortalContactInput = z.infer<typeof portalContactSchema>;
@@ -66,8 +76,8 @@ const activeVersionSchema = z.preprocess((value) => {
 }, z.coerce.number().int().min(0));
 
 export const portalAgreementSignSchema = z.object({
-  studentId: z.string().trim().min(1),
-  documentId: z.string().trim().min(1),
+  studentId: z.string().trim().min(1).max(ID_MAX_LENGTH),
+  documentId: z.string().trim().min(1).max(ID_MAX_LENGTH),
   signedByName: z.string().trim().min(1).max(60),
   // Reject a missing/empty version before coercion — z.coerce would otherwise
   // turn "" or null into version 0 and silently sign the wrong version.

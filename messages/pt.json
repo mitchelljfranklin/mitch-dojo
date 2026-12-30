@@ -732,7 +732,8 @@
       "missing": "Aluno ou documento faltando.",
       "whoRequired": "Informe quem assinou (aluno ou responsável).",
       "invalidDate": "Insira uma data de assinatura válida.",
-      "recorded": "Assinatura registrada."
+      "recorded": "Assinatura registrada.",
+      "whoTooLong": "Limite o nome de quem assinou a 120 caracteres ou menos."
     },
     "enroll": {
       "button": "Inscreva-se no plano",
@@ -777,7 +778,8 @@
       "submit": "Pausar assinatura",
       "cancel": "Cancelar",
       "success": "Matrícula pausada.",
-      "error": "Não foi possível pausar essa matrícula."
+      "error": "Não foi possível pausar essa matrícula.",
+      "reasonTooLong": "Limite o motivo da pausa a 500 caracteres ou menos."
     },
     "attachments": {
       "title": "Anexos",
@@ -793,7 +795,8 @@
       "badType": "Tipo de arquivo .{ext} não é permitido.",
       "mismatch": "O conteúdo do arquivo não corresponde à sua extensão.",
       "added": "Anexo adicionado.",
-      "missingStudent": "Estudante não encontrado."
+      "missingStudent": "Estudante não encontrado.",
+      "nameTooLong": "Limite o nome do arquivo e o nome de exibição a 200 caracteres ou menos."
     },
     "households": {
       "metaTitle": "Famílias",
@@ -1563,7 +1566,9 @@
         "nameRequired": "O nome da classificação é obrigatório.",
         "invalidDate": "Introduza uma data de classificação válida.",
         "invalidTime": "Insira um horário válido (HH:MM).",
-        "noEligible": "Nenhum aluno está atualmente elegível para a próxima faixa nesta disciplina."
+        "noEligible": "Nenhum aluno está atualmente elegível para a próxima faixa nesta disciplina.",
+        "nameTooLong": "Limite o nome da formatura a 120 caracteres ou menos.",
+        "notesTooLong": "Limite as notas a 4000 caracteres ou menos."
       },
       "created": "Classificação criada.",
       "event": {
@@ -2853,10 +2858,11 @@
       "optional": "(opcional)",
       "confirm": "Confirme a nova senha",
       "noLocal": "Esta conta não possui senha local, portanto não há nada a alterar aqui.",
-      "hint": "Pelo menos 12 caracteres.",
+      "hint": "Use de 12 a 200 caracteres.",
       "submit": "Atualizar senha",
       "updating": "Atualizando...",
-      "updated": "Senha atualizada."
+      "updated": "Senha atualizada.",
+      "invalid": "Use uma senha de 12 a 200 caracteres."
     },
     "saving": "Salvando...",
     "save": "Salvar alterações",
@@ -3063,7 +3069,8 @@
         "sampleSent": "Exemplo de e-mail enviado.",
         "invalidRecipient": "Insira um endereço de e-mail de destinatário válido.",
         "sampleFailed": "Falha no envio — verifique o registro de e-mail. Causa mais comum: SMTP não configurado.",
-        "reset": "Os modelos de e-mail foram redefinidos para os padrões."
+        "reset": "Os modelos de e-mail foram redefinidos para os padrões.",
+        "tooLong": "Limite cada assunto a 200 caracteres e cada mensagem a 20000 caracteres ou menos."
       },
       "recipientPlaceholder": "office@example.com",
       "pickerTitle": "Modelos de e-mail",
@@ -3461,7 +3468,9 @@
         "bodyRequired": "O corpo do documento não pode estar vazio.",
         "added": "Documento adicionado (versão 0) — os membros podem assiná-lo agora.",
         "saved": "Salvo como versão {version} — os membros devem assinar novamente a nova versão.",
-        "notFound": "Esse documento não existe mais."
+        "notFound": "Esse documento não existe mais.",
+        "titleTooLong": "Limite o título do documento a 200 caracteres ou menos.",
+        "bodyTooLong": "Limite o corpo do documento a 20000 caracteres ou menos."
       },
       "lastUpdated": "Última atualização por {name} · {date}",
       "editDocument": "Editar documento",
@@ -3978,7 +3987,8 @@
       "errors": {
         "requiresProvider": "Habilite pelo menos um provedor de SSO (com ID do cliente e segredo) antes de desabilitar a entrada local.",
         "ssoSaved": "Configurações de SSO salvas.",
-        "sessionsSaved": "Segurança de login salva."
+        "sessionsSaved": "Segurança de login salva.",
+        "invalid": "Verifique as configurações de login e tente novamente."
       }
     },
     "scheduling": {
@@ -4288,7 +4298,7 @@
         "enabled": "Usuário ativado.",
         "roleChanged": "Função atualizada.",
         "deleted": "Usuário excluído.",
-        "passwordTooShort": "A senha deve ter pelo menos 12 caracteres.",
+        "passwordTooShort": "A senha deve ter de 12 a 200 caracteres.",
         "ssoNoPassword": "Contas SSO não têm senha local para redefinir.",
         "updateFailed": "Não foi possível atualizar o usuário. Tente novamente.",
         "passwordReset": "Senha redefinida.",
@@ -4939,7 +4949,7 @@
       "invalidLink": "Link de redefinição inválido.",
       "invalidPassword": "Use uma senha que atenda aos requisitos.",
       "expiredToken": "Este link de redefinição é inválido ou expirou.",
-      "passwordHint": "Pelo menos 12 caracteres. Uma mistura de letras, números e símbolos torna-o mais forte."
+      "passwordHint": "Use de 12 a 200 caracteres. Uma mistura de letras, números e símbolos a deixa mais forte."
     },
     "setup": {
       "title": "Crie sua conta de administrador",
@@ -4947,11 +4957,11 @@
       "fullName": "Nome completo",
       "email": "E-mail",
       "password": "Senha",
-      "passwordHint": "Pelo menos 12 caracteres. Uma mistura de letras, números e símbolos torna-o mais forte.",
+      "passwordHint": "Use de 12 a 200 caracteres. Uma mistura de letras, números e símbolos a deixa mais forte.",
       "submit": "Crie administrador e faça login",
       "submitting": "Criando conta…",
       "alreadyDone": "A configuração já foi concluída.",
-      "invalid": "Verifique o nome, e-mail e senha (pelo menos 12 caracteres).",
+      "invalid": "Verifique o nome, o e-mail e a senha (12 a 200 caracteres).",
       "roleError": "Não foi possível inicializar a função Admin. Por favor, tente novamente.",
       "createdSignIn": "Conta criada. Faça login."
     }
@@ -5408,14 +5418,14 @@
       "name": "Seu nome",
       "password": "Senha",
       "confirmPassword": "Confirmar senha",
-      "passwordHint": "Pelo menos 12 caracteres.",
+      "passwordHint": "Use de 12 a 200 caracteres.",
       "accepting": "Entrando...",
       "accept": "Junte-se ao portal de membros",
       "link": "Adicionar à minha conta",
       "expired": "Este link de convite é inválido ou expirou.",
       "failed": "Não foi possível aceitar o convite. Tente novamente.",
       "tooMany": "Muitas tentativas. Aguarde um momento e tente novamente.",
-      "invalidPassword": "Use uma senha com pelo menos 12 caracteres."
+      "invalidPassword": "Use uma senha de 12 a 200 caracteres."
     },
     "magic": {
       "title": "Link de acesso",
@@ -5441,11 +5451,11 @@
       "subtitle": "Escolha uma nova senha para sua conta.",
       "password": "Nova senha",
       "confirmPassword": "Confirmar senha",
-      "passwordHint": "Pelo menos 12 caracteres.",
+      "passwordHint": "Use de 12 a 200 caracteres.",
       "save": "Redefinir senha",
       "saving": "Redefinindo...",
       "tooMany": "Muitas tentativas. Aguarde um momento e tente novamente.",
-      "invalidPassword": "Use uma senha com pelo menos 12 caracteres.",
+      "invalidPassword": "Use uma senha de 12 a 200 caracteres.",
       "expired": "Este link de redefinição é inválido ou expirou.",
       "back": "Voltar para o acesso"
     },
@@ -5463,11 +5473,11 @@
       "currentPassword": "Senha atual",
       "newPassword": "Nova senha",
       "confirmPassword": "Confirmar senha",
-      "passwordHint": "Pelo menos 12 caracteres.",
+      "passwordHint": "Use de 12 a 200 caracteres.",
       "savePassword": "Salvar senha",
       "saving": "Salvando...",
       "signedOut": "Sua sessão expirou. Entre novamente.",
-      "invalidPassword": "Use uma senha com pelo menos 12 caracteres.",
+      "invalidPassword": "Use uma senha de 12 a 200 caracteres.",
       "wrongPassword": "A senha atual está incorreta.",
       "passwordSaved": "Senha atualizada.",
       "tooMany": "Muitas tentativas. Aguarde um momento e tente novamente.",

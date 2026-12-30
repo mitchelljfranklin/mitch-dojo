@@ -11,6 +11,7 @@ import { Link } from "@/components/ui/link";
 import { Input } from "@/components/ui/input";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { FormField } from "@/components/ui/form-field";
+import { PASSWORD_MAX_LENGTH } from "@/lib/schemas/limits";
 import {
   type ResetPasswordState,
   resetPasswordAction,
@@ -39,6 +40,7 @@ export function ResetPasswordForm({ token }: { token: string }) {
           type="password"
           autoComplete="new-password"
           minLength={12}
+          maxLength={PASSWORD_MAX_LENGTH}
           required
         />
       </FormField>
@@ -49,6 +51,7 @@ export function ResetPasswordForm({ token }: { token: string }) {
           type="password"
           autoComplete="new-password"
           minLength={12}
+          maxLength={PASSWORD_MAX_LENGTH}
           required
         />
       </FormField>

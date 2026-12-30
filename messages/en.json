@@ -732,7 +732,8 @@
       "missing": "Missing student or document.",
       "whoRequired": "Enter who signed (student or guardian).",
       "invalidDate": "Enter a valid signing date.",
-      "recorded": "Signature recorded."
+      "recorded": "Signature recorded.",
+      "whoTooLong": "Keep the signer name to 120 characters or fewer."
     },
     "enroll": {
       "button": "Enroll in plan",
@@ -777,7 +778,8 @@
       "submit": "Pause membership",
       "cancel": "Cancel",
       "success": "Membership paused.",
-      "error": "Could not pause that membership."
+      "error": "Could not pause that membership.",
+      "reasonTooLong": "Keep the pause reason to 500 characters or fewer."
     },
     "attachments": {
       "title": "Attachments",
@@ -793,7 +795,8 @@
       "badType": "File type .{ext} is not allowed.",
       "mismatch": "File content does not match its extension.",
       "added": "Attachment added.",
-      "missingStudent": "Student not found."
+      "missingStudent": "Student not found.",
+      "nameTooLong": "Keep the file name and display name to 200 characters or fewer."
     },
     "households": {
       "metaTitle": "Households",
@@ -1563,7 +1566,9 @@
         "nameRequired": "Grading name is required.",
         "invalidDate": "Enter a valid grading date.",
         "invalidTime": "Enter a valid time (HH:MM).",
-        "noEligible": "No students are currently eligible for the next belt in this discipline."
+        "noEligible": "No students are currently eligible for the next belt in this discipline.",
+        "nameTooLong": "Keep the grading name to 120 characters or fewer.",
+        "notesTooLong": "Keep the notes to 4000 characters or fewer."
       },
       "created": "Grading created.",
       "event": {
@@ -2853,10 +2858,11 @@
       "optional": "(optional)",
       "confirm": "Confirm new password",
       "noLocal": "This account has no local password, so there is nothing to change here.",
-      "hint": "At least 12 characters.",
+      "hint": "Use 12–200 characters.",
       "submit": "Update password",
       "updating": "Updating...",
-      "updated": "Password updated."
+      "updated": "Password updated.",
+      "invalid": "Use a password of 12–200 characters."
     },
     "saving": "Saving...",
     "save": "Save changes",
@@ -3063,7 +3069,8 @@
         "sampleSent": "Sample email sent.",
         "invalidRecipient": "Enter a valid recipient email address.",
         "sampleFailed": "Send failed — check the email log. Most common cause: SMTP not configured.",
-        "reset": "Email templates reset to defaults."
+        "reset": "Email templates reset to defaults.",
+        "tooLong": "Keep each subject to 200 characters and each message to 20000 characters or fewer."
       },
       "recipientPlaceholder": "office@example.com",
       "pickerTitle": "Email templates",
@@ -3461,7 +3468,9 @@
         "bodyRequired": "The document body cannot be empty.",
         "notFound": "That document no longer exists.",
         "added": "Document added (version 0) — members can sign it now.",
-        "saved": "Saved as version {version} — members must re-sign the new version."
+        "saved": "Saved as version {version} — members must re-sign the new version.",
+        "titleTooLong": "Keep the document title to 200 characters or fewer.",
+        "bodyTooLong": "Keep the document body to 20000 characters or fewer."
       },
       "lastUpdated": "Last updated by {name} · {date}",
       "editDocument": "Edit document",
@@ -3978,7 +3987,8 @@
       "errors": {
         "requiresProvider": "Enable at least one SSO provider (with client ID and secret) before disabling local sign-in.",
         "ssoSaved": "SSO settings saved.",
-        "sessionsSaved": "Sign-in security saved."
+        "sessionsSaved": "Sign-in security saved.",
+        "invalid": "Check the sign-in settings and try again."
       }
     },
     "scheduling": {
@@ -4288,7 +4298,7 @@
         "enabled": "User enabled.",
         "roleChanged": "Role updated.",
         "deleted": "User deleted.",
-        "passwordTooShort": "Password must be at least 12 characters.",
+        "passwordTooShort": "Password must be 12–200 characters.",
         "ssoNoPassword": "SSO accounts have no local password to reset.",
         "updateFailed": "Could not update the user. Please try again.",
         "passwordReset": "Password reset.",
@@ -4939,7 +4949,7 @@
       "invalidLink": "Invalid reset link.",
       "invalidPassword": "Use a password that meets the requirements.",
       "expiredToken": "This reset link is invalid or has expired.",
-      "passwordHint": "At least 12 characters. A mix of letters, numbers and symbols makes it stronger."
+      "passwordHint": "Use 12–200 characters. A mix of letters, numbers and symbols makes it stronger."
     },
     "setup": {
       "title": "Create your admin account",
@@ -4947,11 +4957,11 @@
       "fullName": "Full name",
       "email": "Email",
       "password": "Password",
-      "passwordHint": "At least 12 characters. A mix of letters, numbers and symbols makes it stronger.",
+      "passwordHint": "Use 12–200 characters. A mix of letters, numbers and symbols makes it stronger.",
       "submit": "Create admin & sign in",
       "submitting": "Creating account…",
       "alreadyDone": "Setup has already been completed.",
-      "invalid": "Check the name, email, and password (at least 12 characters).",
+      "invalid": "Check the name, email, and password (12–200 characters).",
       "roleError": "Could not initialize the Admin role. Please try again.",
       "createdSignIn": "Account created. Please sign in."
     }
@@ -5408,14 +5418,14 @@
       "name": "Your name",
       "password": "Password",
       "confirmPassword": "Confirm password",
-      "passwordHint": "At least 12 characters.",
+      "passwordHint": "Use 12–200 characters.",
       "accepting": "Joining...",
       "accept": "Join member portal",
       "link": "Add to my account",
       "expired": "This invite link is invalid or has expired.",
       "failed": "Could not accept the invite. Please try again.",
       "tooMany": "Too many attempts. Please wait a moment and try again.",
-      "invalidPassword": "Use a password with at least 12 characters."
+      "invalidPassword": "Use a password of 12–200 characters."
     },
     "magic": {
       "title": "Sign-in link",
@@ -5441,11 +5451,11 @@
       "subtitle": "Choose a new password for your account.",
       "password": "New password",
       "confirmPassword": "Confirm password",
-      "passwordHint": "At least 12 characters.",
+      "passwordHint": "Use 12–200 characters.",
       "save": "Reset password",
       "saving": "Resetting...",
       "tooMany": "Too many attempts. Please wait a moment and try again.",
-      "invalidPassword": "Use a password with at least 12 characters.",
+      "invalidPassword": "Use a password of 12–200 characters.",
       "expired": "This reset link is invalid or has expired.",
       "back": "Back to sign in"
     },
@@ -5463,11 +5473,11 @@
       "currentPassword": "Current password",
       "newPassword": "New password",
       "confirmPassword": "Confirm password",
-      "passwordHint": "At least 12 characters.",
+      "passwordHint": "Use 12–200 characters.",
       "savePassword": "Save password",
       "saving": "Saving...",
       "signedOut": "Your session has expired. Sign in again.",
-      "invalidPassword": "Use a password with at least 12 characters.",
+      "invalidPassword": "Use a password of 12–200 characters.",
       "wrongPassword": "The current password is incorrect.",
       "passwordSaved": "Password updated.",
       "tooMany": "Too many attempts. Please wait a moment and try again.",

@@ -163,7 +163,7 @@ export async function changePasswordAction(
     confirmNewPassword: formData.get("confirmNewPassword"),
   });
   if (!parsed.success) {
-    return { ok: false, message: translate("invalid") };
+    return { ok: false, message: translate("password.invalid") };
   }
 
   if (

@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { ID_MAX_LENGTH, NOTES_MAX_LENGTH } from "@/lib/schemas/limits";
 import { isValidIsoDateString } from "@/lib/utils";
 
 export const INCIDENT_SEVERITIES = ["MINOR", "MODERATE", "SERIOUS"] as const;
@@ -67,16 +68,19 @@ export function incidentTimeInputValue(date: Date): string {
 // Select cannot use an empty string value).
 export const INCIDENT_NONE = "none";
 
-const optionalString = z
-  .string()
-  .trim()
-  .optional()
-  .default("")
-  .transform((value) => (value.length > 0 ? value : null));
+const optionalText = (max: number) =>
+  z
+    .string()
+    .trim()
+    .max(max)
+    .optional()
+    .default("")
+    .transform((value) => (value.length > 0 ? value : null));
 
 const optionalId = z
   .string()
   .trim()
+  .max(ID_MAX_LENGTH)
   .optional()
   .default("")
   .transform((value) => (value.length > 0 ? value : null));
@@ -113,10 +117,10 @@ export const incidentFormSchema = z.object({
     .trim()
     .min(1, "Describe what happened")
     .max(4000, "Keep the description to 4000 characters or fewer"),
-  injuryDescription: optionalString,
-  treatmentGiven: optionalString,
+  injuryDescription: optionalText(NOTES_MAX_LENGTH),
+  treatmentGiven: optionalText(NOTES_MAX_LENGTH),
   medicalAttentionRequired: z.boolean().default(false),
-  actionsTaken: optionalString,
+  actionsTaken: optionalText(NOTES_MAX_LENGTH),
 });
 
 export type IncidentFormInput = z.infer<typeof incidentFormSchema>;

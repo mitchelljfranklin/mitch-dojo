@@ -25,6 +25,7 @@ import {
   gradingTimeSchema,
   retryGradingInviteSchema,
 } from "@/lib/schemas/belt";
+import { NAME_MAX_LENGTH, NOTES_MAX_LENGTH } from "@/lib/schemas/limits";
 import { getField, isValidIsoDateString } from "@/lib/utils";
 import { PROMOTION_TARGET_NOT_HIGHER_MESSAGE } from "@/lib/belts-errors";
 
@@ -47,6 +48,12 @@ export async function createGradingEventAction(
 
   if (name.length === 0) {
     return { error: translate("errors.nameRequired") };
+  }
+  if (name.length > NAME_MAX_LENGTH) {
+    return { error: translate("errors.nameTooLong") };
+  }
+  if (notes.length > NOTES_MAX_LENGTH) {
+    return { error: translate("errors.notesTooLong") };
   }
   if (!isValidIsoDateString(date)) {
     return { error: translate("errors.invalidDate") };

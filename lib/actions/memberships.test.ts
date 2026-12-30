@@ -13,6 +13,7 @@ vi.mock("@/lib/auth", () => ({
 }));
 
 const {
+  pauseEnrollmentAction,
   recordBulkPaymentsAction,
   recordPaymentAction,
   sendInvoiceReminderBulkAction,
@@ -114,6 +115,18 @@ describe("recordPaymentAction validation", () => {
         }),
       ),
     ).toEqual({ error: "Enter a reference for bank transfers." });
+  });
+});
+
+describe("pauseEnrollmentAction validation", () => {
+  it("rejects an over-long pause reason before touching the database", async () => {
+    const result = await pauseEnrollmentAction(
+      undefined,
+      form({ enrollmentId: "enr_1", pauseReason: "x".repeat(501) }),
+    );
+    expect(result).toEqual({
+      error: "Keep the pause reason to 500 characters or fewer.",
+    });
   });
 });
 

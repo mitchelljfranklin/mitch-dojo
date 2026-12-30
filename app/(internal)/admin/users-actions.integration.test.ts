@@ -197,7 +197,16 @@ describe.skipIf(!hasTestDatabase)("user actions return usable state", () => {
       ),
     ).toEqual({
       ok: false,
-      message: "Password must be at least 12 characters.",
+      message: "Password must be 12–200 characters.",
+    });
+    expect(
+      await resetPasswordAction(
+        undefined,
+        form({ userId: actorId, password: "x".repeat(201) }),
+      ),
+    ).toEqual({
+      ok: false,
+      message: "Password must be 12–200 characters.",
     });
     expect(
       await resetPasswordAction(

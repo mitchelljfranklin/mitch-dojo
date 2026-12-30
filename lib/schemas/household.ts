@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { EMAIL_MAX_LENGTH } from "@/lib/schemas/limits";
+
 export const HOUSEHOLD_PORTAL_STATES = [
   "all",
   "linked",
@@ -30,6 +32,7 @@ export const householdSchema = z.object({
   contactEmail: z
     .string()
     .trim()
+    .max(EMAIL_MAX_LENGTH, "Email address is too long")
     .optional()
     .default("")
     .refine(

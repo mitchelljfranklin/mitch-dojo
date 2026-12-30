@@ -45,11 +45,20 @@ import {
 } from "@/lib/settings";
 import { parseExtensionList } from "@/lib/settings/file-settings";
 import {
+  DESCRIPTION_MAX_LENGTH,
+  EMAIL_MAX_LENGTH,
+  TITLE_MAX_LENGTH,
+} from "@/lib/schemas/limits";
+import {
   appearanceSettingsSchema,
+  EMAIL_TEMPLATE_BODY_MAX_LENGTH,
+  EMAIL_TEMPLATE_SUBJECT_MAX_LENGTH,
   emailTemplateSchema,
   fileSettingsSchema,
   organizationSettingsSchema,
   storageSettingsSchema,
+  ssoSettingsSchema,
+  SSO_CLIENT_SECRET_MAX_LENGTH,
   membershipsSettingsSchema,
   communicationsSettingsSchema,
   type EmailTemplateSettings,
@@ -654,6 +663,17 @@ export async function saveEmailTemplatesAction(
       message: translate("empty"),
     };
   }
+  const tooLong = Object.entries(templates).find(([key, value]) =>
+    key.endsWith("Subject")
+      ? (value ?? "").length > EMAIL_TEMPLATE_SUBJECT_MAX_LENGTH
+      : (value ?? "").length > EMAIL_TEMPLATE_BODY_MAX_LENGTH,
+  );
+  if (tooLong) {
+    return {
+      ok: false,
+      message: translate("tooLong"),
+    };
+  }
 
   await updateEmailTemplateFields(templates);
 
@@ -706,7 +726,10 @@ export async function sendCommunicationSampleAction(
   const translate = await getTranslations("Admin.templates.errors");
 
   const recipientRaw = String(formData.get("recipient") ?? "").trim();
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(recipientRaw)) {
+  if (
+    recipientRaw.length > EMAIL_MAX_LENGTH ||
+    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(recipientRaw)
+  ) {
     return { ok: false, message: translate("invalidRecipient") };
   }
 
@@ -759,8 +782,14 @@ export async function saveAgreementDocumentAction(
   if (!title) {
     return { ok: false, message: translate("titleRequired") };
   }
+  if (title.length > TITLE_MAX_LENGTH) {
+    return { ok: false, message: translate("titleTooLong") };
+  }
   if (bodyMarkdown.trim().length === 0) {
     return { ok: false, message: translate("bodyRequired") };
+  }
+  if (bodyMarkdown.length > DESCRIPTION_MAX_LENGTH) {
+    return { ok: false, message: translate("bodyTooLong") };
   }
 
   const user = await getCurrentUser();
@@ -1017,6 +1046,16 @@ export async function saveSsoSettings(
     disableLocalAuth: formData.get("disableLocalAuth") === "on",
   };
 
+  const parsedSso = ssoSettingsSchema.safeParse(update);
+  const secretsTooLong = [
+    update.entraIdClientSecret,
+    update.googleClientSecret,
+    update.oidcClientSecret,
+  ].some((secret) => secret.length > SSO_CLIENT_SECRET_MAX_LENGTH);
+  if (!parsedSso.success || secretsTooLong) {
+    return { ok: false, message: translate("invalid") };
+  }
+
   // Anti-lock-out guard: refusing to save SSO-only mode with zero fully
   // configured providers (the login page would ignore the flag, but the
   // setting should never silently diverge from reality).
@@ -1042,7 +1081,12 @@ export async function saveSsoSettings(
     };
   }
 
-  await updateSsoSettings(update);
+  await updateSsoSettings({
+    ...parsedSso.data,
+    entraIdClientSecret: update.entraIdClientSecret,
+    googleClientSecret: update.googleClientSecret,
+    oidcClientSecret: update.oidcClientSecret,
+  });
   const user = await getCurrentUser();
   if (user) {
     await logAudit(user.id, AUDIT_ACTIONS.UPDATE_SETTINGS, "Setting", "sso");

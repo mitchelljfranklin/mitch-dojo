@@ -32,6 +32,8 @@ import { rateLimit } from "@/lib/rate-limit";
 import { getMembershipsSettings } from "@/lib/settings";
 import { prisma } from "@/lib/prisma";
 import { getField, isValidIsoDateString } from "@/lib/utils";
+
+const PAUSE_REASON_MAX_LENGTH = 500;
 import { parseCsvWithHeaders } from "@/lib/csv-parser";
 import { findStudentForImport } from "@/lib/db/students";
 import {
@@ -364,6 +366,9 @@ export async function pauseEnrollmentAction(
 
   if (!enrollmentId) {
     return { error: translate("error") };
+  }
+  if (reason.length > PAUSE_REASON_MAX_LENGTH) {
+    return { error: translate("reasonTooLong") };
   }
   if (resumeAtRaw && !isValidIsoDateString(resumeAtRaw)) {
     return { error: translate("error") };

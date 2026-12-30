@@ -631,6 +631,21 @@ describe("learning content disabled guards", () => {
   });
 });
 
+describe("cleanupLearningAssetsAction validation", () => {
+  it("rejects an over-long body payload before scanning assets", async () => {
+    mocks.prisma.learningPage.findUnique.mockResolvedValueOnce({
+      title: "Page",
+      status: "DRAFT",
+      bodyMarkdown: "",
+    });
+    const result = await cleanupLearningAssetsAction(
+      undefined,
+      form({ pageId: "page-1", bodyMarkdown: "x".repeat(200_001) }),
+    );
+    expect(result).toEqual({ error: "errors.invalid" });
+  });
+});
+
 describe("deleteLearningPageAction", () => {
   it("records the page title snapshot for audit after deletion", async () => {
     mocks.prisma.learningPage.findUnique.mockResolvedValueOnce({

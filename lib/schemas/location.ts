@@ -1,11 +1,15 @@
 import { z } from "zod";
 
-const optionalString = z
-  .string()
-  .trim()
-  .optional()
-  .default("")
-  .transform((value) => (value.length > 0 ? value : null));
+import { EMAIL_MAX_LENGTH, PHONE_MAX_LENGTH } from "@/lib/schemas/limits";
+
+const optionalText = (max: number) =>
+  z
+    .string()
+    .trim()
+    .max(max)
+    .optional()
+    .default("")
+    .transform((value) => (value.length > 0 ? value : null));
 
 export const locationSchema = z.object({
   name: z
@@ -13,10 +17,13 @@ export const locationSchema = z.object({
     .trim()
     .min(1, "Location name is required")
     .max(80, "Location name must be 80 characters or fewer"),
-  address: optionalString,
-  phone: optionalString,
+  address: optionalText(200),
+  phone: optionalText(PHONE_MAX_LENGTH),
   email: z
-    .union([z.literal(""), z.email("Enter a valid email address")])
+    .union([
+      z.literal(""),
+      z.email("Enter a valid email address").max(EMAIL_MAX_LENGTH),
+    ])
     .optional()
     .default("")
     .transform((value) => (value.length > 0 ? value : null)),

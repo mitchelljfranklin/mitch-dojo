@@ -27,7 +27,17 @@ import {
   membershipsSettingsSchema,
   communicationsSettingsSchema,
   ssoSettingsSchema,
+  SSO_CLIENT_SECRET_MAX_LENGTH,
 } from "./schema";
+import {
+  sanitizeAppearanceSettingsRecord,
+  sanitizeCommunicationsSettingsRecord,
+  sanitizeEmailSettingsRecord,
+  sanitizeEmailTemplateRecord,
+  sanitizeOrganizationSettingsRecord,
+  sanitizeSsoSettingsRecord,
+  sanitizeStorageSettingsRecord,
+} from "./read-compat";
 
 function makeKey(category: string, field: string): string {
   return `${category}.${field}`;
@@ -86,7 +96,9 @@ async function persistCategory(
 export const getOrganizationSettings = cache(
   async (): Promise<OrganizationSettings> => {
     const record = await readCategoryRecord("organization");
-    return organizationSettingsSchema.parse(record);
+    return organizationSettingsSchema.parse(
+      sanitizeOrganizationSettingsRecord(record),
+    );
   },
 );
 
@@ -125,12 +137,14 @@ export async function getEmailSettings(): Promise<EmailSettingsView> {
   const smtpOAuth2RefreshTokenConfigured =
     typeof record.smtpOAuth2RefreshToken === "string" &&
     record.smtpOAuth2RefreshToken.length > 0;
-  const parsed = emailSettingsSchema.parse({
-    ...record,
-    smtpPassword: "",
-    smtpOAuth2ClientSecret: "",
-    smtpOAuth2RefreshToken: "",
-  });
+  const parsed = emailSettingsSchema.parse(
+    sanitizeEmailSettingsRecord({
+      ...record,
+      smtpPassword: "",
+      smtpOAuth2ClientSecret: "",
+      smtpOAuth2RefreshToken: "",
+    }),
+  );
 
   return {
     smtpHost: parsed.smtpHost,
@@ -158,15 +172,18 @@ export async function updateEmailSettings(
   // Parse with secrets blanked so merged secret values are empty when the
   // caller omits them — otherwise the stored (already-encrypted) blob would
   // be re-encrypted on every partial save.
-  const merged = emailSettingsSchema.parse({
-    ...record,
-    smtpPassword: "",
-    smtpOAuth2ClientSecret: "",
-    smtpOAuth2RefreshToken: "",
-  });
+  const merged = emailSettingsSchema.parse(
+    sanitizeEmailSettingsRecord({
+      ...record,
+      smtpPassword: "",
+      smtpOAuth2ClientSecret: "",
+      smtpOAuth2RefreshToken: "",
+    }),
+  );
+  const next = emailSettingsSchema.parse({ ...merged, ...input });
   await persistCategory(
     "email",
-    { ...merged, ...input } as unknown as Record<string, unknown>,
+    next as unknown as Record<string, unknown>,
     EMAIL_SECRET_FIELDS,
   );
 }
@@ -281,7 +298,7 @@ const EMAIL_TEMPLATE_CATEGORY = "email.template";
 
 export async function getEmailTemplateSettings(): Promise<EmailTemplateSettings> {
   const record = await readCategoryRecord(EMAIL_TEMPLATE_CATEGORY);
-  return emailTemplateSchema.parse(record);
+  return emailTemplateSchema.parse(sanitizeEmailTemplateRecord(record));
 }
 
 export async function updateEmailTemplateFields(
@@ -297,7 +314,9 @@ export async function updateEmailTemplateFields(
 export const getAppearanceSettings = cache(
   async (): Promise<AppearanceSettings> => {
     const record = await readCategoryRecord("appearance");
-    return appearanceSettingsSchema.parse(record);
+    return appearanceSettingsSchema.parse(
+      sanitizeAppearanceSettingsRecord(record),
+    );
   },
 );
 
@@ -316,18 +335,36 @@ const STORAGE_SECRET_FIELDS: ReadonlySet<string> = new Set([
   "azureConnectionString",
 ]);
 
+function parseStorageSettingsRecord(
+  record: Record<string, unknown>,
+): StorageSettings {
+  return storageSettingsSchema.parse(
+    sanitizeStorageSettingsRecord({
+      ...record,
+      s3SecretAccessKey: "",
+      azureConnectionString: "",
+    }),
+  );
+}
+
 export const getStorageSettings = cache(async (): Promise<StorageSettings> => {
   const record = await readCategoryRecord("storage");
-  const parsed = storageSettingsSchema.parse(record);
+  const parsed = parseStorageSettingsRecord(record);
 
-  if (parsed.s3SecretAccessKey) {
+  if (
+    typeof record.s3SecretAccessKey === "string" &&
+    record.s3SecretAccessKey
+  ) {
     parsed.s3SecretAccessKey =
-      safeDecryptSecret(parsed.s3SecretAccessKey, "s3SecretAccessKey") ?? "";
+      safeDecryptSecret(record.s3SecretAccessKey, "s3SecretAccessKey") ?? "";
   }
-  if (parsed.azureConnectionString) {
+  if (
+    typeof record.azureConnectionString === "string" &&
+    record.azureConnectionString
+  ) {
     parsed.azureConnectionString =
       safeDecryptSecret(
-        parsed.azureConnectionString,
+        record.azureConnectionString,
         "azureConnectionString",
       ) ?? "";
   }
@@ -348,7 +385,7 @@ export type StorageSettingsView = Omit<
 // The full secrets are re-read inside lib/storage when connections are made.
 export async function getStorageSettingsView(): Promise<StorageSettingsView> {
   const record = await readCategoryRecord("storage");
-  const parsed = storageSettingsSchema.parse(record);
+  const parsed = parseStorageSettingsRecord(record);
   const resolveSecretPresence = (
     field: string,
   ): { stored: string; configured: boolean } => {
@@ -376,9 +413,10 @@ export async function getStorageSettingsView(): Promise<StorageSettingsView> {
 export async function updateStorageSettings(
   input: StorageSettings,
 ): Promise<void> {
+  const parsed = storageSettingsSchema.parse(input);
   await persistCategory(
     "storage",
-    input as unknown as Record<string, unknown>,
+    parsed as unknown as Record<string, unknown>,
     STORAGE_SECRET_FIELDS,
   );
 }
@@ -418,17 +456,22 @@ export async function updateMembershipsSettings(
 // windows each run so changes take effect without a restart.
 export async function getCommunicationsSettings(): Promise<CommunicationsSettings> {
   const record = await readCategoryRecord("communications");
-  return communicationsSettingsSchema.parse(record);
+  return communicationsSettingsSchema.parse(
+    sanitizeCommunicationsSettingsRecord(record),
+  );
 }
 
 export async function updateCommunicationsSettings(
   input: Partial<CommunicationsSettings>,
 ): Promise<void> {
   const record = await readCategoryRecord("communications");
-  const merged = communicationsSettingsSchema.parse(record);
+  const merged = communicationsSettingsSchema.parse(
+    sanitizeCommunicationsSettingsRecord(record),
+  );
+  const next = communicationsSettingsSchema.parse({ ...merged, ...input });
   await persistCategory(
     "communications",
-    { ...merged, ...input } as unknown as Record<string, unknown>,
+    next as unknown as Record<string, unknown>,
     NO_SECRETS,
   );
 }
@@ -495,7 +538,7 @@ export type SsoSettingsWithSecrets = {
 // requests do not query/decrypt the same secrets twice.
 export async function getSsoSettingsWithSecrets(): Promise<SsoSettingsWithSecrets> {
   const record = await readCategoryRecord("sso");
-  const parsed = ssoSettingsSchema.parse(record);
+  const parsed = ssoSettingsSchema.parse(sanitizeSsoSettingsRecord(record));
   const decryptField = (field: string): string | null => {
     const raw = record[field];
     if (typeof raw !== "string" || raw.length === 0) {
@@ -537,11 +580,35 @@ export async function updateSsoSettings(
     oidcClientSecret?: string;
   },
 ): Promise<void> {
+  const {
+    entraIdClientSecret,
+    googleClientSecret,
+    oidcClientSecret,
+    ...settingsInput
+  } = input;
+  for (const secret of [
+    entraIdClientSecret,
+    googleClientSecret,
+    oidcClientSecret,
+  ]) {
+    if (
+      typeof secret === "string" &&
+      secret.length > SSO_CLIENT_SECRET_MAX_LENGTH
+    ) {
+      throw new Error("SSO client secret is too long.");
+    }
+  }
   const record = await readCategoryRecord("sso");
-  const merged = ssoSettingsSchema.parse(record);
+  const merged = ssoSettingsSchema.parse(sanitizeSsoSettingsRecord(record));
+  const next = ssoSettingsSchema.parse({ ...merged, ...settingsInput });
   await persistCategory(
     "sso",
-    { ...merged, ...input } as unknown as Record<string, unknown>,
+    {
+      ...next,
+      ...(entraIdClientSecret !== undefined ? { entraIdClientSecret } : {}),
+      ...(googleClientSecret !== undefined ? { googleClientSecret } : {}),
+      ...(oidcClientSecret !== undefined ? { oidcClientSecret } : {}),
+    } as unknown as Record<string, unknown>,
     SSO_SECRET_FIELDS,
   );
 }

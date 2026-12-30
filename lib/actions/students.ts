@@ -21,6 +21,7 @@ import { listLocations } from "@/lib/db/locations";
 import { enrollStudent, startOfToday } from "@/lib/db/memberships";
 import { logAudit, AUDIT_ACTIONS } from "@/lib/db/audit";
 import { resolveCountryCode } from "@/lib/countries";
+import { FILE_NAME_MAX_LENGTH } from "@/lib/schemas/limits";
 import { getField } from "@/lib/utils";
 import { prisma } from "@/lib/prisma";
 import { storage } from "@/lib/storage";
@@ -395,6 +396,13 @@ export async function addAttachmentAction(
   }
 
   const fileName = file.name;
+  const displayName = getField(formData, "displayName") || fileName;
+  if (
+    fileName.length > FILE_NAME_MAX_LENGTH ||
+    displayName.length > FILE_NAME_MAX_LENGTH
+  ) {
+    return { ok: false, message: translate("nameTooLong") };
+  }
   const ext = fileName.split(".").pop()?.toLowerCase() ?? "";
   if (isDangerousUploadMime(file.type)) {
     return {
@@ -426,7 +434,7 @@ export async function addAttachmentAction(
       storageKey,
       mimeType: file.type || "application/octet-stream",
       sizeBytes: file.size,
-      displayName: getField(formData, "displayName") || fileName,
+      displayName,
     },
   });
 

@@ -12,7 +12,7 @@ export const roleSchema = z.object({
     .max(200, "Description must be 200 characters or fewer")
     .optional()
     .default(""),
-  permissions: z.array(z.string()).default([]),
+  permissions: z.array(z.string().trim().min(1).max(100)).max(500).default([]),
 });
 
 export type RoleInput = z.infer<typeof roleSchema>;

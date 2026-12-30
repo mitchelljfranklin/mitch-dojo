@@ -3,9 +3,12 @@ import { describe, expect, it } from "vitest";
 import {
   appearanceSettingsSchema,
   communicationsSettingsSchema,
+  emailSettingsSchema,
   emailTemplateSchema,
   membershipsSettingsSchema,
   organizationSettingsSchema,
+  ssoSettingsSchema,
+  storageSettingsSchema,
 } from "./schema";
 
 describe("organizationSettingsSchema", () => {
@@ -178,5 +181,67 @@ describe("emailTemplateSchema", () => {
     expect(settings.bookingStaffBody).toContain("{{bookingFor}}");
     expect(settings.bookingStaffBody).toContain("{{contact}}");
     expect(settings.bookingStaffBody).toContain("{{classTime}}");
+  });
+});
+
+describe("settings free-text bounds", () => {
+  it("caps organization, SMTP and identity-provider strings", () => {
+    expect(
+      organizationSettingsSchema.safeParse({ name: "x".repeat(121) }).success,
+    ).toBe(false);
+    expect(
+      organizationSettingsSchema.safeParse({
+        supportEmail: "x".repeat(255) + "@example.com",
+      }).success,
+    ).toBe(false);
+    expect(
+      emailSettingsSchema.safeParse({ smtpHost: "x".repeat(256) }).success,
+    ).toBe(false);
+    expect(
+      emailSettingsSchema.safeParse({ fromName: "x".repeat(121) }).success,
+    ).toBe(false);
+    expect(
+      emailSettingsSchema.safeParse({
+        smtpOAuth2RefreshToken: "x".repeat(4097),
+      }).success,
+    ).toBe(false);
+    expect(
+      ssoSettingsSchema.safeParse({ oidcIssuer: "x".repeat(501) }).success,
+    ).toBe(false);
+    expect(
+      ssoSettingsSchema.safeParse({ allowedDomain: "x".repeat(254) }).success,
+    ).toBe(false);
+    expect(
+      ssoSettingsSchema.safeParse({ autoProvisionRoleId: "x".repeat(65) })
+        .success,
+    ).toBe(false);
+  });
+
+  it("caps storage and logo keys", () => {
+    expect(
+      storageSettingsSchema.safeParse({ s3Bucket: "x".repeat(256) }).success,
+    ).toBe(false);
+    expect(
+      storageSettingsSchema.safeParse({
+        azureConnectionString: "x".repeat(4097),
+      }).success,
+    ).toBe(false);
+    expect(
+      appearanceSettingsSchema.safeParse({ logoKey: "x".repeat(513) }).success,
+    ).toBe(false);
+  });
+
+  it("caps email template subjects, bodies and recipient addresses", () => {
+    expect(
+      emailTemplateSchema.safeParse({ resetSubject: "x".repeat(201) }).success,
+    ).toBe(false);
+    expect(
+      emailTemplateSchema.safeParse({ resetBody: "x".repeat(20_001) }).success,
+    ).toBe(false);
+    expect(
+      communicationsSettingsSchema.safeParse({
+        verificationReminderRecipients: ["x".repeat(255) + "@example.com"],
+      }).success,
+    ).toBe(false);
   });
 });

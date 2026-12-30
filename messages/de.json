@@ -732,7 +732,8 @@
       "missing": "Student oder Dokument fehlt.",
       "whoRequired": "Geben Sie ein, wer unterschrieben hat (Schüler oder Erziehungsberechtigter).",
       "invalidDate": "Geben Sie ein gültiges Unterzeichnungsdatum ein.",
-      "recorded": "Unterschrift aufgezeichnet."
+      "recorded": "Unterschrift aufgezeichnet.",
+      "whoTooLong": "Der Name der unterschreibenden Person darf höchstens 120 Zeichen lang sein."
     },
     "enroll": {
       "button": "Melden Sie sich für den Plan an",
@@ -777,7 +778,8 @@
       "submit": "Mitgliedschaft pausieren",
       "cancel": "Stornieren",
       "success": "Mitgliedschaft pausiert.",
-      "error": "Die Mitgliedschaft konnte nicht pausiert werden."
+      "error": "Die Mitgliedschaft konnte nicht pausiert werden.",
+      "reasonTooLong": "Der Pausengrund darf höchstens 500 Zeichen lang sein."
     },
     "attachments": {
       "title": "Anhänge",
@@ -793,7 +795,8 @@
       "badType": "Dateityp.{ext} ist nicht erlaubt.",
       "mismatch": "Der Dateiinhalt stimmt nicht mit seiner Erweiterung überein.",
       "added": "Anhang hinzugefügt.",
-      "missingStudent": "Schüler nicht gefunden."
+      "missingStudent": "Schüler nicht gefunden.",
+      "nameTooLong": "Datei- und Anzeigename dürfen höchstens 200 Zeichen lang sein."
     },
     "households": {
       "metaTitle": "Haushalte",
@@ -1563,7 +1566,9 @@
         "nameRequired": "Der Name der Benotung ist erforderlich.",
         "invalidDate": "Geben Sie ein gültiges Benotungsdatum ein.",
         "invalidTime": "Geben Sie eine gültige Uhrzeit ein (HH:MM).",
-        "noEligible": "Derzeit ist kein Schüler für den nächsten Gürtel in dieser Disziplin berechtigt."
+        "noEligible": "Derzeit ist kein Schüler für den nächsten Gürtel in dieser Disziplin berechtigt.",
+        "nameTooLong": "Der Name der Gürtelprüfung darf höchstens 120 Zeichen lang sein.",
+        "notesTooLong": "Die Notizen dürfen höchstens 4000 Zeichen lang sein."
       },
       "created": "Benotung erstellt.",
       "event": {
@@ -2853,10 +2858,11 @@
       "optional": "(optional)",
       "confirm": "Neues Passwort bestätigen",
       "noLocal": "Dieses Konto hat kein lokales Passwort, daher gibt es hier nichts zu ändern.",
-      "hint": "Mindestens 12 Zeichen.",
+      "hint": "Verwenden Sie 12–200 Zeichen.",
       "submit": "Passwort aktualisieren",
       "updating": "Aktualisierung...",
-      "updated": "Passwort aktualisiert."
+      "updated": "Passwort aktualisiert.",
+      "invalid": "Verwenden Sie ein Passwort mit 12–200 Zeichen."
     },
     "saving": "Sparen...",
     "save": "Änderungen speichern",
@@ -3063,7 +3069,8 @@
         "sampleSent": "Beispiel-E-Mail gesendet.",
         "invalidRecipient": "Geben Sie eine gültige Empfänger-E-Mail-Adresse ein.",
         "sampleFailed": "Senden fehlgeschlagen – überprüfen Sie das E-Mail-Protokoll. Häufigste Ursache: SMTP nicht konfiguriert.",
-        "reset": "E-Mail-Vorlagen wurden auf die Standardeinstellungen zurückgesetzt."
+        "reset": "E-Mail-Vorlagen wurden auf die Standardeinstellungen zurückgesetzt.",
+        "tooLong": "Jeder Betreff darf höchstens 200 Zeichen und jede Nachricht höchstens 20000 Zeichen lang sein."
       },
       "recipientPlaceholder": "office@example.com",
       "pickerTitle": "E-Mail-Vorlagen",
@@ -3461,7 +3468,9 @@
         "bodyRequired": "Der Dokumentkörper darf nicht leer sein.",
         "added": "Dokument hinzugefügt (Version 0) – Mitglieder können es jetzt signieren.",
         "saved": "Als Version gespeichert {version} — Mitglieder müssen die neue Version erneut unterzeichnen.",
-        "notFound": "Dieses Dokument existiert nicht mehr."
+        "notFound": "Dieses Dokument existiert nicht mehr.",
+        "titleTooLong": "Der Dokumenttitel darf höchstens 200 Zeichen lang sein.",
+        "bodyTooLong": "Der Dokumenttext darf höchstens 20000 Zeichen lang sein."
       },
       "lastUpdated": "Zuletzt aktualisiert von {name} · {date}",
       "editDocument": "Dokument bearbeiten",
@@ -3978,7 +3987,8 @@
       "errors": {
         "requiresProvider": "Aktivieren Sie mindestens einen SSO-Anbieter (mit Client-ID und Geheimnis), bevor Sie die lokale Anmeldung deaktivieren.",
         "ssoSaved": "SSO-Einstellungen gespeichert.",
-        "sessionsSaved": "Anmeldesicherheit gespeichert."
+        "sessionsSaved": "Anmeldesicherheit gespeichert.",
+        "invalid": "Prüfen Sie die Anmeldeeinstellungen und versuchen Sie es erneut."
       }
     },
     "scheduling": {
@@ -4288,7 +4298,7 @@
         "enabled": "Benutzer aktiviert.",
         "roleChanged": "Rolle aktualisiert.",
         "deleted": "Benutzer gelöscht.",
-        "passwordTooShort": "Das Passwort muss mindestens 12 Zeichen lang sein.",
+        "passwordTooShort": "Das Passwort muss 12–200 Zeichen lang sein.",
         "ssoNoPassword": "SSO-Konten haben kein lokales Passwort zum Zurücksetzen.",
         "updateFailed": "Der Benutzer konnte nicht aktualisiert werden. Bitte erneut versuchen.",
         "passwordReset": "Passwort zurückgesetzt.",
@@ -4939,7 +4949,7 @@
       "invalidLink": "Ungültiger Link zum Zurücksetzen.",
       "invalidPassword": "Verwenden Sie ein Passwort, das den Anforderungen entspricht.",
       "expiredToken": "Dieser Reset-Link ist ungültig oder abgelaufen.",
-      "passwordHint": "Mindestens 12 Zeichen. Eine Mischung aus Buchstaben, Zahlen und Symbolen macht es stärker."
+      "passwordHint": "Verwenden Sie 12–200 Zeichen. Eine Mischung aus Buchstaben, Zahlen und Symbolen macht es sicherer."
     },
     "setup": {
       "title": "Erstellen Sie Ihr Administratorkonto",
@@ -4947,11 +4957,11 @@
       "fullName": "Vollständiger Name",
       "email": "E-Mail",
       "password": "Passwort",
-      "passwordHint": "Mindestens 12 Zeichen. Eine Mischung aus Buchstaben, Zahlen und Symbolen macht es stärker.",
+      "passwordHint": "Verwenden Sie 12–200 Zeichen. Eine Mischung aus Buchstaben, Zahlen und Symbolen macht es sicherer.",
       "submit": "Erstellen Sie einen Administrator und melden Sie sich an",
       "submitting": "Konto erstellen…",
       "alreadyDone": "Die Einrichtung ist bereits abgeschlossen.",
-      "invalid": "Überprüfen Sie den Namen, die E-Mail-Adresse und das Passwort (mindestens 12 Zeichen).",
+      "invalid": "Prüfen Sie Namen, E-Mail und Passwort (12–200 Zeichen).",
       "roleError": "Die Administratorrolle konnte nicht initialisiert werden. Bitte versuchen Sie es erneut.",
       "createdSignIn": "Konto erstellt. Bitte melden Sie sich an."
     }
@@ -5408,14 +5418,14 @@
       "name": "Ihr Name",
       "password": "Passwort",
       "confirmPassword": "Passwort bestätigen",
-      "passwordHint": "Mindestens 12 Zeichen.",
+      "passwordHint": "Verwenden Sie 12–200 Zeichen.",
       "accepting": "Beitritt läuft...",
       "accept": "Treten Sie dem Mitgliederportal bei",
       "link": "Zu meinem Konto hinzufügen",
       "expired": "Dieser Einladungslink ist ungültig oder abgelaufen.",
       "failed": "Die Einladung konnte nicht angenommen werden. Bitte versuchen Sie es erneut.",
       "tooMany": "Zu viele Versuche. Bitte warten Sie einen Moment und versuchen Sie es erneut.",
-      "invalidPassword": "Verwenden Sie ein Passwort mit mindestens 12 Zeichen."
+      "invalidPassword": "Verwenden Sie ein Passwort mit 12–200 Zeichen."
     },
     "magic": {
       "title": "Anmeldelink",
@@ -5441,11 +5451,11 @@
       "subtitle": "Wählen Sie ein neues Passwort für Ihr Konto.",
       "password": "Neues Passwort",
       "confirmPassword": "Passwort bestätigen",
-      "passwordHint": "Mindestens 12 Zeichen.",
+      "passwordHint": "Verwenden Sie 12–200 Zeichen.",
       "save": "Passwort zurücksetzen",
       "saving": "Wird zurückgesetzt...",
       "tooMany": "Zu viele Versuche. Bitte warten Sie einen Moment und versuchen Sie es erneut.",
-      "invalidPassword": "Verwenden Sie ein Passwort mit mindestens 12 Zeichen.",
+      "invalidPassword": "Verwenden Sie ein Passwort mit 12–200 Zeichen.",
       "expired": "Dieser Reset-Link ist ungültig oder abgelaufen.",
       "back": "Zurück zur Anmeldung"
     },
@@ -5463,11 +5473,11 @@
       "currentPassword": "Aktuelles Passwort",
       "newPassword": "Neues Passwort",
       "confirmPassword": "Passwort bestätigen",
-      "passwordHint": "Mindestens 12 Zeichen.",
+      "passwordHint": "Verwenden Sie 12–200 Zeichen.",
       "savePassword": "Passwort speichern",
       "saving": "Wird gespeichert...",
       "signedOut": "Ihre Sitzung ist abgelaufen. Melden Sie sich erneut an.",
-      "invalidPassword": "Verwenden Sie ein Passwort mit mindestens 12 Zeichen.",
+      "invalidPassword": "Verwenden Sie ein Passwort mit 12–200 Zeichen.",
       "wrongPassword": "Das aktuelle Passwort ist falsch.",
       "passwordSaved": "Passwort aktualisiert.",
       "tooMany": "Zu viele Versuche. Bitte warten Sie einen Moment und versuchen Sie es erneut.",

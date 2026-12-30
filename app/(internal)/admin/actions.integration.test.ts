@@ -36,8 +36,13 @@ vi.mock("@/lib/auth", () => ({
   getCurrentUser: async () => ({ id: mocks.userId }),
 }));
 
-const { saveAppearanceSettings, saveOrganizationSettings } =
-  await import("./actions");
+const {
+  saveAgreementDocumentAction,
+  saveAppearanceSettings,
+  saveEmailTemplatesAction,
+  saveOrganizationSettings,
+  saveSsoSettings,
+} = await import("./actions");
 
 const hasTestDatabase = Boolean(process.env.TEST_DATABASE_URL);
 const suffix = Date.now().toString(36);
@@ -303,3 +308,59 @@ describe.skipIf(!hasTestDatabase)(
     });
   },
 );
+
+describe.skipIf(!hasTestDatabase)("admin free-text validation", () => {
+  it("rejects over-long agreement document titles and bodies", async () => {
+    const longTitle = new FormData();
+    longTitle.set("title", "x".repeat(201));
+    longTitle.set("bodyMarkdown", "Body");
+    expect(await saveAgreementDocumentAction(undefined, longTitle)).toEqual({
+      ok: false,
+      message: "Keep the document title to 200 characters or fewer.",
+    });
+
+    const longBody = new FormData();
+    longBody.set("title", "Agreement");
+    longBody.set("bodyMarkdown", "x".repeat(20_001));
+    expect(await saveAgreementDocumentAction(undefined, longBody)).toEqual({
+      ok: false,
+      message: "Keep the document body to 20000 characters or fewer.",
+    });
+  });
+
+  it("rejects over-long SSO fields and client secrets", async () => {
+    const longIssuer = new FormData();
+    longIssuer.set("oidcIssuer", "x".repeat(501));
+    expect(await saveSsoSettings(undefined, longIssuer)).toEqual({
+      ok: false,
+      message: "Check the sign-in settings and try again.",
+    });
+
+    const longSecret = new FormData();
+    longSecret.set("entraIdClientSecret", "x".repeat(2049));
+    expect(await saveSsoSettings(undefined, longSecret)).toEqual({
+      ok: false,
+      message: "Check the sign-in settings and try again.",
+    });
+  });
+
+  it("rejects over-long email template subjects and bodies", async () => {
+    const form = new FormData();
+    form.set("classReminderSubject", "x".repeat(201));
+    form.set("classReminderBody", "Body");
+    expect(await saveEmailTemplatesAction(undefined, form)).toEqual({
+      ok: false,
+      message:
+        "Keep each subject to 200 characters and each message to 20000 characters or fewer.",
+    });
+
+    const longBody = new FormData();
+    longBody.set("classReminderSubject", "Subject");
+    longBody.set("classReminderBody", "x".repeat(20_001));
+    expect(await saveEmailTemplatesAction(undefined, longBody)).toEqual({
+      ok: false,
+      message:
+        "Keep each subject to 200 characters and each message to 20000 characters or fewer.",
+    });
+  });
+});

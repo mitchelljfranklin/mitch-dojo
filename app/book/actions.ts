@@ -12,6 +12,8 @@ import { logSystemAudit, AUDIT_ACTIONS } from "@/lib/db/audit";
 import { formatClassTime } from "@/lib/utils";
 import { getTranslations } from "next-intl/server";
 
+import { EMAIL_MAX_LENGTH, ID_MAX_LENGTH } from "@/lib/schemas/limits";
+
 const BOOKINGS_PER_HOUR = 5;
 
 const bookingFormSchema = z.object({
@@ -36,6 +38,7 @@ const bookingFormSchema = z.object({
   email: z
     .string()
     .trim()
+    .max(EMAIL_MAX_LENGTH)
     .optional()
     .default("")
     .refine((value) => value === "" || z.email().safeParse(value).success)
@@ -46,9 +49,9 @@ const bookingFormSchema = z.object({
     .max(40)
     .optional()
     .transform((value) => value ?? ""),
-  locationId: z.string().min(1),
-  disciplineId: z.string().min(1),
-  session: z.string().optional().default(""),
+  locationId: z.string().min(1).max(ID_MAX_LENGTH),
+  disciplineId: z.string().min(1).max(ID_MAX_LENGTH),
+  session: z.string().max(200).optional().default(""),
   // Honeypot: humans never see or fill this field.
   website: z.string().max(0).optional().default(""),
 });

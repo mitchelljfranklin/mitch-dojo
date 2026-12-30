@@ -1,5 +1,10 @@
 import { z } from "zod";
 
+import {
+  EMAIL_MAX_LENGTH,
+  ID_MAX_LENGTH,
+  NAME_MAX_LENGTH,
+} from "@/lib/schemas/limits";
 import { isValidIsoDateString } from "@/lib/utils";
 
 export const ATTENDANCE_STATUSES = [
@@ -26,7 +31,7 @@ export const TRAINED_STATUSES: readonly AttendanceStatusValue[] = [
 ];
 
 export const attendanceEntrySchema = z.object({
-  studentId: z.string().min(1),
+  studentId: z.string().min(1).max(ID_MAX_LENGTH),
   status: z.enum(ATTENDANCE_STATUSES),
 });
 
@@ -53,7 +58,7 @@ const isoDate = z
 
 // One manual historical attendance entry (sheet on the student record).
 export const pastAttendanceSchema = z.object({
-  courseId: z.string().min(1, "Choose a course"),
+  courseId: z.string().min(1, "Choose a course").max(ID_MAX_LENGTH),
   date: isoDate,
   status: z.enum(ATTENDANCE_STATUSES).default("PRESENT"),
 });
@@ -65,18 +70,20 @@ export type PastAttendanceInput = z.infer<typeof pastAttendanceSchema>;
 // becomes a row-level error naming the row instead of silently defaulting.
 export const attendanceCsvRowSchema = z.object({
   date: isoDate,
-  course: z.string().trim().min(1, "Course is required"),
+  course: z.string().trim().min(1, "Course is required").max(80),
   email: z
     .string()
     .trim()
+    .max(EMAIL_MAX_LENGTH)
     .optional()
     .default("")
     .transform((value) => value.toLowerCase()),
-  firstName: z.string().trim().optional().default(""),
-  lastName: z.string().trim().optional().default(""),
+  firstName: z.string().trim().max(NAME_MAX_LENGTH).optional().default(""),
+  lastName: z.string().trim().max(NAME_MAX_LENGTH).optional().default(""),
   status: z
     .string()
     .trim()
+    .max(20)
     .optional()
     .default("")
     .transform((value) => value.toUpperCase()),

@@ -1,6 +1,13 @@
 import { z } from "zod";
 
 import { calendarDateUtcStart } from "@/lib/calendar-date";
+import {
+  EMAIL_MAX_LENGTH,
+  ID_MAX_LENGTH,
+  NAME_MAX_LENGTH,
+  NOTES_MAX_LENGTH,
+  PHONE_MAX_LENGTH,
+} from "@/lib/schemas/limits";
 import { isValidIsoDateString } from "@/lib/utils";
 
 import { isValidCountryCode } from "../countries";
@@ -85,16 +92,19 @@ export const GUARDIAN_RELATIONSHIPS = [
 
 export type GuardianRelationship = (typeof GUARDIAN_RELATIONSHIPS)[number];
 
-const optionalString = z
-  .string()
-  .trim()
-  .optional()
-  .default("")
-  .transform((value) => (value.length > 0 ? value : null));
+const optionalText = (max: number) =>
+  z
+    .string()
+    .trim()
+    .max(max)
+    .optional()
+    .default("")
+    .transform((value) => (value.length > 0 ? value : null));
 
 const optionalEmail = z
   .string()
   .trim()
+  .max(EMAIL_MAX_LENGTH, "Email address is too long")
   .optional()
   .default("")
   .refine((value) => value.length === 0 || z.email().safeParse(value).success, {
@@ -115,30 +125,39 @@ const optionalDate = z
   );
 
 export const studentBaseSchema = z.object({
-  firstName: z.string().trim().min(1, "First name is required"),
-  lastName: z.string().trim().min(1, "Last name is required"),
+  firstName: z
+    .string()
+    .trim()
+    .min(1, "First name is required")
+    .max(NAME_MAX_LENGTH, "First name is too long"),
+  lastName: z
+    .string()
+    .trim()
+    .min(1, "Last name is required")
+    .max(NAME_MAX_LENGTH, "Last name is too long"),
   email: optionalEmail,
-  phone: optionalString,
+  phone: optionalText(PHONE_MAX_LENGTH),
   dateOfBirth: optionalDate,
-  emergencyContactName: optionalString,
-  emergencyContactPhone: optionalString,
-  guardianName: optionalString,
+  emergencyContactName: optionalText(NAME_MAX_LENGTH),
+  emergencyContactPhone: optionalText(PHONE_MAX_LENGTH),
+  guardianName: optionalText(NAME_MAX_LENGTH),
   guardianEmail: optionalEmail,
-  guardianPhone: optionalString,
-  guardianRelationship: optionalString,
+  guardianPhone: optionalText(PHONE_MAX_LENGTH),
+  guardianRelationship: optionalText(NAME_MAX_LENGTH),
   // Optional family grouping (undefined = not provided).
-  householdId: z.string().trim().optional(),
+  householdId: z.string().trim().max(ID_MAX_LENGTH).optional(),
   // PHI — free text per prompt. Visibility is permission-gated upstream.
-  medicalMedications: optionalString,
-  medicalConditions: optionalString,
-  medicalInjuries: optionalString,
-  addressLine: optionalString,
-  city: optionalString,
-  state: optionalString,
-  postcode: optionalString,
+  medicalMedications: optionalText(NOTES_MAX_LENGTH),
+  medicalConditions: optionalText(NOTES_MAX_LENGTH),
+  medicalInjuries: optionalText(NOTES_MAX_LENGTH),
+  addressLine: optionalText(200),
+  city: optionalText(100),
+  state: optionalText(100),
+  postcode: optionalText(20),
   // Stored as an ISO 3166-1 alpha-2 code (validated); empty → null.
   country: z
     .string()
+    .max(100)
     .optional()
     .default("")
     .transform((value) => {
@@ -146,18 +165,18 @@ export const studentBaseSchema = z.object({
       return isValidCountryCode(upper) ? upper : null;
     }),
   status: z.enum(STUDENT_STATUSES).default("TRIAL"),
-  notes: z
-    .string()
-    .optional()
-    .default("")
-    .transform((value) => (value.length > 0 ? value : null)),
+  notes: optionalText(NOTES_MAX_LENGTH),
   locationIds: z
-    .array(z.string())
-    .min(1, "Assign the student to at least one location"),
-  primaryLocationId: z.string().min(1, "Choose a primary (home) dojo"),
+    .array(z.string().max(ID_MAX_LENGTH))
+    .min(1, "Assign the student to at least one location")
+    .max(100),
+  primaryLocationId: z
+    .string()
+    .min(1, "Choose a primary (home) dojo")
+    .max(ID_MAX_LENGTH),
   // The staff form requires a discipline; CSV import intentionally does not
   // (the link is assigned later via attendance/belt backfill or manually).
-  disciplineIds: z.array(z.string()),
+  disciplineIds: z.array(z.string().max(ID_MAX_LENGTH)).max(100),
 });
 
 const requiresPrimaryLocation = (data: {
@@ -173,8 +192,9 @@ const PRIMARY_LOCATION_REFINE = {
 export const studentSchema = studentBaseSchema
   .extend({
     disciplineIds: z
-      .array(z.string())
-      .min(1, "Assign the student to at least one discipline"),
+      .array(z.string().max(ID_MAX_LENGTH))
+      .min(1, "Assign the student to at least one discipline")
+      .max(100),
   })
   .refine(requiresPrimaryLocation, PRIMARY_LOCATION_REFINE);
 
@@ -226,11 +246,20 @@ export function findRemovedDisciplinesWithHistory(
 }
 
 export const studentCsvRowSchema = z.object({
-  firstName: z.string().trim().min(1, "First name is required"),
-  lastName: z.string().trim().min(1, "Last name is required"),
+  firstName: z
+    .string()
+    .trim()
+    .min(1, "First name is required")
+    .max(NAME_MAX_LENGTH),
+  lastName: z
+    .string()
+    .trim()
+    .min(1, "Last name is required")
+    .max(NAME_MAX_LENGTH),
   email: z
     .string()
     .trim()
+    .max(EMAIL_MAX_LENGTH)
     .optional()
     .default("")
     .refine(
@@ -240,7 +269,7 @@ export const studentCsvRowSchema = z.object({
       },
     )
     .transform((value) => value.toLowerCase()),
-  phone: z.string().optional().default(""),
+  phone: z.string().trim().max(PHONE_MAX_LENGTH).optional().default(""),
   dateOfBirth: z
     .string()
     .trim()
@@ -249,12 +278,23 @@ export const studentCsvRowSchema = z.object({
     .refine((value) => value.length === 0 || isValidIsoDateString(value), {
       message: "Enter a valid date (YYYY-MM-DD)",
     }),
-  emergencyContactName: z.string().optional().default(""),
-  emergencyContactPhone: z.string().optional().default(""),
-  guardianName: z.string().optional().default(""),
+  emergencyContactName: z
+    .string()
+    .trim()
+    .max(NAME_MAX_LENGTH)
+    .optional()
+    .default(""),
+  emergencyContactPhone: z
+    .string()
+    .trim()
+    .max(PHONE_MAX_LENGTH)
+    .optional()
+    .default(""),
+  guardianName: z.string().trim().max(NAME_MAX_LENGTH).optional().default(""),
   guardianEmail: z
     .string()
     .trim()
+    .max(EMAIL_MAX_LENGTH)
     .optional()
     .default("")
     .refine(
@@ -264,16 +304,23 @@ export const studentCsvRowSchema = z.object({
       },
     )
     .transform((value) => value.toLowerCase()),
-  guardianPhone: z.string().optional().default(""),
-  guardianRelationship: z.string().optional().default(""),
-  addressLine: z.string().optional().default(""),
-  city: z.string().optional().default(""),
-  state: z.string().optional().default(""),
-  postcode: z.string().optional().default(""),
+  guardianPhone: z.string().trim().max(PHONE_MAX_LENGTH).optional().default(""),
+  guardianRelationship: z
+    .string()
+    .trim()
+    .max(NAME_MAX_LENGTH)
+    .optional()
+    .default(""),
+  addressLine: z.string().trim().max(200).optional().default(""),
+  city: z.string().trim().max(100).optional().default(""),
+  state: z.string().trim().max(100).optional().default(""),
+  postcode: z.string().trim().max(20).optional().default(""),
   // Accepts the country name or alpha-2 code, case-insensitive.
-  country: z.string().optional().default(""),
+  country: z.string().trim().max(100).optional().default(""),
   status: z
     .string()
+    .trim()
+    .max(20)
     .optional()
     .default("")
     .transform((value) => {
@@ -284,10 +331,10 @@ export const studentCsvRowSchema = z.object({
         ? upper
         : "TRIAL";
     }),
-  notes: z.string().optional().default(""),
+  notes: z.string().max(NOTES_MAX_LENGTH).optional().default(""),
   // Semicolon-separated location names; must match existing locations.
-  locations: z.string().optional().default(""),
-  primaryLocation: z.string().optional().default(""),
+  locations: z.string().max(2000).optional().default(""),
+  primaryLocation: z.string().trim().max(80).optional().default(""),
 });
 
 export type StudentCsvRow = z.infer<typeof studentCsvRowSchema>;

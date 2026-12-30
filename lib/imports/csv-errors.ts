@@ -18,11 +18,13 @@ export type StudentImportIssueKey =
   | "primaryRequired"
   | "primaryMismatch"
   | "disciplineRequired"
+  | "invalidValue"
   | "invalid";
 
 export function attendanceImportIssueKey(
   issue: ImportValidationIssue | undefined,
 ): AttendanceImportIssueKey {
+  if (issue?.code === "too_big") return "invalidValue";
   const field = issue?.path?.[0];
   if (field === "date") {
     return issue?.code === "custom" ? "dateInvalid" : "dateRequired";
@@ -34,6 +36,7 @@ export function attendanceImportIssueKey(
 export function beltHistoryImportIssueKey(
   issue: ImportValidationIssue | undefined,
 ): BeltHistoryImportIssueKey {
+  if (issue?.code === "too_big") return "invalidValue";
   const field = issue?.path?.[0];
   if (field === "belt") return "beltRequired";
   if (field === "awardedAt") {
@@ -45,7 +48,13 @@ export function beltHistoryImportIssueKey(
 export function studentImportIssueKey(
   issue: ImportValidationIssue | undefined,
 ): StudentImportIssueKey {
-  switch (issue?.path?.[0]) {
+  const field = issue?.path?.[0];
+  if (issue?.code === "too_big") {
+    return field === "email" || field === "guardianEmail"
+      ? "emailInvalid"
+      : "invalidValue";
+  }
+  switch (field) {
     case "firstName":
       return "firstNameRequired";
     case "lastName":

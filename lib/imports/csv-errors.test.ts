@@ -16,6 +16,12 @@ describe("attendanceImportIssueKey", () => {
     );
   });
 
+  it("maps over-long course values to the generic error", () => {
+    expect(
+      attendanceImportIssueKey({ path: ["course"], code: "too_big" }),
+    ).toBe("invalidValue");
+  });
+
   it("maps course and unknown fields", () => {
     expect(
       attendanceImportIssueKey({ path: ["course"], code: "too_small" }),
@@ -25,6 +31,12 @@ describe("attendanceImportIssueKey", () => {
 });
 
 describe("beltHistoryImportIssueKey", () => {
+  it("maps over-long belt values to the generic error", () => {
+    expect(beltHistoryImportIssueKey({ path: ["belt"], code: "too_big" })).toBe(
+      "invalidValue",
+    );
+  });
+
   it("maps belt and award date failures", () => {
     expect(
       beltHistoryImportIssueKey({ path: ["belt"], code: "too_small" }),
@@ -81,5 +93,17 @@ describe("studentImportIssueKey", () => {
       studentImportIssueKey({ path: ["disciplineIds"], code: "too_small" }),
     ).toBe("disciplineRequired");
     expect(studentImportIssueKey(undefined)).toBe("invalid");
+  });
+
+  it("maps over-long values to generic or email errors", () => {
+    expect(studentImportIssueKey({ path: ["notes"], code: "too_big" })).toBe(
+      "invalidValue",
+    );
+    expect(studentImportIssueKey({ path: ["email"], code: "too_big" })).toBe(
+      "emailInvalid",
+    );
+    expect(
+      studentImportIssueKey({ path: ["guardianEmail"], code: "too_big" }),
+    ).toBe("emailInvalid");
   });
 });

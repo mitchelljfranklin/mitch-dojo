@@ -732,7 +732,8 @@
       "missing": "Étudiant ou document manquant.",
       "whoRequired": "Entrez qui a signé (étudiant ou tuteur).",
       "invalidDate": "Entrez une date de signature valide.",
-      "recorded": "Signature enregistrée."
+      "recorded": "Signature enregistrée.",
+      "whoTooLong": "Limitez le nom du signataire à 120 caractères maximum."
     },
     "enroll": {
       "button": "S'inscrire au plan",
@@ -777,7 +778,8 @@
       "submit": "Suspendre l'adhésion",
       "cancel": "Annuler",
       "success": "Abonnement mis en pause.",
-      "error": "Impossible de mettre cet abonnement en pause."
+      "error": "Impossible de mettre cet abonnement en pause.",
+      "reasonTooLong": "Limitez le motif de mise en pause à 500 caractères maximum."
     },
     "attachments": {
       "title": "Pièces jointes",
@@ -793,7 +795,8 @@
       "badType": "Type de fichier .{ext} n'est pas autorisé.",
       "mismatch": "Le contenu du fichier ne correspond pas à son extension.",
       "added": "Pièce jointe ajoutée.",
-      "missingStudent": "Étudiant introuvable."
+      "missingStudent": "Étudiant introuvable.",
+      "nameTooLong": "Limitez le nom du fichier et le nom affiché à 200 caractères maximum."
     },
     "households": {
       "metaTitle": "Foyers",
@@ -1563,7 +1566,9 @@
         "nameRequired": "Le nom du classement est requis.",
         "invalidDate": "Saisissez une date de classement valide.",
         "invalidTime": "Entrez une heure valide (HH:MM).",
-        "noEligible": "Aucun étudiant n'est actuellement éligible à la prochaine ceinture dans cette discipline."
+        "noEligible": "Aucun étudiant n'est actuellement éligible à la prochaine ceinture dans cette discipline.",
+        "nameTooLong": "Limitez le nom du passage de grade à 120 caractères maximum.",
+        "notesTooLong": "Limitez les notes à 4000 caractères maximum."
       },
       "created": "Notation créée.",
       "event": {
@@ -2853,10 +2858,11 @@
       "optional": "(facultatif)",
       "confirm": "Confirmer le nouveau mot de passe",
       "noLocal": "Ce compte n'a pas de mot de passe local, il n'y a donc rien à changer ici.",
-      "hint": "Au moins 12 caractères.",
+      "hint": "Utilisez 12 à 200 caractères.",
       "submit": "Mettre à jour le mot de passe",
       "updating": "Mise à jour...",
-      "updated": "Mot de passe mis à jour."
+      "updated": "Mot de passe mis à jour.",
+      "invalid": "Utilisez un mot de passe de 12 à 200 caractères."
     },
     "saving": "Économie...",
     "save": "Enregistrer les modifications",
@@ -3063,7 +3069,8 @@
         "sampleSent": "Exemple d'e-mail envoyé.",
         "invalidRecipient": "Saisissez une adresse e-mail de destinataire valide.",
         "sampleFailed": "Échec de l'envoi : vérifiez le journal des e-mails. Cause la plus courante : SMTP non configuré.",
-        "reset": "Les modèles d'e-mails sont réinitialisés aux valeurs par défaut."
+        "reset": "Les modèles d'e-mails sont réinitialisés aux valeurs par défaut.",
+        "tooLong": "Limitez chaque objet à 200 caractères et chaque message à 20000 caractères maximum."
       },
       "recipientPlaceholder": "office@example.com",
       "pickerTitle": "Modèles d'e-mails",
@@ -3461,7 +3468,9 @@
         "bodyRequired": "Le corps du document ne peut pas être vide.",
         "added": "Document ajouté (version 0) — les membres peuvent le signer maintenant.",
         "saved": "Enregistré en tant que version {version} — les membres doivent re-signer la nouvelle version.",
-        "notFound": "Ce document n'existe plus."
+        "notFound": "Ce document n'existe plus.",
+        "titleTooLong": "Limitez le titre du document à 200 caractères maximum.",
+        "bodyTooLong": "Limitez le corps du document à 20000 caractères maximum."
       },
       "lastUpdated": "Dernière mise à jour par {name} · {date}",
       "editDocument": "Modifier le document",
@@ -3978,7 +3987,8 @@
       "errors": {
         "requiresProvider": "Activez au moins un fournisseur SSO (avec ID client et secret) avant de désactiver la connexion locale.",
         "ssoSaved": "Paramètres SSO enregistrés.",
-        "sessionsSaved": "Sécurité de connexion enregistrée."
+        "sessionsSaved": "Sécurité de connexion enregistrée.",
+        "invalid": "Vérifiez les paramètres de connexion et réessayez."
       }
     },
     "scheduling": {
@@ -4288,7 +4298,7 @@
         "enabled": "Utilisateur réactivé.",
         "roleChanged": "Rôle mis à jour.",
         "deleted": "Utilisateur supprimé.",
-        "passwordTooShort": "Le mot de passe doit contenir au moins 12 caractères.",
+        "passwordTooShort": "Le mot de passe doit contenir 12 à 200 caractères.",
         "ssoNoPassword": "Les comptes SSO n'ont pas de mot de passe local à réinitialiser.",
         "updateFailed": "Impossible de mettre à jour l'utilisateur. Veuillez réessayer.",
         "passwordReset": "Mot de passe réinitialisé.",
@@ -4939,7 +4949,7 @@
       "invalidLink": "Lien de réinitialisation invalide.",
       "invalidPassword": "Utilisez un mot de passe qui répond aux exigences.",
       "expiredToken": "Ce lien de réinitialisation n'est pas valide ou a expiré.",
-      "passwordHint": "Au moins 12 caractères. Un mélange de lettres, de chiffres et de symboles le rend plus fort."
+      "passwordHint": "Utilisez 12 à 200 caractères. Un mélange de lettres, de chiffres et de symboles la rend plus robuste."
     },
     "setup": {
       "title": "Créez votre compte administrateur",
@@ -4947,11 +4957,11 @@
       "fullName": "Nom et prénom",
       "email": "E-mail",
       "password": "Mot de passe",
-      "passwordHint": "Au moins 12 caractères. Un mélange de lettres, de chiffres et de symboles le rend plus fort.",
+      "passwordHint": "Utilisez 12 à 200 caractères. Un mélange de lettres, de chiffres et de symboles la rend plus robuste.",
       "submit": "Créer un administrateur et se connecter",
       "submitting": "Création d'un compte…",
       "alreadyDone": "La configuration est déjà terminée.",
-      "invalid": "Vérifiez le nom, l'e-mail et le mot de passe (au moins 12 caractères).",
+      "invalid": "Vérifiez le nom, l'e-mail et le mot de passe (12 à 200 caractères).",
       "roleError": "Impossible d'initialiser le rôle d'administrateur. Veuillez réessayer.",
       "createdSignIn": "Compte créé. Veuillez vous connecter."
     }
@@ -5408,14 +5418,14 @@
       "name": "Votre nom",
       "password": "Mot de passe",
       "confirmPassword": "Confirmer le mot de passe",
-      "passwordHint": "Au moins 12 caractères.",
+      "passwordHint": "Utilisez 12 à 200 caractères.",
       "accepting": "Connexion...",
       "accept": "Rejoindre le portail des membres",
       "link": "Ajouter à mon compte",
       "expired": "Ce lien d'invitation est invalide ou a expiré.",
       "failed": "Impossible d'accepter l'invitation. Veuillez réessayer.",
       "tooMany": "Trop de tentatives. Veuillez patienter un instant et réessayer.",
-      "invalidPassword": "Utilisez un mot de passe d'au moins 12 caractères."
+      "invalidPassword": "Utilisez un mot de passe de 12 à 200 caractères."
     },
     "magic": {
       "title": "Lien de connexion",
@@ -5441,11 +5451,11 @@
       "subtitle": "Choisissez un nouveau mot de passe pour votre compte.",
       "password": "Nouveau mot de passe",
       "confirmPassword": "Confirmer le mot de passe",
-      "passwordHint": "Au moins 12 caractères.",
+      "passwordHint": "Utilisez 12 à 200 caractères.",
       "save": "Réinitialiser le mot de passe",
       "saving": "Réinitialisation...",
       "tooMany": "Trop de tentatives. Veuillez patienter un instant et réessayer.",
-      "invalidPassword": "Utilisez un mot de passe d'au moins 12 caractères.",
+      "invalidPassword": "Utilisez un mot de passe de 12 à 200 caractères.",
       "expired": "Ce lien de réinitialisation est invalide ou a expiré.",
       "back": "Retour à la connexion"
     },
@@ -5463,11 +5473,11 @@
       "currentPassword": "Mot de passe actuel",
       "newPassword": "Nouveau mot de passe",
       "confirmPassword": "Confirmer le mot de passe",
-      "passwordHint": "Au moins 12 caractères.",
+      "passwordHint": "Utilisez 12 à 200 caractères.",
       "savePassword": "Enregistrer le mot de passe",
       "saving": "Enregistrement...",
       "signedOut": "Votre session a expiré. Connectez-vous à nouveau.",
-      "invalidPassword": "Utilisez un mot de passe d'au moins 12 caractères.",
+      "invalidPassword": "Utilisez un mot de passe de 12 à 200 caractères.",
       "wrongPassword": "Le mot de passe actuel est incorrect.",
       "passwordSaved": "Mot de passe mis à jour.",
       "tooMany": "Trop de tentatives. Veuillez patienter un instant et réessayer.",

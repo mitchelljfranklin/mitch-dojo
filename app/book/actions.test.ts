@@ -127,6 +127,24 @@ describe("submitBookingAction", () => {
     );
   });
 
+  it("rejects over-long email, ids and session payloads before booking", async () => {
+    for (const formData of [
+      bookingForm("session-1", "x".repeat(255) + "@example.com"),
+      (() => {
+        const data = bookingForm("session-1");
+        data.set("locationId", "x".repeat(65));
+        return data;
+      })(),
+      bookingForm("x".repeat(201)),
+    ]) {
+      await expect(submitBookingAction(formData)).rejects.toThrow(
+        "NEXT_REDIRECT",
+      );
+      expect(mocks.redirect).toHaveBeenLastCalledWith("/book?error=invalid");
+    }
+    expect(mocks.createTrialBooking).not.toHaveBeenCalled();
+  });
+
   it("normalizes the booking email to lowercase before storing or emailing", async () => {
     await expect(
       submitBookingAction(bookingForm("session-1", "  Prospect@Example.TEST ")),

@@ -1,5 +1,10 @@
 import { z } from "zod";
 
+import {
+  EMAIL_MAX_LENGTH,
+  ID_MAX_LENGTH,
+  NAME_MAX_LENGTH,
+} from "@/lib/schemas/limits";
 import { isValidIsoDateString } from "@/lib/utils";
 
 const isoDate = z
@@ -75,8 +80,8 @@ export const membershipPlanSchema = z
 export type MembershipPlanInput = z.infer<typeof membershipPlanSchema>;
 
 export const enrollmentSchema = z.object({
-  studentId: z.string().min(1, "Choose a student"),
-  planId: z.string().min(1, "Choose a plan"),
+  studentId: z.string().min(1, "Choose a student").max(ID_MAX_LENGTH),
+  planId: z.string().min(1, "Choose a plan").max(ID_MAX_LENGTH),
   startDate: isoDate,
 });
 
@@ -102,8 +107,8 @@ export type InvoiceLineItemInput = z.infer<typeof invoiceLineItemSchema>;
 
 export const invoiceSchema = z
   .object({
-    studentId: z.string().trim().min(1, "Choose a student"),
-    planId: z.string().trim().optional().default(""),
+    studentId: z.string().trim().min(1, "Choose a student").max(ID_MAX_LENGTH),
+    planId: z.string().trim().max(ID_MAX_LENGTH).optional().default(""),
     issueDate: isoDate,
     dueDate: isoDate,
     notes: z.string().trim().max(500).optional().default(""),
@@ -195,13 +200,14 @@ export const enrollmentCsvRowSchema = z.object({
   email: z
     .string()
     .trim()
+    .max(EMAIL_MAX_LENGTH)
     .optional()
     .default("")
     .transform((value) => value.toLowerCase()),
-  firstName: z.string().trim().optional().default(""),
-  lastName: z.string().trim().optional().default(""),
-  plan: z.string().trim().min(1, "Plan is required"),
-  startDate: z.string().trim().optional().default(""),
+  firstName: z.string().trim().max(NAME_MAX_LENGTH).optional().default(""),
+  lastName: z.string().trim().max(NAME_MAX_LENGTH).optional().default(""),
+  plan: z.string().trim().min(1, "Plan is required").max(80),
+  startDate: z.string().trim().max(20).optional().default(""),
 });
 
 export type EnrollmentCsvRow = z.infer<typeof enrollmentCsvRowSchema>;

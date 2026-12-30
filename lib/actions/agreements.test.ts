@@ -277,6 +277,15 @@ describe("recordAgreementSignatureAction", () => {
     expect(mocks.recordStudentSignature).not.toHaveBeenCalled();
   });
 
+  it("rejects an over-long signer name before writing", async () => {
+    const result = await recordAgreementSignatureAction(
+      undefined,
+      signatureForm({ signedByName: "x".repeat(121) }),
+    );
+    expect(result).toEqual({ ok: false, message: "whoTooLong" });
+    expect(mocks.recordStudentSignature).not.toHaveBeenCalled();
+  });
+
   it("records a valid past date and reports a stale document missing", async () => {
     const result = await recordAgreementSignatureAction(
       undefined,

@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { ID_MAX_LENGTH } from "@/lib/schemas/limits";
+
 export const learningPageRevisionSnapshotSchema = z.object({
   title: z.string().min(1).max(160),
   menuLabel: z.string().max(80).nullable(),
@@ -12,18 +14,18 @@ export const learningPageRevisionSnapshotSchema = z.object({
   bodyMarkdown: z.string().max(200_000),
   videoId: z.string().max(64).nullable(),
   kind: z.enum(["CONTENT", "GROUP", "SCHEDULE"]),
-  parentId: z.string().nullable(),
+  parentId: z.string().max(ID_MAX_LENGTH).nullable(),
   sortOrder: z.number().int().min(0).max(10_000),
   showInMenu: z.boolean(),
   rules: z
     .array(
       z.object({
-        disciplineId: z.string().min(1),
-        minimumBeltId: z.string().nullable(),
+        disciplineId: z.string().min(1).max(ID_MAX_LENGTH),
+        minimumBeltId: z.string().max(ID_MAX_LENGTH).nullable(),
       }),
     )
     .max(50),
-  studentIds: z.array(z.string().min(1)).max(500),
+  studentIds: z.array(z.string().min(1).max(ID_MAX_LENGTH)).max(500),
 });
 
 export type LearningPageRevisionSnapshot = z.infer<

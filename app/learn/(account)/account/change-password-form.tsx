@@ -10,6 +10,7 @@ import { InfoCallout } from "@/components/info-callout";
 import { Input } from "@/components/ui/input";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { FormField } from "@/components/ui/form-field";
+import { PASSWORD_MAX_LENGTH } from "@/lib/schemas/limits";
 import {
   changeLearnerPasswordAction,
   type LearnerAuthState,
@@ -41,6 +42,7 @@ export function ChangePasswordForm({ hasPassword }: { hasPassword: boolean }) {
             id="current-password"
             name="currentPassword"
             type="password"
+            maxLength={PASSWORD_MAX_LENGTH}
             autoComplete="current-password"
             required
           />
@@ -56,6 +58,7 @@ export function ChangePasswordForm({ hasPassword }: { hasPassword: boolean }) {
           name="newPassword"
           type="password"
           minLength={12}
+          maxLength={PASSWORD_MAX_LENGTH}
           autoComplete="new-password"
           required
         />
@@ -69,6 +72,7 @@ export function ChangePasswordForm({ hasPassword }: { hasPassword: boolean }) {
           name="confirmPassword"
           type="password"
           minLength={12}
+          maxLength={PASSWORD_MAX_LENGTH}
           autoComplete="new-password"
           required
         />

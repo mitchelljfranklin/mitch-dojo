@@ -12,6 +12,7 @@ import { SubmitButton } from "@/components/ui/submit-button";
 import { FormField } from "@/components/ui/form-field";
 
 import { authenticate, type LoginState } from "./actions";
+import { PASSWORD_MAX_LENGTH } from "@/lib/schemas/limits";
 
 const initialState: LoginState = undefined;
 
@@ -38,6 +39,7 @@ export function LoginForm() {
           id="password"
           name="password"
           type="password"
+          maxLength={PASSWORD_MAX_LENGTH}
           autoComplete="current-password"
           required
         />

@@ -15,6 +15,7 @@ import {
   updateProfileAction,
 } from "@/lib/actions/profile";
 import { useActionFeedback } from "@/hooks/use-action-feedback";
+import { PASSWORD_MAX_LENGTH } from "@/lib/schemas/limits";
 
 const initialState: ProfileState = undefined;
 
@@ -105,6 +106,7 @@ function ProfileDetailsFormInner({
                 id="profile-current-password"
                 name="currentPassword"
                 type="password"
+                maxLength={PASSWORD_MAX_LENGTH}
                 autoComplete="current-password"
                 required
               />
@@ -185,6 +187,7 @@ function ProfilePasswordFormInner() {
           id="currentPassword"
           name="currentPassword"
           type="password"
+          maxLength={PASSWORD_MAX_LENGTH}
           autoComplete="current-password"
           required
         />
@@ -201,6 +204,7 @@ function ProfilePasswordFormInner() {
             type="password"
             autoComplete="new-password"
             minLength={12}
+            maxLength={PASSWORD_MAX_LENGTH}
             required
           />
         </FormField>
@@ -214,6 +218,7 @@ function ProfilePasswordFormInner() {
             type="password"
             autoComplete="new-password"
             minLength={12}
+            maxLength={PASSWORD_MAX_LENGTH}
             required
           />
         </FormField>

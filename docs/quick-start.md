@@ -65,7 +65,7 @@ See [Lite Mode](./deployment/lite) for the full runbook, including backups.
 ## First Login
 
 1. Open `http://localhost:3000` — you are redirected to first-run setup.
-2. Create your administrator account (email + password, minimum 12 characters).
+2. Create your administrator account (email + password, 12–200 characters).
 3. Setup is only available while no users exist — afterwards it is disabled.
 
 ## Next Steps

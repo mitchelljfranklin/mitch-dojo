@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { EMAIL_MAX_LENGTH } from "@/lib/schemas/limits";
 import { isValidHexColor } from "@/lib/theme-colors";
 
 import { LOCALES, defaultLocale as fallbackLocale } from "../i18n/config";
@@ -7,9 +8,16 @@ import { isValidCountryCode } from "../countries";
 import { isSupportedUploadExtension } from "./file-settings";
 
 export const organizationSettingsSchema = z.object({
-  name: z.string().min(1, "Organization name is required").default("My Dojo"),
+  name: z
+    .string()
+    .max(120, "Organization name must be 120 characters or fewer")
+    .min(1, "Organization name is required")
+    .default("My Dojo"),
   supportEmail: z
-    .union([z.literal(""), z.email("Enter a valid email address")])
+    .union([
+      z.literal(""),
+      z.email("Enter a valid email address").max(EMAIL_MAX_LENGTH),
+    ])
     .default(""),
   // Default country (ISO 3166-1 alpha-2) preselected on the student form's
   // address section. Empty = no preselection.
@@ -31,24 +39,27 @@ export const organizationSettingsSchema = z.object({
 export type OrganizationSettings = z.infer<typeof organizationSettingsSchema>;
 
 export const emailSettingsSchema = z.object({
-  smtpHost: z.string().default(""),
+  smtpHost: z.string().max(255).default(""),
   smtpPort: z.coerce.number().int().min(1).max(65535).default(587),
-  smtpUser: z.string().default(""),
+  smtpUser: z.string().max(255).default(""),
   fromAddress: z
-    .union([z.literal(""), z.email("Enter a valid email address")])
+    .union([
+      z.literal(""),
+      z.email("Enter a valid email address").max(EMAIL_MAX_LENGTH),
+    ])
     .default(""),
-  fromName: z.string().default("My Dojo"),
-  smtpPassword: z.string().default(""),
+  fromName: z.string().max(120).default("My Dojo"),
+  smtpPassword: z.string().max(1024).default(""),
   // SMTP authentication mode. "basic" = username/password; "oauth2" =
   // XOAUTH2 (refresh-token grant) for providers like Gmail and Microsoft 365
   // that deprecated basic-auth SMTP.
   smtpAuthType: z.enum(["basic", "oauth2"]).default("basic"),
   smtpOAuth2Provider: z.enum(["google", "microsoft"]).default("google"),
-  smtpOAuth2ClientId: z.string().default(""),
+  smtpOAuth2ClientId: z.string().max(255).default(""),
   // Microsoft-only: tenant ID builds the token endpoint and the SMTP scope.
-  smtpOAuth2Tenant: z.string().default(""),
-  smtpOAuth2ClientSecret: z.string().default(""),
-  smtpOAuth2RefreshToken: z.string().default(""),
+  smtpOAuth2Tenant: z.string().max(255).default(""),
+  smtpOAuth2ClientSecret: z.string().max(2048).default(""),
+  smtpOAuth2RefreshToken: z.string().max(4096).default(""),
 });
 
 export type EmailSettings = z.infer<typeof emailSettingsSchema>;
@@ -79,89 +90,87 @@ export const operationsSettingsSchema = z.object({
 
 export type OperationsSettings = z.infer<typeof operationsSettingsSchema>;
 
-export const emailTemplateSchema = z.object({
-  resetSubject: z.string().default("Password reset"),
-  resetBody: z
+export const EMAIL_TEMPLATE_SUBJECT_MAX_LENGTH = 200;
+export const SSO_CLIENT_SECRET_MAX_LENGTH = 2048;
+export const EMAIL_TEMPLATE_BODY_MAX_LENGTH = 20_000;
+
+const templateSubject = (fallback: string) =>
+  z
     .string()
-    .default(
-      "A password reset was requested for your {{appName}} account.\n\nClick here to reset your password: {{resetUrl}}\n\nThis link expires in {{expiresIn}}.",
-    ),
+    .max(
+      EMAIL_TEMPLATE_SUBJECT_MAX_LENGTH,
+      "Keep the subject to 200 characters or fewer",
+    )
+    .default(fallback);
+
+const templateBody = (fallback: string) =>
+  z
+    .string()
+    .max(
+      EMAIL_TEMPLATE_BODY_MAX_LENGTH,
+      "Keep the message to 20000 characters or fewer",
+    )
+    .default(fallback);
+
+export const emailTemplateSchema = z.object({
+  resetSubject: templateSubject("Password reset"),
+  resetBody: templateBody(
+    "A password reset was requested for your {{appName}} account.\n\nClick here to reset your password: {{resetUrl}}\n\nThis link expires in {{expiresIn}}.",
+  ),
   // Placeholder templates for the communications phase; the mailer reads all
   // of them, so they ship with sensible defaults rather than being optional.
-  inviteSubject: z.string().default("Welcome to {{appName}}"),
-  inviteBody: z.string().default("Welcome to {{appName}}, {{studentName}}."),
-  reminderSubject: z.string().default("Reminder from {{appName}}"),
-  reminderBody: z.string().default("Hi {{studentName}}, this is a reminder."),
-  classReminderSubject: z.string().default("Class reminder: {{className}}"),
-  classReminderBody: z
-    .string()
-    .default(
-      "Hi {{studentName}}, {{className}} starts at {{classTime}}. See you on the mats!",
-    ),
-  paymentReminderSubject: z
-    .string()
-    .default("Payment reminder from {{appName}}"),
-  paymentReminderBody: z
-    .string()
-    .default(
-      "Hi {{studentName}}, your membership payment is due on {{dueDate}}.",
-    ),
-  birthdaySubject: z.string().default("Happy birthday from {{appName}}!"),
-  birthdayBody: z
-    .string()
-    .default("Happy birthday {{studentName}}! Have a great day."),
-  bookingSubject: z.string().default("Booking confirmed — {{appName}}"),
-  bookingBody: z
-    .string()
-    .default(
-      "Hi {{studentName}},\n\nYour trial class is booked: {{className}} on {{classTime}}. We look forward to meeting you!\n\nIf you need to change or cancel, just reply to this email.\n\n— {{appName}}",
-    ),
-  bookingStaffSubject: z.string().default("New trial booking — {{appName}}"),
-  bookingStaffBody: z
-    .string()
-    .default(
-      "A new trial booking has come in:\n\nName: {{studentName}}\nBooking for: {{bookingFor}}\nContact: {{contact}}\nPreferred class: {{className}} on {{classTime}}\n\nOpen the Trials page to follow up.\n\n— {{appName}}",
-    ),
-  trialFollowUpSubject: z
-    .string()
-    .default("How was your trial at {{appName}}?"),
-  trialFollowUpBody: z
-    .string()
-    .default(
-      "Hi {{studentName}},\n\nIt has been {{trialDays}} days since you started your trial with us. We would love to see you back on the mats — reply to this email or drop in for your next class!\n\n— {{appName}}",
-    ),
-  gradingInviteSubject: z
-    .string()
-    .default("Grading invitation — {{eventName}} — {{appName}}"),
-  gradingInviteBody: z
-    .string()
-    .default(
-      "Hi {{studentName}},\n\n{{eventName}} for {{disciplineName}} is on {{eventDate}}. We would love to see you there — please let your instructor know if you can't make it.\n\n— {{appName}}",
-    ),
-  portalLinkSubject: z.string().default("Your {{appName}} member portal link"),
-  portalLinkBody: z
-    .string()
-    .default(
-      "Hi {{studentName}},\n\nHere is your personal member portal link — view your classes, attendance, progress, and balance any time:\n\n{{portalUrl}}\n\nThe link works for {{expiryDays}} days. Ask us for a new one any time.\n\n— {{appName}}",
-    ),
-  agreementReminderSubject: z
-    .string()
-    .default("Action needed: {{documentTitle}} — {{appName}}"),
-  agreementReminderBody: z
-    .string()
-    .default(
-      "Hi {{studentName}},\n\nOur {{documentTitle}} still needs your signature. Please sign it in your member portal, or ask the front desk for a paper form.\n\n— {{appName}}",
-    ),
-  verificationReminderSubject: z
-    .string()
-    .default("Verification expiring: {{verificationName}} — {{appName}}"),
-  verificationReminderBody: z
-    .string()
-    .default(
-      "Hi {{trainerName}},\n\nYour {{verificationName}} expires on {{expiryDate}}. Please renew it and give us the updated details.\n\n— {{appName}}",
-    ),
-  testSubject: z.string().default("{{appName}} — SMTP test"),
-  testBody: z.string().default("Your SMTP settings are working correctly."),
+  inviteSubject: templateSubject("Welcome to {{appName}}"),
+  inviteBody: templateBody("Welcome to {{appName}}, {{studentName}}."),
+  reminderSubject: templateSubject("Reminder from {{appName}}"),
+  reminderBody: templateBody("Hi {{studentName}}, this is a reminder."),
+  classReminderSubject: templateSubject("Class reminder: {{className}}"),
+  classReminderBody: templateBody(
+    "Hi {{studentName}}, {{className}} starts at {{classTime}}. See you on the mats!",
+  ),
+  paymentReminderSubject: templateSubject("Payment reminder from {{appName}}"),
+  paymentReminderBody: templateBody(
+    "Hi {{studentName}}, your membership payment is due on {{dueDate}}.",
+  ),
+  birthdaySubject: templateSubject("Happy birthday from {{appName}}!"),
+  birthdayBody: templateBody(
+    "Happy birthday {{studentName}}! Have a great day.",
+  ),
+  bookingSubject: templateSubject("Booking confirmed — {{appName}}"),
+  bookingBody: templateBody(
+    "Hi {{studentName}},\n\nYour trial class is booked: {{className}} on {{classTime}}. We look forward to meeting you!\n\nIf you need to change or cancel, just reply to this email.\n\n— {{appName}}",
+  ),
+  bookingStaffSubject: templateSubject("New trial booking — {{appName}}"),
+  bookingStaffBody: templateBody(
+    "A new trial booking has come in:\n\nName: {{studentName}}\nBooking for: {{bookingFor}}\nContact: {{contact}}\nPreferred class: {{className}} on {{classTime}}\n\nOpen the Trials page to follow up.\n\n— {{appName}}",
+  ),
+  trialFollowUpSubject: templateSubject("How was your trial at {{appName}}?"),
+  trialFollowUpBody: templateBody(
+    "Hi {{studentName}},\n\nIt has been {{trialDays}} days since you started your trial with us. We would love to see you back on the mats — reply to this email or drop in for your next class!\n\n— {{appName}}",
+  ),
+  gradingInviteSubject: templateSubject(
+    "Grading invitation — {{eventName}} — {{appName}}",
+  ),
+  gradingInviteBody: templateBody(
+    "Hi {{studentName}},\n\n{{eventName}} for {{disciplineName}} is on {{eventDate}}. We would love to see you there — please let your instructor know if you can't make it.\n\n— {{appName}}",
+  ),
+  portalLinkSubject: templateSubject("Your {{appName}} member portal link"),
+  portalLinkBody: templateBody(
+    "Hi {{studentName}},\n\nHere is your personal member portal link — view your classes, attendance, progress, and balance any time:\n\n{{portalUrl}}\n\nThe link works for {{expiryDays}} days. Ask us for a new one any time.\n\n— {{appName}}",
+  ),
+  agreementReminderSubject: templateSubject(
+    "Action needed: {{documentTitle}} — {{appName}}",
+  ),
+  agreementReminderBody: templateBody(
+    "Hi {{studentName}},\n\nOur {{documentTitle}} still needs your signature. Please sign it in your member portal, or ask the front desk for a paper form.\n\n— {{appName}}",
+  ),
+  verificationReminderSubject: templateSubject(
+    "Verification expiring: {{verificationName}} — {{appName}}",
+  ),
+  verificationReminderBody: templateBody(
+    "Hi {{trainerName}},\n\nYour {{verificationName}} expires on {{expiryDate}}. Please renew it and give us the updated details.\n\n— {{appName}}",
+  ),
+  testSubject: templateSubject("{{appName}} — SMTP test"),
+  testBody: templateBody("Your SMTP settings are working correctly."),
 });
 
 export type EmailTemplateSettings = z.infer<typeof emailTemplateSchema>;
@@ -182,6 +191,7 @@ export const appearanceSettingsSchema = z.object({
   // unreferenced and delete it. Normalise on read.
   logoKey: z
     .string()
+    .max(512)
     .default("")
     .transform((value) => value.replace(/^"+|"+$/g, "")),
   // Alternate logo for dark backgrounds (e.g. a white knockout badge).
@@ -189,6 +199,7 @@ export const appearanceSettingsSchema = z.object({
   // everywhere. Same quote-normalisation as logoKey.
   logoDarkKey: z
     .string()
+    .max(512)
     .default("")
     .transform((value) => value.replace(/^"+|"+$/g, "")),
   // Which logo emails use. "primary" = primary logo on the white plate;
@@ -212,12 +223,12 @@ export type AppearanceSettings = z.infer<typeof appearanceSettingsSchema>;
 
 export const storageSettingsSchema = z.object({
   provider: z.enum(["local", "s3", "azure"]).default("local"),
-  s3Bucket: z.string().default(""),
-  s3Region: z.string().default(""),
-  s3AccessKeyId: z.string().default(""),
-  s3SecretAccessKey: z.string().default(""),
-  azureConnectionString: z.string().default(""),
-  azureContainerName: z.string().default(""),
+  s3Bucket: z.string().max(255).default(""),
+  s3Region: z.string().max(64).default(""),
+  s3AccessKeyId: z.string().max(255).default(""),
+  s3SecretAccessKey: z.string().max(1024).default(""),
+  azureConnectionString: z.string().max(4096).default(""),
+  azureContainerName: z.string().max(255).default(""),
 });
 
 export type StorageSettings = z.infer<typeof storageSettingsSchema>;
@@ -289,7 +300,13 @@ export const communicationsSettingsSchema = z.object({
     .max(365)
     .default(60),
   verificationReminderRecipients: z
-    .array(z.string().trim().pipe(z.email("Enter a valid email address")))
+    .array(
+      z
+        .string()
+        .trim()
+        .max(EMAIL_MAX_LENGTH)
+        .pipe(z.email("Enter a valid email address")),
+    )
     .max(20, "Keep the recipient list to 20 addresses or fewer")
     .default([]),
   // New-booking alert: one email per listed staff recipient when a public
@@ -297,7 +314,13 @@ export const communicationsSettingsSchema = z.object({
   // address is entered.
   bookingStaffAlertsEnabled: z.boolean().default(true),
   bookingStaffAlertRecipients: z
-    .array(z.string().trim().pipe(z.email("Enter a valid email address")))
+    .array(
+      z
+        .string()
+        .trim()
+        .max(EMAIL_MAX_LENGTH)
+        .pipe(z.email("Enter a valid email address")),
+    )
     .max(20, "Keep the recipient list to 20 addresses or fewer")
     .default([]),
 });
@@ -311,20 +334,21 @@ export type CommunicationsSettings = z.infer<
 // encrypted at rest, surfaced to the UI only as "configured" booleans.
 export const ssoSettingsSchema = z.object({
   entraIdEnabled: z.boolean().default(false),
-  entraIdClientId: z.string().default(""),
+  entraIdClientId: z.string().max(255).default(""),
   googleEnabled: z.boolean().default(false),
-  googleClientId: z.string().default(""),
+  googleClientId: z.string().max(255).default(""),
   oidcEnabled: z.boolean().default(false),
-  oidcName: z.string().default(""),
-  oidcIssuer: z.string().default(""),
-  oidcClientId: z.string().default(""),
+  oidcName: z.string().max(120).default(""),
+  oidcIssuer: z.string().max(500).default(""),
+  oidcClientId: z.string().max(255).default(""),
   // Role assigned to users created by just-in-time provisioning. Empty means
   // "not chosen" — provisioning fails closed until an admin picks one.
-  autoProvisionRoleId: z.string().default(""),
+  autoProvisionRoleId: z.string().max(64).default(""),
   // When set, only email addresses at this domain may sign in via SSO.
   // Normalised (trim, no leading @, lowercase) so matching is consistent.
   allowedDomain: z
     .string()
+    .max(253)
     .default("")
     .transform((value) => value.trim().replace(/^@/, "").toLowerCase()),
   // Hide the local email/password form on the login page. Anti-lock-out

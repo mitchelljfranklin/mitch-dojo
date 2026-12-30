@@ -1,13 +1,16 @@
 import { z } from "zod";
 
+import { ID_MAX_LENGTH } from "@/lib/schemas/limits";
 import { timesOverlap } from "../schedule-week";
 
-const optionalString = z
-  .string()
-  .trim()
-  .optional()
-  .default("")
-  .transform((value) => (value.length > 0 ? value : null));
+const optionalText = (max: number) =>
+  z
+    .string()
+    .trim()
+    .max(max)
+    .optional()
+    .default("")
+    .transform((value) => (value.length > 0 ? value : null));
 
 // JS getDay convention: 0 = Sunday … 6 = Saturday.
 export const WEEKDAYS = [0, 1, 2, 3, 4, 5, 6] as const;
@@ -98,12 +101,19 @@ export const courseFormSchema = z
       .trim()
       .min(1, "Course name is required")
       .max(80, "Course name must be 80 characters or fewer"),
-    description: optionalString,
-    locationId: z.string().min(1, "Choose a location for this course"),
-    disciplineId: z.string().min(1, "Choose a discipline for this course"),
+    description: optionalText(2000),
+    locationId: z
+      .string()
+      .min(1, "Choose a location for this course")
+      .max(ID_MAX_LENGTH),
+    disciplineId: z
+      .string()
+      .min(1, "Choose a discipline for this course")
+      .max(ID_MAX_LENGTH),
     trainerId: z
       .string()
       .trim()
+      .max(ID_MAX_LENGTH)
       .optional()
       .default("")
       .transform((value) => (value.length > 0 ? value : null)),

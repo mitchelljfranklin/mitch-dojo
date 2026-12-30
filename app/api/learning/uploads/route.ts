@@ -11,6 +11,7 @@ import {
 import { rateLimit } from "@/lib/rate-limit";
 import { isLearningEnabled } from "@/lib/settings";
 import { validateMagicBytes } from "@/lib/upload-validation";
+import { FILE_NAME_MAX_LENGTH, ID_MAX_LENGTH } from "@/lib/schemas/limits";
 
 export const runtime = "nodejs";
 
@@ -58,6 +59,13 @@ export async function POST(request: Request) {
   if (!pageId || !(file instanceof File)) {
     return new Response("Missing file or page", { status: 400 });
   }
+  if (pageId.length > ID_MAX_LENGTH) {
+    return new Response("Invalid page", { status: 400 });
+  }
+  const fileName = file.name || `image.${EXTENSIONS[file.type] ?? "png"}`;
+  if (fileName.length > FILE_NAME_MAX_LENGTH) {
+    return new Response("File name is too long", { status: 400 });
+  }
   const extension = EXTENSIONS[file.type];
   if (!extension) {
     return new Response("Unsupported image type", { status: 415 });
@@ -94,7 +102,7 @@ export async function POST(request: Request) {
     data: {
       pageId,
       storageKey: key,
-      fileName: file.name || `image.${extension}`,
+      fileName,
       mimeType: file.type,
       sizeBytes: file.size,
       createdById: user.id,

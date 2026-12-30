@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { ID_MAX_LENGTH } from "@/lib/schemas/limits";
+
 export const CAMPAIGN_AUDIENCES = [
   "ALL",
   "LOCATION",
@@ -25,6 +27,7 @@ export const campaignSchema = z.object({
   audienceRefId: z
     .string()
     .trim()
+    .max(ID_MAX_LENGTH)
     .optional()
     .default("")
     .transform((value) => (value.length > 0 ? value : null)),
@@ -37,6 +40,7 @@ export const campaignAudiencePreviewSchema = z.object({
   audienceRefId: z
     .string()
     .trim()
+    .max(ID_MAX_LENGTH)
     .optional()
     .default("")
     .transform((value) => (value.length > 0 ? value : null)),

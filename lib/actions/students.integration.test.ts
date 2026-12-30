@@ -33,6 +33,7 @@ const {
   bulkEnrollAction,
   bulkSetStatusAction,
   createStudentAction,
+  addAttachmentAction,
   deleteAttachmentAction,
   updateStudentAction,
 } = await import("@/lib/actions/students");
@@ -145,6 +146,52 @@ afterAll(async () => {
     .deleteMany({ where: { id: actorRoleId } })
     .catch(() => undefined);
   await prisma.$disconnect();
+});
+
+describe.skipIf(!hasTestDatabase)("attachment upload validation", () => {
+  it("rejects over-long display names and file names before storing", async () => {
+    mocks.permissions = [PERMISSIONS.STUDENTS_EDIT];
+    const student = await prisma.student.create({
+      data: { firstName: "LongName", lastName: `Attachment${suffix}` },
+    });
+    try {
+      const form = new FormData();
+      form.set("studentId", student.id);
+      form.set("displayName", "d".repeat(201));
+      form.set(
+        "file",
+        new File([new Uint8Array([0x25, 0x50, 0x44, 0x46])], "form.pdf", {
+          type: "application/pdf",
+        }),
+      );
+      expect(await addAttachmentAction(undefined, form)).toEqual({
+        ok: false,
+        message:
+          "Keep the file name and display name to 200 characters or fewer.",
+      });
+      expect(
+        await prisma.attachment.count({ where: { entityId: student.id } }),
+      ).toBe(0);
+
+      const longFile = new FormData();
+      longFile.set("studentId", student.id);
+      longFile.set(
+        "file",
+        new File(
+          [new Uint8Array([0x25, 0x50, 0x44, 0x46])],
+          "f".repeat(201) + ".pdf",
+          { type: "application/pdf" },
+        ),
+      );
+      expect(await addAttachmentAction(undefined, longFile)).toEqual({
+        ok: false,
+        message:
+          "Keep the file name and display name to 200 characters or fewer.",
+      });
+    } finally {
+      await prisma.student.deleteMany({ where: { id: student.id } });
+    }
+  });
 });
 
 describe.skipIf(!hasTestDatabase)("attachment student scoping", () => {

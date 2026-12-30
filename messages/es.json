@@ -732,7 +732,8 @@
       "missing": "Falta el alumno o el documento.",
       "whoRequired": "Indica quién firmó (alumno o tutor).",
       "invalidDate": "Introduce una fecha de firma válida.",
-      "recorded": "Firma registrada."
+      "recorded": "Firma registrada.",
+      "whoTooLong": "Limita el nombre de quien firma a 120 caracteres o menos."
     },
     "enroll": {
       "button": "Inscribir en plan",
@@ -777,7 +778,8 @@
       "submit": "Pausar membresía",
       "cancel": "Cancelar",
       "success": "Membresía pausada.",
-      "error": "No se pudo pausar esa membresía."
+      "error": "No se pudo pausar esa membresía.",
+      "reasonTooLong": "Limita el motivo de la pausa a 500 caracteres o menos."
     },
     "attachments": {
       "title": "Archivos adjuntos",
@@ -793,7 +795,8 @@
       "badType": "El tipo de archivo .{ext} no está permitido.",
       "mismatch": "El contenido del archivo no coincide con su extensión.",
       "added": "Archivo adjunto añadido.",
-      "missingStudent": "No se encontró el estudiante."
+      "missingStudent": "No se encontró el estudiante.",
+      "nameTooLong": "Limita el nombre del archivo y el nombre visible a 200 caracteres o menos."
     },
     "households": {
       "metaTitle": "Hogares",
@@ -1563,7 +1566,9 @@
         "nameRequired": "El nombre del grado es obligatorio.",
         "invalidDate": "Introduce una fecha de grado válida.",
         "invalidTime": "Introduzca una hora válida (HH:MM).",
-        "noEligible": "Actualmente, ningún estudiante es elegible para el próximo cinturón en esta disciplina."
+        "noEligible": "Actualmente, ningún estudiante es elegible para el próximo cinturón en esta disciplina.",
+        "nameTooLong": "Limita el nombre de la ceremonia a 120 caracteres o menos.",
+        "notesTooLong": "Limita las notas a 4000 caracteres o menos."
       },
       "created": "Grado creado.",
       "event": {
@@ -2853,10 +2858,11 @@
       "optional": "(opcional)",
       "confirm": "Confirmar nueva contraseña",
       "noLocal": "Esta cuenta no tiene contraseña local, así que no hay nada que cambiar aquí.",
-      "hint": "Al menos 12 caracteres.",
+      "hint": "Usa entre 12 y 200 caracteres.",
       "submit": "Actualizar contraseña",
       "updating": "Actualizando...",
-      "updated": "Contraseña actualizada."
+      "updated": "Contraseña actualizada.",
+      "invalid": "Usa una contraseña de 12 a 200 caracteres."
     },
     "saving": "Guardando...",
     "save": "Guardar cambios",
@@ -3063,7 +3069,8 @@
         "sampleSent": "Correo electrónico de muestra enviado.",
         "invalidRecipient": "Introduce una dirección de correo válida.",
         "sampleFailed": "El envío falló — revisa el registro de correo. Causa más habitual: SMTP no configurado.",
-        "reset": "Las plantillas de correo electrónico se restablecen a los valores predeterminados."
+        "reset": "Las plantillas de correo electrónico se restablecen a los valores predeterminados.",
+        "tooLong": "Limita cada asunto a 200 caracteres y cada mensaje a 20000 caracteres o menos."
       },
       "recipientPlaceholder": "office@example.com",
       "pickerTitle": "Plantillas de correo electrónico",
@@ -3461,7 +3468,9 @@
         "bodyRequired": "El cuerpo del documento no puede estar vacío.",
         "added": "Documento añadido (versión 0) — los miembros ya pueden firmarlo.",
         "saved": "Guardado como versión {version} — los miembros deben volver a firmar la nueva versión.",
-        "notFound": "Ese documento ya no existe."
+        "notFound": "Ese documento ya no existe.",
+        "titleTooLong": "Limita el título del documento a 200 caracteres o menos.",
+        "bodyTooLong": "Limita el cuerpo del documento a 20000 caracteres o menos."
       },
       "lastUpdated": "Última actualización por {name} · {date}",
       "editDocument": "Editar documento",
@@ -3978,7 +3987,8 @@
       "errors": {
         "requiresProvider": "Activa al menos un proveedor SSO (con ID de cliente y secreto) antes de desactivar el inicio de sesión local.",
         "ssoSaved": "Ajustes SSO guardados.",
-        "sessionsSaved": "Seguridad de inicio de sesión guardada."
+        "sessionsSaved": "Seguridad de inicio de sesión guardada.",
+        "invalid": "Revisa la configuración de inicio de sesión e inténtalo de nuevo."
       }
     },
     "scheduling": {
@@ -4288,7 +4298,7 @@
         "enabled": "Usuario activado.",
         "roleChanged": "Rol actualizado.",
         "deleted": "Usuario eliminado.",
-        "passwordTooShort": "La contraseña debe tener al menos 12 caracteres.",
+        "passwordTooShort": "La contraseña debe tener entre 12 y 200 caracteres.",
         "ssoNoPassword": "Las cuentas SSO no tienen contraseña local que restablecer.",
         "updateFailed": "No se pudo actualizar el usuario. Inténtalo de nuevo.",
         "passwordReset": "Contraseña restablecida.",
@@ -4939,7 +4949,7 @@
       "invalidLink": "Enlace de restablecimiento no válido.",
       "invalidPassword": "Usa una contraseña que cumpla los requisitos.",
       "expiredToken": "Este enlace de restablecimiento no es válido o ha caducado.",
-      "passwordHint": "Al menos 12 caracteres. Una combinación de letras, números y símbolos lo hace más fuerte."
+      "passwordHint": "Usa entre 12 y 200 caracteres. Una mezcla de letras, números y símbolos la hace más segura."
     },
     "setup": {
       "title": "Crea tu cuenta de administrador",
@@ -4947,11 +4957,11 @@
       "fullName": "Nombre completo",
       "email": "Correo electrónico",
       "password": "Contraseña",
-      "passwordHint": "Al menos 12 caracteres. Una combinación de letras, números y símbolos lo hace más fuerte.",
+      "passwordHint": "Usa entre 12 y 200 caracteres. Una mezcla de letras, números y símbolos la hace más segura.",
       "submit": "Crear administrador e iniciar sesión",
       "submitting": "Creando cuenta…",
       "alreadyDone": "La configuración ya se ha completado.",
-      "invalid": "Revisa el nombre, el correo y la contraseña (al menos 12 caracteres).",
+      "invalid": "Revisa el nombre, el correo y la contraseña (12 a 200 caracteres).",
       "roleError": "No se pudo inicializar el rol de administrador. Inténtalo de nuevo.",
       "createdSignIn": "Cuenta creada. Inicia sesión."
     }
@@ -5408,14 +5418,14 @@
       "name": "Tu nombre",
       "password": "Contraseña",
       "confirmPassword": "Confirmar contraseña",
-      "passwordHint": "Al menos 12 caracteres.",
+      "passwordHint": "Usa entre 12 y 200 caracteres.",
       "accepting": "Uniéndose...",
       "accept": "Únase al portal de miembros",
       "link": "Añadir a mi cuenta",
       "expired": "Este enlace de invitación no es válido o ha caducado.",
       "failed": "No se pudo aceptar la invitación. Inténtalo de nuevo.",
       "tooMany": "Demasiados intentos. Espera un momento e inténtalo de nuevo.",
-      "invalidPassword": "Usa una contraseña de al menos 12 caracteres."
+      "invalidPassword": "Usa una contraseña de 12 a 200 caracteres."
     },
     "magic": {
       "title": "Enlace de inicio de sesión",
@@ -5441,11 +5451,11 @@
       "subtitle": "Elige una nueva contraseña para tu cuenta.",
       "password": "Nueva contraseña",
       "confirmPassword": "Confirmar contraseña",
-      "passwordHint": "Al menos 12 caracteres.",
+      "passwordHint": "Usa entre 12 y 200 caracteres.",
       "save": "Restablecer contraseña",
       "saving": "Restableciendo...",
       "tooMany": "Demasiados intentos. Espera un momento e inténtalo de nuevo.",
-      "invalidPassword": "Usa una contraseña de al menos 12 caracteres.",
+      "invalidPassword": "Usa una contraseña de 12 a 200 caracteres.",
       "expired": "Este enlace de restablecimiento no es válido o ha caducado.",
       "back": "Volver al inicio de sesión"
     },
@@ -5463,11 +5473,11 @@
       "currentPassword": "Contraseña actual",
       "newPassword": "Nueva contraseña",
       "confirmPassword": "Confirmar contraseña",
-      "passwordHint": "Al menos 12 caracteres.",
+      "passwordHint": "Usa entre 12 y 200 caracteres.",
       "savePassword": "Guardar contraseña",
       "saving": "Guardando...",
       "signedOut": "Tu sesión ha caducado. Inicia sesión de nuevo.",
-      "invalidPassword": "Usa una contraseña de al menos 12 caracteres.",
+      "invalidPassword": "Usa una contraseña de 12 a 200 caracteres.",
       "wrongPassword": "La contraseña actual es incorrecta.",
       "passwordSaved": "Contraseña actualizada.",
       "tooMany": "Demasiados intentos. Espera un momento e inténtalo de nuevo.",

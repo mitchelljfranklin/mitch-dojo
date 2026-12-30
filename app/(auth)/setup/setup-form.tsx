@@ -12,6 +12,7 @@ import { SubmitButton } from "@/components/ui/submit-button";
 import { FormField } from "@/components/ui/form-field";
 
 import { createInitialAdmin, type SetupState } from "./actions";
+import { PASSWORD_MAX_LENGTH } from "@/lib/schemas/limits";
 
 const initialState: SetupState = undefined;
 
@@ -47,6 +48,7 @@ export function SetupForm() {
           type="password"
           autoComplete="new-password"
           minLength={12}
+          maxLength={PASSWORD_MAX_LENGTH}
           required
         />
       </FormField>

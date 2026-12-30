@@ -65,6 +65,29 @@ describe("createGradingEventAction", () => {
     expect(mocks.createGradingEvent).not.toHaveBeenCalled();
   });
 
+  it("rejects over-long grading names and notes before looking up candidates", async () => {
+    const name = await createGradingEventAction(
+      undefined,
+      form({
+        disciplineId: "d1",
+        name: "x".repeat(121),
+        date: "2026-12-27",
+      }),
+    );
+    expect(name).toEqual({ error: "errors.nameTooLong" });
+    const notes = await createGradingEventAction(
+      undefined,
+      form({
+        disciplineId: "d1",
+        name: "Autumn grading",
+        date: "2026-12-27",
+        notes: "x".repeat(4001),
+      }),
+    );
+    expect(notes).toEqual({ error: "errors.notesTooLong" });
+    expect(mocks.listEligibleGradingCandidates).not.toHaveBeenCalled();
+  });
+
   it("creates the event and redirects with a candidate snapshot", async () => {
     mocks.listEligibleGradingCandidates.mockResolvedValue([
       { studentId: "s1" },

@@ -63,6 +63,7 @@ import { useActionFeedback } from "@/hooks/use-action-feedback";
 import { useSheetPendingClose } from "@/hooks/use-sheet-pending";
 import { useSheetTriggerFocus } from "@/hooks/use-action-sheet";
 import { useUrlFilters } from "@/hooks/use-url-filters";
+import { PASSWORD_MAX_LENGTH } from "@/lib/schemas/limits";
 import {
   filterStaffAccounts,
   parseStaffStatusFilter,
@@ -152,6 +153,7 @@ function NewUserForm({
           type="password"
           autoComplete="new-password"
           minLength={12}
+          maxLength={PASSWORD_MAX_LENGTH}
           required
         />
       </FormField>
@@ -378,6 +380,7 @@ function EditUserForm({
                   type="password"
                   autoComplete="new-password"
                   minLength={12}
+                  maxLength={PASSWORD_MAX_LENGTH}
                   required
                 />
               </div>
