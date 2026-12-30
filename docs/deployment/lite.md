@@ -41,6 +41,8 @@ docker compose -f docker-compose.lite.yml pull   # or git pull
 docker compose -f docker-compose.lite.yml up -d --build
 ```
 
+Published images record the tagged commit in Admin → Health automatically. For a local source build you can stamp a 7–40 character hex commit SHA with `BUILD_COMMIT=$(git rev-parse --short HEAD) docker compose -f docker-compose.lite.yml up -d --build`; anything else, or no value, shows as unknown.
+
 Existing checkouts from before the required-secret change must create a `.env`
 (or export values) with `AUTH_SECRET`, `APP_ENCRYPTION_KEY` and `CRON_SECRET`
 before starting; Compose refuses to start when any is missing. **Reuse your

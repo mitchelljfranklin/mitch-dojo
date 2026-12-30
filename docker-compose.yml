@@ -28,6 +28,8 @@ services:
   app:
     build:
       context: .
+      args:
+        BUILD_COMMIT: "${BUILD_COMMIT:-unknown}"
     restart: unless-stopped
     depends_on:
       db:

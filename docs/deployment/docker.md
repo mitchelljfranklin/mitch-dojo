@@ -76,7 +76,7 @@ git pull
 docker compose up -d --build
 ```
 
-Migrations apply automatically on boot. Data lives in the named Postgres volume; rebuilds don't touch it.
+Migrations apply automatically on boot. Data lives in the named Postgres volume; rebuilds don't touch it. Published images record the tagged commit in Admin → Health automatically; for a local source build, stamp a 7–40 character hex commit SHA with `BUILD_COMMIT=$(git rev-parse --short HEAD) docker compose up -d --build` (anything else, or no value, shows as unknown).
 
 ### Upgrading from inline compose values
 

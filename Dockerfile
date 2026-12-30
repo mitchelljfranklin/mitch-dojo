@@ -9,6 +9,7 @@ COPY package.json package-lock.json ./
 RUN npm ci --no-audit --no-fund --legacy-peer-deps
 
 FROM base AS build
+ARG BUILD_COMMIT=unknown
 ENV NEXT_TELEMETRY_DISABLED=1
 ENV DATABASE_PROVIDER=postgres
 ENV DATABASE_URL="postgresql://build:build@localhost:5432/build"
@@ -18,7 +19,7 @@ COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 RUN npx prisma generate
 RUN npm run build
-RUN node -e "const { execSync } = require('child_process'); const fs = require('fs'); const commit = (() => { try { return execSync('git rev-parse --short HEAD', { encoding: 'utf8', timeout: 3000 }).trim().slice(0, 7); } catch { return 'unknown'; } })(); fs.writeFileSync('.next/build-info.json', JSON.stringify({ version: '0.3.0-rc.7', commit, buildTime: new Date().toISOString() }));"
+RUN node -e "const fs = require('fs'); const raw = (process.env.BUILD_COMMIT || '').trim(); const commit = /^[0-9a-f]{7,40}$/i.test(raw) ? raw.slice(0, 7) : 'unknown'; fs.writeFileSync('.next/build-info.json', JSON.stringify({ version: '0.3.0-rc.7', commit, buildTime: new Date().toISOString() }));"
 
 FROM base AS runner
 ENV NODE_ENV=production

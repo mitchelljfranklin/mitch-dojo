@@ -20,4 +20,10 @@ describe("docker publish workflow", () => {
     expect(qemuIndex).toBeGreaterThan(-1);
     expect(buildxIndex).toBeGreaterThan(qemuIndex);
   });
+
+  it("passes the source commit into the image build", () => {
+    expect(workflow).toMatch(
+      /build-args:\s*\|\s*\n\s*BUILD_COMMIT=\$\{\{\s*github\.sha\s*\}\}/,
+    );
+  });
 });
