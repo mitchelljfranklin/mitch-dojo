@@ -35,7 +35,7 @@ Everything on the page is permission-filtered; a restricted role (for example a 
 
 ## Keyboard access
 
-The header **Create** menu offers the permission-gated quick-create actions: New student, New trial, New class, Record payment, Log incident and New household (the household action requires `students:view` plus `students:create` or `students:edit`).
+The header **Create** menu offers the permission-gated quick-create actions: New student, New trial, New class, Record payment, Log incident and New household (the household action requires `students:view` plus `students:create` or `students:edit`, and Record payment requires `memberships:view` and `memberships:edit`).
 
 The command palette opens with `Ctrl+K` / `⌘K` or `?` (outside editable fields) and searches all destination pages and admin sections plus those same create actions:
 

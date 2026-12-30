@@ -17,9 +17,12 @@ describe("global create menu permissions", () => {
     expect(keysFor([])).toEqual([]);
   });
 
-  it("gates the payment action on memberships edit permission", () => {
+  it("requires memberships view and edit for the payment action", () => {
     expect(keysFor([PERMISSIONS.MEMBERSHIPS_VIEW])).toEqual([]);
-    expect(keysFor([PERMISSIONS.MEMBERSHIPS_EDIT])).toEqual(["payment"]);
+    expect(keysFor([PERMISSIONS.MEMBERSHIPS_EDIT])).toEqual([]);
+    expect(
+      keysFor([PERMISSIONS.MEMBERSHIPS_VIEW, PERMISSIONS.MEMBERSHIPS_EDIT]),
+    ).toEqual(["payment"]);
   });
 
   it("requires both incident view and manage for the incident action", () => {

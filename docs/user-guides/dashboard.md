@@ -21,7 +21,7 @@ The header **Create** menu and the ⌘K / Ctrl K command palette offer the same
 permission-gated create shortcuts from any screen (New student, New trial, New
 class, Record payment, Log incident and New household - the household shortcut
 requires `students:view` plus `students:create` or `students:edit`, and Record
-payment requires `memberships:edit`), with single-key shortcuts **S** (student),
+payment requires `memberships:view` and `memberships:edit`), with single-key shortcuts **S** (student),
 **C** (class), **P** (record payment) and **I** (log incident) shown in the
 menu. Single-key shortcuts are ignored while
 typing in inputs, textareas, selects or the rich-text/contenteditable editor,

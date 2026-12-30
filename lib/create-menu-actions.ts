@@ -34,6 +34,7 @@ export const CREATE_MENU_ACTIONS: readonly CreateMenuAction[] = [
     key: "payment",
     href: "/memberships/invoices?status=OPEN",
     permissions: [PERMISSIONS.MEMBERSHIPS_EDIT],
+    requiredPermissions: [PERMISSIONS.MEMBERSHIPS_VIEW],
     shortcut: "p",
   },
   {

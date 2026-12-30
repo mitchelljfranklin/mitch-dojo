@@ -282,12 +282,13 @@ discipline metadata and summary facts in `meta`; put icon-led page actions in
   Record payment, Log incident, New household), each item icon-led with its
   single-key shortcut shown as a `<kbd>`. It renders nothing when the role has no
   permitted create actions. Household requires `students:view` plus
-  `students:create` or `students:edit`.
+  `students:create` or `students:edit`; Record payment requires both
+  `memberships:view` and `memberships:edit`.
 - `KeyboardShortcuts` provides the command palette (`Ctrl/⌘+K` or `?`) using a
   searchable listbox dialog (`aria-label`, `DialogTitle`/`DialogDescription`,
-  combobox input with `aria-activedescendant`, option buttons). Items are
-  permission-filtered from the same action source plus pages and admin
-  sections; typing filters, ↑/↓ moves, Enter opens, Esc closes, Tab moves focus
+  combobox input with `aria-activedescendant`, option buttons). Create action
+  entries use the same permission rules as the Create menu, alongside
+  permission-filtered pages and admin sections; typing filters, ↑/↓ moves, Enter opens, Esc closes, Tab moves focus
   to the list, and empty results show a clear no-results line.
 - Single-key shortcuts **S / C / P / I** and `?` go through
   `lib/keyboard-shortcuts.ts` (`isShortcutBlocked`, `isEditableEventTarget`,

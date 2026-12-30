@@ -210,4 +210,61 @@ test.describe("custom role permission boundaries", () => {
         .catch(() => undefined);
     }
   });
+
+  test("hides payment create entry points from memberships edit roles without view", async ({
+    page,
+  }) => {
+    const suffix = Date.now().toString(36);
+    const role = await prisma.role.create({
+      data: {
+        name: `E2E Edit Only ${suffix}`,
+        description: "Memberships edit without view for navigation checks.",
+        permissions: [PERMISSIONS.MEMBERSHIPS_EDIT],
+      },
+    });
+    const email = `e2e-edit-only-${suffix}@example.test`;
+    const password = "edit-only-password-12345";
+
+    try {
+      await createUser({
+        name: "E2E Edit Only",
+        email,
+        password,
+        roleId: role.id,
+      });
+      await page.goto("/login");
+      await page.getByLabel("Email").fill(email);
+      await page.getByLabel("Password").fill(password);
+      await page.getByRole("button", { name: "Sign in" }).click();
+      await page.waitForURL("**/dashboard");
+
+      await expect(
+        page.getByRole("button", { name: "Create", exact: true }),
+      ).toHaveCount(0);
+
+      await page.evaluate(() =>
+        (document.activeElement as HTMLElement | null)?.blur(),
+      );
+      await page.keyboard.press("p");
+      await page.waitForTimeout(400);
+      await expect(page).toHaveURL(/\/dashboard$/);
+
+      await page.keyboard.press("Control+k");
+      const paletteDialog = page.getByRole("dialog", {
+        name: "Command palette",
+      });
+      await expect(paletteDialog).toBeVisible();
+      await paletteDialog
+        .getByRole("combobox", { name: "Search pages" })
+        .fill("Record payment");
+      await expect(paletteDialog.getByText("No results.")).toBeVisible();
+      await page.keyboard.press("Escape");
+      await expect(paletteDialog).toHaveCount(0);
+    } finally {
+      await prisma.user.deleteMany({ where: { email } }).catch(() => undefined);
+      await prisma.role
+        .deleteMany({ where: { id: role.id } })
+        .catch(() => undefined);
+    }
+  });
 });

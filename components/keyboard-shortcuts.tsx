@@ -47,7 +47,7 @@ const ALL_ITEMS: PaletteItem[] = [
   {
     key: "createPayment",
     href: "/memberships/invoices?status=OPEN",
-    permission: PERMISSIONS.MEMBERSHIPS_EDIT,
+    permission: [PERMISSIONS.MEMBERSHIPS_VIEW, PERMISSIONS.MEMBERSHIPS_EDIT],
   },
   {
     key: "createIncident",
