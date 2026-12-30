@@ -375,14 +375,35 @@ export async function getStudentAgreementSummary(studentId: string): Promise<{
 }
 
 // True when any enabled document is unsigned or signed against an older
-// version — used by the optional check-in gate. Reads only the current
-// version of each enabled document and the student's signatures, so it stays
-// cheap enough for the public kiosk path.
+// version — used by the optional check-in gate. Reads only enabled document
+// id/version pairs and this student's signatures for those documents (never
+// the whole signature table), so it stays cheap for the public kiosk path.
 export async function hasOutstandingAgreements(
   studentId: string,
 ): Promise<boolean> {
-  const statuses = await getStudentAgreementStatuses(studentId);
-  return statuses.some((status) => !status.signed);
+  const documents = await prisma.agreementDocument.findMany({
+    where: { enabled: true },
+    select: { id: true, version: true },
+  });
+  if (documents.length === 0) return false;
+
+  const signatures = await prisma.studentAgreement.findMany({
+    where: {
+      studentId,
+      documentId: { in: documents.map((document) => document.id) },
+    },
+    select: { documentId: true, version: true },
+  });
+  const currentSignatures = new Set(
+    signatures
+      .filter(
+        (signature) =>
+          documents.find((document) => document.id === signature.documentId)
+            ?.version === signature.version,
+      )
+      .map((signature) => signature.documentId),
+  );
+  return documents.some((document) => !currentSignatures.has(document.id));
 }
 
 export type OutstandingAgreementDocument = {
