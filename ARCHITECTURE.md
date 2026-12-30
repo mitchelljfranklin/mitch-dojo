@@ -438,7 +438,7 @@ compare, rate-limited).
 
 ## 8. Security Architecture
 
-- **CSP in `proxy.ts`** — nonce-based, `strict-dynamic`, document GETs only;
+- **CSP built in `lib/csp.ts`, applied by `proxy.ts`** — nonce-based, `strict-dynamic`, document GETs only;
   never rewrites headers on Server-Action POST/RSC requests; no
   `upgrade-insecure-requests`; HSTS delegated to the reverse proxy.
 - Secrets compared in constant time (`lib/timing-safe.ts`); rate limiting

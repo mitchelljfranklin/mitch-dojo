@@ -143,7 +143,7 @@ e2e/                 # Playwright specs (chromium + settings-serial + sso-serial
 docs/                # VitePress user documentation site
 mockups/             # UI review hub: 4 baseline HTML views + collated screen
                      #   audit + improvements/ (72-screen round-two hub)
-proxy.ts             # Next.js 16 proxy (CSP nonce + security headers)
+proxy.ts             # Next.js 16 proxy (CSP nonce + security headers; policy in lib/csp.ts)
 ```
 
 ## Commands
@@ -473,7 +473,7 @@ proxy.ts             # Next.js 16 proxy (CSP nonce + security headers)
 
 ## Security & deployment invariants
 
-- **CSP lives in `proxy.ts`** (Next 16 replacement for `middleware.ts`):
+- **CSP is built in `lib/csp.ts` and applied by `proxy.ts`** (Next 16 replacement for `middleware.ts`):
   nonce-based, `strict-dynamic`, applied only to document GET requests; never
   rewrite headers on Server-Action POST/RSC requests; no
   `upgrade-insecure-requests`; new external origins must be added to the
