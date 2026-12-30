@@ -501,6 +501,14 @@ describe.skipIf(!hasTestDatabase)("learner accounts", () => {
     });
     expect(again?.id).toBe(account!.id);
 
+    const linkedWithoutClaim = await resolveSsoLearner({
+      provider: "google",
+      providerId: `google-${suffix}`,
+      email: ssoEmail,
+      name: "SSO Learner",
+    });
+    expect(linkedWithoutClaim?.id).toBe(account!.id);
+
     expect(
       await resolveSsoLearner({
         provider: "google",
@@ -510,5 +518,30 @@ describe.skipIf(!hasTestDatabase)("learner accounts", () => {
         emailVerified: false,
       }),
     ).toBeNull();
+
+    expect(
+      await resolveSsoLearner({
+        provider: "google",
+        providerId: `missing-claim-${suffix}`,
+        email: ssoEmail,
+        name: "SSO Learner",
+      }),
+    ).toBeNull();
+
+    const missingClaimEmail = `sso-missing-invite-${suffix}@example.com`;
+    await createLearnerInvite({
+      email: missingClaimEmail,
+      studentId: studentBId,
+      createdById: null,
+    });
+    expect(
+      await resolveSsoLearner({
+        provider: "google",
+        providerId: `missing-invite-${suffix}`,
+        email: missingClaimEmail,
+        name: "Unverified Invite",
+      }),
+    ).toBeNull();
+    expect(await findLearnerAccountByEmail(missingClaimEmail)).toBeNull();
   });
 });

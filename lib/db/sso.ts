@@ -69,9 +69,9 @@ export type SsoSignIn = {
   providerId: string;
   email: string | null | undefined;
   name: string | null | undefined;
-  // From the IdP's `email_verified` claim. `false` means the provider itself
-  // does not vouch for the address — account linking/provisioning by that
-  // email is refused to prevent takeover of an existing account.
+  // From the IdP's `email_verified` claim. Only an explicit `true` vouches for
+  // the address — a missing or false claim refuses email-based account
+  // linking/provisioning to prevent takeover of an existing account.
   emailVerified?: boolean;
 };
 
@@ -104,10 +104,10 @@ export async function resolveSsoUser({
     return null;
   }
 
-  // An unverified email must never match an existing account (or create a
-  // new one claiming it): a self-registered IdP identity could otherwise
-  // sign in as an existing user.
-  if (emailVerified === false) {
+  // An unverified or unasserted email must never match an existing account
+  // (or create a new one claiming it): a self-registered IdP identity could
+  // otherwise sign in as an existing user.
+  if (emailVerified !== true) {
     return null;
   }
 

@@ -13,9 +13,9 @@ Configuration is in-app under **Admin → Sign-in & SSO** (requires `settings:ma
 ## Setting a provider up
 
 1. **Create the OAuth client in your IdP** with the callback URL:
-   - Entra ID: `https://your-dojo.example.com/api/auth/callback/microsoft-entra-id`
+   - Entra ID: `https://your-dojo.example.com/api/auth/callback/microsoft-entra-id`. Add the optional ID-token claims `email` and `xms_edov` (Email verified domain owner) so first-time sign-ins can verify and match the email address.
    - Google: `https://your-dojo.example.com/api/auth/callback/google`
-   - Custom OIDC: `https://your-dojo.example.com/api/auth/callback/oidc`
+   - Custom OIDC: `https://your-dojo.example.com/api/auth/callback/oidc`. Include `email_verified` in the ID-token claims so first-time sign-ins can verify the email address.
 2. Go to **Admin → Sign-in & SSO**.
 3. Select the provider card, tick **Enable**, and paste the **client ID** and **client secret** ("leave blank to keep" preserves a stored secret).
 4. For Custom OIDC, also set the **display name** (shown on the login button) and the **issuer URL** (e.g. `https://your-org.okta.com/oauth2/default`).
@@ -32,10 +32,12 @@ A provider only appears on the login page when it is enabled **and** fully confi
 | Situation | What happens |
 |---|---|
 | SSO identity already linked | Signs in as that user |
-| Email matches an existing account | **Links** the identity to that account (passwordless link; local password untouched) |
-| No match, default role selected | **Auto-provisions** a passwordless account with the configured default role |
+| Email matches an existing account (verified email) | **Links** the identity to that account (passwordless link; local password untouched) |
+| No match, verified email, default role selected | **Auto-provisions** a passwordless account with the configured default role |
 | No match, no default role selected (“No provisioning”) | Sign-in is denied; existing identity/email matches still sign in |
+| Email unverified or `email_verified` omitted | Sign-in is denied for any unlinked identity |
 
+- Email-based linking, invite acceptance and provisioning require a verified-email signal from the IdP: `email_verified: true` for Google or custom OIDC, or `xms_edov: true` for Entra ID (mapped to the same check because Entra does not emit `email_verified`). An omitted claim is treated as unverified. Already-linked identities still sign in without re-checking the email claim.
 - Provisioned users have **no local password** — they can't use the email/password path or self-reset.
 - The Users manager shows an **SSO** or **Local** badge per user; password reset is only offered for local accounts.
 - Provisioning uses an atomic upsert, so two concurrent first sign-ins can't create duplicate accounts.
@@ -69,7 +71,7 @@ Unlike staff SSO, member SSO is **invite-only**: an unknown email is never auto-
 | Symptom | Likely cause |
 |---|---|
 | Provider button doesn't appear | Provider disabled, or client ID/secret not saved (secrets are presence-checked) |
-| `Sign-in was denied` after IdP login | Allowed-domain restriction, or the user's account is disabled |
+| `Sign-in was denied` after IdP login | Allowed-domain restriction, disabled account, or an unlinked email without a verified-email signal (`email_verified: true` for Google/OIDC; optional Entra claims `email` + `xms_edov: true`) |
 | SSO silently stopped working after a key rotation | `APP_ENCRYPTION_KEY` changed — stored secrets are undecryptable; re-save them |
 | Callback URL mismatch | `APP_URL` (or an explicit `AUTH_URL`) must match the redirect registered in the IdP |
 

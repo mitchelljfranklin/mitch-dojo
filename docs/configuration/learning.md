@@ -58,7 +58,7 @@ Member portal SSO reuses the providers configured under **Admin → Sign-in & SS
 - `https://your-dojo.example.com/api/learner-auth/callback/google`
 - `https://your-dojo.example.com/api/learner-auth/callback/oidc`
 
-Unknown emails are not auto-provisioned. The email reported by the IdP must match an existing member account or a pending invite; an identity the IdP explicitly marks as unverified is rejected.
+Unknown emails are not auto-provisioned. The email reported by the IdP must match an existing member account or a pending invite, and the IdP must provide a verified-email signal (`email_verified: true` for Google/OIDC, or the optional Entra ID `xms_edov: true` claim) for any unlinked identity; missing or false claims are rejected.
 
 ## Session model
 

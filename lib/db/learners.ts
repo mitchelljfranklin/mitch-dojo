@@ -997,8 +997,6 @@ export async function resolveSsoLearner({
   name,
   emailVerified,
 }: LearnerSsoSignIn): Promise<LearnerAccountRecord | null> {
-  if (emailVerified === false) return null;
-
   const existing = await prisma.learnerSsoIdentity.findUnique({
     where: { provider_providerId: { provider, providerId } },
     select: {
@@ -1018,6 +1016,8 @@ export async function resolveSsoLearner({
   if (existing) {
     return existing.account.disabled ? null : existing.account;
   }
+
+  if (emailVerified !== true) return null;
 
   const normalizedEmail = email ? normalizeLearnerEmail(email) : "";
   if (!normalizedEmail) return null;

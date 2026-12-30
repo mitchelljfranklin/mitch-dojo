@@ -106,6 +106,55 @@ describe.skipIf(!hasTestDatabase)("resolveSsoUser email verification", () => {
     expect(await prisma.user.count({ where: { email } })).toBe(0);
   });
 
+  it("refuses email linking and provisioning when email_verified is omitted", async () => {
+    const existingEmail = `sso-missing-link-${suffix}@example.com`;
+    const existingId = await makeUser(existingEmail, roleId);
+
+    const linked = await resolveSsoUser({
+      provider: "google",
+      providerId: `p-missing-link-${suffix}`,
+      email: existingEmail,
+      name: "Impostor",
+    });
+
+    expect(linked).toBeNull();
+    expect(
+      await prisma.ssoIdentity.count({ where: { userId: existingId } }),
+    ).toBe(0);
+
+    const newEmail = `sso-missing-provision-${suffix}@example.com`;
+    const provisioned = await resolveSsoUser({
+      provider: "google",
+      providerId: `p-missing-provision-${suffix}`,
+      email: newEmail,
+      name: "Newcomer",
+    });
+
+    expect(provisioned).toBeNull();
+    expect(await prisma.user.count({ where: { email: newEmail } })).toBe(0);
+  });
+
+  it("signs in an already-linked identity when email_verified is omitted", async () => {
+    const email = `sso-linked-missing-claim-${suffix}@example.com`;
+    const existingId = await makeUser(email, roleId);
+    await prisma.ssoIdentity.create({
+      data: {
+        userId: existingId,
+        provider: "google",
+        providerId: `p-linked-${suffix}`,
+      },
+    });
+
+    const result = await resolveSsoUser({
+      provider: "google",
+      providerId: `p-linked-${suffix}`,
+      email,
+      name: "Owner",
+    });
+
+    expect(result?.id).toBe(existingId);
+  });
+
   it("refuses to auto-provision when no default role is selected", async () => {
     await updateSsoSettings({ autoProvisionRoleId: "" });
     const email = `sso-provision-disabled-${suffix}@example.com`;

@@ -9,7 +9,11 @@ import "@/lib/env";
 import { getClientIp } from "@/lib/client-ip";
 import { logAudit, AUDIT_ACTIONS } from "@/lib/db/audit";
 import { verifyUserCredentials } from "@/lib/db/users";
-import { resolveSsoUser, toSsoProviderKey } from "@/lib/db/sso";
+import {
+  resolveSsoUser,
+  toSsoProviderKey,
+  type SsoProviderKey,
+} from "@/lib/db/sso";
 import { prisma } from "@/lib/prisma";
 import { rateLimit } from "@/lib/rate-limit";
 import { credentialsSchema } from "@/lib/schemas/auth";
@@ -30,6 +34,7 @@ import {
   shouldAllowLocalCredentials,
 } from "@/lib/break-glass";
 import { isCurrentSessionVersion, sessionMaxAgeSeconds } from "@/lib/session";
+import { mapSsoProfileClaims, type SsoProfileClaims } from "@/lib/sso-profile";
 
 export async function getRolePermissions(
   roleId: string,
@@ -46,24 +51,12 @@ export async function getRolePermissions(
 
 // SSO profiles must satisfy the app's augmented User shape (roleId required);
 // the real role is resolved server-side in the jwt callback, never trusted
-// from the IdP.
-function mapSsoProfile(roleId = "") {
-  return (profile: {
-    sub?: string;
-    name?: string;
-    email?: string;
-    preferred_username?: string;
-    email_verified?: boolean;
-  }) => ({
-    id: profile.sub ?? "",
-    name: profile.name ?? profile.preferred_username ?? "",
-    email: profile.email ?? "",
-    // Carried through so account linking can refuse an unverified email
-    // (self-registered IdP accounts must not be able to claim an existing
-    // user's address). Google/Entra report this; generic OIDC may omit it.
-    emailVerified: profile.email_verified,
-    roleId,
-  });
+// from the IdP. Google emits email_verified; generic OIDC only carries it when
+// the provider includes the claim in its ID-token claims (Auth.js uses
+// ID-token claims unless idToken is disabled); Entra ID never emits
+// email_verified, so its optional xms_edov claim is the verified-email signal.
+function providerProfile(provider: SsoProviderKey) {
+  return (profile: SsoProfileClaims) => mapSsoProfileClaims(profile, provider);
 }
 
 // Builds the OAuth/OIDC provider list from DB-backed settings. A provider
@@ -80,7 +73,7 @@ export async function buildSsoProviders(): Promise<Provider[]> {
         MicrosoftEntraID({
           clientId: settings.entraIdClientId,
           clientSecret,
-          profile: mapSsoProfile(),
+          profile: providerProfile("entraId"),
         }),
       );
     }
@@ -93,7 +86,7 @@ export async function buildSsoProviders(): Promise<Provider[]> {
         Google({
           clientId: settings.googleClientId,
           clientSecret,
-          profile: mapSsoProfile(),
+          profile: providerProfile("google"),
         }),
       );
     }
@@ -109,7 +102,7 @@ export async function buildSsoProviders(): Promise<Provider[]> {
         issuer: settings.oidcIssuer,
         clientId: settings.oidcClientId,
         clientSecret,
-        profile: mapSsoProfile(),
+        profile: providerProfile("oidc"),
       });
     }
   }
