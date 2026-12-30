@@ -4,6 +4,7 @@ import { getFormatter, getTranslations } from "next-intl/server";
 import {
   Award,
   CalendarDays,
+  Download,
   GraduationCap,
   Layers,
   Trash2,
@@ -172,6 +173,12 @@ export default async function BeltsPage({ searchParams }: BeltsPageProps) {
                 <GraduationCap aria-hidden="true" className="size-4" />
                 {translate("actions.viewCourses")}
               </Link>
+            </Button>
+            <Button asChild variant="outline">
+              <a href="/api/belts/export" download>
+                <Download aria-hidden="true" className="size-4" />
+                {translate("actions.exportCsv")}
+              </a>
             </Button>
             {canEdit ? (
               <>

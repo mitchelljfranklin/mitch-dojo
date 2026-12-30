@@ -1353,7 +1353,8 @@
       "thisWeek": "esta semana",
       "last4weeks": "últimas 4 semanas",
       "next7days": "Los próximos 7 días"
-    }
+    },
+    "exportCsv": "Exportar CSV"
   },
   "Belts": {
     "metaTitle": "Cinturones y grados",
@@ -1362,7 +1363,8 @@
     "actions": {
       "viewCourses": "Ver cursos",
       "newDiscipline": "Nueva disciplina",
-      "importHistory": "Importar historial"
+      "importHistory": "Importar historial",
+      "exportCsv": "Exportar CSV"
     },
     "empty": {
       "title": "Aún no hay disciplinas",

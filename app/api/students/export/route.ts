@@ -31,6 +31,7 @@ const COLUMNS = [
   "EmergencyContactPhone",
   "Locations",
   "PrimaryLocation",
+  "Disciplines",
   "Notes",
 ];
 
@@ -128,6 +129,7 @@ export async function GET(request: Request) {
         student.emergencyContactPhone ?? "",
         allLocations.join("; "),
         primary && allLocations.length > 1 ? primary : "",
+        student.disciplines.join("; "),
         student.notes ?? "",
       ]
         .map(csvEscape)

@@ -1353,7 +1353,8 @@
       "thisWeek": "This week",
       "last4weeks": "Last 4 weeks",
       "next7days": "Next 7 days"
-    }
+    },
+    "exportCsv": "Export CSV"
   },
   "Belts": {
     "metaTitle": "Belts & gradings",
@@ -1362,7 +1363,8 @@
     "actions": {
       "viewCourses": "View courses",
       "newDiscipline": "New discipline",
-      "importHistory": "Import history"
+      "importHistory": "Import history",
+      "exportCsv": "Export CSV"
     },
     "empty": {
       "title": "No disciplines yet",

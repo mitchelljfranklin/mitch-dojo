@@ -1353,7 +1353,8 @@
       "thisWeek": "Cette semaine",
       "last4weeks": "4 dernières semaines",
       "next7days": "7 prochains jours"
-    }
+    },
+    "exportCsv": "Exporter au format CSV"
   },
   "Belts": {
     "metaTitle": "Ceintures et grades",
@@ -1362,7 +1363,8 @@
     "actions": {
       "viewCourses": "Voir les cours",
       "newDiscipline": "Nouvelle discipline",
-      "importHistory": "Historique des importations"
+      "importHistory": "Historique des importations",
+      "exportCsv": "Exporter au format CSV"
     },
     "empty": {
       "title": "Aucune discipline pour l'instant",

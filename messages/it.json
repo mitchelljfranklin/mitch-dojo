@@ -1353,7 +1353,8 @@
       "thisWeek": "Questa settimana",
       "last4weeks": "Ultime 4 settimane",
       "next7days": "Prossimi 7 giorni"
-    }
+    },
+    "exportCsv": "Esporta CSV"
   },
   "Belts": {
     "metaTitle": "Cinture e gradi",
@@ -1362,7 +1363,8 @@
     "actions": {
       "viewCourses": "Visualizza i corsi",
       "newDiscipline": "Nuova disciplina",
-      "importHistory": "Importa la cronologia"
+      "importHistory": "Importa la cronologia",
+      "exportCsv": "Esporta CSV"
     },
     "empty": {
       "title": "Nessuna disciplina ancora",

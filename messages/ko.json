@@ -1353,7 +1353,8 @@
       "thisWeek": "이번 주",
       "last4weeks": "지난 4주",
       "next7days": "다음 7일"
-    }
+    },
+    "exportCsv": "CSV 내보내기"
   },
   "Belts": {
     "metaTitle": "벨트 및 승급",
@@ -1362,7 +1363,8 @@
     "actions": {
       "viewCourses": "강좌 보기",
       "newDiscipline": "새로운 규율",
-      "importHistory": "수입 내역"
+      "importHistory": "수입 내역",
+      "exportCsv": "CSV 내보내기"
     },
     "empty": {
       "title": "아직 학문 분야가 없습니다.",

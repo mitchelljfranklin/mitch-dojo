@@ -1353,7 +1353,8 @@
       "thisWeek": "इस सप्ताह",
       "last4weeks": "पिछले 4 सप्ताह",
       "next7days": "अगले 7 दिन"
-    }
+    },
+    "exportCsv": "सीएसवी निर्यात करें"
   },
   "Belts": {
     "metaTitle": "बेल्ट और ग्रेड",
@@ -1362,7 +1363,8 @@
     "actions": {
       "viewCourses": "पाठ्यक्रम देखें",
       "newDiscipline": "नया अनुशासन",
-      "importHistory": "आयात इतिहास"
+      "importHistory": "आयात इतिहास",
+      "exportCsv": "सीएसवी निर्यात करें"
     },
     "empty": {
       "title": "अभी तक कोई अनुशासन नहीं",

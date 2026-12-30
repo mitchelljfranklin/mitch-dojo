@@ -4,6 +4,7 @@ import { getFormatter, getTranslations } from "next-intl/server";
 import {
   CalendarClock,
   ClipboardCheck,
+  Download,
   ExternalLink,
   RotateCcw,
   SlidersHorizontal,
@@ -234,14 +235,22 @@ export default async function AttendancePage({
         title={translate("title")}
         description={translate("subtitle")}
         actions={
-          canMark ? (
+          <>
             <Button asChild variant="outline">
-              <Link href="/attendance/import">
-                <Upload aria-hidden="true" className="size-4" />
-                {translateImport("breadcrumb")}
-              </Link>
+              <a href="/api/attendance/export" download>
+                <Download aria-hidden="true" className="size-4" />
+                {translate("exportCsv")}
+              </a>
             </Button>
-          ) : null
+            {canMark ? (
+              <Button asChild variant="outline">
+                <Link href="/attendance/import">
+                  <Upload aria-hidden="true" className="size-4" />
+                  {translateImport("breadcrumb")}
+                </Link>
+              </Button>
+            ) : null}
+          </>
         }
       />
 

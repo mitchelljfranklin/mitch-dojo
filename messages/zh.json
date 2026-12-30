@@ -1353,7 +1353,8 @@
       "thisWeek": "本星期",
       "last4weeks": "过去 4 周",
       "next7days": "未来 7 天"
-    }
+    },
+    "exportCsv": "导出 CSV"
   },
   "Belts": {
     "metaTitle": "腰带与晋级",
@@ -1362,7 +1363,8 @@
     "actions": {
       "viewCourses": "查看课程",
       "newDiscipline": "新建学科",
-      "importHistory": "导入历史记录"
+      "importHistory": "导入历史记录",
+      "exportCsv": "导出 CSV"
     },
     "empty": {
       "title": "还没有学科",

@@ -1353,7 +1353,8 @@
       "thisWeek": "今週",
       "last4weeks": "過去 4 週間",
       "next7days": "次の 7 日間"
-    }
+    },
+    "exportCsv": "CSVのエクスポート"
   },
   "Belts": {
     "metaTitle": "帯と昇級",
@@ -1362,7 +1363,8 @@
     "actions": {
       "viewCourses": "コースを見る",
       "newDiscipline": "新しい分野",
-      "importHistory": "インポート履歴"
+      "importHistory": "インポート履歴",
+      "exportCsv": "CSVのエクスポート"
     },
     "empty": {
       "title": "まだ分​​野がありません",

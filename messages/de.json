@@ -1353,7 +1353,8 @@
       "thisWeek": "Diese Woche",
       "last4weeks": "Letzte 4 Wochen",
       "next7days": "Nächste 7 Tage"
-    }
+    },
+    "exportCsv": "CSV exportieren"
   },
   "Belts": {
     "metaTitle": "Gürtel & Graduierungen",
@@ -1362,7 +1363,8 @@
     "actions": {
       "viewCourses": "Kurse ansehen",
       "newDiscipline": "Neue Disziplin",
-      "importHistory": "Historie importieren"
+      "importHistory": "Historie importieren",
+      "exportCsv": "CSV exportieren"
     },
     "empty": {
       "title": "Noch keine Disziplinen",

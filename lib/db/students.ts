@@ -609,6 +609,7 @@ export type StudentExportRow = {
   guardianRelationship: string | null;
   notes: string | null;
   locations: { name: string; isPrimary: boolean }[];
+  disciplines: string[];
 };
 
 export async function exportStudents(options?: {
@@ -627,7 +628,12 @@ export async function exportStudents(options?: {
   const students = await prisma.student.findMany({
     where,
     orderBy: [{ lastName: "asc" }, { firstName: "asc" }],
-    include: { locations: { include: { location: true } } },
+    include: {
+      locations: { include: { location: true } },
+      disciplines: {
+        select: { discipline: { select: { name: true } } },
+      },
+    },
   });
 
   return students.map((student) => ({
@@ -654,5 +660,8 @@ export async function exportStudents(options?: {
       name: link.location.name,
       isPrimary: link.isPrimary,
     })),
+    disciplines: student.disciplines
+      .map((link) => link.discipline.name)
+      .sort((left, right) => left.localeCompare(right)),
   }));
 }

@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { csvEscape } from "@/lib/utils";
+
 const mocks = vi.hoisted(() => ({
   exportStudents: vi.fn(),
   requirePermission: vi.fn(),
@@ -95,5 +97,72 @@ describe("GET /api/students/export", () => {
     };
     expect(options.ids).toEqual(["s1", "s2"]);
     expect(options.filters.query).toHaveLength(100);
+  });
+
+  it("includes disciplines in the exported CSV", async () => {
+    mocks.exportStudents.mockResolvedValue([
+      {
+        id: "s1",
+        firstName: "Ada",
+        lastName: "Lovelace",
+        email: "ada@example.test",
+        phone: null,
+        dateOfBirth: null,
+        status: "ACTIVE",
+        addressLine: null,
+        city: null,
+        state: null,
+        postcode: null,
+        country: null,
+        guardianName: null,
+        guardianEmail: null,
+        guardianPhone: null,
+        guardianRelationship: null,
+        emergencyContactName: null,
+        emergencyContactPhone: null,
+        notes: null,
+        locations: [],
+        disciplines: ["Jujitsu", "Karate"],
+      },
+    ]);
+
+    const response = await GET(
+      new Request("http://localhost/api/students/export"),
+    );
+    const text = await response.text();
+    const lines = text.replace(/^\uFEFF/, "").split("\r\n");
+    expect(lines[0]).toBe(
+      "Id,FirstName,LastName,Email,Phone,DateOfBirth,Status,AddressLine,City,State,Postcode,Country,GuardianName,GuardianEmail,GuardianPhone,GuardianRelationship,EmergencyContactName,EmergencyContactPhone,Locations,PrimaryLocation,Disciplines,Notes",
+    );
+    expect(lines[1]).toBe(
+      [
+        "s1",
+        "Ada",
+        "Lovelace",
+        "ada@example.test",
+        "",
+        "",
+        "Active",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "Jujitsu; Karate",
+        "",
+      ]
+        .map(csvEscape)
+        .join(","),
+    );
+    const fields = lines[1]!.split(",");
+    expect(lines[0]!.split(",")).toHaveLength(fields.length);
   });
 });

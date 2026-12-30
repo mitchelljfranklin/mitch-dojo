@@ -1353,7 +1353,8 @@
       "thisWeek": "هذا الاسبوع",
       "last4weeks": "آخر 4 أسابيع",
       "next7days": "7 أيام القادمة"
-    }
+    },
+    "exportCsv": "تصدير CSV"
   },
   "Belts": {
     "metaTitle": "الأحزمة والترقيات",
@@ -1362,7 +1363,8 @@
     "actions": {
       "viewCourses": "عرض الدورات",
       "newDiscipline": "الانضباط الجديد",
-      "importHistory": "تاريخ الاستيراد"
+      "importHistory": "تاريخ الاستيراد",
+      "exportCsv": "تصدير CSV"
     },
     "empty": {
       "title": "لا يوجد تخصصات بعد",

@@ -1353,7 +1353,8 @@
       "thisWeek": "Esta semana",
       "last4weeks": "Últimas 4 semanas",
       "next7days": "Próximos 7 dias"
-    }
+    },
+    "exportCsv": "Exportar CSV"
   },
   "Belts": {
     "metaTitle": "Faixas e graduações",
@@ -1362,7 +1363,8 @@
     "actions": {
       "viewCourses": "Ver cursos",
       "newDiscipline": "Nova disciplina",
-      "importHistory": "Histórico de importação"
+      "importHistory": "Histórico de importação",
+      "exportCsv": "Exportar CSV"
     },
     "empty": {
       "title": "Ainda não há disciplinas",

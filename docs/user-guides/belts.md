@@ -12,7 +12,8 @@ active student count, eligible count, next grading date and direct **Ladder**,
 grading events with candidates/pending counts and an **Open** link, plus an
 **Eligibility snapshot** of students eligible for their next belt and those
 within 5 trainings of it. **Add discipline** is the primary header action while
-**Import history** stays secondary.
+**Import history** and **Export CSV** (downloads all belt history, requires
+`belts:view`) stay secondary.
 
 ## Disciplines
 
@@ -86,5 +87,5 @@ A **grading day** for a discipline is scheduled from the discipline's **Gradings
 
 | Action | Permission |
 |---|---|
-| View belts, ladders, progression | `belts:view` |
-| Edit ladders, record promotions | `belts:edit` |
+| View belts, ladders, progression, export belt history | `belts:view` |
+| Edit ladders, record promotions, import belt history | `belts:edit` |

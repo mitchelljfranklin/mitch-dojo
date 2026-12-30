@@ -56,4 +56,4 @@ Because eligibility counts all-time attendance, importing attendance before belt
 
 ## Exporting
 
-Everything imports out again: students (full CSV incl. address and disciplines), attendance, and belt history all have CSV exports for backup or migration.
+Everything imports out again: students (full CSV incl. address and disciplines; **Export CSV** on the Students page, `/api/students/export`), attendance (**Export CSV** on the Attendance page, `/api/attendance/export` — columns `Date, Course, Email, FirstName, LastName, Status` matching the import format), and belt history (**Export CSV** on the Belts page, `/api/belts/export` — columns `Email, FirstName, LastName, Discipline, Belt, AwardedAt, Notes`) all have CSV exports for backup or migration. Exports require the matching view permission (`students:view`, `attendance:view`, `belts:view`).

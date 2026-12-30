@@ -750,7 +750,7 @@ describe.skipIf(!hasTestDatabase)("students data layer", () => {
       notes: null,
       locationIds: [mainDojoId],
       primaryLocationId: mainDojoId,
-      disciplineIds: [karateId],
+      disciplineIds: [karateId, jujitsuId],
     });
 
     const stored = await getStudent(studentId);
@@ -767,6 +767,10 @@ describe.skipIf(!hasTestDatabase)("students data layer", () => {
     expect(exported?.state).toBe("Test Region");
     expect(exported?.postcode).toBe("TE5 7ER");
     expect(exported?.country).toBe("AU");
+    expect(exported?.disciplines).toEqual([
+      `Jujitsu ${suffix}`,
+      `Karate ${suffix}`,
+    ]);
 
     // Update clears the address (empty strings normalise to null).
     await updateStudent(studentId, {

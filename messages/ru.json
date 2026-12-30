@@ -1353,7 +1353,8 @@
       "thisWeek": "На этой неделе",
       "last4weeks": "Последние 4 недели",
       "next7days": "Следующие 7 дней"
-    }
+    },
+    "exportCsv": "Экспортировать CSV"
   },
   "Belts": {
     "metaTitle": "Пояса и аттестации",
@@ -1362,7 +1363,8 @@
     "actions": {
       "viewCourses": "Посмотреть курсы",
       "newDiscipline": "Новая дисциплина",
-      "importHistory": "История импорта"
+      "importHistory": "История импорта",
+      "exportCsv": "Экспортировать CSV"
     },
     "empty": {
       "title": "Дисциплины пока нет",
