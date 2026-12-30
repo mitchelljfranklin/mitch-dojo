@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  getDirectTrialStageTransitions,
   getFollowUpDueTrials,
   type TrialRow,
   type TrialStageValue,
@@ -27,6 +28,25 @@ function trial(
     ...overrides,
   };
 }
+
+describe("getDirectTrialStageTransitions", () => {
+  it("omits conversion and lost from inline dropdown options", () => {
+    expect(getDirectTrialStageTransitions("NEW")).toEqual([
+      "CONTACTED",
+      "FIRST_CLASS",
+    ]);
+    expect(getDirectTrialStageTransitions("CONTACTED")).toEqual([
+      "FIRST_CLASS",
+      "NEW",
+    ]);
+    expect(getDirectTrialStageTransitions("FIRST_CLASS")).toEqual([
+      "CONTACTED",
+    ]);
+    expect(getDirectTrialStageTransitions("LOST")).toEqual(["CONTACTED"]);
+    expect(getDirectTrialStageTransitions("CONVERTED")).toEqual([]);
+    expect(getDirectTrialStageTransitions("UNKNOWN")).toEqual([]);
+  });
+});
 
 describe("getFollowUpDueTrials", () => {
   const now = new Date(2026, 11, 27, 15, 0);

@@ -157,8 +157,20 @@ test.describe("trials", () => {
     await row.getByRole("button", { name: "Apply" }).click();
     await expect(row.getByText("First class", { exact: true })).toBeVisible();
 
-    await row.getByRole("combobox").selectOption("CONVERTED");
-    await row.getByRole("button", { name: "Apply" }).click();
+    // Conversion and lost are not offered in the inline stage dropdown.
+    const stageOptions = await row
+      .getByRole("combobox")
+      .locator("option")
+      .allTextContents();
+    expect(stageOptions).not.toContain("Converted");
+    expect(stageOptions).not.toContain("Lost");
+
+    await row.getByRole("button", { name: "Convert" }).click();
+    const convertDialog = page.getByRole("dialog");
+    await convertDialog.getByRole("button", { name: "Convert trial" }).click();
+    await expect(page.getByText(/Trial converted/).first()).toBeVisible();
+    await convertDialog.getByRole("button", { name: "Done" }).click();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
     // Converted leads leave the pipeline (they are members now) — the row
     // disappears from the default view.
     await expect(page.getByRole("row", { name: /Web Booker/ })).toHaveCount(0);

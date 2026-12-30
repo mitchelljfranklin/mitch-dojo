@@ -36,6 +36,7 @@ import { StatCard } from "@/components/stat-card";
 import { requirePermission } from "@/lib/auth";
 import { PERMISSIONS, hasPermission } from "@/lib/permissions";
 import {
+  getDirectTrialStageTransitions,
   getFollowUpDueTrials,
   listTrials,
   TRIAL_STAGE_TRANSITIONS,
@@ -170,37 +171,43 @@ export default async function TrialsPage({ searchParams }: TrialsPageProps) {
     const canReopen =
       trial.stage === "LOST" && transitions.includes("CONTACTED");
     const canLose = transitions.includes("LOST");
+    const directTransitions = getDirectTrialStageTransitions(trial.stage);
     return (
       <div className="flex flex-wrap items-center gap-2">
-        <form action={setTrialStageAction} className="flex items-center gap-2">
-          <input type="hidden" name="studentId" value={trial.studentId} />
-          <select
-            name="stage"
-            defaultValue=""
-            required
-            aria-label={`${translate("pipeline.moveTo")} — ${trial.name}`}
-            className="border-input bg-background focus-visible:border-ring focus-visible:ring-ring/50 h-8 rounded-md border px-2 text-xs outline-none focus-visible:ring-2"
+        {directTransitions.length > 0 ? (
+          <form
+            action={setTrialStageAction}
+            className="flex items-center gap-2"
           >
-            <option value="" disabled>
-              {translate("pipeline.movePlaceholder")}
-            </option>
-            {transitions.map((stage) => (
-              <option key={stage} value={stage}>
-                {translate(`stages.${stage}`)}
+            <input type="hidden" name="studentId" value={trial.studentId} />
+            <select
+              name="stage"
+              defaultValue=""
+              required
+              aria-label={`${translate("pipeline.moveTo")} — ${trial.name}`}
+              className="border-input bg-background focus-visible:border-ring focus-visible:ring-ring/50 h-8 rounded-md border px-2 text-xs outline-none focus-visible:ring-2"
+            >
+              <option value="" disabled>
+                {translate("pipeline.movePlaceholder")}
               </option>
-            ))}
-          </select>
-          <Button
-            type="submit"
-            size="sm"
-            variant="outline"
-            className="h-8 px-2 text-xs"
-            aria-label={`${translate("pipeline.apply")} — ${trial.name}`}
-          >
-            <CheckCircle2 aria-hidden="true" className="size-4" />
-            {translate("pipeline.apply")}
-          </Button>
-        </form>
+              {directTransitions.map((stage) => (
+                <option key={stage} value={stage}>
+                  {translate(`stages.${stage}`)}
+                </option>
+              ))}
+            </select>
+            <Button
+              type="submit"
+              size="sm"
+              variant="outline"
+              className="h-8 px-2 text-xs"
+              aria-label={`${translate("pipeline.apply")} — ${trial.name}`}
+            >
+              <CheckCircle2 aria-hidden="true" className="size-4" />
+              {translate("pipeline.apply")}
+            </Button>
+          </form>
+        ) : null}
         {canMarkContacted ? (
           <form action={setTrialStageAction}>
             <input type="hidden" name="studentId" value={trial.studentId} />
@@ -240,6 +247,7 @@ export default async function TrialsPage({ searchParams }: TrialsPageProps) {
           >
             <input type="hidden" name="studentId" value={trial.studentId} />
             <input type="hidden" name="stage" value="LOST" />
+            <input type="hidden" name="confirmed" value="1" />
             <ConfirmDialog
               title={translate("actions.markLostTitle")}
               description={translate("actions.markLostDescription", {

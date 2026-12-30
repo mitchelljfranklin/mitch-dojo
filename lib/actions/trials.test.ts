@@ -65,7 +65,7 @@ vi.mock("@/lib/db/audit", () => ({
 }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 
-const { convertTrialAction } = await import("./trials");
+const { convertTrialAction, setTrialStageAction } = await import("./trials");
 
 function form(fields: Record<string, string>): FormData {
   const data = new FormData();
@@ -119,6 +119,47 @@ beforeEach(() => {
   });
   mocks.setTrialStage.mockResolvedValue(undefined);
   mocks.logAudit.mockResolvedValue(undefined);
+});
+
+describe("setTrialStageAction", () => {
+  it("rejects conversion so the Convert sheet workflow cannot be bypassed", async () => {
+    await setTrialStageAction(
+      form({
+        studentId: "s1",
+        stage: "CONVERTED",
+        confirmed: "1",
+      }),
+    );
+
+    expect(mocks.prisma.student.findUnique).not.toHaveBeenCalled();
+    expect(mocks.setTrialStage).not.toHaveBeenCalled();
+    expect(mocks.logAudit).not.toHaveBeenCalled();
+  });
+
+  it("requires explicit confirmation before marking a trial lost", async () => {
+    await setTrialStageAction(form({ studentId: "s1", stage: "LOST" }));
+
+    expect(mocks.setTrialStage).not.toHaveBeenCalled();
+    expect(mocks.logAudit).not.toHaveBeenCalled();
+  });
+
+  it("applies a confirmed lost transition and a direct stage move", async () => {
+    await setTrialStageAction(
+      form({ studentId: "s1", stage: "LOST", confirmed: "1" }),
+    );
+    expect(mocks.setTrialStage).toHaveBeenCalledWith("s1", "LOST");
+    expect(mocks.logAudit).toHaveBeenCalledWith(
+      "staff-1",
+      "UPDATE_TRIAL_STAGE",
+      "Student",
+      "s1",
+      { from: "FIRST_CLASS", to: "LOST" },
+    );
+
+    mocks.setTrialStage.mockClear();
+    await setTrialStageAction(form({ studentId: "s1", stage: "CONTACTED" }));
+    expect(mocks.setTrialStage).toHaveBeenCalledWith("s1", "CONTACTED");
+  });
 });
 
 describe("convertTrialAction", () => {

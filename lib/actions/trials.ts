@@ -43,22 +43,27 @@ export type ConvertTrialState =
   | { ok: false; message: string }
   | undefined;
 
-const STAGES: TrialStageValue[] = [
+const DIRECT_STAGES: TrialStageValue[] = [
   "NEW",
   "CONTACTED",
   "FIRST_CLASS",
-  "CONVERTED",
   "LOST",
 ];
 
-// Plain form action (stage dropdown per pipeline row) — revalidatePath is
-// allowed and expected here.
+// Plain form action (stage dropdown and guarded quick transitions per pipeline
+// row) — revalidatePath is allowed and expected here. CONVERTED is intentionally
+// excluded: conversion must go through convertTrialAction so optional
+// enrollment/first invoice creation stays atomic. LOST requires the explicit
+// confirmation marker from its dialog.
 export async function setTrialStageAction(formData: FormData): Promise<void> {
   const user = await requirePermission(PERMISSIONS.STUDENTS_EDIT);
   const studentId = getField(formData, "studentId");
   const stage = getField(formData, "stage") as TrialStageValue;
 
-  if (!STAGES.includes(stage)) {
+  if (!DIRECT_STAGES.includes(stage)) {
+    return;
+  }
+  if (stage === "LOST" && getField(formData, "confirmed") !== "1") {
     return;
   }
 

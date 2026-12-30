@@ -28,6 +28,17 @@ export function canTransition(from: string, to: string): boolean {
   );
 }
 
+// Stages offered by the inline stage dropdown. Conversion and losing a trial
+// have their own guarded workflows (Convert sheet and confirmation dialog), so
+// those terminal outcomes are never direct dropdown options.
+export function getDirectTrialStageTransitions(
+  fromStage: string,
+): TrialStageValue[] {
+  return (TRIAL_STAGE_TRANSITIONS[fromStage] ?? []).filter(
+    (stage) => stage !== "CONVERTED" && stage !== "LOST",
+  );
+}
+
 function utcMidnightOf(date: Date): Date {
   return new Date(
     Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()),
