@@ -51,11 +51,14 @@ Entrypoint: starting server...
 ## Check without changing anything
 
 ```bash
-docker compose -f docker-compose.lite-pull.yml run --rm app \
-  node scripts/pglite-engine.mjs --check
+docker compose -f docker-compose.lite-pull.yml run --rm --no-deps \
+  --entrypoint node app scripts/pglite-engine.mjs --check
 ```
 
-The report shows the current `PG_VERSION`, the engine marker, the planned action and the installed versions.
+`--entrypoint node` skips the container entrypoint, so this only prints the
+report — it does **not** boot the app, migrate, seed or serve. The report shows
+the current `PG_VERSION`, the engine marker, the planned action and the
+installed versions.
 
 ## If the migration stops
 
