@@ -56,7 +56,8 @@ the weekly times section) and **Delete** (confirmed, `classes:edit`).
 Sessions are auto-generated **14 days ahead** from the weekly times by the scheduler (every 5 minutes) and on viewing the schedule or a course page. Generation is idempotent — the same course/date/time is never duplicated.
 
 - **Cancel** a session (e.g. a public holiday) — it's kept with a `CANCELLED` status, never deleted, so history stays honest.
-- **Location changes** — a session keeps the location it was generated with, so past attendance never moves.
+- **Location changes** — past sessions and any session with recorded state keep the location they were generated with, so past attendance never moves.
+- **Editing a course** — matching weekly times keep their slot identity, so existing trial-slot links survive; upcoming sessions with attendance, notes, or a cancellation are preserved untouched, while pristine scheduled sessions follow the new slot end time/location (and are cancelled if a calendar break covers the new location on their date, or removed when their weekly time is deleted).
 
 ## Calendar breaks
 

@@ -210,7 +210,7 @@ describe.skipIf(!hasTestDatabase)("courses data layer", () => {
     }
   });
 
-  it("updates slots wholesale without touching generated sessions", async () => {
+  it("updates course fields and weekly slots", async () => {
     await updateCourse(
       courseId,
       courseInput({
@@ -256,6 +256,279 @@ describe.skipIf(!hasTestDatabase)("courses data layer", () => {
     const own = schedule.filter((slot) => slot.courseId === courseId);
     expect(own.length).toBe(1);
     expect(own[0]?.locationName).toContain("Class North");
+  });
+
+  it("preserves slot identity and future session state when editing a course", async () => {
+    const editableCourseId = await createCourse(
+      courseInput({
+        name: `Editable Course ${suffix}`,
+        trainingTimes: [
+          {
+            weekday: 1,
+            startTime: "17:00",
+            endTime: "18:00",
+            trialBookable: true,
+            capacity: null,
+          },
+        ],
+      }),
+    );
+    let trialStudentId: string | null = null;
+    try {
+      const slot = await prisma.trainingTime.findFirstOrThrow({
+        where: { courseId: editableCourseId, weekday: 1, startTime: "17:00" },
+      });
+      const trialStudent = await prisma.student.create({
+        data: {
+          firstName: "Trial",
+          lastName: `Slot${suffix}`,
+          status: "TRIAL",
+          trialTrainingTimeId: slot.id,
+        },
+        select: { id: true },
+      });
+      trialStudentId = trialStudent.id;
+
+      const today = new Date();
+      const baseDate = new Date(
+        Date.UTC(
+          today.getUTCFullYear(),
+          today.getUTCMonth(),
+          today.getUTCDate(),
+        ),
+      );
+      const offsetToMonday = (1 - baseDate.getUTCDay() + 7) % 7 || 7;
+      baseDate.setUTCDate(baseDate.getUTCDate() + offsetToMonday);
+      const secondDate = new Date(baseDate);
+      secondDate.setUTCDate(secondDate.getUTCDate() + 7);
+      const thirdDate = new Date(baseDate);
+      thirdDate.setUTCDate(thirdDate.getUTCDate() + 14);
+
+      const createSession = (
+        date: Date,
+        overrides?: {
+          status?: "SCHEDULED" | "CANCELLED";
+          notes?: string | null;
+        },
+      ) =>
+        prisma.classSession.create({
+          data: {
+            courseId: editableCourseId,
+            locationId: locationAId,
+            date,
+            startTime: "17:00",
+            endTime: "18:00",
+            status: overrides?.status ?? "SCHEDULED",
+            notes: overrides?.notes ?? null,
+            cancelledAt: overrides?.status === "CANCELLED" ? new Date() : null,
+          },
+          select: { id: true },
+        });
+
+      const cancelled = await createSession(baseDate, {
+        status: "CANCELLED",
+      });
+      const noted = await createSession(secondDate, { notes: "Bring mats" });
+      const pristine = await createSession(thirdDate);
+
+      await updateCourse(
+        editableCourseId,
+        courseInput({
+          name: `Editable Course ${suffix}`,
+          locationId: locationBId,
+          trainingTimes: [
+            {
+              weekday: 1,
+              startTime: "17:00",
+              endTime: "18:30",
+              trialBookable: true,
+              capacity: 4,
+            },
+          ],
+        }),
+      );
+
+      await expect(
+        updateCourse(
+          editableCourseId,
+          courseInput({
+            name: `Duplicate rejected ${suffix}`,
+            locationId: locationBId,
+            trainingTimes: [
+              {
+                weekday: 1,
+                startTime: "17:00",
+                endTime: "18:45",
+                trialBookable: true,
+                capacity: null,
+              },
+              {
+                weekday: 1,
+                startTime: "17:00",
+                endTime: "19:00",
+                trialBookable: true,
+                capacity: null,
+              },
+            ],
+          }),
+        ),
+      ).rejects.toThrow(/weekly slot with that day and start time/i);
+      expect(
+        await prisma.course.findUniqueOrThrow({
+          where: { id: editableCourseId },
+          select: { name: true },
+        }),
+      ).toEqual({ name: `Editable Course ${suffix}` });
+
+      const updatedSlot = await prisma.trainingTime.findUniqueOrThrow({
+        where: { id: slot.id },
+      });
+      expect(updatedSlot.endTime).toBe("18:30");
+      expect(updatedSlot.capacity).toBe(4);
+      expect(
+        await prisma.trainingTime.count({
+          where: { courseId: editableCourseId },
+        }),
+      ).toBe(1);
+
+      const updatedTrial = await prisma.student.findUniqueOrThrow({
+        where: { id: trialStudent.id },
+        select: { trialTrainingTimeId: true },
+      });
+      expect(updatedTrial.trialTrainingTimeId).toBe(slot.id);
+
+      const cancelledAfter = await prisma.classSession.findUnique({
+        where: { id: cancelled.id },
+      });
+      expect(cancelledAfter?.status).toBe("CANCELLED");
+      expect(cancelledAfter?.locationId).toBe(locationAId);
+      expect(cancelledAfter?.endTime).toBe("18:00");
+
+      const notedAfter = await prisma.classSession.findUnique({
+        where: { id: noted.id },
+      });
+      expect(notedAfter?.notes).toBe("Bring mats");
+      expect(notedAfter?.locationId).toBe(locationAId);
+      expect(notedAfter?.endTime).toBe("18:00");
+
+      const pristineAfter = await prisma.classSession.findUnique({
+        where: { id: pristine.id },
+      });
+      expect(pristineAfter?.locationId).toBe(locationBId);
+      expect(pristineAfter?.endTime).toBe("18:30");
+
+      await updateCourse(
+        editableCourseId,
+        courseInput({
+          name: `Editable Course ${suffix}`,
+          locationId: locationBId,
+          trainingTimes: [],
+        }),
+      );
+      expect(
+        await prisma.trainingTime.count({
+          where: { courseId: editableCourseId },
+        }),
+      ).toBe(0);
+      expect(
+        await prisma.classSession.findUnique({ where: { id: cancelled.id } }),
+      ).not.toBeNull();
+      expect(
+        await prisma.classSession.findUnique({ where: { id: noted.id } }),
+      ).not.toBeNull();
+      expect(
+        await prisma.classSession.findUnique({ where: { id: pristine.id } }),
+      ).toBeNull();
+    } finally {
+      if (trialStudentId) {
+        await prisma.student
+          .delete({ where: { id: trialStudentId } })
+          .catch(() => undefined);
+      }
+      await deleteCourse(editableCourseId).catch(() => undefined);
+    }
+  });
+
+  it("cancels pristine sessions when a course moves into a calendar break", async () => {
+    const relocatedCourseId = await createCourse(
+      courseInput({
+        name: `Relocated Course ${suffix}`,
+        trainingTimes: [
+          {
+            weekday: 1,
+            startTime: "17:00",
+            endTime: "18:00",
+            trialBookable: true,
+            capacity: null,
+          },
+        ],
+      }),
+    );
+    let breakId: string | null = null;
+    try {
+      const today = new Date();
+      const sessionDate = new Date(
+        Date.UTC(
+          today.getUTCFullYear(),
+          today.getUTCMonth(),
+          today.getUTCDate(),
+        ),
+      );
+      const offsetToMonday = (1 - sessionDate.getUTCDay() + 7) % 7 || 7;
+      sessionDate.setUTCDate(sessionDate.getUTCDate() + offsetToMonday);
+      const session = await prisma.classSession.create({
+        data: {
+          courseId: relocatedCourseId,
+          locationId: locationAId,
+          date: sessionDate,
+          startTime: "17:00",
+          endTime: "18:00",
+        },
+        select: { id: true },
+      });
+      const calendarBreak = await prisma.calendarBreak.create({
+        data: {
+          name: `Closed North ${suffix}`,
+          locationId: locationBId,
+          startDate: sessionDate,
+          endDate: sessionDate,
+        },
+        select: { id: true },
+      });
+      breakId = calendarBreak.id;
+
+      await updateCourse(
+        relocatedCourseId,
+        courseInput({
+          name: `Relocated Course ${suffix}`,
+          locationId: locationBId,
+          trainingTimes: [
+            {
+              weekday: 1,
+              startTime: "17:00",
+              endTime: "18:00",
+              trialBookable: true,
+              capacity: null,
+            },
+          ],
+        }),
+      );
+
+      const updated = await prisma.classSession.findUniqueOrThrow({
+        where: { id: session.id },
+      });
+      expect(updated.status).toBe("CANCELLED");
+      expect(updated.cancelledAt).not.toBeNull();
+      expect(updated.cancelledByBreakId).toBe(calendarBreak.id);
+      expect(updated.locationId).toBe(locationBId);
+    } finally {
+      await deleteCourse(relocatedCourseId).catch(() => undefined);
+      if (breakId) {
+        await prisma.calendarBreak
+          .delete({ where: { id: breakId } })
+          .catch(() => undefined);
+      }
+    }
   });
 
   it("excludes inactive courses from trainer overlap hints", async () => {

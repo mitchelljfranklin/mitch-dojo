@@ -1,7 +1,10 @@
 import { type Prisma } from "../../prisma/generated/prisma/client";
 
 import { prisma } from "@/lib/prisma";
-import { type CourseFormInput } from "@/lib/schemas/course";
+import {
+  hasDuplicateTrainingTimeKey,
+  type CourseFormInput,
+} from "@/lib/schemas/course";
 
 export const COURSE_SORTS = {
   name: "Name (A–Z)",
@@ -308,6 +311,11 @@ export async function getCourse(id: string) {
 
 export async function createCourse(input: CourseFormInput): Promise<string> {
   const { trainingTimes, ...fields } = input;
+  if (hasDuplicateTrainingTimeKey(trainingTimes)) {
+    throw new Error(
+      "A weekly slot with that day and start time already exists.",
+    );
+  }
   const course = await prisma.course.create({
     data: {
       ...fields,
@@ -326,11 +334,20 @@ export async function createCourse(input: CourseFormInput): Promise<string> {
   return course.id;
 }
 
+function trainingTimeKey(slot: { weekday: number; startTime: string }): string {
+  return `${slot.weekday}|${slot.startTime}`;
+}
+
 export async function updateCourse(
   courseId: string,
   input: CourseFormInput,
 ): Promise<void> {
   const { trainingTimes, ...fields } = input;
+  if (hasDuplicateTrainingTimeKey(trainingTimes)) {
+    throw new Error(
+      "A weekly slot with that day and start time already exists.",
+    );
+  }
 
   // Local calendar day (matching how ClassSession.date is generated).
   const now = new Date();
@@ -340,29 +357,137 @@ export async function updateCourse(
 
   await prisma.$transaction(async (tx) => {
     await tx.course.update({ where: { id: courseId }, data: fields });
-    // Weekly slots are replaced wholesale. Future sessions that have no
-    // attendance are regenerated from the new slots (they would otherwise
-    // linger at the old time/location for up to two weeks); sessions with
-    // recorded attendance are preserved so history never moves.
-    await tx.trainingTime.deleteMany({ where: { courseId } });
-    await tx.classSession.deleteMany({
-      where: {
-        courseId,
-        date: { gte: today },
-        attendance: { none: {} },
+
+    const existingSlots = await tx.trainingTime.findMany({
+      where: { courseId },
+      select: {
+        id: true,
+        weekday: true,
+        startTime: true,
+        endTime: true,
+        trialBookable: true,
+        capacity: true,
       },
     });
-    if (trainingTimes.length > 0) {
-      await tx.trainingTime.createMany({
-        data: trainingTimes.map((slot) => ({
+    const existingByKey = new Map(
+      existingSlots.map((slot) => [trainingTimeKey(slot), slot]),
+    );
+    const incomingKeys = new Set(trainingTimes.map(trainingTimeKey));
+
+    const removedSlotIds = existingSlots
+      .filter((slot) => !incomingKeys.has(trainingTimeKey(slot)))
+      .map((slot) => slot.id);
+    if (removedSlotIds.length > 0) {
+      await tx.trainingTime.deleteMany({
+        where: { id: { in: removedSlotIds } },
+      });
+    }
+
+    for (const slot of trainingTimes) {
+      const existing = existingByKey.get(trainingTimeKey(slot));
+      if (existing) {
+        if (
+          existing.endTime !== slot.endTime ||
+          existing.trialBookable !== slot.trialBookable ||
+          existing.capacity !== slot.capacity
+        ) {
+          await tx.trainingTime.update({
+            where: { id: existing.id },
+            data: {
+              endTime: slot.endTime,
+              trialBookable: slot.trialBookable,
+              capacity: slot.capacity,
+            },
+          });
+        }
+        continue;
+      }
+      await tx.trainingTime.create({
+        data: {
           courseId,
           weekday: slot.weekday,
           startTime: slot.startTime,
           endTime: slot.endTime,
           trialBookable: slot.trialBookable,
           capacity: slot.capacity,
-        })),
+        },
       });
+    }
+
+    // Reconcile future sessions with the new slots. Sessions carrying state
+    // (recorded attendance, notes, or a cancellation) are never removed or
+    // moved. Pristine scheduled sessions whose slot still exists are updated
+    // in place; those whose slot was removed are deleted so the schedule
+    // reflects the edit once upcoming sessions regenerate.
+    const incomingByKey = new Map(
+      trainingTimes.map((slot) => [trainingTimeKey(slot), slot]),
+    );
+    const breaks = await tx.calendarBreak.findMany({
+      where: {
+        OR: [{ locationId: null }, { locationId: fields.locationId }],
+      },
+      select: { id: true, startDate: true, endDate: true },
+    });
+    const futureSessions = await tx.classSession.findMany({
+      where: { courseId, date: { gte: today } },
+      select: {
+        id: true,
+        date: true,
+        startTime: true,
+        endTime: true,
+        locationId: true,
+        status: true,
+        notes: true,
+        cancelledByBreakId: true,
+        attendance: { select: { id: true }, take: 1 },
+      },
+    });
+    for (const session of futureSessions) {
+      const hasState =
+        session.status !== "SCHEDULED" ||
+        session.notes !== null ||
+        session.cancelledByBreakId !== null ||
+        session.attendance.length > 0;
+      if (hasState) continue;
+
+      const slot = incomingByKey.get(
+        trainingTimeKey({
+          weekday: session.date.getUTCDay(),
+          startTime: session.startTime,
+        }),
+      );
+      if (!slot) {
+        await tx.classSession.delete({ where: { id: session.id } });
+        continue;
+      }
+      const coveringBreak = breaks.find(
+        (entry) =>
+          session.date.getTime() >= entry.startDate.getTime() &&
+          session.date.getTime() <= entry.endDate.getTime(),
+      );
+      if (coveringBreak) {
+        await tx.classSession.update({
+          where: { id: session.id },
+          data: {
+            endTime: slot.endTime,
+            locationId: fields.locationId,
+            status: "CANCELLED",
+            cancelledAt: now,
+            cancelledByBreakId: coveringBreak.id,
+          },
+        });
+      } else if (
+        session.endTime !== slot.endTime ||
+        session.locationId !== fields.locationId
+      ) {
+        await tx.classSession.update({
+          where: { id: session.id },
+          data: {
+            endTime: slot.endTime,
+            locationId: fields.locationId,
+          },
+        });
+      }
     }
   });
 }

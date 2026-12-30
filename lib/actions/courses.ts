@@ -89,8 +89,10 @@ function parseCourseInput(formData: FormData) {
 
 function isDuplicateSlotError(error: unknown): boolean {
   return (
-    error instanceof Prisma.PrismaClientKnownRequestError &&
-    error.code === "P2002"
+    (error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === "P2002") ||
+    (error instanceof Error &&
+      error.message.includes("weekly slot with that day and start time"))
   );
 }
 

@@ -45,6 +45,18 @@ export const trainingTimeSchema = z.object({
 
 export type TrainingTimeInput = z.infer<typeof trainingTimeSchema>;
 
+export function hasDuplicateTrainingTimeKey(
+  trainingTimes: readonly { weekday: number; startTime: string }[],
+): boolean {
+  const keys = new Set<string>();
+  for (const slot of trainingTimes) {
+    const key = `${slot.weekday}|${slot.startTime}`;
+    if (keys.has(key)) return true;
+    keys.add(key);
+  }
+  return false;
+}
+
 export type CourseFormSlot = {
   weekday: number;
   startTime: string;
