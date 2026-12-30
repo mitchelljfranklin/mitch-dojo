@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { verificationExpiryDayOffset } from "@/lib/verification-dates";
 
 // Trainer verifications (Blue Card / WWCC / first-aid certs / insurance …).
 // The category list is school-owned data, so nothing jurisdiction-specific is
@@ -109,16 +110,18 @@ export async function deleteVerificationType(id: string): Promise<void> {
 
 // --------------- status ---------------
 
-// Pure: derive a record's status from its expiry date.
+// Pure: derive a record's status from its date-only expiry (stored at UTC
+// midnight). The credential remains valid through its expiry calendar day in
+// the deployment's local timezone and expires the following local day.
 export function verificationStatus(
   expiresAt: Date | null,
   now: Date = new Date(),
   windowDays: number = DEFAULT_WINDOW_DAYS,
 ): VerificationStatus {
   if (!expiresAt) return "VALID";
-  if (expiresAt.getTime() < now.getTime()) return "EXPIRED";
-  const windowEnd = now.getTime() + windowDays * 86_400_000;
-  return expiresAt.getTime() <= windowEnd ? "EXPIRING" : "VALID";
+  const dayOffset = verificationExpiryDayOffset(expiresAt, now);
+  if (dayOffset < 0) return "EXPIRED";
+  return dayOffset <= windowDays ? "EXPIRING" : "VALID";
 }
 
 // --------------- records ---------------

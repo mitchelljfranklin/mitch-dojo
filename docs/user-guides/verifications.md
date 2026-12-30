@@ -43,7 +43,7 @@ Status is computed from the expiry date, never stored, so it can't drift:
 |---|---|
 | **Valid** | No expiry, or expiry in the future |
 | **Expiring soon** | Within the reminder window (default 60 days) |
-| **Expired** | Past the expiry date |
+| **Expired** | Past the expiry date (the credential stays valid through its expiry calendar day in the school's local timezone) |
 | **Not recorded** | No record for an active type |
 
 ## Reminders
