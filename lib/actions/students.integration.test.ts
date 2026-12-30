@@ -34,6 +34,7 @@ const {
   bulkSetStatusAction,
   createStudentAction,
   addAttachmentAction,
+  deleteStudentAction,
   deleteAttachmentAction,
   updateStudentAction,
 } = await import("@/lib/actions/students");
@@ -237,6 +238,65 @@ describe.skipIf(!hasTestDatabase)("attachment student scoping", () => {
         where: { id: { in: [first.id, second.id] } },
       });
     }
+  });
+});
+
+describe.skipIf(!hasTestDatabase)("deleteStudentAction audit", () => {
+  it("writes the audit entry only after the delete succeeds and keeps a name snapshot", async () => {
+    mocks.permissions = [PERMISSIONS.STUDENTS_DELETE];
+    const student = await prisma.student.create({
+      data: {
+        firstName: "Delete",
+        lastName: `Audit${suffix}`,
+        status: "ACTIVE",
+      },
+      select: { id: true },
+    });
+    const form = new FormData();
+    form.set("studentId", student.id);
+    try {
+      try {
+        await deleteStudentAction(form);
+      } catch {
+        // The success path throws NEXT_REDIRECT; ignore and assert the DB.
+      }
+      expect(
+        await prisma.student.findUnique({ where: { id: student.id } }),
+      ).toBeNull();
+      const audit = await prisma.auditLog.findFirst({
+        where: {
+          userId: actorId,
+          action: AUDIT_ACTIONS.DELETE_STUDENT,
+          entityType: "Student",
+          entityId: student.id,
+        },
+        orderBy: { createdAt: "desc" },
+      });
+      expect(audit?.meta).toEqual({
+        label: `Delete Audit${suffix}`,
+      });
+    } finally {
+      await prisma.auditLog.deleteMany({
+        where: { userId: actorId, action: AUDIT_ACTIONS.DELETE_STUDENT },
+      });
+      await prisma.student
+        .deleteMany({ where: { id: student.id } })
+        .catch(() => undefined);
+    }
+  });
+
+  it("does not write an audit entry when the student cannot be deleted", async () => {
+    mocks.permissions = [PERMISSIONS.STUDENTS_DELETE];
+    const before = await prisma.auditLog.count({
+      where: { userId: actorId, action: AUDIT_ACTIONS.DELETE_STUDENT },
+    });
+    const form = new FormData();
+    form.set("studentId", `missing-student-${suffix}`);
+    await expect(deleteStudentAction(form)).rejects.toThrow();
+    const after = await prisma.auditLog.count({
+      where: { userId: actorId, action: AUDIT_ACTIONS.DELETE_STUDENT },
+    });
+    expect(after).toBe(before);
   });
 });
 

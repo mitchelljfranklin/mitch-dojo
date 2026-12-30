@@ -557,11 +557,18 @@ export async function setStudentPhoto(
   }
 }
 
+export type DeletedStudentSummary = {
+  firstName: string;
+  lastName: string;
+};
+
 // Deletes the student plus their storage files (photo, attachments).
-export async function deleteStudent(studentId: string): Promise<void> {
+export async function deleteStudent(
+  studentId: string,
+): Promise<DeletedStudentSummary | null> {
   const student = await prisma.student.findUnique({
     where: { id: studentId },
-    select: { photoKey: true },
+    select: { firstName: true, lastName: true, photoKey: true },
   });
   const attachments = await prisma.attachment.findMany({
     where: { entityType: "Student", entityId: studentId },
@@ -585,6 +592,9 @@ export async function deleteStudent(studentId: string): Promise<void> {
   for (const key of keys) {
     await storage.delete(key).catch(() => undefined);
   }
+  return student
+    ? { firstName: student.firstName, lastName: student.lastName }
+    : null;
 }
 
 export type ImportStudentMatch =

@@ -337,11 +337,19 @@ export async function updateStudentAction(
 export async function deleteStudentAction(formData: FormData) {
   await requirePermission(PERMISSIONS.STUDENTS_DELETE);
   const studentId = getField(formData, "studentId");
+  const deleted = await deleteStudent(studentId);
   const user = await getCurrentUser();
   if (user) {
-    await logAudit(user.id, AUDIT_ACTIONS.DELETE_STUDENT, "Student", studentId);
+    await logAudit(
+      user.id,
+      AUDIT_ACTIONS.DELETE_STUDENT,
+      "Student",
+      studentId,
+      deleted
+        ? { label: `${deleted.firstName} ${deleted.lastName}`.trim() }
+        : undefined,
+    );
   }
-  await deleteStudent(studentId);
   redirect("/students");
 }
 
