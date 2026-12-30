@@ -48,9 +48,10 @@ export async function getAttendanceRates(
   locationId?: string,
   now: Date = new Date(),
 ): Promise<AttendanceRatesReport> {
+  const periodDays = Math.max(1, days);
   const today = utcMidnightOf(now);
   const rangeEnd = addDays(today, 1);
-  const rangeStart = addDays(rangeEnd, -(days + 1));
+  const rangeStart = addDays(rangeEnd, -periodDays);
 
   const [sessions, students, attendanceRows] = await Promise.all([
     prisma.classSession.findMany({
@@ -132,7 +133,7 @@ export async function getAttendanceRates(
   return {
     rows: rows.sort((a, b) => (b.ratePercent ?? -1) - (a.ratePercent ?? -1)),
     averageRatePercent,
-    periodDays: days,
+    periodDays,
   };
 }
 

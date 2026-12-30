@@ -42,6 +42,7 @@ import {
   ANALYTICS_RANGE_KEYS,
   getAnalyticsRange,
   parseAnalyticsRange,
+  previousAnalyticsPeriodNow,
 } from "@/lib/analytics-range";
 import {
   getAnalyticsOverview,
@@ -91,12 +92,7 @@ export default async function AnalyticsPage({
   // Previous window ends the day before the current window starts, built from
   // local calendar components at noon so DST and timezone offsets cannot
   // overlap or skip a boundary day.
-  const previousPeriodNow = new Date(
-    now.getFullYear(),
-    now.getMonth(),
-    now.getDate() - (range.days + 1),
-    12,
-  );
+  const previousPeriodNow = previousAnalyticsPeriodNow(now, range.days);
   const [
     overview,
     attendanceTrend,

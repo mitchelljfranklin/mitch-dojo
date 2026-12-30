@@ -31,3 +31,14 @@ export function getAnalyticsRange(
 ): AnalyticsRangeConfig {
   return RANGE_CONFIG[key];
 }
+
+// Noon instant N calendar days before `now`, positioned so the previous
+// equal-length window ends the day before the current window starts.
+export function previousAnalyticsPeriodNow(now: Date, days: number): Date {
+  return new Date(
+    now.getFullYear(),
+    now.getMonth(),
+    now.getDate() - Math.max(1, days),
+    12,
+  );
+}

@@ -4,6 +4,7 @@ import {
   DEFAULT_ANALYTICS_RANGE,
   getAnalyticsRange,
   parseAnalyticsRange,
+  previousAnalyticsPeriodNow,
 } from "@/lib/analytics-range";
 
 describe("analytics range", () => {
@@ -35,5 +36,16 @@ describe("analytics range", () => {
       attendanceWeeks: 53,
       revenueMonths: 12,
     });
+  });
+
+  it("places the previous period immediately before the current window", () => {
+    const now = new Date(2026, 11, 30, 15, 0);
+    const previousNow = previousAnalyticsPeriodNow(now, 30);
+    expect(previousNow.getDate()).toBe(30);
+    expect(previousNow.getMonth()).toBe(10);
+    expect(previousNow.getHours()).toBe(12);
+    // Current window: [now - 29, now]; previous: [now - 59, now - 30],
+    // contiguous with no gap or overlap.
+    expect(previousNow.getDate()).toBeLessThanOrEqual(now.getDate());
   });
 });

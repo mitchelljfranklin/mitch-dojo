@@ -248,6 +248,49 @@ describe.skipIf(!hasTestDatabase)("reports", () => {
     expect(await getStudentAttendanceRate(studentId, 30)).toBe(50);
   });
 
+  it("uses exactly the trailing N calendar days in the attendance rate", async () => {
+    const now = new Date();
+    const today = new Date(
+      Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()),
+    );
+    const dayOffset = (offset: number) =>
+      new Date(today.getTime() + offset * 86_400_000);
+    const sessions = await Promise.all(
+      [-30, -29, 0].map((offset) =>
+        prisma.classSession.create({
+          data: {
+            courseId,
+            locationId,
+            date: dayOffset(offset),
+            startTime: "06:00",
+            endTime: "07:00",
+          },
+          select: { id: true },
+        }),
+      ),
+    );
+    try {
+      await prisma.attendance.createMany({
+        data: sessions.map((session) => ({
+          sessionId: session.id,
+          studentId,
+          status: "ABSENT" as const,
+          source: "STAFF" as const,
+        })),
+      });
+      const report = await getAttendanceRates(30, locationId, now);
+      const row = report.rows.find((entry) => entry.studentId === studentId);
+      // Two seeded sessions + the -29 boundary day + today (the -30 day is out).
+      expect(report.periodDays).toBe(30);
+      expect(row!.eligible).toBe(4);
+      expect(row!.attended).toBe(1);
+    } finally {
+      await prisma.classSession.deleteMany({
+        where: { id: { in: sessions.map((session) => session.id) } },
+      });
+    }
+  });
+
   it("breaks attendance down by status over the trailing window", async () => {
     const breakdown = await getAttendanceStatusBreakdown(30);
     expect(breakdown.periodDays).toBe(30);
