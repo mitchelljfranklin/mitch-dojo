@@ -4495,7 +4495,9 @@
         "hasStudents": "This location still has students — deactivate it instead.",
         "hasCourses": "This location still has courses assigned — deactivate it instead.",
         "notFound": "That location no longer exists.",
-        "inactive": "Reactivate the location before generating a check-in token."
+        "inactive": "Reactivate the location before generating a check-in token.",
+        "hasSessions": "This location still has class sessions recorded — deactivate it instead.",
+        "hasBreaks": "This location still has calendar breaks assigned — deactivate it instead."
       },
       "closures": {
         "title": "Upcoming closures",

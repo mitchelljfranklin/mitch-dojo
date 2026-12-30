@@ -4495,7 +4495,9 @@
         "hasStudents": "Questa sede ha ancora studenti: disattivala invece.",
         "hasCourses": "Questa sede ha ancora corsi assegnati — disattivala invece.",
         "notFound": "Quella sede non esiste più.",
-        "inactive": "Riattiva la sede prima di generare un token di check-in."
+        "inactive": "Riattiva la sede prima di generare un token di check-in.",
+        "hasSessions": "Questa sede ha ancora sessioni di lezione registrate: disattivala invece.",
+        "hasBreaks": "Questa sede ha ancora pause di calendario assegnate: disattivala invece."
       },
       "closures": {
         "title": "Prossime chiusure",

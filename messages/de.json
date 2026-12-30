@@ -4495,7 +4495,9 @@
         "hasStudents": "Dieser Standort hat noch Studenten – deaktivieren Sie ihn stattdessen.",
         "hasCourses": "Diesem Standort sind noch Kurse zugeordnet — deaktivieren Sie ihn stattdessen.",
         "notFound": "Dieser Standort existiert nicht mehr.",
-        "inactive": "Reaktivieren Sie den Standort, bevor Sie ein Check-in-Token erzeugen."
+        "inactive": "Reaktivieren Sie den Standort, bevor Sie ein Check-in-Token erzeugen.",
+        "hasSessions": "Dieser Standort hat noch aufgezeichnete Kurstermine — deaktivieren Sie ihn stattdessen.",
+        "hasBreaks": "Diesem Standort sind noch Kalenderpausen zugeordnet — deaktivieren Sie ihn stattdessen."
       },
       "closures": {
         "title": "Bevorstehende Schließungen",

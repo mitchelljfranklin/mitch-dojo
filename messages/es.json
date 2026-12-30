@@ -4495,7 +4495,9 @@
         "hasStudents": "Esta sede todavía tiene alumnos — desactívala en su lugar.",
         "hasCourses": "Esta ubicación aún tiene cursos asignados: desactívala en su lugar.",
         "notFound": "Esa ubicación ya no existe.",
-        "inactive": "Reactiva la ubicación antes de generar un token de registro."
+        "inactive": "Reactiva la ubicación antes de generar un token de registro.",
+        "hasSessions": "Esta sede todavía tiene sesiones de clase registradas: desactívala en su lugar.",
+        "hasBreaks": "Esta sede todavía tiene pausas de calendario asignadas: desactívala en su lugar."
       },
       "closures": {
         "title": "Próximos cierres",

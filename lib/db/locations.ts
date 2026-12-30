@@ -43,7 +43,14 @@ export async function deleteLocation(id: string): Promise<void> {
   const location = await prisma.location.findUnique({
     where: { id },
     include: {
-      _count: { select: { studentLocations: true, courses: true } },
+      _count: {
+        select: {
+          studentLocations: true,
+          courses: true,
+          sessions: true,
+          calendarBreaks: true,
+        },
+      },
     },
   });
   if (!location) {
@@ -59,6 +66,16 @@ export async function deleteLocation(id: string): Promise<void> {
   if (location._count.courses > 0) {
     throw new Error(
       "This location has courses assigned. Deactivate it instead of deleting.",
+    );
+  }
+  if (location._count.sessions > 0) {
+    throw new Error(
+      "This location has class sessions recorded. Deactivate it instead of deleting.",
+    );
+  }
+  if (location._count.calendarBreaks > 0) {
+    throw new Error(
+      "This location has calendar breaks assigned. Deactivate it instead of deleting.",
     );
   }
 

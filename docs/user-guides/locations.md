@@ -25,7 +25,7 @@ Holiday closures and one-off shutdowns are managed under **Admin → Calendar br
 
 ## Deleting vs deactivating
 
-A location with assigned students **cannot be hard-deleted** — deactivate it instead. Locations with courses assigned are also protected from deletion and show a "courses assigned" message advising deactivation. This keeps attendance, lessons, and belt history intact. Hard delete is only possible for unreferenced locations.
+A location with assigned students **cannot be hard-deleted** — deactivate it instead. Locations with courses, recorded class sessions, or location-specific calendar breaks are also protected from deletion and show a message naming the blocking records and advising deactivation. This keeps attendance, lessons, closures, and belt history intact. Hard delete is only possible for unreferenced locations.
 
 ::: warning Don't create scratch locations
 Courses, sessions, and students all reference locations. Prefer deactivating over deleting — and avoid creating throwaway sites for one-off events.

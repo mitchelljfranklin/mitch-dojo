@@ -4495,7 +4495,9 @@
         "hasStudents": "Cet emplacement a encore des étudiants – désactivez-le plutôt.",
         "hasCourses": "Ce lieu a encore des cours assignés — désactivez-le plutôt.",
         "notFound": "Ce lieu n'existe plus.",
-        "inactive": "Réactivez le lieu avant de générer un jeton de pointage."
+        "inactive": "Réactivez le lieu avant de générer un jeton de pointage.",
+        "hasSessions": "Cet emplacement a encore des séances de cours enregistrées — désactivez-le plutôt.",
+        "hasBreaks": "Cet emplacement a encore des pauses de calendrier associées — désactivez-le plutôt."
       },
       "closures": {
         "title": "Fermetures à venir",

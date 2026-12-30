@@ -4495,7 +4495,9 @@
         "hasStudents": "Este local ainda tem alunos. Em vez disso, desative-o.",
         "hasCourses": "Este local ainda tem cursos atribuídos — desative-o em vez disso.",
         "notFound": "Esse local não existe mais.",
-        "inactive": "Reative o local antes de gerar um token de check-in."
+        "inactive": "Reative o local antes de gerar um token de check-in.",
+        "hasSessions": "Este local ainda tem sessões de aula registradas — desative-o em vez disso.",
+        "hasBreaks": "Este local ainda tem intervalos de calendário atribuídos — desative-o em vez disso."
       },
       "closures": {
         "title": "Próximos fechamentos",

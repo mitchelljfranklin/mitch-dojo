@@ -38,10 +38,18 @@ function isNotFoundError(error: unknown): boolean {
 
 function deleteLocationErrorKey(
   error: unknown,
-): "hasStudents" | "hasCourses" | "notFound" | null {
+):
+  | "hasStudents"
+  | "hasCourses"
+  | "hasSessions"
+  | "hasBreaks"
+  | "notFound"
+  | null {
   if (!(error instanceof Error)) return null;
   if (error.message.includes("has students")) return "hasStudents";
   if (error.message.includes("has courses")) return "hasCourses";
+  if (error.message.includes("has class sessions")) return "hasSessions";
+  if (error.message.includes("has calendar breaks")) return "hasBreaks";
   if (error.message.includes("not found")) return "notFound";
   return null;
 }

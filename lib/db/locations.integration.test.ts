@@ -106,6 +106,90 @@ describe.skipIf(!hasTestDatabase)("locations data layer", () => {
     if (index >= 0) createdIds.splice(index, 1);
   });
 
+  it("refuses to delete a location with class sessions or calendar breaks", async () => {
+    const location = await createLocation({
+      name: `History ${suffix}`,
+      address: null,
+      phone: null,
+      email: null,
+      isActive: true,
+      sortOrder: 0,
+    });
+    createdIds.push(location.id);
+    const otherLocation = await createLocation({
+      name: `Moved Course ${suffix}`,
+      address: null,
+      phone: null,
+      email: null,
+      isActive: true,
+      sortOrder: 1,
+    });
+    createdIds.push(otherLocation.id);
+    const discipline = await prisma.discipline.create({
+      data: { name: `Location History Discipline ${suffix}` },
+    });
+    const course = await prisma.course.create({
+      data: {
+        name: `Location History Course ${suffix}`,
+        locationId: otherLocation.id,
+        disciplineId: discipline.id,
+      },
+      select: { id: true },
+    });
+    const session = await prisma.classSession.create({
+      data: {
+        courseId: course.id,
+        locationId: location.id,
+        date: new Date(Date.UTC(2026, 0, 5)),
+        startTime: "18:00",
+        endTime: "19:00",
+      },
+      select: { id: true },
+    });
+    try {
+      await expect(deleteLocation(location.id)).rejects.toThrow(
+        /sessions recorded/i,
+      );
+      await prisma.classSession.delete({ where: { id: session.id } });
+      await prisma.course.delete({ where: { id: course.id } });
+      const calendarBreak = await prisma.calendarBreak.create({
+        data: {
+          locationId: location.id,
+          name: `Location Break ${suffix}`,
+          startDate: new Date(Date.UTC(2026, 0, 10)),
+          endDate: new Date(Date.UTC(2026, 0, 11)),
+        },
+        select: { id: true },
+      });
+      try {
+        await expect(deleteLocation(location.id)).rejects.toThrow(
+          /calendar breaks assigned/i,
+        );
+      } finally {
+        await prisma.calendarBreak.delete({ where: { id: calendarBreak.id } });
+      }
+      await deleteLocation(location.id);
+      const index = createdIds.indexOf(location.id);
+      if (index >= 0) createdIds.splice(index, 1);
+    } finally {
+      await prisma.classSession
+        .deleteMany({ where: { courseId: course.id } })
+        .catch(() => undefined);
+      await prisma.course
+        .deleteMany({ where: { id: course.id } })
+        .catch(() => undefined);
+      await prisma.calendarBreak
+        .deleteMany({ where: { locationId: location.id } })
+        .catch(() => undefined);
+      await prisma.discipline
+        .delete({ where: { id: discipline.id } })
+        .catch(() => undefined);
+      await deleteLocation(otherLocation.id).catch(() => undefined);
+      const otherIndex = createdIds.indexOf(otherLocation.id);
+      if (otherIndex >= 0) createdIds.splice(otherIndex, 1);
+    }
+  });
+
   it("distinguishes courses, students and missing locations on delete", async () => {
     const location = await createLocation({
       name: `Courseful ${suffix}`,
