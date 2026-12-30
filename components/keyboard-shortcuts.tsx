@@ -111,7 +111,11 @@ const ALL_ITEMS: PaletteItem[] = [
     href: "/memberships/invoices",
     permission: PERMISSIONS.MEMBERSHIPS_VIEW,
   },
-  { key: "profile", href: "/profile" },
+  {
+    key: "profile",
+    href: "/profile",
+    permission: PERMISSIONS.PROFILE_VIEW,
+  },
   {
     key: "adminGeneral",
     href: "/admin/general",

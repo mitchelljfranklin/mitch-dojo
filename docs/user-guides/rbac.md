@@ -130,7 +130,7 @@ Access control is enforced at every layer:
 | **Sidebar & Admin nav** | Permission-filtered navigation | Sections you can't access don't render |
 | **Admin gear button** | Shown only with any admin-area permission | Hidden entirely for floor-staff roles |
 
-> **Hide, don't disable.** A role without a permission simply does not see the control. A Trainer gets a clean floor-operations screen — no write buttons they can't use, no admin nav teasing access they don't have.
+> **Hide, don't disable.** A role without a permission simply does not see the control. A Trainer gets a clean floor-operations screen — no write buttons they can't use, no admin nav teasing access they don't have. The same applies to links and contact data: student/class record links only render when the viewer holds the destination view permission, analytics/reports hide student and guardian contact details without `students:view`, and the user menu hides Profile without `profile:view`.
 
 ## Practical Examples
 
@@ -159,7 +159,7 @@ Access control is enforced at every layer:
 
 ## Your own profile
 
-Every signed-in staff member can open **Profile** (from the user menu) to manage their own account:
+Staff whose role includes `profile:view` can open **Profile** (from the user menu; the entry is hidden without that permission) to manage their own account:
 
 - **Account details** — display name and (for local accounts) sign-in email, saved with **Save profile**. A name-only save does **not** ask for the current password. Local accounts may edit their own email, but changing it requires confirming the current password (the form shows a current-password field when the email differs) and then signs you out so the next sign-in uses the new address. SSO-managed accounts see their email read-only with a note to contact an admin. Audited as `UPDATE_PROFILE`.
 - **Change password** - independent card requiring the current password and a new 12–200 character password entered twice. On success the three password fields clear and a **Password updated.** status stays visible; errors (such as an incorrect current password) keep what you typed so nothing is lost. Changing a password invalidates existing sessions, so you will be asked to sign in again on the next request. Rate-limited and audit-logged. SSO-only accounts have no local password to change.

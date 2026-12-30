@@ -66,6 +66,10 @@ export default async function MembershipsPage({
 }: MembershipsPageProps) {
   const user = await requirePermission(PERMISSIONS.MEMBERSHIPS_VIEW);
   const canEdit = hasPermission(user.permissions, PERMISSIONS.MEMBERSHIPS_EDIT);
+  const canViewStudents = hasPermission(
+    user.permissions,
+    PERMISSIONS.STUDENTS_VIEW,
+  );
   const [
     plans,
     summary,
@@ -443,13 +447,19 @@ export default async function MembershipsPage({
                       className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm"
                     >
                       <span className="min-w-0">
-                        <Link
-                          href={`/students/${renewal.studentId}`}
-                          className="font-medium hover:underline"
-                          dir="auto"
-                        >
-                          {renewal.studentName}
-                        </Link>
+                        {canViewStudents ? (
+                          <Link
+                            href={`/students/${renewal.studentId}`}
+                            className="font-medium hover:underline"
+                            dir="auto"
+                          >
+                            {renewal.studentName}
+                          </Link>
+                        ) : (
+                          <span className="font-medium" dir="auto">
+                            {renewal.studentName}
+                          </span>
+                        )}
                         <span className="text-muted-foreground ms-2 text-xs">
                           {renewal.planName}
                         </span>

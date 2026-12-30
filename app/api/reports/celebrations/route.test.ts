@@ -1,7 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { PERMISSIONS } from "@/lib/permissions";
+
 const mocks = vi.hoisted(() => ({
-  requirePermission: vi.fn(async () => undefined),
+  requirePermission: vi.fn(async () => ({
+    permissions: [PERMISSIONS.ANALYTICS_VIEW, PERMISSIONS.STUDENTS_VIEW],
+  })),
   getCelebrations: vi.fn(),
 }));
 
@@ -62,5 +66,22 @@ describe("celebrations CSV export", () => {
       .replace(/^\uFEFF/, "")
       .split("\r\n");
     expect(anniversaryLines).toHaveLength(1);
+  });
+
+  it("omits guardian contact columns without students:view", async () => {
+    mocks.requirePermission.mockResolvedValueOnce({
+      permissions: [PERMISSIONS.ANALYTICS_VIEW],
+    });
+    const response = await GET(
+      new Request(
+        "http://localhost/api/reports/celebrations?variant=birthdays",
+      ),
+    );
+    const lines = (await response.text()).replace(/^\uFEFF/, "").split("\r\n");
+
+    expect(lines[0]).toBe("Student,Day,Years,Locations");
+    expect(lines[1]).toContain('"Ada Kid","15","10","North; South"');
+    expect(lines[1]).not.toContain("pat@example.test");
+    expect(lines[1]).not.toContain("555");
   });
 });

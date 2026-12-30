@@ -19,7 +19,7 @@ The header **Export CSV** download uses the active range and location scope; the
 
 ## Reading the at-risk list
 
-The at-risk list surfaces active students whose recent attendance has dropped off — the students most likely to churn. Each row offers a direct **Open student** link plus **Call** and **Email** actions when a phone number or email (student, falling back to guardian) is on file.
+The at-risk list surfaces active students whose recent attendance has dropped off — the students most likely to churn. Each row offers a direct **Open student** link plus **Call** and **Email** actions when a phone number or email (student, falling back to guardian) is on file. Those links and contact actions are shown only when the viewer holds `students:view`; otherwise names are plain text and the overview student/trial links are omitted.
 
 ## Notes
 

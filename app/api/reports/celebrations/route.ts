@@ -1,24 +1,22 @@
 import { requireApiPermission } from "@/lib/api-auth";
-import { PERMISSIONS } from "@/lib/permissions";
+import { PERMISSIONS, hasPermission } from "@/lib/permissions";
 import { parseIdParam } from "@/lib/query-params";
 import { getCelebrations } from "@/lib/db/reports";
 import { csvResponse } from "@/lib/csv-response";
 import { csvEscape } from "@/lib/utils";
 
-const COLUMNS = [
-  "Student",
-  "Day",
-  "Years",
-  "Guardian",
-  "GuardianEmail",
-  "GuardianPhone",
-  "Locations",
-];
+const BASE_COLUMNS = ["Student", "Day", "Years"];
+const GUARDIAN_COLUMNS = ["Guardian", "GuardianEmail", "GuardianPhone"];
+const FINAL_COLUMN = "Locations";
 
 export async function GET(request: Request) {
   const auth = await requireApiPermission(PERMISSIONS.ANALYTICS_VIEW);
 
   if (auth instanceof Response) return auth;
+  const canViewStudents = hasPermission(
+    auth.permissions,
+    PERMISSIONS.STUDENTS_VIEW,
+  );
 
   const url = new URL(request.url);
   const variant = url.searchParams.get("variant");
@@ -30,21 +28,23 @@ export async function GET(request: Request) {
       ? celebrations.anniversaries
       : celebrations.birthdays;
 
-  const lines = [COLUMNS.join(",")];
+  const columns = canViewStudents
+    ? [...BASE_COLUMNS, ...GUARDIAN_COLUMNS, FINAL_COLUMN]
+    : [...BASE_COLUMNS, FINAL_COLUMN];
+  const lines = [columns.join(",")];
   for (const row of rows) {
-    lines.push(
-      [
-        row.name,
-        row.day,
-        row.years,
-        row.guardianName ?? "",
-        row.guardianEmail ?? "",
-        row.guardianPhone ?? "",
-        row.locationNames.join("; "),
-      ]
-        .map(csvEscape)
-        .join(","),
-    );
+    const cells = canViewStudents
+      ? [
+          row.name,
+          row.day,
+          row.years,
+          row.guardianName ?? "",
+          row.guardianEmail ?? "",
+          row.guardianPhone ?? "",
+          row.locationNames.join("; "),
+        ]
+      : [row.name, row.day, row.years, row.locationNames.join("; ")];
+    lines.push(cells.map(csvEscape).join(","));
   }
 
   const csv = "\uFEFF" + lines.join("\r\n");

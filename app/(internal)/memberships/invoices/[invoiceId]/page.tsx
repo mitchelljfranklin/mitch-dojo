@@ -59,6 +59,10 @@ export default async function InvoiceDetailPage({
 }: InvoiceDetailPageProps) {
   const user = await requirePermission(PERMISSIONS.MEMBERSHIPS_VIEW);
   const canEdit = hasPermission(user.permissions, PERMISSIONS.MEMBERSHIPS_EDIT);
+  const canViewStudents = hasPermission(
+    user.permissions,
+    PERMISSIONS.STUDENTS_VIEW,
+  );
   const { currency } = await getMembershipsSettings();
   const translate = await getTranslations("Memberships.invoices.detail");
   const translateInvoices = await getTranslations("Memberships.invoices");
@@ -174,18 +178,24 @@ export default async function InvoiceDetailPage({
           <SectionCard title={translate("billedTo")}>
             <div className="flex flex-col gap-2 text-sm">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <UiLink
-                  href={`/students/${invoice.student.id}`}
-                  className="font-medium"
-                  dir="auto"
-                >
-                  {invoice.student.firstName} {invoice.student.lastName}
-                </UiLink>
+                {canViewStudents ? (
+                  <UiLink
+                    href={`/students/${invoice.student.id}`}
+                    className="font-medium"
+                    dir="auto"
+                  >
+                    {invoice.student.firstName} {invoice.student.lastName}
+                  </UiLink>
+                ) : (
+                  <span className="font-medium" dir="auto">
+                    {invoice.student.firstName} {invoice.student.lastName}
+                  </span>
+                )}
                 <span className="text-muted-foreground font-mono text-xs">
                   #{invoice.number}
                 </span>
               </div>
-              {invoice.student.email ? (
+              {canViewStudents && invoice.student.email ? (
                 <span className="text-muted-foreground" dir="auto">
                   {invoice.student.email}
                 </span>
@@ -545,14 +555,16 @@ export default async function InvoiceDetailPage({
                 </dd>
               </div>
             </dl>
-            <div className="mt-4">
-              <Button asChild variant="outline" size="sm">
-                <NextLink href={`/students/${invoice.student.id}`}>
-                  <ArrowUpRight aria-hidden="true" className="size-4" />
-                  {translate("openStudent")}
-                </NextLink>
-              </Button>
-            </div>
+            {canViewStudents ? (
+              <div className="mt-4">
+                <Button asChild variant="outline" size="sm">
+                  <NextLink href={`/students/${invoice.student.id}`}>
+                    <ArrowUpRight aria-hidden="true" className="size-4" />
+                    {translate("openStudent")}
+                  </NextLink>
+                </Button>
+              </div>
+            ) : null}
           </SectionCard>
         </aside>
       </div>

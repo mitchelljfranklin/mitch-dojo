@@ -54,6 +54,7 @@ export type AttendanceSessionInfo = {
 type AttendanceFormProps = {
   session: AttendanceSessionInfo;
   canMark: boolean;
+  canViewCourse: boolean;
   students: AttendanceStudent[];
   initialNotes: string;
   description?: string;
@@ -66,6 +67,7 @@ type AttendanceFormProps = {
 export function AttendanceForm({
   session,
   canMark,
+  canViewCourse,
   students,
   initialNotes,
   description,
@@ -398,9 +400,13 @@ export function AttendanceForm({
                     {translateAttendance("table.course")}
                   </dt>
                   <dd className="text-end font-medium" dir="auto">
-                    <UiLink href={`/classes/${session.courseId}`}>
-                      {session.courseName}
-                    </UiLink>
+                    {canViewCourse ? (
+                      <UiLink href={`/classes/${session.courseId}`}>
+                        {session.courseName}
+                      </UiLink>
+                    ) : (
+                      session.courseName
+                    )}
                   </dd>
                 </div>
                 <div className="flex items-start justify-between gap-3">

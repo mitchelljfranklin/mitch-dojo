@@ -81,6 +81,10 @@ export default async function IncidentDetailPage({
     user.permissions,
     PERMISSIONS.INCIDENTS_MANAGE,
   );
+  const canViewStudents = hasPermission(
+    user.permissions,
+    PERMISSIONS.STUDENTS_VIEW,
+  );
   const { incidentId } = await params;
   const query = normalizeSearchParams(await searchParams);
   const translate = await getTranslations("Incidents.detail");
@@ -440,7 +444,7 @@ export default async function IncidentDetailPage({
                     {translateIncidents("table.student")}
                   </dt>
                   <dd className="min-w-0" dir="auto">
-                    {incident.studentId ? (
+                    {incident.studentId && canViewStudents ? (
                       <UiLink
                         href={`/students/${incident.studentId}`}
                         className="font-medium"

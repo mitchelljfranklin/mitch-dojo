@@ -34,7 +34,7 @@ Two lists for the current month (narrowed by the location filter if active):
 - **Birthdays** — each student's birthday day and the age they turn.
 - **Training anniversaries** — students who joined in this month a year or more ago, with the number of years.
 
-Each row shows the student's locations and available guardian contact details.
+Each row shows the student's locations and available guardian contact details when the viewer holds `students:view` (otherwise guardian contact details are hidden and the celebrations CSV omits the guardian columns; student names are plain text without record links). The attendance table's student links likewise require `students:view`.
 On a student's actual birthday, staff with `communications:edit` can send
 **birthday wishes** using the birthday email template when **Birthday emails**
 is enabled in Admin → Communication, the student has not opted out, and a

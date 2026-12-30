@@ -36,7 +36,7 @@ import { FilterBar, FilterField } from "@/components/filter-bar";
 import { AttendanceChart } from "@/components/analytics-attendance-chart";
 import { RevenueChart } from "@/components/analytics-revenue-chart";
 import { requirePermission } from "@/lib/auth";
-import { PERMISSIONS } from "@/lib/permissions";
+import { PERMISSIONS, hasPermission } from "@/lib/permissions";
 import { normalizeSearchParams, parseIdParam } from "@/lib/query-params";
 import {
   ANALYTICS_RANGE_KEYS,
@@ -72,7 +72,11 @@ type AnalyticsPageProps = {
 export default async function AnalyticsPage({
   searchParams,
 }: AnalyticsPageProps) {
-  await requirePermission(PERMISSIONS.ANALYTICS_VIEW);
+  const user = await requirePermission(PERMISSIONS.ANALYTICS_VIEW);
+  const canViewStudents = hasPermission(
+    user.permissions,
+    PERMISSIONS.STUDENTS_VIEW,
+  );
 
   const query = normalizeSearchParams(await searchParams);
   const translate = await getTranslations("Analytics");
@@ -292,7 +296,7 @@ export default async function AnalyticsPage({
           value={overview.activeStudents}
           tone="accent"
           icon={<Users aria-hidden="true" className="size-4" />}
-          href="/students?status=ACTIVE"
+          href={canViewStudents ? "/students?status=ACTIVE" : undefined}
           trend={trendFor(activeJoinDelta)}
           note={`${translate("statsNotes.joinedInRange", {
             count: overview.newActiveInRange,
@@ -304,7 +308,7 @@ export default async function AnalyticsPage({
           value={overview.openTrialsNeedingFollowUp}
           tone="info"
           icon={<Target aria-hidden="true" className="size-4" />}
-          href="/trials"
+          href={canViewStudents ? "/trials" : undefined}
           trend={trendFor(trialsDelta)}
           note={`${translate("statsNotes.trialsOpenedInRange", {
             count: overview.newOpenTrialsInRange,
@@ -400,21 +404,31 @@ export default async function AnalyticsPage({
             ) : (
               <div className="flex flex-col gap-2">
                 {atRisk.map((row) => {
-                  const phone = row.phone?.trim() || row.guardianPhone?.trim();
-                  const email = row.email?.trim() || row.guardianEmail?.trim();
+                  const phone = canViewStudents
+                    ? row.phone?.trim() || row.guardianPhone?.trim()
+                    : "";
+                  const email = canViewStudents
+                    ? row.email?.trim() || row.guardianEmail?.trim()
+                    : "";
                   return (
                     <div
                       key={row.studentId}
                       className="border-border/60 flex flex-wrap items-center justify-between gap-3 rounded-lg border p-3 text-sm"
                     >
                       <div className="min-w-0">
-                        <Link
-                          href={`/students/${row.studentId}`}
-                          className="font-medium hover:underline"
-                          dir="auto"
-                        >
-                          {row.name}
-                        </Link>
+                        {canViewStudents ? (
+                          <Link
+                            href={`/students/${row.studentId}`}
+                            className="font-medium hover:underline"
+                            dir="auto"
+                          >
+                            {row.name}
+                          </Link>
+                        ) : (
+                          <span className="font-medium" dir="auto">
+                            {row.name}
+                          </span>
+                        )}
                         <div className="text-muted-foreground text-xs">
                           {row.lastAttendedAt
                             ? translate("retention.lastSeen", {
@@ -434,12 +448,17 @@ export default async function AnalyticsPage({
                             count: row.daysSince,
                           })}
                         </Badge>
-                        <Button asChild size="sm" variant="outline">
-                          <Link href={`/students/${row.studentId}`}>
-                            <UserRound aria-hidden="true" className="size-4" />
-                            {translate("retention.openStudent")}
-                          </Link>
-                        </Button>
+                        {canViewStudents ? (
+                          <Button asChild size="sm" variant="outline">
+                            <Link href={`/students/${row.studentId}`}>
+                              <UserRound
+                                aria-hidden="true"
+                                className="size-4"
+                              />
+                              {translate("retention.openStudent")}
+                            </Link>
+                          </Button>
+                        ) : null}
                         {phone ? (
                           <Button asChild size="sm" variant="outline">
                             <a href={`tel:${phone}`}>

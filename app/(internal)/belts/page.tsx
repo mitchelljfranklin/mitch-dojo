@@ -62,6 +62,10 @@ export default async function BeltsPage({ searchParams }: BeltsPageProps) {
     user.permissions,
     PERMISSIONS.STUDENTS_VIEW,
   );
+  const canViewClasses = hasPermission(
+    user.permissions,
+    PERMISSIONS.CLASSES_VIEW,
+  );
   const disciplines = await listDisciplines();
   const query = normalizeSearchParams(await searchParams);
   const translate = await getTranslations("Belts");
@@ -168,12 +172,14 @@ export default async function BeltsPage({ searchParams }: BeltsPageProps) {
         description={translate("subtitle")}
         actions={
           <>
-            <Button asChild variant="outline">
-              <Link href="/classes">
-                <GraduationCap aria-hidden="true" className="size-4" />
-                {translate("actions.viewCourses")}
-              </Link>
-            </Button>
+            {canViewClasses ? (
+              <Button asChild variant="outline">
+                <Link href="/classes">
+                  <GraduationCap aria-hidden="true" className="size-4" />
+                  {translate("actions.viewCourses")}
+                </Link>
+              </Button>
+            ) : null}
             <Button asChild variant="outline">
               <a href="/api/belts/export" download>
                 <Download aria-hidden="true" className="size-4" />

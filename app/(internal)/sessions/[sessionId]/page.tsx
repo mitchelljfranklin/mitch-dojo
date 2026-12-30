@@ -42,6 +42,10 @@ export default async function SessionAttendancePage({
   const canShareCheckin =
     canMarkByPermission ||
     hasPermission(user.permissions, PERMISSIONS.LOCATIONS_EDIT);
+  const canViewClasses = hasPermission(
+    user.permissions,
+    PERMISSIONS.CLASSES_VIEW,
+  );
 
   const { sessionId } = await params;
   const query = normalizeSearchParams(await searchParams);
@@ -100,7 +104,10 @@ export default async function SessionAttendancePage({
       <Breadcrumbs
         segments={[
           { label: translateAttendance("title"), href: "/attendance" },
-          { label: session.courseName, href: `/classes/${session.courseId}` },
+          {
+            label: session.courseName,
+            ...(canViewClasses ? { href: `/classes/${session.courseId}` } : {}),
+          },
           { label: formattedDate },
         ]}
       />
@@ -134,15 +141,17 @@ export default async function SessionAttendancePage({
                 {translate("downloadPdf")}
               </a>
             </Button>
-            <Button asChild variant="outline">
-              <Link href={`/classes/${session.courseId}`}>
-                <ArrowLeft
-                  aria-hidden="true"
-                  className="size-4 rtl:rotate-180"
-                />
-                {translate("backToCourse")}
-              </Link>
-            </Button>
+            {canViewClasses ? (
+              <Button asChild variant="outline">
+                <Link href={`/classes/${session.courseId}`}>
+                  <ArrowLeft
+                    aria-hidden="true"
+                    className="size-4 rtl:rotate-180"
+                  />
+                  {translate("backToCourse")}
+                </Link>
+              </Button>
+            ) : null}
           </>
         }
       />
@@ -162,6 +171,7 @@ export default async function SessionAttendancePage({
           status: session.status,
         }}
         canMark={canMark}
+        canViewCourse={canViewClasses}
         students={roster.map((entry) => ({
           studentId: entry.studentId,
           name: `${entry.firstName} ${entry.lastName}`,

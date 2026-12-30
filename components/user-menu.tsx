@@ -19,9 +19,10 @@ type UserMenuProps = {
   name: string;
   email: string;
   role: string;
+  canViewProfile: boolean;
 };
 
-export function UserMenu({ name, email, role }: UserMenuProps) {
+export function UserMenu({ name, email, role, canViewProfile }: UserMenuProps) {
   const translate = useTranslations("Common");
 
   return (
@@ -43,16 +44,20 @@ export function UserMenu({ name, email, role }: UserMenuProps) {
           </div>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
-        <DropdownMenuItem asChild>
-          <Link
-            href="/profile"
-            className="flex w-full cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-none"
-          >
-            <User className="size-4" />
-            {translate("profile")}
-          </Link>
-        </DropdownMenuItem>
-        <DropdownMenuSeparator />
+        {canViewProfile ? (
+          <>
+            <DropdownMenuItem asChild>
+              <Link
+                href="/profile"
+                className="flex w-full cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-none"
+              >
+                <User className="size-4" />
+                {translate("profile")}
+              </Link>
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+          </>
+        ) : null}
         <form action={signOutAction}>
           <DropdownMenuItem
             asChild

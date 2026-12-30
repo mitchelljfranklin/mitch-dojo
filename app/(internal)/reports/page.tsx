@@ -70,6 +70,10 @@ export default async function ReportsPage({ searchParams }: ReportsPageProps) {
     user.permissions,
     PERMISSIONS.COMMUNICATIONS_EDIT,
   );
+  const canViewStudents = hasPermission(
+    user.permissions,
+    PERMISSIONS.STUDENTS_VIEW,
+  );
   const query = normalizeSearchParams(await searchParams);
   const translate = await getTranslations("Reports");
   const translateMemberships = await getTranslations("Memberships");
@@ -203,9 +207,13 @@ export default async function ReportsPage({ searchParams }: ReportsPageProps) {
             className="border-border/60 flex flex-wrap items-start justify-between gap-3 rounded-lg border p-3"
           >
             <div className="min-w-0">
-              <UiLink href={`/students/${row.studentId}`} dir="auto">
-                {row.name}
-              </UiLink>
+              {canViewStudents ? (
+                <UiLink href={`/students/${row.studentId}`} dir="auto">
+                  {row.name}
+                </UiLink>
+              ) : (
+                <span dir="auto">{row.name}</span>
+              )}
               <div className="text-muted-foreground text-xs">
                 {kind === "birthdays"
                   ? translate("birthdays.day", {
@@ -222,7 +230,8 @@ export default async function ReportsPage({ searchParams }: ReportsPageProps) {
                   {row.locationNames.join(" · ")}
                 </div>
               ) : null}
-              {row.guardianName || row.guardianEmail || row.guardianPhone ? (
+              {canViewStudents &&
+              (row.guardianName || row.guardianEmail || row.guardianPhone) ? (
                 <div
                   className="text-muted-foreground mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs"
                   dir="auto"
@@ -533,12 +542,16 @@ export default async function ReportsPage({ searchParams }: ReportsPageProps) {
                     {attendance.rows.map((row) => (
                       <TableRow key={row.studentId}>
                         <TableCell>
-                          <UiLink
-                            href={`/students/${row.studentId}`}
-                            dir="auto"
-                          >
-                            {row.name}
-                          </UiLink>
+                          {canViewStudents ? (
+                            <UiLink
+                              href={`/students/${row.studentId}`}
+                              dir="auto"
+                            >
+                              {row.name}
+                            </UiLink>
+                          ) : (
+                            <span dir="auto">{row.name}</span>
+                          )}
                         </TableCell>
                         <TableCell className="text-end tabular-nums">
                           {row.attended}

@@ -77,6 +77,10 @@ export default async function InternalLayout({
               name={user.name ?? user.email ?? translate("account")}
               email={user.email ?? ""}
               role={user.roleName}
+              canViewProfile={hasPermission(
+                user.permissions,
+                PERMISSIONS.PROFILE_VIEW,
+              )}
             />
           </header>
           <PageMain pageWidth={appearance.pageWidth}>{children}</PageMain>

@@ -94,10 +94,12 @@ export function InvoicesTable({
   rows,
   currency,
   canEdit,
+  canViewStudents,
 }: {
   rows: InvoiceRowView[];
   currency: string;
   canEdit: boolean;
+  canViewStudents: boolean;
 }) {
   const translate = useTranslations("Memberships.invoices");
   const formatter = useFormatter();
@@ -260,9 +262,13 @@ export function InvoicesTable({
                     </UiLink>
                   </TableCell>
                   <TableCell>
-                    <UiLink href={`/students/${row.studentId}`} dir="auto">
-                      {row.studentName}
-                    </UiLink>
+                    {canViewStudents ? (
+                      <UiLink href={`/students/${row.studentId}`} dir="auto">
+                        {row.studentName}
+                      </UiLink>
+                    ) : (
+                      <span dir="auto">{row.studentName}</span>
+                    )}
                     {row.locationName ? (
                       <span className="text-muted-foreground ms-2 text-xs">
                         {row.locationName}

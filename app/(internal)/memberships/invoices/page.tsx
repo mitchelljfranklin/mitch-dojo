@@ -52,6 +52,10 @@ export default async function InvoicesPage({
 }: InvoicesPageProps) {
   const user = await requirePermission(PERMISSIONS.MEMBERSHIPS_VIEW);
   const canEdit = hasPermission(user.permissions, PERMISSIONS.MEMBERSHIPS_EDIT);
+  const canViewStudents = hasPermission(
+    user.permissions,
+    PERMISSIONS.STUDENTS_VIEW,
+  );
   const membershipsSettings = await getMembershipsSettings();
   const { currency } = membershipsSettings;
   const translate = await getTranslations("Memberships.invoices");
@@ -329,7 +333,12 @@ export default async function InvoicesPage({
           }
         />
       ) : (
-        <InvoicesTable rows={rowsView} currency={currency} canEdit={canEdit} />
+        <InvoicesTable
+          rows={rowsView}
+          currency={currency}
+          canEdit={canEdit}
+          canViewStudents={canViewStudents}
+        />
       )}
 
       <Pagination page={page} pageSize={25} totalCount={total} />
