@@ -95,11 +95,7 @@ export async function updateRoleAction(
     if (error instanceof Error && error.message === "Role not found.") {
       return { ok: false, message: translate("missing") };
     }
-    return {
-      ok: false,
-      message:
-        error instanceof Error ? error.message : translate("updateFailed"),
-    };
+    return { ok: false, message: translate("updateFailed") };
   }
 
   // See createRoleAction: the client refreshes after closing the modal.
@@ -133,9 +129,12 @@ export async function duplicateRoleAction(formData: FormData): Promise<void> {
       `[roles] failed to duplicate role ${roleId}:`,
       error instanceof Error ? error.message : String(error),
     );
-    // Surface the failure - without this the admin sees a dead button.
+    // Surface the failure - without this the admin sees a dead button. Never
+    // copy raw database errors into the URL/UI.
     const reason =
-      error instanceof Error ? error.message : translate("unknownError");
+      error instanceof Error && error.message === "Role not found."
+        ? translate("missing")
+        : translate("unknownError");
     redirect(
       `/admin/roles?roleError=${encodeURIComponent(
         translate("duplicateFailed", { reason }),
@@ -170,7 +169,9 @@ export async function deleteRoleAction(formData: FormData): Promise<void> {
       error instanceof Error ? error.message : String(error),
     );
     const reason =
-      error instanceof Error ? error.message : translate("unknownError");
+      error instanceof Error && error.message === "Role not found."
+        ? translate("missing")
+        : translate("unknownError");
     redirect(
       `/admin/roles?roleError=${encodeURIComponent(
         translate("deleteFailed", { reason }),

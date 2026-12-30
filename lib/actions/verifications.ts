@@ -146,9 +146,13 @@ export async function deleteVerificationTypeAction(
     const message =
       error instanceof Error && error.message.includes("records against")
         ? translate("deleteBlocked")
-        : error instanceof Error
-          ? error.message
-          : translate("deleteFailed");
+        : translate("deleteFailed");
+    if (message === translate("deleteFailed")) {
+      console.error(
+        `[verifications] failed to delete type ${typeId}:`,
+        error instanceof Error ? error.message : String(error),
+      );
+    }
     redirect(`/admin/verifications?error=${encodeURIComponent(message)}`);
   }
   await logAudit(

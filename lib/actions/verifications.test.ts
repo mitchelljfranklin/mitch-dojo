@@ -156,6 +156,22 @@ describe("verification type audit snapshots", () => {
     );
   });
 
+  it("does not leak raw deletion errors into the redirect URL", async () => {
+    mocks.getVerificationType.mockResolvedValue({
+      id: "verify-type-1",
+      name: "First aid",
+    });
+    mocks.deleteVerificationType.mockRejectedValueOnce(
+      new Error("FATAL: secret SQL detail"),
+    );
+
+    await deleteVerificationTypeAction(verificationForm("verify-type-1"));
+
+    const url = String(mocks.redirect.mock.calls.at(-1)?.[0] ?? "");
+    expect(decodeURIComponent(url)).toContain("deleteFailed");
+    expect(decodeURIComponent(url)).not.toContain("secret SQL detail");
+  });
+
   it("records the type name alongside the active toggle", async () => {
     mocks.getVerificationType.mockResolvedValue({
       id: "verify-type-1",
