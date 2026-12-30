@@ -3949,7 +3949,7 @@
         "loginRateLimit": "Login rate limit (per minute)",
         "loginRateLimitHint": "Maximum sign-in attempts per IP address per minute. Increase for shared-office environments behind a single public IP.",
         "sessionTimeout": "Auto-logout (minutes)",
-        "sessionTimeoutHint": "Automatically sign out after this many minutes of inactivity. Set to 0 to disable. Minimum 5 minutes when enabled.",
+        "sessionTimeoutHint": "Automatically sign out after this many minutes of inactivity. Set to 0 to disable. Minimum 1 minute when enabled.",
         "passwordReset": "Password reset requests (per minute)",
         "passwordResetHint": "Maximum password-reset emails per IP address per minute.",
         "breakGlass": "Break-glass attempts (per minute)",

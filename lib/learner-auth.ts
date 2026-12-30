@@ -4,7 +4,7 @@ import Credentials from "next-auth/providers/credentials";
 import { buildSsoProviders } from "@/lib/auth";
 import { getClientIp } from "@/lib/client-ip";
 import { env } from "@/lib/env";
-import { computeSessionExpiry } from "@/lib/session";
+import { sessionMaxAgeSeconds } from "@/lib/session";
 import { getOperationsSettings } from "@/lib/settings";
 import { rateLimit } from "@/lib/rate-limit";
 import {
@@ -36,154 +36,154 @@ const cookieOptions = {
   secure,
 };
 
-export const { handlers, auth, signIn, signOut } = NextAuth(async () => ({
-  basePath: "/api/learner-auth",
-  // Match the staff instance: AUTH_URL is derived from APP_URL, so trusting
-  // the host is safe by default and can be disabled explicitly.
-  trustHost: process.env.AUTH_TRUST_HOST !== "false",
-  session: { strategy: "jwt", maxAge: 30 * 24 * 60 * 60 },
-  pages: { signIn: "/learn/login" },
-  cookies: {
-    sessionToken: {
-      name: `${cookiePrefix}learner_session`,
-      options: cookieOptions,
+export const { handlers, auth, signIn, signOut } = NextAuth(async () => {
+  const { sessionTimeoutMinutes } = await getOperationsSettings();
+  return {
+    basePath: "/api/learner-auth",
+    // Match the staff instance: AUTH_URL is derived from APP_URL, so trusting
+    // the host is safe by default and can be disabled explicitly.
+    trustHost: process.env.AUTH_TRUST_HOST !== "false",
+    session: {
+      strategy: "jwt",
+      maxAge: sessionMaxAgeSeconds(sessionTimeoutMinutes),
     },
-    callbackUrl: {
-      name: `${cookiePrefix}learner_callback_url`,
-      options: cookieOptions,
-    },
-    csrfToken: {
-      name: `${cookiePrefix}learner_csrf`,
-      options: cookieOptions,
-    },
-    pkceCodeVerifier: {
-      name: `${cookiePrefix}learner_pkce`,
-      options: cookieOptions,
-    },
-    state: {
-      name: `${cookiePrefix}learner_state`,
-      options: cookieOptions,
-    },
-    nonce: {
-      name: `${cookiePrefix}learner_nonce`,
-      options: cookieOptions,
-    },
-  },
-  providers: [
-    Credentials({
-      id: "credentials",
-      credentials: {
-        email: { label: "Email", type: "email" },
-        password: { label: "Password", type: "password" },
+    pages: { signIn: "/learn/login" },
+    cookies: {
+      sessionToken: {
+        name: `${cookiePrefix}learner_session`,
+        options: cookieOptions,
       },
-      authorize: async (rawCredentials, request) => {
-        const clientIp = request?.headers
-          ? getClientIp(request.headers)
-          : "unknown";
-        if (!rateLimit("learner-login", clientIp, 10)) {
-          return null;
+      callbackUrl: {
+        name: `${cookiePrefix}learner_callback_url`,
+        options: cookieOptions,
+      },
+      csrfToken: {
+        name: `${cookiePrefix}learner_csrf`,
+        options: cookieOptions,
+      },
+      pkceCodeVerifier: {
+        name: `${cookiePrefix}learner_pkce`,
+        options: cookieOptions,
+      },
+      state: {
+        name: `${cookiePrefix}learner_state`,
+        options: cookieOptions,
+      },
+      nonce: {
+        name: `${cookiePrefix}learner_nonce`,
+        options: cookieOptions,
+      },
+    },
+    providers: [
+      Credentials({
+        id: "credentials",
+        credentials: {
+          email: { label: "Email", type: "email" },
+          password: { label: "Password", type: "password" },
+        },
+        authorize: async (rawCredentials, request) => {
+          const clientIp = request?.headers
+            ? getClientIp(request.headers)
+            : "unknown";
+          if (!rateLimit("learner-login", clientIp, 10)) {
+            return null;
+          }
+
+          const parsed = learnerLoginSchema.safeParse(rawCredentials);
+          if (!parsed.success) return null;
+
+          const account = await verifyLearnerCredentials(
+            parsed.data.email,
+            parsed.data.password,
+          );
+          if (!account) return null;
+
+          await recordLearnerLogin(account.id);
+          return {
+            id: account.id,
+            email: account.email,
+            name: account.name ?? account.email,
+            roleId: "",
+          };
+        },
+      }),
+      Credentials({
+        id: "magic",
+        credentials: {
+          token: { label: "Token", type: "text" },
+        },
+        authorize: async (rawCredentials, request) => {
+          const clientIp = request?.headers
+            ? getClientIp(request.headers)
+            : "unknown";
+          if (!rateLimit("learner-magic", clientIp, 20)) {
+            return null;
+          }
+
+          const parsed = learnerMagicTokenSchema.safeParse(rawCredentials);
+          if (!parsed.success) return null;
+
+          const account = await consumeLearnerMagicToken(parsed.data.token);
+          if (!account || account.disabled) return null;
+
+          await recordLearnerLogin(account.id);
+          return {
+            id: account.id,
+            email: account.email,
+            name: account.name ?? account.email,
+            roleId: "",
+          };
+        },
+      }),
+      ...(await buildSsoProviders()),
+    ],
+    callbacks: {
+      signIn: async ({ user, account }) => {
+        if (
+          !account ||
+          account.provider === "credentials" ||
+          account.provider === "magic"
+        ) {
+          return true;
         }
 
-        const parsed = learnerLoginSchema.safeParse(rawCredentials);
-        if (!parsed.success) return null;
-
-        const account = await verifyLearnerCredentials(
-          parsed.data.email,
-          parsed.data.password,
-        );
-        if (!account) return null;
-
-        await recordLearnerLogin(account.id);
-        return {
-          id: account.id,
-          email: account.email,
-          name: account.name ?? account.email,
-          roleId: "",
-        };
-      },
-    }),
-    Credentials({
-      id: "magic",
-      credentials: {
-        token: { label: "Token", type: "text" },
-      },
-      authorize: async (rawCredentials, request) => {
-        const clientIp = request?.headers
-          ? getClientIp(request.headers)
-          : "unknown";
-        if (!rateLimit("learner-magic", clientIp, 20)) {
-          return null;
+        const provider = toSsoProviderKey(account.provider);
+        if (!provider || !account.providerAccountId) {
+          return false;
         }
 
-        const parsed = learnerMagicTokenSchema.safeParse(rawCredentials);
-        if (!parsed.success) return null;
+        const learner = await resolveSsoLearner({
+          provider,
+          providerId: account.providerAccountId,
+          email: user.email,
+          name: user.name,
+          emailVerified: (user as { emailVerified?: boolean } | undefined)
+            ?.emailVerified,
+        });
+        if (!learner) return false;
 
-        const account = await consumeLearnerMagicToken(parsed.data.token);
-        if (!account || account.disabled) return null;
-
-        await recordLearnerLogin(account.id);
-        return {
-          id: account.id,
-          email: account.email,
-          name: account.name ?? account.email,
-          roleId: "",
-        };
-      },
-    }),
-    ...(await buildSsoProviders()),
-  ],
-  callbacks: {
-    signIn: async ({ user, account }) => {
-      if (
-        !account ||
-        account.provider === "credentials" ||
-        account.provider === "magic"
-      ) {
+        // Carry the local learner account id into the JWT callback. The IdP's
+        // `sub` must never become the local identity.
+        user.id = learner.id;
+        user.email = learner.email;
+        user.name = learner.name ?? learner.email;
+        await recordLearnerLogin(learner.id);
         return true;
-      }
-
-      const provider = toSsoProviderKey(account.provider);
-      if (!provider || !account.providerAccountId) {
-        return false;
-      }
-
-      const learner = await resolveSsoLearner({
-        provider,
-        providerId: account.providerAccountId,
-        email: user.email,
-        name: user.name,
-        emailVerified: (user as { emailVerified?: boolean } | undefined)
-          ?.emailVerified,
-      });
-      if (!learner) return false;
-
-      // Carry the local learner account id into the JWT callback. The IdP's
-      // `sub` must never become the local identity.
-      user.id = learner.id;
-      user.email = learner.email;
-      user.name = learner.name ?? learner.email;
-      await recordLearnerLogin(learner.id);
-      return true;
+      },
+      jwt: async ({ token, user }) => {
+        if (user?.id) {
+          token.learnerId = user.id;
+        }
+        return token;
+      },
+      session: async ({ session, token }) => {
+        session.learnerId =
+          typeof token.learnerId === "string" ? token.learnerId : undefined;
+        return session;
+      },
     },
-    jwt: async ({ token, user }) => {
-      const settings = await getOperationsSettings();
-      const exp = computeSessionExpiry(settings.sessionTimeoutMinutes);
-      if (exp !== undefined) {
-        token.exp = exp;
-      }
-
-      if (user?.id) {
-        token.learnerId = user.id;
-      }
-      return token;
-    },
-    session: async ({ session, token }) => {
-      session.learnerId =
-        typeof token.learnerId === "string" ? token.learnerId : undefined;
-      return session;
-    },
-  },
-}));
+  };
+});
 
 export type LearnerSession = {
   accountId: string;

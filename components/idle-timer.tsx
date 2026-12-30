@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 
 import {
@@ -13,35 +13,98 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { signOutAction } from "@/lib/actions/auth";
+import {
+  classifySessionRefreshResponse,
+  sessionDeadlineMs,
+} from "@/lib/session";
 
 type IdleTimerProps = {
   timeoutMinutes: number;
+  refreshUrl?: string;
+  timeoutAction?: () => void | Promise<unknown>;
 };
 
 const COUNTDOWN_SECONDS = 60;
+const REFRESH_INTERVAL_MS = 5_000;
 
-export function IdleTimer({ timeoutMinutes }: IdleTimerProps) {
+export function IdleTimer({
+  timeoutMinutes,
+  refreshUrl = "/api/auth/session",
+  timeoutAction,
+}: IdleTimerProps) {
   const translate = useTranslations("Common");
   const [countdown, setCountdown] = useState(0);
   const lastActivityRef = useRef<number | null>(null);
+  const lastRefreshRef = useRef<number | null>(null);
+  const lastAttemptRef = useRef<number | null>(null);
+  const refreshInFlightRef = useRef(false);
   const countdownRef = useRef(0);
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const signOut = timeoutAction ?? signOutAction;
+  const signOutRef = useRef(signOut);
 
-  // Initialize last activity time on mount
+  useEffect(() => {
+    signOutRef.current = signOut;
+  }, [signOut]);
+
+  const refreshSession = useCallback(async () => {
+    if (timeoutMinutes <= 0 || refreshInFlightRef.current) return;
+    refreshInFlightRef.current = true;
+    lastAttemptRef.current = Date.now();
+    try {
+      const response = await fetch(refreshUrl, {
+        credentials: "same-origin",
+        cache: "no-store",
+      });
+      const body = await response.json().catch(() => null);
+      const outcome = classifySessionRefreshResponse(response.ok, body);
+      if (outcome === "refreshed") {
+        lastRefreshRef.current = Date.now();
+      } else if (outcome === "expired") {
+        void signOutRef.current();
+      }
+    } catch {
+      // Best-effort cookie refresh; the next activity or request retries.
+    } finally {
+      refreshInFlightRef.current = false;
+    }
+  }, [refreshUrl, timeoutMinutes]);
+
   useEffect(() => {
     lastActivityRef.current = Date.now();
-  }, []);
+    if (timeoutMinutes <= 0) return;
+    lastRefreshRef.current = null;
+    lastAttemptRef.current = null;
+    void refreshSession();
+  }, [refreshSession, timeoutMinutes]);
 
-  // Reset when timeout changes
   useEffect(() => {
     if (timeoutMinutes <= 0) return;
 
+    const timeoutMs = timeoutMinutes * 60 * 1000;
+    const warningMs = Math.min(COUNTDOWN_SECONDS * 1000, timeoutMs / 2);
+    const warningSeconds = Math.max(1, Math.ceil(warningMs / 1000));
+
+    function refreshIfDue(now: number) {
+      const lastActivity = lastActivityRef.current ?? now;
+      const lastRefresh = lastRefreshRef.current ?? 0;
+      const lastAttempt = lastAttemptRef.current ?? 0;
+      if (
+        lastActivity > lastRefresh &&
+        now - lastAttempt >= REFRESH_INTERVAL_MS
+      ) {
+        void refreshSession();
+      }
+    }
+
     function onActivity() {
-      lastActivityRef.current = Date.now();
+      const now = Date.now();
+      lastActivityRef.current = now;
       if (countdownRef.current > 0) {
         setCountdown(0);
         countdownRef.current = 0;
       }
+      refreshIfDue(now);
     }
 
     window.addEventListener("mousemove", onActivity);
@@ -51,14 +114,19 @@ export function IdleTimer({ timeoutMinutes }: IdleTimerProps) {
     window.addEventListener("touchstart", onActivity);
 
     const interval = setInterval(() => {
+      const now = Date.now();
+      refreshIfDue(now);
       if (countdownRef.current > 0) return;
 
-      const idleMs = Date.now() - (lastActivityRef.current ?? Date.now());
-      const timeoutMs = timeoutMinutes * 60 * 1000;
-
-      if (idleMs >= timeoutMs) {
-        countdownRef.current = COUNTDOWN_SECONDS;
-        setCountdown(COUNTDOWN_SECONDS);
+      const deadline = sessionDeadlineMs({
+        lastActivityMs: lastActivityRef.current ?? now,
+        lastRefreshMs: lastRefreshRef.current,
+        nowMs: now,
+        timeoutMs,
+      });
+      if (now >= deadline - warningMs) {
+        countdownRef.current = warningSeconds;
+        setCountdown(warningSeconds);
       }
     }, 1000);
 
@@ -71,11 +139,10 @@ export function IdleTimer({ timeoutMinutes }: IdleTimerProps) {
       window.removeEventListener("touchstart", onActivity);
       if (timeoutRef.current) clearTimeout(timeoutRef.current);
     };
-  }, [timeoutMinutes]);
+  }, [refreshSession, timeoutMinutes]);
 
-  // Countdown tick
   useEffect(() => {
-    if (countdown <= 0) return;
+    if (timeoutMinutes <= 0 || countdown <= 0) return;
 
     const timer = setTimeout(() => {
       const next = countdown - 1;
@@ -83,7 +150,7 @@ export function IdleTimer({ timeoutMinutes }: IdleTimerProps) {
       setCountdown(next);
 
       if (next <= 0) {
-        signOutAction();
+        void signOut();
       }
     }, 1000);
 
@@ -91,19 +158,19 @@ export function IdleTimer({ timeoutMinutes }: IdleTimerProps) {
     return () => {
       if (timer) clearTimeout(timer);
     };
-  }, [countdown]);
+  }, [countdown, signOut, timeoutMinutes]);
 
   function staySignedIn() {
-    lastActivityRef.current = Date.now();
+    const now = Date.now();
+    lastActivityRef.current = now;
     countdownRef.current = 0;
     setCountdown(0);
+    void refreshSession();
   }
 
   if (timeoutMinutes <= 0 || countdown <= 0) return null;
 
   return (
-    // Deliberately non-dismissable: Escape/outside clicks are ignored so the
-    // countdown cannot be hidden while the session is still about to expire.
     <AlertDialog open>
       <AlertDialogContent className="max-w-sm text-center">
         <AlertDialogHeader>

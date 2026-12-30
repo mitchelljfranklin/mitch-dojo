@@ -3949,7 +3949,7 @@
         "loginRateLimit": "Limite de taxa de login (por minuto)",
         "loginRateLimitHint": "Máximo de tentativas de login por endereço IP por minuto. Aumento para ambientes de escritório compartilhado atrás de um único IP público.",
         "sessionTimeout": "Logout automático (minutos)",
-        "sessionTimeoutHint": "Sair automaticamente após tantos minutos de inatividade. Defina como 0 para desativar. Mínimo de 5 minutos quando ativado.",
+        "sessionTimeoutHint": "Sair automaticamente após tantos minutos de inatividade. Defina como 0 para desativar. Mínimo de 1 minuto quando ativado.",
         "passwordReset": "Solicitações de redefinição de senha (por minuto)",
         "passwordResetHint": "Máximo de e-mails de redefinição de senha por endereço IP por minuto.",
         "breakGlass": "Tentativas de quebra de vidro (por minuto)",

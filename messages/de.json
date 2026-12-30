@@ -3949,7 +3949,7 @@
         "loginRateLimit": "Limit für die Anmelderate (pro Minute)",
         "loginRateLimitHint": "Maximale Anmeldeversuche pro IP-Adresse und Minute. Erhöhung für Shared-Office-Umgebungen hinter einer einzigen öffentlichen IP.",
         "sessionTimeout": "Automatische Abmeldung (Minuten)",
-        "sessionTimeoutHint": "Melden Sie sich nach diesen vielen Minuten der Inaktivität automatisch ab. Zum Deaktivieren auf 0 setzen. Mindestens 5 Minuten, wenn aktiviert.",
+        "sessionTimeoutHint": "Melden Sie sich nach diesen vielen Minuten der Inaktivität automatisch ab. Zum Deaktivieren auf 0 setzen. Mindestens 1 Minute, wenn aktiviert.",
         "passwordReset": "Anfragen zum Zurücksetzen des Passworts (pro Minute)",
         "passwordResetHint": "Maximale E-Mails zum Zurücksetzen des Passworts pro IP-Adresse und Minute.",
         "breakGlass": "Glaseinbruchsversuche (pro Minute)",

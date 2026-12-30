@@ -1,13 +1,14 @@
 import { redirect } from "next/navigation";
 
 import { LearnerHeader } from "@/components/learning/learner-header";
+import { LearnerIdleTimer } from "@/components/learner-idle-timer";
 import { LearningChildSwitcher } from "@/components/learning/learning-child-switcher";
 import { LearningMobileNav } from "@/components/learning/learning-mobile-nav";
 import { LearningNav } from "@/components/learning/learning-nav";
 import { learnerSignOutAction } from "@/lib/actions/learner-auth";
 import { getLearningMenu } from "@/lib/db/learning";
 import { getLearningContext } from "@/lib/learning/context";
-import { isLearningEnabled } from "@/lib/settings";
+import { getOperationsSettings, isLearningEnabled } from "@/lib/settings";
 
 export const dynamic = "force-dynamic";
 
@@ -20,7 +21,11 @@ export default async function LearningContentLayout({
 }: {
   children: React.ReactNode;
 }) {
-  if (!(await isLearningEnabled())) redirect("/portal");
+  const [learningEnabled, { sessionTimeoutMinutes }] = await Promise.all([
+    isLearningEnabled(),
+    getOperationsSettings(),
+  ]);
+  if (!learningEnabled) redirect("/portal");
   const context = await getLearningContext();
   if (!context) redirect("/learn/login");
   if (!context.activeStudentId) redirect("/learn/account");
@@ -29,6 +34,7 @@ export default async function LearningContentLayout({
 
   return (
     <div className="min-h-svh">
+      <LearnerIdleTimer timeoutMinutes={sessionTimeoutMinutes} />
       <LearnerHeader
         active="learning"
         signOutAction={learnerSignOutAction}

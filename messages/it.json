@@ -3949,7 +3949,7 @@
         "loginRateLimit": "Limite di velocità di accesso (al minuto)",
         "loginRateLimitHint": "Numero massimo di tentativi di accesso per indirizzo IP al minuto. Aumento per gli ambienti con uffici condivisi dietro un singolo IP pubblico.",
         "sessionTimeout": "Disconnessione automatica (minuti)",
-        "sessionTimeoutHint": "Esci automaticamente dopo questi minuti di inattività. Impostare su 0 per disabilitare. Minimo 5 minuti quando abilitato.",
+        "sessionTimeoutHint": "Esci automaticamente dopo questi minuti di inattività. Impostare su 0 per disabilitare. Minimo 1 minuto quando abilitato.",
         "passwordReset": "Richieste di reimpostazione della password (al minuto)",
         "passwordResetHint": "Numero massimo di e-mail di reimpostazione della password per indirizzo IP al minuto.",
         "breakGlass": "Tentativi di rottura vetro (al minuto)",

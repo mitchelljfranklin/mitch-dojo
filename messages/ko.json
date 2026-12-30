@@ -3949,7 +3949,7 @@
         "loginRateLimit": "로그인 속도 제한(분당)",
         "loginRateLimitHint": "분당 IP 주소당 최대 로그인 시도 횟수입니다. 단일 공용 IP 뒤에 있는 공유 사무실 환경의 경우 증가합니다.",
         "sessionTimeout": "자동 로그아웃(분)",
-        "sessionTimeoutHint": "몇 분 동안 활동이 없으면 자동으로 로그아웃됩니다. 비활성화하려면 0으로 설정합니다. 활성화된 경우 최소 5분.",
+        "sessionTimeoutHint": "몇 분 동안 활동이 없으면 자동으로 로그아웃됩니다. 비활성화하려면 0으로 설정합니다. 활성화된 경우 최소 1분.",
         "passwordReset": "비밀번호 재설정 요청(분당)",
         "passwordResetHint": "IP 주소당 분당 최대 비밀번호 재설정 이메일 수입니다.",
         "breakGlass": "Break Glass 시도(분당)",

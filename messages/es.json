@@ -3949,7 +3949,7 @@
         "loginRateLimit": "Límite de inicios de sesión (por minuto)",
         "loginRateLimitHint": "Máximo de intentos de inicio de sesión por dirección IP por minuto. Auméntalo en oficinas compartidas tras una única IP pública.",
         "sessionTimeout": "Cierre automático (minutos)",
-        "sessionTimeoutHint": "Cierra la sesión automáticamente tras estos minutos de inactividad. Pon 0 para desactivarlo. Mínimo 5 minutos cuando está activo.",
+        "sessionTimeoutHint": "Cierra la sesión automáticamente tras estos minutos de inactividad. Pon 0 para desactivarlo. Mínimo 1 minuto cuando está activo.",
         "passwordReset": "Solicitudes de restablecimiento de contraseña (por minuto)",
         "passwordResetHint": "Máximo de correos de restablecimiento por dirección IP por minuto.",
         "breakGlass": "Intentos de emergencia (por minuto)",

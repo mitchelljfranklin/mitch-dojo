@@ -29,7 +29,7 @@ import {
   isSsoOnlyActive,
   shouldAllowLocalCredentials,
 } from "@/lib/break-glass";
-import { computeSessionExpiry } from "@/lib/session";
+import { sessionMaxAgeSeconds } from "@/lib/session";
 
 export async function getRolePermissions(
   roleId: string,
@@ -118,12 +118,16 @@ export async function buildSsoProviders(): Promise<Provider[]> {
 }
 
 export const { handlers, auth, signIn, signOut } = NextAuth(async () => {
+  const { sessionTimeoutMinutes } = await getOperationsSettings();
   return {
     // Defaults true (AUTH_URL is derived from APP_URL, so it is normally
     // safe); set AUTH_TRUST_HOST=false to reject Host-header-derived URLs in
     // setups that terminate TLS in a way that rewrites Host.
     trustHost: process.env.AUTH_TRUST_HOST !== "false",
-    session: { strategy: "jwt" },
+    session: {
+      strategy: "jwt",
+      maxAge: sessionMaxAgeSeconds(sessionTimeoutMinutes),
+    },
     pages: { signIn: "/login" },
     providers: [
       Credentials({
@@ -216,12 +220,6 @@ export const { handlers, auth, signIn, signOut } = NextAuth(async () => {
       },
 
       jwt: async ({ token, user, account }) => {
-        const settings = await getOperationsSettings();
-        const exp = computeSessionExpiry(settings.sessionTimeoutMinutes);
-        if (exp !== undefined) {
-          token.exp = exp;
-        }
-
         if (account && account.provider !== "credentials") {
           const providerKey = toSsoProviderKey(account.provider);
           if (!providerKey || !account.providerAccountId) {

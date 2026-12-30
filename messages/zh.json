@@ -3949,7 +3949,7 @@
         "loginRateLimit": "登录速率限制（每分钟）",
         "loginRateLimitHint": "每个 IP 地址每分钟的最大登录尝试次数。增加单个公共 IP 后面的共享办公环境。",
         "sessionTimeout": "自动注销（分钟）",
-        "sessionTimeoutHint": "闲置这么多分钟后自动注销。设置为 0 以禁用。启用后至少 5 分钟。",
+        "sessionTimeoutHint": "闲置这么多分钟后自动注销。设置为 0 以禁用。启用后至少 1 分钟。",
         "passwordReset": "密码重置请求（每分钟）",
         "passwordResetHint": "每个 IP 地址每分钟的最大密码重置电子邮件数。",
         "breakGlass": "打破玻璃的尝试（每分钟）",

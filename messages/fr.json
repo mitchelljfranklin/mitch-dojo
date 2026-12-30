@@ -3949,7 +3949,7 @@
         "loginRateLimit": "Limite de taux de connexion (par minute)",
         "loginRateLimitHint": "Nombre maximal de tentatives de connexion par adresse IP et par minute. Augmentation pour les environnements de bureaux partagés derrière une seule adresse IP publique.",
         "sessionTimeout": "Déconnexion automatique (minutes)",
-        "sessionTimeoutHint": "Déconnectez-vous automatiquement après ces nombreuses minutes d’inactivité. Réglez sur 0 pour désactiver. Minimum 5 minutes lorsqu'il est activé.",
+        "sessionTimeoutHint": "Déconnectez-vous automatiquement après ces nombreuses minutes d’inactivité. Réglez sur 0 pour désactiver. Minimum 1 minute lorsqu'il est activé.",
         "passwordReset": "Demandes de réinitialisation de mot de passe (par minute)",
         "passwordResetHint": "Nombre maximal d'e-mails de réinitialisation de mot de passe par adresse IP et par minute.",
         "breakGlass": "Tentatives de bris de glace (par minute)",

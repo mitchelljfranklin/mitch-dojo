@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 
 import { LearnerHeader } from "@/components/learning/learner-header";
+import { LearnerIdleTimer } from "@/components/learner-idle-timer";
 import { PageHeader } from "@/components/page-header";
 import { SectionCard } from "@/components/section-card";
 import { Badge } from "@/components/ui/badge";
@@ -43,7 +44,7 @@ import { PortalNextClassCard, PortalProgressCard } from "./portal-cards";
 import { PORTAL_CHILD_COOKIE, resolvePortalChildId } from "@/lib/portal-child";
 import { PortalChildSwitcher } from "./child-switcher";
 import { PortalContactForm, PortalPreferencesForm } from "./contact-form";
-import { getMembershipsSettings } from "@/lib/settings";
+import { getMembershipsSettings, getOperationsSettings } from "@/lib/settings";
 import { portalSignOutAction } from "./sign-out";
 import { cn } from "@/lib/utils";
 import {
@@ -1133,8 +1134,17 @@ async function PortalShell({
   signedIn?: boolean;
   showAccount?: boolean;
 }) {
+  const sessionTimeoutMinutes = showAccount
+    ? (await getOperationsSettings()).sessionTimeoutMinutes
+    : 0;
   return (
     <div className="min-h-svh">
+      {showAccount ? (
+        <LearnerIdleTimer
+          timeoutMinutes={sessionTimeoutMinutes}
+          signOutAction={portalSignOutAction}
+        />
+      ) : null}
       <LearnerHeader
         active="portal"
         signOutAction={portalSignOutAction}
