@@ -92,7 +92,7 @@ docker compose -f docker-compose.lite.yml up -d --build
 docker compose -f docker-compose.lite-pull.yml up -d
 ```
 
-Ideal for a Raspberry Pi or a small VPS. Both modes share one schema and one migration set; switching is a single environment variable. See the [Lite Mode guide](docs/deployment/lite.md) for the full runbook including backups. Lite installs created on PostgreSQL 17 need a one-time migration — see [Migrating to PostgreSQL 18](docs/deployment/pglite-pg18-migration.md).
+Ideal for a 64-bit Raspberry Pi (arm64) or a small VPS; the published image is multi-architecture (`linux/amd64` and `linux/arm64`). Both modes share one schema and one migration set; switching is a single environment variable. See the [Lite Mode guide](docs/deployment/lite.md) for the full runbook including backups. Lite installs created on PostgreSQL 17 need a one-time migration — see [Migrating to PostgreSQL 18](docs/deployment/pglite-pg18-migration.md).
 
 ---
 

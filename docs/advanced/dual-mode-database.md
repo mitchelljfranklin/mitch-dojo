@@ -17,7 +17,7 @@ DATABASE_PROVIDER=pglite
 
 ## Why PGlite instead of SQLite
 
-PGlite runs **real Postgres semantics** — enums, JSON columns, and scalar arrays all behave exactly as on the server. That means the schema and DDL never fork between modes, and a dojo can start on a Raspberry Pi (lite) and move to a full Postgres stack later without touching data definitions.
+PGlite runs **real Postgres semantics** — enums, JSON columns, and scalar arrays all behave exactly as on the server. That means the schema and DDL never fork between modes, and a dojo can start on a 64-bit Raspberry Pi (lite, arm64) and move to a full Postgres stack later without touching data definitions.
 
 ## Migrations
 

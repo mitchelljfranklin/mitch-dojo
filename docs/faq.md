@@ -42,7 +42,7 @@ Yes — this is a white-label solution, not a fixed-brand product. Set your orga
 Yes — that's what [roles](./user-guides/rbac) are for. Give trainers the seeded Trainer role; they see floor operations, not administration.
 
 **Does it work on a Raspberry Pi?**
-Yes — that's what [Lite mode](./deployment/lite) is for: one container, embedded PostgreSQL, SD-card-friendly backup recipes included.
+Yes — on a 64-bit Raspberry Pi OS (arm64): that's what [Lite mode](./deployment/lite) is for — one container, embedded PostgreSQL, SD-card-friendly backup recipes included. The published image is multi-architecture (`linux/amd64` and `linux/arm64`).
 
 **What happens to my data if I stop using Mitch‑Dojo?**
 It's yours, in a standard Postgres database plus ordinary files on disk. Export to CSV any time; no lock-in, no export fees.

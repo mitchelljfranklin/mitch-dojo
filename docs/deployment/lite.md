@@ -1,6 +1,6 @@
 # Lite Mode (Embedded)
 
-A **single container** with an embedded PostgreSQL (PGlite) — no external database service. Ideal for a Raspberry Pi, a small VPS, or a homelab box.
+A **single container** with an embedded PostgreSQL (PGlite) — no external database service. Ideal for a 64-bit Raspberry Pi (arm64), a small VPS, or a homelab box. The published image is multi-architecture (`linux/amd64` and `linux/arm64`).
 
 ## Start
 
