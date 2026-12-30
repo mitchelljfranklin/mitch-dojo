@@ -85,6 +85,53 @@ test.describe("filter hardening", () => {
     await expectPageRendered(page);
   });
 
+  test("out-of-range list pages redirect to the last valid page", async ({
+    page,
+  }) => {
+    await signIn(page);
+
+    await page.goto("/students?page=999&status=ACTIVE");
+    await expect(page).not.toHaveURL(/page=999/);
+    await expect(page).toHaveURL(/status=ACTIVE/);
+    await expect(page.locator("table")).toBeVisible();
+    await expect(
+      page.getByText(/Showing \d+–\d+ of \d+ students/),
+    ).toBeVisible();
+    await expect(page.getByText("No students yet")).toHaveCount(0);
+    await expect(
+      page.getByText("No students match the selected filters."),
+    ).toHaveCount(0);
+
+    await page.goto("/classes?page=999");
+    await expect(page).not.toHaveURL(/page=999/);
+    await expect(page.getByText("No courses yet")).toHaveCount(0);
+    await expect(
+      page.getByText("No courses match the selected filters."),
+    ).toHaveCount(0);
+
+    await page.goto("/memberships/invoices?page=999");
+    await expect(page).not.toHaveURL(/page=999/);
+
+    await page.goto("/attendance?page=999");
+    await expect(page).not.toHaveURL(/page=999/);
+    await expect(page.getByText("No sessions in this window")).toHaveCount(0);
+  });
+
+  test("out-of-range admin log pages redirect and clamp their summary", async ({
+    page,
+  }) => {
+    await signIn(page);
+
+    await page.goto("/admin/audit?auditPage=999&auditPageSize=10");
+    await expect(page).not.toHaveURL(/auditPage=999/);
+    await expect(page).toHaveURL(/auditPageSize=10/);
+    await expect(page.getByText(/Page 999/)).toHaveCount(0);
+
+    await page.goto("/admin/email-log?emailLogPage=999");
+    await expect(page).not.toHaveURL(/emailLogPage=999/);
+    await expect(page.getByText(/Page 999/)).toHaveCount(0);
+  });
+
   test("repeated query parameters use the first value and never crash", async ({
     page,
   }) => {

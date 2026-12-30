@@ -65,6 +65,30 @@ export function parsePageSizeParam(
   return Math.min(parsed, max);
 }
 
+export function getTotalPages(totalCount: number, pageSize: number): number {
+  return Math.max(1, Math.ceil(totalCount / pageSize));
+}
+
+export function clampPage(page: number, totalPages: number): number {
+  return Math.min(Math.max(1, page), Math.max(1, totalPages));
+}
+
+export function buildPageHref(
+  pathname: string,
+  query: Record<string, string | undefined>,
+  page: number,
+  pageParam = "page",
+): string {
+  const params = new URLSearchParams();
+  for (const [key, value] of Object.entries(query)) {
+    if (value === undefined || key === pageParam) continue;
+    params.set(key, value);
+  }
+  if (page > 1) params.set(pageParam, String(page));
+  const queryString = params.toString();
+  return queryString ? `${pathname}?${queryString}` : pathname;
+}
+
 // A "YYYY-MM-DD" filter is a LOCAL calendar date — the browser date input
 // means the user's day, and parsing it as UTC midnight moves the boundary for
 // anyone ahead of UTC. Returns null for anything that is not a real date, so

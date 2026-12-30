@@ -4,7 +4,7 @@ import { Fragment, useState } from "react";
 import NextLink from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useFormatter, useTranslations } from "next-intl";
-import { parseIdParam } from "@/lib/query-params";
+import { clampPage, getTotalPages, parseIdParam } from "@/lib/query-params";
 import {
   ChevronDown,
   ChevronRight,
@@ -123,7 +123,8 @@ export function AuditForm({
   const translate = useTranslations("Admin.audit");
   const formatter = useFormatter();
   const { entries, totalCount, page, pageSize } = result;
-  const totalPages = Math.max(1, Math.ceil(totalCount / pageSize));
+  const totalPages = getTotalPages(totalCount, pageSize);
+  const currentPage = clampPage(page, totalPages);
   const searchParams = useSearchParams();
   const rawAction = searchParams.get("action")?.trim() ?? "";
   const selectedAction = actions.includes(rawAction) ? rawAction : "";
@@ -443,12 +444,12 @@ export function AuditForm({
             </Table>
           </TableFrame>
           <Pagination
-            page={page}
+            page={currentPage}
             pageSize={pageSize}
             totalCount={totalCount}
             pageParam="auditPage"
             summary={translate("page", {
-              page,
+              page: currentPage,
               totalPages,
               count: totalCount,
             })}

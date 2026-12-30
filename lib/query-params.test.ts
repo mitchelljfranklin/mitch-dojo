@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  buildPageHref,
+  clampPage,
+  getTotalPages,
   normalizeSearchParams,
   parseDateParam,
   parseIdParam,
@@ -65,6 +68,43 @@ describe("parsePageParam", () => {
   it("uses the first value when a parameter is repeated", () => {
     expect(parsePageParam(["3", "4"])).toBe(3);
     expect(parsePageParam(["nope", "3"])).toBe(1);
+  });
+});
+
+describe("pagination helpers", () => {
+  it("returns at least one page for any total", () => {
+    expect(getTotalPages(0, 25)).toBe(1);
+    expect(getTotalPages(25, 25)).toBe(1);
+    expect(getTotalPages(26, 25)).toBe(2);
+  });
+
+  it("clamps pages into the valid range", () => {
+    expect(clampPage(0, 5)).toBe(1);
+    expect(clampPage(3, 5)).toBe(3);
+    expect(clampPage(999, 5)).toBe(5);
+    expect(clampPage(999, 0)).toBe(1);
+  });
+
+  it("builds canonical page links while preserving filters", () => {
+    expect(
+      buildPageHref(
+        "/students",
+        { status: "ACTIVE", page: "999", query: undefined },
+        2,
+      ),
+    ).toBe("/students?status=ACTIVE&page=2");
+    expect(
+      buildPageHref("/students", { status: "ACTIVE", page: "999" }, 1),
+    ).toBe("/students?status=ACTIVE");
+    expect(buildPageHref("/students", {}, 1)).toBe("/students");
+    expect(
+      buildPageHref(
+        "/admin/audit",
+        { auditPage: "999", auditPageSize: "50", action: "USER_LOGIN" },
+        3,
+        "auditPage",
+      ),
+    ).toBe("/admin/audit?auditPageSize=50&action=USER_LOGIN&auditPage=3");
   });
 });
 

@@ -1,5 +1,12 @@
+import { redirect } from "next/navigation";
+
 import { getEmailLogStatusCounts, listEmailLogs } from "@/lib/db/email-log";
-import { parsePageParam, parsePageSizeParam } from "@/lib/query-params";
+import {
+  buildPageHref,
+  getTotalPages,
+  parsePageParam,
+  parsePageSizeParam,
+} from "@/lib/query-params";
 
 import { EmailLogForm } from "./email-log-form";
 
@@ -28,6 +35,12 @@ export async function EmailLogContent({
     listEmailLogs({ ...baseFilters, status }, page, pageSize),
     getEmailLogStatusCounts(baseFilters),
   ]);
+  const totalPages = getTotalPages(result.total, pageSize);
+  if (page > totalPages) {
+    redirect(
+      buildPageHref("/admin/email-log", query, totalPages, "emailLogPage"),
+    );
+  }
 
   return (
     <EmailLogForm

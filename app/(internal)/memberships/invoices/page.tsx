@@ -1,5 +1,6 @@
 import NextLink from "next/link";
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { Download, Receipt, RotateCcw } from "lucide-react";
 
@@ -19,6 +20,8 @@ import { InvoicesTable, type InvoiceRowView } from "./invoices-table";
 import { requirePermission } from "@/lib/auth";
 import { PERMISSIONS, hasPermission } from "@/lib/permissions";
 import {
+  buildPageHref,
+  getTotalPages,
   normalizeSearchParams,
   parseIdParam,
   parsePageParam,
@@ -40,6 +43,8 @@ export async function generateMetadata(): Promise<Metadata> {
   const translate = await getTranslations("Memberships.invoices");
   return { title: translate("metaTitle") };
 }
+
+const INVOICES_PAGE_SIZE = 25;
 
 type InvoiceStatusKey = "ALL" | "OPEN" | "OVERDUE" | "PAID" | "VOID";
 
@@ -100,10 +105,15 @@ export default async function InvoicesPage({
         overdueOnly,
       },
       page,
+      INVOICES_PAGE_SIZE,
     ),
     getInvoiceStatusCounts(baseFilters),
     getOverdueInvoiceBreakdown(baseFilters),
   ]);
+  const totalPages = getTotalPages(total, INVOICES_PAGE_SIZE);
+  if (page > totalPages) {
+    redirect(buildPageHref("/memberships/invoices", query, totalPages));
+  }
 
   const rowsView: InvoiceRowView[] = rows.map((invoice) => ({
     id: invoice.id,
@@ -341,7 +351,11 @@ export default async function InvoicesPage({
         />
       )}
 
-      <Pagination page={page} pageSize={25} totalCount={total} />
+      <Pagination
+        page={page}
+        pageSize={INVOICES_PAGE_SIZE}
+        totalCount={total}
+      />
     </div>
   );
 }

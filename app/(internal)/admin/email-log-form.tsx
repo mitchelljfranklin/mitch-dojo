@@ -37,6 +37,7 @@ import {
   type EmailLogEntry,
   type EmailLogType,
 } from "@/lib/schemas/email-log";
+import { clampPage, getTotalPages } from "@/lib/query-params";
 import { cn } from "@/lib/utils";
 
 // Single-use links and one-off confirmations that cannot be replayed — the
@@ -76,7 +77,8 @@ export function EmailLogForm({
   const translate = useTranslations("Admin.emailLog");
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const totalPages = Math.max(1, Math.ceil(result.total / pageSize));
+  const totalPages = getTotalPages(result.total, pageSize);
+  const currentPage = clampPage(page, totalPages);
   const filterEntries = Object.entries(filters).filter(
     ([, value]) => value && value.length > 0,
   );
@@ -282,12 +284,12 @@ export function EmailLogForm({
       )}
 
       <Pagination
-        page={page}
+        page={currentPage}
         pageSize={pageSize}
         totalCount={result.total}
         pageParam="emailLogPage"
         summary={translate("page", {
-          page,
+          page: currentPage,
           totalPages,
           total: result.total,
         })}

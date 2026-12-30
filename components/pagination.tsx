@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { clampPage, getTotalPages } from "@/lib/query-params";
 import { cn } from "@/lib/utils";
 
 type PaginationProps = {
@@ -32,8 +33,8 @@ export function Pagination({
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const translate = useTranslations("Common");
-  const totalPages = Math.max(1, Math.ceil(totalCount / pageSize));
-  const clampedPage = Math.min(Math.max(1, page), totalPages);
+  const totalPages = getTotalPages(totalCount, pageSize);
+  const clampedPage = clampPage(page, totalPages);
 
   function hrefForPage(target: number): string {
     const params = new URLSearchParams(searchParams.toString());

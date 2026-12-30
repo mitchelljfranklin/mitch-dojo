@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import { getFormatter, getTranslations } from "next-intl/server";
 import {
   CalendarClock,
@@ -34,7 +35,9 @@ import { AutoSubmitSelect } from "@/components/auto-submit-select";
 import { requirePermission } from "@/lib/auth";
 import { PERMISSIONS, hasPermission } from "@/lib/permissions";
 import {
+  buildPageHref,
   firstQueryParam,
+  getTotalPages,
   normalizeSearchParams,
   parseIdParam,
   parsePageParam,
@@ -159,6 +162,10 @@ export default async function AttendancePage({
       pageSize: 1,
     }),
   ]);
+  const totalPages = getTotalPages(result.totalCount, PAGE_SIZE);
+  if (page > totalPages) {
+    redirect(buildPageHref("/attendance", query, totalPages));
+  }
   const needsMarkingCount = needsMarkingCountResult.totalCount;
   const hasFilters =
     (Boolean(fromParam) && isValidIsoDateString(fromParam)) ||

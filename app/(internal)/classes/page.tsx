@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 import { getFormatter, getTranslations } from "next-intl/server";
 import {
   CalendarDays,
@@ -38,6 +39,8 @@ import { FlashToast } from "@/components/flash-toast";
 import { requirePermission } from "@/lib/auth";
 import { PERMISSIONS, hasPermission } from "@/lib/permissions";
 import {
+  buildPageHref,
+  getTotalPages,
   normalizeSearchParams,
   parseIdParam,
   parsePageParam,
@@ -128,6 +131,10 @@ export default async function ClassesPage({ searchParams }: ClassesPageProps) {
     sort,
     page,
   });
+  const totalPages = getTotalPages(totalCount, pageSize);
+  if (page > totalPages) {
+    redirect(buildPageHref("/classes", query, totalPages));
+  }
   const hasFilters =
     Boolean(query.query) || Boolean(locationId) || Boolean(trainerId);
 

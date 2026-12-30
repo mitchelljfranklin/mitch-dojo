@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { cookies } from "next/headers";
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { Download, Plus, RotateCcw, Upload, Users } from "lucide-react";
 
@@ -39,7 +40,12 @@ import {
   STUDENT_STATUSES,
   type StudentSegment,
 } from "@/lib/schemas/student";
-import { normalizeSearchParams, parsePageParam } from "@/lib/query-params";
+import {
+  buildPageHref,
+  getTotalPages,
+  normalizeSearchParams,
+  parsePageParam,
+} from "@/lib/query-params";
 import { cn } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
@@ -105,6 +111,10 @@ export default async function StudentsPage({
     sort,
     page,
   });
+  const totalPages = getTotalPages(totalCount, pageSize);
+  if (page > totalPages) {
+    redirect(buildPageHref("/students", query, totalPages));
+  }
   const canEdit = hasPermission(user.permissions, PERMISSIONS.STUDENTS_EDIT);
   const canBill = hasPermission(user.permissions, PERMISSIONS.MEMBERSHIPS_EDIT);
   const canViewAnalytics = hasPermission(
