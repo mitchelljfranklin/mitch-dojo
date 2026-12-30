@@ -25,6 +25,7 @@ let whiteBeltId: string;
 let yellowBeltId: string;
 
 beforeAll(async () => {
+  if (!hasTestDatabase) return;
   const discipline = await createDiscipline(`Belt Test ${suffix}`);
   disciplineId = discipline.id;
 
@@ -72,6 +73,7 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
+  if (!hasTestDatabase) return;
   await prisma.studentBelt.deleteMany({ where: { studentId } });
   await prisma.attendance.deleteMany({
     where: { session: { course: { disciplineId } } },

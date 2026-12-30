@@ -43,6 +43,7 @@ const familyEmail = `family-${suffix}@example.com`;
 const studentAEmail = `alice-${suffix}@example.com`;
 
 beforeAll(async () => {
+  if (!hasTestDatabase) return;
   const location = await createLocation({
     name: `Learners Dojo ${suffix}`,
     address: null,
@@ -120,6 +121,7 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
+  if (!hasTestDatabase) return;
   await prisma.learnerInvite
     .deleteMany({ where: { email: { contains: suffix } } })
     .catch(() => undefined);

@@ -43,6 +43,7 @@ async function track(prismaPromise: Promise<{ id: string }>) {
 }
 
 beforeAll(async () => {
+  if (!hasTestDatabase) return;
   await prisma.notificationLog.deleteMany({});
   await track(
     seedLog({
@@ -75,6 +76,7 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
+  if (!hasTestDatabase) return;
   await prisma.notificationLog.deleteMany({
     where: { id: { in: createdIds } },
   });

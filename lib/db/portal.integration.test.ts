@@ -32,6 +32,7 @@ let guardianOnlyId: string;
 let noEmailId: string;
 
 beforeAll(async () => {
+  if (!hasTestDatabase) return;
   const location = await createLocation({
     name: `Portal Dojo ${suffix}`,
     address: null,
@@ -129,6 +130,7 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
+  if (!hasTestDatabase) return;
   if (studentId) await deleteStudent(studentId).catch(() => undefined);
   if (guardianOnlyId)
     await deleteStudent(guardianOnlyId).catch(() => undefined);

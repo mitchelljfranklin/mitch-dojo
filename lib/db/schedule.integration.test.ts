@@ -25,6 +25,7 @@ let studentId: string;
 const NOW = new Date(Date.UTC(2026, 0, 5, 12, 0, 0));
 
 beforeAll(async () => {
+  if (!hasTestDatabase) return;
   const location = await createLocation({
     name: `Schedule Dojo ${suffix}`,
     address: null,
@@ -160,6 +161,7 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
+  if (!hasTestDatabase) return;
   if (studentId) await deleteStudent(studentId).catch(() => undefined);
   await prisma.classSession
     .deleteMany({ where: { course: { name: { contains: suffix } } } })

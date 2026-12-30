@@ -47,6 +47,7 @@ async function createSession(courseId: string, locationId: string, date: Date) {
 }
 
 beforeAll(async () => {
+  if (!hasTestDatabase) return;
   const locationA = await createLocation({
     name: `Breaks Dojo A ${suffix}`,
     address: null,
@@ -88,6 +89,7 @@ beforeAll(async () => {
 });
 
 beforeEach(async () => {
+  if (!hasTestDatabase) return;
   await prisma.calendarBreak.deleteMany({});
   await prisma.classSession.deleteMany({
     where: { courseId: { in: [courseAId, courseBId] } },
@@ -95,6 +97,7 @@ beforeEach(async () => {
 });
 
 afterAll(async () => {
+  if (!hasTestDatabase) return;
   await prisma.calendarBreak.deleteMany({});
   await prisma.classSession.deleteMany({
     where: { courseId: { in: [courseAId, courseBId] } },

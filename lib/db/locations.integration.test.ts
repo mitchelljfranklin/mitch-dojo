@@ -15,10 +15,12 @@ const suffix = Date.now().toString(36);
 const createdIds: string[] = [];
 
 beforeAll(async () => {
+  if (!hasTestDatabase) return;
   await prisma.studentLocation.deleteMany({});
 });
 
 afterAll(async () => {
+  if (!hasTestDatabase) return;
   await prisma.studentLocation.deleteMany({});
   for (const id of createdIds) {
     await prisma.location.deleteMany({ where: { id } });

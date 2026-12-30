@@ -25,6 +25,7 @@ let trialId: string;
 let originalDefaultCountry: string | null;
 
 beforeAll(async () => {
+  if (!hasTestDatabase) return;
   await prisma.notificationLog.deleteMany({});
   // The booking mirrors the org's default country onto new trials; seed it
   // and restore the original value afterwards.
@@ -60,6 +61,7 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
+  if (!hasTestDatabase) return;
   // Restore the default country the suite overwrote.
   if (originalDefaultCountry === null) {
     await prisma.appSetting

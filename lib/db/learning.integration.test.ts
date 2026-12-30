@@ -38,6 +38,7 @@ let schedulePageId: string;
 let emptyGroupId: string;
 
 beforeAll(async () => {
+  if (!hasTestDatabase) return;
   const location = await createLocation({
     name: `Learning Content Dojo ${suffix}`,
     address: null,
@@ -245,6 +246,7 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
+  if (!hasTestDatabase) return;
   const parents = await prisma.learningPage.findMany({
     where: { title: { contains: suffix } },
     select: { id: true },

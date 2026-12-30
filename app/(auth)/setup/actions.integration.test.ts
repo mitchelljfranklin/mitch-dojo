@@ -60,6 +60,7 @@ async function cleanup(): Promise<void> {
 }
 
 afterAll(async () => {
+  if (!hasTestDatabase) return;
   await cleanup();
   await prisma.$disconnect();
 });

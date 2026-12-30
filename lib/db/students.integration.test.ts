@@ -39,6 +39,7 @@ let karateId: string;
 let jujitsuId: string;
 
 beforeAll(async () => {
+  if (!hasTestDatabase) return;
   await db.attachment.deleteMany({ where: { entityType: "Student" } });
   await db.studentLocation.deleteMany({});
   await db.student.deleteMany({});
@@ -62,6 +63,7 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
+  if (!hasTestDatabase) return;
   await db.attachment.deleteMany({ where: { entityType: "Student" } });
   await db.studentLocation.deleteMany({});
   await db.student.deleteMany({});

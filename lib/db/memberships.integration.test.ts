@@ -99,29 +99,6 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  if (studentId) {
-    await prisma.invoice
-      .deleteMany({ where: { studentId } })
-      .catch(() => undefined);
-    await prisma.enrollment
-      .deleteMany({ where: { studentId } })
-      .catch(() => undefined);
-    await deleteStudent(studentId).catch(() => undefined);
-  }
-  if (recurringPlanId) {
-    await prisma.membershipPlan
-      .delete({ where: { id: recurringPlanId } })
-      .catch(() => undefined);
-  }
-  if (itemPlanId) {
-    await prisma.membershipPlan
-      .delete({ where: { id: itemPlanId } })
-      .catch(() => undefined);
-  }
-  await prisma.$disconnect();
-});
-
-afterAll(async () => {
   if (!hasTestDatabase) return;
   if (studentId) {
     await prisma.invoice

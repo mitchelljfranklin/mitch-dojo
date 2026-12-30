@@ -36,6 +36,7 @@ let studentCId: string;
 let studentDId: string;
 
 beforeAll(async () => {
+  if (!hasTestDatabase) return;
   const location = await createLocation({
     name: `Attend Dojo ${suffix}`,
     address: null,
@@ -161,6 +162,7 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
+  if (!hasTestDatabase) return;
   await prisma.attendance.deleteMany({
     where: { session: { locationId } },
   });

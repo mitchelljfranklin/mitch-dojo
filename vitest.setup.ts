@@ -1,30 +1,14 @@
 import { config } from "dotenv";
 
+import { configureIsolatedTestEnv } from "./scripts/vitest-env.mjs";
+
 // Load base env, then an optional test-only override file.
 config();
 config({ path: ".env.test", override: true });
 
-// lib/env validates these unconditionally (also on import from unit tests
-// that never touch the database), so provide safe placeholders when unset.
-process.env.AUTH_SECRET ??= "test-only-auth-secret-00000000000000000000";
-process.env.APP_ENCRYPTION_KEY ??=
-  "test-only-encryption-key-00000000000000000000";
-process.env.DATA_STORAGE_PATH ??= "./.storage/files-test";
-
-// Integration tests hit a real database. Point them at a dedicated test
-// database when TEST_DATABASE_URL is provided so they never touch dev/prod data.
-if (process.env.TEST_DATABASE_URL) {
-  process.env.DATABASE_URL = process.env.TEST_DATABASE_URL;
-  process.env.DATABASE_PROVIDER = "postgres";
-} else {
-  // A bare `npm run test` has no database: drop any ambient DATABASE_URL (e.g.
-  // from .env) and switch to PGlite mode so integration suites skip and
-  // lib/env validates without a database server.
-  delete process.env.DATABASE_URL;
-  process.env.DATABASE_PROVIDER = "pglite";
-}
-
-process.env.DATABASE_DIR ??= "./.pglite-test";
+// Force isolated storage/database paths and placeholder secrets after loading
+// env files so a developer's live .env can never point tests at real data.
+configureIsolatedTestEnv(process.env);
 
 function redactDatabaseUrl(url: string): string {
   return url.replace(/(:\/\/[^:/@]+:)[^@]*(@)/, "$1****$2");

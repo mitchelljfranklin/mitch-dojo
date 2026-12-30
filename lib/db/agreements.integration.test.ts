@@ -28,6 +28,7 @@ let disciplineId: string;
 let studentId: string;
 
 beforeAll(async () => {
+  if (!hasTestDatabase) return;
   const location = await createLocation({
     name: `Agreements Dojo ${suffix}`,
     address: null,
@@ -97,6 +98,7 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
+  if (!hasTestDatabase) return;
   if (studentId) await deleteStudent(studentId).catch(() => undefined);
   // The versioning tests created documents with the suffix — remove them
   // (their signature rows cascade) so other runs stay clean.

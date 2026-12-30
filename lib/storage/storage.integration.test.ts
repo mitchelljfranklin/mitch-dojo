@@ -10,6 +10,7 @@ const hasTestDatabase = Boolean(process.env.TEST_DATABASE_URL);
 const testKey = "test/vitest-storage-roundtrip.txt";
 
 afterAll(async () => {
+  if (!hasTestDatabase) return;
   await storage.delete(testKey).catch(() => undefined);
 });
 

@@ -33,6 +33,7 @@ function bookingInput() {
 }
 
 beforeAll(async () => {
+  if (!hasTestDatabase) return;
   originalSettings = await getCommunicationsSettings();
   await prisma.notificationLog.deleteMany({
     where: { assessmentId: DEDUP_KEY },
@@ -40,6 +41,7 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
+  if (!hasTestDatabase) return;
   if (originalSettings) {
     await updateCommunicationsSettings(originalSettings);
   }

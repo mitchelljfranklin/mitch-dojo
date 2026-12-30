@@ -27,12 +27,14 @@ const EMAIL_KEYS = [
 const SMTP_USER = "jo@example.test";
 
 beforeAll(async () => {
+  if (!hasTestDatabase) return;
   await prisma.appSetting.deleteMany({
     where: { key: { in: EMAIL_KEYS } },
   });
 });
 
 afterAll(async () => {
+  if (!hasTestDatabase) return;
   await prisma.appSetting.deleteMany({
     where: { key: { in: EMAIL_KEYS } },
   });

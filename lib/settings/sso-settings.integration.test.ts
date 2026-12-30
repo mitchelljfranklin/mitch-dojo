@@ -32,6 +32,7 @@ const SSO_KEYS = [
 ];
 
 beforeAll(async () => {
+  if (!hasTestDatabase) return;
   await prisma.appSetting.deleteMany({ where: { key: { in: SSO_KEYS } } });
   await prisma.appSetting.deleteMany({
     where: { key: { startsWith: "sso.", not: { in: SSO_KEYS } } },
@@ -39,6 +40,7 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
+  if (!hasTestDatabase) return;
   await prisma.appSetting.deleteMany({ where: { key: { in: SSO_KEYS } } });
   await prisma.appSetting.deleteMany({
     where: { key: { startsWith: "sso.", not: { in: SSO_KEYS } } },

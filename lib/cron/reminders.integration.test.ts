@@ -42,6 +42,7 @@ function utcMidnight(date: Date): Date {
 }
 
 beforeAll(async () => {
+  if (!hasTestDatabase) return;
   await prisma.notificationLog.deleteMany({});
   const location = await createLocation({
     name: `Reminder Dojo ${suffix}`,
@@ -93,6 +94,7 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
+  if (!hasTestDatabase) return;
   await prisma.notificationLog.deleteMany({});
   await prisma.classSession.deleteMany({ where: { courseId } });
   await prisma.course

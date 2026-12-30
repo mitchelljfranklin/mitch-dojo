@@ -70,6 +70,7 @@ function courseInput(overrides?: Partial<CourseFormInput>): CourseFormInput {
 }
 
 beforeAll(async () => {
+  if (!hasTestDatabase) return;
   const discipline = await prisma.discipline.upsert({
     where: { name: `Discipline ${suffix}` },
     update: {},
@@ -97,6 +98,7 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
+  if (!hasTestDatabase) return;
   await prisma.classSession.deleteMany({
     where: { course: { locationId: { in: [locationAId, locationBId] } } },
   });

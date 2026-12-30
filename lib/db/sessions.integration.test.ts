@@ -29,6 +29,7 @@ function daysFromToday(days: number): Date {
 }
 
 beforeAll(async () => {
+  if (!hasTestDatabase) return;
   const location = await createLocation({
     name: `Sessions Dojo ${suffix}`,
     address: null,
@@ -73,6 +74,7 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
+  if (!hasTestDatabase) return;
   await prisma.attendance.deleteMany({ where: { session: { courseId } } });
   await prisma.classSession.deleteMany({ where: { courseId } });
   await prisma.course

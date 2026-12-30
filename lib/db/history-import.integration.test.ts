@@ -29,6 +29,7 @@ let studentBId: string;
 let noviceBeltId: string;
 
 beforeAll(async () => {
+  if (!hasTestDatabase) return;
   const location = await createLocation({
     name: `Import Dojo ${suffix}`,
     address: null,
@@ -123,6 +124,7 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
+  if (!hasTestDatabase) return;
   await prisma.attendance.deleteMany({
     where: { session: { courseId } },
   });
