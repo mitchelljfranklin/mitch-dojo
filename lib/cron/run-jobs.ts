@@ -36,6 +36,19 @@ export type ScheduledJobsResult = {
   prunedLearnerInvites?: number;
 };
 
+export async function pruneEmailLogs(
+  now: Date,
+  retentionDays: number,
+): Promise<number> {
+  if (retentionDays <= 0) return 0;
+  const cutoff = new Date(now);
+  cutoff.setDate(cutoff.getDate() - retentionDays);
+  const { count } = await prisma.notificationLog.deleteMany({
+    where: { sentAt: { lt: cutoff }, assessmentId: null },
+  });
+  return count;
+}
+
 // Runs every scheduled job once: log pruning, the orphaned-file sweep,
 // recurring invoice generation, and reminder emails. All idempotent —
 // calling this more often than needed is always safe.
@@ -102,15 +115,9 @@ export async function runScheduledJobs(
 
   // --- email log pruning ---
   const emailLogRetentionDays = await getEmailLogRetention();
-  if (emailLogRetentionDays > 0) {
-    const emailCutoff = new Date(now);
-    emailCutoff.setDate(emailCutoff.getDate() - emailLogRetentionDays);
-    const { count: prunedEmails } = await prisma.notificationLog.deleteMany({
-      where: { sentAt: { lt: emailCutoff } },
-    });
-    if (prunedEmails > 0) {
-      result.prunedEmails = prunedEmails;
-    }
+  const prunedEmails = await pruneEmailLogs(now, emailLogRetentionDays);
+  if (prunedEmails > 0) {
+    result.prunedEmails = prunedEmails;
   }
 
   // --- orphaned file sweep ---

@@ -22,6 +22,6 @@ Failed sends get a **Retry** action (`settings:manage`). A **Retry policy** call
 
 | Setting | Default | Notes |
 |---|---|---|
-| **Email log retention** | 14 days | 0 keeps rows forever; pruned by the scheduler |
+| **Email log retention** | 14 days | 0 keeps rows forever; pruned by the scheduler. Rows carrying a dedupe/claim key (reminders, campaigns, grading invites, etc.) are retained so one-time sends are not re-armed |
 
 Permissions: view with `audit:view`; retry and change retention with `settings:manage`.

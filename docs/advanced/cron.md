@@ -20,7 +20,7 @@ Toggle under [Admin → Scheduling](../configuration/scheduling). Both modes run
 | **Membership hold auto-resume** | Paused enrollments whose resume date has arrived |
 | **Queued campaigns** | Drained in batches (25 recipients per campaign, up to 500 per tick) |
 | **Audit-log pruning** | Entries older than the audit retention (default: keep forever) |
-| **Email-log pruning** | Rows older than the email-log retention (default 14 days) |
+| **Email-log pruning** | Non-dedupe email history rows older than the email-log retention (default 14 days); dedupe/claim rows are retained so reminders and campaigns are not re-armed |
 | **Password-reset token pruning** | Expired single-use reset tokens |
 | **Portal-token pruning** | Expired member-portal magic links (30-day lifetime) |
 | **Orphaned-file sweep** | Deletes storage files not referenced by any record (photos, attachments, logo) |
