@@ -22,7 +22,7 @@ Every automated email's subject and body, editable with tokens. Also home of the
 
 ## Tokens
 
-Tokens work in both subjects and bodies and are replaced at send time:
+Tokens work in both subjects and bodies and are replaced at send time. Values are inserted as literal text: subject values stay plain text with line breaks collapsed, while body values are escaped so names and notes cannot inject HTML or Markdown formatting:
 
 | Token | Available in | Value |
 |---|---|---|

@@ -1,3 +1,5 @@
+import { escapeEmailBodyTokenValue } from "@/lib/email/token-escaping";
+
 export const CAMPAIGN_TOKEN_KEYS = [
   "studentName",
   "appName",
@@ -15,19 +17,10 @@ function hasOwnToken(
   return Object.hasOwn(tokens, key);
 }
 
-// Markdown active characters in user-supplied token values (names, location
-// names) could otherwise inject links, emphasis or tables. Escape them before
-// the HTML escaping so the value renders literally inside admin-authored copy.
-const MARKDOWN_ESCAPE_PATTERN = /[\\`*_{}[\]()#+\-.!|~]/g;
-
+// Markdown/HTML-active characters in user-supplied token values (names,
+// location names) could otherwise inject links, formatting or tables.
 export function escapeCampaignTokenValue(value: string): string {
-  return value
-    .replace(MARKDOWN_ESCAPE_PATTERN, "\\$&")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
+  return escapeEmailBodyTokenValue(value);
 }
 
 export function replaceCampaignTokens(

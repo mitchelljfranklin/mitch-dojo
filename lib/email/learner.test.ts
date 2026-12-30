@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
+  organizationName: "Northside Dojo",
   sendSystemEmail: vi.fn(
     async (
       _to: string,
@@ -22,7 +23,7 @@ vi.mock("@/lib/email/mailer", () => ({
 
 vi.mock("@/lib/settings", () => ({
   getOrganizationSettings: async () => ({
-    name: "Northside Dojo",
+    name: mocks.organizationName,
     defaultLocale: "en",
   }),
 }));
@@ -36,6 +37,36 @@ import {
 describe("learner emails", () => {
   beforeEach(() => {
     mocks.sendSystemEmail.mockClear();
+    mocks.organizationName = "Northside Dojo";
+  });
+
+  it("strips CR/LF from subjects built from the organization name", async () => {
+    mocks.organizationName = "Northside Dojo\r\nBcc: evil@test";
+
+    await sendLearnerInviteEmail({
+      to: "guardian@example.com",
+      rawToken: "invite-token",
+      expiresAt: new Date(Date.now() + 14 * 86_400_000),
+      recipientName: "Sam Lee",
+      scopeLabel: "Sam Lee",
+    });
+    await sendLearnerMagicLinkEmail({
+      to: "student@example.com",
+      rawToken: "magic-token",
+      minutes: 15,
+    });
+    await sendLearnerPasswordResetEmail({
+      to: "student@example.com",
+      rawToken: "reset-token",
+      minutes: 60,
+    });
+
+    for (const call of mocks.sendSystemEmail.mock.calls) {
+      expect(call[2]).not.toMatch(/[\r\n]/);
+    }
+    expect(mocks.sendSystemEmail.mock.calls[0]![2]).toContain(
+      "Northside Dojo Bcc: evil@test",
+    );
   });
 
   it("builds the invite email with the invite URL and expiry", async () => {
@@ -55,6 +86,20 @@ describe("learner emails", () => {
     expect(body).toContain("/learn/invite/invite-token");
     expect(body).toContain("14 days");
     expect(body).toContain("Sam Lee");
+  });
+
+  it("escapes markdown and HTML in recipient and scope values", async () => {
+    await sendLearnerInviteEmail({
+      to: "guardian@example.com",
+      rawToken: "invite-token",
+      expiresAt: new Date(Date.now() + 14 * 86_400_000),
+      recipientName: "*Sam* <b>Lee</b>",
+      scopeLabel: "[click](https://evil.test)",
+    });
+
+    const body = mocks.sendSystemEmail.mock.calls[0]![3];
+    expect(body).toContain("\\*Sam\\* &lt;b&gt;Lee&lt;/b&gt;");
+    expect(body).toContain("\\[click\\]\\(https&#58;//evil\\.test\\)");
   });
 
   it("builds the magic-link and password-reset emails", async () => {

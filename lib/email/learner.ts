@@ -2,6 +2,10 @@ import { getTranslations } from "next-intl/server";
 
 import { env } from "@/lib/env";
 import { sendSystemEmail, type SendEmailResult } from "@/lib/email/mailer";
+import {
+  escapeEmailBodyTokenValue,
+  sanitizeEmailSubjectLine,
+} from "@/lib/email/token-escaping";
 import { getOrganizationSettings } from "@/lib/settings";
 
 // Transactional learner-auth emails. These are system messages rather than
@@ -14,15 +18,6 @@ function appUrl(path: string): string {
 
 export function buildLearnerInviteUrl(rawToken: string): string {
   return appUrl(`/learn/invite/${encodeURIComponent(rawToken)}`);
-}
-
-function escapeHtml(value: string): string {
-  return value
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
 }
 
 async function learnerEmailContext() {
@@ -49,15 +44,17 @@ export async function sendLearnerInviteEmail(input: {
   );
   const inviteUrl = buildLearnerInviteUrl(input.rawToken);
 
-  const subject = translate("learnerInviteSubject", {
-    appName: organization.name,
-  });
+  const subject = sanitizeEmailSubjectLine(
+    translate("learnerInviteSubject", {
+      appName: organization.name,
+    }),
+  );
   const body = translate("learnerInviteBody", {
-    name: escapeHtml(input.recipientName),
-    scope: escapeHtml(input.scopeLabel),
+    name: escapeEmailBodyTokenValue(input.recipientName),
+    scope: escapeEmailBodyTokenValue(input.scopeLabel),
     inviteUrl,
     days,
-    appName: escapeHtml(organization.name),
+    appName: escapeEmailBodyTokenValue(organization.name),
   });
 
   return sendSystemEmail(input.to, "LEARNER_INVITE", subject, body, {
@@ -80,11 +77,13 @@ export async function sendLearnerMagicLinkEmail(input: {
   return sendSystemEmail(
     input.to,
     "LEARNER_MAGIC_LINK",
-    translate("learnerMagicLinkSubject", { appName: organization.name }),
+    sanitizeEmailSubjectLine(
+      translate("learnerMagicLinkSubject", { appName: organization.name }),
+    ),
     translate("learnerMagicLinkBody", {
       signInUrl,
       minutes: input.minutes,
-      appName: escapeHtml(organization.name),
+      appName: escapeEmailBodyTokenValue(organization.name),
     }),
   );
 }
@@ -102,11 +101,15 @@ export async function sendLearnerPasswordResetEmail(input: {
   return sendSystemEmail(
     input.to,
     "LEARNER_PASSWORD_RESET",
-    translate("learnerPasswordResetSubject", { appName: organization.name }),
+    sanitizeEmailSubjectLine(
+      translate("learnerPasswordResetSubject", {
+        appName: organization.name,
+      }),
+    ),
     translate("learnerPasswordResetBody", {
       resetUrl,
       minutes: input.minutes,
-      appName: escapeHtml(organization.name),
+      appName: escapeEmailBodyTokenValue(organization.name),
     }),
   );
 }

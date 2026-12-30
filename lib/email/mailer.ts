@@ -89,24 +89,11 @@ async function buildOAuth2Auth(
   };
 }
 
-// HTML-escape template data before it is interpolated into the (admin-authored
-// markdown) body: token values can come from free text (student names, booking
-// notes), and `marked` does not sanitise HTML, so an unescaped `<`/`>` would
-// inject markup into every email.
-function escapeHtml(value: string): string {
-  return value
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
-}
-
-function replaceTokens(text: string, tokens: Record<string, string>): string {
-  return text.replace(/\{\{(\w+)\}\}/g, (_, key) =>
-    key in tokens ? escapeHtml(tokens[key]!) : `{{${key}}}`,
-  );
-}
+import {
+  resolveEmailBodyTokens,
+  resolveEmailSubjectTokens,
+  sanitizeEmailSubjectLine,
+} from "@/lib/email/token-escaping";
 
 type TemplateType =
   | "invite"
@@ -244,8 +231,8 @@ export async function sendEmail(
   const subject = subjectByType[templateType];
   const body = bodyByType[templateType];
 
-  const resolvedSubject = replaceTokens(subject, tokens);
-  const resolvedBody = replaceTokens(body, tokens);
+  const resolvedSubject = resolveEmailSubjectTokens(subject, tokens);
+  const resolvedBody = resolveEmailBodyTokens(body, tokens);
 
   const htmlBody = await marked.parse(resolvedBody);
 
@@ -333,6 +320,7 @@ export async function sendSystemEmail(
     updateLogId?: string;
   },
 ): Promise<SendEmailResult> {
+  const safeSubject = sanitizeEmailSubjectLine(subject);
   const [emailSettings, appearance, organization] = await Promise.all([
     getEmailSettings(),
     getAppearanceSettings(),
@@ -360,7 +348,7 @@ export async function sendSystemEmail(
         assessmentId: options?.assessmentId,
         type,
         sentTo: to,
-        subject,
+        subject: safeSubject,
         status: "FAILED",
         sentBy: options?.sentById
           ? { connect: { id: options.sentById } }
@@ -373,9 +361,9 @@ export async function sendSystemEmail(
       notificationLogId,
       "FAILED",
       translate("smtpNotConfigured"),
-      { subject, sentTo: to },
+      { subject: safeSubject, sentTo: to },
     );
-    return { ok: false, subject, notificationLogId };
+    return { ok: false, subject: safeSubject, notificationLogId };
   }
 
   const emailFrom =
@@ -386,7 +374,7 @@ export async function sendSystemEmail(
   try {
     const html = await renderEmail(
       DynamicEmail({
-        heading: subject,
+        heading: safeSubject,
         body,
         htmlBody,
         footer: translate("footer"),
@@ -398,14 +386,14 @@ export async function sendSystemEmail(
     await transport.sendMail({
       from: `${emailSettings.fromName} <${emailFrom}>`,
       to,
-      subject,
+      subject: safeSubject,
       html,
     });
     await updateNotificationLogStatus(notificationLogId, "SENT", null, {
-      subject,
+      subject: safeSubject,
       sentTo: to,
     });
-    return { ok: true, subject, notificationLogId };
+    return { ok: true, subject: safeSubject, notificationLogId };
   } catch (sendError: unknown) {
     const errorMessage =
       sendError instanceof Error
@@ -416,9 +404,9 @@ export async function sendSystemEmail(
       notificationLogId,
       "FAILED",
       errorMessage,
-      { subject, sentTo: to },
+      { subject: safeSubject, sentTo: to },
     );
-    return { ok: false, subject, notificationLogId };
+    return { ok: false, subject: safeSubject, notificationLogId };
   }
 }
 
@@ -457,7 +445,9 @@ export async function sendTestEmail(
     return { ok: false, message: translate("transporterFailed") };
   }
 
-  const subject = translate("testSubject", { appName: organization.name });
+  const subject = sanitizeEmailSubjectLine(
+    translate("testSubject", { appName: organization.name }),
+  );
 
   const notificationLogId = updateLogId
     ? updateLogId

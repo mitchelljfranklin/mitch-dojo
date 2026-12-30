@@ -68,7 +68,14 @@ describe("renderCampaignTokensForEmail", () => {
         ...TOKENS,
         studentName: "[click](https://evil.test) *bold*",
       }),
-    ).toBe("Hi \\[click\\]\\(https://evil\\.test\\) \\*bold\\*");
+    ).toBe("Hi \\[click\\]\\(https&#58;//evil\\.test\\) \\*bold\\*");
+
+    expect(
+      renderCampaignTokensForEmail("Hi {{studentName}}", {
+        ...TOKENS,
+        studentName: "Sam\n===",
+      }),
+    ).toBe("Hi Sam \\=\\=\\=");
   });
 });
 
