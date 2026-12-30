@@ -173,9 +173,7 @@ export async function updateHouseholdAction(
     {
       updated: input.name,
       notesChanged,
-      ...(notesChanged
-        ? { previousNotes: previous.notes, hasNotes: input.notes !== null }
-        : {}),
+      ...(notesChanged ? { hasNotes: input.notes !== null } : {}),
       ...(memberSummary ? { members: memberSummary } : {}),
     },
   );

@@ -73,7 +73,6 @@ export async function createIncidentAction(
       AUDIT_ACTIONS.CREATE_INCIDENT,
       "Incident",
       incident.id,
-      { title: parsed.data.title },
     );
   }
   // State-fed action (stay-open sheet) — must not revalidatePath; the client
@@ -143,7 +142,7 @@ export async function setIncidentStatusAction(
         AUDIT_ACTIONS.CLOSE_INCIDENT,
         "Incident",
         incidentId,
-        { status, closingNote: parsed.data.closingNote },
+        { status, hasClosingNote: true },
       );
     }
   } else {
@@ -204,7 +203,7 @@ export async function closeIncidentAction(
     AUDIT_ACTIONS.CLOSE_INCIDENT,
     "Incident",
     incidentId,
-    { status: "CLOSED", closingNote: parsed.data.closingNote },
+    { status: "CLOSED", hasClosingNote: true },
   );
   return { ok: true, message: translate("closed") };
 }

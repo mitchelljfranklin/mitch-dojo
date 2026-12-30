@@ -5,6 +5,7 @@ const mocks = vi.hoisted(() => ({
   getCurrentUser: vi.fn(),
   getIncidentDetail: vi.fn(),
   setIncidentStatus: vi.fn(),
+  createIncident: vi.fn(),
   logAudit: vi.fn(),
   revalidatePath: vi.fn(),
   translate: vi.fn((key: string) => key),
@@ -26,7 +27,7 @@ vi.mock("next-intl/server", () => ({
 vi.mock("@/lib/db/incidents", () => ({
   getIncidentDetail: mocks.getIncidentDetail,
   setIncidentStatus: mocks.setIncidentStatus,
-  createIncident: vi.fn(),
+  createIncident: mocks.createIncident,
   updateIncident: vi.fn(),
   deleteIncident: vi.fn(),
 }));
@@ -41,7 +42,7 @@ vi.mock("@/lib/db/audit", () => ({
   },
 }));
 
-const { closeIncidentAction, setIncidentStatusAction } =
+const { closeIncidentAction, createIncidentAction, setIncidentStatusAction } =
   await import("./incidents");
 
 function form(fields: Record<string, string>): FormData {
@@ -61,6 +62,31 @@ beforeEach(() => {
   mocks.getCurrentUser.mockResolvedValue({ id: "staff-1" });
   mocks.logAudit.mockResolvedValue(undefined);
   mocks.setIncidentStatus.mockResolvedValue(true);
+});
+
+describe("createIncidentAction", () => {
+  it("logs incident creation without sensitive title metadata", async () => {
+    mocks.createIncident.mockResolvedValue({ id: "inc-new" });
+    mocks.getCurrentUser.mockResolvedValue({ id: "staff-1" });
+
+    const result = await createIncidentAction(
+      undefined,
+      form({
+        title: "Private injury title",
+        occurredAt: "2026-12-01",
+        severity: "MINOR",
+        description: "Private description",
+      }),
+    );
+
+    expect(result).toEqual({ ok: true, message: "new.logged" });
+    expect(mocks.logAudit).toHaveBeenCalledWith(
+      "staff-1",
+      "CREATE_INCIDENT",
+      "Incident",
+      "inc-new",
+    );
+  });
 });
 
 describe("setIncidentStatusAction", () => {
@@ -110,7 +136,7 @@ describe("setIncidentStatusAction", () => {
       "CLOSE_INCIDENT",
       "Incident",
       "inc-1",
-      { status: "CLOSED", closingNote: "Done" },
+      { status: "CLOSED", hasClosingNote: true },
     );
   });
 
@@ -179,7 +205,7 @@ describe("closeIncidentAction", () => {
       "CLOSE_INCIDENT",
       "Incident",
       "inc-1",
-      { status: "CLOSED", closingNote: "Follow-up done" },
+      { status: "CLOSED", hasClosingNote: true },
     );
   });
 

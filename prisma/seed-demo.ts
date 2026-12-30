@@ -3461,7 +3461,7 @@ Never skip breakfalls. They are your first defence against a hard mat.
         action: "CREATE_INCIDENT",
         entityType: "Incident",
         entityId: incidentIdByTitle.get(incidentTitles[2]!) ?? null,
-        meta: { demoSeed: true, title: incidentTitles[2] },
+        meta: { demoSeed: true },
         createdAt: addUtcDays(now, -5),
       },
       {
@@ -3469,7 +3469,7 @@ Never skip breakfalls. They are your first defence against a hard mat.
         action: "CLOSE_INCIDENT",
         entityType: "Incident",
         entityId: incidentIdByTitle.get(incidentTitles[1]!) ?? null,
-        meta: { demoSeed: true, title: incidentTitles[1] },
+        meta: { demoSeed: true, status: "CLOSED", hasClosingNote: true },
         createdAt: addUtcDays(now, -18),
       },
       {

@@ -30,7 +30,8 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock("@/lib/prisma", () => ({ prisma: mocks }));
 
-const { exportAuditLogs, listAuditLogs } = await import("./audit");
+const { exportAuditLogs, listAuditLogs, listAuditTrailForEntity } =
+  await import("./audit");
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -176,6 +177,105 @@ describe("listAuditLogs entity labels", () => {
         ["log-e", "Updated Family"],
       ],
     );
+  });
+
+  it("redacts sensitive legacy Incident and Household metadata on read", async () => {
+    mocks.auditLog.findMany.mockResolvedValue([
+      {
+        id: "log-incident",
+        action: "CLOSE_INCIDENT",
+        entityType: "Incident",
+        entityId: "inc-1",
+        meta: {
+          status: "CLOSED",
+          title: "Private injury title",
+          closingNote: "Private closing note",
+        },
+        createdAt: new Date("2026-12-29T00:00:00.000Z"),
+        user: null,
+      },
+      {
+        id: "log-household",
+        action: "UPDATE_STUDENT",
+        entityType: "Household",
+        entityId: "hh-1",
+        meta: {
+          updated: "Smiths",
+          notesChanged: true,
+          previousNotes: "Private pickup note",
+          hasNotes: true,
+        },
+        createdAt: new Date("2026-12-29T00:01:00.000Z"),
+        user: null,
+      },
+    ]);
+
+    const result = await listAuditLogs();
+
+    expect(
+      result.entries.find((entry) => entry.id === "log-incident")?.meta,
+    ).toEqual({ status: "CLOSED" });
+    expect(
+      result.entries.find((entry) => entry.id === "log-household")?.meta,
+    ).toEqual({ updated: "Smiths", notesChanged: true, hasNotes: true });
+  });
+
+  it("redacts legacy metadata from exports and entity trails while preserving non-sensitive titles", async () => {
+    const rows = [
+      {
+        id: "log-incident",
+        action: "CLOSE_INCIDENT",
+        entityType: "Incident",
+        entityId: "inc-1",
+        meta: {
+          status: "CLOSED",
+          title: "Private injury title",
+          closingNote: "Private closing note",
+        },
+        createdAt: new Date("2026-12-29T00:00:00.000Z"),
+        user: null,
+      },
+      {
+        id: "log-household",
+        action: "UPDATE_STUDENT",
+        entityType: "Household",
+        entityId: "hh-1",
+        meta: {
+          updated: "Smiths",
+          notesChanged: true,
+          previousNotes: "Private pickup note",
+          hasNotes: true,
+        },
+        createdAt: new Date("2026-12-29T00:01:00.000Z"),
+        user: null,
+      },
+      {
+        id: "log-page",
+        action: "UPDATE_LEARNING_PAGE",
+        entityType: "LearningPage",
+        entityId: "page-1",
+        meta: { title: "Public page title" },
+        createdAt: new Date("2026-12-29T00:02:00.000Z"),
+        user: null,
+      },
+    ];
+    mocks.auditLog.findMany.mockResolvedValue(rows);
+
+    const exported = await exportAuditLogs();
+
+    expect(exported.find((entry) => entry.id === "log-incident")?.meta).toEqual(
+      { status: "CLOSED" },
+    );
+    expect(
+      exported.find((entry) => entry.id === "log-household")?.meta,
+    ).toEqual({ updated: "Smiths", notesChanged: true, hasNotes: true });
+    expect(exported.find((entry) => entry.id === "log-page")?.meta).toEqual({
+      title: "Public page title",
+    });
+
+    mocks.auditLog.findMany.mockResolvedValueOnce([rows[0]]);
+    const trail = await listAuditTrailForEntity("Incident", "inc-1");
+    expect(trail[0]?.meta).toEqual({ status: "CLOSED" });
   });
 
   it("resolves existing linked entity types so their audit links stay active", async () => {

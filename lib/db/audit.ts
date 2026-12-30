@@ -171,11 +171,36 @@ async function serializeAuditRows(
         legacyName ??
         auditMetaEntityName(row.entityType, row.meta),
       entityExists: resolvedName !== null || legacyName !== null,
-      meta: (row.meta as Prisma.JsonValue) ?? null,
+      meta: redactAuditMeta(row.entityType, row.meta),
       createdAt: row.createdAt,
       user: row.user ?? { id: "", name: "Deleted user" },
     };
   });
+}
+
+const SENSITIVE_AUDIT_META_FIELDS: Record<string, readonly string[]> = {
+  Incident: ["title", "closingNote"],
+  Household: ["previousNotes"],
+};
+
+export function redactAuditMeta(
+  entityType: string | null,
+  meta: Prisma.JsonValue | null | undefined,
+): Prisma.JsonValue | null {
+  if (!meta || typeof meta !== "object" || Array.isArray(meta)) {
+    return meta ?? null;
+  }
+  const fields = entityType ? SENSITIVE_AUDIT_META_FIELDS[entityType] : null;
+  if (!fields) return meta;
+  const copy = { ...(meta as Record<string, Prisma.JsonValue>) };
+  let redacted = false;
+  for (const field of fields) {
+    if (field in copy) {
+      delete copy[field];
+      redacted = true;
+    }
+  }
+  return redacted ? copy : meta;
 }
 
 function auditMetaString(
@@ -289,7 +314,7 @@ export async function listAuditTrailForEntity(
     id: row.id,
     action: row.action,
     label: AUDIT_ACTION_LABELS[row.action] ?? row.action,
-    meta: row.meta ?? null,
+    meta: redactAuditMeta(row.entityType, row.meta),
     createdAt: row.createdAt,
     userName: row.user?.name ?? null,
   }));

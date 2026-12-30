@@ -217,7 +217,6 @@ describe("updateHouseholdAction", () => {
       {
         updated: "Smiths",
         notesChanged: true,
-        previousNotes: "Old pickup note",
         hasNotes: true,
       },
     );
@@ -248,7 +247,6 @@ describe("updateHouseholdAction", () => {
       {
         updated: "Smiths",
         notesChanged: true,
-        previousNotes: "Old pickup note",
         hasNotes: false,
       },
     );
