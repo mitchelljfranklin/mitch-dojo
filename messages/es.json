@@ -1631,7 +1631,8 @@
           "missing": "Ese candidato ya no está en este evento de calificación.",
           "closed": "Este evento de calificación está cerrado; los resultados ya no se pueden cambiar.",
           "promotedLocked": "Un resultado promocionado no se puede cambiar.",
-          "noTarget": "Este estudiante no tiene cinturón de tiro en el evento."
+          "noTarget": "Este estudiante no tiene cinturón de tiro en el evento.",
+          "notHigher": "El cinturón actual de este estudiante ya está al mismo nivel o por encima del cinturón objetivo del evento."
         }
       },
       "addToGrading": {
@@ -1700,7 +1701,8 @@
       "eligibility": "{belt} requiere {required} entrenamientos — el alumno cuenta {count}. Marca «Anular el requisito de elegibilidad» para registrarlo igualmente.",
       "overrideReasonRequired": "Ingrese un motivo escrito para anular el requisito de capacitación.",
       "disciplineHasProgression": "Esta disciplina tiene progreso de alumnos o historial de cinturones: desactívala en lugar de eliminarla.",
-      "disciplineHasGrading": "Esta disciplina tiene historial de exámenes: desactívala en lugar de eliminarla."
+      "disciplineHasGrading": "Esta disciplina tiene historial de exámenes: desactívala en lugar de eliminarla.",
+      "notHigherBelt": "Elige un cinturón superior al cinturón actual del estudiante."
     },
     "overview": {
       "stats": {

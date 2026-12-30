@@ -58,7 +58,7 @@ Promoting:
 
 1. Open the discipline's progression page.
 2. Eligible students show the badge; click **Promote**. The sheet opens with an eligibility context block (current belt, target belt, requirement, recorded trainings, remaining count and an Eligible / Override required badge), a training-history breakdown (attendance sessions, prior credit, total), and a **What happens on save** note describing the new belt row, backfilled lower ranks and reconciled credit.
-3. Students below the threshold require the **Override eligibility requirement** tick plus a written **Override reason** - for make-up gradings and exceptional progression. The reason is stored in the promotion audit metadata.
+3. Students below the threshold require the **Override eligibility requirement** tick plus a written **Override reason** - for make-up gradings and exceptional progression. The reason is stored in the promotion audit metadata. The target belt must be **above the student's current belt**: selecting the same or a lower belt is rejected even with an override, and a grading-event promotion whose snapshot target is no longer above the student's current belt shows an inline error instead of recording.
 
 Eligibility counts from the student's very first class, including imported history — see [Importing History](./importing-history).
 

@@ -26,6 +26,7 @@ import {
   retryGradingInviteSchema,
 } from "@/lib/schemas/belt";
 import { getField, isValidIsoDateString } from "@/lib/utils";
+import { PROMOTION_TARGET_NOT_HIGHER_MESSAGE } from "@/lib/belts-errors";
 
 export type GradingActionState =
   { error: string } | { ok: true; message: string } | undefined;
@@ -150,7 +151,9 @@ export async function recordGradingOutcomeAction(
               : error.message ===
                   "This student has no target belt on the event."
                 ? "noTarget"
-                : null;
+                : error.message === PROMOTION_TARGET_NOT_HIGHER_MESSAGE
+                  ? "notHigher"
+                  : null;
       if (errorKey) {
         const event = await getGradingEvent(eventId).catch(() => null);
         if (event) {

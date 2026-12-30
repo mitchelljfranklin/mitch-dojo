@@ -39,6 +39,7 @@ import {
   beltLevelSchema,
   promotionSchema,
 } from "@/lib/schemas/belt";
+import { PROMOTION_TARGET_NOT_HIGHER_MESSAGE } from "@/lib/belts-errors";
 
 export type BeltActionState =
   { error: string } | { ok: true; message: string } | undefined;
@@ -338,6 +339,9 @@ export async function recordPromotionAction(
   if (eligibility === null) {
     return { error: translate("errors.beltMissing") };
   }
+  if (eligibility.status === "not_higher") {
+    return { error: translate("errors.notHigherBelt") };
+  }
   const requiredTrainings = eligibility.requiredTrainings ?? 0;
   const creditTowardsGate =
     eligibility.currentBeltName === null ? parsed.data.trainingsCredit : 0;
@@ -374,6 +378,12 @@ export async function recordPromotionAction(
   } catch (error: unknown) {
     if (error instanceof Error && error.message.includes("not found")) {
       return { error: translate("errors.beltMissing") };
+    }
+    if (
+      error instanceof Error &&
+      error.message === PROMOTION_TARGET_NOT_HIGHER_MESSAGE
+    ) {
+      return { error: translate("errors.notHigherBelt") };
     }
     throw error;
   }

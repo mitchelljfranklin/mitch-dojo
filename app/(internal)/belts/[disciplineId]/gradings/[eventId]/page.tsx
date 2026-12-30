@@ -156,7 +156,8 @@ export default async function GradingEventPage({
       {query.outcomeError === "missing" ||
       query.outcomeError === "closed" ||
       query.outcomeError === "promotedLocked" ||
-      query.outcomeError === "noTarget" ? (
+      query.outcomeError === "noTarget" ||
+      query.outcomeError === "notHigher" ? (
         <FlashToast
           variant="error"
           message={translateEvent(`outcomeErrors.${query.outcomeError}`)}

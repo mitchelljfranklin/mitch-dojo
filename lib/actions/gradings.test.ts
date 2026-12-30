@@ -111,6 +111,17 @@ describe("recordGradingOutcomeAction", () => {
     expect(mocks.redirect).toHaveBeenCalledWith(
       "/belts/d1/gradings/e1?outcomeError=promotedLocked",
     );
+
+    mocks.redirect.mockClear();
+    mocks.setGradingOutcome.mockRejectedValueOnce(
+      new Error("Promotion target must be above the student's current belt."),
+    );
+    await recordGradingOutcomeAction(
+      form({ eventId: "e1", studentId: "s1", outcome: "PROMOTED" }),
+    );
+    expect(mocks.redirect).toHaveBeenCalledWith(
+      "/belts/d1/gradings/e1?outcomeError=notHigher",
+    );
   });
 
   it("records a promotion and audits it on success", async () => {

@@ -1631,7 +1631,8 @@
           "missing": "该候选人不再参加本次评分活动。",
           "closed": "本次评分活动已结束；结果无法再改变。",
           "promotedLocked": "晋级的结果无法改变。",
-          "noTarget": "该学生在该赛事中没有目标带。"
+          "noTarget": "该学生在该赛事中没有目标带。",
+          "notHigher": "该学生的当前腰带已达到或高于本次活动目标腰带。"
         }
       },
       "addToGrading": {
@@ -1700,7 +1701,8 @@
       "eligibility": "{belt} 需要 {required} 培训——学生很重要 {count}。勾选“覆盖资格”即可进行记录。",
       "overrideReasonRequired": "输入推翻培训要求的书面原因。",
       "disciplineHasProgression": "此学科有学生进度或腰带记录——请将其停用而不是删除。",
-      "disciplineHasGrading": "此学科有晋级考核记录——请将其停用而不是删除。"
+      "disciplineHasGrading": "此学科有晋级考核记录——请将其停用而不是删除。",
+      "notHigherBelt": "请选择高于学生当前腰带的腰带。"
     },
     "overview": {
       "stats": {

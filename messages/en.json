@@ -1631,7 +1631,8 @@
           "missing": "That candidate is no longer on this grading event.",
           "closed": "This grading event is closed; outcomes can no longer be changed.",
           "promotedLocked": "A promoted outcome cannot be changed.",
-          "noTarget": "This student has no target belt on the event."
+          "noTarget": "This student has no target belt on the event.",
+          "notHigher": "This student's current belt is already at or above the event target belt."
         }
       },
       "addToGrading": {
@@ -1700,7 +1701,8 @@
       "eligibility": "{belt} requires {required} trainings — the student counts {count}. Tick \"Override eligibility\" to record anyway.",
       "overrideReasonRequired": "Enter a written reason for overriding the training requirement.",
       "disciplineHasProgression": "This discipline has student progression or belt history - deactivate it instead of deleting.",
-      "disciplineHasGrading": "This discipline has grading history - deactivate it instead of deleting."
+      "disciplineHasGrading": "This discipline has grading history - deactivate it instead of deleting.",
+      "notHigherBelt": "Choose a belt above the student's current belt."
     },
     "overview": {
       "stats": {

@@ -108,6 +108,51 @@ describe("recordPromotionAction override", () => {
     expect(mocks.recordPromotion).not.toHaveBeenCalled();
   });
 
+  it("refuses a same or lower target belt even with an override", async () => {
+    mocks.checkPromotionEligibility.mockResolvedValue({
+      status: "not_higher",
+      trainingsTotal: 100,
+      requiredTrainings: 0,
+      currentBeltName: "Yellow",
+      targetBeltName: "White",
+    });
+    const result = await recordPromotionAction(
+      undefined,
+      form({
+        studentId: "s1",
+        beltRangeEntryId: "b1",
+        awardedAt: "2026-12-27",
+        overrideEligibility: "on",
+        overrideReason: "Not allowed",
+      }),
+    );
+    expect(result).toEqual({ error: "errors.notHigherBelt" });
+    expect(mocks.recordPromotion).not.toHaveBeenCalled();
+  });
+
+  it("maps a concurrent higher-belt race into the same safe error", async () => {
+    mocks.checkPromotionEligibility.mockResolvedValue({
+      status: "eligible",
+      trainingsTotal: 100,
+      requiredTrainings: 0,
+      currentBeltName: "White",
+      targetBeltName: "Yellow",
+    });
+    mocks.recordPromotion.mockRejectedValueOnce(
+      new Error("Promotion target must be above the student's current belt."),
+    );
+    const result = await recordPromotionAction(
+      undefined,
+      form({
+        studentId: "s1",
+        beltRangeEntryId: "b1",
+        awardedAt: "2026-12-27",
+      }),
+    );
+    expect(result).toEqual({ error: "errors.notHigherBelt" });
+    expect(mocks.logAudit).not.toHaveBeenCalled();
+  });
+
   it("records the override reason in the audit metadata", async () => {
     mocks.checkPromotionEligibility.mockResolvedValue({
       status: "insufficient",

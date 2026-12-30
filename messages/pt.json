@@ -1631,7 +1631,8 @@
           "missing": "Esse candidato não está mais neste evento de avaliação.",
           "closed": "Este evento de avaliação está encerrado; os resultados não podem mais ser alterados.",
           "promotedLocked": "Um resultado promovido não pode ser alterado.",
-          "noTarget": "Este aluno não possui faixa alvo no evento."
+          "noTarget": "Este aluno não possui faixa alvo no evento.",
+          "notHigher": "A faixa atual deste aluno já está no nível ou acima da faixa alvo do evento."
         }
       },
       "addToGrading": {
@@ -1700,7 +1701,8 @@
       "eligibility": "{belt} requer {required} treinamentos — o aluno conta {count}. Marque \"Substituir elegibilidade\" para gravar mesmo assim.",
       "overrideReasonRequired": "Insira um motivo por escrito para substituir o requisito de treinamento.",
       "disciplineHasProgression": "Esta disciplina tem progresso de alunos ou histórico de faixas — desative-a em vez de excluí-la.",
-      "disciplineHasGrading": "Esta disciplina tem histórico de avaliações — desative-a em vez de excluí-la."
+      "disciplineHasGrading": "Esta disciplina tem histórico de avaliações — desative-a em vez de excluí-la.",
+      "notHigherBelt": "Escolha uma faixa acima da faixa atual do aluno."
     },
     "overview": {
       "stats": {

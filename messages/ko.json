@@ -1631,7 +1631,8 @@
           "missing": "해당 후보자는 더 이상 이 평가 이벤트에 참여하지 않습니다.",
           "closed": "이 평가 이벤트는 종료되었습니다. 결과는 더 이상 변경할 수 없습니다.",
           "promotedLocked": "승격된 결과는 변경할 수 없습니다.",
-          "noTarget": "이 학생은 해당 이벤트에 대상 벨트가 없습니다."
+          "noTarget": "이 학생은 해당 이벤트에 대상 벨트가 없습니다.",
+          "notHigher": "이 학생의 현재 띠는 이미 이벤트 목표 띠 이상입니다."
         }
       },
       "addToGrading": {
@@ -1700,7 +1701,8 @@
       "eligibility": "{belt} 필요하다 {required} 훈련 - 학생이 중요하다 {count}. 어쨌든 기록하려면 '자격 재정의'를 선택하세요.",
       "overrideReasonRequired": "교육 요구 사항을 무시하는 서면 이유를 입력합니다.",
       "disciplineHasProgression": "이 분야에는 학생 진행 상황 또는 벨트 기록이 있습니다. 삭제하는 대신 비활성화하세요.",
-      "disciplineHasGrading": "이 분야에는 승급 심사 기록이 있습니다. 삭제하는 대신 비활성화하세요."
+      "disciplineHasGrading": "이 분야에는 승급 심사 기록이 있습니다. 삭제하는 대신 비활성화하세요.",
+      "notHigherBelt": "학생의 현재 띠보다 높은 띠를 선택하세요."
     },
     "overview": {
       "stats": {

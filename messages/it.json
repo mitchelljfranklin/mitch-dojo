@@ -1631,7 +1631,8 @@
           "missing": "Quel candidato non è più presente in questo evento di valutazione.",
           "closed": "Questo evento di valutazione è chiuso; i risultati non possono più essere modificati.",
           "promotedLocked": "Un risultato promosso non può essere modificato.",
-          "noTarget": "Questo studente non ha una cintura bersaglio nell'evento."
+          "noTarget": "Questo studente non ha una cintura bersaglio nell'evento.",
+          "notHigher": "La cintura attuale di questo studente è già pari o superiore alla cintura obiettivo dell'evento."
         }
       },
       "addToGrading": {
@@ -1700,7 +1701,8 @@
       "eligibility": "{belt} richiede {required} corsi di formazione: lo studente conta {count}. Seleziona \"Ignora idoneità\" per registrare comunque.",
       "overrideReasonRequired": "Inserisci un motivo scritto per ignorare il requisito di formazione.",
       "disciplineHasProgression": "Questa disciplina ha progressi degli studenti o storico delle cinture: disattivala invece di eliminarla.",
-      "disciplineHasGrading": "Questa disciplina ha uno storico delle valutazioni: disattivala invece di eliminarla."
+      "disciplineHasGrading": "Questa disciplina ha uno storico delle valutazioni: disattivala invece di eliminarla.",
+      "notHigherBelt": "Scegli una cintura superiore a quella attuale dello studente."
     },
     "overview": {
       "stats": {

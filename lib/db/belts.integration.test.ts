@@ -197,6 +197,31 @@ describe.skipIf(!hasTestDatabase)("eligibility", () => {
     // promotion reconciled the credit and the counter now covers the rank.
     expect(afterPromotion?.currentBeltName).toBe("Yellow Stripe");
     expect(afterPromotion?.trainingsTotal).toBe(3);
+    expect(afterPromotion?.status).toBe("not_higher");
+
+    const lowerTarget = await checkPromotionEligibility(
+      studentId!,
+      whiteBeltId!,
+    );
+    expect(lowerTarget?.status).toBe("not_higher");
+    await expect(
+      recordPromotion({
+        studentId: studentId!,
+        beltRangeEntryId: whiteBeltId!,
+        awardedAt: new Date(2026, 8, 2),
+        notes: null,
+        awardedById: null,
+      }),
+    ).rejects.toThrow(/above the student's current belt/i);
+    await expect(
+      recordPromotion({
+        studentId: studentId!,
+        beltRangeEntryId: yellowBeltId!,
+        awardedAt: new Date(2026, 8, 3),
+        notes: null,
+        awardedById: null,
+      }),
+    ).rejects.toThrow(/above the student's current belt/i);
   });
 });
 

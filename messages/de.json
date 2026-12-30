@@ -1631,7 +1631,8 @@
           "missing": "Dieser Kandidat nimmt nicht mehr an dieser Bewertungsveranstaltung teil.",
           "closed": "Diese Bewertungsveranstaltung ist geschlossen; Ergebnisse können nicht mehr geändert werden.",
           "promotedLocked": "Ein gefördertes Ergebnis kann nicht geändert werden.",
-          "noTarget": "Dieser Schüler hat bei der Veranstaltung keinen Zielgürtel."
+          "noTarget": "Dieser Schüler hat bei der Veranstaltung keinen Zielgürtel.",
+          "notHigher": "Der aktuelle Gürtel dieses Schülers liegt bereits auf oder über dem Zielgürtel des Events."
         }
       },
       "addToGrading": {
@@ -1700,7 +1701,8 @@
       "eligibility": "{belt} erfordert {required} Schulungen – der Student zählt {count}. Aktivieren Sie „Berechtigung außer Kraft setzen“, um trotzdem aufzuzeichnen.",
       "overrideReasonRequired": "Geben Sie einen schriftlichen Grund für die Aufhebung der Schulungsanforderung ein.",
       "disciplineHasProgression": "Diese Disziplin hat Fortschritte von Schülern oder Gürtelhistorie – deaktivieren Sie sie statt zu löschen.",
-      "disciplineHasGrading": "Diese Disziplin hat Prüfungshistorie – deaktivieren Sie sie statt zu löschen."
+      "disciplineHasGrading": "Diese Disziplin hat Prüfungshistorie – deaktivieren Sie sie statt zu löschen.",
+      "notHigherBelt": "Wählen Sie einen Gürtel oberhalb des aktuellen Gürtels des Schülers."
     },
     "overview": {
       "stats": {

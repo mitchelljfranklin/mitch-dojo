@@ -1631,7 +1631,8 @@
           "missing": "Ce candidat ne participe plus à cet événement de notation.",
           "closed": "Cet événement de notation est terminé ; les résultats ne peuvent plus être modifiés.",
           "promotedLocked": "Un résultat promu ne peut pas être modifié.",
-          "noTarget": "Cet élève n'a pas de ceinture de cible sur l'épreuve."
+          "noTarget": "Cet élève n'a pas de ceinture de cible sur l'épreuve.",
+          "notHigher": "La ceinture actuelle de cet étudiant est déjà au niveau ou au-dessus de la ceinture cible de l'événement."
         }
       },
       "addToGrading": {
@@ -1700,7 +1701,8 @@
       "eligibility": "{belt} nécessite {required} formations — l'étudiant compte {count}. Cochez « Remplacer l’éligibilité » pour enregistrer quand même.",
       "overrideReasonRequired": "Entrez une raison écrite pour laquelle vous annulez l'exigence de formation.",
       "disciplineHasProgression": "Cette discipline comporte une progression d'élèves ou un historique de ceintures — désactivez-la au lieu de la supprimer.",
-      "disciplineHasGrading": "Cette discipline comporte un historique de passages de grade — désactivez-la au lieu de la supprimer."
+      "disciplineHasGrading": "Cette discipline comporte un historique de passages de grade — désactivez-la au lieu de la supprimer.",
+      "notHigherBelt": "Choisissez une ceinture supérieure à la ceinture actuelle de l'étudiant."
     },
     "overview": {
       "stats": {

@@ -10,6 +10,7 @@ import {
   type AttendanceStatusValue,
 } from "@/lib/schemas/attendance";
 import type { BeltLevelInput } from "@/lib/schemas/belt";
+import { PROMOTION_TARGET_NOT_HIGHER_MESSAGE } from "@/lib/belts-errors";
 
 // --------------- disciplines ---------------
 
@@ -554,6 +555,20 @@ async function recordPromotionInTransaction(
     throw new Error("Belt not found.");
   }
   await lockDisciplineForPromotion(tx, beltEntry.disciplineId);
+  const currentHighest = await tx.studentBelt.findFirst({
+    where: {
+      studentId: input.studentId,
+      beltRangeEntry: { disciplineId: beltEntry.disciplineId },
+    },
+    orderBy: { beltRangeEntry: { order: "desc" } },
+    select: { beltRangeEntry: { select: { order: true } } },
+  });
+  if (
+    currentHighest?.beltRangeEntry &&
+    beltEntry.order <= currentHighest.beltRangeEntry.order
+  ) {
+    throw new Error(PROMOTION_TARGET_NOT_HIGHER_MESSAGE);
+  }
 
   // Missing rungs below the awarded belt (first belt at a higher rank, or
   // a multi-level grading) are backfilled so the student's history shows
@@ -575,12 +590,6 @@ async function recordPromotionInTransaction(
   const recordedEntryIds = new Set(
     existingHistory.map((row) => row.beltRangeEntryId),
   );
-  const existingEntry = existingHistory.find(
-    (row) => row.beltRangeEntryId === input.beltRangeEntryId,
-  );
-  if (existingEntry) {
-    return existingEntry.id;
-  }
   const skippedBelts = disciplineBelts.filter(
     (belt) => belt.order < beltEntry.order && !recordedEntryIds.has(belt.id),
   );
@@ -751,7 +760,7 @@ export async function deletePromotion(promotionId: string): Promise<void> {
 // --------------- eligibility gate ---------------
 
 export type PromotionEligibility = {
-  status: "eligible" | "insufficient";
+  status: "eligible" | "insufficient" | "not_higher";
   trainingsTotal: number;
   requiredTrainings: number | null;
   currentBeltName: string | null;
@@ -769,7 +778,12 @@ export async function checkPromotionEligibility(
 ): Promise<NonNullable<PromotionEligibility> | null> {
   const target = await prisma.beltRangeEntry.findUnique({
     where: { id: beltRangeEntryId },
-    select: { name: true, requiredTrainings: true, disciplineId: true },
+    select: {
+      name: true,
+      order: true,
+      requiredTrainings: true,
+      disciplineId: true,
+    },
   });
   if (!target) return null;
 
@@ -780,9 +794,13 @@ export async function checkPromotionEligibility(
           studentId,
           beltRangeEntry: { disciplineId: target.disciplineId },
         },
-        // Ladder order breaks same-date ties (backfilled lower ranks).
-        orderBy: [{ awardedAt: "desc" }, { beltRangeEntry: { order: "desc" } }],
-        select: { beltName: true },
+        // Current rank is the highest ladder rung in history (historical
+        // imports can carry out-of-order dates), matching recordPromotion.
+        orderBy: [{ beltRangeEntry: { order: "desc" } }, { awardedAt: "desc" }],
+        select: {
+          beltName: true,
+          beltRangeEntry: { select: { order: true } },
+        },
       }),
       prisma.studentDiscipline.findUnique({
         where: {
@@ -815,9 +833,14 @@ export async function checkPromotionEligibility(
         })
       : 0);
 
+  const currentOrder = currentRecord?.beltRangeEntry?.order ?? null;
+  const notHigher = currentOrder !== null && target.order <= currentOrder;
   return {
-    status:
-      trainingsTotal >= target.requiredTrainings ? "eligible" : "insufficient",
+    status: notHigher
+      ? "not_higher"
+      : trainingsTotal >= target.requiredTrainings
+        ? "eligible"
+        : "insufficient",
     trainingsTotal,
     requiredTrainings: target.requiredTrainings,
     currentBeltName: currentRecord?.beltName ?? null,
