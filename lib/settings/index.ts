@@ -1,6 +1,7 @@
 import { type Prisma } from "../../prisma/generated/prisma/client";
 import { cache } from "react";
 
+import { DEFAULT_AUDIT_RETENTION_DAYS } from "@/lib/audit-retention";
 import { decryptSecret, encryptSecret } from "@/lib/crypto";
 import { prisma } from "@/lib/prisma";
 
@@ -485,7 +486,11 @@ export async function getAuditRetention(): Promise<number> {
   const row = await prisma.appSetting.findUnique({
     where: { key: "audit.retentionDays" },
   });
-  return (row && typeof row.value === "number" ? row.value : 0) as number;
+  return (
+    row && typeof row.value === "number"
+      ? row.value
+      : DEFAULT_AUDIT_RETENTION_DAYS
+  ) as number;
 }
 
 export async function updateAuditRetention(days: number): Promise<void> {

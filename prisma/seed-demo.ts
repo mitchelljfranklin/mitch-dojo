@@ -8,6 +8,7 @@ import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaPGlite } from "pglite-prisma-adapter";
 
 import { Prisma, PrismaClient } from "./generated/prisma/client";
+import { DEFAULT_AUDIT_RETENTION_DAYS } from "../lib/audit-retention";
 import {
   PERMISSIONS,
   SYSTEM_ROLE_DEFINITIONS,
@@ -240,7 +241,11 @@ const baseSettings: {
     key: "files.allowedExtensions",
     value: ["pdf", "png", "jpg", "jpeg", "docx", "xlsx"],
   },
-  { category: "audit", key: "audit.retentionDays", value: 90 },
+  {
+    category: "audit",
+    key: "audit.retentionDays",
+    value: DEFAULT_AUDIT_RETENTION_DAYS,
+  },
   { category: "appearance", key: "appearance.primaryHex", value: "" },
   { category: "appearance", key: "appearance.secondaryHex", value: "" },
   { category: "appearance", key: "appearance.logoKey", value: "" },

@@ -6,6 +6,7 @@ import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaPGlite } from "pglite-prisma-adapter";
 import { PGlite } from "@electric-sql/pglite";
 
+import { DEFAULT_AUDIT_RETENTION_DAYS } from "../lib/audit-retention";
 import { SYSTEM_ROLE_DEFINITIONS } from "../lib/permissions";
 import { assertPgliteEngine } from "../lib/pglite-engine-guard";
 import {
@@ -79,7 +80,11 @@ const defaultSettings: DefaultSetting[] = [
     key: "files.allowedExtensions",
     value: ["pdf", "png", "jpg", "jpeg", "docx", "xlsx"],
   },
-  { category: "audit", key: "audit.retentionDays", value: 90 },
+  {
+    category: "audit",
+    key: "audit.retentionDays",
+    value: DEFAULT_AUDIT_RETENTION_DAYS,
+  },
   { category: "appearance", key: "appearance.primaryHex", value: "" },
   { category: "appearance", key: "appearance.secondaryHex", value: "" },
   { category: "appearance", key: "appearance.logoKey", value: "" },

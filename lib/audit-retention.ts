@@ -1,0 +1,1 @@
+export const DEFAULT_AUDIT_RETENTION_DAYS = 0;
