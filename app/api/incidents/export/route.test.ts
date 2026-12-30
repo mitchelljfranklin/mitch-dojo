@@ -6,8 +6,8 @@ const mocks = vi.hoisted(() => ({
   listIncidentLocations: vi.fn(),
 }));
 
-vi.mock("@/lib/auth", () => ({
-  requirePermission: mocks.requirePermission,
+vi.mock("@/lib/api-auth", () => ({
+  requireApiPermission: mocks.requirePermission,
 }));
 vi.mock("@/lib/db/incidents", () => ({
   exportIncidents: mocks.exportIncidents,
@@ -72,10 +72,13 @@ describe("GET /api/incidents/export", () => {
     expect(response.status).toBe(200);
     expect(mocks.requirePermission).toHaveBeenCalledWith("incidents:view");
 
-    mocks.requirePermission.mockRejectedValueOnce(new Error("FORBIDDEN"));
-    await expect(
-      GET(new Request("http://localhost/api/incidents/export")),
-    ).rejects.toThrow("FORBIDDEN");
+    mocks.requirePermission.mockResolvedValueOnce(
+      new Response(null, { status: 403 }),
+    );
+    const forbidden = await GET(
+      new Request("http://localhost/api/incidents/export"),
+    );
+    expect(forbidden.status).toBe(403);
   });
 
   it("exports incidents as CSV including occurred time, closing note and escaping", async () => {

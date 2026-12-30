@@ -1,6 +1,6 @@
 import { renderToBuffer } from "@react-pdf/renderer";
 
-import { requirePermission } from "@/lib/auth";
+import { requireApiPermission } from "@/lib/api-auth";
 import { PERMISSIONS } from "@/lib/permissions";
 import { getStudent } from "@/lib/db/students";
 import { getAgreementPdfSource } from "@/lib/db/agreements";
@@ -14,7 +14,9 @@ export async function GET(
   request: Request,
   { params }: { params: Promise<{ documentId: string }> },
 ) {
-  await requirePermission(PERMISSIONS.STUDENTS_VIEW);
+  const auth = await requireApiPermission(PERMISSIONS.STUDENTS_VIEW);
+
+  if (auth instanceof Response) return auth;
   const { documentId } = await params;
   const studentId = new URL(request.url).searchParams.get("studentId") ?? "";
 

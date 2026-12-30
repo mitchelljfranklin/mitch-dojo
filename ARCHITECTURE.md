@@ -398,8 +398,9 @@ keys, and learning-asset storage keys as referenced keys.
   communications, learning, administration, profile), three seeded system
   roles (**Admin** — all 28 keys, **Trainer** — 16 floor/learning-author keys,
   **Viewer** — 8 read-only keys). Custom roles via Admin → Roles.
-- Every server action/route/page enforces `requirePermission`; the UI hides
-  gated controls entirely.
+- Every server action/page enforces `requirePermission` (redirect on denial);
+  API route handlers use `requireApiPermission` and return HTTP 401/403 JSON;
+  the UI hides gated controls entirely.
 
 ## 6. Settings & Configuration
 

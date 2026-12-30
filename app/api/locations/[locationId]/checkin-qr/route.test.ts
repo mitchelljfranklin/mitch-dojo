@@ -6,8 +6,8 @@ const mocks = vi.hoisted(() => ({
   toString: vi.fn(),
 }));
 
-vi.mock("@/lib/auth", () => ({
-  requirePermission: mocks.requirePermission,
+vi.mock("@/lib/api-auth", () => ({
+  requireApiPermission: mocks.requirePermission,
 }));
 vi.mock("@/lib/prisma", () => ({
   prisma: {
@@ -40,12 +40,14 @@ beforeEach(() => {
 
 describe("GET /api/locations/[locationId]/checkin-qr", () => {
   it("requires locations:edit", async () => {
-    mocks.requirePermission.mockRejectedValueOnce(new Error("FORBIDDEN"));
-    await expect(
-      GET(new Request("http://localhost/api/locations/loc-1/checkin-qr"), {
-        params: Promise.resolve({ locationId: "loc-1" }),
-      }),
-    ).rejects.toThrow("FORBIDDEN");
+    mocks.requirePermission.mockResolvedValueOnce(
+      new Response(null, { status: 403 }),
+    );
+    const forbidden = await GET(
+      new Request("http://localhost/api/locations/loc-1/checkin-qr"),
+      { params: Promise.resolve({ locationId: "loc-1" }) },
+    );
+    expect(forbidden.status).toBe(403);
     expect(mocks.requirePermission).toHaveBeenCalledWith("locations:edit");
     expect(mocks.findUnique).not.toHaveBeenCalled();
   });

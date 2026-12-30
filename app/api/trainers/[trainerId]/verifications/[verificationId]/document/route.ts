@@ -1,4 +1,4 @@
-import { requirePermission } from "@/lib/auth";
+import { requireApiPermission } from "@/lib/api-auth";
 import { PERMISSIONS } from "@/lib/permissions";
 import { getTrainerVerificationDocument } from "@/lib/db/verifications";
 import { getStorage } from "@/lib/storage";
@@ -9,7 +9,9 @@ export async function GET(
     params,
   }: { params: Promise<{ trainerId: string; verificationId: string }> },
 ) {
-  await requirePermission(PERMISSIONS.CLASSES_VIEW);
+  const auth = await requireApiPermission(PERMISSIONS.CLASSES_VIEW);
+
+  if (auth instanceof Response) return auth;
   const { trainerId, verificationId } = await params;
   const document = await getTrainerVerificationDocument(
     trainerId,

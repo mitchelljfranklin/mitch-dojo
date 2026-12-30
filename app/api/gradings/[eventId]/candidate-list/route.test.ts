@@ -10,8 +10,8 @@ const mocks = vi.hoisted(() => ({
   GradingCandidateListPdfDocument: vi.fn(() => null),
 }));
 
-vi.mock("@/lib/auth", () => ({
-  requirePermission: mocks.requirePermission,
+vi.mock("@/lib/api-auth", () => ({
+  requireApiPermission: mocks.requirePermission,
 }));
 vi.mock("@/lib/db/gradings", () => ({
   getGradingEvent: mocks.getGradingEvent,
@@ -69,12 +69,14 @@ describe("GET /api/gradings/[eventId]/candidate-list", () => {
     expect(response.status).toBe(200);
     expect(mocks.requirePermission).toHaveBeenCalledWith("belts:view");
 
-    mocks.requirePermission.mockRejectedValueOnce(new Error("FORBIDDEN"));
-    await expect(
-      GET(new Request("http://localhost/api/gradings/event-1/candidate-list"), {
-        params: Promise.resolve({ eventId: "event-1" }),
-      }),
-    ).rejects.toThrow("FORBIDDEN");
+    mocks.requirePermission.mockResolvedValueOnce(
+      new Response(null, { status: 403 }),
+    );
+    const forbidden = await GET(
+      new Request("http://localhost/api/gradings/event-1/candidate-list"),
+      { params: Promise.resolve({ eventId: "event-1" }) },
+    );
+    expect(forbidden.status).toBe(403);
   });
 
   it("returns 404 for a missing event", async () => {

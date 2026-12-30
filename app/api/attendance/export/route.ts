@@ -1,4 +1,4 @@
-import { requirePermission } from "@/lib/auth";
+import { requireApiPermission } from "@/lib/api-auth";
 import { PERMISSIONS } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
 import { csvEscape } from "@/lib/utils";
@@ -6,7 +6,9 @@ import { csvEscape } from "@/lib/utils";
 const COLUMNS = ["Date", "Course", "Email", "FirstName", "LastName", "Status"];
 
 export async function GET() {
-  await requirePermission(PERMISSIONS.ATTENDANCE_VIEW);
+  const auth = await requireApiPermission(PERMISSIONS.ATTENDANCE_VIEW);
+
+  if (auth instanceof Response) return auth;
 
   const rows = await prisma.attendance.findMany({
     orderBy: [

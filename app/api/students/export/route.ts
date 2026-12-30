@@ -1,4 +1,4 @@
-import { requirePermission } from "@/lib/auth";
+import { requireApiPermission } from "@/lib/api-auth";
 import { PERMISSIONS } from "@/lib/permissions";
 import { exportStudents } from "@/lib/db/students";
 import { countryName } from "@/lib/countries";
@@ -72,7 +72,9 @@ export function parseExportIds(searchParams: URLSearchParams): ParsedExportIds {
 }
 
 export async function GET(request: Request) {
-  await requirePermission(PERMISSIONS.STUDENTS_VIEW);
+  const auth = await requireApiPermission(PERMISSIONS.STUDENTS_VIEW);
+
+  if (auth instanceof Response) return auth;
 
   const { searchParams } = new URL(request.url);
   const parsedIds = parseExportIds(searchParams);

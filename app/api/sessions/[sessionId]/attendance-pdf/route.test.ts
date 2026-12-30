@@ -10,8 +10,8 @@ const mocks = vi.hoisted(() => ({
   AttendanceSheetPdfDocument: vi.fn(() => null),
 }));
 
-vi.mock("@/lib/auth", () => ({
-  requirePermission: mocks.requirePermission,
+vi.mock("@/lib/api-auth", () => ({
+  requireApiPermission: mocks.requirePermission,
 }));
 vi.mock("@/lib/db/attendance", () => ({
   getSessionRoster: mocks.getSessionRoster,

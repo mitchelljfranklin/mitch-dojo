@@ -1,4 +1,4 @@
-import { requirePermission } from "@/lib/auth";
+import { requireApiPermission } from "@/lib/api-auth";
 import { PERMISSIONS } from "@/lib/permissions";
 import { parseIdParam } from "@/lib/query-params";
 import { listInvoicesForExport } from "@/lib/db/memberships";
@@ -21,7 +21,9 @@ const COLUMNS = [
 ];
 
 export async function GET(request: Request) {
-  await requirePermission(PERMISSIONS.MEMBERSHIPS_VIEW);
+  const auth = await requireApiPermission(PERMISSIONS.MEMBERSHIPS_VIEW);
+
+  if (auth instanceof Response) return auth;
   const url = new URL(request.url);
   const statusRaw = url.searchParams.get("status");
   const overdueOnly = statusRaw === "OVERDUE";

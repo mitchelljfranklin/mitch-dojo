@@ -1,7 +1,7 @@
 import QRCode from "qrcode";
 
 import { env } from "@/lib/env";
-import { requirePermission } from "@/lib/auth";
+import { requireApiPermission } from "@/lib/api-auth";
 import { PERMISSIONS } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
 
@@ -12,7 +12,9 @@ export async function GET(
   _request: Request,
   { params }: { params: Promise<{ locationId: string }> },
 ) {
-  await requirePermission(PERMISSIONS.LOCATIONS_EDIT);
+  const auth = await requireApiPermission(PERMISSIONS.LOCATIONS_EDIT);
+
+  if (auth instanceof Response) return auth;
   const { locationId } = await params;
 
   const location = await prisma.location.findUnique({

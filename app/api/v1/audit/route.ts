@@ -1,6 +1,6 @@
 import { getTranslations } from "next-intl/server";
 
-import { requirePermission } from "@/lib/auth";
+import { requireApiPermission } from "@/lib/api-auth";
 import { PERMISSIONS } from "@/lib/permissions";
 import { parseIdParam } from "@/lib/query-params";
 import { exportAuditLogs, listAuditActions } from "@/lib/db/audit";
@@ -10,7 +10,9 @@ import { csvEscape } from "@/lib/utils";
 const COLUMNS = ["Date", "User", "Action", "Entity", "ID"];
 
 export async function GET(request: Request) {
-  await requirePermission(PERMISSIONS.AUDIT_VIEW);
+  const auth = await requireApiPermission(PERMISSIONS.AUDIT_VIEW);
+
+  if (auth instanceof Response) return auth;
   const translate = await getTranslations("Admin.audit");
 
   const params = new URL(request.url).searchParams;

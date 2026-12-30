@@ -1,4 +1,4 @@
-import { requirePermission } from "@/lib/auth";
+import { requireApiPermission } from "@/lib/api-auth";
 import { PERMISSIONS } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
 import { csvEscape } from "@/lib/utils";
@@ -14,7 +14,9 @@ const COLUMNS = [
 ];
 
 export async function GET() {
-  await requirePermission(PERMISSIONS.BELTS_VIEW);
+  const auth = await requireApiPermission(PERMISSIONS.BELTS_VIEW);
+
+  if (auth instanceof Response) return auth;
 
   const rows = await prisma.studentBelt.findMany({
     orderBy: [

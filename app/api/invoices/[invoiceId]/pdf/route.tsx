@@ -1,6 +1,6 @@
 import { renderToBuffer } from "@react-pdf/renderer";
 
-import { requirePermission } from "@/lib/auth";
+import { requireApiPermission } from "@/lib/api-auth";
 import { PERMISSIONS } from "@/lib/permissions";
 import { getInvoiceDetail } from "@/lib/db/memberships";
 import { getMembershipsSettings } from "@/lib/settings";
@@ -14,7 +14,9 @@ export async function GET(
   _request: Request,
   { params }: { params: Promise<{ invoiceId: string }> },
 ) {
-  await requirePermission(PERMISSIONS.MEMBERSHIPS_VIEW);
+  const auth = await requireApiPermission(PERMISSIONS.MEMBERSHIPS_VIEW);
+
+  if (auth instanceof Response) return auth;
   const { invoiceId } = await params;
 
   const [detail, settings, brand, labels] = await Promise.all([

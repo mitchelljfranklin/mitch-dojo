@@ -7,8 +7,8 @@ const mocks = vi.hoisted(() => ({
   requirePermission: vi.fn(),
 }));
 
-vi.mock("@/lib/auth", () => ({
-  requirePermission: mocks.requirePermission,
+vi.mock("@/lib/api-auth", () => ({
+  requireApiPermission: mocks.requirePermission,
 }));
 vi.mock("@/lib/db/students", () => ({
   exportStudents: mocks.exportStudents,

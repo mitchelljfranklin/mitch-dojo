@@ -1,4 +1,4 @@
-import { requirePermission } from "@/lib/auth";
+import { requireApiPermission } from "@/lib/api-auth";
 import { PERMISSIONS } from "@/lib/permissions";
 import {
   filterComplianceMatrix,
@@ -35,7 +35,9 @@ function isoDateOrNull(value: Date | null): string {
 }
 
 export async function GET(request: Request) {
-  await requirePermission(PERMISSIONS.STUDENTS_VIEW);
+  const auth = await requireApiPermission(PERMISSIONS.STUDENTS_VIEW);
+
+  if (auth instanceof Response) return auth;
 
   const { searchParams } = new URL(request.url);
   const [matrix, locations] = await Promise.all([

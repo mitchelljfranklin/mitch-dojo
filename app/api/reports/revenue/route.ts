@@ -1,4 +1,4 @@
-import { requirePermission } from "@/lib/auth";
+import { requireApiPermission } from "@/lib/api-auth";
 import { PERMISSIONS } from "@/lib/permissions";
 import { parseIdParam } from "@/lib/query-params";
 import { parseReportMonths } from "@/lib/report-filters";
@@ -16,7 +16,9 @@ const COLUMNS = [
 ];
 
 export async function GET(request: Request) {
-  await requirePermission(PERMISSIONS.ANALYTICS_VIEW);
+  const auth = await requireApiPermission(PERMISSIONS.ANALYTICS_VIEW);
+
+  if (auth instanceof Response) return auth;
 
   const url = new URL(request.url);
   const months = parseReportMonths(url.searchParams.get("months") ?? undefined);

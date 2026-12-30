@@ -7,8 +7,8 @@ const mocks = vi.hoisted(() => ({
   listAssignableLocations: vi.fn(),
 }));
 
-vi.mock("@/lib/auth", () => ({
-  requirePermission: mocks.requirePermission,
+vi.mock("@/lib/api-auth", () => ({
+  requireApiPermission: mocks.requirePermission,
 }));
 vi.mock("@/lib/db/agreements", () => ({
   listComplianceMatrix: mocks.listComplianceMatrix,
@@ -74,10 +74,13 @@ describe("GET /api/compliance/export", () => {
     expect(response.status).toBe(200);
     expect(mocks.requirePermission).toHaveBeenCalledWith("students:view");
 
-    mocks.requirePermission.mockRejectedValueOnce(new Error("FORBIDDEN"));
-    await expect(
-      GET(new Request("http://localhost/api/compliance/export")),
-    ).rejects.toThrow("FORBIDDEN");
+    mocks.requirePermission.mockResolvedValueOnce(
+      new Response(null, { status: 403 }),
+    );
+    const forbidden = await GET(
+      new Request("http://localhost/api/compliance/export"),
+    );
+    expect(forbidden.status).toBe(403);
   });
 
   it("returns a BOM-prefixed CSV with one row per student × document", async () => {

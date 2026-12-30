@@ -125,7 +125,7 @@ Access control is enforced at every layer:
 |-------|-----------|----------|
 | **Pages** | `requirePermission(key)` | Redirects if denied |
 | **Server actions** | `requirePermission(key)` at the start of every action | Rejected if denied |
-| **Route handlers** | Permission check before any work | 4xx JSON if denied |
+| **Route handlers** | `requireApiPermission(key)` before any work | 401/403 JSON if unauthenticated/denied |
 | **UI controls** | `hasPermission(...)` in JSX | Controls are **hidden**, not greyed out |
 | **Sidebar & Admin nav** | Permission-filtered navigation | Sections you can't access don't render |
 | **Admin gear button** | Shown only with any admin-area permission | Hidden entirely for floor-staff roles |

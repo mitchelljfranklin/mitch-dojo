@@ -1,4 +1,4 @@
-import { requirePermission } from "@/lib/auth";
+import { requireApiPermission } from "@/lib/api-auth";
 import { PERMISSIONS } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
 import { storage } from "@/lib/storage";
@@ -17,7 +17,9 @@ export async function GET(
 ) {
   const { attachmentId } = await params;
 
-  await requirePermission(PERMISSIONS.STUDENTS_VIEW);
+  const auth = await requireApiPermission(PERMISSIONS.STUDENTS_VIEW);
+
+  if (auth instanceof Response) return auth;
 
   const attachment = await prisma.attachment.findUnique({
     where: { id: attachmentId },

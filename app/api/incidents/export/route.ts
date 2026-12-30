@@ -1,4 +1,4 @@
-import { requirePermission } from "@/lib/auth";
+import { requireApiPermission } from "@/lib/api-auth";
 import { PERMISSIONS } from "@/lib/permissions";
 import { exportIncidents, listIncidentLocations } from "@/lib/db/incidents";
 import {
@@ -40,7 +40,9 @@ function timeOf(value: Date): string {
 }
 
 export async function GET(request: Request) {
-  await requirePermission(PERMISSIONS.INCIDENTS_VIEW);
+  const auth = await requireApiPermission(PERMISSIONS.INCIDENTS_VIEW);
+
+  if (auth instanceof Response) return auth;
 
   const { searchParams } = new URL(request.url);
   const locations = await listIncidentLocations();

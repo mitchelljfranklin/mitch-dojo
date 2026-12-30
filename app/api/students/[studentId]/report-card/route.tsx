@@ -1,6 +1,6 @@
 import { renderToBuffer } from "@react-pdf/renderer";
 
-import { requirePermission } from "@/lib/auth";
+import { requireApiPermission } from "@/lib/api-auth";
 import { PERMISSIONS, hasPermission } from "@/lib/permissions";
 import { getStudent } from "@/lib/db/students";
 import { getStudentBeltHistory } from "@/lib/db/belts";
@@ -19,7 +19,9 @@ export async function GET(
   _request: Request,
   { params }: { params: Promise<{ studentId: string }> },
 ) {
-  const user = await requirePermission(PERMISSIONS.STUDENTS_VIEW);
+  const auth = await requireApiPermission(PERMISSIONS.STUDENTS_VIEW);
+  if (auth instanceof Response) return auth;
+  const user = auth;
   const canViewMemberships = hasPermission(
     user.permissions,
     PERMISSIONS.MEMBERSHIPS_VIEW,

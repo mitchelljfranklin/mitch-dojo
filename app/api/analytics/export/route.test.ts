@@ -10,8 +10,8 @@ const mocks = vi.hoisted(() => ({
   getMembersPerLocation: vi.fn(),
 }));
 
-vi.mock("@/lib/auth", () => ({
-  requirePermission: mocks.requirePermission,
+vi.mock("@/lib/api-auth", () => ({
+  requireApiPermission: mocks.requirePermission,
 }));
 vi.mock("@/lib/db/locations", () => ({
   listAssignableLocations: mocks.listAssignableLocations,

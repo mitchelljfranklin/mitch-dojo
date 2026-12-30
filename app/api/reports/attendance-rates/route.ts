@@ -1,4 +1,4 @@
-import { requirePermission } from "@/lib/auth";
+import { requireApiPermission } from "@/lib/api-auth";
 import { PERMISSIONS } from "@/lib/permissions";
 import { parseIdParam } from "@/lib/query-params";
 import { parseReportDays } from "@/lib/report-filters";
@@ -8,7 +8,9 @@ import { csvEscape } from "@/lib/utils";
 const COLUMNS = ["Student", "Attended", "Eligible", "RatePercent"];
 
 export async function GET(request: Request) {
-  await requirePermission(PERMISSIONS.ANALYTICS_VIEW);
+  const auth = await requireApiPermission(PERMISSIONS.ANALYTICS_VIEW);
+
+  if (auth instanceof Response) return auth;
 
   const url = new URL(request.url);
   const days = parseReportDays(url.searchParams.get("days") ?? undefined);

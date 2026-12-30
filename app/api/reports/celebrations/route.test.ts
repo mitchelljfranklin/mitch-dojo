@@ -5,8 +5,8 @@ const mocks = vi.hoisted(() => ({
   getCelebrations: vi.fn(),
 }));
 
-vi.mock("@/lib/auth", () => ({
-  requirePermission: mocks.requirePermission,
+vi.mock("@/lib/api-auth", () => ({
+  requireApiPermission: mocks.requirePermission,
 }));
 vi.mock("@/lib/db/reports", () => ({
   getCelebrations: mocks.getCelebrations,

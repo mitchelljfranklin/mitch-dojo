@@ -18,8 +18,8 @@ const mocks = vi.hoisted(() => ({
   renderToBuffer: vi.fn(async () => Buffer.from("%PDF-1.4")),
 }));
 
-vi.mock("@/lib/auth", () => ({
-  requirePermission: mocks.requirePermission,
+vi.mock("@/lib/api-auth", () => ({
+  requireApiPermission: mocks.requirePermission,
 }));
 vi.mock("@/lib/db/students", () => ({ getStudent: mocks.getStudent }));
 vi.mock("@/lib/db/belts", () => ({

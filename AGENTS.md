@@ -332,7 +332,8 @@ proxy.ts             # Next.js 16 proxy (CSP nonce + security headers; policy in
 - **Tested.** Every new function ships with tests in the same change.
 - **Access-controlled.** Every feature wired into RBAC: permission keys in
   `lib/permissions.ts`, mapped into `SYSTEM_ROLE_DEFINITIONS`, enforced with
-  `requirePermission` on every server action/route/page, and **hidden (not
+  `requirePermission` on every server action/page (and `requireApiPermission`
+  returning 401/403 JSON on API route handlers), and **hidden (not
   greyed-out)** in the UI when the user lacks the permission.
 - **Migrations clean.** Migrations apply on a fresh database in **both**
   modes (Postgres + PGlite runner); seeds are idempotent.

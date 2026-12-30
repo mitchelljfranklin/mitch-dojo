@@ -6,8 +6,8 @@ const mocks = vi.hoisted(() => ({
   listAuditActions: vi.fn(() => ["UPDATE_LEARNING_PAGE"]),
 }));
 
-vi.mock("@/lib/auth", () => ({
-  requirePermission: mocks.requirePermission,
+vi.mock("@/lib/api-auth", () => ({
+  requireApiPermission: mocks.requirePermission,
 }));
 vi.mock("@/lib/permissions", () => ({
   PERMISSIONS: { AUDIT_VIEW: "audit:view" },

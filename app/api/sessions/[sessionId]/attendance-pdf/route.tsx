@@ -1,6 +1,6 @@
 import { renderToBuffer } from "@react-pdf/renderer";
 
-import { requirePermission } from "@/lib/auth";
+import { requireApiPermission } from "@/lib/api-auth";
 import { PERMISSIONS } from "@/lib/permissions";
 import { getSessionRoster } from "@/lib/db/attendance";
 import { resolvePdfBrand } from "@/lib/pdf/brand";
@@ -16,7 +16,9 @@ export async function GET(
   request: Request,
   { params }: { params: Promise<{ sessionId: string }> },
 ) {
-  await requirePermission(PERMISSIONS.ATTENDANCE_VIEW);
+  const auth = await requireApiPermission(PERMISSIONS.ATTENDANCE_VIEW);
+
+  if (auth instanceof Response) return auth;
   const { sessionId } = await params;
 
   // Mirror the sheet's scope so the printed record matches what was on screen.

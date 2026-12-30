@@ -1,6 +1,6 @@
 import { renderToBuffer } from "@react-pdf/renderer";
 
-import { requirePermission } from "@/lib/auth";
+import { requireApiPermission } from "@/lib/api-auth";
 import { PERMISSIONS } from "@/lib/permissions";
 import { getGradingEvent } from "@/lib/db/gradings";
 import { resolvePdfBrand } from "@/lib/pdf/brand";
@@ -13,7 +13,9 @@ export async function GET(
   _request: Request,
   { params }: { params: Promise<{ eventId: string }> },
 ) {
-  await requirePermission(PERMISSIONS.BELTS_VIEW);
+  const auth = await requireApiPermission(PERMISSIONS.BELTS_VIEW);
+
+  if (auth instanceof Response) return auth;
   const { eventId } = await params;
   const event = await getGradingEvent(eventId);
   if (!event) {

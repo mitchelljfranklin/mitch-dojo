@@ -1,9 +1,11 @@
-import { requirePermission } from "@/lib/auth";
+import { requireApiPermission } from "@/lib/api-auth";
 import { PERMISSIONS } from "@/lib/permissions";
 import { listLinkableUsers } from "@/lib/db/trainers";
 
 export async function GET() {
-  await requirePermission(PERMISSIONS.CLASSES_EDIT);
+  const auth = await requireApiPermission(PERMISSIONS.CLASSES_EDIT);
+
+  if (auth instanceof Response) return auth;
   const users = await listLinkableUsers();
   return Response.json(users);
 }
