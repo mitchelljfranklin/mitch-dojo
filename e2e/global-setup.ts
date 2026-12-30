@@ -16,9 +16,7 @@ import {
   updateOrganizationSettings,
 } from "@/lib/settings";
 import { appearanceSettingsSchema } from "@/lib/settings/schema";
-
-const RATE_LIMIT_FILE = "e2e/.ratelimit-original";
-const CHECKIN_TOKEN_FILE = "e2e/.checkin-token";
+import { CHECKIN_TOKEN_FILE, RATE_LIMIT_FILE } from "./state-files";
 
 export const E2E_ADMIN_EMAIL = "e2e-admin@example.test";
 export const E2E_ADMIN_PASSWORD = "admin-password-12345";

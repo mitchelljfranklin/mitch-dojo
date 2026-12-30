@@ -16,6 +16,8 @@
 /playwright-report
 /playwright/.cache
 /e2e/.portal-token
+/e2e/.checkin-token
+/e2e/.ratelimit-original
 
 # next.js
 /.next/
