@@ -48,6 +48,7 @@ Per-IP, in-memory, per process — deliberately simple for the single-container 
 | `/portal` | Hashed, expiring (30-day) single-student tokens |
 | `/login` break-glass | Single-use (consumed by a successful SSO-only local sign-in), no time limit, bcrypt-hashed token + per-IP rate limit |
 | `/api/brand/logo` | Public by design; only serves the uploaded organization logo |
+| `/api/csp-report` | Unauthenticated report sink; caps request body bytes and log-field lengths, discards malformed payloads |
 | `/api/cron/run` | Constant-time secret + rate limit |
 
 ## Audit trail

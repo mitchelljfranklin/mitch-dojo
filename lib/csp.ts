@@ -1,3 +1,6 @@
+export const MAX_CSP_REPORT_BYTES = 16 * 1024;
+export const MAX_CSP_LOG_FIELD_LENGTH = 512;
+
 export function buildContentSecurityPolicy(
   nonce: string,
   isDevelopment: boolean,
