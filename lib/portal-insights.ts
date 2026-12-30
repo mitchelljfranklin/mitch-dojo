@@ -21,14 +21,21 @@ function isBlank(value: string | null | undefined): boolean {
 }
 
 // The portal keeps members reachable: a missing email or phone is flagged on
-// the home checklist and links to the contact details form.
+// the home checklist and links to the contact details form. Guardian contact
+// details count for guardian-only minors.
 export function getMissingContactFields(contact: {
   email: string | null;
   phone: string | null;
+  guardianEmail?: string | null;
+  guardianPhone?: string | null;
 }): MissingContactField[] {
   const missing: MissingContactField[] = [];
-  if (isBlank(contact.email)) missing.push("email");
-  if (isBlank(contact.phone)) missing.push("phone");
+  if (isBlank(contact.email) && isBlank(contact.guardianEmail)) {
+    missing.push("email");
+  }
+  if (isBlank(contact.phone) && isBlank(contact.guardianPhone)) {
+    missing.push("phone");
+  }
   return missing;
 }
 
@@ -36,7 +43,12 @@ export function buildPortalChecklist(input: {
   agreementStatuses: Array<{ signed: boolean; reSignRequired: boolean }>;
   outstandingCents: number;
   overdueCount: number;
-  contact: { email: string | null; phone: string | null };
+  contact: {
+    email: string | null;
+    phone: string | null;
+    guardianEmail?: string | null;
+    guardianPhone?: string | null;
+  };
 }): PortalChecklistItem[] {
   const items: PortalChecklistItem[] = [];
   const pendingCount = input.agreementStatuses.filter(

@@ -29,7 +29,7 @@ The portal is split into six URL-backed tabs (`/portal?tab=...`, default **Overv
 
 | Tab | Contents |
 |---|---|
-| **Overview** | The landing view: the next class, **Needs attention** (agreements awaiting a signature, any outstanding balance with overdue invoice count, missing contact details - each row jumps to its tab), the simplified Progress card, and an Account summary linking to Billing |
+| **Overview** | The landing view: the next class, **Needs attention** (agreements awaiting a signature, any outstanding balance with overdue invoice count, missing contact details - guardian email/phone count for guardian-only minors; each row jumps to its tab), the simplified Progress card, and an Account summary linking to Billing |
 | **Classes** | The member's next scheduled class (date, time, location, coach) per child with the **Add classes to calendar** `.ics` download for all upcoming classes, plus the remaining sessions in the next two weeks |
 | **Progress** | Current belt per discipline with the next belt and a **Next grading** badge only when a real open grading event exists for the member's disciplines, plus recent attendance. Required-training progress and eligibility are intentionally not shown - they are staff-side guidance and do not imply grading readiness; the total classes trained is still shown |
 | **Billing** | Their invoices, balance and invoice PDF downloads |

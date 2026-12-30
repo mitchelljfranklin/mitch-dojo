@@ -22,6 +22,33 @@ describe("getMissingContactFields", () => {
       }),
     ).toEqual([]);
   });
+
+  it("counts guardian contact details for guardian-only minors", () => {
+    expect(
+      getMissingContactFields({
+        email: null,
+        phone: null,
+        guardianEmail: "guardian@example.com",
+        guardianPhone: "0412 345 678",
+      }),
+    ).toEqual([]);
+    expect(
+      getMissingContactFields({
+        email: null,
+        phone: null,
+        guardianEmail: "guardian@example.com",
+        guardianPhone: null,
+      }),
+    ).toEqual(["phone"]);
+    expect(
+      getMissingContactFields({
+        email: "member@example.com",
+        phone: null,
+        guardianEmail: null,
+        guardianPhone: null,
+      }),
+    ).toEqual(["phone"]);
+  });
 });
 
 describe("buildPortalChecklist", () => {
