@@ -13,9 +13,9 @@ body:
     attributes:
       label: Problem
       description: |
-        What problem does this solve? Describe the use case — who is the
+        What problem does this solve? Describe the use case - who is the
         user and what are they trying to accomplish?
-      placeholder: "As a reviewer, I need to assign findings to specific team members so that..."
+      placeholder: "As a dojo owner, I need to see which memberships are about to expire so that..."
     validations:
       required: true
   - type: textarea
@@ -41,22 +41,26 @@ body:
       label: Affected area
       description: What part of the app does this touch?
       options:
-        - label: Vendor management
-        - label: Templates / questionnaire builder
-        - label: Assessments / scoring
-        - label: Frameworks / controls
-        - label: Portal (vendor view)
-        - label: Settings / admin
-        - label: API
-        - label: Dashboard / reporting
-        - label: Email / notifications
+        - label: Students / households
+        - label: Classes & schedule
+        - label: Attendance & check-in
+        - label: Belts & gradings
+        - label: Memberships & payments
+        - label: Communication / email / campaigns
+        - label: Trials & leads
+        - label: Trainers
+        - label: Learning portal / content
+        - label: Compliance & incidents
+        - label: Analytics & reports
+        - label: Admin / settings / RBAC
+        - label: Member portal / public pages
         - label: Documentation
   - type: checkboxes
     id: checklist
     attributes:
-      label: Pre‑submission checklist
+      label: Pre-submission checklist
       options:
         - label: I have searched existing issues and this is not a duplicate
           required: true
-        - label: This feature aligns with the project's scope (vendor risk management — not general project management, CRM, etc.)
+        - label: This feature aligns with the project's scope (a self-hosted martial arts school management platform)
           required: true

@@ -5,10 +5,11 @@
 ## Checklist
 
 - [ ] `npm run typecheck` passes
-- [ ] `npm run lint` passes  
+- [ ] `npm run lint` passes
 - [ ] `npm run format:check` passes
 - [ ] `npm run build` passes
 - [ ] `npm run test` passes (set `TEST_DATABASE_URL` for integration tests)
+- [ ] `npm run docs:build` passes (if docs changed)
 - [ ] New code follows RBAC conventions (permissions defined, mapped, enforced, UI-gated)
-- [ ] New endpoints are documented in `lib/openapi.json`
-- [ ] Docs updated if public-facing behaviour changed
+- [ ] New server actions and route handlers validate input and follow existing auth/action patterns
+- [ ] Docs updated if user-visible behaviour changed
