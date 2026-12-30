@@ -220,7 +220,8 @@ proxy.ts             # Next.js 16 proxy (CSP nonce + security headers; policy in
   PGlite/Postgres migration-mode smoke jobs) and Playwright e2e (`e2e` job
   against a migrated/seeded `*test*` Postgres database) on every push and PR.
 - **Container boot = migrate → seed once → serve** (`scripts/docker-entrypoint.sh`;
-  the seed marker is `/app/.storage/.seeded`, `SKIP_SEED=true` skips it). The
+  the seed marker is `/app/.storage/.seeded` or `SEED_MARKER_PATH`, `SKIP_SEED=true`
+  skips it; a migration or seed failure aborts startup instead of serving). The
   PGlite path runs `migrate-pglite.mjs` instead of `prisma migrate deploy`.
 - **Release flow:** CI (`.github/workflows/ci.yml`) runs on pushes/PRs to
   `master`. Pushing a `v*` tag publishes the GHCR image

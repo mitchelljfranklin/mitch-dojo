@@ -13,6 +13,7 @@ fail() {
 # default expansion or `set -u` kills the script (restart loop).
 DATABASE_PROVIDER="${DATABASE_PROVIDER:-postgres}"
 SKIP_SEED="${SKIP_SEED:-false}"
+SEED_MARKER_PATH="${SEED_MARKER_PATH:-/app/.storage/.seeded}"
 
 echo "Entrypoint: starting (DATABASE_PROVIDER=${DATABASE_PROVIDER})..."
 
@@ -30,14 +31,15 @@ fi
 # --- seed (once, marker-file guarded) ---
 if [ "${SKIP_SEED}" = "true" ]; then
   echo "Entrypoint: seed skipped (SKIP_SEED=true)."
-elif [ -f /app/.storage/.seeded ]; then
+elif [ -f "${SEED_MARKER_PATH}" ]; then
   echo "Entrypoint: seed already applied."
 else
   echo "Entrypoint: seeding default settings and system roles..."
-  if npx prisma db seed && touch /app/.storage/.seeded; then
+  if npx prisma db seed; then
+    touch "${SEED_MARKER_PATH}" || fail "could not write the seed marker at ${SEED_MARKER_PATH}"
     echo "Entrypoint: seed complete."
   else
-    echo "Entrypoint: seed failed - continuing anyway (retry on next boot)."
+    fail "seed failed - settings and system roles are incomplete; fix the cause and restart the container"
   fi
 fi
 

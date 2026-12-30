@@ -63,7 +63,7 @@ This starts:
 - **app** - the Next.js standalone server (node:22.23.5-slim)
 - **db** — PostgreSQL 17 with a persistent volume
 
-The entrypoint applies `prisma migrate deploy` and seeds system roles + default settings once (idempotent, marker-file guarded), then serves.
+The entrypoint applies `prisma migrate deploy` and seeds system roles + default settings once (idempotent, marker-file guarded), then serves. If migration or seeding fails, the container exits instead of serving incomplete data; fix the cause and start it again (seeding retries because the marker is only written after a successful seed).
 
 ## 3. First run
 

@@ -27,7 +27,7 @@ Strictly **schema check → backup when pending → migrate → seed → serve**
 
 1. `scripts/migrate-pglite.mjs` checks the engine and applies the canonical migration SQL with a checksum ledger (Prisma's migrate CLI cannot drive PGlite directly).
 2. When an existing database has pending migrations to apply, it is first snapshotted into the `pglite_backups` volume (last 3 kept). First runs and up-to-date boots skip the snapshot, so backups are not rotated on every container start.
-3. Seeding runs once (idempotent, marker file).
+3. Seeding runs once (idempotent, marker file). If migration or seeding fails, the container exits instead of serving incomplete data; fix the cause and start it again.
 4. The app serves.
 
 Because the embedded DB is single-process, only the app ever touches the data directory — that's what makes updates safe.
