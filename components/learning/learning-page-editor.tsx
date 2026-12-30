@@ -51,6 +51,7 @@ type StudentOption = {
   firstName: string;
   lastName: string;
   email: string | null;
+  status: string;
   disciplines: string[];
 };
 

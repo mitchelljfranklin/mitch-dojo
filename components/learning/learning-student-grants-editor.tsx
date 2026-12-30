@@ -12,6 +12,7 @@ type StudentOption = {
   firstName: string;
   lastName: string;
   email: string | null;
+  status: string;
   disciplines: string[];
 };
 
@@ -25,6 +26,7 @@ export function LearningStudentGrantsEditor({
   onDirtyChange?: () => void;
 }) {
   const translate = useTranslations("AdminLearning");
+  const translateStudents = useTranslations("Students");
   const [selected, setSelected] = useState<Set<string>>(
     () => new Set(initialStudentIds),
   );
@@ -111,6 +113,11 @@ export function LearningStudentGrantsEditor({
                       {[student.email, student.disciplines.join(", ")]
                         .filter(Boolean)
                         .join(" · ")}
+                    </span>
+                  ) : null}
+                  {student.status !== "ACTIVE" && student.status !== "TRIAL" ? (
+                    <span className="text-warning-text text-xs">
+                      {translateStudents(`status.${student.status}`)}
                     </span>
                   ) : null}
                 </span>

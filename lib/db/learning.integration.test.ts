@@ -357,6 +357,7 @@ describe.skipIf(!hasTestDatabase)("learning content access", () => {
         firstName: "Grant",
         lastName: `Picker${suffix}`,
         email: null,
+        status: "ACTIVE",
         disciplines: [`Learning Karate ${suffix}`],
       });
 
@@ -365,6 +366,40 @@ describe.skipIf(!hasTestDatabase)("learning content access", () => {
     } finally {
       await prisma.student
         .delete({ where: { id: extra.id } })
+        .catch(() => undefined);
+    }
+  });
+
+  it("includes existing inactive and alumni grants in the picker only when requested", async () => {
+    const email = `grant-picker-inactive-${suffix}@example.test`;
+    const inactive = await prisma.student.create({
+      data: {
+        firstName: "Inactive",
+        lastName: `Grant${suffix}`,
+        email,
+        status: "ALUMNI",
+      },
+      select: { id: true },
+    });
+    try {
+      const defaultList = await listLearningGrantStudents();
+      expect(defaultList.some((row) => row.id === inactive.id)).toBe(false);
+
+      const included = await listLearningGrantStudents({
+        includeEmail: true,
+        includeStudentIds: [inactive.id],
+      });
+      expect(included.find((row) => row.id === inactive.id)).toEqual({
+        id: inactive.id,
+        firstName: "Inactive",
+        lastName: `Grant${suffix}`,
+        email,
+        status: "ALUMNI",
+        disciplines: [],
+      });
+    } finally {
+      await prisma.student
+        .delete({ where: { id: inactive.id } })
         .catch(() => undefined);
     }
   });

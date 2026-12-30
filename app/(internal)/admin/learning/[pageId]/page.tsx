@@ -81,7 +81,10 @@ export default async function AdminLearningEditorPage({ params }: PageProps) {
     listDisciplinesWithBelts(),
     listLearningParentOptions(),
     listUnusedLearningAssets(page.id),
-    listLearningGrantStudents({ includeEmail: canViewStudentEmails }),
+    listLearningGrantStudents({
+      includeEmail: canViewStudentEmails,
+      includeStudentIds: page.grantedStudentIds,
+    }),
     listLearningPageRevisions(page.id),
     hasLearningSchedulePage(page.id),
   ]);

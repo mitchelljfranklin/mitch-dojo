@@ -1,6 +1,7 @@
 import { cache } from "react";
 
 import { prisma } from "@/lib/prisma";
+import type { StudentStatus } from "../../prisma/generated/prisma/client";
 import { slugifyLearningTitle } from "@/lib/learning/slug";
 import {
   evaluateLearningHealth,
@@ -517,21 +518,33 @@ export type LearningGrantStudent = {
   firstName: string;
   lastName: string;
   email: string | null;
+  status: StudentStatus;
   disciplines: string[];
 };
 
 export async function listLearningGrantStudents(options?: {
   includeEmail?: boolean;
+  includeStudentIds?: readonly string[];
 }): Promise<LearningGrantStudent[]> {
   const includeEmail = options?.includeEmail ?? false;
+  const includeStudentIds = options?.includeStudentIds ?? [];
+  const activeStatuses: StudentStatus[] = ["ACTIVE", "TRIAL"];
   const students = await prisma.student.findMany({
-    where: { status: { in: ["ACTIVE", "TRIAL"] } },
+    where: {
+      OR: [
+        { status: { in: activeStatuses } },
+        ...(includeStudentIds.length > 0
+          ? [{ id: { in: [...includeStudentIds] } }]
+          : []),
+      ],
+    },
     orderBy: [{ lastName: "asc" }, { firstName: "asc" }],
     select: {
       id: true,
       firstName: true,
       lastName: true,
       email: true,
+      status: true,
       disciplines: {
         orderBy: { discipline: { name: "asc" } },
         select: { discipline: { select: { name: true } } },
@@ -543,6 +556,7 @@ export async function listLearningGrantStudents(options?: {
     firstName: student.firstName,
     lastName: student.lastName,
     email: includeEmail ? student.email : null,
+    status: student.status,
     disciplines: student.disciplines.map((link) => link.discipline.name),
   }));
 }

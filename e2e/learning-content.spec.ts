@@ -704,6 +704,70 @@ test.describe("learning content", () => {
     await page.waitForURL("**/admin/learning");
   });
 
+  test("grant picker shows and can remove inactive student grants", async ({
+    page,
+  }) => {
+    await page.goto("/login");
+    await page.getByLabel("Email").fill(E2E_ADMIN_EMAIL);
+    await page.getByLabel("Password").fill(E2E_ADMIN_PASSWORD);
+    await page.getByRole("button", { name: "Sign in" }).click();
+    await page.waitForURL("**/dashboard");
+
+    const email = `inactive-grant-${suffix}@example.test`;
+    const student = await prisma.student.create({
+      data: {
+        firstName: "Inactive",
+        lastName: `Grant${suffix}`,
+        email,
+        status: "INACTIVE",
+      },
+      select: { id: true },
+    });
+    const title = `Inactive Grant E2E ${suffix}`;
+    let pageId = "";
+    try {
+      await page.goto("/admin/learning");
+      await page.locator("#new-page-title").fill(title);
+      await page.getByRole("button", { name: "Add page" }).click();
+      await page.waitForURL(/\/admin\/learning\/[a-z0-9]+$/);
+      pageId = page.url().split("/").pop()!;
+      await prisma.learningPageStudentAccess.create({
+        data: { pageId, studentId: student.id },
+      });
+
+      await page.reload();
+      await page.locator("#grants-filter").fill(email);
+      const grants = page.locator("#grants");
+      const checkbox = grants.getByRole("checkbox", {
+        name: new RegExp(`Inactive Grant${suffix}`),
+      });
+      await expect(checkbox).toBeVisible();
+      await expect(checkbox).toBeChecked();
+      await expect(grants.getByText("Inactive", { exact: true })).toBeVisible();
+
+      await checkbox.click();
+      await expect(page.getByText("Unsaved changes")).toBeVisible();
+      await page.getByRole("button", { name: "Save page" }).first().click();
+      await expect(page.getByText("Page saved.").first()).toBeVisible();
+      await expect
+        .poll(async () => {
+          return prisma.learningPageStudentAccess.count({
+            where: { pageId, studentId: student.id },
+          });
+        })
+        .toBe(0);
+    } finally {
+      if (pageId) {
+        await prisma.learningPage
+          .deleteMany({ where: { id: pageId } })
+          .catch(() => undefined);
+      }
+      await prisma.student
+        .deleteMany({ where: { id: student.id } })
+        .catch(() => undefined);
+    }
+  });
+
   test("kind switches preserve unsaved body and video edits", async ({
     page,
   }) => {
