@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { cva, type VariantProps } from "class-variance-authority";
 import { PanelLeftIcon } from "lucide-react";
@@ -71,7 +72,21 @@ function SidebarProvider({
   onOpenChange?: (open: boolean) => void;
 }) {
   const isMobile = useIsMobile();
-  const [openMobile, setOpenMobile] = React.useState(false);
+  const pathname = usePathname();
+  // Reset the mobile sheet when the route changes (including returning to a
+  // previously opened route) without an effect-driven state update.
+  const [mobileSheet, setMobileSheet] = React.useState<{
+    pathname: string;
+    open: boolean;
+  }>(() => ({ pathname, open: false }));
+  if (mobileSheet.pathname !== pathname) {
+    setMobileSheet({ pathname, open: false });
+  }
+  const openMobile = mobileSheet.pathname === pathname && mobileSheet.open;
+  const setOpenMobile = React.useCallback(
+    (open: boolean) => setMobileSheet({ pathname, open }),
+    [pathname],
+  );
   const { rememberTrigger, restoreFocus } = useSheetTriggerFocus();
 
   // This is the internal state of the sidebar.
@@ -95,8 +110,8 @@ function SidebarProvider({
 
   // Helper to toggle the sidebar.
   const toggleSidebar = React.useCallback(() => {
-    return isMobile ? setOpenMobile((open) => !open) : setOpen((open) => !open);
-  }, [isMobile, setOpen, setOpenMobile]);
+    return isMobile ? setOpenMobile(!openMobile) : setOpen((open) => !open);
+  }, [isMobile, openMobile, setOpen, setOpenMobile]);
 
   // Adds a keyboard shortcut to toggle the sidebar.
   React.useEffect(() => {

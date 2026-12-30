@@ -122,4 +122,25 @@ test.describe("global create menu, command palette and shortcuts", () => {
     await page.waitForTimeout(400);
     await expect(page).toHaveURL(/\/dashboard$/);
   });
+
+  test("mobile sidebar closes after navigating", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await signIn(page, E2E_ADMIN_EMAIL, E2E_ADMIN_PASSWORD);
+
+    await page.getByRole("button", { name: "Toggle sidebar" }).click();
+    const mobileSidebar = page.locator(
+      '[data-sidebar="sidebar"][data-mobile="true"]',
+    );
+    await expect(mobileSidebar).toBeVisible();
+
+    await mobileSidebar
+      .getByRole("link", { name: "Students", exact: true })
+      .click();
+    await page.waitForURL("**/students");
+    await expect(mobileSidebar).toBeHidden();
+
+    await page.goBack();
+    await expect(page).toHaveURL(/\/dashboard$/);
+    await expect(mobileSidebar).toBeHidden();
+  });
 });
