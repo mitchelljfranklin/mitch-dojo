@@ -26,7 +26,7 @@ If your proxy/CDN uses a single non-standard header (e.g. `CF-Connecting-IP`), s
 
 ### `APP_URL`
 
-Set the public base URL (`https://dojo.example.com`) — emails, portal links, and public pages are built from it.
+Set the public base URL (`https://dojo.example.com`) — emails, portal links, and public pages are built from it. Trailing slashes and surrounding whitespace are stripped automatically, including when the app is mounted under a base path.
 
 ## Keep the app port private
 

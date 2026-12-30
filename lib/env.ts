@@ -4,7 +4,11 @@ const databaseProviderSchema = z
   .enum(["postgres", "pglite"])
   .default("postgres");
 
-const environmentSchema = z
+export function normalizeAppUrl(appUrl: string): string {
+  return appUrl.trim().replace(/\/+$/, "");
+}
+
+export const environmentSchema = z
   .object({
     NODE_ENV: z
       .enum(["development", "test", "production"])
@@ -18,7 +22,11 @@ const environmentSchema = z
     APP_ENCRYPTION_KEY: z
       .string()
       .min(32, "APP_ENCRYPTION_KEY must be at least 32 characters"),
-    APP_URL: z.string().min(1).default("http://localhost:3000"),
+    APP_URL: z
+      .string()
+      .transform(normalizeAppUrl)
+      .refine((value) => value.length > 0, "APP_URL must not be blank")
+      .default("http://localhost:3000"),
     CRON_SECRET: z.string().min(1).optional(),
     DATA_STORAGE_PATH: z.string().min(1).default("./.storage/files"),
     TRUSTED_PROXY_COUNT: z.coerce.number().int().min(0).default(0),
