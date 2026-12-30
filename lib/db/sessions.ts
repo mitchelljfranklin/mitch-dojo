@@ -108,16 +108,16 @@ export async function ensureUpcomingSessions(
   return result.count;
 }
 
-// Finds or creates a ClassSession for a course on a given LOCAL calendar
-// date — used for historical backfill and imports, where no generated
-// session may exist for the date. Slot: the course's weekday training time
-// (earliest start when several), else a default 18:00–19:00 slot.
+// Finds or creates a ClassSession for a course on a given UTC-midnight
+// calendar date — used for historical backfill and imports, where no
+// generated session may exist for the date. Slot: the course's weekday
+// training time (earliest start when several), else a default 18:00–19:00.
 export async function ensureHistoricalSession(
   courseId: string,
   date: Date,
 ): Promise<string> {
   const day = new Date(
-    Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()),
+    Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()),
   );
   const existing = await prisma.classSession.findFirst({
     where: { courseId, date: day },
@@ -132,11 +132,7 @@ export async function ensureHistoricalSession(
   });
   if (!course) throw new Error("Course not found.");
 
-  const weekday = new Date(
-    date.getFullYear(),
-    date.getMonth(),
-    date.getDate(),
-  ).getDay();
+  const weekday = day.getUTCDay();
   const weekdaySlots = course.trainingTimes
     .filter((slot) => slot.weekday === weekday)
     .sort((a, b) => a.startTime.localeCompare(b.startTime));

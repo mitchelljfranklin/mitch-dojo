@@ -141,7 +141,7 @@ afterAll(async () => {
 
 describe.skipIf(!hasTestDatabase)("ensureHistoricalSession", () => {
   it("creates a session once and reuses it for the same date", async () => {
-    const date = new Date(2026, 5, 3); // local Wednesday
+    const date = new Date("2026-06-03T00:00:00.000Z"); // Wednesday
     const first = await ensureHistoricalSession(courseId!, date);
     const second = await ensureHistoricalSession(courseId!, date);
     expect(first).toBe(second);
@@ -155,11 +155,11 @@ describe.skipIf(!hasTestDatabase)("ensureHistoricalSession", () => {
   it("separates sessions per date", async () => {
     const monday = await ensureHistoricalSession(
       courseId!,
-      new Date(2026, 5, 8),
+      new Date("2026-06-08T00:00:00.000Z"),
     );
     const tuesday = await ensureHistoricalSession(
       courseId!,
-      new Date(2026, 5, 9),
+      new Date("2026-06-09T00:00:00.000Z"),
     );
     expect(monday).not.toBe(tuesday);
   });
@@ -168,7 +168,7 @@ describe.skipIf(!hasTestDatabase)("ensureHistoricalSession", () => {
     // 2026-06-03 is a Wednesday — the course's 17:30 slot.
     const sessionId = await ensureHistoricalSession(
       courseId!,
-      new Date(2026, 5, 3),
+      new Date("2026-06-03T00:00:00.000Z"),
     );
     const session = await prisma.classSession.findUnique({
       where: { id: sessionId },
@@ -181,7 +181,7 @@ describe.skipIf(!hasTestDatabase)("ensureHistoricalSession", () => {
     // 2026-06-04 is a Thursday — no training time configured.
     const sessionId = await ensureHistoricalSession(
       courseId!,
-      new Date(2026, 5, 4),
+      new Date("2026-06-04T00:00:00.000Z"),
     );
     const session = await prisma.classSession.findUnique({
       where: { id: sessionId },
@@ -189,11 +189,30 @@ describe.skipIf(!hasTestDatabase)("ensureHistoricalSession", () => {
     expect(session?.startTime).toBe("18:00");
     expect(session?.endTime).toBe("19:00");
   });
+
+  it("keeps UTC calendar dates stable in a negative-offset timezone", async () => {
+    const original = process.env.TZ;
+    process.env.TZ = "America/New_York";
+    try {
+      const sessionId = await ensureHistoricalSession(
+        courseId!,
+        new Date("2026-06-17T00:00:00.000Z"), // Wednesday
+      );
+      const session = await prisma.classSession.findUniqueOrThrow({
+        where: { id: sessionId },
+      });
+      expect(session.date.toISOString()).toBe("2026-06-17T00:00:00.000Z");
+      expect(session.startTime).toBe("17:30");
+    } finally {
+      if (original === undefined) delete process.env.TZ;
+      else process.env.TZ = original;
+    }
+  });
 });
 
 describe.skipIf(!hasTestDatabase)("recordBackfillAttendance", () => {
   it("creates attendance and refuses to overwrite an existing mark", async () => {
-    const date = new Date(2026, 5, 10);
+    const date = new Date("2026-06-10T00:00:00.000Z");
     const first = await recordBackfillAttendance({
       studentId: studentId!,
       courseId: courseId!,

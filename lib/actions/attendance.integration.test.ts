@@ -15,7 +15,8 @@ vi.mock("@/lib/auth", () => ({
   getCurrentUser: async () => ({ id: mocks.userId }),
 }));
 
-const { saveAttendanceAction } = await import("@/lib/actions/attendance");
+const { addPastAttendanceAction, saveAttendanceAction } =
+  await import("@/lib/actions/attendance");
 
 const hasTestDatabase = Boolean(process.env.TEST_DATABASE_URL);
 const suffix = Date.now().toString(36);
@@ -137,5 +138,77 @@ describe.skipIf(!hasTestDatabase)("saveAttendanceAction", () => {
       select: { notes: true },
     });
     expect(session.notes).toBeNull();
+  });
+});
+
+describe.skipIf(!hasTestDatabase)("addPastAttendanceAction", () => {
+  async function backfillOnTz(dateIso: string, timezone: string) {
+    const original = process.env.TZ;
+    process.env.TZ = timezone;
+    try {
+      const form = new FormData();
+      form.set("courseId", courseId);
+      form.set("studentId", studentId);
+      form.set("date", dateIso);
+      form.set("status", "PRESENT");
+      const result = await addPastAttendanceAction(undefined, form);
+      expect(result).toMatchObject({ ok: true });
+
+      const session = await prisma.classSession.findFirst({
+        where: {
+          courseId,
+          date: new Date(`${dateIso}T00:00:00.000Z`),
+        },
+        include: { attendance: true },
+      });
+      expect(session).not.toBeNull();
+      expect(
+        session?.attendance.some(
+          (row) => row.studentId === studentId && row.status === "PRESENT",
+        ),
+      ).toBe(true);
+    } finally {
+      if (original === undefined) delete process.env.TZ;
+      else process.env.TZ = original;
+    }
+  }
+
+  it("backfills attendance on the requested calendar date in a negative-offset timezone", async () => {
+    await backfillOnTz("2026-12-19", "America/New_York");
+  });
+
+  it("backfills attendance on the requested calendar date in a positive-offset timezone", async () => {
+    await backfillOnTz("2026-12-18", "Asia/Tokyo");
+  });
+
+  it("rejects a future calendar date in a positive-offset timezone", async () => {
+    const original = process.env.TZ;
+    process.env.TZ = "Asia/Tokyo";
+    try {
+      const tomorrow = new Date(Date.now() + 2 * 86_400_000)
+        .toISOString()
+        .slice(0, 10);
+      const form = new FormData();
+      form.set("courseId", courseId);
+      form.set("studentId", studentId);
+      form.set("date", tomorrow);
+      form.set("status", "PRESENT");
+
+      const result = await addPastAttendanceAction(undefined, form);
+      expect(result).toMatchObject({
+        error: "Pick a date from today or earlier.",
+      });
+      expect(
+        await prisma.attendance.count({
+          where: {
+            studentId,
+            session: { date: new Date(`${tomorrow}T00:00:00.000Z`) },
+          },
+        }),
+      ).toBe(0);
+    } finally {
+      if (original === undefined) delete process.env.TZ;
+      else process.env.TZ = original;
+    }
   });
 });

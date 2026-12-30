@@ -129,10 +129,8 @@ export async function addPastAttendanceAction(
   }
 
   // Historical entries only — future sessions are generated, not backfilled.
-  const date = new Date(`${parsed.data.date}T00:00:00`);
-  const endOfToday = new Date();
-  endOfToday.setHours(23, 59, 59, 999);
-  if (date > endOfToday) {
+  const date = calendarDateUtcStart(parsed.data.date);
+  if (date > todayCalendarDateUtc()) {
     return { error: translate("future") };
   }
 
