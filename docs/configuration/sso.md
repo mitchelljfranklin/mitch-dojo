@@ -40,7 +40,7 @@ A provider only appears on the login page when it is enabled **and** fully confi
 - Email-based linking, invite acceptance and provisioning require a verified-email signal from the IdP: `email_verified: true` for Google or custom OIDC, or `xms_edov: true` for Entra ID (mapped to the same check because Entra does not emit `email_verified`). An omitted claim is treated as unverified. Already-linked identities still sign in without re-checking the email claim.
 - Provisioned users have **no local password** — they can't use the email/password path or self-reset.
 - The Users manager shows an **SSO** or **Local** badge per user; password reset is only offered for local accounts.
-- Provisioning uses an atomic upsert, so two concurrent first sign-ins can't create duplicate accounts.
+- Email matching is case-insensitive and concurrent first sign-ins are race-safe: provisioning serializes through a transaction so two attempts cannot create duplicate accounts or orphan identities.
 - If a configured default role was deleted, provisioning **falls back to Viewer**; if no default role is selected, or no valid fallback role exists, sign-in is denied.
 - Sign-ins are audit-logged (`LOGIN`) like every other authentication.
 

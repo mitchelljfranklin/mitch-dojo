@@ -1,3 +1,5 @@
+import { Prisma, type User } from "../../prisma/generated/prisma/client";
+
 import { prisma } from "@/lib/prisma";
 import { getSsoSettings } from "@/lib/settings";
 
@@ -28,18 +30,53 @@ export async function findSsoUserByIdentity(
   });
 }
 
-async function linkIdentity(
+function isUniqueConstraintError(error: unknown): boolean {
+  return (
+    error instanceof Prisma.PrismaClientKnownRequestError &&
+    error.code === "P2002"
+  );
+}
+
+export async function linkIdentity(
   userId: string,
   provider: SsoProviderKey,
   providerId: string,
-) {
-  await prisma.ssoIdentity.create({
-    data: { userId, provider, providerId },
-  });
+): Promise<boolean> {
+  try {
+    await prisma.ssoIdentity.create({
+      data: { userId, provider, providerId },
+    });
+    return true;
+  } catch (error: unknown) {
+    if (!isUniqueConstraintError(error)) throw error;
+    const existing = await prisma.ssoIdentity.findUnique({
+      where: { provider_providerId: { provider, providerId } },
+      select: { userId: true },
+    });
+    return existing?.userId === userId;
+  }
 }
 
 function fallbackName(email: string): string {
   return email.split("@")[0] ?? email;
+}
+
+async function findUserByNormalizedEmail(
+  normalizedEmail: string,
+): Promise<User | null> {
+  const exact = await prisma.user.findUnique({
+    where: { email: normalizedEmail },
+  });
+  if (exact) return exact;
+
+  const rows = await prisma.$queryRaw<User[]>`
+    SELECT "id", "email", "name", "passwordHash", "roleId", "disabled",
+           "sessionVersion", "createdAt", "updatedAt"
+    FROM "users"
+    WHERE lower("email") = lower(${normalizedEmail})
+    LIMIT 1
+  `;
+  return rows[0] ?? null;
 }
 
 async function resolveProvisionRoleId(
@@ -81,8 +118,10 @@ export type SsoSignIn = {
  * denied: unknown provider key, disabled user, missing email, an email the
  * IdP reports as unverified, or no valid role available for provisioning.
  *
- * Linking order: existing identity → email match → provision. The upsert
- * makes concurrent first sign-ins race-safe (both link to one account).
+ * Linking order: existing identity → email match → provision. Emails are
+ * normalized to lowercase, legacy mixed-case rows are matched with an exact
+ * lower(email) comparison, and concurrent first sign-ins either share the
+ * winning identity or recover by linking to the concurrently created user.
  */
 export async function resolveSsoUser({
   provider,
@@ -100,7 +139,8 @@ export async function resolveSsoUser({
     return existing.user.disabled ? null : existing.user;
   }
 
-  if (!email) {
+  const normalizedEmail = email?.trim().toLowerCase() ?? "";
+  if (!normalizedEmail) {
     return null;
   }
 
@@ -111,12 +151,14 @@ export async function resolveSsoUser({
     return null;
   }
 
-  const byEmail = await prisma.user.findUnique({ where: { email } });
+  const byEmail = await findUserByNormalizedEmail(normalizedEmail);
   if (byEmail) {
     if (byEmail.disabled) {
       return null;
     }
-    await linkIdentity(byEmail.id, provider, providerId);
+    if (!(await linkIdentity(byEmail.id, provider, providerId))) {
+      return null;
+    }
     return byEmail;
   }
 
@@ -126,19 +168,37 @@ export async function resolveSsoUser({
     return null;
   }
 
-  const user = await prisma.user.upsert({
-    where: { email },
-    update: {},
-    create: {
-      email,
-      name: name || fallbackName(email),
-      // Empty hash = passwordless: the credentials path can never match.
-      passwordHash: "",
-      roleId,
-    },
-  });
-  await linkIdentity(user.id, provider, providerId);
-  return user;
+  try {
+    return await prisma.$transaction(async (tx) => {
+      const user = await tx.user.create({
+        data: {
+          email: normalizedEmail,
+          name: name || fallbackName(normalizedEmail),
+          // Empty hash = passwordless: the credentials path can never match.
+          passwordHash: "",
+          roleId,
+        },
+      });
+      await tx.ssoIdentity.create({
+        data: { userId: user.id, provider, providerId },
+      });
+      return user;
+    });
+  } catch (error: unknown) {
+    if (!isUniqueConstraintError(error)) throw error;
+    const racedIdentity = await findSsoUserByIdentity(provider, providerId);
+    if (racedIdentity) {
+      return racedIdentity.user.disabled ? null : racedIdentity.user;
+    }
+    const racedUser = await findUserByNormalizedEmail(normalizedEmail);
+    if (!racedUser || racedUser.disabled) {
+      return null;
+    }
+    if (!(await linkIdentity(racedUser.id, provider, providerId))) {
+      return null;
+    }
+    return racedUser;
+  }
 }
 
 export async function hasLocalPassword(passwordHash: string): Promise<boolean> {
