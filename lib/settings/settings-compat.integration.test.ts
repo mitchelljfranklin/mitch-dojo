@@ -6,11 +6,13 @@ import {
   getCommunicationsSettings,
   getEmailSettings,
   getEmailTemplateSettings,
+  getMembershipsSettings,
   getOrganizationSettings,
   getSsoSettings,
   getStorageSettings,
   getStorageSettingsView,
   updateEmailSettings,
+  updateMembershipsSettings,
   updateSsoSettings,
   updateStorageSettings,
 } from "@/lib/settings";
@@ -22,6 +24,7 @@ const CATEGORIES = [
   "email.template",
   "appearance",
   "storage",
+  "memberships",
   "communications",
   "sso",
 ] as const;
@@ -113,6 +116,15 @@ describe.skipIf(!hasTestDatabase)("legacy settings read compatibility", () => {
     const sso = await getSsoSettings();
     expect(sso.oidcName).toHaveLength(120);
     expect(sso.allowedDomain).toBe("");
+  });
+
+  it("falls back malformed legacy membership currency and repairs it on save", async () => {
+    await upsertSetting("memberships", "currency", "123");
+
+    expect((await getMembershipsSettings()).currency).toBe("USD");
+
+    await updateMembershipsSettings({ currency: "EUR" });
+    expect((await getMembershipsSettings()).currency).toBe("EUR");
   });
 
   it("allows repairing legacy email and SSO rows through partial updates", async () => {

@@ -34,6 +34,7 @@ import {
   sanitizeCommunicationsSettingsRecord,
   sanitizeEmailSettingsRecord,
   sanitizeEmailTemplateRecord,
+  sanitizeMembershipsSettingsRecord,
   sanitizeOrganizationSettingsRecord,
   sanitizeSsoSettingsRecord,
   sanitizeStorageSettingsRecord,
@@ -437,14 +438,18 @@ export async function updateCronSettings(input: CronSettings): Promise<void> {
 // toggle each run so disabling it takes effect without a restart.
 export async function getMembershipsSettings(): Promise<MembershipsSettings> {
   const record = await readCategoryRecord("memberships");
-  return membershipsSettingsSchema.parse(record);
+  return membershipsSettingsSchema.parse(
+    sanitizeMembershipsSettingsRecord(record),
+  );
 }
 
 export async function updateMembershipsSettings(
   input: Partial<MembershipsSettings>,
 ): Promise<void> {
   const record = await readCategoryRecord("memberships");
-  const merged = membershipsSettingsSchema.parse(record);
+  const merged = membershipsSettingsSchema.parse(
+    sanitizeMembershipsSettingsRecord(record),
+  );
   await persistCategory(
     "memberships",
     { ...merged, ...input } as unknown as Record<string, unknown>,

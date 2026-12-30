@@ -5,6 +5,7 @@ import { isValidHexColor } from "@/lib/theme-colors";
 
 import { LOCALES, defaultLocale as fallbackLocale } from "../i18n/config";
 import { isValidCountryCode } from "../countries";
+import { CURRENCY_CODE_PATTERN, DEFAULT_CURRENCY_CODE } from "./currency";
 import { isSupportedUploadExtension } from "./file-settings";
 
 export const organizationSettingsSchema = z.object({
@@ -245,8 +246,9 @@ export type CronSettings = z.infer<typeof cronSettingsSchema>;
 export const membershipsSettingsSchema = z.object({
   currency: z
     .string()
-    .length(3, "Use a 3-letter ISO currency code")
-    .default("USD")
+    .trim()
+    .regex(CURRENCY_CODE_PATTERN, "Use a 3-letter ISO currency code")
+    .default(DEFAULT_CURRENCY_CODE)
     .transform((value) => value.toUpperCase()),
   invoiceDueDays: z.coerce.number().int().min(0).max(90).default(14),
   suspendAfterOverdueDays: z.coerce.number().int().min(0).max(365).default(30),

@@ -1,4 +1,7 @@
 import { localCalendarDateUtcStart } from "@/lib/calendar-date";
+import { normalizeCurrencyCode } from "@/lib/settings/currency";
+
+export { normalizeCurrencyCode } from "@/lib/settings/currency";
 
 export type MembershipPreviewInput = {
   currency: string;
@@ -22,11 +25,6 @@ export type SampleInvoicePreview = {
 export const SAMPLE_PLAN_PRICE_CENTS = 18000;
 export const MAX_INVOICE_DUE_DAYS = 90;
 const DAY_MS = 24 * 60 * 60 * 1000;
-
-export function normalizeCurrencyCode(value: string): string {
-  const code = value.trim().toUpperCase();
-  return /^[A-Z]{3}$/.test(code) ? code : "USD";
-}
 
 export function clampInvoiceDueDays(value: number): number {
   if (!Number.isFinite(value)) return 0;

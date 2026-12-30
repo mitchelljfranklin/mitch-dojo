@@ -1,3 +1,5 @@
+import { DEFAULT_CURRENCY_CODE, normalizeCurrencyCode } from "./currency";
+
 // Settings rows written before input caps were introduced may contain longer
 // values than the write schemas now allow. Reads clamp those legacy values so
 // an upgrade never crashes every page that loads settings; the write schemas
@@ -88,6 +90,20 @@ export function sanitizeStorageSettingsRecord(
     s3AccessKeyId: { max: 255 },
     azureContainerName: { max: 255 },
   });
+}
+
+export function sanitizeMembershipsSettingsRecord(
+  record: Record<string, unknown>,
+): Record<string, unknown> {
+  const sanitized = { ...record };
+  if (sanitized.currency !== undefined) {
+    const raw = sanitized.currency;
+    sanitized.currency =
+      typeof raw === "string"
+        ? normalizeCurrencyCode(raw)
+        : DEFAULT_CURRENCY_CODE;
+  }
+  return sanitized;
 }
 
 export function sanitizeCommunicationsSettingsRecord(

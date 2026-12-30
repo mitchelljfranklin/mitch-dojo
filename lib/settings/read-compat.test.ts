@@ -5,6 +5,7 @@ import {
   sanitizeCommunicationsSettingsRecord,
   sanitizeEmailSettingsRecord,
   sanitizeEmailTemplateRecord,
+  sanitizeMembershipsSettingsRecord,
   sanitizeOrganizationSettingsRecord,
   sanitizeSsoSettingsRecord,
   sanitizeStorageSettingsRecord,
@@ -53,6 +54,24 @@ describe("settings read compatibility", () => {
     ).toEqual({
       s3Bucket: "b".repeat(255),
       azureContainerName: "c".repeat(255),
+    });
+  });
+
+  it("normalizes or falls back legacy membership currencies", () => {
+    expect(
+      sanitizeMembershipsSettingsRecord({
+        currency: " eur ",
+        invoiceDueDays: 7,
+      }),
+    ).toEqual({ currency: "EUR", invoiceDueDays: 7 });
+    expect(sanitizeMembershipsSettingsRecord({ currency: "123" })).toEqual({
+      currency: "USD",
+    });
+    expect(sanitizeMembershipsSettingsRecord({ currency: 42 })).toEqual({
+      currency: "USD",
+    });
+    expect(sanitizeMembershipsSettingsRecord({ invoiceDueDays: 7 })).toEqual({
+      invoiceDueDays: 7,
     });
   });
 

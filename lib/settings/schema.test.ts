@@ -55,6 +55,21 @@ describe("membershipsSettingsSchema", () => {
     const settings = membershipsSettingsSchema.parse({});
     expect(settings.blockCheckinOnOutstandingAgreements).toBe(false);
   });
+
+  it("normalizes valid currencies and rejects malformed codes", () => {
+    expect(
+      membershipsSettingsSchema.parse({ currency: " eur " }).currency,
+    ).toBe("EUR");
+    expect(membershipsSettingsSchema.parse({ currency: "jpy" }).currency).toBe(
+      "JPY",
+    );
+    for (const currency of ["US1", "U$D", "123", "US", "USDT", "   "]) {
+      expect(
+        membershipsSettingsSchema.safeParse({ currency }).success,
+        currency,
+      ).toBe(false);
+    }
+  });
 });
 
 describe("appearanceSettingsSchema", () => {

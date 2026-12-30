@@ -117,6 +117,7 @@ describe("normalizeCurrencyCode and formatMoney", () => {
   it("normalizes valid codes and formats money", () => {
     expect(normalizeCurrencyCode(" gbp ")).toBe("GBP");
     expect(normalizeCurrencyCode("")).toBe("USD");
+    expect(normalizeCurrencyCode("123")).toBe("USD");
     expect(formatMoney(19800, "USD", "en-US")).toContain("198.00");
   });
 });

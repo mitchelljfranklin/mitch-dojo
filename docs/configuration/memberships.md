@@ -6,7 +6,7 @@ Billing rules for invoices and overdue handling. Plan/enrollment management live
 
 | Setting | Default | Range | Notes |
 |---|---|---|---|
-| **Currency** | USD | ISO 4217 (3 letters) | Display formatting only; money is stored as integer cents |
+| **Currency** | USD | ISO 4217 (3 letters) | Display formatting only; money is stored as integer cents. Values are trimmed and uppercased; malformed codes are rejected on save and legacy bad rows read as USD |
 | **Invoice due days** | 14 | 0–90 | Days after generation until an invoice is due |
 | **Auto-generate invoices** | on | — | Scheduler creates invoices for active enrollments each billing cycle |
 | **Suspend check-in after overdue** | 30 days | 0–365 | Days overdue before QR check-in is refused; **0 disables suspension** |
