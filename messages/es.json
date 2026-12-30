@@ -4273,7 +4273,8 @@
         "passwordTooShort": "La contraseña debe tener al menos 12 caracteres.",
         "ssoNoPassword": "Las cuentas SSO no tienen contraseña local que restablecer.",
         "updateFailed": "No se pudo actualizar el usuario. Inténtalo de nuevo.",
-        "passwordReset": "Contraseña restablecida."
+        "passwordReset": "Contraseña restablecida.",
+        "permissionDenied": "No puedes conceder ni gestionar permisos que no tienes."
       },
       "table": {
         "staff": "Miembro del personal",
@@ -4298,7 +4299,7 @@
         "rolesBody": "Cada usuario del personal hereda los permisos de su rol asignado. Cambie la función de un usuario aquí o revise y edite los permisos de función en Roles.",
         "manageRoles": "Administrar roles",
         "safetyTitle": "Reglas de seguridad",
-        "safetyBody": "Al eliminar un usuario, se conserva el historial de auditoría como \"Usuario eliminado\". No puede deshabilitar ni eliminar su propia cuenta, y el último usuario con acceso a la configuración no se puede deshabilitar, eliminar ni mover a una función sin ella."
+        "safetyBody": "Al eliminar un usuario, se conserva el historial de auditoría como \"Usuario eliminado\". No puede deshabilitar ni eliminar su propia cuenta, y el último usuario con acceso a la configuración no se puede deshabilitar, eliminar ni mover a una función sin ella. Solo puedes gestionar cuentas cuyos permisos estén dentro de tu propio conjunto de permisos."
       }
     },
     "roles": {
@@ -4323,7 +4324,7 @@
         "noDescription": "Sin descripción",
         "deleteBlocked": "En uso: reasigne usuarios antes de eliminarlos",
         "seededTitle": "Roles del sistema precargados",
-        "seededBody": "Admin, Trainer y Viewer se crean al primer inicio. Admin siempre conserva todos los permisos y no se puede editar; Trainer y Viewer parten de los valores predeterminados y se les pueden añadir permisos extra, pero los permisos predeterminados eliminados se restauran automáticamente al iniciar (la personalización es solo aditiva). Duplica cualquier rol para crear una copia personalizada."
+        "seededBody": "Admin, Trainer y Viewer se crean al primer inicio. Admin siempre conserva todos los permisos y no se puede editar; Trainer y Viewer parten de los valores predeterminados y se les pueden añadir permisos extra, pero los permisos predeterminados eliminados se restauran automáticamente al iniciar (la personalización es solo aditiva). Duplica cualquier rol que puedas gestionar para crear una copia personalizada."
       },
       "editor": {
         "createTitle": "Crear rol",
@@ -4352,7 +4353,8 @@
         "updateFailed": "No se pudo actualizar el rol.",
         "duplicateFailed": "No se pudo duplicar el rol: {reason}",
         "deleteFailed": "No se pudo eliminar el rol: {reason}",
-        "unknownError": "Error de base de datos desconocido."
+        "unknownError": "Error de base de datos desconocido.",
+        "permissionDenied": "No puedes conceder ni gestionar permisos que no tienes."
       },
       "systemRoles": {
         "Admin": "Administrador",

@@ -4273,7 +4273,8 @@
         "passwordTooShort": "Le mot de passe doit contenir au moins 12 caractères.",
         "ssoNoPassword": "Les comptes SSO n'ont pas de mot de passe local à réinitialiser.",
         "updateFailed": "Impossible de mettre à jour l'utilisateur. Veuillez réessayer.",
-        "passwordReset": "Mot de passe réinitialisé."
+        "passwordReset": "Mot de passe réinitialisé.",
+        "permissionDenied": "Vous ne pouvez pas accorder ni gérer des autorisations que vous ne possédez pas."
       },
       "table": {
         "staff": "Membre du personnel",
@@ -4298,7 +4299,7 @@
         "rolesBody": "Chaque utilisateur du personnel hérite des autorisations du rôle qui lui est attribué. Modifiez le rôle d'un utilisateur ici, ou examinez et modifiez les autorisations de rôle dans Rôles.",
         "manageRoles": "Gérer les rôles",
         "safetyTitle": "Règles de sécurité",
-        "safetyBody": "La suppression d'un utilisateur conserve l'historique d'audit en tant qu'« Utilisateur supprimé ». Vous ne pouvez pas désactiver ou supprimer votre propre compte, et le dernier utilisateur ayant accès aux paramètres ne peut pas être désactivé, supprimé ou déplacé vers un rôle sans cela."
+        "safetyBody": "La suppression d'un utilisateur conserve l'historique d'audit en tant qu'« Utilisateur supprimé ». Vous ne pouvez pas désactiver ou supprimer votre propre compte, et le dernier utilisateur ayant accès aux paramètres ne peut pas être désactivé, supprimé ou déplacé vers un rôle sans cela. Vous ne pouvez gérer que les comptes dont les autorisations font partie de votre propre ensemble d'autorisations."
       }
     },
     "roles": {
@@ -4323,7 +4324,7 @@
         "noDescription": "Pas de description",
         "deleteBlocked": "En cours d'utilisation : réaffectez les utilisateurs avant de les supprimer",
         "seededTitle": "Rôles système préchargés",
-        "seededBody": "Admin, Trainer et Viewer sont créés au premier lancement. Admin conserve toujours toutes les permissions et ne peut pas être modifié ; Trainer et Viewer partent des valeurs par défaut et peuvent recevoir des permissions supplémentaires, mais les permissions par défaut retirées sont rétablies automatiquement au démarrage (la personnalisation est uniquement additive). Dupliquez un rôle pour créer une copie personnalisée."
+        "seededBody": "Admin, Trainer et Viewer sont créés au premier lancement. Admin conserve toujours toutes les permissions et ne peut pas être modifié ; Trainer et Viewer partent des valeurs par défaut et peuvent recevoir des permissions supplémentaires, mais les permissions par défaut retirées sont rétablies automatiquement au démarrage (la personnalisation est uniquement additive). Dupliquez un rôle que vous pouvez gérer pour créer une copie personnalisée."
       },
       "editor": {
         "createTitle": "Créer un rôle",
@@ -4352,7 +4353,8 @@
         "updateFailed": "Impossible de mettre à jour le rôle.",
         "duplicateFailed": "Impossible de dupliquer le rôle : {reason}",
         "deleteFailed": "Impossible de supprimer le rôle : {reason}",
-        "unknownError": "Erreur de base de données inconnue."
+        "unknownError": "Erreur de base de données inconnue.",
+        "permissionDenied": "Vous ne pouvez pas accorder ni gérer des autorisations que vous ne possédez pas."
       },
       "systemRoles": {
         "Admin": "Administrateur",

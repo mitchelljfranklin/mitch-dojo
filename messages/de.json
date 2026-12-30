@@ -4273,7 +4273,8 @@
         "passwordTooShort": "Das Passwort muss mindestens 12 Zeichen lang sein.",
         "ssoNoPassword": "SSO-Konten haben kein lokales Passwort zum Zurücksetzen.",
         "updateFailed": "Der Benutzer konnte nicht aktualisiert werden. Bitte erneut versuchen.",
-        "passwordReset": "Passwort zurückgesetzt."
+        "passwordReset": "Passwort zurückgesetzt.",
+        "permissionDenied": "Sie können keine Berechtigungen vergeben oder verwalten, die Sie selbst nicht besitzen."
       },
       "table": {
         "staff": "Mitarbeiter",
@@ -4298,7 +4299,7 @@
         "rolesBody": "Jeder Mitarbeiterbenutzer erbt Berechtigungen von seiner zugewiesenen Rolle. Ändern Sie hier die Rolle eines Benutzers oder überprüfen und bearbeiten Sie die Rollenberechtigungen in Rollen.",
         "manageRoles": "Rollen verwalten",
         "safetyTitle": "Sicherheitsregeln",
-        "safetyBody": "Durch das Löschen eines Benutzers bleibt der Überwachungsverlauf als „Gelöschter Benutzer“ erhalten. Sie können Ihr eigenes Konto nicht deaktivieren oder löschen, und der letzte Benutzer mit Einstellungszugriff kann nicht deaktiviert, gelöscht oder in eine Rolle ohne Zugriff verschoben werden."
+        "safetyBody": "Durch das Löschen eines Benutzers bleibt der Überwachungsverlauf als „Gelöschter Benutzer“ erhalten. Sie können Ihr eigenes Konto nicht deaktivieren oder löschen, und der letzte Benutzer mit Einstellungszugriff kann nicht deaktiviert, gelöscht oder in eine Rolle ohne Zugriff verschoben werden. Sie können nur Konten verwalten, deren Berechtigungen innerhalb Ihres eigenen Berechtigungssatzes liegen."
       }
     },
     "roles": {
@@ -4323,7 +4324,7 @@
         "noDescription": "Keine Beschreibung",
         "deleteBlocked": "Wird verwendet – weisen Sie Benutzer vor dem Löschen neu zu",
         "seededTitle": "Vorinstallierte Systemrollen",
-        "seededBody": "Admin, Trainer und Viewer werden beim ersten Start angelegt. Admin behält immer alle Berechtigungen und kann nicht bearbeitet werden; Trainer und Viewer starten mit den Standardwerten und können zusätzliche Berechtigungen erhalten, aber entfernte Standardberechtigungen werden beim Start automatisch wiederhergestellt (Anpassungen sind nur additiv). Duplizieren Sie eine Rolle, um eine eigene Kopie zu erstellen."
+        "seededBody": "Admin, Trainer und Viewer werden beim ersten Start angelegt. Admin behält immer alle Berechtigungen und kann nicht bearbeitet werden; Trainer und Viewer starten mit den Standardwerten und können zusätzliche Berechtigungen erhalten, aber entfernte Standardberechtigungen werden beim Start automatisch wiederhergestellt (Anpassungen sind nur additiv). Duplizieren Sie eine Rolle, die Sie verwalten können, um eine eigene Kopie zu erstellen."
       },
       "editor": {
         "createTitle": "Rolle erstellen",
@@ -4352,7 +4353,8 @@
         "updateFailed": "Die Rolle konnte nicht aktualisiert werden.",
         "duplicateFailed": "Die Rolle konnte nicht dupliziert werden: {reason}",
         "deleteFailed": "Die Rolle konnte nicht gelöscht werden: {reason}",
-        "unknownError": "Unbekannter Datenbankfehler."
+        "unknownError": "Unbekannter Datenbankfehler.",
+        "permissionDenied": "Sie können keine Berechtigungen vergeben oder verwalten, die Sie selbst nicht besitzen."
       },
       "systemRoles": {
         "Admin": "Admin",

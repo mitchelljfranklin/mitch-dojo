@@ -5,9 +5,10 @@ import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
 import { Prisma } from "../../prisma/generated/prisma/client";
-import { requirePermission, getCurrentUser } from "@/lib/auth";
+import { requirePermission } from "@/lib/auth";
 import { PERMISSIONS } from "@/lib/permissions";
 import {
+  RolePermissionError,
   createRole,
   deleteRole,
   duplicateRole,
@@ -31,7 +32,7 @@ export async function createRoleAction(
   previousState: RoleActionState,
   formData: FormData,
 ): Promise<RoleActionState> {
-  await requirePermission(PERMISSIONS.ROLES_MANAGE);
+  const actor = await requirePermission(PERMISSIONS.ROLES_MANAGE);
   const translate = await getTranslations("Admin.roles.errors");
 
   const parsed = parseRoleForm(formData);
@@ -40,12 +41,15 @@ export async function createRoleAction(
   }
 
   try {
-    const role = await createRole(parsed.data);
-    const actor = await getCurrentUser();
-    if (actor) {
-      await logAudit(actor.id, AUDIT_ACTIONS.CREATE_ROLE, "Role", role.id);
-    }
+    const role = await createRole({
+      ...parsed.data,
+      actorPermissions: actor.permissions,
+    });
+    await logAudit(actor.id, AUDIT_ACTIONS.CREATE_ROLE, "Role", role.id);
   } catch (error: unknown) {
+    if (error instanceof RolePermissionError) {
+      return { ok: false, message: translate("permissionDenied") };
+    }
     if (
       error instanceof Prisma.PrismaClientKnownRequestError &&
       error.code === "P2002"
@@ -65,7 +69,7 @@ export async function updateRoleAction(
   previousState: RoleActionState,
   formData: FormData,
 ): Promise<RoleActionState> {
-  await requirePermission(PERMISSIONS.ROLES_MANAGE);
+  const actor = await requirePermission(PERMISSIONS.ROLES_MANAGE);
   const translate = await getTranslations("Admin.roles.errors");
 
   const roleId = getField(formData, "roleId");
@@ -79,12 +83,18 @@ export async function updateRoleAction(
   }
 
   try {
-    await updateRole(roleId, parsed.data);
-    const actor = await getCurrentUser();
-    if (actor) {
-      await logAudit(actor.id, AUDIT_ACTIONS.UPDATE_ROLE, "Role", roleId);
-    }
+    await updateRole(roleId, {
+      ...parsed.data,
+      actorPermissions: actor.permissions,
+    });
+    await logAudit(actor.id, AUDIT_ACTIONS.UPDATE_ROLE, "Role", roleId);
   } catch (error: unknown) {
+    if (error instanceof RolePermissionError) {
+      return { ok: false, message: translate("permissionDenied") };
+    }
+    if (error instanceof Error && error.message === "Role not found.") {
+      return { ok: false, message: translate("missing") };
+    }
     return {
       ok: false,
       message:
@@ -97,7 +107,7 @@ export async function updateRoleAction(
 }
 
 export async function duplicateRoleAction(formData: FormData): Promise<void> {
-  await requirePermission(PERMISSIONS.ROLES_MANAGE);
+  const actor = await requirePermission(PERMISSIONS.ROLES_MANAGE);
   const translate = await getTranslations("Admin.roles.errors");
 
   const roleId = getField(formData, "roleId");
@@ -106,15 +116,19 @@ export async function duplicateRoleAction(formData: FormData): Promise<void> {
   }
 
   try {
-    const role = await duplicateRole(roleId);
-    const actor = await getCurrentUser();
-    if (actor) {
-      await logAudit(actor.id, AUDIT_ACTIONS.DUPLICATE_ROLE, "Role", role.id, {
-        sourceRoleId: roleId,
-      });
-    }
+    const role = await duplicateRole(roleId, actor.permissions);
+    await logAudit(actor.id, AUDIT_ACTIONS.DUPLICATE_ROLE, "Role", role.id, {
+      sourceRoleId: roleId,
+    });
     revalidatePath("/admin/roles");
   } catch (error: unknown) {
+    if (error instanceof RolePermissionError) {
+      redirect(
+        `/admin/roles?roleError=${encodeURIComponent(
+          translate("permissionDenied"),
+        )}`,
+      );
+    }
     console.error(
       `[roles] failed to duplicate role ${roleId}:`,
       error instanceof Error ? error.message : String(error),
@@ -131,7 +145,7 @@ export async function duplicateRoleAction(formData: FormData): Promise<void> {
 }
 
 export async function deleteRoleAction(formData: FormData): Promise<void> {
-  await requirePermission(PERMISSIONS.ROLES_MANAGE);
+  const actor = await requirePermission(PERMISSIONS.ROLES_MANAGE);
   const translate = await getTranslations("Admin.roles.errors");
 
   const roleId = getField(formData, "roleId");
@@ -140,13 +154,17 @@ export async function deleteRoleAction(formData: FormData): Promise<void> {
   }
 
   try {
-    await deleteRole(roleId);
-    const actor = await getCurrentUser();
-    if (actor) {
-      await logAudit(actor.id, AUDIT_ACTIONS.DELETE_ROLE, "Role", roleId);
-    }
+    await deleteRole(roleId, actor.permissions);
+    await logAudit(actor.id, AUDIT_ACTIONS.DELETE_ROLE, "Role", roleId);
     revalidatePath("/admin/roles");
   } catch (error: unknown) {
+    if (error instanceof RolePermissionError) {
+      redirect(
+        `/admin/roles?roleError=${encodeURIComponent(
+          translate("permissionDenied"),
+        )}`,
+      );
+    }
     console.error(
       `[roles] failed to delete role ${roleId}:`,
       error instanceof Error ? error.message : String(error),

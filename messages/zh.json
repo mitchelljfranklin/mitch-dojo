@@ -4273,7 +4273,8 @@
         "passwordTooShort": "密码至少需要 12 个字符。",
         "ssoNoPassword": "SSO 账户没有可重置的本地密码。",
         "updateFailed": "无法更新用户。请重试。",
-        "passwordReset": "密码已重置。"
+        "passwordReset": "密码已重置。",
+        "permissionDenied": "您无法授予或管理您自己不具备的权限。"
       },
       "table": {
         "staff": "员工",
@@ -4298,7 +4299,7 @@
         "rolesBody": "每个员工用户都从其分配的角色继承权限。在此处更改用户的角色，或在角色中查看和编辑角色权限。",
         "manageRoles": "管理角色",
         "safetyTitle": "安全规则",
-        "safetyBody": "删除用户会将审核历史记录保留为“已删除的用户”。您无法禁用或删除自己的帐户，并且无法禁用、删除最后一个具有设置访问权限的用户，或者将其移至没有该帐户的角色。"
+        "safetyBody": "删除用户会将审核历史记录保留为“已删除的用户”。您无法禁用或删除自己的帐户，并且无法禁用、删除最后一个具有设置访问权限的用户，或者将其移至没有该帐户的角色。 您只能管理权限范围在您自己权限集内的帐户。"
       }
     },
     "roles": {
@@ -4323,7 +4324,7 @@
         "noDescription": "无描述",
         "deleteBlocked": "使用中 — 删除前重新分配用户",
         "seededTitle": "预置系统角色",
-        "seededBody": "Admin、Trainer 和 Viewer 在首次运行时创建。Admin 始终拥有全部权限且不可编辑；Trainer 和 Viewer 以默认值开始，可以授予额外权限，但移除的默认权限会在启动时自动恢复（自定义仅限添加）。复制任意角色即可创建自定义副本。"
+        "seededBody": "Admin、Trainer 和 Viewer 在首次运行时创建。Admin 始终拥有全部权限且不可编辑；Trainer 和 Viewer 以默认值开始，可以授予额外权限，但移除的默认权限会在启动时自动恢复（自定义仅限添加）。复制任何您可管理的角色即可创建自定义副本。"
       },
       "editor": {
         "createTitle": "创建角色",
@@ -4352,7 +4353,8 @@
         "updateFailed": "无法更新角色。",
         "duplicateFailed": "无法复制角色： {reason}",
         "deleteFailed": "无法删除角色： {reason}",
-        "unknownError": "未知的数据库错误。"
+        "unknownError": "未知的数据库错误。",
+        "permissionDenied": "您无法授予或管理您自己不具备的权限。"
       },
       "systemRoles": {
         "Admin": "行政",

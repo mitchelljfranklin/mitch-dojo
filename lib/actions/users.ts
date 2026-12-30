@@ -2,14 +2,14 @@
 
 import { getTranslations } from "next-intl/server";
 
-import { requirePermission, getCurrentUser } from "@/lib/auth";
+import { requirePermission } from "@/lib/auth";
 import { PERMISSIONS } from "@/lib/permissions";
 import {
   changeUserRoleGuarded,
-  createUser,
+  createUserGuarded,
   deleteUserGuarded,
   getUserAuthInfo,
-  resetUserPassword,
+  resetUserPasswordGuarded,
   setUserDisabledGuarded,
 } from "@/lib/db/users";
 import { getRole } from "@/lib/db/roles";
@@ -37,7 +37,7 @@ export async function addUserAction(
   previousState: UserActionState,
   formData: FormData,
 ): Promise<UserActionState> {
-  await requirePermission(PERMISSIONS.USERS_MANAGE);
+  const actor = await requirePermission(PERMISSIONS.USERS_MANAGE);
   const translate = await getTranslations("Admin.users.errors");
 
   const parsed = userCreateSchema.safeParse({
@@ -50,14 +50,12 @@ export async function addUserAction(
     return { ok: false, message: translate("invalid") };
   }
 
-  const role = await getRole(parsed.data.roleId);
-  if (!role) {
-    return { ok: false, message: translate("roleMissing") };
-  }
-
-  let created: Awaited<ReturnType<typeof createUser>>;
+  let outcome: Awaited<ReturnType<typeof createUserGuarded>>;
   try {
-    created = await createUser(parsed.data);
+    outcome = await createUserGuarded({
+      ...parsed.data,
+      actorPermissions: actor.permissions,
+    });
   } catch (error: unknown) {
     if (isUniqueConstraintError(error)) {
       return { ok: false, message: translate("emailExists") };
@@ -68,14 +66,22 @@ export async function addUserAction(
     );
     return { ok: false, message: translate("createFailed") };
   }
-
-  const actor = await getCurrentUser();
-  if (actor) {
-    await logAudit(actor.id, AUDIT_ACTIONS.CREATE_USER, "User", created.id, {
-      name: created.name,
-      email: created.email,
-    });
+  if (!outcome.ok) {
+    return {
+      ok: false,
+      message: translate(
+        outcome.reason === "role_not_found"
+          ? "roleMissing"
+          : "permissionDenied",
+      ),
+    };
   }
+  const created = outcome.user;
+
+  await logAudit(actor.id, AUDIT_ACTIONS.CREATE_USER, "User", created.id, {
+    name: created.name,
+    email: created.email,
+  });
 
   // Result is consumed by useActionState in a modal; the client refreshes via
   // useActionFeedback rather than revalidating the current route.
@@ -102,6 +108,7 @@ export async function toggleUserAction(
     userId: parsed.data.userId,
     disabled,
     actorId: actor.id,
+    actorPermissions: actor.permissions,
     adminPermission: PERMISSIONS.SETTINGS_MANAGE,
   });
   if (!result.ok) {
@@ -110,7 +117,9 @@ export async function toggleUserAction(
         ? "userMissing"
         : result.reason === "self"
           ? "selfAction"
-          : "lastAdmin";
+          : result.reason === "forbidden"
+            ? "permissionDenied"
+            : "lastAdmin";
     return { ok: false, message: translate(key) };
   }
 
@@ -149,6 +158,7 @@ export async function changeRoleAction(
   const result = await changeUserRoleGuarded({
     userId: parsed.data.userId,
     roleId: parsed.data.roleId,
+    actorPermissions: actor.permissions,
     adminPermission: PERMISSIONS.SETTINGS_MANAGE,
   });
   if (!result.ok) {
@@ -159,7 +169,9 @@ export async function changeRoleAction(
           ? "roleMissing"
           : result.reason === "last_admin"
             ? "lastAdmin"
-            : "invalid";
+            : result.reason === "forbidden"
+              ? "permissionDenied"
+              : "invalid";
     return { ok: false, message: translate(key) };
   }
 
@@ -193,6 +205,7 @@ export async function deleteUserAction(
   const result = await deleteUserGuarded({
     userId: parsed.data.userId,
     actorId: actor.id,
+    actorPermissions: actor.permissions,
     adminPermission: PERMISSIONS.SETTINGS_MANAGE,
   });
   if (!result.ok) {
@@ -201,7 +214,9 @@ export async function deleteUserAction(
         ? "userMissing"
         : result.reason === "self"
           ? "selfAction"
-          : "lastAdmin";
+          : result.reason === "forbidden"
+            ? "permissionDenied"
+            : "lastAdmin";
     return { ok: false, message: translate(key) };
   }
 
@@ -249,14 +264,20 @@ export async function resetPasswordAction(
   }
 
   try {
-    await resetUserPassword(parsed.data.userId, parsed.data.password);
-  } catch (error: unknown) {
-    if (
-      error instanceof Prisma.PrismaClientKnownRequestError &&
-      error.code === "P2025"
-    ) {
-      return { ok: false, message: translate("userMissing") };
+    const result = await resetUserPasswordGuarded({
+      userId: parsed.data.userId,
+      password: parsed.data.password,
+      actorPermissions: actor.permissions,
+    });
+    if (!result.ok) {
+      return {
+        ok: false,
+        message: translate(
+          result.reason === "not_found" ? "userMissing" : "permissionDenied",
+        ),
+      };
     }
+  } catch {
     return { ok: false, message: translate("updateFailed") };
   }
 

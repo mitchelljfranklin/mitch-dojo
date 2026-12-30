@@ -9,7 +9,11 @@ import { SettingsSection } from "@/components/settings-section";
 import { FlashToast } from "@/components/flash-toast";
 import { buildAdminAccessTabs } from "@/lib/admin-access";
 import { requirePermission } from "@/lib/auth";
-import { PERMISSIONS, hasPermission } from "@/lib/permissions";
+import {
+  PERMISSIONS,
+  hasAllPermissions,
+  hasPermission,
+} from "@/lib/permissions";
 import { listRoles } from "@/lib/db/roles";
 import { listStaffAccounts } from "@/lib/db/users";
 
@@ -66,6 +70,9 @@ export default async function AdminRolesPage({
     isSystem: role.isSystem,
     userCount: role._count.users,
   }));
+  const manageableRoleIds = roleViews
+    .filter((role) => hasAllPermissions(user.permissions, role.permissions))
+    .map((role) => role.id);
 
   return (
     <div className="flex flex-col gap-6">
@@ -85,7 +92,11 @@ export default async function AdminRolesPage({
         title={translate("cardTitle")}
         description={translate("cardDescription")}
       >
-        <RolesManager roles={roleViews} />
+        <RolesManager
+          roles={roleViews}
+          grantablePermissions={user.permissions}
+          manageableRoleIds={manageableRoleIds}
+        />
       </SettingsSection>
     </div>
   );

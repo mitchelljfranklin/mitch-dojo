@@ -81,8 +81,8 @@ Mitch‑Dojo uses **permission-based** access control, not "is authenticated" ga
 | Permission Key | Description |
 |---------------|-------------|
 | `audit:view` | View the audit log and email log |
-| `users:manage` | Create, disable, and delete users; change roles |
-| `roles:manage` | Create, edit, and delete custom roles |
+| `users:manage` | Create, disable, and delete users and change roles — only for accounts whose permissions are within your own permission set; you cannot grant permissions you do not hold |
+| `roles:manage` | Create, edit, duplicate, and delete roles within your own permission set; cannot grant permissions you do not hold |
 | `settings:manage` | Manage the Admin area (settings, storage, SMTP, retries) |
 | `api:manage` | Manage API access (reserved for the Phase 12 REST API) |
 
@@ -111,9 +111,11 @@ Admins can create custom roles under **Admin → Roles**:
 1. Click **Create role**.
 2. Name the role and write a description.
 3. Select the permissions to grant.
-4. Assign the role to any user.
+4. Assign the role to a user whose permissions are within your own permission set.
 
 Use them for profiles like "Office manager" (students + memberships + communication, no belts), "Front desk" (students, memberships, and `learning:invite` for member portal invitations), or "Committee member" (analytics + views only).
+
+Role and user administration cannot grant permissions the acting user does not hold: a custom role with `users:manage` or `roles:manage` can only manage accounts and roles whose permissions are a subset of its own, and UI controls for out-of-scope accounts/roles are hidden.
 
 ## Enforcement
 

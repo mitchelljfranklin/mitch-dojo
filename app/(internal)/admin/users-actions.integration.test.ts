@@ -1,16 +1,26 @@
-import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
+import bcrypt from "bcryptjs";
 
 import { prisma } from "@/lib/prisma";
 import { PERMISSIONS } from "@/lib/permissions";
 
 const mocks = vi.hoisted(() => ({
   userId: "",
+  permissions: [] as string[],
 }));
 
 vi.mock("@/lib/auth", () => ({
   requirePermission: async () => ({
     id: mocks.userId,
-    permissions: [PERMISSIONS.USERS_MANAGE, PERMISSIONS.SETTINGS_MANAGE],
+    permissions: mocks.permissions,
   }),
   getCurrentUser: async () => ({ id: mocks.userId }),
 }));
@@ -27,6 +37,7 @@ const hasTestDatabase = Boolean(process.env.TEST_DATABASE_URL);
 const suffix = Date.now().toString(36);
 
 let actorId = "";
+let targetUserId = "";
 let actorRoleId = "";
 
 beforeAll(async () => {
@@ -48,13 +59,37 @@ beforeAll(async () => {
     },
   });
   actorId = actor.id;
+  const target = await prisma.user.create({
+    data: {
+      email: `users-actions-target-${suffix}@example.test`,
+      name: "User Actions Target",
+      passwordHash: "target-local-hash",
+      roleId: role.id,
+    },
+  });
+  targetUserId = target.id;
   mocks.userId = actor.id;
+  mocks.permissions = [PERMISSIONS.USERS_MANAGE, PERMISSIONS.SETTINGS_MANAGE];
+});
+
+afterEach(() => {
+  mocks.permissions = [PERMISSIONS.USERS_MANAGE, PERMISSIONS.SETTINGS_MANAGE];
 });
 
 afterAll(async () => {
   if (!hasTestDatabase) return;
+  await prisma.auditLog
+    .deleteMany({
+      where: {
+        OR: [
+          { userId: actorId },
+          { entityId: { in: [actorId, targetUserId] } },
+        ],
+      },
+    })
+    .catch(() => undefined);
   await prisma.user
-    .deleteMany({ where: { id: actorId } })
+    .deleteMany({ where: { id: { in: [actorId, targetUserId] } } })
     .catch(() => undefined);
   await prisma.role
     .deleteMany({ where: { id: actorRoleId } })
@@ -170,5 +205,116 @@ describe.skipIf(!hasTestDatabase)("user actions return usable state", () => {
         form({ userId: "missing-user", password: "long-enough-password" }),
       ),
     ).toEqual({ ok: false, message: "That user no longer exists." });
+  });
+
+  it("allows a full-scope actor to manage a same-scope user", async () => {
+    expect(
+      await changeRoleAction(
+        undefined,
+        form({ userId: targetUserId, roleId: actorRoleId }),
+      ),
+    ).toMatchObject({ ok: true });
+
+    expect(
+      await toggleUserAction(
+        undefined,
+        form({ userId: targetUserId, disabled: "true" }),
+      ),
+    ).toMatchObject({ ok: true });
+    expect(
+      await toggleUserAction(
+        undefined,
+        form({ userId: targetUserId, disabled: "false" }),
+      ),
+    ).toMatchObject({ ok: true });
+
+    expect(
+      await resetPasswordAction(
+        undefined,
+        form({
+          userId: targetUserId,
+          password: "allowed-password-12345",
+        }),
+      ),
+    ).toMatchObject({ ok: true });
+    const target = await prisma.user.findUniqueOrThrow({
+      where: { id: targetUserId },
+    });
+    await expect(
+      bcrypt.compare("allowed-password-12345", target.passwordHash),
+    ).resolves.toBe(true);
+  });
+
+  it("blocks a users:manage-only actor from managing a more privileged user", async () => {
+    mocks.permissions = [PERMISSIONS.USERS_MANAGE];
+
+    expect(
+      await addUserAction(
+        undefined,
+        form({
+          name: "Escalated User",
+          email: `escalated-${suffix}@example.test`,
+          password: "long-enough-password",
+          roleId: actorRoleId,
+        }),
+      ),
+    ).toEqual({
+      ok: false,
+      message: "You cannot grant or manage permissions you do not have.",
+    });
+    expect(
+      await prisma.user.count({
+        where: { email: `escalated-${suffix}@example.test` },
+      }),
+    ).toBe(0);
+
+    expect(
+      await changeRoleAction(
+        undefined,
+        form({ userId: targetUserId, roleId: actorRoleId }),
+      ),
+    ).toEqual({
+      ok: false,
+      message: "You cannot grant or manage permissions you do not have.",
+    });
+
+    const passwordBefore = (
+      await prisma.user.findUniqueOrThrow({ where: { id: targetUserId } })
+    ).passwordHash;
+    expect(
+      await resetPasswordAction(
+        undefined,
+        form({
+          userId: targetUserId,
+          password: "attacker-password-12345",
+        }),
+      ),
+    ).toEqual({
+      ok: false,
+      message: "You cannot grant or manage permissions you do not have.",
+    });
+    const target = await prisma.user.findUniqueOrThrow({
+      where: { id: targetUserId },
+    });
+    expect(target.passwordHash).toBe(passwordBefore);
+
+    expect(
+      await toggleUserAction(
+        undefined,
+        form({ userId: targetUserId, disabled: "true" }),
+      ),
+    ).toEqual({
+      ok: false,
+      message: "You cannot grant or manage permissions you do not have.",
+    });
+    expect(
+      await deleteUserAction(undefined, form({ userId: targetUserId })),
+    ).toEqual({
+      ok: false,
+      message: "You cannot grant or manage permissions you do not have.",
+    });
+    expect(
+      await prisma.user.findUnique({ where: { id: targetUserId } }),
+    ).not.toBeNull();
   });
 });

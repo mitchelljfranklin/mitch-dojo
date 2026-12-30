@@ -11,6 +11,7 @@ import { summarizeStaffAccounts } from "@/lib/admin-users";
 import { requirePermission } from "@/lib/auth";
 import {
   PERMISSIONS,
+  hasAllPermissions,
   hasPermission,
   SYSTEM_ROLE_NAMES,
 } from "@/lib/permissions";
@@ -36,11 +37,18 @@ export default async function AdminUsersPage() {
     listStaffAccounts(),
     listRoles(),
   ]);
-  const roleOptions = roles.map((role) => ({
+  const assignableRoles = roles.filter((role) =>
+    hasAllPermissions(currentUser.permissions, role.permissions),
+  );
+  const assignableRoleIds = new Set(assignableRoles.map((role) => role.id));
+  const roleOptions = assignableRoles.map((role) => ({
     id: role.id,
     name: role.name,
     permissions: role.permissions,
   }));
+  const manageableUserIds = staffAccounts
+    .filter((account) => assignableRoleIds.has(account.roleId))
+    .map((account) => account.id);
   const canViewRoles = hasPermission(
     currentUser.permissions,
     PERMISSIONS.ROLES_MANAGE,
@@ -117,6 +125,7 @@ export default async function AdminUsersPage() {
       <UsersManager
         users={staffAccounts}
         roles={roleOptions}
+        manageableUserIds={manageableUserIds}
         currentUserId={currentUser.id}
         canViewRoles={canViewRoles}
       />

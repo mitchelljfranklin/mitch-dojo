@@ -4273,7 +4273,8 @@
         "passwordTooShort": "La password deve avere almeno 12 caratteri.",
         "ssoNoPassword": "Gli account SSO non hanno una password locale da reimpostare.",
         "updateFailed": "Impossibile aggiornare l'utente. Riprova.",
-        "passwordReset": "Password reimpostata."
+        "passwordReset": "Password reimpostata.",
+        "permissionDenied": "Non puoi concedere o gestire autorizzazioni che non possiedi."
       },
       "table": {
         "staff": "Membro dello staff",
@@ -4298,7 +4299,7 @@
         "rolesBody": "Ogni utente dello staff eredita le autorizzazioni dal ruolo assegnato. Modifica il ruolo di un utente qui oppure rivedi e modifica le autorizzazioni del ruolo in Ruoli.",
         "manageRoles": "Gestire i ruoli",
         "safetyTitle": "Norme di sicurezza",
-        "safetyBody": "L'eliminazione di un utente conserva la cronologia di controllo come \"Utente eliminato\". Non puoi disabilitare o eliminare il tuo account e l'ultimo utente con accesso alle impostazioni non può essere disabilitato, eliminato o spostato in un ruolo senza di esso."
+        "safetyBody": "L'eliminazione di un utente conserva la cronologia di controllo come \"Utente eliminato\". Non puoi disabilitare o eliminare il tuo account e l'ultimo utente con accesso alle impostazioni non può essere disabilitato, eliminato o spostato in un ruolo senza di esso. Puoi gestire solo account i cui permessi rientrano nel tuo insieme di permessi."
       }
     },
     "roles": {
@@ -4323,7 +4324,7 @@
         "noDescription": "Nessuna descrizione",
         "deleteBlocked": "In uso: riassegna gli utenti prima di eliminarli",
         "seededTitle": "Ruoli di sistema predefiniti",
-        "seededBody": "Admin, Trainer e Viewer vengono creati al primo avvio. Admin mantiene sempre tutti i permessi e non è modificabile; Trainer e Viewer partono dai valori predefiniti e possono ricevere permessi aggiuntivi, ma i permessi predefiniti rimossi vengono ripristinati automaticamente all'avvio (la personalizzazione è solo additiva). Duplica un ruolo per creare una copia personalizzata."
+        "seededBody": "Admin, Trainer e Viewer vengono creati al primo avvio. Admin mantiene sempre tutti i permessi e non è modificabile; Trainer e Viewer partono dai valori predefiniti e possono ricevere permessi aggiuntivi, ma i permessi predefiniti rimossi vengono ripristinati automaticamente all'avvio (la personalizzazione è solo additiva). Duplica un ruolo che puoi gestire per creare una copia personalizzata."
       },
       "editor": {
         "createTitle": "Crea ruolo",
@@ -4352,7 +4353,8 @@
         "updateFailed": "Impossibile aggiornare il ruolo.",
         "duplicateFailed": "Impossibile duplicare il ruolo: {reason}",
         "deleteFailed": "Impossibile eliminare il ruolo: {reason}",
-        "unknownError": "Errore del database sconosciuto."
+        "unknownError": "Errore del database sconosciuto.",
+        "permissionDenied": "Non puoi concedere o gestire autorizzazioni che non possiedi."
       },
       "systemRoles": {
         "Admin": "Ammin",

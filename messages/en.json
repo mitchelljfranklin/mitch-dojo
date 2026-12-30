@@ -4273,7 +4273,8 @@
         "passwordTooShort": "Password must be at least 12 characters.",
         "ssoNoPassword": "SSO accounts have no local password to reset.",
         "updateFailed": "Could not update the user. Please try again.",
-        "passwordReset": "Password reset."
+        "passwordReset": "Password reset.",
+        "permissionDenied": "You cannot grant or manage permissions you do not have."
       },
       "table": {
         "staff": "Staff member",
@@ -4298,7 +4299,7 @@
         "rolesBody": "Each staff user inherits permissions from their assigned role. Change a user's role here, or review and edit role permissions in Roles.",
         "manageRoles": "Manage roles",
         "safetyTitle": "Safety rules",
-        "safetyBody": "Deleting a user preserves audit history as \"Deleted user\". You cannot disable or delete your own account, and the last user with settings access cannot be disabled, deleted, or moved to a role without it."
+        "safetyBody": "Deleting a user preserves audit history as \"Deleted user\". You cannot disable or delete your own account, and the last user with settings access cannot be disabled, deleted, or moved to a role without it. You can only manage accounts whose permissions are within your own permission set."
       }
     },
     "roles": {
@@ -4323,7 +4324,7 @@
         "noDescription": "No description",
         "deleteBlocked": "In use — reassign users before deleting",
         "seededTitle": "Seeded system roles",
-        "seededBody": "Admin, Trainer and Viewer are seeded on first run. Admin always keeps every permission and cannot be edited; Trainer and Viewer start with the shipped defaults and can be granted extra permissions, but removed defaults are restored automatically at boot (customisation is additive-only). Duplicate any role to create a custom copy."
+        "seededBody": "Admin, Trainer and Viewer are seeded on first run. Admin always keeps every permission and cannot be edited; Trainer and Viewer start with the shipped defaults and can be granted extra permissions, but removed defaults are restored automatically at boot (customisation is additive-only). Duplicate any manageable role to create a custom copy."
       },
       "editor": {
         "createTitle": "Create role",
@@ -4352,7 +4353,8 @@
         "updateFailed": "Could not update the role.",
         "duplicateFailed": "Could not duplicate the role: {reason}",
         "deleteFailed": "Could not delete the role: {reason}",
-        "unknownError": "Unknown database error."
+        "unknownError": "Unknown database error.",
+        "permissionDenied": "You cannot grant or manage permissions you do not have."
       },
       "systemRoles": {
         "Admin": "Admin",

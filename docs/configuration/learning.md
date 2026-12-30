@@ -48,7 +48,7 @@ Admin → Learning shows structural warnings for the tree (draft parents, empty 
 | `learning:manage` | Publish, reorder, and delete pages, restore versions of published pages, and send/revoke member portal invites; can disable or delete member accounts with `students:view` + `students:edit` via the Learners tab |
 | `learning:invite` | Invite members (requires `students:view` to list recipients and open the invite sheet) |
 
-Trainers receive view and author by default. Admin has all permissions; custom roles can grant any subset (for example, `learning:invite` + `students:view` to a front-desk role).
+Trainers receive view and author by default. Admin has all permissions; custom roles can be granted any subset of the acting user's permissions (for example, `learning:invite` + `students:view` to a front-desk role).
 
 ## SSO
 

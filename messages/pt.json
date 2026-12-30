@@ -4273,7 +4273,8 @@
         "passwordTooShort": "A senha deve ter pelo menos 12 caracteres.",
         "ssoNoPassword": "Contas SSO não têm senha local para redefinir.",
         "updateFailed": "Não foi possível atualizar o usuário. Tente novamente.",
-        "passwordReset": "Senha redefinida."
+        "passwordReset": "Senha redefinida.",
+        "permissionDenied": "Não pode conceder nem gerir permissões que não possui."
       },
       "table": {
         "staff": "Membro da equipe",
@@ -4298,7 +4299,7 @@
         "rolesBody": "Cada usuário da equipe herda permissões da função atribuída. Altere a função de um usuário aqui ou revise e edite as permissões da função em Funções.",
         "manageRoles": "Gerenciar funções",
         "safetyTitle": "Regras de segurança",
-        "safetyBody": "A exclusão de um usuário preserva o histórico de auditoria como \"Usuário excluído\". Você não pode desabilitar ou excluir sua própria conta, e o último usuário com acesso às configurações não pode ser desabilitado, excluído ou movido para uma função sem ele."
+        "safetyBody": "A exclusão de um usuário preserva o histórico de auditoria como \"Usuário excluído\". Você não pode desabilitar ou excluir sua própria conta, e o último usuário com acesso às configurações não pode ser desabilitado, excluído ou movido para uma função sem ele. Só pode gerir contas cujas permissões estejam dentro do seu próprio conjunto de permissões."
       }
     },
     "roles": {
@@ -4323,7 +4324,7 @@
         "noDescription": "Sem descrição",
         "deleteBlocked": "Em uso — reatribuir usuários antes de excluir",
         "seededTitle": "Funções do sistema pré-carregadas",
-        "seededBody": "Admin, Trainer e Viewer são criadas na primeira execução. Admin sempre mantém todas as permissões e não pode ser editada; Trainer e Viewer começam com os padrões e podem receber permissões extras, mas os padrões removidos são restaurados automaticamente ao iniciar (a personalização é apenas aditiva). Duplique qualquer função para criar uma cópia personalizada."
+        "seededBody": "Admin, Trainer e Viewer são criadas na primeira execução. Admin sempre mantém todas as permissões e não pode ser editada; Trainer e Viewer começam com os padrões e podem receber permissões extras, mas os padrões removidos são restaurados automaticamente ao iniciar (a personalização é apenas aditiva). Duplique qualquer função que possa gerir para criar uma cópia personalizada."
       },
       "editor": {
         "createTitle": "Criar função",
@@ -4352,7 +4353,8 @@
         "updateFailed": "Não foi possível atualizar a função.",
         "duplicateFailed": "Não foi possível duplicar a função: {reason}",
         "deleteFailed": "Não foi possível excluir a função: {reason}",
-        "unknownError": "Erro de banco de dados desconhecido."
+        "unknownError": "Erro de banco de dados desconhecido.",
+        "permissionDenied": "Não pode conceder nem gerir permissões que não possui."
       },
       "systemRoles": {
         "Admin": "Administrador",

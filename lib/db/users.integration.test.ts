@@ -1,11 +1,14 @@
+import bcrypt from "bcryptjs";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 
 import { prisma } from "@/lib/prisma";
 import {
   changeUserRoleGuarded,
+  createUserGuarded,
   deleteUserGuarded,
   getLastStaffLoginAt,
   getStaffProfile,
+  resetUserPasswordGuarded,
   setUserDisabledGuarded,
 } from "@/lib/db/users";
 
@@ -157,6 +160,7 @@ describe.skipIf(!hasGuardTestDatabase)("user admin guards", () => {
       userId: admin.id,
       disabled: true,
       actorId: admin.id,
+      actorPermissions: [adminPermission],
       adminPermission,
     });
     expect(result).toEqual({ ok: false, reason: "self" });
@@ -177,6 +181,7 @@ describe.skipIf(!hasGuardTestDatabase)("user admin guards", () => {
       userId: active.id,
       disabled: true,
       actorId: actor.id,
+      actorPermissions: [adminPermission],
       adminPermission,
     });
     expect(blocked).toEqual({ ok: false, reason: "last_admin" });
@@ -186,9 +191,31 @@ describe.skipIf(!hasGuardTestDatabase)("user admin guards", () => {
       userId: active.id,
       disabled: true,
       actorId: actor.id,
+      actorPermissions: [adminPermission],
       adminPermission,
     });
     expect(allowed).toEqual({ ok: true });
+  });
+
+  it("refuses disabling a more privileged user", async () => {
+    const adminRole = await makeRole("Guard Admin", [adminPermission]);
+    const viewerRole = await makeRole("Guard Viewer", ["students:view"]);
+    const target = await makeUser(adminRole.id, { label: "Protected Admin" });
+    const actor = await makeUser(viewerRole.id, { label: "Lower Actor" });
+
+    const result = await setUserDisabledGuarded({
+      userId: target.id,
+      disabled: true,
+      actorId: actor.id,
+      actorPermissions: ["students:view"],
+      adminPermission,
+    });
+
+    expect(result).toEqual({ ok: false, reason: "forbidden" });
+    const stored = await prisma.user.findUniqueOrThrow({
+      where: { id: target.id },
+    });
+    expect(stored.disabled).toBe(false);
   });
 
   it("refuses demoting the last active admin and validates roles", async () => {
@@ -197,9 +224,11 @@ describe.skipIf(!hasGuardTestDatabase)("user admin guards", () => {
     const active = await makeUser(adminRole.id, { label: "Active Admin" });
     await makeUser(adminRole.id, { disabled: true, label: "Disabled Admin" });
 
+    const actorPermissions = [adminPermission, "students:view"];
     const blocked = await changeUserRoleGuarded({
       userId: active.id,
       roleId: viewerRole.id,
+      actorPermissions,
       adminPermission,
     });
     expect(blocked).toEqual({ ok: false, reason: "last_admin" });
@@ -207,6 +236,7 @@ describe.skipIf(!hasGuardTestDatabase)("user admin guards", () => {
     const missingRole = await changeUserRoleGuarded({
       userId: active.id,
       roleId: "missing-role-id",
+      actorPermissions,
       adminPermission,
     });
     expect(missingRole).toEqual({ ok: false, reason: "role_not_found" });
@@ -214,6 +244,7 @@ describe.skipIf(!hasGuardTestDatabase)("user admin guards", () => {
     const missingUser = await changeUserRoleGuarded({
       userId: "missing-user-id",
       roleId: viewerRole.id,
+      actorPermissions,
       adminPermission,
     });
     expect(missingUser).toEqual({ ok: false, reason: "not_found" });
@@ -222,9 +253,33 @@ describe.skipIf(!hasGuardTestDatabase)("user admin guards", () => {
     const allowed = await changeUserRoleGuarded({
       userId: active.id,
       roleId: viewerRole.id,
+      actorPermissions,
       adminPermission,
     });
     expect(allowed).toEqual({ ok: true });
+  });
+
+  it("refuses assigning a role with permissions the actor does not hold", async () => {
+    const managerRole = await makeRole("Guard Manager", ["users:manage"]);
+    const adminRole = await makeRole("Guard Admin", [
+      "users:manage",
+      adminPermission,
+    ]);
+    const target = await makeUser(managerRole.id, { label: "Manager" });
+    await makeUser(adminRole.id, { label: "Existing Admin" });
+
+    const result = await changeUserRoleGuarded({
+      userId: target.id,
+      roleId: adminRole.id,
+      actorPermissions: ["users:manage"],
+      adminPermission,
+    });
+
+    expect(result).toEqual({ ok: false, reason: "forbidden" });
+    const stored = await prisma.user.findUniqueOrThrow({
+      where: { id: target.id },
+    });
+    expect(stored.roleId).toBe(managerRole.id);
   });
 
   it("serialises concurrent demotions so two admins cannot both drop below one", async () => {
@@ -239,12 +294,14 @@ describe.skipIf(!hasGuardTestDatabase)("user admin guards", () => {
         userId: first.id,
         disabled: true,
         actorId: actor.id,
+        actorPermissions: [adminPermission],
         adminPermission,
       }),
       setUserDisabledGuarded({
         userId: second.id,
         disabled: true,
         actorId: actor.id,
+        actorPermissions: [adminPermission],
         adminPermission,
       }),
     ]);
@@ -274,6 +331,7 @@ describe.skipIf(!hasGuardTestDatabase)("user admin guards", () => {
     const selfDelete = await deleteUserGuarded({
       userId: active.id,
       actorId: active.id,
+      actorPermissions: [adminPermission],
       adminPermission,
     });
     expect(selfDelete).toEqual({ ok: false, reason: "self" });
@@ -281,6 +339,7 @@ describe.skipIf(!hasGuardTestDatabase)("user admin guards", () => {
     const blocked = await deleteUserGuarded({
       userId: active.id,
       actorId: actor.id,
+      actorPermissions: [adminPermission],
       adminPermission,
     });
     expect(blocked).toEqual({ ok: false, reason: "last_admin" });
@@ -289,11 +348,100 @@ describe.skipIf(!hasGuardTestDatabase)("user admin guards", () => {
     const allowed = await deleteUserGuarded({
       userId: active.id,
       actorId: actor.id,
+      actorPermissions: [adminPermission],
       adminPermission,
     });
     expect(allowed).toMatchObject({ ok: true });
     expect(
       await prisma.user.findUnique({ where: { id: active.id } }),
     ).toBeNull();
+  });
+
+  it("refuses deleting a more privileged user", async () => {
+    const adminRole = await makeRole("Guard Admin", [adminPermission]);
+    const viewerRole = await makeRole("Guard Viewer", ["students:view"]);
+    const target = await makeUser(adminRole.id, { label: "Protected Admin" });
+    const actor = await makeUser(viewerRole.id, { label: "Lower Actor" });
+
+    const result = await deleteUserGuarded({
+      userId: target.id,
+      actorId: actor.id,
+      actorPermissions: ["students:view"],
+      adminPermission,
+    });
+
+    expect(result).toEqual({ ok: false, reason: "forbidden" });
+    expect(
+      await prisma.user.findUnique({ where: { id: target.id } }),
+    ).not.toBeNull();
+  });
+
+  it("refuses creating a user with a more privileged role and allows an in-scope role", async () => {
+    const adminRole = await makeRole("Guard Admin", [adminPermission]);
+    const managerRole = await makeRole("Guard Manager", ["users:manage"]);
+    const blockedEmail = `create-blocked-${guardSuffix}@example.test`;
+
+    const blocked = await createUserGuarded({
+      name: "Blocked Create",
+      email: blockedEmail,
+      password: "long-enough-password",
+      roleId: adminRole.id,
+      actorPermissions: ["users:manage"],
+    });
+
+    expect(blocked).toEqual({ ok: false, reason: "forbidden" });
+    expect(await prisma.user.count({ where: { email: blockedEmail } })).toBe(0);
+
+    const allowed = await createUserGuarded({
+      name: "Allowed Create",
+      email: `create-allowed-${guardSuffix}@example.test`,
+      password: "long-enough-password",
+      roleId: managerRole.id,
+      actorPermissions: ["users:manage"],
+    });
+    expect(allowed.ok).toBe(true);
+    if (allowed.ok) {
+      createdUserIds.push(allowed.user.id);
+      expect(allowed.user.roleId).toBe(managerRole.id);
+    }
+  });
+
+  it("refuses resetting a more privileged user's password", async () => {
+    const adminRole = await makeRole("Guard Admin", [
+      "users:manage",
+      adminPermission,
+    ]);
+    const target = await makeUser(adminRole.id, { label: "Protected Admin" });
+    await prisma.user.update({
+      where: { id: target.id },
+      data: { passwordHash: await bcrypt.hash("old-password-12345", 4) },
+    });
+
+    const blocked = await resetUserPasswordGuarded({
+      userId: target.id,
+      password: "attacker-password-12345",
+      actorPermissions: ["users:manage"],
+    });
+
+    expect(blocked).toEqual({ ok: false, reason: "forbidden" });
+    const unchanged = await prisma.user.findUniqueOrThrow({
+      where: { id: target.id },
+    });
+    await expect(
+      bcrypt.compare("old-password-12345", unchanged.passwordHash),
+    ).resolves.toBe(true);
+
+    const allowed = await resetUserPasswordGuarded({
+      userId: target.id,
+      password: "allowed-password-12345",
+      actorPermissions: ["users:manage", adminPermission],
+    });
+    expect(allowed).toEqual({ ok: true });
+    const updated = await prisma.user.findUniqueOrThrow({
+      where: { id: target.id },
+    });
+    await expect(
+      bcrypt.compare("allowed-password-12345", updated.passwordHash),
+    ).resolves.toBe(true);
   });
 });

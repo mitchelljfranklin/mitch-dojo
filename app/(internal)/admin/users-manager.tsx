@@ -509,11 +509,13 @@ function EditUserForm({
 export function UsersManager({
   users,
   roles,
+  manageableUserIds,
   currentUserId,
   canViewRoles,
 }: {
   users: UserView[];
   roles: RoleOption[];
+  manageableUserIds: string[];
   currentUserId: string;
   canViewRoles: boolean;
 }) {
@@ -548,8 +550,12 @@ export function UsersManager({
     [users, query, statusFilter],
   );
 
+  const manageableIds = useMemo(
+    () => new Set(manageableUserIds),
+    [manageableUserIds],
+  );
   const editingUser =
-    editing && editing !== "new"
+    editing && editing !== "new" && manageableIds.has(editing.id)
       ? (users.find((user) => user.id === editing.id) ?? null)
       : null;
 
@@ -766,20 +772,22 @@ export function UsersManager({
                       })}
                     </TableCell>
                     <TableCell className="text-end">
-                      <Button
-                        type="button"
-                        size="sm"
-                        variant="ghost"
-                        onClick={(event) => {
-                          rememberTrigger(event.currentTarget);
-                          setEditing(user);
-                        }}
-                        aria-label={translate("editAria", {
-                          name: user.name,
-                        })}
-                      >
-                        <Pencil aria-hidden="true" className="size-4" />
-                      </Button>
+                      {manageableIds.has(user.id) ? (
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="ghost"
+                          onClick={(event) => {
+                            rememberTrigger(event.currentTarget);
+                            setEditing(user);
+                          }}
+                          aria-label={translate("editAria", {
+                            name: user.name,
+                          })}
+                        >
+                          <Pencil aria-hidden="true" className="size-4" />
+                        </Button>
+                      ) : null}
                     </TableCell>
                   </TableRow>
                 ))}

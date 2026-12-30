@@ -3,6 +3,7 @@ import { type Prisma, type User } from "../../prisma/generated/prisma/client";
 
 import { prisma } from "@/lib/prisma";
 import { AUDIT_ACTIONS } from "@/lib/db/audit";
+import { hasAllPermissions } from "@/lib/permissions";
 import { generateAccessToken, hashToken } from "@/lib/tokens";
 
 const PASSWORD_SALT_ROUNDS = 12;
@@ -57,7 +58,8 @@ export async function listStaffAccounts(): Promise<StaffAccount[]> {
   }));
 }
 
-export type UserGuardFailure = "not_found" | "self" | "last_admin";
+export type UserGuardFailure =
+  "not_found" | "self" | "last_admin" | "forbidden";
 
 export type UserGuardResult =
   { ok: true } | { ok: false; reason: UserGuardFailure };
@@ -100,26 +102,47 @@ async function hasOtherActiveAdmin(
   return others > 0;
 }
 
+async function lockRolePermissions(
+  tx: Prisma.TransactionClient,
+  roleId: string,
+): Promise<string[] | null> {
+  const rows = await tx.$queryRaw<{ id: string }[]>`
+    SELECT "id" FROM "roles" WHERE "id" = ${roleId} FOR UPDATE
+  `;
+  if (rows.length === 0) return null;
+  const role = await tx.role.findUnique({
+    where: { id: roleId },
+    select: { permissions: true },
+  });
+  return role?.permissions ?? null;
+}
+
 export async function setUserDisabledGuarded(input: {
   userId: string;
   disabled: boolean;
   actorId: string | null;
+  actorPermissions: readonly string[];
   adminPermission: string;
 }): Promise<UserGuardResult> {
   return prisma.$transaction(async (tx) => {
     await lockAdminGuardRows(tx, input.userId, input.adminPermission);
     const target = await tx.user.findUnique({
       where: { id: input.userId },
-      select: { disabled: true, role: { select: { permissions: true } } },
+      select: { disabled: true, roleId: true },
     });
     if (!target) return { ok: false, reason: "not_found" };
     if (input.disabled && input.actorId === input.userId) {
       return { ok: false, reason: "self" };
     }
+    const targetPermissions = await lockRolePermissions(tx, target.roleId);
+    if (!targetPermissions) return { ok: false, reason: "forbidden" };
+    if (!hasAllPermissions(input.actorPermissions, targetPermissions)) {
+      return { ok: false, reason: "forbidden" };
+    }
     if (
       input.disabled &&
       !target.disabled &&
-      target.role.permissions.includes(input.adminPermission) &&
+      targetPermissions.includes(input.adminPermission) &&
       !(await hasOtherActiveAdmin(tx, input.userId, input.adminPermission))
     ) {
       return { ok: false, reason: "last_admin" };
@@ -138,25 +161,37 @@ export type ChangeRoleGuardResult =
 export async function changeUserRoleGuarded(input: {
   userId: string;
   roleId: string;
+  actorPermissions: readonly string[];
   adminPermission: string;
 }): Promise<ChangeRoleGuardResult> {
   return prisma.$transaction(async (tx) => {
     await lockAdminGuardRows(tx, input.userId, input.adminPermission);
     const target = await tx.user.findUnique({
       where: { id: input.userId },
-      select: { disabled: true, role: { select: { permissions: true } } },
+      select: { disabled: true, roleId: true },
     });
     if (!target) return { ok: false, reason: "not_found" };
-    const role = await tx.role.findUnique({
-      where: { id: input.roleId },
-      select: { id: true, permissions: true },
-    });
-    if (!role) return { ok: false, reason: "role_not_found" };
+
+    const roleIds = [...new Set([target.roleId, input.roleId])].sort();
+    const permissionsByRole = new Map<string, string[]>();
+    for (const roleId of roleIds) {
+      const permissions = await lockRolePermissions(tx, roleId);
+      if (permissions) permissionsByRole.set(roleId, permissions);
+    }
+    const targetPermissions = permissionsByRole.get(target.roleId);
+    const nextPermissions = permissionsByRole.get(input.roleId);
+    if (!nextPermissions) return { ok: false, reason: "role_not_found" };
+    if (!targetPermissions) return { ok: false, reason: "forbidden" };
+    if (
+      !hasAllPermissions(input.actorPermissions, targetPermissions) ||
+      !hasAllPermissions(input.actorPermissions, nextPermissions)
+    ) {
+      return { ok: false, reason: "forbidden" };
+    }
 
     const wasActiveAdmin =
-      !target.disabled &&
-      target.role.permissions.includes(input.adminPermission);
-    const staysActiveAdmin = role.permissions.includes(input.adminPermission);
+      !target.disabled && targetPermissions.includes(input.adminPermission);
+    const staysActiveAdmin = nextPermissions.includes(input.adminPermission);
     if (
       wasActiveAdmin &&
       !staysActiveAdmin &&
@@ -178,23 +213,24 @@ export type DeleteUserGuardResult =
 export async function deleteUserGuarded(input: {
   userId: string;
   actorId: string | null;
+  actorPermissions: readonly string[];
   adminPermission: string;
 }): Promise<DeleteUserGuardResult> {
   return prisma.$transaction(async (tx) => {
     await lockAdminGuardRows(tx, input.userId, input.adminPermission);
     const target = await tx.user.findUnique({
       where: { id: input.userId },
-      select: {
-        email: true,
-        disabled: true,
-        role: { select: { permissions: true } },
-      },
+      select: { email: true, disabled: true, roleId: true },
     });
     if (!target) return { ok: false, reason: "not_found" };
     if (input.actorId === input.userId) return { ok: false, reason: "self" };
+    const targetPermissions = await lockRolePermissions(tx, target.roleId);
+    if (!targetPermissions) return { ok: false, reason: "forbidden" };
+    if (!hasAllPermissions(input.actorPermissions, targetPermissions)) {
+      return { ok: false, reason: "forbidden" };
+    }
     const wasActiveAdmin =
-      !target.disabled &&
-      target.role.permissions.includes(input.adminPermission);
+      !target.disabled && targetPermissions.includes(input.adminPermission);
     if (
       wasActiveAdmin &&
       !(await hasOtherActiveAdmin(tx, input.userId, input.adminPermission))
@@ -212,6 +248,44 @@ export async function resetUserPassword(
 ): Promise<void> {
   const passwordHash = await bcrypt.hash(password, PASSWORD_SALT_ROUNDS);
   await prisma.user.update({ where: { id }, data: { passwordHash } });
+}
+
+export type ResetUserPasswordGuardResult =
+  { ok: true } | { ok: false; reason: "not_found" | "forbidden" };
+
+export async function resetUserPasswordGuarded(input: {
+  userId: string;
+  password: string;
+  actorPermissions: readonly string[];
+}): Promise<ResetUserPasswordGuardResult> {
+  const passwordHash = await bcrypt.hash(input.password, PASSWORD_SALT_ROUNDS);
+  return prisma.$transaction(async (tx) => {
+    const rows = await tx.$queryRaw<{ id: string }[]>`
+      SELECT "id" FROM "users" WHERE "id" = ${input.userId} FOR UPDATE
+    `;
+    if (rows.length === 0) {
+      return { ok: false, reason: "not_found" };
+    }
+    const target = await tx.user.findUnique({
+      where: { id: input.userId },
+      select: { roleId: true },
+    });
+    if (!target) {
+      return { ok: false, reason: "not_found" };
+    }
+    const targetPermissions = await lockRolePermissions(tx, target.roleId);
+    if (
+      !targetPermissions ||
+      !hasAllPermissions(input.actorPermissions, targetPermissions)
+    ) {
+      return { ok: false, reason: "forbidden" };
+    }
+    await tx.user.update({
+      where: { id: input.userId },
+      data: { passwordHash },
+    });
+    return { ok: true };
+  });
 }
 
 export function findUserByEmail(email: string): Promise<User | null> {
@@ -296,6 +370,38 @@ export async function createUser(input: {
       passwordHash,
       roleId: input.roleId,
     },
+  });
+}
+
+export type CreateUserGuardResult =
+  | { ok: true; user: User }
+  | { ok: false; reason: "role_not_found" | "forbidden" };
+
+export async function createUserGuarded(input: {
+  name: string;
+  email: string;
+  password: string;
+  roleId: string;
+  actorPermissions: readonly string[];
+}): Promise<CreateUserGuardResult> {
+  const passwordHash = await bcrypt.hash(input.password, PASSWORD_SALT_ROUNDS);
+  return prisma.$transaction(async (tx) => {
+    const rolePermissions = await lockRolePermissions(tx, input.roleId);
+    if (!rolePermissions) {
+      return { ok: false, reason: "role_not_found" };
+    }
+    if (!hasAllPermissions(input.actorPermissions, rolePermissions)) {
+      return { ok: false, reason: "forbidden" };
+    }
+    const user = await tx.user.create({
+      data: {
+        name: input.name,
+        email: input.email.toLowerCase(),
+        passwordHash,
+        roleId: input.roleId,
+      },
+    });
+    return { ok: true, user };
   });
 }
 
