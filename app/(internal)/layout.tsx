@@ -1,3 +1,4 @@
+import { cookies } from "next/headers";
 import { getTranslations } from "next-intl/server";
 
 import { AppSidebar } from "@/components/app-sidebar";
@@ -26,6 +27,7 @@ import {
 } from "@/lib/settings";
 import { PERMISSIONS, hasPermission } from "@/lib/permissions";
 import { countNewTrials } from "@/lib/db/trials";
+import { parseSidebarOpen, SIDEBAR_STATE_COOKIE } from "@/lib/view-preference";
 
 export default async function InternalLayout({
   children,
@@ -48,13 +50,17 @@ export default async function InternalLayout({
     learningEnabled: organization.learningEnabled,
   });
   const translate = await getTranslations("Common");
+  const cookieStore = await cookies();
+  const sidebarOpen = parseSidebarOpen(
+    cookieStore.get(SIDEBAR_STATE_COOKIE)?.value,
+  );
 
   return (
     <>
       <ScrollLockFix />
       <IdleTimer timeoutMinutes={operations.sessionTimeoutMinutes} />
       <KeyboardShortcuts permissions={user.permissions} />
-      <SidebarProvider>
+      <SidebarProvider defaultOpen={sidebarOpen}>
         <AppSidebar
           orgName={organization.name}
           permissions={user.permissions}

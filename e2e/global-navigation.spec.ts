@@ -151,6 +151,23 @@ test.describe("global create menu, command palette and shortcuts", () => {
     ).toHaveCount(1);
   });
 
+  test("sidebar collapse state persists across reload", async ({ page }) => {
+    await signIn(page, E2E_ADMIN_EMAIL, E2E_ADMIN_PASSWORD);
+    await expect(
+      page.locator('[data-slot="sidebar"][data-state="expanded"]'),
+    ).toHaveCount(1);
+
+    await page.getByRole("button", { name: "Toggle sidebar" }).click();
+    await expect(
+      page.locator('[data-slot="sidebar"][data-state="collapsed"]'),
+    ).toHaveCount(1);
+
+    await page.reload();
+    await expect(
+      page.locator('[data-slot="sidebar"][data-state="collapsed"]'),
+    ).toHaveCount(1);
+  });
+
   test("mobile sidebar closes after navigating", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await signIn(page, E2E_ADMIN_EMAIL, E2E_ADMIN_PASSWORD);

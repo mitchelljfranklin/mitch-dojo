@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   parseClassesListView,
   parseListView,
+  parseSidebarOpen,
   parseStudentListView,
 } from "./view-preference";
 
@@ -28,5 +29,13 @@ describe("list view preference parsing", () => {
     expect(parseClassesListView(undefined)).toBe("cards");
     expect(parseClassesListView(null)).toBe("cards");
     expect(parseClassesListView("bogus")).toBe("cards");
+  });
+
+  it("parses the remembered sidebar state and defaults to expanded", () => {
+    expect(parseSidebarOpen("true")).toBe(true);
+    expect(parseSidebarOpen("false")).toBe(false);
+    expect(parseSidebarOpen(undefined)).toBe(true);
+    expect(parseSidebarOpen(null)).toBe(true);
+    expect(parseSidebarOpen("bogus")).toBe(true);
   });
 });
