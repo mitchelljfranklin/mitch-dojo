@@ -5490,7 +5490,6 @@
       "signedOut": "Tu sesión ha caducado. Inicia sesión de nuevo.",
       "invalidPassword": "Usa una contraseña de 12 a 200 caracteres.",
       "wrongPassword": "La contraseña actual es incorrecta.",
-      "passwordSaved": "Contraseña actualizada.",
       "tooMany": "Demasiados intentos. Espera un momento e inténtalo de nuevo.",
       "passwordStatus": "Contraseña",
       "passwordSet": "Establecer contraseña",

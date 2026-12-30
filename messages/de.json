@@ -5490,7 +5490,6 @@
       "signedOut": "Ihre Sitzung ist abgelaufen. Melden Sie sich erneut an.",
       "invalidPassword": "Verwenden Sie ein Passwort mit 12–200 Zeichen.",
       "wrongPassword": "Das aktuelle Passwort ist falsch.",
-      "passwordSaved": "Passwort aktualisiert.",
       "tooMany": "Zu viele Versuche. Bitte warten Sie einen Moment und versuchen Sie es erneut.",
       "passwordStatus": "Passwort",
       "passwordSet": "Passwort festgelegt",

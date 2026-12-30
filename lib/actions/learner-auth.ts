@@ -373,7 +373,11 @@ export async function changeLearnerPasswordAction(
     account.id,
     { email: account.email },
   ).catch(() => undefined);
-  return { ok: true, message: translate("passwordSaved") };
+  redirect(
+    (await isLearningEnabled())
+      ? "/learn/login?reset=1"
+      : "/portal/sign-in?reset=1",
+  );
 }
 
 export async function learnerSignOutAction(formData?: FormData): Promise<void> {

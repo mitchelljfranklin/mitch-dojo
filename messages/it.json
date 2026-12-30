@@ -5490,7 +5490,6 @@
       "signedOut": "La tua sessione è scaduta. Accedi di nuovo.",
       "invalidPassword": "Usa una password di 12–200 caratteri.",
       "wrongPassword": "La password attuale non è corretta.",
-      "passwordSaved": "Password aggiornata.",
       "tooMany": "Troppi tentativi. Attendi un attimo e riprova.",
       "passwordStatus": "Parola d'ordine",
       "passwordSet": "Password impostata",

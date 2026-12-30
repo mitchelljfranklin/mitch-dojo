@@ -5490,7 +5490,6 @@
       "signedOut": "Sua sessão expirou. Entre novamente.",
       "invalidPassword": "Use uma senha de 12 a 200 caracteres.",
       "wrongPassword": "A senha atual está incorreta.",
-      "passwordSaved": "Senha atualizada.",
       "tooMany": "Muitas tentativas. Aguarde um momento e tente novamente.",
       "passwordStatus": "Senha",
       "passwordSet": "Conjunto de senha",

@@ -5490,7 +5490,6 @@
       "signedOut": "Your session has expired. Sign in again.",
       "invalidPassword": "Use a password of 12–200 characters.",
       "wrongPassword": "The current password is incorrect.",
-      "passwordSaved": "Password updated.",
       "tooMany": "Too many attempts. Please wait a moment and try again.",
       "passwordStatus": "Password",
       "passwordSet": "Password set",

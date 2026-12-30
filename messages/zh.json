@@ -5490,7 +5490,6 @@
       "signedOut": "您的会话已过期。请重新登录。",
       "invalidPassword": "请使用12～200个字符的密码。",
       "wrongPassword": "当前密码不正确。",
-      "passwordSaved": "密码已更新。",
       "tooMany": "尝试次数过多。请稍候再试。",
       "passwordStatus": "密码",
       "passwordSet": "密码设置",

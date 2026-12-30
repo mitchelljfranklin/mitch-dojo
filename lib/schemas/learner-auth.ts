@@ -62,11 +62,10 @@ export const learnerResetPasswordSchema = z
 export const learnerChangePasswordSchema = z
   .object({
     // Empty for SSO-only accounts that are setting their first password.
-    currentPassword: z
-      .string()
-      .max(PASSWORD_MAX_LENGTH, "Password is too long")
-      .optional()
-      .default(""),
+    currentPassword: z.preprocess(
+      (value) => (value === null || value === undefined ? "" : value),
+      z.string().max(PASSWORD_MAX_LENGTH, "Password is too long"),
+    ),
     newPassword: z
       .string()
       .min(

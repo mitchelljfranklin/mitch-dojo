@@ -9,6 +9,7 @@ import {
   createLearnerResetToken,
   findLearnerAccountByEmail,
   setLearnerPassword,
+  verifyLearnerCredentials,
 } from "@/lib/db/learners";
 
 const suffix = Date.now().toString(36);
@@ -186,6 +187,68 @@ test.describe("learner authentication", () => {
         .catch(() => undefined);
       await prisma.student
         .delete({ where: { id: student.id } })
+        .catch(() => undefined);
+    }
+  });
+
+  test("passwordless learner sets a password, signs in, and changes it", async ({
+    page,
+  }) => {
+    const learnerEmail = `e2e-first-password-${suffix}@example.test`;
+    const firstPassword = "first-password-1234";
+    const secondPassword = "second-password-5678";
+    const account = await createLearnerAccount({
+      email: learnerEmail,
+      name: "SSO Learner",
+    });
+    const magic = await createLearnerMagicToken(account.id);
+
+    try {
+      await page.goto(`/learn/auth/magic?token=${magic.rawToken}`);
+      await page.getByRole("button", { name: "Continue", exact: true }).click();
+      await page.waitForURL("**/learn");
+
+      await page.goto("/learn/account");
+      await expect(page.getByText("Sign-in link only")).toBeVisible();
+      await expect(
+        page.getByText(
+          "No password is set yet. Set one below to sign in with email and password.",
+        ),
+      ).toBeVisible();
+      await expect(page.getByLabel("Current password")).toHaveCount(0);
+
+      await page.getByLabel("New password").fill(firstPassword);
+      await page.getByLabel("Confirm password").fill(firstPassword);
+      await page.getByRole("button", { name: "Save password" }).click();
+      await page.waitForURL("**/learn/login?reset=1");
+      await expect(
+        page.getByText("Password updated. Sign in with your new password."),
+      ).toBeVisible();
+
+      await page.locator("#learner-email").fill(learnerEmail);
+      await page.locator("#learner-password").fill(firstPassword);
+      await page.getByRole("button", { name: "Sign in" }).click();
+      await page.waitForURL("**/learn");
+
+      await page.goto("/learn/account");
+      await expect(page.getByText("Password set")).toBeVisible();
+      await page.getByLabel("Current password").fill(firstPassword);
+      await page.getByLabel("New password").fill(secondPassword);
+      await page.getByLabel("Confirm password").fill(secondPassword);
+      await page.getByRole("button", { name: "Save password" }).click();
+      await page.waitForURL("**/learn/login?reset=1");
+      await expect
+        .poll(async () => {
+          const verified = await verifyLearnerCredentials(
+            learnerEmail,
+            secondPassword,
+          );
+          return verified?.id ?? "";
+        })
+        .toBe(account.id);
+    } finally {
+      await prisma.learnerAccount
+        .deleteMany({ where: { email: learnerEmail } })
         .catch(() => undefined);
     }
   });
