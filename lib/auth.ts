@@ -25,8 +25,8 @@ import {
   consumeBreakGlassHash,
   getBreakGlassGrant,
   getOperationsSettings,
-  getSsoSecret,
   getSsoSettings,
+  getSsoSettingsWithSecrets,
 } from "@/lib/settings";
 import {
   countConfiguredSsoProviders,
@@ -63,48 +63,44 @@ function providerProfile(provider: SsoProviderKey) {
 // joins the list only when enabled AND fully configured (client id + stored
 // secret); disabled providers expose no callback route.
 export async function buildSsoProviders(): Promise<Provider[]> {
-  const settings = await getSsoSettings();
+  const { settings, secrets } = await getSsoSettingsWithSecrets();
   const providers: Provider[] = [];
 
-  if (settings.entraIdEnabled && settings.entraIdClientId) {
-    const clientSecret = await getSsoSecret("entraId");
-    if (clientSecret) {
-      providers.push(
-        MicrosoftEntraID({
-          clientId: settings.entraIdClientId,
-          clientSecret,
-          profile: providerProfile("entraId"),
-        }),
-      );
-    }
+  if (settings.entraIdEnabled && settings.entraIdClientId && secrets.entraId) {
+    providers.push(
+      MicrosoftEntraID({
+        clientId: settings.entraIdClientId,
+        clientSecret: secrets.entraId,
+        profile: providerProfile("entraId"),
+      }),
+    );
   }
 
-  if (settings.googleEnabled && settings.googleClientId) {
-    const clientSecret = await getSsoSecret("google");
-    if (clientSecret) {
-      providers.push(
-        Google({
-          clientId: settings.googleClientId,
-          clientSecret,
-          profile: providerProfile("google"),
-        }),
-      );
-    }
+  if (settings.googleEnabled && settings.googleClientId && secrets.google) {
+    providers.push(
+      Google({
+        clientId: settings.googleClientId,
+        clientSecret: secrets.google,
+        profile: providerProfile("google"),
+      }),
+    );
   }
 
-  if (settings.oidcEnabled && settings.oidcIssuer && settings.oidcClientId) {
-    const clientSecret = await getSsoSecret("oidc");
-    if (clientSecret) {
-      providers.push({
-        id: "oidc",
-        name: settings.oidcName || "SSO",
-        type: "oidc",
-        issuer: settings.oidcIssuer,
-        clientId: settings.oidcClientId,
-        clientSecret,
-        profile: providerProfile("oidc"),
-      });
-    }
+  if (
+    settings.oidcEnabled &&
+    settings.oidcIssuer &&
+    settings.oidcClientId &&
+    secrets.oidc
+  ) {
+    providers.push({
+      id: "oidc",
+      name: settings.oidcName || "SSO",
+      type: "oidc",
+      issuer: settings.oidcIssuer,
+      clientId: settings.oidcClientId,
+      clientSecret: secrets.oidc,
+      profile: providerProfile("oidc"),
+    });
   }
 
   return providers;

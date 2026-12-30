@@ -1,4 +1,9 @@
 import { getSsoSettings } from "@/lib/settings";
+import {
+  isEntraIdConfigured,
+  isGoogleConfigured,
+  isOidcConfigured,
+} from "@/lib/break-glass";
 
 export type LearnerSsoButton = {
   id: string;
@@ -12,26 +17,13 @@ export async function getLearnerSsoButtons(): Promise<LearnerSsoButton[]> {
   const settings = await getSsoSettings();
   const buttons: LearnerSsoButton[] = [];
 
-  if (
-    settings.entraIdEnabled &&
-    settings.entraIdClientId &&
-    settings.entraIdSecretConfigured
-  ) {
+  if (isEntraIdConfigured(settings)) {
     buttons.push({ id: "microsoft-entra-id", label: "Microsoft" });
   }
-  if (
-    settings.googleEnabled &&
-    settings.googleClientId &&
-    settings.googleSecretConfigured
-  ) {
+  if (isGoogleConfigured(settings)) {
     buttons.push({ id: "google", label: "Google" });
   }
-  if (
-    settings.oidcEnabled &&
-    settings.oidcIssuer &&
-    settings.oidcClientId &&
-    settings.oidcSecretConfigured
-  ) {
+  if (isOidcConfigured(settings)) {
     buttons.push({ id: "oidc", label: settings.oidcName || "SSO" });
   }
 

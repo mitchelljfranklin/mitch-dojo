@@ -70,7 +70,7 @@ Unlike staff SSO, member SSO is **invite-only**: an unknown email is never auto-
 
 | Symptom | Likely cause |
 |---|---|
-| Provider button doesn't appear | Provider disabled, or client ID/secret not saved (secrets are presence-checked) |
+| Provider button doesn't appear | Provider disabled, or client ID/secret not saved or the stored secret cannot be decrypted (e.g. after `APP_ENCRYPTION_KEY` changed — re-save the secret) |
 | `Sign-in was denied` after IdP login | Allowed-domain restriction, disabled account, or an unlinked email without a verified-email signal (`email_verified: true` for Google/OIDC; optional Entra claims `email` + `xms_edov: true`) |
 | SSO silently stopped working after a key rotation | `APP_ENCRYPTION_KEY` changed — stored secrets are undecryptable; re-save them |
 | Callback URL mismatch | `APP_URL` (or an explicit `AUTH_URL`) must match the redirect registered in the IdP |

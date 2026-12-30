@@ -2,6 +2,11 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { prisma } from "@/lib/prisma";
 import {
+  countConfiguredSsoProviders,
+  isSsoOnlyActive,
+  shouldShowLocalAuth,
+} from "@/lib/break-glass";
+import {
   clearBreakGlassGrant,
   consumeBreakGlassHash,
   getBreakGlassGrant,
@@ -79,11 +84,26 @@ describe.skipIf(!hasTestDatabase)("sso settings", () => {
   });
 
   it("returns null for an undecryptable secret instead of throwing", async () => {
+    await updateSsoSettings({ disableLocalAuth: true });
     await prisma.appSetting.update({
       where: { key: "sso.entraIdClientSecret" },
       data: { value: "not-valid-ciphertext" },
     });
     await expect(getSsoSecret("entraId")).resolves.toBeNull();
+
+    const view = await getSsoSettings();
+    expect(view.disableLocalAuth).toBe(true);
+    expect(view.entraIdSecretConfigured).toBe(false);
+    const providerCount = countConfiguredSsoProviders(view);
+    expect(providerCount).toBe(0);
+    expect(isSsoOnlyActive(view.disableLocalAuth, providerCount)).toBe(false);
+    expect(
+      shouldShowLocalAuth({
+        disableLocalAuth: view.disableLocalAuth,
+        ssoProviderCount: providerCount,
+        breakGlassValid: false,
+      }),
+    ).toBe(true);
   });
 });
 

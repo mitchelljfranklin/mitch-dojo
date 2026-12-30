@@ -50,10 +50,7 @@ export function shouldShowLocalAuth({
   return ssoProviderCount === 0;
 }
 
-// Fully-configured providers (enabled + client id + stored secret), mirroring
-// buildSsoProviders() and the login page's buttons — so the anti-lock-out
-// rule can never disagree between the page and the credentials callback.
-export function countConfiguredSsoProviders(settings: {
+export type SsoReadinessSettings = {
   entraIdEnabled: boolean;
   entraIdClientId: string;
   entraIdSecretConfigured: boolean;
@@ -64,31 +61,44 @@ export function countConfiguredSsoProviders(settings: {
   oidcIssuer: string;
   oidcClientId: string;
   oidcSecretConfigured: boolean;
-}): number {
-  let count = 0;
-  if (
+};
+
+export function isEntraIdConfigured(settings: SsoReadinessSettings): boolean {
+  return Boolean(
     settings.entraIdEnabled &&
     settings.entraIdClientId &&
-    settings.entraIdSecretConfigured
-  ) {
-    count++;
-  }
-  if (
+    settings.entraIdSecretConfigured,
+  );
+}
+
+export function isGoogleConfigured(settings: SsoReadinessSettings): boolean {
+  return Boolean(
     settings.googleEnabled &&
     settings.googleClientId &&
-    settings.googleSecretConfigured
-  ) {
-    count++;
-  }
-  if (
+    settings.googleSecretConfigured,
+  );
+}
+
+export function isOidcConfigured(settings: SsoReadinessSettings): boolean {
+  return Boolean(
     settings.oidcEnabled &&
     settings.oidcIssuer &&
     settings.oidcClientId &&
-    settings.oidcSecretConfigured
-  ) {
-    count++;
-  }
-  return count;
+    settings.oidcSecretConfigured,
+  );
+}
+
+// Fully-configured providers (enabled + client id + decryptable stored
+// secret), mirroring buildSsoProviders() and the login page's buttons — so the
+// anti-lock-out rule can never disagree between the page and the callback.
+export function countConfiguredSsoProviders(
+  settings: SsoReadinessSettings,
+): number {
+  return [
+    isEntraIdConfigured(settings),
+    isGoogleConfigured(settings),
+    isOidcConfigured(settings),
+  ].filter(Boolean).length;
 }
 
 // SSO-only is only truly "active" when it is switched on AND at least one

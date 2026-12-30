@@ -9,6 +9,11 @@ import { signIn, signOut, getLearnerSession } from "@/lib/learner-auth";
 import { getClientIp } from "@/lib/client-ip";
 import { rateLimit } from "@/lib/rate-limit";
 import { getSsoSettings, isLearningEnabled } from "@/lib/settings";
+import {
+  isEntraIdConfigured,
+  isGoogleConfigured,
+  isOidcConfigured,
+} from "@/lib/break-glass";
 import { logSystemAudit, AUDIT_ACTIONS } from "@/lib/db/audit";
 import { parseLearnerNext } from "@/lib/learning/next";
 import { LEARNING_LAST_PAGE_COOKIE } from "@/lib/learning/resume";
@@ -89,22 +94,9 @@ export async function learnerSsoSignInAction(
 
   const settings = await getSsoSettings();
   const enabled = [
-    settings.entraIdEnabled &&
-    settings.entraIdClientId &&
-    settings.entraIdSecretConfigured
-      ? "microsoft-entra-id"
-      : null,
-    settings.googleEnabled &&
-    settings.googleClientId &&
-    settings.googleSecretConfigured
-      ? "google"
-      : null,
-    settings.oidcEnabled &&
-    settings.oidcIssuer &&
-    settings.oidcClientId &&
-    settings.oidcSecretConfigured
-      ? "oidc"
-      : null,
+    isEntraIdConfigured(settings) ? "microsoft-entra-id" : null,
+    isGoogleConfigured(settings) ? "google" : null,
+    isOidcConfigured(settings) ? "oidc" : null,
   ].filter((id): id is string => id !== null);
   if (!enabled.includes(providerId)) return;
 

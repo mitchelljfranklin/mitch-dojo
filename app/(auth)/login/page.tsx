@@ -11,12 +11,19 @@ import { getCurrentUser } from "@/lib/auth";
 import { getClientIp } from "@/lib/client-ip";
 import { countUsers } from "@/lib/db/users";
 import { rateLimit } from "@/lib/rate-limit";
-import { getOperationsSettings, getSsoSettings } from "@/lib/settings";
+import {
+  getOperationsSettings,
+  getSsoSettings,
+  type SsoSettingsView,
+} from "@/lib/settings";
 import {
   verifyBreakGlassToken,
   shouldShowLocalAuth,
   countConfiguredSsoProviders,
   isSsoOnlyActive,
+  isEntraIdConfigured,
+  isGoogleConfigured,
+  isOidcConfigured,
 } from "@/lib/break-glass";
 import { getBreakGlassHash, setBreakGlassGrant } from "@/lib/settings";
 
@@ -38,30 +45,16 @@ type LoginPageProps = {
 // Enabled providers as the login page should render them — mirrors
 // buildSsoProviders() conditions (enabled + client id + stored secret) so a
 // half-configured provider never shows a button that would dead-end.
-async function enabledSsoButtons(): Promise<SsoButton[]> {
-  const settings = await getSsoSettings();
+function enabledSsoButtons(settings: SsoSettingsView): SsoButton[] {
   const buttons: SsoButton[] = [];
 
-  if (
-    settings.entraIdEnabled &&
-    settings.entraIdClientId &&
-    settings.entraIdSecretConfigured
-  ) {
+  if (isEntraIdConfigured(settings)) {
     buttons.push({ id: "microsoft-entra-id", label: "Microsoft" });
   }
-  if (
-    settings.googleEnabled &&
-    settings.googleClientId &&
-    settings.googleSecretConfigured
-  ) {
+  if (isGoogleConfigured(settings)) {
     buttons.push({ id: "google", label: "Google" });
   }
-  if (
-    settings.oidcEnabled &&
-    settings.oidcIssuer &&
-    settings.oidcClientId &&
-    settings.oidcSecretConfigured
-  ) {
+  if (isOidcConfigured(settings)) {
     buttons.push({ id: "oidc", label: settings.oidcName || "SSO" });
   }
 
@@ -111,7 +104,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
     ssoSettings.disableLocalAuth,
     ssoProviderCount,
   );
-  const ssoButtons = await enabledSsoButtons();
+  const ssoButtons = enabledSsoButtons(ssoSettings);
   const translate = await getTranslations("Auth.login");
 
   const breakGlassValid =

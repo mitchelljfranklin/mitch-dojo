@@ -8,6 +8,11 @@ import { signIn } from "@/lib/auth";
 import { getClientIp } from "@/lib/client-ip";
 import { rateLimit } from "@/lib/rate-limit";
 import { getOperationsSettings, getSsoSettings } from "@/lib/settings";
+import {
+  isEntraIdConfigured,
+  isGoogleConfigured,
+  isOidcConfigured,
+} from "@/lib/break-glass";
 
 export type LoginState = { error: string } | undefined;
 
@@ -53,13 +58,9 @@ export async function ssoSignInAction(formData: FormData): Promise<void> {
 
   const settings = await getSsoSettings();
   const enabled = [
-    settings.entraIdEnabled && settings.entraIdClientId
-      ? "microsoft-entra-id"
-      : null,
-    settings.googleEnabled && settings.googleClientId ? "google" : null,
-    settings.oidcEnabled && settings.oidcIssuer && settings.oidcClientId
-      ? "oidc"
-      : null,
+    isEntraIdConfigured(settings) ? "microsoft-entra-id" : null,
+    isGoogleConfigured(settings) ? "google" : null,
+    isOidcConfigured(settings) ? "oidc" : null,
   ].filter((id): id is string => id !== null);
 
   if (!enabled.includes(providerId)) {

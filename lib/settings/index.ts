@@ -485,22 +485,46 @@ export type SsoSettingsView = SsoSettings & {
   oidcSecretConfigured: boolean;
 };
 
-// Safe-for-client view mirroring getEmailSettings(): decrypted secrets never
-// leave the server; only presence booleans do.
-export async function getSsoSettings(): Promise<SsoSettingsView> {
+export type SsoSettingsWithSecrets = {
+  settings: SsoSettingsView;
+  secrets: Record<"entraId" | "google" | "oidc", string | null>;
+};
+
+// Reads the SSO category once and decrypts each stored client secret once.
+// Used by both the safe settings view and provider construction so auth
+// requests do not query/decrypt the same secrets twice.
+export async function getSsoSettingsWithSecrets(): Promise<SsoSettingsWithSecrets> {
   const record = await readCategoryRecord("sso");
   const parsed = ssoSettingsSchema.parse(record);
-  const configured = (field: string): boolean => {
+  const decryptField = (field: string): string | null => {
     const raw = record[field];
-    return typeof raw === "string" && raw.length > 0;
+    if (typeof raw !== "string" || raw.length === 0) {
+      return null;
+    }
+    const value = safeDecryptSecret(raw, `sso.${field}`);
+    return value !== null && value.length > 0 ? value : null;
+  };
+  const secrets = {
+    entraId: decryptField("entraIdClientSecret"),
+    google: decryptField("googleClientSecret"),
+    oidc: decryptField("oidcClientSecret"),
   };
 
   return {
-    ...parsed,
-    entraIdSecretConfigured: configured("entraIdClientSecret"),
-    googleSecretConfigured: configured("googleClientSecret"),
-    oidcSecretConfigured: configured("oidcClientSecret"),
+    settings: {
+      ...parsed,
+      entraIdSecretConfigured: secrets.entraId !== null,
+      googleSecretConfigured: secrets.google !== null,
+      oidcSecretConfigured: secrets.oidc !== null,
+    },
+    secrets,
   };
+}
+
+// Safe-for-client view mirroring getEmailSettings(): decrypted secrets never
+// leave the server; only presence booleans do.
+export async function getSsoSettings(): Promise<SsoSettingsView> {
+  return (await getSsoSettingsWithSecrets()).settings;
 }
 
 // Accepts a partial update: stored values are merged over so untouched
