@@ -53,7 +53,7 @@ If an update fails midway, restore the newest pre-migration snapshot:
 ```bash
 docker compose -f docker-compose.lite.yml down
 docker run --rm -v mitch-dojo_pglite_data:/data -v mitch-dojo_pglite_backups:/backups alpine \
-  sh -c "rm -rf /data/* && cp -a /backups/pglite-backup-<newest>/. /data/"
+  sh -c 'rm -rf /data/* /data/.[!.]* /data/..?* && cp -a /backups/pglite-backup-<newest>/. /data/'
 docker compose -f docker-compose.lite.yml up -d
 ```
 

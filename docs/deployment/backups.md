@@ -19,17 +19,29 @@ Before every migration the container snapshots the database into the `pglite_bac
 
 ### Scheduled snapshots (recommended, especially on an SD card)
 
-Pre-migration backups don't protect against SD-card wear or power loss. Snapshot the volume on a schedule — weekly is a good baseline:
+Pre-migration backups don't protect against SD-card wear or power loss. Snapshot the volume on a schedule — weekly is a good baseline. Because PGlite is single-process, **stop the app container before copying the data directory** (copying live files can produce an inconsistent snapshot), then start it again:
 
 ```bash
-# /etc/cron.weekly/dojo-backup (on the host)
+# /etc/cron.weekly/dojo-backup (on the host; run from the compose directory)
+set -e
+docker compose -f docker-compose.lite.yml stop app
+trap 'docker compose -f docker-compose.lite.yml start app' EXIT
 docker run --rm -v mitch-dojo_pglite_data:/data -v /var/backups/dojo:/backup alpine \
   tar czf /backup/pglite-$(date +%F).tar.gz -C /data .
 # prune: keep the last 8
 ls -1t /var/backups/dojo/pglite-*.tar.gz | tail -n +9 | xargs -r rm
 ```
 
-**Restore** = stop the container, extract the archive into the volume, start.
+**Restore** = stop the container, clear the whole volume (including hidden dotfiles such as the engine marker), extract the archive, start:
+
+```bash
+docker compose -f docker-compose.lite.yml down
+docker run --rm -v mitch-dojo_pglite_data:/data alpine \
+  sh -c 'rm -rf /data/* /data/.[!.]* /data/..?*'
+docker run --rm -v mitch-dojo_pglite_data:/data -v /var/backups/dojo:/backup:ro alpine \
+  tar xzf /backup/pglite-YYYY-MM-DD.tar.gz -C /data
+docker compose -f docker-compose.lite.yml up -d
+```
 
 Snapshots and restores are tied to the embedded PostgreSQL **major version**: a data directory or snapshot taken on one major cannot be loaded by a PGlite release built on another. Restore a lite snapshot only onto the release that produced it — see [Lite Mode → PostgreSQL major versions](./lite#postgresql-major-versions).
 
