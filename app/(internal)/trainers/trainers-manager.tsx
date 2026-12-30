@@ -51,6 +51,7 @@ import {
   type TrainerActionState,
 } from "@/lib/actions/trainers";
 import { useActionFeedback } from "@/hooks/use-action-feedback";
+import { useSheetPendingClose } from "@/hooks/use-sheet-pending";
 import { useUrlFilters } from "@/hooks/use-url-filters";
 import { useSheetTriggerFocus } from "@/hooks/use-action-sheet";
 import { TrainerVerifications } from "./trainer-verifications";
@@ -258,12 +259,13 @@ function NewTrainerForm({
     initialState,
   );
   useActionFeedback(state);
+  const closeSheet = useSheetPendingClose(onClose, isPending);
 
   useEffect(() => {
     if (state && "ok" in state && state.ok) {
-      onClose();
+      closeSheet();
     }
-  }, [state, onClose]);
+  }, [state, closeSheet]);
 
   return (
     <ActionForm action={formAction} className="flex flex-1 flex-col gap-4 px-4">
@@ -287,7 +289,12 @@ function NewTrainerForm({
         >
           {isPending ? translate("creating") : translate("create")}
         </SubmitButton>
-        <Button type="button" variant="outline" onClick={onClose}>
+        <Button
+          type="button"
+          variant="outline"
+          onClick={closeSheet}
+          disabled={isPending}
+        >
           <X aria-hidden="true" className="size-4" />
           {translate("cancel")}
         </Button>
@@ -317,12 +324,13 @@ function EditTrainerForm({
     initialState,
   );
   useActionFeedback(state);
+  const closeSheet = useSheetPendingClose(onClose, isPending);
 
   useEffect(() => {
     if (state && "ok" in state && state.ok) {
-      onClose();
+      closeSheet();
     }
-  }, [state, onClose]);
+  }, [state, closeSheet]);
 
   return (
     <div className="flex flex-1 flex-col gap-6 px-4">
@@ -385,7 +393,12 @@ function EditTrainerForm({
         >
           {isPending ? translate("saving") : translate("save")}
         </SubmitButton>
-        <Button type="button" variant="outline" onClick={onClose}>
+        <Button
+          type="button"
+          variant="outline"
+          onClick={closeSheet}
+          disabled={isPending}
+        >
           <X aria-hidden="true" className="size-4" />
           {translate("cancel")}
         </Button>

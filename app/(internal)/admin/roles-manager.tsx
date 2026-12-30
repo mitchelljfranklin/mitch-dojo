@@ -46,6 +46,7 @@ import {
   updateRoleAction,
 } from "@/lib/actions/roles";
 import { useActionFeedback } from "@/hooks/use-action-feedback";
+import { useSheetPendingClose } from "@/hooks/use-sheet-pending";
 import { useSheetTriggerFocus } from "@/hooks/use-action-sheet";
 import { filterPermissionGroups } from "@/lib/admin-roles";
 import { cn } from "@/lib/utils";
@@ -252,6 +253,7 @@ function RoleEditorSheet({
   else if (isNew) submitLabel = translate("editor.create");
   else submitLabel = translate("editor.save");
   useActionFeedback(state);
+  const closeSheet = useSheetPendingClose(onClose, isPending);
 
   const [selected, setSelected] = useState<Set<string>>(
     () => new Set(role?.permissions ?? []),
@@ -259,9 +261,9 @@ function RoleEditorSheet({
 
   useEffect(() => {
     if (state?.ok) {
-      onClose();
+      closeSheet();
     }
-  }, [state, onClose]);
+  }, [state, closeSheet]);
 
   function toggle(key: string) {
     setSelected((prev) => {
@@ -304,7 +306,12 @@ function RoleEditorSheet({
         <div className="flex flex-1 flex-col gap-4 px-4">
           <PermissionSummary permissions={role?.permissions ?? []} />
           <SheetFooter className="bg-card/95 sticky bottom-0 z-10 -mx-4 mt-auto border-t px-4 py-3 backdrop-blur">
-            <Button type="button" variant="outline" onClick={onClose}>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={closeSheet}
+              disabled={isPending}
+            >
               <X aria-hidden="true" className="size-4" />
               {translate("editor.cancel")}
             </Button>
@@ -363,7 +370,12 @@ function RoleEditorSheet({
               )}
               {submitLabel}
             </Button>
-            <Button type="button" variant="outline" onClick={onClose}>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={closeSheet}
+              disabled={isPending}
+            >
               <X aria-hidden="true" className="size-4" />
               {translate("editor.cancel")}
             </Button>

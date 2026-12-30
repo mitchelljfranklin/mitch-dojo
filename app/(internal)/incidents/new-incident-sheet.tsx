@@ -43,6 +43,7 @@ import { SubmitButton } from "@/components/ui/submit-button";
 import { Textarea } from "@/components/ui/textarea";
 import { useActionFeedback } from "@/hooks/use-action-feedback";
 import { useActionSheet } from "@/hooks/use-action-sheet";
+import { useSheetPendingClose } from "@/hooks/use-sheet-pending";
 import {
   type IncidentActionState,
   createIncidentAction,
@@ -85,6 +86,7 @@ function NewIncidentForm({
   >(createIncidentAction, undefined);
   useActionFeedback(state);
   const saved = state !== undefined && "ok" in state && state.ok;
+  const closeSheet = useSheetPendingClose(onClose, isPending);
   const [severity, setSeverity] = useState<IncidentSeverityValue>("MINOR");
   const [medicalAttention, setMedicalAttention] = useState(false);
   const severityButtonsRef = useRef<Array<HTMLButtonElement | null>>([]);
@@ -353,12 +355,17 @@ function NewIncidentForm({
         </p>
       ) : null}
       <div className="bg-background sticky bottom-0 mt-auto flex flex-wrap items-center justify-end gap-2 border-t pt-4">
-        <Button type="button" variant="outline" onClick={onClose}>
+        <Button
+          type="button"
+          variant="outline"
+          onClick={closeSheet}
+          disabled={isPending}
+        >
           <X aria-hidden="true" className="size-4" />
           {translateNew("cancel")}
         </Button>
         {saved ? (
-          <Button type="button" onClick={onClose}>
+          <Button type="button" onClick={closeSheet}>
             <CheckCircle2 aria-hidden="true" className="size-4" />
             {translateNew("done")}
           </Button>

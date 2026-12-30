@@ -45,6 +45,7 @@ import {
 } from "@/lib/actions/locations";
 import { CopyLink } from "@/components/copy-link";
 import { useActionFeedback } from "@/hooks/use-action-feedback";
+import { useSheetPendingClose } from "@/hooks/use-sheet-pending";
 import { useUrlFilters } from "@/hooks/use-url-filters";
 import { useSheetTriggerFocus } from "@/hooks/use-action-sheet";
 import { cn } from "@/lib/utils";
@@ -134,12 +135,13 @@ function NewLocationForm({ onClose }: { onClose: () => void }) {
     initialState,
   );
   useActionFeedback(state);
+  const closeSheet = useSheetPendingClose(onClose, isPending);
 
   useEffect(() => {
     if (state && "ok" in state && state.ok) {
-      onClose();
+      closeSheet();
     }
-  }, [state, onClose]);
+  }, [state, closeSheet]);
 
   return (
     <ActionForm action={formAction} className="flex flex-1 flex-col gap-4 px-4">
@@ -158,7 +160,12 @@ function NewLocationForm({ onClose }: { onClose: () => void }) {
         >
           {isPending ? translate("creating") : translate("create")}
         </SubmitButton>
-        <Button type="button" variant="outline" onClick={onClose}>
+        <Button
+          type="button"
+          variant="outline"
+          onClick={closeSheet}
+          disabled={isPending}
+        >
           <X aria-hidden="true" className="size-4" />
           {translate("cancel")}
         </Button>
@@ -180,12 +187,13 @@ function EditLocationForm({
     initialState,
   );
   useActionFeedback(state);
+  const closeSheet = useSheetPendingClose(onClose, isPending);
 
   useEffect(() => {
     if (state && "ok" in state && state.ok) {
-      onClose();
+      closeSheet();
     }
-  }, [state, onClose]);
+  }, [state, closeSheet]);
 
   const checkinUrl =
     location.isActive && location.checkinToken && typeof window !== "undefined"
@@ -317,7 +325,12 @@ function EditLocationForm({
         >
           {isPending ? translate("form.saving") : translate("form.save")}
         </SubmitButton>
-        <Button type="button" variant="outline" onClick={onClose}>
+        <Button
+          type="button"
+          variant="outline"
+          onClick={closeSheet}
+          disabled={isPending}
+        >
           <X aria-hidden="true" className="size-4" />
           {translate("form.cancel")}
         </Button>

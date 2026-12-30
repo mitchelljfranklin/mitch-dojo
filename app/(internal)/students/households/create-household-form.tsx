@@ -21,6 +21,7 @@ import {
 } from "@/components/ui/sheet";
 import { useActionFeedback } from "@/hooks/use-action-feedback";
 import { useActionSheet } from "@/hooks/use-action-sheet";
+import { useSheetPendingClose } from "@/hooks/use-sheet-pending";
 import {
   createHouseholdAction,
   type HouseholdActionState,
@@ -53,6 +54,7 @@ function CreateHouseholdForm({
   >(createHouseholdAction, undefined);
   useActionFeedback(state);
   const saved = state !== undefined && "ok" in state && state.ok;
+  const closeSheet = useSheetPendingClose(onClose, isPending);
   const createdHousehold =
     saved && state && "household" in state ? state.household : undefined;
   const [selectedStudentIds, setSelectedStudentIds] = useState<string[]>([]);
@@ -100,7 +102,7 @@ function CreateHouseholdForm({
           ) : null}
         </div>
         <div className="mt-auto flex items-center justify-end border-t pt-4">
-          <Button type="button" onClick={onClose}>
+          <Button type="button" onClick={closeSheet}>
             <Check aria-hidden="true" className="size-4" />
             {translate("done")}
           </Button>
@@ -193,7 +195,12 @@ function CreateHouseholdForm({
         </p>
       ) : null}
       <div className="bg-background sticky bottom-0 mt-auto flex flex-wrap items-center justify-end gap-2 border-t pt-4">
-        <Button type="button" variant="outline" onClick={onClose}>
+        <Button
+          type="button"
+          variant="outline"
+          onClick={closeSheet}
+          disabled={isPending}
+        >
           <X aria-hidden="true" className="size-4" />
           {translate("cancel")}
         </Button>

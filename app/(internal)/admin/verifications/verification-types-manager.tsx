@@ -42,6 +42,7 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import { useActionFeedback } from "@/hooks/use-action-feedback";
 import { useActionSheet } from "@/hooks/use-action-sheet";
+import { useSheetPendingClose } from "@/hooks/use-sheet-pending";
 import {
   createVerificationTypeAction,
   deleteVerificationTypeAction,
@@ -80,6 +81,7 @@ function TypeForm({
   >(action, undefined);
   useActionFeedback(state);
   const saved = state !== undefined && "ok" in state && state.ok;
+  const closeSheet = useSheetPendingClose(onClose, isPending);
   const idPrefix = type ? `edit-${type.id}` : "new";
 
   return (
@@ -180,7 +182,7 @@ function TypeForm({
       ) : null}
       <SheetFooter className="bg-card/95 sticky bottom-0 z-10 -mx-4 mt-auto border-t px-4 py-3 backdrop-blur">
         {saved ? (
-          <Button type="button" onClick={onClose}>
+          <Button type="button" onClick={closeSheet}>
             <Check aria-hidden="true" className="size-4" />
             {translate("sheet.done")}
           </Button>
@@ -204,7 +206,12 @@ function TypeForm({
                 : translate("sheet.create")}
           </SubmitButton>
         )}
-        <Button type="button" variant="outline" onClick={onClose}>
+        <Button
+          type="button"
+          variant="outline"
+          onClick={closeSheet}
+          disabled={isPending}
+        >
           <X aria-hidden="true" className="size-4" />
           {translateCommon("cancel")}
         </Button>

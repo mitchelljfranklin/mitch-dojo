@@ -34,6 +34,10 @@ import { Textarea } from "@/components/ui/textarea";
 import { useActionFeedback } from "@/hooks/use-action-feedback";
 import { useActionSheet } from "@/hooks/use-action-sheet";
 import {
+  useSheetPendingClose,
+  useSheetPendingLock,
+} from "@/hooks/use-sheet-pending";
+import {
   deleteTrainerVerificationAction,
   saveTrainerVerificationAction,
   type VerificationActionState,
@@ -83,6 +87,7 @@ function RecordForm({
   >(saveTrainerVerificationAction, undefined);
   useActionFeedback(state);
   const saved = state !== undefined && "ok" in state && state.ok;
+  const closeSheet = useSheetPendingClose(onClose, isPending);
   const isRenew =
     row.recordId !== null &&
     (row.status === "EXPIRED" || row.status === "EXPIRING");
@@ -170,7 +175,7 @@ function RecordForm({
       ) : null}
       <SheetFooter className="px-0">
         {saved ? (
-          <Button type="button" onClick={onClose}>
+          <Button type="button" onClick={closeSheet}>
             <CheckCircle2 aria-hidden="true" className="size-4" />
             {translate("done")}
           </Button>
@@ -184,7 +189,12 @@ function RecordForm({
             {isPending ? translate("saving") : submitLabel}
           </SubmitButton>
         )}
-        <Button type="button" variant="outline" onClick={onClose}>
+        <Button
+          type="button"
+          variant="outline"
+          onClick={closeSheet}
+          disabled={isPending}
+        >
           <X aria-hidden="true" className="size-4" />
           {translateCommon("cancel")}
         </Button>
@@ -260,11 +270,12 @@ function RemoveButton({
 }) {
   const translate = useTranslations("Trainers.verifications");
   const translateCommon = useTranslations("Common");
-  const [state, formAction] = useActionState<VerificationActionState, FormData>(
-    deleteTrainerVerificationAction,
-    undefined,
-  );
+  const [state, formAction, isPending] = useActionState<
+    VerificationActionState,
+    FormData
+  >(deleteTrainerVerificationAction, undefined);
   useActionFeedback(state);
+  useSheetPendingLock(isPending);
   const formId = `delete-verification-${verificationId}`;
 
   useEffect(() => {
@@ -287,6 +298,7 @@ function RemoveButton({
           variant="ghost"
           size="sm"
           className="text-destructive-text"
+          disabled={isPending}
         >
           <Trash2 aria-hidden="true" className="size-4" />
           {translate("remove")}

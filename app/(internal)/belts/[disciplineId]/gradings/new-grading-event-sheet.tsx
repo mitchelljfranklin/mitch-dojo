@@ -29,6 +29,7 @@ import { SubmitButton } from "@/components/ui/submit-button";
 import { Textarea } from "@/components/ui/textarea";
 import { useActionFeedback } from "@/hooks/use-action-feedback";
 import { useActionSheet } from "@/hooks/use-action-sheet";
+import { useSheetPendingClose } from "@/hooks/use-sheet-pending";
 import {
   createGradingEventAction,
   type GradingActionState,
@@ -68,6 +69,7 @@ function NewGradingEventForm({
     FormData
   >(createGradingEventAction, undefined);
   useActionFeedback(state);
+  const closeSheet = useSheetPendingClose(onClose, isPending);
   const hasEligible = candidates.length > 0;
 
   return (
@@ -220,7 +222,12 @@ function NewGradingEventForm({
         </p>
       ) : null}
       <div className="bg-background sticky bottom-0 mt-auto flex flex-wrap items-center justify-end gap-2 border-t pt-4">
-        <Button type="button" variant="outline" onClick={onClose}>
+        <Button
+          type="button"
+          variant="outline"
+          onClick={closeSheet}
+          disabled={isPending}
+        >
           <X aria-hidden="true" className="size-4" />
           {translate("sheet.cancel")}
         </Button>

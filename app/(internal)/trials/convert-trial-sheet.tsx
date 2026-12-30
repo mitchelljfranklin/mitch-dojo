@@ -41,6 +41,7 @@ import {
 } from "@/lib/actions/trials";
 import { useActionFeedback } from "@/hooks/use-action-feedback";
 import { focusMainContent, useActionSheet } from "@/hooks/use-action-sheet";
+import { useSheetPendingClose } from "@/hooks/use-sheet-pending";
 import { localCalendarDateIso } from "@/lib/calendar-date";
 import {
   addBillingDays,
@@ -105,6 +106,7 @@ function ConvertTrialForm({
   >(convertTrialAction, undefined);
   useActionFeedback(state, { refresh: false });
   const saved = state !== undefined && state.ok;
+  const closeSheet = useSheetPendingClose(onClose, isPending);
   const savedRef = useRef(false);
   useEffect(() => {
     savedRef.current = saved;
@@ -230,7 +232,7 @@ function ConvertTrialForm({
             </Button>
           </div>
           <div className="mt-auto flex flex-wrap items-center justify-end gap-2 border-t pt-4">
-            <Button type="button" onClick={onClose}>
+            <Button type="button" onClick={closeSheet}>
               <CheckCircle2 aria-hidden="true" className="size-4" />
               {translateCommon("done")}
             </Button>
@@ -443,7 +445,12 @@ function ConvertTrialForm({
             </p>
           ) : null}
           <div className="bg-background sticky bottom-0 mt-auto flex flex-wrap items-center justify-end gap-2 border-t pt-4">
-            <Button type="button" variant="outline" onClick={onClose}>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={closeSheet}
+              disabled={isPending}
+            >
               <X aria-hidden="true" className="size-4" />
               {translateCommon("cancel")}
             </Button>

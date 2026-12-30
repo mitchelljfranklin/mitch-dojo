@@ -23,6 +23,7 @@ import {
 } from "@/lib/actions/incidents";
 import { useActionFeedback } from "@/hooks/use-action-feedback";
 import { focusMainContent, useActionSheet } from "@/hooks/use-action-sheet";
+import { useSheetPendingClose } from "@/hooks/use-sheet-pending";
 
 function CloseIncidentForm({
   incidentId,
@@ -41,6 +42,7 @@ function CloseIncidentForm({
   >(closeIncidentAction, undefined);
   useActionFeedback(state);
   const saved = state?.ok === true;
+  const closeSheet = useSheetPendingClose(onClose, isPending);
 
   // The server refresh swaps this sheet's trigger for the Reopen form once
   // the incident closes; close explicitly and focus main so focus is not lost
@@ -93,7 +95,12 @@ function CloseIncidentForm({
             {isPending ? translate("closing") : translate("submit")}
           </SubmitButton>
         )}
-        <Button type="button" variant="outline" onClick={onClose}>
+        <Button
+          type="button"
+          variant="outline"
+          onClick={closeSheet}
+          disabled={isPending}
+        >
           <X aria-hidden="true" className="size-4" />
           {translateCommon("cancel")}
         </Button>

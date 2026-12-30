@@ -60,6 +60,7 @@ import {
   type UserActionState,
 } from "@/lib/actions/users";
 import { useActionFeedback } from "@/hooks/use-action-feedback";
+import { useSheetPendingClose } from "@/hooks/use-sheet-pending";
 import { useSheetTriggerFocus } from "@/hooks/use-action-sheet";
 import { useUrlFilters } from "@/hooks/use-url-filters";
 import {
@@ -126,12 +127,13 @@ function NewUserForm({
     initialState,
   );
   useActionFeedback(state);
+  const closeSheet = useSheetPendingClose(onClose, isPending);
 
   useEffect(() => {
     if (state?.ok) {
-      onClose();
+      closeSheet();
     }
-  }, [state, onClose]);
+  }, [state, closeSheet]);
 
   const defaultRole = roles.find((role) => role.name === "Trainer") ?? roles[0];
 
@@ -183,7 +185,12 @@ function NewUserForm({
         >
           {isPending ? translate("creating") : translate("create")}
         </SubmitButton>
-        <Button type="button" variant="outline" onClick={onClose}>
+        <Button
+          type="button"
+          variant="outline"
+          onClick={closeSheet}
+          disabled={isPending}
+        >
           <X aria-hidden="true" className="size-4" />
           {translate("cancel")}
         </Button>
@@ -230,6 +237,8 @@ function EditUserForm({
     initialState,
   );
   useActionFeedback(deleteState);
+  const pending = rolePending || togglePending || resetPending || deletePending;
+  const closeSheet = useSheetPendingClose(onClose, pending);
   const selectedRole =
     roles.find((role) => role.id === selectedRoleId) ??
     roles.find((role) => role.id === user.roleId);
@@ -493,11 +502,16 @@ function EditUserForm({
       ) : null}
 
       <SheetFooter className="bg-card/95 sticky bottom-0 z-10 -mx-4 mt-auto border-t px-4 py-3 backdrop-blur">
-        <Button type="button" variant="outline" onClick={onClose}>
+        <Button
+          type="button"
+          variant="outline"
+          onClick={closeSheet}
+          disabled={pending}
+        >
           <X aria-hidden="true" className="size-4" />
           {translate("cancel")}
         </Button>
-        <Button type="button" onClick={onClose}>
+        <Button type="button" onClick={closeSheet} disabled={pending}>
           <Check aria-hidden="true" className="size-4" />
           {translateCommon("done")}
         </Button>

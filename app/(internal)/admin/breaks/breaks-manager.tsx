@@ -30,6 +30,7 @@ import {
   type CalendarBreakActionState,
 } from "@/lib/actions/location-breaks";
 import { useActionFeedback } from "@/hooks/use-action-feedback";
+import { useSheetPendingClose } from "@/hooks/use-sheet-pending";
 import { useSheetTriggerFocus } from "@/hooks/use-action-sheet";
 import { cn } from "@/lib/utils";
 
@@ -256,15 +257,16 @@ function NewBreakForm({
     initialState,
   );
   useActionFeedback(state);
+  const closeSheet = useSheetPendingClose(onClose, isPending);
   const [locationId, setLocationId] = useState("");
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
 
   useEffect(() => {
     if (state && "ok" in state && state.ok) {
-      onClose();
+      closeSheet();
     }
-  }, [state, onClose]);
+  }, [state, closeSheet]);
 
   return (
     <ActionForm action={formAction} className="flex flex-1 flex-col gap-4 px-4">
@@ -296,7 +298,12 @@ function NewBreakForm({
         >
           {isPending ? translate("creating") : translate("create")}
         </SubmitButton>
-        <Button type="button" variant="outline" onClick={onClose}>
+        <Button
+          type="button"
+          variant="outline"
+          onClick={closeSheet}
+          disabled={isPending}
+        >
           <X aria-hidden="true" className="size-4" />
           {translate("cancel")}
         </Button>
@@ -320,15 +327,16 @@ function EditBreakForm({
     initialState,
   );
   useActionFeedback(state);
+  const closeSheet = useSheetPendingClose(onClose, isPending);
   const [locationId, setLocationId] = useState(entry.locationId ?? "");
   const [startDate, setStartDate] = useState(entry.startDate);
   const [endDate, setEndDate] = useState(entry.endDate);
 
   useEffect(() => {
     if (state && "ok" in state && state.ok) {
-      onClose();
+      closeSheet();
     }
-  }, [state, onClose]);
+  }, [state, closeSheet]);
 
   return (
     <div className="flex flex-1 flex-col gap-4 px-4">
@@ -395,7 +403,12 @@ function EditBreakForm({
         >
           {isPending ? translate("form.saving") : translate("form.save")}
         </SubmitButton>
-        <Button type="button" variant="outline" onClick={onClose}>
+        <Button
+          type="button"
+          variant="outline"
+          onClick={closeSheet}
+          disabled={isPending}
+        >
           <X aria-hidden="true" className="size-4" />
           {translate("form.cancel")}
         </Button>

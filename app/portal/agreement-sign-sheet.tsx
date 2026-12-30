@@ -22,6 +22,7 @@ import {
 } from "@/components/ui/sheet";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { useActionFeedback } from "@/hooks/use-action-feedback";
+import { useSheetPendingClose } from "@/hooks/use-sheet-pending";
 import { signPortalAgreementAction, type PortalSignState } from "./sign-action";
 
 type PortalAgreementSignSheetProps = {
@@ -109,12 +110,13 @@ function AgreementSignFormBody({
     FormData
   >(signPortalAgreementAction, undefined);
   useActionFeedback(state);
+  const closeSheet = useSheetPendingClose(onSigned, isPending);
 
   useEffect(() => {
     if (state?.ok) {
-      onSigned();
+      closeSheet();
     }
-  }, [state, onSigned]);
+  }, [state, closeSheet]);
 
   return (
     <ActionForm action={formAction} className="flex flex-col gap-3">
@@ -146,7 +148,12 @@ function AgreementSignFormBody({
       ) : null}
       <SheetFooter className="border-border/60 mt-2 flex-row justify-end gap-2 border-t px-0 pt-4">
         <SheetClose asChild>
-          <Button type="button" variant="outline" size="sm">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={isPending}
+          >
             {translate("cancel")}
           </Button>
         </SheetClose>

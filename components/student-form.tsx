@@ -32,6 +32,7 @@ import {
 } from "@/components/ui/sheet";
 import { useActionFeedback } from "@/hooks/use-action-feedback";
 import { useActionSheet } from "@/hooks/use-action-sheet";
+import { useSheetPendingClose } from "@/hooks/use-sheet-pending";
 import { useFormToast } from "@/hooks/use-form-toast";
 import { localCalendarDateIso } from "@/lib/calendar-date";
 import { COUNTRIES, countryName } from "@/lib/countries";
@@ -160,6 +161,7 @@ function InlineCreateHouseholdForm({
   >(createHouseholdAction, undefined);
   useFormToast(state);
   const saved = state !== undefined && "ok" in state && state.ok;
+  const closeSheet = useSheetPendingClose(onClose, isPending);
   const createdId = saved ? state.household?.id : undefined;
   const createdName = saved ? state.household?.name : undefined;
   const handledRef = useRef<string | null>(null);
@@ -240,7 +242,7 @@ function InlineCreateHouseholdForm({
       ) : null}
       <SheetFooter className="px-0">
         {saved ? (
-          <Button type="button" onClick={onClose}>
+          <Button type="button" onClick={closeSheet}>
             <Check aria-hidden="true" className="size-4" />
             {translate("done")}
           </Button>
@@ -254,7 +256,12 @@ function InlineCreateHouseholdForm({
             {isPending ? translate("creating") : translate("create")}
           </SubmitButton>
         )}
-        <Button type="button" variant="outline" onClick={onClose}>
+        <Button
+          type="button"
+          variant="outline"
+          onClick={closeSheet}
+          disabled={isPending}
+        >
           <X aria-hidden="true" className="size-4" />
           {translate("cancel")}
         </Button>

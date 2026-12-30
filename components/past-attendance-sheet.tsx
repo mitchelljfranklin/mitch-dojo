@@ -26,6 +26,7 @@ import {
 import { ATTENDANCE_STATUSES } from "@/lib/schemas/attendance";
 import { useActionFeedback } from "@/hooks/use-action-feedback";
 import { useActionSheet } from "@/hooks/use-action-sheet";
+import { useSheetPendingClose } from "@/hooks/use-sheet-pending";
 
 export type BackfillCourse = {
   id: string;
@@ -57,6 +58,7 @@ function PastAttendanceForm({
   useActionFeedback(state);
 
   const saved = state !== undefined && "ok" in state && state.ok;
+  const closeSheet = useSheetPendingClose(onClose, isPending);
 
   return (
     <ActionForm action={formAction} className="flex flex-1 flex-col gap-4 px-4">
@@ -115,7 +117,7 @@ function PastAttendanceForm({
       ) : null}
       <SheetFooter className="px-0">
         {saved ? (
-          <Button type="button" onClick={onClose}>
+          <Button type="button" onClick={closeSheet}>
             <Check aria-hidden="true" className="size-4" />
             {translate("done")}
           </Button>
@@ -128,7 +130,12 @@ function PastAttendanceForm({
             {isPending ? translate("saving") : translate("save")}
           </SubmitButton>
         )}
-        <Button type="button" variant="outline" onClick={onClose}>
+        <Button
+          type="button"
+          variant="outline"
+          onClick={closeSheet}
+          disabled={isPending}
+        >
           <X aria-hidden="true" className="size-4" />
           {translate("cancel")}
         </Button>

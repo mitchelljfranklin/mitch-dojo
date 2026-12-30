@@ -5,10 +5,32 @@ import { useTranslations } from "next-intl";
 import { XIcon } from "lucide-react";
 import { Dialog as SheetPrimitive } from "radix-ui";
 
+import {
+  SheetPendingControllerContext,
+  SheetPendingStateContext,
+  useSheetPendingController,
+  useSheetPendingState,
+} from "@/hooks/use-sheet-pending";
 import { cn } from "@/lib/utils";
 
-function Sheet({ ...props }: React.ComponentProps<typeof SheetPrimitive.Root>) {
-  return <SheetPrimitive.Root data-slot="sheet" {...props} />;
+function Sheet({
+  onOpenChange,
+  ...props
+}: React.ComponentProps<typeof SheetPrimitive.Root>) {
+  const { controller, locked, handleOpenChange } =
+    useSheetPendingController(onOpenChange);
+
+  return (
+    <SheetPendingControllerContext.Provider value={controller}>
+      <SheetPendingStateContext.Provider value={locked}>
+        <SheetPrimitive.Root
+          data-slot="sheet"
+          {...props}
+          onOpenChange={handleOpenChange}
+        />
+      </SheetPendingStateContext.Provider>
+    </SheetPendingControllerContext.Provider>
+  );
 }
 
 function SheetTrigger({
@@ -56,6 +78,7 @@ function SheetContent({
   showCloseButton?: boolean;
 }) {
   const translate = useTranslations("Common");
+  const pending = useSheetPendingState();
   return (
     <SheetPortal>
       <SheetOverlay />
@@ -77,7 +100,10 @@ function SheetContent({
       >
         {children}
         {showCloseButton && (
-          <SheetPrimitive.Close className="ring-offset-background focus:ring-ring data-[state=open]:bg-secondary absolute end-4 top-4 rounded-xs opacity-70 transition-opacity hover:opacity-100 focus:ring-2 focus:ring-offset-2 focus:outline-hidden disabled:pointer-events-none">
+          <SheetPrimitive.Close
+            disabled={pending}
+            className="ring-offset-background focus:ring-ring data-[state=open]:bg-secondary absolute end-4 top-4 rounded-xs opacity-70 transition-opacity hover:opacity-100 focus:ring-2 focus:ring-offset-2 focus:outline-hidden disabled:pointer-events-none disabled:opacity-40"
+          >
             <XIcon className="size-4" />
             <span className="sr-only">{translate("close")}</span>
           </SheetPrimitive.Close>

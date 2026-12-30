@@ -23,6 +23,7 @@ import {
 } from "@/lib/actions/memberships";
 import { useActionFeedback } from "@/hooks/use-action-feedback";
 import { useActionSheet } from "@/hooks/use-action-sheet";
+import { useSheetPendingClose } from "@/hooks/use-sheet-pending";
 
 type PauseEnrollmentSheetProps = {
   enrollmentId: string;
@@ -43,6 +44,7 @@ function PauseEnrollmentForm({
   >(pauseEnrollmentAction, undefined);
   useActionFeedback(state);
   const saved = state !== undefined && "ok" in state && state.ok;
+  const closeSheet = useSheetPendingClose(onClose, isPending);
 
   return (
     <ActionForm action={formAction} className="flex flex-1 flex-col gap-4 px-4">
@@ -76,7 +78,7 @@ function PauseEnrollmentForm({
       ) : null}
       <SheetFooter className="px-0">
         {saved ? (
-          <Button type="button" onClick={onClose}>
+          <Button type="button" onClick={closeSheet}>
             <Check aria-hidden="true" className="size-4" />
             {translateCommon("done")}
           </Button>
@@ -89,7 +91,12 @@ function PauseEnrollmentForm({
             {translate("submit")}
           </SubmitButton>
         )}
-        <Button type="button" variant="outline" onClick={onClose}>
+        <Button
+          type="button"
+          variant="outline"
+          onClick={closeSheet}
+          disabled={isPending}
+        >
           <X aria-hidden="true" className="size-4" />
           {translate("cancel")}
         </Button>

@@ -6,6 +6,7 @@ import { Send } from "lucide-react";
 
 import { SubmitButton } from "@/components/ui/submit-button";
 import { useActionFeedback } from "@/hooks/use-action-feedback";
+import { useSheetPendingLock } from "@/hooks/use-sheet-pending";
 import {
   sendHouseholdPortalLinkAction,
   type PortalLinkState,
@@ -19,6 +20,7 @@ export function SendPortalLinkButton({ householdId }: { householdId: string }) {
     FormData
   >(sendHouseholdPortalLinkAction, undefined);
   useActionFeedback(state);
+  useSheetPendingLock(isPending);
 
   return (
     <form action={formAction}>

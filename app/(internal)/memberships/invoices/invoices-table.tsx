@@ -44,6 +44,7 @@ import { TableFrame } from "@/components/data-table-shell";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { useActionFeedback } from "@/hooks/use-action-feedback";
 import { useActionSheet } from "@/hooks/use-action-sheet";
+import { useSheetPendingClose } from "@/hooks/use-sheet-pending";
 import {
   type MembershipActionState,
   recordBulkPaymentsAction,
@@ -458,6 +459,7 @@ function BulkPaymentForm({
   >(recordBulkPaymentsAction, undefined);
   useActionFeedback(state, { refresh: false });
   const saved = state !== undefined && "ok" in state && state.ok;
+  const closeSheet = useSheetPendingClose(onCancel, isPending);
   const savedRef = useRef(false);
   useEffect(() => {
     savedRef.current = saved;
@@ -555,7 +557,12 @@ function BulkPaymentForm({
               : translate("bulk.record", { count: selectedIds.length })}
           </SubmitButton>
         )}
-        <Button type="button" variant="outline" onClick={onCancel}>
+        <Button
+          type="button"
+          variant="outline"
+          onClick={closeSheet}
+          disabled={isPending}
+        >
           <X aria-hidden="true" className="size-4" />
           {translate("bulk.cancel")}
         </Button>

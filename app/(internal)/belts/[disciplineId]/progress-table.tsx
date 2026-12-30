@@ -43,6 +43,7 @@ import {
   type GradingActionState,
 } from "@/lib/actions/gradings";
 import { useActionFeedback } from "@/hooks/use-action-feedback";
+import { useSheetPendingClose } from "@/hooks/use-sheet-pending";
 import { useUrlFilters } from "@/hooks/use-url-filters";
 import { useSheetTriggerFocus } from "@/hooks/use-action-sheet";
 import type { BeltRangeView } from "./belt-ladder-manager";
@@ -486,6 +487,7 @@ function PromotionSheet({
     FormData
   >(recordPromotionAction, initialState);
   useActionFeedback(state);
+  const closeSheet = useSheetPendingClose(onClose, isPending);
 
   const promotionSaved = state !== undefined && "ok" in state && state.ok;
 
@@ -756,12 +758,17 @@ function PromotionSheet({
           </p>
         ) : null}
         <div className="bg-background sticky bottom-0 mt-auto flex flex-wrap items-center justify-end gap-2 border-t pt-4">
-          <Button type="button" variant="outline" onClick={onClose}>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={closeSheet}
+            disabled={isPending}
+          >
             <X aria-hidden="true" className="size-4" />
             {translate("cancel")}
           </Button>
           {promotionSaved ? (
-            <Button type="button" onClick={onClose}>
+            <Button type="button" onClick={closeSheet}>
               <Check aria-hidden="true" className="size-4" />
               {translate("done")}
             </Button>

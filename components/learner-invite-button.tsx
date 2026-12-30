@@ -21,6 +21,7 @@ import {
 } from "@/components/ui/sheet";
 import { useActionFeedback } from "@/hooks/use-action-feedback";
 import { useActionSheet } from "@/hooks/use-action-sheet";
+import { useSheetPendingClose } from "@/hooks/use-sheet-pending";
 import {
   loadLearnerInviteTargetAction,
   sendLearnerInviteAction,
@@ -45,7 +46,6 @@ function LearnerInviteForm({
   smtpConfigured,
   onClose,
   onCompleted,
-  busyRef,
 }: {
   studentId?: string;
   householdId?: string;
@@ -53,7 +53,6 @@ function LearnerInviteForm({
   smtpConfigured: boolean;
   onClose: () => void;
   onCompleted: () => void;
-  busyRef: React.RefObject<boolean>;
 }) {
   const translate = useTranslations("LearningInvite");
   const translateCommon = useTranslations("Common");
@@ -63,14 +62,9 @@ function LearnerInviteForm({
     FormData
   >(sendLearnerInviteAction, undefined);
   useActionFeedback(state, { refresh: false });
+  const closeSheet = useSheetPendingClose(onClose, isPending);
   const success =
     state !== undefined && "ok" in state && state.ok ? state : null;
-  useEffect(() => {
-    busyRef.current = isPending;
-    return () => {
-      busyRef.current = false;
-    };
-  }, [isPending, busyRef]);
   useEffect(() => {
     if (success) onCompleted();
   }, [success, onCompleted]);
@@ -175,7 +169,7 @@ function LearnerInviteForm({
 
       <SheetFooter className="px-0">
         {success ? (
-          <Button type="button" onClick={onClose}>
+          <Button type="button" onClick={closeSheet}>
             {translateCommon("done")}
           </Button>
         ) : (
@@ -197,7 +191,7 @@ function LearnerInviteForm({
             <Button
               type="button"
               variant="outline"
-              onClick={onClose}
+              onClick={closeSheet}
               disabled={isPending}
             >
               {translateCommon("cancel")}
@@ -218,7 +212,6 @@ export function LearnerInviteButton({
   const router = useRouter();
   const { open, close, onOpenChange, triggerRef } = useActionSheet();
   const completedRef = useRef(false);
-  const busyRef = useRef(false);
   const requestRef = useRef(0);
   const [loadResult, setLoadResult] = useState<LearnerInviteTargetState | null>(
     null,
@@ -227,7 +220,6 @@ export function LearnerInviteButton({
   const [loadFailed, setLoadFailed] = useState(false);
 
   function handleClose() {
-    if (busyRef.current) return;
     const shouldRefresh = completedRef.current;
     completedRef.current = false;
     close();
@@ -314,7 +306,6 @@ export function LearnerInviteButton({
               onCompleted={() => {
                 completedRef.current = true;
               }}
-              busyRef={busyRef}
             />
           ) : null}
           {!loadedTarget ? (

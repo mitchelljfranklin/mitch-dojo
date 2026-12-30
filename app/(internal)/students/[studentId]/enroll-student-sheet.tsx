@@ -31,6 +31,7 @@ import {
 } from "@/lib/actions/memberships";
 import { useActionFeedback } from "@/hooks/use-action-feedback";
 import { useActionSheet } from "@/hooks/use-action-sheet";
+import { useSheetPendingClose } from "@/hooks/use-sheet-pending";
 import { localCalendarDateIso } from "@/lib/calendar-date";
 import {
   addBillingDays,
@@ -83,6 +84,7 @@ function EnrollForm({
   >(enrollStudentAction, undefined);
   useActionFeedback(state);
   const saved = state !== undefined && "ok" in state && state.ok;
+  const closeSheet = useSheetPendingClose(onClose, isPending);
   const [planId, setPlanId] = useState("");
   const [startDate, setStartDate] = useState(localCalendarDateIso());
   const selectedPlan = plans.find((plan) => plan.id === planId) ?? null;
@@ -302,12 +304,17 @@ function EnrollForm({
         </p>
       ) : null}
       <div className="bg-background sticky bottom-0 mt-auto flex flex-wrap items-center justify-end gap-2 border-t pt-4">
-        <Button type="button" variant="outline" onClick={onClose}>
+        <Button
+          type="button"
+          variant="outline"
+          onClick={closeSheet}
+          disabled={isPending}
+        >
           <X aria-hidden="true" className="size-4" />
           {translate("cancel")}
         </Button>
         {saved ? (
-          <Button type="button" onClick={onClose}>
+          <Button type="button" onClick={closeSheet}>
             <Check aria-hidden="true" className="size-4" />
             {translate("done")}
           </Button>
