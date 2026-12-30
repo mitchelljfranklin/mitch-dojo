@@ -80,12 +80,13 @@ export async function submitBookingAction(formData: FormData): Promise<void> {
     redirect("/book?error=contact");
   }
 
-  // session is "<classSessionId>|<courseName>|<date>|<startTime>" chosen from
-  // the bookable list; the name/date/time parts are re-displayed only as
-  // notes, never executed.
-  const [sessionId, sessionCourseName, sessionDate, sessionStartTime] = (
-    parsed.data.session ? parsed.data.session.split("|") : ["", "", "", ""]
-  ).map((part) => part.trim().slice(0, 120));
+  // Only the class-session id is taken from the posted form; the course name,
+  // date and start time are always resolved server-side from that session.
+  const sessionId = (
+    parsed.data.session ? parsed.data.session.split("|")[0] : ""
+  )
+    .trim()
+    .slice(0, 120);
 
   const result = await createTrialBooking({
     bookingFor: parsed.data.bookingFor,
@@ -101,8 +102,8 @@ export async function submitBookingAction(formData: FormData): Promise<void> {
     phone: parsed.data.phone || null,
     locationId: parsed.data.locationId,
     disciplineId: parsed.data.disciplineId,
-    sessionDate: sessionDate || null,
-    sessionCourseName: sessionCourseName || null,
+    sessionDate: null,
+    sessionCourseName: null,
     sessionId: sessionId || null,
   }).catch(() => null);
   if (result === null) {
@@ -116,91 +117,121 @@ export async function submitBookingAction(formData: FormData): Promise<void> {
   }
 
   if (result.outcome === "duplicate") {
-    await logSystemAudit(AUDIT_ACTIONS.WEBSITE_BOOKING, "Student", undefined, {
-      outcome: "duplicate",
-    });
+    try {
+      await logSystemAudit(
+        AUDIT_ACTIONS.WEBSITE_BOOKING,
+        "Student",
+        undefined,
+        { outcome: "duplicate" },
+      );
+    } catch (error: unknown) {
+      console.error(
+        "[booking] duplicate audit failed:",
+        error instanceof Error ? error.message : String(error),
+      );
+    }
     redirect("/book?error=exists");
   }
 
-  await logSystemAudit(
-    AUDIT_ACTIONS.WEBSITE_BOOKING,
-    "Student",
-    result.studentId,
-    {
-      outcome: result.outcome,
-    },
-  );
+  const sessionCourseName = result.sessionCourseName ?? "";
+  const sessionDate = result.sessionDate ?? null;
+  const sessionStartTime = result.sessionStartTime ?? null;
 
-  // Booking confirmation to the prospect (toggleable in Admin →
-  // Communication). Deduped per booking; sent best-effort — a send failure
-  // must never fail the booking itself.
-  const [
-    { getCommunicationsSettings },
-    { sendEmail },
-    { getOrganizationSettings },
-  ] = await Promise.all([
-    import("@/lib/settings"),
-    import("@/lib/email/mailer"),
-    import("@/lib/settings"),
-  ]);
-  const [communications, organization] = await Promise.all([
-    getCommunicationsSettings(),
-    getOrganizationSettings(),
-  ]);
-  let confirmationEmailSent = false;
-  if (communications.bookingConfirmationsEnabled && parsed.data.email) {
-    const translate = await getTranslations({
-      locale: organization.defaultLocale,
-      namespace: "Email",
-    });
-    const confirmedDate = result.sessionDate ?? (sessionDate || null);
-    const confirmedStartTime =
-      result.sessionStartTime ?? (sessionStartTime || null);
-    const confirmedCourseName =
-      result.sessionCourseName ?? (sessionCourseName || null);
-    const classTime =
-      formatClassTime(
-        confirmedDate,
-        confirmedStartTime,
-        translate("at"),
-        organization.defaultLocale,
-      ) ?? translate("booking.chosenClass");
-    try {
-      const sent = await sendEmail(
-        parsed.data.email,
-        "booking",
-        {
-          appName: organization.name,
-          studentName:
-            `${parsed.data.firstName} ${parsed.data.lastName}`.trim(),
-          className: confirmedCourseName || translate("booking.trialClass"),
-          classTime,
-        },
-        { assessmentId: `booking:${result.studentId}` },
-      );
-      confirmationEmailSent = sent.ok;
-    } catch {
-      // The email log holds the failure for staff; the booking stands.
-    }
+  try {
+    await logSystemAudit(
+      AUDIT_ACTIONS.WEBSITE_BOOKING,
+      "Student",
+      result.studentId,
+      { outcome: result.outcome },
+    );
+  } catch (error: unknown) {
+    console.error(
+      "[booking] audit failed:",
+      error instanceof Error ? error.message : String(error),
+    );
   }
 
-  // Staff alert: one email per configured recipient so a new booking is
-  // seen without watching the Trials page. Best-effort, same as above.
-  const { sendBookingStaffAlert } =
-    await import("@/lib/email/booking-staff-alert");
-  await sendBookingStaffAlert({
-    studentId: result.studentId,
-    firstName: parsed.data.firstName,
-    lastName: parsed.data.lastName,
-    bookingFor: parsed.data.bookingFor,
-    guardianName:
-      parsed.data.bookingFor === "child" ? parsed.data.guardianName : null,
-    email: parsed.data.email || null,
-    phone: parsed.data.phone || null,
-    sessionCourseName: sessionCourseName || null,
-    sessionDate: sessionDate || null,
-    sessionStartTime: sessionStartTime || null,
-  });
+  // Booking confirmation to the prospect and staff alert are best-effort:
+  // once the student exists, no notification failure may turn the booking
+  // into a 500 (or prompt a retry that duplicates it).
+  let confirmationEmailSent = false;
+  try {
+    const [
+      { getCommunicationsSettings },
+      { sendEmail },
+      { getOrganizationSettings },
+    ] = await Promise.all([
+      import("@/lib/settings"),
+      import("@/lib/email/mailer"),
+      import("@/lib/settings"),
+    ]);
+    const [communications, organization] = await Promise.all([
+      getCommunicationsSettings(),
+      getOrganizationSettings(),
+    ]);
+    if (communications.bookingConfirmationsEnabled && parsed.data.email) {
+      try {
+        const translate = await getTranslations({
+          locale: organization.defaultLocale,
+          namespace: "Email",
+        });
+        const classTime =
+          formatClassTime(
+            sessionDate,
+            sessionStartTime,
+            translate("at"),
+            organization.defaultLocale,
+          ) ?? translate("booking.chosenClass");
+        const sent = await sendEmail(
+          parsed.data.email,
+          "booking",
+          {
+            appName: organization.name,
+            studentName:
+              `${parsed.data.firstName} ${parsed.data.lastName}`.trim(),
+            className: sessionCourseName || translate("booking.trialClass"),
+            classTime,
+          },
+          { assessmentId: `booking:${result.studentId}` },
+        );
+        confirmationEmailSent = sent.ok;
+      } catch (error: unknown) {
+        // The email log holds the failure for staff; the booking stands.
+        console.error(
+          "[booking] confirmation email failed:",
+          error instanceof Error ? error.message : String(error),
+        );
+      }
+    }
+
+    const { sendBookingStaffAlert } =
+      await import("@/lib/email/booking-staff-alert");
+    try {
+      await sendBookingStaffAlert({
+        studentId: result.studentId,
+        firstName: parsed.data.firstName,
+        lastName: parsed.data.lastName,
+        bookingFor: parsed.data.bookingFor,
+        guardianName:
+          parsed.data.bookingFor === "child" ? parsed.data.guardianName : null,
+        email: parsed.data.email || null,
+        phone: parsed.data.phone || null,
+        sessionCourseName: sessionCourseName || null,
+        sessionDate,
+        sessionStartTime,
+      });
+    } catch (error: unknown) {
+      console.error(
+        "[booking] staff alert failed:",
+        error instanceof Error ? error.message : String(error),
+      );
+    }
+  } catch (error: unknown) {
+    console.error(
+      "[booking] notification setup failed:",
+      error instanceof Error ? error.message : String(error),
+    );
+  }
 
   // Redirect with only non-personal receipt details: the public session id
   // (re-validated against the live class list on the page) and whether the

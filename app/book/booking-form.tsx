@@ -65,7 +65,7 @@ const RELATIONSHIP_MESSAGE_KEYS: Record<GuardianRelationship, string> = {
 };
 
 function sessionValueFor(session: BookableSession): string {
-  return `${session.id}|${session.courseName}|${session.date}|${session.startTime}`;
+  return session.id;
 }
 
 export function BookingForm(props: BookingFormProps) {
