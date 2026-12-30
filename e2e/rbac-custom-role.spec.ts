@@ -211,6 +211,81 @@ test.describe("custom role permission boundaries", () => {
     }
   });
 
+  test("learning authors see and can use the Add child tree action", async ({
+    page,
+  }) => {
+    const suffix = Date.now().toString(36);
+    const role = await prisma.role.create({
+      data: {
+        name: `E2E Learning Author ${suffix}`,
+        description: "Learning author without manage permission.",
+        permissions: [PERMISSIONS.LEARNING_VIEW, PERMISSIONS.LEARNING_AUTHOR],
+      },
+    });
+    const email = `e2e-learning-author-${suffix}@example.test`;
+    const password = "learning-author-password-12345";
+    const parentTitle = `Author Parent ${suffix}`;
+    const childTitle = `Author Child ${suffix}`;
+    const parent = await prisma.learningPage.create({
+      data: { kind: "GROUP", title: parentTitle, status: "DRAFT" },
+      select: { id: true },
+    });
+
+    try {
+      await createUser({
+        name: "E2E Learning Author",
+        email,
+        password,
+        roleId: role.id,
+      });
+      await page.goto("/login");
+      await page.getByLabel("Email").fill(email);
+      await page.getByLabel("Password").fill(password);
+      await page.getByRole("button", { name: "Sign in" }).click();
+      await page.waitForURL("**/dashboard");
+
+      await page.goto("/admin/learning");
+      const addChild = page.getByRole("link", {
+        name: `Add child: ${parentTitle}`,
+      });
+      await expect(addChild).toBeVisible();
+      await addChild.click();
+      await page.waitForURL(/parentId=/);
+      await expect(page.locator("#new-page-title")).toBeFocused();
+      await page.locator("#new-page-title").fill(childTitle);
+      await page.getByRole("button", { name: "Add page" }).click();
+      await page.waitForURL(/\/admin\/learning\/[a-z0-9]+$/);
+      const child = await prisma.learningPage.findFirst({
+        where: { title: childTitle },
+        select: { parentId: true },
+      });
+      expect(child?.parentId).toBe(parent.id);
+    } finally {
+      const createdPages = await prisma.learningPage.findMany({
+        where: { title: { contains: suffix } },
+        select: { id: true, parentId: true },
+      });
+      await prisma.learningPage
+        .deleteMany({
+          where: {
+            id: {
+              in: createdPages
+                .filter((entry) => entry.parentId !== null)
+                .map((entry) => entry.id),
+            },
+          },
+        })
+        .catch(() => undefined);
+      await prisma.learningPage
+        .deleteMany({ where: { title: { contains: suffix } } })
+        .catch(() => undefined);
+      await prisma.user.deleteMany({ where: { email } }).catch(() => undefined);
+      await prisma.role
+        .deleteMany({ where: { id: role.id } })
+        .catch(() => undefined);
+    }
+  });
+
   test("hides payment create entry points from memberships edit roles without view", async ({
     page,
   }) => {
