@@ -88,10 +88,11 @@ model AppSetting {
 }
 
 model AuditLog {
-  id         String   @id @default(cuid())
-  userId     String?
-  user       User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
-  action     String
+  id          String   @id @default(cuid())
+  userId      String?
+  user        User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  systemActor Boolean  @default(false)
+  action      String
   entityType String?
   entityId   String?
   meta       Json?

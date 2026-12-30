@@ -39,7 +39,11 @@ import { Link } from "@/components/ui/link";
 import type { AuditLogEntry, AuditLogResult } from "@/lib/db/audit-types";
 import type { Prisma } from "../../../prisma/generated/prisma/client";
 import { formatAuditMetaJson, getAuditEntityHref } from "@/lib/audit-display";
-import { getAuditActionLabel, getAuditEntityLabel } from "@/lib/audit-labels";
+import {
+  getAuditActionLabel,
+  getAuditEntityLabel,
+  getAuditUserLabel,
+} from "@/lib/audit-labels";
 
 function formatMeta(
   meta: Prisma.JsonValue,
@@ -188,7 +192,7 @@ export function AuditForm({
                         .map((log) =>
                           [
                             new Date(log.createdAt).toISOString(),
-                            log.user.name,
+                            getAuditUserLabel(log, translate),
                             actionLabel(log.action),
                             entityLabel(log),
                             log.entityId ?? "",
@@ -331,9 +335,7 @@ export function AuditForm({
                       ? getAuditEntityHref(log.entityType, log.entityId)
                       : null;
                   const expanded = expandedId === log.id;
-                  const userLabel = log.user.id
-                    ? log.user.name
-                    : translate("deletedUser");
+                  const userLabel = getAuditUserLabel(log, translate);
                   const detailsId = `audit-meta-${log.id}`;
                   return (
                     <Fragment key={log.id}>

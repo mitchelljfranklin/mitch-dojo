@@ -3892,7 +3892,8 @@
         },
         "bulkEnrollment": "{count, plural, one {# inscription} other {# inscriptions}}",
         "generatedInvoices": "{count, plural, one {# facture générée} other {# factures générées}}"
-      }
+      },
+      "systemUser": "Système"
     },
     "signIn": {
       "metaTitle": "[object Object] — Connexion et SSO",

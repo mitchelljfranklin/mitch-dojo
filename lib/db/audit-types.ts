@@ -26,6 +26,7 @@ export type AuditLogEntry = {
   entityExists: boolean;
   meta: Prisma.JsonValue | null;
   createdAt: Date;
+  systemActor: boolean;
   user: { id: string; name: string };
 };
 

@@ -35,7 +35,11 @@ import {
 import { TableFrame } from "@/components/data-table-shell";
 import { requireUser } from "@/lib/auth";
 import { PERMISSIONS, hasPermission } from "@/lib/permissions";
-import { getAuditActionLabel, getAuditEntityLabel } from "@/lib/audit-labels";
+import {
+  getAuditActionLabel,
+  getAuditEntityLabel,
+  getAuditUserLabel,
+} from "@/lib/audit-labels";
 import { listAuditLogs } from "@/lib/db/audit";
 import { getFailedEmailCount } from "@/lib/db/email-log";
 import { listUpcomingGradingEvents } from "@/lib/db/gradings";
@@ -1162,9 +1166,7 @@ export default async function DashboardPage() {
                           <div className="min-w-0">
                             <div className="flex flex-wrap items-center gap-1.5">
                               <span className="font-medium" dir="auto">
-                                {entry.user.id
-                                  ? entry.user.name
-                                  : translateAudit("deletedUser")}
+                                {getAuditUserLabel(entry, translateAudit)}
                               </span>
                               <span className="text-muted-foreground">
                                 {auditActionLabel(entry.action)}

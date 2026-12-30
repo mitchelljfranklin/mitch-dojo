@@ -3892,7 +3892,8 @@
         },
         "bulkEnrollment": "{count, plural, one {# 등록} other {# 등록}}",
         "generatedInvoices": "{count, plural, one {# 개의 송장이 생성되었습니다.} other {# 개의 송장이 생성되었습니다.}}"
-      }
+      },
+      "systemUser": "시스템"
     },
     "signIn": {
       "metaTitle": "[object Object] — 로그인 및 SSO",

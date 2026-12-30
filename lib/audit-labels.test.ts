@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { getAuditActionLabel, getAuditEntityLabel } from "./audit-labels";
+import {
+  getAuditActionLabel,
+  getAuditEntityLabel,
+  getAuditUserLabel,
+} from "./audit-labels";
 import { AUDIT_ACTION_LABELS } from "./db/audit-types";
 
 type Translate = ((
@@ -33,6 +37,31 @@ describe("audit labels", () => {
     expect(getAuditActionLabel("UPDATE_LEARNING_PAGE", translate)).toBe(
       AUDIT_ACTION_LABELS.UPDATE_LEARNING_PAGE,
     );
+  });
+
+  it("labels system actors, deleted users and named users distinctly", () => {
+    const translate = makeTranslate({
+      systemUser: "System",
+      deletedUser: "Deleted user",
+    });
+    expect(
+      getAuditUserLabel(
+        { user: { id: "staff-1", name: "Staff" }, systemActor: false },
+        translate,
+      ),
+    ).toBe("Staff");
+    expect(
+      getAuditUserLabel(
+        { user: { id: "", name: "" }, systemActor: true },
+        translate,
+      ),
+    ).toBe("System");
+    expect(
+      getAuditUserLabel(
+        { user: { id: "", name: "" }, systemActor: false },
+        translate,
+      ),
+    ).toBe("Deleted user");
   });
 
   it("formats setting aliases, deleted records and operational labels", () => {

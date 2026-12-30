@@ -3892,7 +3892,8 @@
         },
         "bulkEnrollment": "{count, plural, one {# 报名人数} other {# 注册人数}}",
         "generatedInvoices": "{count, plural, one {# 生成的发票} other {# 生成的发票}}"
-      }
+      },
+      "systemUser": "系统"
     },
     "signIn": {
       "metaTitle": "[object Object] — 登录与 SSO",

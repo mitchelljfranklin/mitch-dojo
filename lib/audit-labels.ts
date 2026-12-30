@@ -79,6 +79,14 @@ function getOperationalLabel(
   return translate(`operational.${operational}`);
 }
 
+export function getAuditUserLabel(
+  log: Pick<AuditLogEntry, "user" | "systemActor">,
+  translate: AuditLabelTranslate,
+): string {
+  if (log.user.id) return log.user.name;
+  return translate(log.systemActor ? "systemUser" : "deletedUser");
+}
+
 export function getAuditEntityLabel(
   log: Pick<AuditLogEntry, "entityType" | "entityId" | "entityName" | "meta">,
   translate: AuditLabelTranslate,

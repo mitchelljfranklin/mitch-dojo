@@ -3892,7 +3892,8 @@
         },
         "bulkEnrollment": "{count, plural, one {# التسجيل} other {# التسجيلات}}",
         "generatedInvoices": "{count, plural, one {تم إنشاء # فاتورة} other {تم إنشاء # فواتير}}"
-      }
+      },
+      "systemUser": "النظام"
     },
     "signIn": {
       "metaTitle": "[object Object] — تسجيل الدخول وSSO",

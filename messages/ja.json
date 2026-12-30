@@ -3892,7 +3892,8 @@
         },
         "bulkEnrollment": "{count, plural, one {# 登録} other {# 件の登録}}",
         "generatedInvoices": "{count, plural, one {# 件の請求書が生成されました} other {# 件の請求書が生成されました}}"
-      }
+      },
+      "systemUser": "システム"
     },
     "signIn": {
       "metaTitle": "[object Object] — サインインとSSO",

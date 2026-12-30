@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
-  auditLog: { findMany: vi.fn(), count: vi.fn() },
+  auditLog: { findMany: vi.fn(), count: vi.fn(), create: vi.fn() },
   user: { findMany: vi.fn() },
   role: { findMany: vi.fn() },
   student: { findMany: vi.fn() },
@@ -30,8 +30,12 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock("@/lib/prisma", () => ({ prisma: mocks }));
 
-const { exportAuditLogs, listAuditLogs, listAuditTrailForEntity } =
-  await import("./audit");
+const {
+  exportAuditLogs,
+  listAuditLogs,
+  listAuditTrailForEntity,
+  logSystemAudit,
+} = await import("./audit");
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -41,6 +45,24 @@ beforeEach(() => {
     }
   }
   mocks.auditLog.count.mockResolvedValue(0);
+});
+
+describe("logSystemAudit", () => {
+  it("marks anonymous/system events with the system actor flag", async () => {
+    await logSystemAudit("WEBSITE_BOOKING", "Student", "student-1", {
+      outcome: "created",
+    });
+    expect(mocks.auditLog.create).toHaveBeenCalledWith({
+      data: {
+        userId: null,
+        systemActor: true,
+        action: "WEBSITE_BOOKING",
+        entityType: "Student",
+        entityId: "student-1",
+        meta: { outcome: "created" },
+      },
+    });
+  });
 });
 
 describe("listAuditLogs entity labels", () => {
@@ -177,6 +199,50 @@ describe("listAuditLogs entity labels", () => {
         ["log-e", "Updated Family"],
       ],
     );
+  });
+
+  it("distinguishes system actors from deleted users", async () => {
+    mocks.auditLog.findMany.mockResolvedValue([
+      {
+        id: "log-system",
+        action: "WEBSITE_BOOKING",
+        entityType: "Student",
+        entityId: "student-1",
+        meta: { outcome: "created" },
+        createdAt: new Date("2026-12-29T00:00:00.000Z"),
+        systemActor: true,
+        user: null,
+      },
+      {
+        id: "log-deleted",
+        action: "CREATE_STUDENT",
+        entityType: "Student",
+        entityId: "student-2",
+        meta: null,
+        createdAt: new Date("2026-12-29T00:01:00.000Z"),
+        systemActor: false,
+        user: null,
+      },
+    ]);
+    const result = await listAuditLogs();
+    expect(
+      result.entries.map((entry) => ({
+        id: entry.id,
+        systemActor: entry.systemActor,
+        user: entry.user,
+      })),
+    ).toEqual([
+      {
+        id: "log-system",
+        systemActor: true,
+        user: { id: "", name: "" },
+      },
+      {
+        id: "log-deleted",
+        systemActor: false,
+        user: { id: "", name: "" },
+      },
+    ]);
   });
 
   it("redacts sensitive legacy Incident and Household metadata on read", async () => {

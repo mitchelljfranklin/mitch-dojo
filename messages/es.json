@@ -3892,7 +3892,8 @@
         },
         "bulkEnrollment": "{count, plural, one {# inscripción} other {# inscripciones}}",
         "generatedInvoices": "{count, plural, one {# factura generada} other {# facturas generadas}}"
-      }
+      },
+      "systemUser": "Sistema"
     },
     "signIn": {
       "metaTitle": "Administración — Inicio de sesión y SSO",

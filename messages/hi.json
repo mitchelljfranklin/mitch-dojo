@@ -3892,7 +3892,8 @@
         },
         "bulkEnrollment": "{count, plural, one {# उपस्थिति पंजी} other {# नामांकन}}",
         "generatedInvoices": "{count, plural, one {# चालान जनरेट हुआ} other {# चालान जनरेट हुए}}"
-      }
+      },
+      "systemUser": "सिस्टम"
     },
     "signIn": {
       "metaTitle": "[object Object] — साइन-इन और SSO",

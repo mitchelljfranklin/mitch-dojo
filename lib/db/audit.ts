@@ -44,7 +44,14 @@ export function logSystemAudit(
   meta?: Prisma.InputJsonValue,
 ) {
   return prisma.auditLog.create({
-    data: { userId: null, action, entityType, entityId, meta },
+    data: {
+      userId: null,
+      systemActor: true,
+      action,
+      entityType,
+      entityId,
+      meta,
+    },
   });
 }
 
@@ -136,6 +143,7 @@ async function serializeAuditRows(
     entityId: string | null;
     meta: Prisma.JsonValue | null;
     createdAt: Date;
+    systemActor?: boolean;
     user: { id: string; name: string } | null;
   }[],
 ): Promise<AuditLogEntry[]> {
@@ -173,7 +181,8 @@ async function serializeAuditRows(
       entityExists: resolvedName !== null || legacyName !== null,
       meta: redactAuditMeta(row.entityType, row.meta),
       createdAt: row.createdAt,
-      user: row.user ?? { id: "", name: "Deleted user" },
+      systemActor: row.systemActor === true,
+      user: row.user ?? { id: "", name: "" },
     };
   });
 }

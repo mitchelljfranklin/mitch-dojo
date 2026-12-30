@@ -29,7 +29,11 @@ import {
 } from "@/lib/admin-nav";
 import { buildSetupChecklist } from "@/lib/admin-home";
 import { listAuditLogs } from "@/lib/db/audit";
-import { getAuditActionLabel, getAuditEntityLabel } from "@/lib/audit-labels";
+import {
+  getAuditActionLabel,
+  getAuditEntityLabel,
+  getAuditUserLabel,
+} from "@/lib/audit-labels";
 import { listDocuments } from "@/lib/db/agreements";
 import { listVerificationTypes } from "@/lib/db/verifications";
 import { listAdminLearningPages } from "@/lib/db/learning";
@@ -443,7 +447,9 @@ export default async function AdminIndexPage() {
                       </span>
                     </span>
                     <span className="text-muted-foreground text-xs">
-                      <span dir="auto">{entry.user.name}</span>
+                      <span dir="auto">
+                        {getAuditUserLabel(entry, translateAudit)}
+                      </span>
                       {entry.entityName ||
                       entry.entityType ||
                       entry.entityId ? (

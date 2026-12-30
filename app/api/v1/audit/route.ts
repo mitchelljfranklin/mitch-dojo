@@ -4,7 +4,11 @@ import { requireApiPermission } from "@/lib/api-auth";
 import { PERMISSIONS } from "@/lib/permissions";
 import { parseIdParam } from "@/lib/query-params";
 import { exportAuditLogs, listAuditActions } from "@/lib/db/audit";
-import { getAuditActionLabel, getAuditEntityLabel } from "@/lib/audit-labels";
+import {
+  getAuditActionLabel,
+  getAuditEntityLabel,
+  getAuditUserLabel,
+} from "@/lib/audit-labels";
 import { csvEscape } from "@/lib/utils";
 
 const COLUMNS = ["Date", "User", "Action", "Entity", "ID"];
@@ -31,7 +35,7 @@ export async function GET(request: Request) {
     lines.push(
       [
         entry.createdAt.toISOString(),
-        entry.user.name,
+        getAuditUserLabel(entry, translate),
         getAuditActionLabel(entry.action, translate),
         getAuditEntityLabel(entry, translate),
         entry.entityId ?? "",
