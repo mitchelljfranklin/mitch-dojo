@@ -64,7 +64,7 @@ Member accounts reuse the same provider configuration, but they are a second Aut
 - Google: `https://your-dojo.example.com/api/learner-auth/callback/google`
 - Custom OIDC: `https://your-dojo.example.com/api/learner-auth/callback/oidc`
 
-Unlike staff SSO, member SSO is **invite-only**: an unknown email is never auto-provisioned. A verified email must match an existing member account or a pending invitation. Disable a member account to revoke access; the IdP account itself remains untouched.
+Unlike staff SSO, member SSO is **invite-only**: an unknown email is never auto-provisioned. A verified email must match an existing member account or a pending invitation. Disable a member account to revoke access, including existing learner sessions and linked legacy portal-link tokens; the IdP account itself remains untouched.
 
 ## Troubleshooting
 

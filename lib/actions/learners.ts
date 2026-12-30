@@ -7,12 +7,12 @@ import { redirect } from "next/navigation";
 import { requirePermission } from "@/lib/auth";
 import { PERMISSIONS, hasPermission } from "@/lib/permissions";
 import { isSmtpConfigured } from "@/lib/settings/email-status";
-import { prisma } from "@/lib/prisma";
 import {
   createLearnerInvite,
   deleteLearnerAccount,
   getLearnerInviteTarget,
   revokeLearnerInvite,
+  setLearnerAccountDisabled,
   type LearnerInviteTarget,
 } from "@/lib/db/learners";
 import { logAudit, AUDIT_ACTIONS } from "@/lib/db/audit";
@@ -177,17 +177,7 @@ export async function setLearnerAccountDisabledAction(
     return { error: translate("missingAccount") };
   }
 
-  const updated = await prisma.learnerAccount.updateMany({
-    where: { id: accountId },
-    data: { disabled },
-  });
-  if (updated.count === 0) {
-    return { error: translate("missingAccount") };
-  }
-  const account = await prisma.learnerAccount.findUnique({
-    where: { id: accountId },
-    select: { email: true },
-  });
+  const account = await setLearnerAccountDisabled(accountId, disabled);
   if (!account) {
     return { error: translate("missingAccount") };
   }

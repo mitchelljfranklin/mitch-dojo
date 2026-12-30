@@ -1,5 +1,7 @@
 import bcrypt from "bcryptjs";
 
+import { type Prisma } from "../../prisma/generated/prisma/client";
+
 import { prisma } from "@/lib/prisma";
 import { expiryFromNow, generateAccessToken, hashToken } from "@/lib/tokens";
 import type { SsoProviderKey } from "@/lib/db/sso";
@@ -129,18 +131,96 @@ export async function setLearnerPassword(
   ]);
 }
 
-// Permanently removes a learner account and every link/token that belongs to
-// it. Accepted invites keep their row but lose the account reference (SetNull).
+async function revokeLinkedPortalTokens(
+  tx: Prisma.TransactionClient,
+  accountId: string,
+): Promise<number> {
+  const [studentLinks, householdLinks] = await Promise.all([
+    tx.learnerAccountStudent.findMany({
+      where: { accountId },
+      select: { studentId: true },
+    }),
+    tx.learnerAccountHousehold.findMany({
+      where: { accountId },
+      select: { householdId: true },
+    }),
+  ]);
+  const directStudentIds = studentLinks.map((link) => link.studentId);
+  const linkedHouseholdIds = new Set(
+    householdLinks.map((link) => link.householdId),
+  );
+  const directStudents =
+    directStudentIds.length > 0
+      ? await tx.student.findMany({
+          where: { id: { in: directStudentIds } },
+          select: { id: true, householdId: true },
+        })
+      : [];
+  for (const student of directStudents) {
+    if (student.householdId) linkedHouseholdIds.add(student.householdId);
+  }
+  const householdStudents =
+    linkedHouseholdIds.size > 0
+      ? await tx.student.findMany({
+          where: { householdId: { in: [...linkedHouseholdIds] } },
+          select: { id: true },
+        })
+      : [];
+  const accessibleStudentIds = new Set([
+    ...directStudentIds,
+    ...householdStudents.map((student) => student.id),
+  ]);
+  const filters: Prisma.PortalTokenWhereInput[] = [];
+  if (accessibleStudentIds.size > 0) {
+    filters.push({ studentId: { in: [...accessibleStudentIds] } });
+  }
+  if (linkedHouseholdIds.size > 0) {
+    filters.push({ householdId: { in: [...linkedHouseholdIds] } });
+  }
+  if (filters.length === 0) return 0;
+  const deleted = await tx.portalToken.deleteMany({
+    where: { OR: filters },
+  });
+  return deleted.count;
+}
+
+export async function setLearnerAccountDisabled(
+  accountId: string,
+  disabled: boolean,
+): Promise<{ email: string } | null> {
+  return prisma.$transaction(async (tx) => {
+    const account = await tx.learnerAccount.findUnique({
+      where: { id: accountId },
+      select: { email: true },
+    });
+    if (!account) return null;
+    await tx.learnerAccount.update({
+      where: { id: accountId },
+      data: { disabled, sessionVersion: { increment: 1 } },
+    });
+    if (disabled) {
+      await revokeLinkedPortalTokens(tx, accountId);
+    }
+    return { email: account.email };
+  });
+}
+
+// Permanently removes a learner account, its links/tokens, and any legacy
+// portal-link tokens for the linked students/households. Accepted invites keep
+// their row but lose the account reference (SetNull).
 export async function deleteLearnerAccount(
   accountId: string,
 ): Promise<string | null> {
-  const account = await prisma.learnerAccount.findUnique({
-    where: { id: accountId },
-    select: { email: true },
+  return prisma.$transaction(async (tx) => {
+    const account = await tx.learnerAccount.findUnique({
+      where: { id: accountId },
+      select: { email: true },
+    });
+    if (!account) return null;
+    await revokeLinkedPortalTokens(tx, accountId);
+    await tx.learnerAccount.delete({ where: { id: accountId } });
+    return account.email;
   });
-  if (!account) return null;
-  await prisma.learnerAccount.delete({ where: { id: accountId } });
-  return account.email;
 }
 
 export async function recordLearnerLogin(accountId: string): Promise<void> {

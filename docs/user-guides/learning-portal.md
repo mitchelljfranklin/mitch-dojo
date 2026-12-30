@@ -53,8 +53,8 @@ The shared `LearnerHeader` runs across the Learning portal (`/learn`, `max-w-6xl
 
 The **Member portal accounts** card on a student (or household) record lists linked accounts:
 
-- **Disable access** blocks sign-in immediately and can be reversed; the account and its links stay in place.
-- **Delete account** permanently removes the account, its student/household links and any outstanding one-time sign-in or reset links, and writes an audit entry. Use it when a learner should be fully cleared rather than paused. A deleted account can be recreated by sending a new invite.
+- **Disable access** blocks sign-in immediately, invalidates existing learner sessions, and revokes linked legacy portal-link tokens; it can be reversed, and the account and its links stay in place.
+- **Delete account** permanently removes the account, its student/household links, outstanding one-time sign-in/reset links, and linked legacy portal-link tokens, and writes an audit entry. Use it when a learner should be fully cleared rather than paused. A deleted account can be recreated by sending a new invite.
 
 ## Reviewing learner access
 

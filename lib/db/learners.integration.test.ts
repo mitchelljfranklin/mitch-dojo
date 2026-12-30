@@ -25,6 +25,7 @@ import {
   listLearnerAccessOverview,
   resolveSsoLearner,
   revokeLearnerInvite,
+  setLearnerAccountDisabled,
   setLearnerPassword,
   verifyLearnerCredentials,
 } from "@/lib/db/learners";
@@ -291,27 +292,253 @@ describe.skipIf(!hasTestDatabase)("learner accounts", () => {
 
   it("deletes a learner account with its links and tokens", async () => {
     const email = `delete-${suffix}@example.com`;
-    const account = await createLearnerAccount({
-      email,
-      name: "Delete me",
+    const unrelated = await prisma.student.create({
+      data: {
+        firstName: "Unrelated",
+        lastName: `Delete${suffix}`,
+        status: "ACTIVE",
+      },
+      select: { id: true },
     });
-    await prisma.learnerAccountStudent.create({
-      data: { accountId: account.id, studentId: studentAId },
-    });
-    await createLearnerMagicToken(account.id);
+    const expiresAt = new Date(Date.now() + 86_400_000);
+    const [studentToken, childToken, householdToken, unrelatedToken] =
+      await Promise.all([
+        prisma.portalToken.create({
+          data: {
+            studentId: studentAId,
+            tokenHash: `delete-student-${suffix}`,
+            expiresAt,
+          },
+        }),
+        prisma.portalToken.create({
+          data: {
+            studentId: studentBId,
+            tokenHash: `delete-child-${suffix}`,
+            expiresAt,
+          },
+        }),
+        prisma.portalToken.create({
+          data: {
+            householdId,
+            tokenHash: `delete-household-${suffix}`,
+            expiresAt,
+          },
+        }),
+        prisma.portalToken.create({
+          data: {
+            studentId: unrelated.id,
+            tokenHash: `delete-unrelated-${suffix}`,
+            expiresAt,
+          },
+        }),
+      ]);
+    try {
+      const account = await createLearnerAccount({
+        email,
+        name: "Delete me",
+      });
+      await prisma.learnerAccountStudent.create({
+        data: { accountId: account.id, studentId: studentAId },
+      });
+      await prisma.learnerAccountHousehold.create({
+        data: { accountId: account.id, householdId },
+      });
+      await createLearnerMagicToken(account.id);
 
-    expect(await deleteLearnerAccount(account.id)).toBe(email);
-    expect(await findLearnerAccountByEmail(email)).toBeNull();
-    expect(
-      await prisma.learnerAccountStudent.count({
-        where: { accountId: account.id },
+      expect(await deleteLearnerAccount(account.id)).toBe(email);
+      expect(await findLearnerAccountByEmail(email)).toBeNull();
+      expect(
+        await prisma.learnerAccountStudent.count({
+          where: { accountId: account.id },
+        }),
+      ).toBe(0);
+      expect(
+        await prisma.learnerSignInToken.count({
+          where: { accountId: account.id },
+        }),
+      ).toBe(0);
+      for (const token of [studentToken, childToken, householdToken]) {
+        expect(
+          await prisma.portalToken.findUnique({ where: { id: token.id } }),
+        ).toBeNull();
+      }
+      expect(
+        await prisma.portalToken.findUnique({
+          where: { id: unrelatedToken.id },
+        }),
+      ).not.toBeNull();
+    } finally {
+      await prisma.student.deleteMany({ where: { id: unrelated.id } });
+    }
+  });
+
+  it("revokes all accessible portal tokens and sessions when a learner account is disabled", async () => {
+    const directEmail = `disable-direct-${suffix}@example.com`;
+    const householdEmail = `disable-household-${suffix}@example.com`;
+    const unrelated = await prisma.student.create({
+      data: {
+        firstName: "Unrelated",
+        lastName: `Disable${suffix}`,
+        status: "ACTIVE",
+      },
+      select: { id: true },
+    });
+    const expiresAt = new Date(Date.now() + 86_400_000);
+    const tokens = await Promise.all([
+      prisma.portalToken.create({
+        data: {
+          studentId: studentAId,
+          tokenHash: `disable-direct-student-${suffix}`,
+          expiresAt,
+        },
       }),
-    ).toBe(0);
-    expect(
-      await prisma.learnerSignInToken.count({
-        where: { accountId: account.id },
+      prisma.portalToken.create({
+        data: {
+          studentId: studentBId,
+          tokenHash: `disable-direct-child-${suffix}`,
+          expiresAt,
+        },
       }),
-    ).toBe(0);
+      prisma.portalToken.create({
+        data: {
+          householdId,
+          tokenHash: `disable-direct-household-${suffix}`,
+          expiresAt,
+        },
+      }),
+      prisma.portalToken.create({
+        data: {
+          studentId: unrelated.id,
+          tokenHash: `disable-unrelated-${suffix}`,
+          expiresAt,
+        },
+      }),
+    ]);
+    const [
+      directStudentToken,
+      directChildToken,
+      directHouseholdToken,
+      unrelatedToken,
+    ] = tokens;
+
+    try {
+      const directAccount = await createLearnerAccount({
+        email: directEmail,
+        name: "Direct Disable",
+      });
+      await prisma.learnerAccountStudent.create({
+        data: { accountId: directAccount.id, studentId: studentAId },
+      });
+      const directVersion = directAccount.sessionVersion;
+      expect(await setLearnerAccountDisabled(directAccount.id, true)).toEqual({
+        email: directEmail,
+      });
+      const storedDirect = await findLearnerAccountByEmail(directEmail);
+      expect(storedDirect?.disabled).toBe(true);
+      expect(storedDirect?.sessionVersion).toBe(directVersion + 1);
+      for (const token of [
+        directStudentToken,
+        directChildToken,
+        directHouseholdToken,
+      ]) {
+        expect(
+          await prisma.portalToken.findUnique({ where: { id: token.id } }),
+        ).toBeNull();
+      }
+      expect(
+        await prisma.portalToken.findUnique({
+          where: { id: unrelatedToken.id },
+        }),
+      ).not.toBeNull();
+
+      const householdAccount = await createLearnerAccount({
+        email: householdEmail,
+        name: "Household Disable",
+      });
+      await prisma.learnerAccountHousehold.create({
+        data: { accountId: householdAccount.id, householdId },
+      });
+      const [householdStudentToken, householdChildToken, householdToken] =
+        await Promise.all([
+          prisma.portalToken.create({
+            data: {
+              studentId: studentAId,
+              tokenHash: `disable-household-student-${suffix}`,
+              expiresAt,
+            },
+          }),
+          prisma.portalToken.create({
+            data: {
+              studentId: studentBId,
+              tokenHash: `disable-household-child-${suffix}`,
+              expiresAt,
+            },
+          }),
+          prisma.portalToken.create({
+            data: {
+              householdId,
+              tokenHash: `disable-household-household-${suffix}`,
+              expiresAt,
+            },
+          }),
+        ]);
+      for (const token of [
+        householdStudentToken,
+        householdChildToken,
+        householdToken,
+      ]) {
+        expect(
+          await prisma.portalToken.findUnique({ where: { id: token.id } }),
+        ).not.toBeNull();
+      }
+      expect(
+        await setLearnerAccountDisabled(householdAccount.id, true),
+      ).toEqual({ email: householdEmail });
+      for (const token of [
+        householdStudentToken,
+        householdChildToken,
+        householdToken,
+      ]) {
+        expect(
+          await prisma.portalToken.findUnique({ where: { id: token.id } }),
+        ).toBeNull();
+      }
+      expect(
+        await prisma.portalToken.findUnique({
+          where: { id: unrelatedToken.id },
+        }),
+      ).not.toBeNull();
+
+      expect(await setLearnerAccountDisabled(directAccount.id, false)).toEqual({
+        email: directEmail,
+      });
+      expect(
+        await setLearnerAccountDisabled(householdAccount.id, false),
+      ).toEqual({ email: householdEmail });
+      expect((await findLearnerAccountByEmail(directEmail))?.disabled).toBe(
+        false,
+      );
+      expect((await findLearnerAccountByEmail(householdEmail))?.disabled).toBe(
+        false,
+      );
+      for (const token of [
+        directStudentToken,
+        directChildToken,
+        directHouseholdToken,
+        householdStudentToken,
+        householdChildToken,
+        householdToken,
+      ]) {
+        expect(
+          await prisma.portalToken.findUnique({ where: { id: token.id } }),
+        ).toBeNull();
+      }
+      expect(
+        await setLearnerAccountDisabled("missing-account", true),
+      ).toBeNull();
+    } finally {
+      await prisma.student.deleteMany({ where: { id: unrelated.id } });
+    }
   });
 
   it("replaces an older pending invite for the same scope even when the recipient changes", async () => {

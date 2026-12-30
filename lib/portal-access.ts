@@ -7,12 +7,11 @@ import {
   resolvePortalToken,
 } from "@/lib/db/portal";
 import { listAccessibleStudents, type LearnerStudent } from "@/lib/db/learners";
+import { PORTAL_TOKEN_COOKIE } from "@/lib/portal-cookie";
 
 // The member portal accepts either a learner account session (Phase 1) or the
 // legacy magic-link token cookie. Every portal read/write resolves access
 // through this context so the two sign-in paths behave identically.
-
-const PORTAL_COOKIE = "portal_token";
 
 export type PortalAccess = {
   source: "learner" | "token";
@@ -28,21 +27,20 @@ export async function getPortalAccess(
     resolvedSession === undefined ? await getLearnerSession() : resolvedSession;
   if (session) {
     const students = await listAccessibleStudents(session.accountId);
-    if (students.length > 0) {
-      return {
-        source: "learner",
-        accountId: session.accountId,
-        students,
-        householdId: null,
-      };
+    if (students.length === 0) {
+      return null;
     }
-    // An account with no linked students falls through to the legacy token
-    // path, so an emailed portal link still works.
+    return {
+      source: "learner",
+      accountId: session.accountId,
+      students,
+      householdId: null,
+    };
   }
 
   const cookieStore = await cookies();
   const access = await resolvePortalToken(
-    cookieStore.get(PORTAL_COOKIE)?.value ?? "",
+    cookieStore.get(PORTAL_TOKEN_COOKIE)?.value ?? "",
   );
   if (!access) return null;
 
