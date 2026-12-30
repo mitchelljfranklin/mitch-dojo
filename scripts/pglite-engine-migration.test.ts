@@ -116,6 +116,37 @@ function makeCase(database?: string) {
   return { root, dataDir, backupDir, stateDir, database };
 }
 
+describe("pglite engine gate failure retry", () => {
+  it("lets --migrate retry past a failure marker without the env var", () => {
+    const context = makeCase();
+    writeFileSync(join(context.dataDir, "PG_VERSION"), "18\n", "utf8");
+    const failurePath = join(context.stateDir, ".pglite-migration-failed.json");
+    writeFileSync(
+      failurePath,
+      JSON.stringify({
+        at: "2026-12-05T00:00:00.000Z",
+        error: "injected failure",
+        backupPath: "/backups/snapshot",
+      }),
+      "utf8",
+    );
+    const env = {
+      DATABASE_DIR: context.dataDir,
+      PGLITE_BACKUP_DIR: context.backupDir,
+      PGLITE_STATE_DIR: context.stateDir,
+    };
+
+    const blocked = runEngine(["--gate"], env);
+    expect(blocked.status).toBe(1);
+    expect(blocked.stderr).toContain("staying down");
+    expect(existsSync(failurePath)).toBe(true);
+
+    const retried = runEngine(["--migrate"], env);
+    expect(retried.status, retried.stderr).toBe(0);
+    expect(existsSync(failurePath)).toBe(false);
+  });
+});
+
 describe("pglite engine gate marker refusal", () => {
   it("reports and refuses a marker from an incompatible engine", () => {
     const context = makeCase();
@@ -290,6 +321,34 @@ describe.skipIf(onWindows)("pglite engine migration", () => {
     expect(
       existsSync(join(context.stateDir, ".pglite-migration-failed.json")),
     ).toBe(false);
+    expect(
+      readFileSync(join(context.dataDir, "PG_VERSION"), "utf8").trim(),
+    ).toBe("18");
+  });
+
+  it("retries a failed migration when --migrate is passed explicitly", async () => {
+    const context = makeCase("template1");
+    await createSource(context.dataDir, "template1");
+    const failurePath = join(context.stateDir, ".pglite-migration-failed.json");
+    writeFileSync(
+      failurePath,
+      JSON.stringify({
+        at: "2026-12-05T00:00:00.000Z",
+        error: "injected failure",
+        backupPath: "/backups/snapshot",
+      }),
+      "utf8",
+    );
+
+    const result = runEngine(["--migrate"], {
+      DATABASE_DIR: context.dataDir,
+      PGLITE_BACKUP_DIR: context.backupDir,
+      PGLITE_STATE_DIR: context.stateDir,
+    });
+
+    expect(result.status, result.stderr).toBe(0);
+    expect(result.stdout).toContain("Migration complete");
+    expect(existsSync(failurePath)).toBe(false);
     expect(
       readFileSync(join(context.dataDir, "PG_VERSION"), "utf8").trim(),
     ).toBe("18");

@@ -18,7 +18,7 @@
 //
 // Usage (the entrypoint uses --gate):
 //   node scripts/pglite-engine.mjs --gate      # gate + migrate when authorised
-//   node scripts/pglite-engine.mjs --migrate   # force the migration
+//   node scripts/pglite-engine.mjs --migrate   # force the migration (explicit retry)
 //   node scripts/pglite-engine.mjs --check     # report state, change nothing
 //
 // Environment:
@@ -337,7 +337,7 @@ async function gate({ forceMigrate }) {
     : parseAutoMigrate(process.env.PGLITE_AUTO_MIGRATE);
   const failure = readFailure();
 
-  if (failure && process.env.PGLITE_MIGRATE_RETRY !== "1") {
+  if (failure && !forceMigrate && process.env.PGLITE_MIGRATE_RETRY !== "1") {
     console.error(formatFailure(failure));
     process.exit(1);
   }

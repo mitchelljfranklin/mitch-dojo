@@ -258,7 +258,8 @@ proxy.ts             # Next.js 16 proxy (CSP nonce + security headers; policy in
   engine → restore into PostgreSQL 18 → verify every table/sequence/ledger →
   marker → swap. A failure writes a marker to `PGLITE_STATE_DIR` (default
   `/app/.storage`) and the container **stays down** until
-  `PGLITE_MIGRATE_RETRY=1`; it never retries by itself. `migrate-pglite.mjs`
+  `PGLITE_MIGRATE_RETRY=1` (or an explicit local `--migrate` run); it never
+  retries by itself. `migrate-pglite.mjs`
   independently refuses a `PG_VERSION` other than 18, and the empty-database /
   seeded guard still applies.
 - **Migration internals.** `pglite-legacy` (0.4.6) reads both legacy layouts

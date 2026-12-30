@@ -70,7 +70,7 @@ Fix the cause (usually disk space), then retry with:
 PGLITE_MIGRATE_RETRY: "1"
 ```
 
-Start again and remove the variable after it succeeds. Deleting the failure marker has the same effect.
+Start again and remove the variable after it succeeds. Deleting the failure marker has the same effect. On a local (non-container) install, `node scripts/pglite-engine.mjs --migrate` also retries explicitly without setting `PGLITE_MIGRATE_RETRY`.
 
 ## If the container refuses the engine marker
 
