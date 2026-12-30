@@ -4,6 +4,7 @@ import { parseIdParam } from "@/lib/query-params";
 import { listInvoicesForExport } from "@/lib/db/memberships";
 import { listAssignableLocations } from "@/lib/db/locations";
 import { getMembershipsSettings } from "@/lib/settings";
+import { csvResponse } from "@/lib/csv-response";
 import { csvEscape } from "@/lib/utils";
 
 const COLUMNS = [
@@ -83,10 +84,5 @@ export async function GET(request: Request) {
 
   const csv = "\uFEFF" + lines.join("\r\n");
   const date = new Date().toISOString().slice(0, 10);
-  return new Response(csv, {
-    headers: {
-      "Content-Type": "text/csv; charset=utf-8",
-      "Content-Disposition": `attachment; filename="invoices-${date}.csv"`,
-    },
-  });
+  return csvResponse(csv, `invoices-${date}.csv`);
 }

@@ -54,6 +54,7 @@ describe("analytics CSV export location validation", () => {
       ),
     );
     expect(valid.status).toBe(200);
+    expect(valid.headers.get("cache-control")).toBe("no-store");
     expect(mocks.getAnalyticsOverview).toHaveBeenLastCalledWith(
       expect.any(Date),
       "loc-2",

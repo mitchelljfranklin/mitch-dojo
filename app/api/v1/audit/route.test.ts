@@ -51,6 +51,7 @@ describe("GET /api/v1/audit", () => {
     const csv = await response.text();
 
     expect(response.status).toBe(200);
+    expect(response.headers.get("cache-control")).toBe("no-store");
     expect(csv).toContain("White Belt");
     expect(csv).toContain("Updated learning page");
     expect(csv).not.toContain(",LearningPage,");

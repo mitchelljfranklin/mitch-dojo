@@ -6,6 +6,7 @@ import {
 } from "@/lib/db/agreements";
 import { listAssignableLocations } from "@/lib/db/locations";
 import { parseComplianceStatusFilter } from "@/lib/schemas/compliance";
+import { csvResponse } from "@/lib/csv-response";
 import { csvEscape } from "@/lib/utils";
 
 const COLUMNS = [
@@ -96,10 +97,5 @@ export async function GET(request: Request) {
   const csv = "\uFEFF" + lines.join("\r\n");
   const date = new Date().toISOString().slice(0, 10);
 
-  return new Response(csv, {
-    headers: {
-      "Content-Type": "text/csv; charset=utf-8",
-      "Content-Disposition": `attachment; filename="compliance-${date}.csv"`,
-    },
-  });
+  return csvResponse(csv, `compliance-${date}.csv`);
 }

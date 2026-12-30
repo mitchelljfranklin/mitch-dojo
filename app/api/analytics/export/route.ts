@@ -10,6 +10,7 @@ import {
   getRevenueTrend,
 } from "@/lib/db/analytics";
 import { listAssignableLocations } from "@/lib/db/locations";
+import { csvResponse } from "@/lib/csv-response";
 import { csvEscape } from "@/lib/utils";
 
 const COLUMNS = ["Section", "Label", "Value", "Detail"];
@@ -106,10 +107,5 @@ export async function GET(request: Request) {
 
   const csv = "\uFEFF" + lines.join("\r\n");
   const date = now.toISOString().slice(0, 10);
-  return new Response(csv, {
-    headers: {
-      "Content-Type": "text/csv; charset=utf-8",
-      "Content-Disposition": `attachment; filename="analytics-${rangeKey}-${date}.csv"`,
-    },
-  });
+  return csvResponse(csv, `analytics-${rangeKey}-${date}.csv`);
 }

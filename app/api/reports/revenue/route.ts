@@ -3,6 +3,7 @@ import { PERMISSIONS } from "@/lib/permissions";
 import { parseIdParam } from "@/lib/query-params";
 import { parseReportMonths } from "@/lib/report-filters";
 import { getRevenueReport } from "@/lib/db/reports";
+import { csvResponse } from "@/lib/csv-response";
 import { csvEscape } from "@/lib/utils";
 
 const COLUMNS = [
@@ -67,10 +68,5 @@ export async function GET(request: Request) {
   const csv = "\uFEFF" + lines.join("\r\n");
 
   const date = new Date().toISOString().slice(0, 10);
-  return new Response(csv, {
-    headers: {
-      "Content-Type": "text/csv; charset=utf-8",
-      "Content-Disposition": `attachment; filename="revenue-${months}m-${date}.csv"`,
-    },
-  });
+  return csvResponse(csv, `revenue-${months}m-${date}.csv`);
 }

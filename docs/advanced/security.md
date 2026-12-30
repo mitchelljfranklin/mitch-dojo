@@ -20,6 +20,7 @@ The model behind the platform's defences, for reviewers and the curious.
 ## Transport & headers
 
 - **Nonce-based CSP** with `strict-dynamic`, applied to document GETs only; never rewrites headers on Server-Action POSTs/RSC requests; no `upgrade-insecure-requests`.
+- All authenticated CSV exports send `Cache-Control: no-store` so student, payment, compliance and incident records are not retained by browser or intermediary caches.
 - HSTS delegated to the reverse proxy (see [Reverse Proxy](../deployment/reverse-proxy)).
 
 ## Secrets & cryptography

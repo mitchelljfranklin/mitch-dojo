@@ -91,6 +91,7 @@ describe("GET /api/compliance/export", () => {
     expect(response.headers.get("content-type")).toBe(
       "text/csv; charset=utf-8",
     );
+    expect(response.headers.get("cache-control")).toBe("no-store");
     expect(response.headers.get("content-disposition")).toMatch(
       /^attachment; filename="compliance-\d{4}-\d{2}-\d{2}\.csv"$/,
     );

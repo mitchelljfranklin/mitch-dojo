@@ -62,6 +62,7 @@ describe("invoices export route", () => {
       ),
     );
     expect(response.headers.get("content-type")).toContain("text/csv");
+    expect(response.headers.get("cache-control")).toBe("no-store");
     expect(mocks.listInvoicesForExport).toHaveBeenCalledWith({
       status: undefined,
       overdueOnly: true,

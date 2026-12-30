@@ -129,6 +129,7 @@ describe("GET /api/students/export", () => {
     const response = await GET(
       new Request("http://localhost/api/students/export"),
     );
+    expect(response.headers.get("cache-control")).toBe("no-store");
     const text = await response.text();
     const lines = text.replace(/^\uFEFF/, "").split("\r\n");
     expect(lines[0]).toBe(

@@ -54,6 +54,7 @@ describe("revenue CSV export", () => {
     ]) {
       const response = await GET(new Request(url));
       expect(response.status).toBe(200);
+      expect(response.headers.get("cache-control")).toBe("no-store");
       const text = await response.text();
       const lines = text.replace(/^\uFEFF/, "").split("\r\n");
       expect(lines).toContain(

@@ -46,6 +46,7 @@ describe("attendance rates CSV export", () => {
       ),
     );
     expect(response.status).toBe(200);
+    expect(response.headers.get("cache-control")).toBe("no-store");
     const lines = (await response.text()).replace(/^\uFEFF/, "").split("\r\n");
     expect(lines[0]).toBe("Student,Attended,Eligible,RatePercent");
     expect(lines).toContain('"Ada Kid","4","5","80"');

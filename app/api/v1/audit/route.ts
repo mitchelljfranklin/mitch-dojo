@@ -9,6 +9,7 @@ import {
   getAuditEntityLabel,
   getAuditUserLabel,
 } from "@/lib/audit-labels";
+import { csvResponse } from "@/lib/csv-response";
 import { csvEscape } from "@/lib/utils";
 
 const COLUMNS = ["Date", "User", "Action", "Entity", "ID"];
@@ -47,10 +48,5 @@ export async function GET(request: Request) {
 
   const csv = "\uFEFF" + lines.join("\r\n");
   const date = new Date().toISOString().slice(0, 10);
-  return new Response(csv, {
-    headers: {
-      "Content-Type": "text/csv; charset=utf-8",
-      "Content-Disposition": `attachment; filename="audit-export-${date}.csv"`,
-    },
-  });
+  return csvResponse(csv, `audit-export-${date}.csv`);
 }

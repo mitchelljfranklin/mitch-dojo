@@ -2,6 +2,7 @@ import { requireApiPermission } from "@/lib/api-auth";
 import { PERMISSIONS } from "@/lib/permissions";
 import { parseIdParam } from "@/lib/query-params";
 import { getCelebrations } from "@/lib/db/reports";
+import { csvResponse } from "@/lib/csv-response";
 import { csvEscape } from "@/lib/utils";
 
 const COLUMNS = [
@@ -49,10 +50,5 @@ export async function GET(request: Request) {
   const csv = "\uFEFF" + lines.join("\r\n");
   const date = new Date().toISOString().slice(0, 10);
   const label = variant === "anniversaries" ? "anniversaries" : "birthdays";
-  return new Response(csv, {
-    headers: {
-      "Content-Type": "text/csv; charset=utf-8",
-      "Content-Disposition": `attachment; filename="${label}-${date}.csv"`,
-    },
-  });
+  return csvResponse(csv, `${label}-${date}.csv`);
 }

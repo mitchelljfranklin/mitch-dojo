@@ -42,6 +42,7 @@ describe("celebrations CSV export", () => {
         "http://localhost/api/reports/celebrations?variant=birthdays&location=loc-1",
       ),
     );
+    expect(birthday.headers.get("cache-control")).toBe("no-store");
     const lines = (await birthday.text()).replace(/^\uFEFF/, "").split("\r\n");
     expect(lines).toHaveLength(2);
     expect(lines[1]).toContain('"Ada Kid","15","10","Pat"');
@@ -56,6 +57,7 @@ describe("celebrations CSV export", () => {
         "http://localhost/api/reports/celebrations?variant=anniversaries",
       ),
     );
+    expect(anniversaries.headers.get("cache-control")).toBe("no-store");
     const anniversaryLines = (await anniversaries.text())
       .replace(/^\uFEFF/, "")
       .split("\r\n");
