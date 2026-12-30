@@ -24,7 +24,7 @@ import {
 } from "@/lib/actions/incidents";
 import { INCIDENT_NONE, INCIDENT_SEVERITIES } from "@/lib/schemas/incident";
 
-type Option = { id: string; name: string };
+type Option = { id: string; name: string; inactive?: boolean };
 
 export function IncidentEditForm({
   incidentId,
@@ -60,6 +60,7 @@ export function IncidentEditForm({
   const translate = useTranslations("Incidents");
   const translateForm = useTranslations("Incidents.form");
   const translateEdit = useTranslations("Incidents.edit");
+  const translateStudentsForm = useTranslations("Students.form");
   const [state, formAction, isPending] = useActionState<
     IncidentActionState,
     FormData
@@ -128,6 +129,9 @@ export function IncidentEditForm({
                 {students.map((student) => (
                   <SelectItem key={student.id} value={student.id}>
                     {student.name}
+                    {student.inactive
+                      ? ` ${translateStudentsForm("inactive")}`
+                      : ""}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -150,6 +154,9 @@ export function IncidentEditForm({
                 {locations.map((location) => (
                   <SelectItem key={location.id} value={location.id}>
                     {location.name}
+                    {location.inactive
+                      ? ` ${translateStudentsForm("inactive")}`
+                      : ""}
                   </SelectItem>
                 ))}
               </SelectContent>

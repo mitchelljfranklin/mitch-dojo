@@ -29,6 +29,8 @@ const suffix = Date.now().toString(36);
 let locationId: string;
 let studentId: string;
 let incidentId: string;
+let inactiveLocationId: string;
+let inactiveStudentId: string;
 
 beforeAll(async () => {
   if (!hasTestDatabase) return;
@@ -67,6 +69,41 @@ beforeAll(async () => {
     primaryLocationId: locationId,
     disciplineIds: [],
   });
+  const inactiveLocation = await createLocation({
+    name: `Inactive Incident Dojo ${suffix}`,
+    address: null,
+    phone: null,
+    email: null,
+    isActive: false,
+    sortOrder: 76,
+  });
+  inactiveLocationId = inactiveLocation.id;
+  inactiveStudentId = await createStudent({
+    firstName: "Former",
+    lastName: `Kid${suffix}`,
+    email: null,
+    phone: null,
+    dateOfBirth: null,
+    emergencyContactName: null,
+    emergencyContactPhone: null,
+    guardianName: null,
+    guardianEmail: null,
+    guardianPhone: null,
+    guardianRelationship: null,
+    medicalMedications: null,
+    medicalConditions: null,
+    medicalInjuries: null,
+    addressLine: null,
+    city: null,
+    state: null,
+    postcode: null,
+    country: null,
+    status: "INACTIVE",
+    notes: null,
+    locationIds: [locationId],
+    primaryLocationId: locationId,
+    disciplineIds: [],
+  });
 });
 
 afterAll(async () => {
@@ -80,7 +117,13 @@ afterAll(async () => {
       .catch(() => undefined);
   }
   if (studentId) await deleteStudent(studentId).catch(() => undefined);
+  if (inactiveStudentId) {
+    await deleteStudent(inactiveStudentId).catch(() => undefined);
+  }
   await deleteLocation(locationId).catch(() => undefined);
+  if (inactiveLocationId) {
+    await deleteLocation(inactiveLocationId).catch(() => undefined);
+  }
   await prisma.$disconnect();
 });
 
@@ -126,6 +169,35 @@ describe.skipIf(!hasTestDatabase)("incidents", () => {
     expect(
       options.locations.some((location) => location.id === locationId),
     ).toBe(true);
+  });
+
+  it("includes only currently linked inactive options for edit", async () => {
+    const defaults = await listIncidentFormOptions();
+    expect(
+      defaults.students.some((student) => student.id === inactiveStudentId),
+    ).toBe(false);
+    expect(
+      defaults.locations.some((location) => location.id === inactiveLocationId),
+    ).toBe(false);
+
+    const editOptions = await listIncidentFormOptions({
+      studentId: inactiveStudentId,
+      locationId: inactiveLocationId,
+    });
+    expect(
+      editOptions.students.find((student) => student.id === inactiveStudentId),
+    ).toMatchObject({ inactive: true });
+    expect(
+      editOptions.locations.find(
+        (location) => location.id === inactiveLocationId,
+      ),
+    ).toMatchObject({ inactive: true });
+    expect(
+      editOptions.students.find((student) => student.id === studentId),
+    ).toMatchObject({ inactive: false });
+    expect(
+      editOptions.locations.find((location) => location.id === locationId),
+    ).toMatchObject({ inactive: false });
   });
 
   it("updates the report", async () => {

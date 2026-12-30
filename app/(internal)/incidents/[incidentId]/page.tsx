@@ -121,7 +121,12 @@ export default async function IncidentDetailPage({
     listAuditTrailForEntity("Incident", incidentId),
   ]);
   if (!incident) notFound();
-  const options = canManage ? await listIncidentFormOptions() : null;
+  const options = canManage
+    ? await listIncidentFormOptions({
+        studentId: incident.studentId,
+        locationId: incident.locationId,
+      })
+    : null;
   const isEditing = canManage && Boolean(options) && query.edit === "1";
   const occurredLabel = incidentHasTime(incident.occurredAt)
     ? `${formatDate(incident.occurredAt)} · ${formatTime(incident.occurredAt)}`

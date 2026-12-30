@@ -377,28 +377,56 @@ export async function countOpenIncidents(): Promise<number> {
   return prisma.incident.count({ where: { status: "OPEN" } });
 }
 
-// Student and location choices for the incident form.
-export async function listIncidentFormOptions(): Promise<{
-  students: { id: string; name: string }[];
-  locations: { id: string; name: string }[];
+export type IncidentFormOption = {
+  id: string;
+  name: string;
+  inactive: boolean;
+};
+
+// Student and location choices for the incident form. Edit pages pass their
+// currently linked ids so inactive/alumni links stay in the picker and are
+// preserved when the report is saved.
+export async function listIncidentFormOptions(include?: {
+  studentId?: string | null;
+  locationId?: string | null;
+}): Promise<{
+  students: IncidentFormOption[];
+  locations: IncidentFormOption[];
 }> {
+  const studentIds = include?.studentId ? [include.studentId] : [];
+  const locationIds = include?.locationId ? [include.locationId] : [];
   const [students, locations] = await Promise.all([
     prisma.student.findMany({
-      where: { status: { in: ["ACTIVE", "TRIAL"] } },
+      where: {
+        OR: [
+          { status: { in: ["ACTIVE", "TRIAL"] } },
+          ...(studentIds.length > 0 ? [{ id: { in: studentIds } }] : []),
+        ],
+      },
       orderBy: [{ lastName: "asc" }, { firstName: "asc" }],
-      select: { id: true, firstName: true, lastName: true },
+      select: { id: true, firstName: true, lastName: true, status: true },
     }),
     prisma.location.findMany({
-      where: { isActive: true },
+      where: {
+        OR: [
+          { isActive: true },
+          ...(locationIds.length > 0 ? [{ id: { in: locationIds } }] : []),
+        ],
+      },
       orderBy: { sortOrder: "asc" },
-      select: { id: true, name: true },
+      select: { id: true, name: true, isActive: true },
     }),
   ]);
   return {
     students: students.map((student) => ({
       id: student.id,
       name: `${student.lastName}, ${student.firstName}`,
+      inactive: student.status !== "ACTIVE" && student.status !== "TRIAL",
     })),
-    locations,
+    locations: locations.map((location) => ({
+      id: location.id,
+      name: location.name,
+      inactive: !location.isActive,
+    })),
   };
 }
