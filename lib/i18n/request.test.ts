@@ -19,12 +19,22 @@ vi.mock("@/lib/settings", () => ({
 
 import requestConfig from "@/lib/i18n/request";
 
-// getRequestConfig returns the callback itself; next-intl supplies a context
-// at runtime, but the config does not depend on it.
-const loadConfig = requestConfig as unknown as () => Promise<{
-  locale: string;
-  messages: Record<string, unknown>;
-}>;
+type RequestConfigParams = {
+  locale?: string;
+  requestLocale: Promise<string | undefined>;
+};
+
+const loadConfig = (
+  params: { locale?: string } = {},
+): Promise<{ locale: string; messages: Record<string, unknown> }> => {
+  const loader = requestConfig as unknown as (
+    context: RequestConfigParams,
+  ) => Promise<{ locale: string; messages: Record<string, unknown> }>;
+  return loader({
+    locale: params.locale,
+    requestLocale: Promise.resolve(params.locale),
+  });
+};
 
 function cookieStore(value?: string) {
   return { get: () => (value === undefined ? undefined : { value }) };
@@ -39,6 +49,31 @@ function noRequestScope() {
 }
 
 describe("i18n request config", () => {
+  it("honours an explicit locale override over request and school defaults", async () => {
+    cookiesMock.mockResolvedValue(cookieStore("fr"));
+    headersMock.mockResolvedValue(headerStore("de-DE,de;q=0.9"));
+    getOrganizationSettingsMock.mockResolvedValue({ defaultLocale: "es" });
+
+    const config = await loadConfig({ locale: "ja" });
+
+    expect(config.locale).toBe("ja");
+    expect(config.messages.Common).toMatchObject({
+      cancel: "キャンセル",
+      save: "保存",
+    });
+    expect(cookiesMock).not.toHaveBeenCalled();
+    expect(headersMock).not.toHaveBeenCalled();
+    expect(getOrganizationSettingsMock).not.toHaveBeenCalled();
+  });
+
+  it("ignores an unsupported explicit locale override", async () => {
+    cookiesMock.mockResolvedValue(cookieStore("fr"));
+    headersMock.mockResolvedValue(headerStore("de-DE,de;q=0.9"));
+    getOrganizationSettingsMock.mockResolvedValue({ defaultLocale: "es" });
+
+    expect((await loadConfig({ locale: "xx" })).locale).toBe("fr");
+  });
+
   it("falls back to the school default without a request scope (cron)", async () => {
     cookiesMock.mockImplementation(noRequestScope);
     headersMock.mockImplementation(noRequestScope);

@@ -3,7 +3,7 @@ import { getRequestConfig } from "next-intl/server";
 
 import { getOrganizationSettings } from "@/lib/settings";
 
-import { LOCALE_COOKIE, type Locale } from "./config";
+import { isLocale, LOCALE_COOKIE, type Locale } from "./config";
 import { resolveLocale } from "./locale";
 
 const MESSAGE_LOADERS: Record<
@@ -24,10 +24,19 @@ const MESSAGE_LOADERS: Record<
   ru: () => import("../../messages/ru.json"),
 };
 
-export default getRequestConfig(async () => {
+export default getRequestConfig(async ({ locale: localeOverride }) => {
+  // An explicit locale passed to getTranslations({locale}) / getFormatter etc.
+  // must win over the cookie, school default and Accept-Language header.
+  if (isLocale(localeOverride)) {
+    return {
+      locale: localeOverride,
+      messages: (await MESSAGE_LOADERS[localeOverride]()).default,
+    };
+  }
+
   // `cookies()`/`headers()` throw outside a request scope (the scheduler,
-  // cron email, report jobs, scripts). next-intl still calls this config for
-  // `getTranslations({ locale })`, so a missing request must fall back to the
+  // cron email, report jobs, scripts calling getTranslations()/getFormatter()
+  // without an explicit locale). A missing request must fall back to the
   // school default instead of failing the job with
   // "'cookies' was called outside a request scope".
   let cookieLocale: string | undefined;
